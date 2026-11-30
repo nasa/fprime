@@ -121,7 +121,6 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     for (auto& entry : this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)]) {
         const_cast<TlmValue&>(entry.getValue()).updated = false;
     }
-    this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].clear();
     this->unLock();
 
     // -----------------------------------------------------------------------
