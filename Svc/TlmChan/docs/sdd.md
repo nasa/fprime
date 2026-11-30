@@ -61,7 +61,7 @@ To bound the worst-case execution time of the `Run` handler and protect the rate
 During each `Run` invocation:
 
 - Up to `TLMCHAN_MAX_ENTRIES_PER_RUN` updated entries are serialized into downlink packets and sent via `PktSend`.
-- Any updated entries beyond this limit are **deferred** (skipped) for the current cycle. Deferred entries are not re-queued; they are dropped at the end of the current `Run` invocation when the inactive buffer is cleared.
+- Any updated entries beyond this limit are **deferred** (skipped) for the current cycle. Deferred entries are not re-queued; they are dropped when the active buffer is swapped at the start of the next `Run` invocation.
 - If any entries are deferred, a `WARNING_HI` event `TlmChanEpochProcessingCapReached` is emitted via `eventOut` reporting the number of dropped entries and the cumulative count of invocations where the cap was reached.
 
 The default value of `TLMCHAN_MAX_ENTRIES_PER_RUN` is `TLMCHAN_MAX_ENTRIES`, which makes the cap a no-op and preserves identical behavior to prior versions. Deployments that need to bound `Run` handler execution time can lower this value.
@@ -88,9 +88,9 @@ This diagram shows the scenario where telemetry packets are stored and retrieved
 
 #### 3.5.1 Data Structure
 
-Each of the two telemetry buffers consists of `Fw::RedBlackTreeMap<FwChanIdType, TlmValue, TLMCHAN_MAX_ENTRIES>` — maps channel id to TlmValue { Fw::Time lastUpdate; Fw::TlmBuffer buffer; }.
+Each of the two telemetry buffers consists of `Fw::RedBlackTreeMap<FwChanIdType, TlmValue, TLMCHAN_MAX_ENTRIES>` — maps channel id to TlmValue { Fw::Time lastUpdate; Fw::TlmBuffer buffer; bool updated; }.
 
-`TlmRecv_handler` inserts into the map (insert_or_assign semantics: an existing key updates the value in place). `TlmGet_handler` performs `find(id, value)` on both buffers. `Run_handler` iterates the entire inactive map in ascending id order and serializes each entry.
+`TlmRecv_handler` inserts into the map (insert_or_assign semantics: an existing key updates the value in place) and sets the entry's `updated` flag. `TlmGet_handler` performs `find(id, value)` on both buffers. `Run_handler` iterates the inactive map in ascending id order, serializes each entry whose `updated` flag is set, and clears that flag; entries stay in the map after downlink so `TlmGet` can still read them.
 
 #### 3.5.2 Emission Order
 
@@ -100,7 +100,7 @@ Because `RedBlackTreeMap::begin()/end()` traverse nodes in ascending key order, 
 
 The map has hard capacity `TLMCHAN_MAX_ENTRIES`. When `insert` fails because the map is full, `TlmRecv_handler` drops the channel and emits `TlmChanBucketPoolExhausted` (event name retained for backwards compatibility).
 
-`TlmGet_handler` compares `lastUpdate` timestamps between the two buffers. When timestamps are incomparable (different time bases or contexts), it prefers the value from the active buffer, which contains data written in the current cycle.
+`TlmGet_handler` compares `lastUpdate` timestamps between the two buffers. When timestamps are incomparable (different time bases or contexts), it returns the inactive-buffer value if that entry's `updated` flag is still set (written but not yet downlinked), and the active-buffer value otherwise.
 
 ### 3.6 Events
 

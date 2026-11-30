@@ -31,7 +31,8 @@ static_assert(std::numeric_limits<FwChanIdType>::max() >= TLMCHAN_MAX_ENTRIES,
 static_assert(TLMCHAN_MAX_ENTRIES_PER_RUN > 0, "TLMCHAN_MAX_ENTRIES_PER_RUN must be greater than zero");
 static_assert(TLMCHAN_MAX_ENTRIES_PER_RUN <= TLMCHAN_MAX_ENTRIES,
               "TLMCHAN_MAX_ENTRIES_PER_RUN cannot exceed TLMCHAN_MAX_ENTRIES");
-static_assert(TLMCHAN_MAX_ENTRIES >= 3, "TLMCHAN_MAX_ENTRIES must be at least 3 for RedBlackTreeMap to function safely");
+static_assert(TLMCHAN_MAX_ENTRIES >= 3,
+              "TLMCHAN_MAX_ENTRIES must be at least 3 for RedBlackTreeMap to function safely");
 
 TlmChan::TlmChan(const char* name)
     : TlmChanComponentBase(name), m_procCapCount(0), m_activeBuffer(ActiveBuffer::Buffer_0) {
@@ -143,8 +144,8 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     auto& inactiveMap = this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)];
 
     for (const auto& entry : inactiveMap) {
-        TlmValue val = entry.getValue();
-        if (val.updated) {
+        if (entry.getValue().updated) {
+            TlmValue val = entry.getValue();
             // ------------------------------------------------------------------
             // CPU guard check: once the per-run cap is reached, count this entry
             // as deferred and skip serialization.  The entry's updated flag will

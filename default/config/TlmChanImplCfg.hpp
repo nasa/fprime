@@ -15,19 +15,8 @@
 
 // Anonymous namespace for configuration parameters
 
-// TLMCHAN_MAX_ENTRIES defines the maximum number of unique telemetry channels
-// the component can store. This is the capacity of the underlying
-// Fw::RedBlackTreeMap. It must be >= the number of telemetry channels in the
-// system. To determine the number of channels, run "make comp_report_gen" from
-// the deployment directory and count the IDs in ComponentReport.txt.
-//
-// TLMCHAN_MAX_ENTRIES_PER_RUN caps the number of updated entries that
-// Run_handler will serialize per invocation. The default (equal to
-// TLMCHAN_MAX_ENTRIES) disables the cap and preserves uncapped behavior.
-// Lowering this value bounds Run_handler's worst-case execution time, but is
-// an observable behavioral change: entries beyond the cap are dropped for the
-// cycle and a WARNING_HI TlmChanEpochProcessingCapReached event is emitted.
-// Reducing it requires CCB approval for the affected deployment.
+// TLMCHAN_MAX_ENTRIES must be >= the number of telemetry channels in the
+// deployment. See the per-constant comments below.
 
 namespace {
 

@@ -115,8 +115,7 @@ void TlmChanTester::runMultiChannel() {
 
     // verify packets
     for (FwChanIdType n = 0; n < FW_NUM_ARRAY_ELEMENTS(ID_0); n++) {
-        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(SORTED_EXPECTED_0),
-                        SORTED_EXPECTED_0[n].id, SORTED_EXPECTED_0[n].val);
+        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(SORTED_EXPECTED_0), SORTED_EXPECTED_0[n].id, SORTED_EXPECTED_0[n].val);
     }
 
     // send another set
@@ -151,8 +150,7 @@ void TlmChanTester::runMultiChannel() {
 
     // verify packets
     for (FwChanIdType n = 0; n < FW_NUM_ARRAY_ELEMENTS(ID_1); n++) {
-        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(SORTED_EXPECTED_1),
-                        SORTED_EXPECTED_1[n].id, SORTED_EXPECTED_1[n].val);
+        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(SORTED_EXPECTED_1), SORTED_EXPECTED_1[n].id, SORTED_EXPECTED_1[n].val);
     }
 }
 

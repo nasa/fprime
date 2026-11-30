@@ -23,7 +23,7 @@ namespace Svc {
 struct TlmValue {
     Fw::Time lastUpdate;   //!< last updated time
     Fw::TlmBuffer buffer;  //!< buffer to store serialized telemetry
-    bool updated;          //!< set whenever a value has been written. Used to skip if writing out values for downlinking
+    bool updated = false;  //!< set when a value is written; cleared once it has been downlinked
 };
 
 class TlmChan final : public TlmChanComponentBase {
