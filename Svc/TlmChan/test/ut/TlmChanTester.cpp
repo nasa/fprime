@@ -17,9 +17,9 @@
 // MAX_HISTORY_SIZE must cover the worst-case number of PktSend port calls in
 // a single doRun invocation.  In ProcGuardTest, Run_handler sends up to
 // ceil(TLMCHAN_MAX_ENTRIES_PER_RUN / CHANS_PER_COMBUFFER) app packets in one
-// call.  TLMCHAN_HASH_BUCKETS is a safe upper bound since
-// TLMCHAN_MAX_ENTRIES_PER_RUN < TLMCHAN_HASH_BUCKETS.
-#define MAX_HISTORY_SIZE (TLMCHAN_HASH_BUCKETS + 1)
+// call.  TLMCHAN_MAX_ENTRIES is a safe upper bound since
+// TLMCHAN_MAX_ENTRIES_PER_RUN < TLMCHAN_MAX_ENTRIES.
+#define MAX_HISTORY_SIZE (TLMCHAN_MAX_ENTRIES + 1)
 
 static const FwChanIdType TEST_CHAN_SIZE = sizeof(FwChanIdType) + Fw::Time::SERIALIZED_SIZE + sizeof(U32);
 static const FwChanIdType CHANS_PER_COMBUFFER =
@@ -82,9 +82,9 @@ void TlmChanTester::runNominalChannel() {
 }
 
 void TlmChanTester::runMultiChannel() {
-    FwChanIdType ID_0[] = {// Test channel IDs
-                           0x1000, 0x1001, 0x1002, 0x1003, 0x1004, 0x1005, 0x1100, 0x1101, 0x1102, 0x1103, 0x300,
-                           0x301,  0x400,  0x401,  0x402,  0x100,  0x101,  0x102,  0x103,  0x104,  0x105};
+    FwChanIdType ID_0[] = {// Test channel IDs are sorted, because `TlmChan` uses `RedBlackTreeMap`
+                           0x100,  0x101,  0x102,  0x103,  0x104,  0x105,  0x300,  0x301,  0x400,  0x401, 0x402,
+                           0x1000, 0x1001, 0x1002, 0x1003, 0x1004, 0x1005, 0x1100, 0x1101, 0x1102, 0x1103};
 
     this->clearBuffs();
     // send all updates
@@ -107,10 +107,10 @@ void TlmChanTester::runMultiChannel() {
 
     // send another set
 
-    FwChanIdType ID_1[] = {// Test channel IDs
+    FwChanIdType ID_1[] = {// Test channel IDs are sorted, because `TlmChan` uses `RedBlackTreeMap`
                            0x5000, 0x5001, 0x5002, 0x5003, 0x5004, 0x5005, 0x5100, 0x5101, 0x5102,
-                           0x5103, 0x6300, 0x6301, 0x6400, 0x6401, 0x6402, 0x6100, 0x6101, 0x6102,
-                           0x6103, 0x6104, 0x6105, 0x8101, 0x8102, 0x8103, 0x8104, 0x8105};
+                           0x5103, 0x6100, 0x6101, 0x6102, 0x6103, 0x6104, 0x6105, 0x6300, 0x6301,
+                           0x6400, 0x6401, 0x6402, 0x8101, 0x8102, 0x8103, 0x8104, 0x8105};
 
     this->clearBuffs();
     // send all updates
@@ -154,7 +154,7 @@ void TlmChanTester::runUpdatedFlagClearGuarded() {
     const Fw::TimeInterval testTimeout(2, 0);
     const Fw::TimeInterval guardHeldTimeout(1, 0);
     const U32 numEntries = static_cast<U32>(CHANS_PER_COMBUFFER) + 1U;
-    if ((CHANS_PER_COMBUFFER == 0) || (numEntries > TLMCHAN_HASH_BUCKETS) ||
+    if ((CHANS_PER_COMBUFFER == 0) || (numEntries > TLMCHAN_MAX_ENTRIES) ||
         (numEntries > TLMCHAN_MAX_ENTRIES_PER_RUN)) {
         printf("SKIP: packet-gate test requires at least %u entries per Run invocation\n",
                static_cast<unsigned>(numEntries));
@@ -201,24 +201,24 @@ void TlmChanTester::runUpdatedFlagClearGuarded() {
 
 void TlmChanTester::runProcGuard() {
     // This test only has meaning when the per-run cap is set below the total
-    // bucket count.  If TLMCHAN_MAX_ENTRIES_PER_RUN equals TLMCHAN_HASH_BUCKETS
+    // bucket count.  If TLMCHAN_MAX_ENTRIES_PER_RUN equals TLMCHAN_MAX_ENTRIES
     // the guard can never fire.
-    if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
+    if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_MAX_ENTRIES) {
         printf(
-            "SKIP: TLMCHAN_MAX_ENTRIES_PER_RUN (%u) >= TLMCHAN_HASH_BUCKETS (%u); "
+            "SKIP: TLMCHAN_MAX_ENTRIES_PER_RUN (%u) >= TLMCHAN_MAX_ENTRIES (%u); "
             "guard cannot fire with current config\n",
-            static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN), static_cast<unsigned>(TLMCHAN_HASH_BUCKETS));
+            static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN), static_cast<unsigned>(TLMCHAN_MAX_ENTRIES));
         return;
     }
 
     // Fill every bucket to guarantee the cap is exceeded regardless of its
     // exact value.  Channel IDs start at 0x3000 to avoid collisions with
     // other tests.
-    const U32 numToSend = TLMCHAN_HASH_BUCKETS;
-    const U32 expectedDeferred = TLMCHAN_HASH_BUCKETS - TLMCHAN_MAX_ENTRIES_PER_RUN;
+    const U32 numToSend = TLMCHAN_MAX_ENTRIES;
+    const U32 expectedDeferred = TLMCHAN_MAX_ENTRIES - TLMCHAN_MAX_ENTRIES_PER_RUN;
 
-    printf("ProcGuard config: TLMCHAN_HASH_BUCKETS=%u  TLMCHAN_MAX_ENTRIES_PER_RUN=%u  expectedDeferred=%u\n",
-           static_cast<unsigned>(TLMCHAN_HASH_BUCKETS), static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN),
+    printf("ProcGuard config: TLMCHAN_MAX_ENTRIES=%u  TLMCHAN_MAX_ENTRIES_PER_RUN=%u  expectedDeferred=%u\n",
+           static_cast<unsigned>(TLMCHAN_MAX_ENTRIES), static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN),
            static_cast<unsigned>(expectedDeferred));
 
     // Expected app packets: only the processed (non-deferred) entries are serialized.
@@ -285,19 +285,19 @@ void TlmChanTester::runProcGuard() {
 // Handlers for typed from ports
 // ----------------------------------------------------------------------
 
-void TlmChanTester::runBucketPoolExhaustion() {
+void TlmChanTester::runCapacityExhaustion() {
     Fw::TlmBuffer buff;
     Fw::Time timeTag;
     ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(0xABCD)));
 
-    // Fill every bucket in the active buffer with unique channel IDs
-    for (U32 n = 0; n < TLMCHAN_HASH_BUCKETS; n++) {
+    // Fill every value in the active buffer with unique channel IDs
+    for (U32 n = 0; n < TLMCHAN_MAX_ENTRIES; n++) {
         this->invoke_to_TlmRecv(0, static_cast<FwChanIdType>(0x5000u + n), timeTag, buff);
     }
     ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(0);
 
     // One more unique ID must be dropped with a warning event, not an assert
-    const FwChanIdType overflowId = static_cast<FwChanIdType>(0x5000u + TLMCHAN_HASH_BUCKETS);
+    const FwChanIdType overflowId = static_cast<FwChanIdType>(0x5000u + TLMCHAN_MAX_ENTRIES);
     this->invoke_to_TlmRecv(0, overflowId, timeTag, buff);
     ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(1);
     ASSERT_EVENTS_TlmChanBucketPoolExhausted(0, overflowId);
@@ -446,37 +446,9 @@ void TlmChanTester::sendBuff(FwChanIdType id, U32 val) {
 
 void TlmChanTester::clearBuffs() {
     this->m_numBuffs = 0;
-    for (FwChanIdType n = 0; n < TLMCHAN_HASH_BUCKETS; n++) {
+    for (FwChanIdType n = 0; n < TLMCHAN_MAX_ENTRIES; n++) {
         this->m_rcvdBuffer[n].resetSer();
     }
-}
-
-void TlmChanTester::dumpTlmEntry(TlmChan::TlmEntry* entry) {
-    printf(
-        "Entry "
-        " Ptr: %p"
-        " id: 0x%" PRI_FwChanIdType " bucket: %" PRI_FwChanIdType " next: %p\n",
-        static_cast<void*>(entry), entry->id, entry->bucketNo, static_cast<void*>(entry->next));
-}
-
-void TlmChanTester::dumpHash() {
-    for (FwChanIdType slot = 0; slot < TLMCHAN_NUM_TLM_HASH_SLOTS; slot++) {
-        printf("Slot: %" PRI_FwChanIdType "\n", slot);
-        if (this->component.m_tlmEntries[0].slots[slot]) {
-            TlmChan::TlmEntry* entry = component.m_tlmEntries[0].slots[slot];
-            for (FwChanIdType bucket = 0; bucket < TLMCHAN_HASH_BUCKETS; bucket++) {
-                dumpTlmEntry(entry);
-                if (entry->next == nullptr) {
-                    break;
-                } else {
-                    entry = entry->next;
-                }
-            }
-        } else {
-            printf("EMPTY\n");
-        }
-    }
-    printf("\n");
 }
 
 void TlmChanTester ::connectPorts() {

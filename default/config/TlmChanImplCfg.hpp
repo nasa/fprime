@@ -43,23 +43,19 @@
 namespace {
 
 enum {
-    TLMCHAN_NUM_TLM_HASH_SLOTS = 15,  // !< Number of slots in the hash table.
-                                      // Works best when set to about twice the number of components producing telemetry
-    TLMCHAN_HASH_MOD_VALUE = 99,      // !< The modulo value of the hashing function.
-                                      // Should be set to a little below the ID gaps to spread the entries around
-
-    TLMCHAN_HASH_BUCKETS = 500,  // !< Buckets assignable to a hash slot.
-                                 // Buckets must be >= number of telemetry channels in system
+    // Maximum number of unique telemetry channels the component can store.
+    // This defines the capacity of the underlying RedBlackTreeMap.
+    TLMCHAN_MAX_ENTRIES = 500,
 
     // Maximum number of updated telemetry entries Run_handler will serialize
-    // per invocation. The default of TLMCHAN_HASH_BUCKETS makes the cap a
+    // per invocation. The default of TLMCHAN_MAX_ENTRIES makes the cap a
     // no-op and preserves the original uncapped behavior (all updated entries
     // are processed each cycle). Lowering this value bounds Run_handler's
     // worst-case execution time, but it is an observable behavioral change:
     // updated entries beyond the cap are dropped for the cycle and a
     // WARNING_HI TlmChanEpochProcessingCapReached event is emitted. Reducing
     // it therefore requires CCB approval for the affected deployment.
-    TLMCHAN_MAX_ENTRIES_PER_RUN = TLMCHAN_HASH_BUCKETS,
+    TLMCHAN_MAX_ENTRIES_PER_RUN = TLMCHAN_MAX_ENTRIES,
 };
 
 }

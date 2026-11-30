@@ -42,7 +42,6 @@ Port Data Type | Name | Direction | Kind | Usage
 [`Fw::Com`](../../../Fw/Com/docs/sdd.md) | PktSend | Output | n/a | Write a set of packets with updated telemetry
 [`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn | Input | Asynchronous | Receive a ping to verify liveness
 [`Svc::Ping`](../../Ping/docs/sdd.md) | pingOut | Output | n/a | Return ping response
-`Fw::Time` | timeCaller | Output | n/a | Retrieve current time for hash seed initialization
 `Fw::Log` | eventOut | Output | n/a | Emit structured events (e.g. processing cap warning)
 `Fw::LogText` | eventOutText | Output | n/a | Emit text-form events for ground display
 
@@ -52,7 +51,7 @@ The `Svc::TlmChan` component has an input port `TlmRecv` that receives channel u
 
 When a request is made for a nonexistent channel, the call will return with an empty buffer in the Fw::TlmBuffer value argument. This is to cover the case where a channel is defined in the system, but has not been written yet. If the channel has not ever been defined, there is no way to programmatically determine that from the TlmGet port call.
 
-The implementation uses a hashing function that is tuned in the configuration file `TlmChanImplCfg.hpp`. See section 3.5 for description.
+Channel storage is implemented as a `Fw::RedBlackTreeMap<FwChanIdType, TlmValue, TLMCHAN_MAX_ENTRIES>` per buffer. See section 3.5 for description.
 
 #### 3.2.1 Run Handler Processing Cap
 
@@ -61,10 +60,10 @@ To bound the worst-case execution time of the `Run` handler and protect the rate
 During each `Run` invocation:
 
 - Up to `TLMCHAN_MAX_ENTRIES_PER_RUN` updated entries are serialized into downlink packets and sent via `PktSend`.
-- Any updated entries beyond this limit are **deferred** (skipped) for the current cycle. Deferred entries are not re-queued; they are dropped when the active buffer is swapped at the start of the next `Run` invocation.
+- Any updated entries beyond this limit are **deferred** (skipped) for the current cycle. Deferred entries are not re-queued; they are dropped at the end of the current `Run` invocation when the inactive buffer is cleared.
 - If any entries are deferred, a `WARNING_HI` event `TlmChanEpochProcessingCapReached` is emitted via `eventOut` reporting the number of dropped entries and the cumulative count of invocations where the cap was reached.
 
-The default value of `TLMCHAN_MAX_ENTRIES_PER_RUN` is `TLMCHAN_HASH_BUCKETS`, which makes the cap a no-op and preserves identical behavior to prior versions. Deployments that need to bound `Run` handler execution time can lower this value.
+The default value of `TLMCHAN_MAX_ENTRIES_PER_RUN` is `TLMCHAN_MAX_ENTRIES`, which makes the cap a no-op and preserves identical behavior to prior versions. Deployments that need to bound `Run` handler execution time can lower this value.
 
 ### 3.3 Scenarios
 
@@ -86,31 +85,28 @@ This diagram shows the scenario where telemetry packets are stored and retrieved
 
 ### 3.5 Algorithms
 
-#### 3.5.1 Hash Function
+#### 3.5.1 Data Structure
 
-In order to speed up lookups for storing and reading telemetry channels, a seeded hash function is used to select a location in an array of hash table slots. Configuration values in `TlmChanImplCfg.hpp` define the number of hash buckets and slots. The number of buckets must be at least as large as the number of telemetry channels defined in the system. The number of channels in the system can be determined by invoking `make comp_report_gen` from the deployment directory. `TLMCHAN_NUM_TLM_HASH_SLOTS` and `TLMCHAN_HASH_MOD_VALUE` can be varied to balance the amount of memory for slots versus the distribution of buckets to slots. See `TlmChanImplCfg.hpp` for tuning guidance.
+Each of the two telemetry buffers consists of `Fw::RedBlackTreeMap<FwChanIdType, TlmValue, TLMCHAN_MAX_ENTRIES>` — maps channel id to TlmValue { Fw::Time lastUpdate; Fw::TlmBuffer buffer; }.
 
-The hash algorithm is selected based on the deployed size of `FwChanIdType`:
+`TlmRecv_handler` inserts into the map (insert_or_assign semantics: an existing key updates the value in place). `TlmGet_handler` performs `find(id, value)` on both buffers. `Run_handler` iterates the entire inactive map in ascending id order and serializes each entry.
 
-`FwChanIdType` size | Algorithm | Constants
-------------------- | --------- | ---------
-≥ 4 bytes (32-bit) | Murmur3 32-bit finalizer | `MURMUR3_C1 = 0x85EBCA6B`, `MURMUR3_C2 = 0xC2B2AE35`
-2 bytes (16-bit) | Wang 16-bit hash | `WANG16_C1 = 0x2993`, `WANG16_C2 = 0xE877`
-1 byte (8-bit) | XOR + modulo reduction | n/a
+#### 3.5.2 Emission Order
 
-All three paths XOR the channel ID with a per-boot seed before hashing, then reduce the result modulo `TLMCHAN_NUM_TLM_HASH_SLOTS`.
+Because `RedBlackTreeMap::begin()/end()` traverse nodes in ascending key order, `Run_handler` serializes updated telemetry in ascending channel-id order, not in the order values were written. This is a behavioral change relative to the prior hash-table implementation, which emitted in insertion (bucket-allocation) order.
 
-#### 3.5.2 Hash Seed
+#### 3.5.3 Capacity and Update Tracking
 
-The hash seed is computed once at construction time using `Os::RawTime` (OSAL-backed, no STL dependency) combined with stack-address entropy. The seed is stored in `m_hashSeed` and remains constant for the lifetime of the component. A non-zero seed is guaranteed; if the combined value is zero a known non-zero fallback constant is substituted.
+The map has hard capacity `TLMCHAN_MAX_ENTRIES`. When `insert` fails because the map is full, `TlmRecv_handler` drops the channel and emits `TlmChanBucketPoolExhausted` (event name retained for backwards compatibility).
 
-Where the platform provides genuine boot-time entropy (a high-resolution clock that advances between boots and/or address-space randomization), the seed varies per boot, which raises the cost for an adversary attempting to craft channel IDs that collide to the same hash slot. On bare-metal targets without these properties (fixed boot-time clock value, deterministic memory layout) the seed may be effectively constant across boots; such deployments should supply a platform entropy source through the OSAL before relying on per-boot seed diversity as a security property.
+`TlmGet_handler` compares `lastUpdate` timestamps between the two buffers. When timestamps are incomparable (different time bases or contexts), it prefers the value from the active buffer, which contains data written in the current cycle.
 
 ### 3.6 Events
 
 Event | Severity | Arguments | Description
 ----- | -------- | --------- | -----------
 `TlmChanEpochProcessingCapReached` | WARNING_HI | `numDeferred: U32`, `numTimesDeferredCountReached: U32` | Emitted when `Run_handler` reaches `TLMCHAN_MAX_ENTRIES_PER_RUN` before processing all updated entries. `numDeferred` is the count of entries dropped this cycle; `numTimesDeferredCountReached` is the cumulative count of invocations where the cap was reached.
+`TlmChanBucketPoolExhausted` | WARNING_HI | `id: FwChanIdType` | Emitted when `TlmRecv_handler` receives a new channel id after `TLMCHAN_MAX_ENTRIES` has been reached in the active buffer. The channel is dropped. (The event name is retained for backwards compatibility; internally the limit is the RB-tree capacity, not a hash-bucket pool.)
 
 ## 4. Dictionaries
 
@@ -136,6 +132,6 @@ Date | Description
 7/22/2015 | Design review actions
 9/28/2015 | Unit Test Review additions
 2026 | Added seeded Murmur3/Wang hash algorithm (replaces linear modulo); added `TLMCHAN_MAX_ENTRIES_PER_RUN` processing cap; added `TlmChanEpochProcessingCapReached` WARNING_HI event; added `timeCaller`, `eventOut`, `eventOutText`, `pingIn`, `pingOut` ports
-
+11/30/2026 | Replaced the seeded Murmur3/Wang/XOR hash table with Fw::RedBlackTreeMap. Removed doHash(), m_hashSeed, per-boot entropy, and the 107.4.x hash security tests. Emission order is now ascending channel-id. TLMCHAN_HASH_BUCKETS renamed to TLMCHAN_MAX_ENTRIES.
 
 

@@ -47,7 +47,7 @@ class TlmChanTester : public TlmChanGTestBase {
 
     //! Verify that exhausting the hash-bucket pool drops the new channel with a
     //! TlmChanBucketPoolExhausted WARNING_HI event instead of asserting.
-    void runBucketPoolExhaustion();
+    void runCapacityExhaustion();
 
     // ----------------------------------------------------------------------
     // doHash() cyber-security tests
@@ -149,8 +149,7 @@ class TlmChanTester : public TlmChanGTestBase {
     void checkGuardEvent(U32 expectedDeferred, U32 expectedCapCount);
 
     // dump functions
-    void dumpHash();
-    static void dumpTlmEntry(TlmChan::TlmEntry* entry);
+    static void dumpTlmEntry(TlmValue* entry);
 
   private:
     // ----------------------------------------------------------------------
@@ -162,7 +161,7 @@ class TlmChanTester : public TlmChanGTestBase {
     TlmChan component;
     // Keep a history
     FwChanIdType m_numBuffs;
-    Fw::ComBuffer m_rcvdBuffer[TLMCHAN_HASH_BUCKETS];
+    Fw::ComBuffer m_rcvdBuffer[TLMCHAN_MAX_ENTRIES];
     bool m_bufferRecv;
 
     Os::CountingSemaphore m_packetSendGateArmed;
