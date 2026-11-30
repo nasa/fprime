@@ -14,7 +14,7 @@ The Telemetry Channel component (TlmChan) provides channel-based telemetry stora
 
 Components write telemetry values through the framework's telemetry port. Each value includes a channel ID, a typed value, and a timestamp. The TlmChan component stores the most recent value for each channel in an internal lookup table.
 
-The storage table uses a double-buffered hashing scheme: one buffer is written to by components while the other is read during the send cycle. The buffers swap roles on each cycle. This allows components to continue writing telemetry without being blocked by the send process.
+The storage table uses a double-buffered `Fw::RedBlackTreeMap` scheme: one buffer is written to by components while the other is read during the send cycle. The buffers swap roles on each cycle. This allows components to continue writing telemetry without being blocked by the send process.
 
 ### Downlink Cycle
 

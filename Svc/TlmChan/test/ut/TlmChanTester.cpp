@@ -19,7 +19,7 @@
 // ceil(TLMCHAN_MAX_ENTRIES_PER_RUN / CHANS_PER_COMBUFFER) app packets in one
 // call.  TLMCHAN_MAX_ENTRIES is a safe upper bound since
 // TLMCHAN_MAX_ENTRIES_PER_RUN < TLMCHAN_MAX_ENTRIES.
-#define MAX_HISTORY_SIZE (TLMCHAN_MAX_ENTRIES + 1)
+static constexpr U32 MAX_HISTORY_SIZE = TLMCHAN_MAX_ENTRIES + 1;
 
 static const FwChanIdType TEST_CHAN_SIZE = sizeof(FwChanIdType) + Fw::Time::SERIALIZED_SIZE + sizeof(U32);
 static const FwChanIdType CHANS_PER_COMBUFFER =
@@ -82,9 +82,22 @@ void TlmChanTester::runNominalChannel() {
 }
 
 void TlmChanTester::runMultiChannel() {
-    FwChanIdType ID_0[] = {// Test channel IDs are sorted, because `TlmChan` uses `RedBlackTreeMap`
-                           0x100,  0x101,  0x102,  0x103,  0x104,  0x105,  0x300,  0x301,  0x400,  0x401, 0x402,
-                           0x1000, 0x1001, 0x1002, 0x1003, 0x1004, 0x1005, 0x1100, 0x1101, 0x1102, 0x1103};
+    FwChanIdType ID_0[] = {// Test channel IDs
+                           0x1000, 0x1001, 0x1002, 0x1003, 0x1004, 0x1005, 0x1100, 0x1101, 0x1102, 0x1103, 0x300,
+                           0x301,  0x400,  0x401,  0x402,  0x100,  0x101,  0x102,  0x103,  0x104,  0x105};
+
+    struct ExpectedChan {
+        FwChanIdType id;
+        U32 val;
+    };
+
+    ExpectedChan SORTED_EXPECTED_0[] = {
+        {0x100, 15}, {0x101, 16}, {0x102, 17}, {0x103, 18}, {0x104, 19}, {0x105, 20},
+        {0x300, 10}, {0x301, 11},
+        {0x400, 12}, {0x401, 13}, {0x402, 14},
+        {0x1000, 0}, {0x1001, 1}, {0x1002, 2}, {0x1003, 3}, {0x1004, 4}, {0x1005, 5},
+        {0x1100, 6}, {0x1101, 7}, {0x1102, 8}, {0x1103, 9}
+    };
 
     this->clearBuffs();
     // send all updates
@@ -102,15 +115,25 @@ void TlmChanTester::runMultiChannel() {
 
     // verify packets
     for (FwChanIdType n = 0; n < FW_NUM_ARRAY_ELEMENTS(ID_0); n++) {
-        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(ID_0), ID_0[n], static_cast<U32>(n));
+        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(SORTED_EXPECTED_0),
+                        SORTED_EXPECTED_0[n].id, SORTED_EXPECTED_0[n].val);
     }
 
     // send another set
 
-    FwChanIdType ID_1[] = {// Test channel IDs are sorted, because `TlmChan` uses `RedBlackTreeMap`
+    FwChanIdType ID_1[] = {// Test channel IDs
                            0x5000, 0x5001, 0x5002, 0x5003, 0x5004, 0x5005, 0x5100, 0x5101, 0x5102,
-                           0x5103, 0x6100, 0x6101, 0x6102, 0x6103, 0x6104, 0x6105, 0x6300, 0x6301,
-                           0x6400, 0x6401, 0x6402, 0x8101, 0x8102, 0x8103, 0x8104, 0x8105};
+                           0x5103, 0x6300, 0x6301, 0x6400, 0x6401, 0x6402, 0x6100, 0x6101, 0x6102,
+                           0x6103, 0x6104, 0x6105, 0x8101, 0x8102, 0x8103, 0x8104, 0x8105};
+
+    ExpectedChan SORTED_EXPECTED_1[] = {
+        {0x5000, 0}, {0x5001, 1}, {0x5002, 2}, {0x5003, 3}, {0x5004, 4}, {0x5005, 5},
+        {0x5100, 6}, {0x5101, 7}, {0x5102, 8}, {0x5103, 9},
+        {0x6100, 15}, {0x6101, 16}, {0x6102, 17}, {0x6103, 18}, {0x6104, 19}, {0x6105, 20},
+        {0x6300, 10}, {0x6301, 11},
+        {0x6400, 12}, {0x6401, 13}, {0x6402, 14},
+        {0x8101, 21}, {0x8102, 22}, {0x8103, 23}, {0x8104, 24}, {0x8105, 25}
+    };
 
     this->clearBuffs();
     // send all updates
@@ -128,7 +151,8 @@ void TlmChanTester::runMultiChannel() {
 
     // verify packets
     for (FwChanIdType n = 0; n < FW_NUM_ARRAY_ELEMENTS(ID_1); n++) {
-        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(ID_1), ID_1[n], static_cast<U32>(n));
+        this->checkBuff(n, FW_NUM_ARRAY_ELEMENTS(SORTED_EXPECTED_1),
+                        SORTED_EXPECTED_1[n].id, SORTED_EXPECTED_1[n].val);
     }
 }
 

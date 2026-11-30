@@ -42,6 +42,7 @@ Port Data Type | Name | Direction | Kind | Usage
 [`Fw::Com`](../../../Fw/Com/docs/sdd.md) | PktSend | Output | n/a | Write a set of packets with updated telemetry
 [`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn | Input | Asynchronous | Receive a ping to verify liveness
 [`Svc::Ping`](../../Ping/docs/sdd.md) | pingOut | Output | n/a | Return ping response
+`Fw::Time` | timeCaller | Output | n/a | Retrieve current time for time-tagging emitted events
 `Fw::Log` | eventOut | Output | n/a | Emit structured events (e.g. processing cap warning)
 `Fw::LogText` | eventOutText | Output | n/a | Emit text-form events for ground display
 
@@ -106,7 +107,7 @@ The map has hard capacity `TLMCHAN_MAX_ENTRIES`. When `insert` fails because the
 Event | Severity | Arguments | Description
 ----- | -------- | --------- | -----------
 `TlmChanEpochProcessingCapReached` | WARNING_HI | `numDeferred: U32`, `numTimesDeferredCountReached: U32` | Emitted when `Run_handler` reaches `TLMCHAN_MAX_ENTRIES_PER_RUN` before processing all updated entries. `numDeferred` is the count of entries dropped this cycle; `numTimesDeferredCountReached` is the cumulative count of invocations where the cap was reached.
-`TlmChanBucketPoolExhausted` | WARNING_HI | `id: FwChanIdType` | Emitted when `TlmRecv_handler` receives a new channel id after `TLMCHAN_MAX_ENTRIES` has been reached in the active buffer. The channel is dropped. (The event name is retained for backwards compatibility; internally the limit is the RB-tree capacity, not a hash-bucket pool.)
+`TlmChanBucketPoolExhausted` | WARNING_HI | `Id: FwChanIdType` | Emitted when `TlmRecv_handler` receives a new channel id after `TLMCHAN_MAX_ENTRIES` has been reached in the active buffer. The channel is dropped. (The event name is retained for backwards compatibility; internally the limit is the RB-tree capacity, not a hash-bucket pool.)
 
 ## 4. Dictionaries
 

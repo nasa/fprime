@@ -67,8 +67,8 @@ TEST(TlmChanTest, ProcGuardTest) {
 }
 
 TEST(TlmChanTest, CapacityExhaustionTest) {
-    TEST_CASE(107.3.2, "Off-nominal hash-bucket pool exhaustion");
-    COMMENT("Verify a new channel arriving with no free buckets is dropped with a warning event, not an assert.");
+    TEST_CASE(107.3.2, "Off-nominal channel-map capacity exhaustion");
+    COMMENT("Verify a new channel arriving when the map is full is dropped with a warning event, not an assert.");
 
     Svc::TlmChanTester tester;
 

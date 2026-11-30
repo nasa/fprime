@@ -23,6 +23,7 @@ namespace Svc {
 struct TlmValue {
     Fw::Time lastUpdate;   //!< last updated time
     Fw::TlmBuffer buffer;  //!< buffer to store serialized telemetry
+    bool updated;          //!< set whenever a value has been written. Used to skip if writing out values for downlinking
 };
 
 class TlmChan final : public TlmChanComponentBase {
@@ -30,7 +31,7 @@ class TlmChan final : public TlmChanComponentBase {
 
   public:
     TlmChan(const char* compName);
-    virtual ~TlmChan() = default;
+    ~TlmChan() override = default;
 
   private:
     // Port functions

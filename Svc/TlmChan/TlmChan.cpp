@@ -13,7 +13,6 @@
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Fw/Time/Time.hpp>
 #include <Fw/Types/Assert.hpp>
-#include <Os/RawTime.hpp>
 #include <Svc/TlmChan/TlmChan.hpp>
 
 namespace Svc {
@@ -32,6 +31,7 @@ static_assert(std::numeric_limits<FwChanIdType>::max() >= TLMCHAN_MAX_ENTRIES,
 static_assert(TLMCHAN_MAX_ENTRIES_PER_RUN > 0, "TLMCHAN_MAX_ENTRIES_PER_RUN must be greater than zero");
 static_assert(TLMCHAN_MAX_ENTRIES_PER_RUN <= TLMCHAN_MAX_ENTRIES,
               "TLMCHAN_MAX_ENTRIES_PER_RUN cannot exceed TLMCHAN_MAX_ENTRIES");
+static_assert(TLMCHAN_MAX_ENTRIES >= 3, "TLMCHAN_MAX_ENTRIES must be at least 3 for RedBlackTreeMap to function safely");
 
 TlmChan::TlmChan(const char* name)
     : TlmChanComponentBase(name), m_procCapCount(0), m_activeBuffer(ActiveBuffer::Buffer_0) {
@@ -52,17 +52,27 @@ Fw::TlmValid TlmChan::TlmGet_handler(FwIndexType portNum, FwChanIdType id, Fw::T
     // Search to see if channel has been stored
     // check both buffers
     // don't need to lock because this port is guarded
-    bool activeFound = (this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].find(id, activeValue) == Fw::Success::SUCCESS);
-    bool inactiveFound = (this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)].find(id, inactiveValue) == Fw::Success::SUCCESS);
+    bool activeFound =
+        (this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].find(id, activeValue) == Fw::Success::SUCCESS);
+    bool inactiveFound =
+        (this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)].find(id, inactiveValue) == Fw::Success::SUCCESS);
 
     if (activeFound && inactiveFound) {
         Fw::TimeComparison cmp = Fw::Time::compare(inactiveValue.lastUpdate, activeValue.lastUpdate);
         if (cmp == Fw::TimeComparison::GT) {
             val = inactiveValue.buffer;
             timeTag = inactiveValue.lastUpdate;
-        } else {
+        } else if (cmp != Fw::TimeComparison::INCOMPARABLE) {
             val = activeValue.buffer;
             timeTag = activeValue.lastUpdate;
+        } else {
+            if (inactiveValue.updated) {
+                val = inactiveValue.buffer;
+                timeTag = inactiveValue.lastUpdate;
+            } else {
+                val = activeValue.buffer;
+                timeTag = activeValue.lastUpdate;
+            }
         }
         return Fw::TlmValid::VALID;
     } else if (activeFound) {
@@ -84,7 +94,7 @@ void TlmChan::TlmRecv_handler(FwIndexType portNum, FwChanIdType id, Fw::Time& ti
 
     auto& activeMap = this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)];
 
-    TlmValue newVal{timeTag, val};
+    TlmValue newVal{timeTag, val, true};
     if (activeMap.insert(id, newVal) != Fw::Success::SUCCESS) {
         this->log_WARNING_HI_TlmChanBucketPoolExhausted(id);
         return;
@@ -103,6 +113,15 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     this->lock();
     this->m_activeBuffer =
         (this->m_activeBuffer == ActiveBuffer::Buffer_0) ? ActiveBuffer::Buffer_1 : ActiveBuffer::Buffer_0;
+    // Clear the new active buffer's updated flags so it is clean for incoming
+    // writes.  Any entries that were deferred (skipped) in the previous cycle
+    // and still carry updated=true in this buffer are also cleared here.
+    // This is intentional: deferred entries are dropped rather than re-queued,
+    // which preserves Run_handler's bounded execution-time guarantee.
+    for (auto& entry : this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)]) {
+        const_cast<TlmValue&>(entry.getValue()).updated = false;
+    }
+    this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].clear();
     this->unLock();
 
     // -----------------------------------------------------------------------
@@ -125,45 +144,44 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     auto& inactiveMap = this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)];
 
     for (const auto& entry : inactiveMap) {
-        // ------------------------------------------------------------------
-        // CPU guard check: once the per-run cap is reached, count this entry
-        // as deferred and skip serialization.  The buffer will
-        // be cleared after the cycle (see lock section below), so
-        // the sample is intentionally dropped for this cycle.  This bounds
-        // Run_handler's worst-case execution time and prevents it from
-        // starving higher-priority tasks during a telemetry burst caused by
-        // a hardware anomaly, runaway component, software fault, or
-        // cyber-attack.
-        // ------------------------------------------------------------------
-        if (entriesProcessed >= TLMCHAN_MAX_ENTRIES_PER_RUN) {
-            entriesDeferred++;
-            continue;
-        }
-        FwChanIdType id = entry.getKey();
         TlmValue val = entry.getValue();
-        Fw::SerializeStatus stat = pkt.addValue(id, val.lastUpdate, val.buffer);
+        if (val.updated) {
+            // ------------------------------------------------------------------
+            // CPU guard check: once the per-run cap is reached, count this entry
+            // as deferred and skip serialization.  The entry's updated flag will
+            // be cleared by the next buffer swap (see lock section above), so
+            // the sample is intentionally dropped for this cycle.  This bounds
+            // Run_handler's worst-case execution time and prevents it from
+            // starving higher-priority tasks during a telemetry burst caused by
+            // a hardware anomaly, runaway component, software fault, or
+            // cyber-attack.
+            // ------------------------------------------------------------------
+            if (entriesProcessed >= TLMCHAN_MAX_ENTRIES_PER_RUN) {
+                entriesDeferred++;
+                continue;
+            }
+            FwChanIdType id = entry.getKey();
+            Fw::SerializeStatus stat = pkt.addValue(id, val.lastUpdate, val.buffer);
 
-        if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
-            this->PktSend_out(0, pkt.getBuffer(), 0);
-            resetStat = pkt.resetPktSer();
-            FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
-            stat = pkt.addValue(id, val.lastUpdate, val.buffer);
-            // If a single channel doesn't fit in an empty packet the packet
-            // is misconfigured; assert so the error is visible immediately.
-            FW_ASSERT(Fw::FW_SERIALIZE_OK == stat, static_cast<FwAssertArgType>(stat));
-        } else if (Fw::FW_SERIALIZE_OK == stat) {
-            // room available, continue filling packet
-        } else {
-            FW_ASSERT(false, static_cast<FwAssertArgType>(stat));
+            if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
+                this->PktSend_out(0, pkt.getBuffer(), 0);
+                resetStat = pkt.resetPktSer();
+                FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
+                stat = pkt.addValue(id, val.lastUpdate, val.buffer);
+                // If a single channel doesn't fit in an empty packet the packet
+                // is misconfigured; assert so the error is visible immediately.
+                FW_ASSERT(Fw::FW_SERIALIZE_OK == stat, static_cast<FwAssertArgType>(stat));
+            } else if (Fw::FW_SERIALIZE_OK == stat) {
+                // room available, continue filling packet
+            } else {
+                FW_ASSERT(false, static_cast<FwAssertArgType>(stat));
+            }
+            this->lock();
+            const_cast<TlmValue&>(entry.getValue()).updated = false;
+            this->unLock();
+            entriesProcessed++;
         }
-
-        entriesProcessed++;
     }
-
-    this->lock();
-    // Clear the proccesed inactive buffer.
-    inactiveMap.clear();
-    this->unLock();
 
     // send remnant entries
     if (pkt.getNumEntries() > 0) {
