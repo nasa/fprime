@@ -41,8 +41,7 @@ class FatalHandlerComponentImpl final : public FatalHandlerComponentBase {
     //!
     void FatalReceive_handler(const FwIndexType portNum, /*!< The port number*/
                               FwEventIdType Id,          /*!< The ID of the FATAL event*/
-                              const Fw::LogBuffer& args  /*!< args of the FATAL event (i.e line number)*/
-
+                              const Fw::LogBuffer& args  /*!< Serialized arguments of the FATAL event*/
     );
 };
 

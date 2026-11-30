@@ -1,9 +1,9 @@
 module Svc {
 
-  @ Fatal announce port with FATAL Event ID
+  @ Announces a FATAL event with its ID and serialized arguments
   port FatalEvent(
                    Id: FwEventIdType @< The ID of the FATAL event
-                   args: Fw.LogBuffer @< args of the event (i.e line number, file)
+                   args: Fw.LogBuffer @< Serialized arguments of the FATAL event
                  )
 
 }

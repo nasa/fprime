@@ -37,9 +37,10 @@ void EventManagerTester::from_PktSend_handler(const FwIndexType portNum,  //!< T
     this->m_receivedPacket = true;
 }
 
-void EventManagerTester::from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
-                                                    FwEventIdType Id,            //!< The ID of the FATAL event
-                                                    const Fw::LogBuffer& args
+void EventManagerTester::from_FatalAnnounce_handler(
+    const FwIndexType portNum,  //!< The port number
+    FwEventIdType Id,           //!< The ID of the FATAL event
+    const Fw::LogBuffer& args   //!< Serialized arguments of the FATAL event
 ) {
     this->m_receivedFatalEvent = true;
     this->m_fatalID = Id;

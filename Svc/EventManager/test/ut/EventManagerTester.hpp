@@ -34,9 +34,10 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
                               Fw::ComBuffer& data,        //!< Buffer containing packet data
                               U32 context                 //!< context (not used)
                               ) override;
-    void from_FatalAnnounce_handler(const FwIndexType portNum,            //!< The port number
-                                    FwEventIdType Id,                     //!< The ID of the FATAL event
-                                    const Fw::LogBuffer& args) override;  //!< Args of the FATAL event (i.e line number)
+    void from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
+                                    FwEventIdType Id,           //!< The ID of the FATAL event
+                                    const Fw::LogBuffer& args   //!< Serialized arguments of the FATAL event
+                                    ) override;
 
     Svc::EventManager& m_impl;
 
