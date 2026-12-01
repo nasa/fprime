@@ -16,6 +16,8 @@
 
 #include <Fw/Com/ComPacket.hpp>
 #include <algorithm>
+#include <atomic>
+#include <thread>
 namespace Svc {
 
 // ----------------------------------------------------------------------
@@ -1034,6 +1036,75 @@ void TlmPacketizerTester ::getChannelValueTest() {
     // should not have a value
     ASSERT_EQ(val.getSize(), 0);
     ASSERT_EQ(valid, Fw::TlmValid::INVALID);
+}
+
+//! concurrent receive and get test
+//!
+void TlmPacketizerTester ::concurrentTlmRecvTlmGetTest() {
+    this->stockConfiguration();
+    this->component.setPacketList(packetList, ignore, 2);
+
+    // Both ports are sync inputs, so TlmRecv_handler and TlmGet_handler run on the calling
+    // thread and a deployment may invoke them concurrently. TlmRecv_handler publishes the
+    // value and sets TlmEntry::hasValue under m_lock; TlmGet_handler must read that flag
+    // under the same lock, otherwise the two accesses race. This test is intended to be run
+    // under ThreadSanitizer, which reports the race; the checks below hold for every
+    // interleaving and only catch an inconsistent result.
+    constexpr FwChanIdType channel = 10;
+    constexpr FwSizeType channelSize = 4;
+    constexpr U32 iterations = 2000;
+
+    std::atomic<bool> start(false);
+    std::atomic<U32> ready(0);
+
+    std::thread recvThread([&]() {
+        Fw::Time timeIn(123, 456);
+        Fw::TlmBuffer valIn;
+        EXPECT_EQ(Fw::FW_SERIALIZE_OK, valIn.serializeFrom(static_cast<I32>(789)));
+        ready.fetch_add(1);
+        while (!start.load(std::memory_order_acquire)) {
+        }
+        for (U32 iteration = 0; iteration < iterations; iteration++) {
+            this->invoke_to_TlmRecv(0, channel, timeIn, valIn);
+        }
+    });
+
+    std::thread getThread([&]() {
+        Fw::Time time;
+        Fw::TlmBuffer val;
+        ready.fetch_add(1);
+        while (!start.load(std::memory_order_acquire)) {
+        }
+        for (U32 iteration = 0; iteration < iterations; iteration++) {
+            const Fw::TlmValid valid = this->invoke_to_TlmGet(0, channel, time, val);
+            if (valid == Fw::TlmValid::VALID) {
+                // a value was reported, so the buffer must hold the whole channel
+                EXPECT_EQ(val.getSize(), channelSize);
+                I32 readBack = 0;
+                EXPECT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+                EXPECT_EQ(readBack, 789);
+            } else {
+                // no value was reported, so the buffer must have been reset
+                EXPECT_EQ(val.getSize(), static_cast<FwSizeType>(0));
+            }
+        }
+    });
+
+    while (ready.load() < 2) {
+        std::this_thread::yield();
+    }
+    start.store(true, std::memory_order_release);
+    recvThread.join();
+    getThread.join();
+
+    // once both threads are done the value must be readable
+    Fw::Time time;
+    Fw::TlmBuffer val;
+    ASSERT_EQ(this->invoke_to_TlmGet(0, channel, time, val), Fw::TlmValid::VALID);
+    ASSERT_EQ(val.getSize(), channelSize);
+    I32 readBack = 0;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+    ASSERT_EQ(readBack, 789);
 }
 
 //! Configured tlm groups test

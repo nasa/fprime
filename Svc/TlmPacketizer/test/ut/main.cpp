@@ -224,6 +224,12 @@ TEST(TestNominal, GroupSendCommandTest) {
     tester.groupSendCommandTest();
 }
 
+TEST(TestNominal, ConcurrentTlmRecvTlmGetTest) {
+    TEST_CASE(100.1.27, "Concurrent TlmRecv and TlmGet on the same channel");
+    Svc::TlmPacketizerTester tester;
+    tester.concurrentTlmRecvTlmGetTest();
+}
+
 int main(int argc, char* argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
