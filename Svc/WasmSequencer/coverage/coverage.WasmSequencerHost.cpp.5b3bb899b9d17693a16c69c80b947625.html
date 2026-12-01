@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-30 21:20:53</td>
+      <td>2026-12-01 21:19:05</td>
     </tr>
   </table>
 </div>
@@ -70,7 +70,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l94">Svc::WasmSequencer::hostFprimeV1(spacewasm_host_t*) (line 94)</a></td><td>called 329 times</td><td>68.0%</td></tr>
+    <tr><td><a href="#l94">Svc::WasmSequencer::hostFprimeV1(spacewasm_host_t*) (line 94)</a></td><td>called 336 times</td><td>68.0%</td></tr>
     <tr><td><a href="#l181">Svc::WasmSequencer::wasmArgs(spacewasm_caller_t*, spacewasm_value_t const*, unsigned long, spacewasm_value_t*) (line 181)</a></td><td>called 1 time</td><td>67.0%</td></tr>
     <tr><td><a href="#l435">Svc::WasmSequencer::wasmAsleep(spacewasm_caller_t*, spacewasm_value_t const*, unsigned long, spacewasm_value_t*) (line 435)</a></td><td>called 2 times</td><td>81.0%</td></tr>
     <tr><td><a href="#l339">Svc::WasmSequencer::wasmCommand(spacewasm_caller_t*, spacewasm_value_t const*, unsigned long, spacewasm_value_t*) (line 339)</a></td><td>called 20 times</td><td>79.0%</td></tr>
@@ -763,7 +763,7 @@
       <td class="lineno"><a id="l94" href="#l94">94</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">WasmSequencer</span><span class="w"> </span><span class="o">::</span><span class="n">hostFprimeV1</span><span class="p">(</span><span class="n">spacewasm_host_t</span><span class="o">*</span><span class="w"> </span><span class="n">host</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -777,7 +777,7 @@
       <td class="lineno"><a id="l96" href="#l96">96</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">module_idx</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -786,18 +786,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_module</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;fprime_v1&quot;</span><span class="p">,</span><span class="w"> </span><span class="mi">12</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">module_idx</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l98" href="#l98">98</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -813,11 +813,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;exit&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -831,7 +831,7 @@
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -847,11 +847,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;panic&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -865,7 +865,7 @@
       <td class="lineno"><a id="l106" href="#l106">106</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -881,11 +881,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;args&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;ii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -899,7 +899,7 @@
       <td class="lineno"><a id="l110" href="#l110">110</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -915,11 +915,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;time&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;ii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -933,7 +933,7 @@
       <td class="lineno"><a id="l114" href="#l114">114</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -949,11 +949,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;tlm&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Iiiii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -967,7 +967,7 @@
       <td class="lineno"><a id="l118" href="#l118">118</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -983,11 +983,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;prm&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;Iii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1001,7 +1001,7 @@
       <td class="lineno"><a id="l122" href="#l122">122</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1017,11 +1017,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;cmd&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;ii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1035,7 +1035,7 @@
       <td class="lineno"><a id="l126" href="#l126">126</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1051,11 +1051,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;event&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;iii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1069,7 +1069,7 @@
       <td class="lineno"><a id="l130" href="#l130">130</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1085,11 +1085,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;rsleep&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;I&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1103,7 +1103,7 @@
       <td class="lineno"><a id="l134" href="#l134">134</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1119,11 +1119,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;asleep&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;I&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1137,7 +1137,7 @@
       <td class="lineno"><a id="l138" href="#l138">138</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1153,11 +1153,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;serial_send&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;iii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1171,7 +1171,7 @@
       <td class="lineno"><a id="l142" href="#l142">142</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -1187,11 +1187,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 329 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 336 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">spacewasm_add_host_function</span><span class="p">(</span><span class="n">host</span><span class="p">,</span><span class="w"> </span><span class="n">module_idx</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;serial_recv&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;iiiii&quot;</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;i&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -1205,14 +1205,14 @@
       <td class="lineno"><a id="l146" href="#l146">146</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">SPACEWASM_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l147" href="#l147">147</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">329</td>
+      <td class="linecount coveredLine">336</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
