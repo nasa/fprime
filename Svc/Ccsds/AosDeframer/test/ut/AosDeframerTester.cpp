@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "AosDeframerTester.hpp"
+#include <limits>
 #include "STest/Random/Random.hpp"
 #include "Svc/Ccsds/Types/AOSHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/AOSTrailerSerializableAc.hpp"
@@ -1197,6 +1198,52 @@ void AosDeframerTester::testEppSizeOverflowHeaderSpansFrame() {
 
     // In the overflow case, the allocation should report failure
     ASSERT_EVENTS_SpanningPacketAllocFailed_SIZE(1);
+}
+
+// ----------------------------------------------------------------------
+// Tests - Regression (data zone byte count exceeding FwIndexType range)
+// ----------------------------------------------------------------------
+
+void AosDeframerTester::testLargeFrameIterationBound() {
+    // The packet extraction loop in extractPackets is bounded by a count of data zone bytes.
+    // Holding that count in an FwIndexType narrows it once the data zone exceeds the range of
+    // FwIndexType (CWE-197 / CWE-681): the bound becomes negative, the loop body never runs,
+    // and the packet at the First Header Pointer is silently dropped.
+    //
+    // CCSDS 131.0-B permits AOS transfer frames up to 65536 octets, but the default
+    // configuration caps frames at ComCfg::AosMaxFrameFixedSize = 1536, where the narrowing is
+    // unreachable. This test therefore runs only for configurations that raise that cap.
+
+    constexpr FwSizeType frameOverhead =
+        AOSHeader::SERIALIZED_SIZE + M_PDUHeader::SERIALIZED_SIZE + AOSTrailer::SERIALIZED_SIZE;
+    constexpr FwSizeType requiredFrameSize =
+        static_cast<FwSizeType>(std::numeric_limits<FwIndexType>::max()) + frameOverhead + 1;
+
+    if (ComCfg::AosMaxFrameFixedSize < requiredFrameSize) {
+        GTEST_SKIP() << "requires ComCfg::AosMaxFrameFixedSize >= " << requiredFrameSize << ", configured "
+                     << ComCfg::AosMaxFrameFixedSize;
+    }
+
+    // Smallest frame whose data zone is one byte wider than FwIndexType can hold
+    const U32 frameSize = static_cast<U32>(requiredFrameSize);
+    this->component.configure(frameSize, true, ComCfg::SpacecraftId, 0, PvnBitfield::SPP_MASK | PvnBitfield::EPP_MASK);
+
+    // One SPP packet at the First Header Pointer. assembleFrameBuffer fills the remainder of
+    // the data zone with an EPP idle packet, which ends extraction after that one packet.
+    U8 payload[64] = {};
+    const FwSizeType packetSize = this->createSppPacket(payload, 0x108, 8);
+
+    Fw::Buffer buffer =
+        this->assembleFrameBuffer(payload, packetSize, 0, ComCfg::SpacecraftId, 0, 0, 1, true, frameSize);
+    ComCfg::FrameContext context;
+
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // The packet at the First Header Pointer must be extracted from a data zone that is wider
+    // than the range of FwIndexType
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    this->assertDataOutVcId(0);
 }
 
 }  // namespace Ccsds

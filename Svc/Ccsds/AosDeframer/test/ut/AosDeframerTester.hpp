@@ -205,6 +205,11 @@ class AosDeframerTester final : public AosDeframerGTestBase {
     //! accumulation path in appendToSpanningPacket.
     void testEppSizeOverflowHeaderSpansFrame();
 
+    //! Regression test: the packet extraction iteration bound must hold a data zone byte
+    //! count without narrowing (CWE-197 / CWE-681). Skipped unless the configured maximum
+    //! frame size is large enough for a data zone that exceeds the range of FwIndexType.
+    void testLargeFrameIterationBound();
+
   private:
     // ----------------------------------------------------------------------
     // From-port handlers (allocator support for spanning packets)
@@ -238,6 +243,7 @@ class AosDeframerTester final : public AosDeframerGTestBase {
     //! \param vcCount Virtual Channel Frame Count
     //! \param tfvn Transfer Frame Version Number
     //! \param includeFecf Whether to include FECF
+    //! \param testFrameSize Total frame size in bytes including the FECF
     //! \return Assembled frame buffer
     Fw::Buffer assembleFrameBuffer(U8* payload,
                                    FwSizeType payloadLength,
@@ -246,7 +252,8 @@ class AosDeframerTester final : public AosDeframerGTestBase {
                                    U8 vcid = 0,
                                    U32 vcCount = 0,
                                    U8 tfvn = 1,
-                                   bool includeFecf = true);
+                                   bool includeFecf = true,
+                                   U32 testFrameSize = TEST_FRAME_SIZE);
 
     //! Create an SPP packet in the buffer
     //! \param buffer Destination buffer
