@@ -174,9 +174,12 @@ event HostFunctionInvalidSeverity(
     format "Guest event at invalid/forbidden severity '{}': {}"
 
 @ A sequence is starting after the main entrypoint was invoked
-event SequenceStarting(index: ModuleIdx) \
+event SequenceStarting(
+    index: ModuleIdx
+    name: string size FileNameStringSize @< As reported by SeqName: the module name, or the file name without .wasm
+) \
     severity activity high \
-    format "Sequence at index {} finished starting"
+    format "Sequence at index {} ({}) starting"
 
 @ The interpreter ran a program to completion
 event SequenceSucceeded(index: ModuleIdx) \
@@ -231,6 +234,36 @@ event SequenceHostFailure(
 ) \
     severity warning high \
     format "Sequence at index {} failed during {}: {} while awaiting host function {}"
+
+@ A command sent by the sequence completed successfully. `pcs` is the guest call
+@ stack at the command, innermost first, padded with zeros past the outermost frame.
+event CommandComplete(
+    $opcode: FwOpcodeType
+    pcs: PcBacktrace
+) \
+    severity activity low \
+    format "Command (opcode {}) complete at {}"
+
+@ A command sent by the sequence completed with an error. `pcs` is the guest call
+@ stack at the command, innermost first, padded with zeros past the outermost frame.
+event CommandError(
+    $opcode: FwOpcodeType
+    response: Fw.CmdResponse
+    pcs: PcBacktrace
+) \
+    severity warning high \
+    format "Command (opcode {}) completed with error {} at {}"
+
+@ The guest call stack at a telemetry or parameter host call, or at a trap
+@ (hostFunction NONE). `depth` is the full stack depth; only the innermost
+@ BACKTRACE_DEPTH PCs are carried in `pcs` and the rest of the array is zero.
+event SequenceBacktrace(
+    hostFunction: HostFunction
+    depth: U32
+    pcs: PcBacktrace
+) \
+    severity diagnostic \
+    format "Backtrace at host function {} (depth {}): {}"
 
 @ Execution was paused at a breakpoint
 event SequencePaused() severity activity high format "Sequence execution paused"

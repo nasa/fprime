@@ -966,6 +966,7 @@ TEST_F(WasmSequencerTester, EventBadSeverityReported) {
 
 TEST_F(WasmSequencerTester, TelemetryRead) {
     REQUIREMENT("WASM-SEQ-012");
+    REQUIREMENT("WASM-SEQ-026");
     U8 raw[4] = {0x11, 0x22, 0x33, 0x44};
     this->nextTlmValue = Fw::TlmBuffer(raw, sizeof raw);
     this->nextTlmTime = Fw::Time(1000, 2000);
@@ -982,6 +983,10 @@ TEST_F(WasmSequencerTester, TelemetryRead) {
     this->assertSequenceFailureCount(0);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
+    // The read reports its calling frame (main only)
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::TELEMETRY);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
 }
 
 TEST_F(WasmSequencerTester, TelemetryReadPortNotConnectedTraps) {
@@ -1210,6 +1215,7 @@ TEST_F(WasmSequencerTester, TelemetryUndersizedRequestFails) {
 
 TEST_F(WasmSequencerTester, ParameterRead) {
     REQUIREMENT("WASM-SEQ-012");
+    REQUIREMENT("WASM-SEQ-026");
     U8 raw[4] = {0xAA, 0xBB, 0xCC, 0xDD};
     this->nextPrmValue = Fw::ParamBuffer(raw, sizeof raw);
     this->nextPrmId = 7;
@@ -1225,6 +1231,10 @@ TEST_F(WasmSequencerTester, ParameterRead) {
     this->assertSequenceFailureCount(0);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
+    // The read reports its calling frame (main only)
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::PARAMETER);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
 }
 
 TEST_F(WasmSequencerTester, ParameterReadValueMismatchTraps) {
@@ -1466,9 +1476,9 @@ TEST_F(WasmSequencerTester, TelemetrySuccessCountAndName) {
     ASSERT_TLM_SeqName(0, "empty");
 
     // SequenceStarting fires exactly once per RUN and carries the started module's
-    // index (module 0 here). Previously this event was only ever asserted _SIZE(0).
+    // index (module 0 here) and its SeqName.
     ASSERT_EVENTS_SequenceStarting_SIZE(1);
-    ASSERT_EVENTS_SequenceStarting(0, 0);
+    ASSERT_EVENTS_SequenceStarting(0, 0, "empty");
 }
 
 TEST_F(WasmSequencerTester, TelemetrySuccessCountAccumulates) {
@@ -1504,6 +1514,26 @@ TEST_F(WasmSequencerTester, TelemetryLoadNameRecordsModuleName) {
     this->flushTelemetry();
 
     ASSERT_TLM_SeqName(0, "mod");
+}
+
+TEST_F(WasmSequencerTester, InvokeStartsUnderInvokedModuleName) {
+    REQUIREMENT("WASM-SEQ-020");
+    // Two modules in the store: INVOKE names the one that runs, in SequenceStarting
+    // and SeqName, rather than whichever was loaded last.
+    StagedAsset file_asset(*this, "empty.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_LOAD(0, 310, file, Fw::CmdStringArg("first"));
+    this->dispatchUntilControllerState(ControllerState::READY);
+    this->sendCmd_LOAD(0, 311, file, Fw::CmdStringArg("second"));
+    this->dispatchAll();
+
+    this->sendCmd_INVOKE(0, 312, Fw::CmdStringArg("first"), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceStarting_SIZE(1);
+    ASSERT_EVENTS_SequenceStarting(0, 0, "first");
+    this->flushTelemetry();
+    ASSERT_TLM_SeqName(0, "first");
 }
 
 TEST_F(WasmSequencerTester, TelemetryFailedCount) {
@@ -5082,6 +5112,94 @@ TEST_F(WasmSequencerTester, GlobalGetSetWhileSequencePaused) {
     // Let the sequence finish so the component tears down cleanly.
     this->sendCmd_CANCEL(0, 128);
     this->dispatchUntilControllerState(ControllerState::IDLE);
+}
+
+TEST_F(WasmSequencerTester, BacktraceAtCommandAndTrap) {
+    REQUIREMENT("WASM-SEQ-026");
+    // main -> outer -> inner: inner sends a command, then traps.
+    StagedAsset file_asset(*this, "backtrace.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 400, file, BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
+
+    // A command reports its call stack when its response comes back, not on dispatch
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    ASSERT_EVENTS_CommandComplete_SIZE(0);
+
+    this->invoke_to_cmdResponseIn(0, 0, this->lastCmdContext(), Fw::CmdResponse::OK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_CommandComplete_SIZE(1);
+    ASSERT_EVENTS_CommandError_SIZE(0);
+    const auto& atCmd = this->eventHistory_CommandComplete->at(0);
+    ASSERT_EQ(atCmd.opcode, static_cast<FwOpcodeType>(0));
+    // Three distinct frames, and the unused slots are zero
+    ASSERT_NE(atCmd.pcs[0], 0u);
+    ASSERT_NE(atCmd.pcs[0], atCmd.pcs[1]);
+    ASSERT_NE(atCmd.pcs[1], atCmd.pcs[2]);
+    for (FwSizeType i = 3; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(atCmd.pcs[i], 0u);
+    }
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    const auto& atTrap = this->eventHistory_SequenceBacktrace->at(0);
+    ASSERT_EQ(atTrap.hostFunction, WasmSequencer_HostFunction::NONE);
+    ASSERT_EQ(atTrap.depth, 3u);
+    // The trap is later in the same function; the callers are the same call sites
+    ASSERT_GT(atTrap.pcs[0], atCmd.pcs[0]);
+    ASSERT_EQ(atTrap.pcs[1], atCmd.pcs[1]);
+    ASSERT_EQ(atTrap.pcs[2], atCmd.pcs[2]);
+}
+
+TEST_F(WasmSequencerTester, CommandErrorCarriesResponseAndBacktrace) {
+    REQUIREMENT("WASM-SEQ-026");
+    StagedAsset file_asset(*this, "backtrace.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 403, file, BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
+
+    this->invoke_to_cmdResponseIn(0, 0, this->lastCmdContext(), Fw::CmdResponse::EXECUTION_ERROR);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_CommandComplete_SIZE(0);
+    ASSERT_EVENTS_CommandError_SIZE(1);
+    const auto& error = this->eventHistory_CommandError->at(0);
+    ASSERT_EQ(error.opcode, static_cast<FwOpcodeType>(0));
+    ASSERT_EQ(error.response, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_NE(error.pcs[0], 0u);
+    ASSERT_NE(error.pcs[2], 0u);
+}
+
+TEST_F(WasmSequencerTester, BacktraceTruncatesDeepStack) {
+    REQUIREMENT("WASM-SEQ-026");
+    // 13 frames deep (main + 12 recursions) at the trap; the event holds the innermost BACKTRACE_DEPTH
+    StagedAsset file_asset(*this, "backtrace_deep.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 401, file, BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    const auto& bt = this->eventHistory_SequenceBacktrace->at(0);
+    ASSERT_EQ(bt.hostFunction, WasmSequencer_HostFunction::NONE);
+    ASSERT_EQ(bt.depth, 13u);
+    // Every recursive frame is called from the same call site
+    for (FwSizeType i = 2; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(bt.pcs[i], bt.pcs[1]);
+    }
+}
+
+TEST_F(WasmSequencerTester, NoBacktraceOnCleanExit) {
+    REQUIREMENT("WASM-SEQ-026");
+    StagedAsset file_asset(*this, "exit0.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 402, file, BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
 }
 
 }  // namespace Svc

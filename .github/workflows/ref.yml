@@ -107,6 +107,29 @@ jobs:
       # which needs the compiler's wasm extra (LLVM and wasm-ld) on top of the pinned package
       - name: "Install the Fpy wasm backend"
         run: pip3 install "fprime-fpy[wasm]"
+      # The Rust integration test (Ref/test/int/test_rust.py) builds the crate in Ref/test/int/rust
+      # with fprime-wasm, which also resolves the sequence's backtraces. Use the prebuilt release.
+      - name: "Install fprime-wasm"
+        env:
+          FPRIME_WASM_VERSION: "v0.2.0-rc.1"
+        run: |
+          rustup target add wasm32v1-none
+          case "${RUNNER_OS}-${RUNNER_ARCH}" in
+            Linux-X64)   target=x86_64-unknown-linux-musl ;;
+            Linux-ARM64) target=aarch64-unknown-linux-musl ;;
+            macOS-X64)   target=x86_64-apple-darwin ;;
+            macOS-ARM64) target=aarch64-apple-darwin ;;
+            *) echo "No fprime-wasm release for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
+          esac
+          name="fprime-wasm-${FPRIME_WASM_VERSION}-${target}"
+          url="https://github.com/fprime-community/fprime-wasm/releases/download/${FPRIME_WASM_VERSION}"
+          curl -sSfLO "${url}/${name}.tar.gz"
+          curl -sSfLO "${url}/${name}.tar.gz.sha256"
+          shasum -a 256 -c "${name}.tar.gz.sha256"
+          tar xzf "${name}.tar.gz"
+          mkdir -p "${HOME}/.local/bin"
+          install -m 755 "${name}/fprime-wasm" "${HOME}/.local/bin/fprime-wasm"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
       - name: "Download Build Artifacts"
         uses: actions/download-artifact@v8
         with:

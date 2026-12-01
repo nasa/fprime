@@ -20,6 +20,10 @@ module Svc {
         @ instructions to execute per interpreter cycle
         dictionary constant DEFAULT_INSTRUCTION_FUEL = 1000
 
+        @ Maximum number of interpreter PCs (call-stack frames, innermost first)
+        @ carried by the SequenceBacktrace event. Deeper stacks are truncated.
+        dictionary constant BACKTRACE_DEPTH = 4
+
         @ Maximum number of serialOut ports per WasmSequencer instance.
         @ Each index may specify a distinct purpose.
         @ This contract is specified by the topology connection per-sequencer instance

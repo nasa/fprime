@@ -64,6 +64,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_spin(
             break;
         }
         case SPACEWASM_RUN_TRAP:
+            // The trap PC is only kept until the IDLE-entry reset, so record it now.
+            // A clean fprime.exit is not a fault and carries no backtrace.
+            if (this->m_exit.reason != WasmSequencer_ExitReason::HOST_EXIT) {
+                this->logBacktrace(WasmSequencer_HostFunction::NONE);
+            }
+
             // Filter out HOST traps due to exit/panic. These host functions just use trap as a mechanism
             // to kill the interpreter.
             if (trap == SPACEWASM_TRAP_HOST && (this->m_exit.reason == WasmSequencer_ExitReason::HOST_EXIT ||
@@ -199,9 +205,11 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             this->dispatchCommand();
             break;
         case WasmSequencer_HostFunction::TELEMETRY:
+            this->logBacktrace(WasmSequencer_HostFunction::TELEMETRY);
             this->dispatchTelemetry();
             break;
         case WasmSequencer_HostFunction::PARAMETER:
+            this->logBacktrace(WasmSequencer_HostFunction::PARAMETER);
             this->dispatchParameter();
             break;
         case WasmSequencer_HostFunction::EVENT:

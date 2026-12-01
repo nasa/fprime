@@ -1,0 +1,43 @@
+[package]
+name = "ref_int_sequences"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+wasm = []
+
+[dependencies]
+fprime_core = "0.2.0-rc.1"
+
+[build-dependencies]
+fprime_build = "0.2.0-rc.1"
+
+[dev-dependencies]
+fprime_test = "0.2.0-rc.1"
+
+[lib]
+test = false
+bench = false
+
+[[bin]]
+name = "host_calls"
+required-features = ["wasm"]
+test = false
+bench = false
+
+[[bin]]
+name = "panics"
+required-features = ["wasm"]
+test = false
+bench = false
+
+# Optimized for smallest size
+[profile.release]
+lto = true
+opt-level = "s"
+codegen-units = 1
+panic = "abort"
+# Kept in `<sequence>.sym` for `fprime-wasm backtrace`; the `.wasm` is built without it.
+debug = true
+strip = false

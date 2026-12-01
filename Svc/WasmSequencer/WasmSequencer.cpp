@@ -11,7 +11,6 @@
 #include "Fw/Types/LinearBufferTemplate.hpp"
 #include "Fw/Types/Serializable.hpp"
 #include "Fw/Types/SuccessEnumAc.hpp"
-#include "Os/Mutex.hpp"
 #include "Svc/Seq/BlockStateEnumAc.hpp"
 #include "Svc/Seq/SeqArgsSerializableAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_CommandRequestSerializableAc.hpp"
@@ -267,11 +266,21 @@ void WasmSequencer ::cmdResponseIn_handler(FwIndexType portNum,
         return;
     }
 
+    // The engine is still paused on the guest's `cmd` call, so its call stack names
+    // the source line that sent this command
+    WasmSequencer_PcBacktrace pcs;
+    U32 depth = 0;
+    const bool haveBacktrace = this->readBacktrace(pcs, depth);
+    FW_ASSERT(haveBacktrace);
+
     this->m_pendingHostFunction.clear();
 
-    // Track commands that came back with a non-OK response.
-    if (response != Fw::CmdResponse::OK) {
+    if (response == Fw::CmdResponse::OK) {
+        this->log_ACTIVITY_LO_CommandComplete(CmdDispatcherCfg::getEventOpcode(opCode), pcs);
+    } else {
+        // Track commands that came back with a non-OK response.
         this->m_tlm.commandsFailed++;
+        this->log_WARNING_HI_CommandError(CmdDispatcherCfg::getEventOpcode(opCode), response, pcs);
     }
 
     this->interpreter_sendSignal_hostResumeI32(static_cast<I32>(response.e));

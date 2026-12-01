@@ -35,6 +35,12 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_processInvo
         this->log_WARNING_LO_ModuleNotFound(value.get_moduleName());
         this->controller_sendSignal_invokeFailed(value.get_context());
     } else {
+        // A module loaded under a name runs under that name; an unnamed one (RUN, or LOAD
+        // with no name) keeps the file name its load recorded
+        if (value.get_moduleName().length() > 0) {
+            this->m_tlm.sequenceName = value.get_moduleName();
+        }
+
         Svc::WasmSequencer_RequestContext context = value.get_context();
         context.set_moduleIdx(static_cast<WasmSequencer_ModuleIdx>(moduleIdx));
         this->controller_sendSignal_invoked(context);
@@ -347,7 +353,7 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_reportModul
     SmId smId,
     Svc_WasmSequencer_ControllerStateMachine::Signal signal,
     const Svc::WasmSequencer_RequestContext& value) {
-    this->log_ACTIVITY_HI_SequenceStarting(value.get_moduleIdx());
+    this->log_ACTIVITY_HI_SequenceStarting(value.get_moduleIdx(), this->m_tlm.sequenceName);
     if (value.get_source() == Svc::WasmSequencer_SignalSource::COMMAND_RUN ||
         value.get_source() == Svc::WasmSequencer_SignalSource::PORT_RUN) {
         if (this->isConnected_seqStartOut_OutputPort(0)) {

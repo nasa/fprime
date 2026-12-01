@@ -915,6 +915,16 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     //! Release control of the spacewasm global allocator on this WasmSequence
     void releaseAllocatorLock();
 
+    //! Read the engine's current call stack (spacewasm_backtrace) into `pcs`,
+    //! innermost first and zero-padded, and its full depth into `depth`.
+    //! Returns false when the engine has no call stack.
+    bool readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) const;
+
+    //! Emit the SequenceBacktrace event with the engine's current call stack.
+    //! `kind` is the host function being serviced, or NONE after a trap. A
+    //! no-op when the engine has no call stack.
+    void logBacktrace(WasmSequencer_HostFunction::T kind);
+
     //! Map a spacewasm_trap_t onto the TrapReason event enum.
     static Svc::WasmSequencer_TrapReason::T mapTrapReason(spacewasm_trap_t trap);
 

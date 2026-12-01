@@ -1,0 +1,61 @@
+# ref_int_sequences
+
+Rust sequences for the Ref deployment's integration tests, built with
+[`fprime-wasm`](https://github.com/fprime-community/fprime-wasm) and run on board by
+`Ref.wasmSeq` (`Svc::WasmSequencer`). `../test_rust.py` builds this crate against the
+running deployment's dictionary, uplinks and runs its sequences, and checks what they
+report.
+
+## Dependencies
+
+```shell
+rustup target add wasm32v1-none
+cargo binstall fprime-wasm   # or `cargo install fprime-wasm`
+```
+
+`wasm-opt` is optional; without it release builds are only stripped.
+
+## Dictionary
+
+`build.rs` generates the sequences' typed API from the Ref dictionary named by
+`REF_DICTIONARY`, which `test_rust.py` sets to the one the GDS is running with. Without
+it, the first `TestDeploymentsProject/build-artifacts/*/Ref/dict/RefTopologyDictionary.json`
+is used, so build Ref (`fprime-util build` in `TestDeploymentsProject`) first.
+
+## Sequences
+
+Each sequence in `src/bin/` has a ground test in `tests/` and a live test in
+`../test_rust.py`, which runs it on `Ref.wasmSeq`.
+
+| Sequence     | What it does                                                                 | Live test         |
+| ------------ | ---------------------------------------------------------------------------- | ----------------- |
+| `host_calls` | Every kind of host call: commands (one refused), telemetry, a parameter, time, sleep, events | `test_host_calls` |
+| `panics`     | A command refused in `Checked` mode, which panics the sequence               | `test_panics`     |
+
+A line ending in `// backtrace: <KIND>...` makes a call the sequencer reports a call
+stack for. The live test resolves that call stack through the sequence's `.sym` and
+checks it names the marked line. The kinds are `COMMAND` and `COMMAND_ERROR`
+(`CommandComplete` / `CommandError`), and `TELEMETRY`, `PARAMETER` and `TRAP`
+(`SequenceBacktrace`). Keep each marked call on a single line.
+
+`fprime-wasm add <name>` adds a sequence and a template for its ground test.
+
+## Ground tests
+
+```shell
+fprime-wasm test     # every test in tests/, on the ground interpreter
+fprime-wasm verify   # load each sequence against sequencer.toml, as LOAD would
+```
+
+`sequencer.toml` matches `Ref.wasmSeq`'s configuration in `Ref/Top/instances.fpp`
+(`Svc::WasmSequencer::Config()` defaults).
+
+## Resolving a backtrace
+
+```shell
+fprime-wasm backtrace <sequence> --pc <pc>,<pc>,...
+```
+
+Names the source lines for the PCs a `CommandComplete`, `CommandError` or
+`SequenceBacktrace` event carries, using the
+`target/wasm32v1-none/release/<sequence>.sym` built with the `.wasm`.
