@@ -7,6 +7,7 @@
 #include <Os/SandboxedFile.hpp>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 
 // ======================================================================
 // SandboxedFile tests
@@ -104,6 +105,48 @@ TEST_F(SandboxedFileTest, WriteAndRead) {
     ASSERT_EQ(Os::File::OP_OK, status);
     ASSERT_EQ(sizeof(writeData), readSize);
     ASSERT_EQ(0, std::memcmp(writeData, readData, sizeof(writeData)));
+    file.close();
+}
+
+// seek_absolute positions the file pointer like an absolute seek for offsets that the signed
+// seek type can hold
+TEST_F(SandboxedFileTest, SeekAbsoluteWithinSignedRange) {
+    Os::SandboxedFile file;
+    file.configure("/tmp/sandbox_test/");
+    auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
+    ASSERT_EQ(Os::File::OP_OK, status);
+
+    const U8 writeData[] = {0x01, 0x02, 0x03, 0x04};
+    FwSizeType writeSize = sizeof(writeData);
+    status = file.write(writeData, writeSize, Os::File::WAIT);
+    ASSERT_EQ(Os::File::OP_OK, status);
+
+    const FwSizeType offset = 2;
+    status = file.seek_absolute(offset);
+    ASSERT_EQ(Os::File::OP_OK, status);
+    FwSizeType position = 0;
+    status = file.position(position);
+    ASSERT_EQ(Os::File::OP_OK, status);
+    ASSERT_EQ(offset, position);
+    file.close();
+}
+
+// An offset beyond the range of the signed seek type must be reported through a status rather
+// than through the absolute-seek assertion. Filesystems are free to reject it.
+TEST_F(SandboxedFileTest, SeekAbsoluteBeyondSignedRange) {
+    Os::SandboxedFile file;
+    file.configure("/tmp/sandbox_test/");
+    auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
+    ASSERT_EQ(Os::File::OP_OK, status);
+
+    const FwSizeType offset = static_cast<FwSizeType>(std::numeric_limits<FwSignedSizeType>::max()) + 1;
+    status = file.seek_absolute(offset);
+    if (status == Os::File::OP_OK) {
+        FwSizeType position = 0;
+        status = file.position(position);
+        ASSERT_EQ(Os::File::OP_OK, status);
+        ASSERT_EQ(offset, position);
+    }
     file.close();
 }
 

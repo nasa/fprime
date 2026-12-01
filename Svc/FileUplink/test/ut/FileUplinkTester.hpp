@@ -71,6 +71,10 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //!
     void packetOutOfBounds();
 
+    //! Send a DATA packet whose offset exceeds the range of the signed seek type
+    //!
+    void dataPacketOffsetBeyondSignedRange();
+
     //! Send a file with an out-of-order packet
     //!
     void packetOutOfOrder();

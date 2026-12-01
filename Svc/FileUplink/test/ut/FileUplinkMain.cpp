@@ -44,6 +44,11 @@ TEST(FileUplink, PacketOutOfBounds) {
     tester.packetOutOfBounds();
 }
 
+TEST(FileUplink, DataPacketOffsetBeyondSignedRange) {
+    Svc::FileUplinkTester tester;
+    tester.dataPacketOffsetBeyondSignedRange();
+}
+
 TEST(FileUplink, PacketOutOfOrder) {
     Svc::FileUplinkTester tester;
     tester.packetOutOfOrder();

@@ -13,7 +13,9 @@
 #include <unistd.h>
 #include <cerrno>
 #include <cstring>
+#include <limits>
 
+#include <Fw/Types/Assert.hpp>
 #include <Os/FilePathUtils.hpp>
 #include "FileUplinkTester.hpp"
 #include "Fw/Com/ComPacket.hpp"
@@ -21,6 +23,39 @@
 #define INSTANCE 0
 #define MAX_HISTORY_SIZE 10
 #define QUEUE_DEPTH 10
+
+namespace {
+//! Records framework assertions instead of taking the fatal path, so that a test can check
+//! that an input packet never triggers one
+class AssertRecorder : public Fw::AssertHook {
+  public:
+    void reportAssert(FILE_NAME_ARG file,
+                      FwSizeType lineNo,
+                      FwSizeType numArgs,
+                      FwAssertArgType arg1,
+                      FwAssertArgType arg2,
+                      FwAssertArgType arg3,
+                      FwAssertArgType arg4,
+                      FwAssertArgType arg5,
+                      FwAssertArgType arg6) override {
+        (void)file;
+        (void)lineNo;
+        (void)numArgs;
+        (void)arg1;
+        (void)arg2;
+        (void)arg3;
+        (void)arg4;
+        (void)arg5;
+        (void)arg6;
+        this->m_asserted = true;
+    }
+    void doAssert() override {}
+    bool asserted() const { return this->m_asserted; }
+
+  private:
+    bool m_asserted = false;
+};
+}  // namespace
 
 namespace Svc {
 
@@ -258,6 +293,39 @@ void FileUplinkTester ::packetOutOfBounds() {
 
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_PacketOutOfBounds(0, 1, destPath);
+
+    this->removeFile(destPath);
+}
+
+void FileUplinkTester ::dataPacketOffsetBeyondSignedRange() {
+    // A DATA packet carries its destination offset as an unsigned U32, while file seek
+    // operations take the signed FwSignedSizeType. In configurations whose signed type cannot
+    // hold the whole U32 range, such an offset must be handled through a status path instead of
+    // tripping the absolute-seek assertion in Os::File::seek.
+    constexpr FwSizeType signedMax = static_cast<FwSizeType>(std::numeric_limits<FwSignedSizeType>::max());
+    if (signedMax >= static_cast<FwSizeType>(std::numeric_limits<U32>::max())) {
+        GTEST_SKIP() << "FwSignedSizeType holds every U32 packet offset in this configuration";
+    }
+
+    const char* const sourcePath = "source.bin";
+    const char* const destPath = "dest.bin";
+    // Smallest offset that the signed seek argument cannot represent: 0x80000000 for I32
+    const size_t byteOffset = static_cast<size_t>(signedMax) + 1;
+    const size_t fileSize = byteOffset + PACKET_SIZE;
+
+    AssertRecorder assertRecorder;
+    assertRecorder.registerHook();
+    this->sendStartPacket(sourcePath, destPath, fileSize);
+    U8 packetData[PACKET_SIZE] = {0, 1, 2, 3, 4};
+    this->sendDataPacket(byteOffset, packetData);
+    assertRecorder.deregisterHook();
+
+    // The offset lies inside the declared file size. Whether the platform can seek that far is
+    // a separate question, since a configuration with a 32-bit FwSignedSizeType usually goes
+    // with a 32-bit platform offset type. Either way the packet must not reach an internal
+    // assertion, and the component must still be receiving data.
+    EXPECT_FALSE(assertRecorder.asserted());
+    ASSERT_EQ(FileUplink::DATA, this->component.m_receiveMode);
 
     this->removeFile(destPath);
 }

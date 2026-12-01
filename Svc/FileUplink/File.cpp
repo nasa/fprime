@@ -36,7 +36,7 @@ Os::File::Status FileUplink::File::open(const Fw::FilePacket::StartPacket& start
 
 Os::File::Status FileUplink::File::write(const U8* const data, const U32 byteOffset, const U32 length) {
     Os::File::Status status;
-    status = this->osFile.seek(byteOffset, Os::File::SeekType::ABSOLUTE);
+    status = this->osFile.seek_absolute(byteOffset);
     if (status != Os::File::OP_OK) {
         return status;
     }
