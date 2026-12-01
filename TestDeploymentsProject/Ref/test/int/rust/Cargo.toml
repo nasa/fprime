@@ -8,13 +8,13 @@ publish = false
 wasm = []
 
 [dependencies]
-fprime_core = "0.2.0-rc.1"
+fprime_core = "0.2.0-rc.2"
 
 [build-dependencies]
-fprime_build = "0.2.0-rc.1"
+fprime_build = "0.2.0-rc.2"
 
 [dev-dependencies]
-fprime_test = "0.2.0-rc.1"
+fprime_test = "0.2.0-rc.2"
 
 [lib]
 test = false

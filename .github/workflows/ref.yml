@@ -111,7 +111,7 @@ jobs:
       # with fprime-wasm, which also resolves the sequence's backtraces. Use the prebuilt release.
       - name: "Install fprime-wasm"
         env:
-          FPRIME_WASM_VERSION: "v0.2.0-rc.1"
+          FPRIME_WASM_VERSION: "v0.2.0-rc.2"
         run: |
           rustup target add wasm32v1-none
           case "${RUNNER_OS}-${RUNNER_ARCH}" in

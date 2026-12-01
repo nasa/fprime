@@ -68,7 +68,9 @@ class Run:
     def named(self, name):
         """This run's events from the sequencer with the given short name"""
         full = f"{SEQUENCER}.{name}"
-        return [event for event in self.events if event.template.get_full_name() == full]
+        return [
+            event for event in self.events if event.template.get_full_name() == full
+        ]
 
     def describe(self):
         """The sequencer's events, for failure messages"""
@@ -143,7 +145,9 @@ def run_sequence(fprime_test_api, sequence):
             finished and succeeded(outcome),
             fprime_test_api.get_event_test_history().retrieve(start),
         )
-        assert finished, f"{sequence} did not finish within {SEQUENCE_TIMEOUT}s\n{run.describe()}"
+        assert (
+            finished
+        ), f"{sequence} did not finish within {SEQUENCE_TIMEOUT}s\n{run.describe()}"
         return run
     finally:
         if not finished:
@@ -216,9 +220,9 @@ def test_host_calls(fprime_test_api, dictionary):
         ), f"No {event} '{message}'\n{run.describe()}"
 
     # An unnamed RUN is named for the file it was loaded from
-    assert [
-        started.get_args()[1].val for started in run.named("SequenceStarting")
-    ] == [Path(ONBOARD_NAME).stem], run.describe()
+    assert [started.get_args()[1].val for started in run.named("SequenceStarting")] == [
+        Path(ONBOARD_NAME).stem
+    ], run.describe()
 
     assert_backtraces_resolve(dictionary, run)
 

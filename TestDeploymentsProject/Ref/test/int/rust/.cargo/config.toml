@@ -18,5 +18,5 @@ rustflags = [
 # The F Prime release the sequences fly on.
 FPRIME_VERSION = "4.5.0"
 
-# How `wasm-opt` optimises release builds, if it is installed.
+# How `wasm-opt` optimises release builds.
 SPACEWASM_OPT = "--low-memory-unused --converge -Os"

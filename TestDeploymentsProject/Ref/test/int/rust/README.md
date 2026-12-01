@@ -13,7 +13,8 @@ rustup target add wasm32v1-none
 cargo binstall fprime-wasm   # or `cargo install fprime-wasm`
 ```
 
-`wasm-opt` is optional; without it release builds are only stripped.
+`fprime-wasm` carries its own `wasm-opt` and runs it on every release build; set
+`SPACEWASM_WASM_OPT` to run a different one.
 
 ## Dictionary
 
