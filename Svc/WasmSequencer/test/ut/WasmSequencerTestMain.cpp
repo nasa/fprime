@@ -978,6 +978,9 @@ TEST_F(WasmSequencerTester, TelemetryRead) {
     this->nextTlmTime = Fw::Time(1000, 2000);
     this->nextTlmId = 42;
 
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();  // refresh the component's cached parameter value
+
     StagedAsset file_asset(*this, "tlm.wasm");
     const Fw::String& file = file_asset.file();
     this->sendCmd_RUN(0, 70, file, BLOCK);
@@ -1219,6 +1222,30 @@ TEST_F(WasmSequencerTester, TelemetryUndersizedRequestFails) {
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
 }
 
+TEST_F(WasmSequencerTester, ReadBacktraceDisabledByDefault) {
+    REQUIREMENT("WASM-SEQ-026");
+    // READ_BACKTRACE_ENABLED defaults to false: reads succeed but report no call stack
+    U8 tlmRaw[4] = {0x11, 0x22, 0x33, 0x44};
+    this->nextTlmValue = Fw::TlmBuffer(tlmRaw, sizeof tlmRaw);
+    this->nextTlmId = 42;
+    U8 prmRaw[4] = {0xAA, 0xBB, 0xCC, 0xDD};
+    this->nextPrmValue = Fw::ParamBuffer(prmRaw, sizeof prmRaw);
+    this->nextPrmId = 7;
+
+    StagedAsset tlm_asset(*this, "tlm.wasm");
+    this->sendCmd_RUN(0, 71, tlm_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+    StagedAsset prm_asset(*this, "prm.wasm");
+    this->sendCmd_RUN(0, 81, prm_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_from_getTlmChan_SIZE(1);
+    ASSERT_from_getParam_SIZE(1);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(2);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+}
+
 // ----------------------------------------------------------------------
 // Host functions: PARAMETER
 // ----------------------------------------------------------------------
@@ -1229,6 +1256,9 @@ TEST_F(WasmSequencerTester, ParameterRead) {
     U8 raw[4] = {0xAA, 0xBB, 0xCC, 0xDD};
     this->nextPrmValue = Fw::ParamBuffer(raw, sizeof raw);
     this->nextPrmId = 7;
+
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();  // refresh the component's cached parameter value
 
     StagedAsset file_asset(*this, "prm.wasm");
     const Fw::String& file = file_asset.file();

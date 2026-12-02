@@ -4,31 +4,17 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
-[features]
-wasm = []
-
 [dependencies]
-fprime_core = "0.2.0-rc.3"
+fprime_core = "0.2.0-rc.4"
 
 [build-dependencies]
-fprime_build = "0.2.0-rc.3"
+fprime_build = "0.2.0-rc.4"
 
 [dev-dependencies]
-fprime_test = "0.2.0-rc.3"
+fprime_test = "0.2.0-rc.4"
 
+# Each `src/bin/<name>.rs` is a sequence, found by Cargo without a `[[bin]]` entry
 [lib]
-test = false
-bench = false
-
-[[bin]]
-name = "host_calls"
-required-features = ["wasm"]
-test = false
-bench = false
-
-[[bin]]
-name = "panics"
-required-features = ["wasm"]
 test = false
 bench = false
 

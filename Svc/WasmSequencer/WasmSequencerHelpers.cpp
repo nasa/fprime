@@ -349,6 +349,10 @@ bool WasmSequencer ::readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) c
 }
 
 void WasmSequencer ::logBacktrace(WasmSequencer_HostFunction::T kind) {
+    Fw::ParamValid prmValid;
+    if (!this->paramGet_READ_BACKTRACE_ENABLED(prmValid)) {
+        return;
+    }
     WasmSequencer_PcBacktrace pcs;
     U32 depth = 0;
     if (this->readBacktrace(pcs, depth)) {

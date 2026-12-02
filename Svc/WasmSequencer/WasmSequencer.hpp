@@ -922,7 +922,8 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     //! Emit the SequenceBacktrace event with the engine's current call stack.
     //! `kind` is the telemetry or parameter host function being serviced. A
-    //! no-op when the engine has no call stack.
+    //! no-op when the READ_BACKTRACE_ENABLED parameter is false or the engine
+    //! has no call stack.
     void logBacktrace(WasmSequencer_HostFunction::T kind);
 
     //! Record the engine's current call stack in m_exit.pcs for the failure event.

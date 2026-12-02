@@ -270,9 +270,7 @@ event CommandError(
 @ BACKTRACE_DEPTH PCs are carried in `pcs` and the rest of the array is zero.
 @ Faults carry their call stack in their own event (SequenceTrapped,
 @ SequencePanic, SequenceHostFailure) instead.
-@ Emitted once per telemetry or parameter read, unthrottled: a sequence that polls
-@ a channel emits one event per poll, so enabling DIAGNOSTIC events while such a
-@ sequence runs adds that rate to the event queue and downlink.
+@ Emitted only while the READ_BACKTRACE_ENABLED parameter is set, once per read.
 event SequenceBacktrace(
     hostFunction: HostFunction
     depth: U32

@@ -111,16 +111,16 @@ jobs:
       # with fprime-wasm, which also resolves the sequence's backtraces. Use the prebuilt release.
       - name: "Install fprime-wasm"
         env:
-          FPRIME_WASM_VERSION: "v0.2.0-rc.3"
+          FPRIME_WASM_VERSION: "v0.2.0-rc.4"
         run: |
           rustup target add wasm32v1-none
           # Release archive digests are pinned here so the workflow, not the release, is the trust root.
           # Update them with FPRIME_WASM_VERSION.
           case "${RUNNER_OS}-${RUNNER_ARCH}" in
-            Linux-X64)   target=x86_64-unknown-linux-musl;  sha256=782e0438bb22e2ede9d44d9bb35735c199bdf7cc8973228fdbc01278e7ab0faa ;;
-            Linux-ARM64) target=aarch64-unknown-linux-musl; sha256=0cb24b6db14f4da1aed4d3c8bac28c6224f1b63c3752b3a1f8f3a66b038aca48 ;;
-            macOS-X64)   target=x86_64-apple-darwin;        sha256=7922e995245be8194cbff6630fd82a8de1dacd5fd431c0d9c493196a327e6ce8 ;;
-            macOS-ARM64) target=aarch64-apple-darwin;       sha256=460eaa58413a0e8d6098fca8c4d218df62e567229b5764d2dbde5c729fb16871 ;;
+            Linux-X64)   target=x86_64-unknown-linux-musl;  sha256=2f73e12f716865df7365171736ab6f9913861e29ff0d3b427e4d0a1d7fc139e3 ;;
+            Linux-ARM64) target=aarch64-unknown-linux-musl; sha256=fc201f442575d1c806568eb52b49e73bba7e2751d5010112f844822127cdd5d1 ;;
+            macOS-X64)   target=x86_64-apple-darwin;        sha256=4605e4a76e4f63da1bd4d4bfe7da13b83573d76fb40490a7ddae29e6b4057cff ;;
+            macOS-ARM64) target=aarch64-apple-darwin;       sha256=32de9add4d6a6273fb1921a0a34f606a18dc0f155f843316386101b2208b7213 ;;
             *) echo "No fprime-wasm release for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
           esac
           name="fprime-wasm-${FPRIME_WASM_VERSION}-${target}"

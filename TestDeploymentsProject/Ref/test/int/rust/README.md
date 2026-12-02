@@ -26,12 +26,17 @@ is used, so build Ref (`fprime-util build` in `TestDeploymentsProject`) first.
 ## Sequences
 
 Each sequence in `src/bin/` has a ground test in `tests/` and a live test in
-`../test_rust.py`, which runs it on `Ref.wasmSeq`.
+`../test_rust.py`, which runs it on `Ref.wasmSeq`. `../test_rust.py` also checks the
+sequencer's ground-command error paths (missing file, non-module file, a path outside
+`SEQ_BASE_DIR`, `CONTINUE` when idle, `GLOBAL_GET` of a missing module), which need no
+sequence.
 
 | Sequence     | What it does                                                                 | Live test         |
 | ------------ | ---------------------------------------------------------------------------- | ----------------- |
-| `host_calls` | Every kind of host call: commands (one refused), telemetry, a parameter, time, sleep, events | `test_host_calls` |
+| `host_calls` | Every kind of host call: commands (one refused), telemetry, a parameter, time, sleep, events | `test_host_calls`, `test_read_backtraces_off_by_default` |
 | `panics`     | A command refused in `Checked` mode, which panics the sequence               | `test_panics`     |
+| `traps`      | Executes `unreachable`, which traps the sequence                             | `test_traps`      |
+| `exits`      | Exits with code 7, which fails the sequence without a fault                  | `test_exits`      |
 
 A line ending in `// backtrace: <KIND>...` makes a call the sequencer reports a call
 stack for. The live test resolves that call stack through the sequence's `.sym` and

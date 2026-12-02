@@ -7,8 +7,9 @@ uplinks one of its sequences (rust/src/bin/<sequence>.rs), runs it on Ref.wasmSe
 Svc.WasmSequencer), and checks how it ends and what it reports.
 
 The sequencer reports the guest call stack for each command (CommandComplete /
-CommandError), for telemetry and parameter reads (SequenceBacktrace), and in the event
-that reports a failed sequence (SequenceTrapped / SequencePanic / SequenceHostFailure).
+CommandError), for telemetry and parameter reads (SequenceBacktrace, while
+READ_BACKTRACE_ENABLED is set), and in the event that reports a failed sequence
+(SequenceTrapped / SequencePanic / SequenceHostFailure).
 Every call stack a test checks is resolved with `fprime-wasm backtrace` against the
 sequence's symbol file, and must name the source line that made the call: the line
 carrying the matching `// backtrace: <KIND>...` marker in the sequence's source.
@@ -61,10 +62,12 @@ def dictionary(fprime_test_api_session):
 class Run:
     """A finished sequence run: how it ended, and the events it produced"""
 
-    def __init__(self, sequence, succeeded, events):
+    def __init__(self, sequence, succeeded, events, tlm_start):
         self.sequence = sequence
         self.succeeded = succeeded
         self.events = events
+        # Where this run's telemetry starts in the test API's telemetry history
+        self.tlm_start = tlm_start
 
     def named(self, name):
         """This run's events from the sequencer with the given short name"""
@@ -114,11 +117,13 @@ class Run:
         return found
 
 
-def run_sequence(fprime_test_api, sequence):
+def run_sequence(fprime_test_api, sequence, read_backtraces=True):
     """Uplink a built sequence and run it to completion
 
     SequenceBacktrace is a DIAGNOSTIC event, which the event manager filters by default,
-    so the filter is lifted for the run and restored afterwards.
+    so the filter is lifted for the run and restored afterwards. The sequencer emits it
+    only while READ_BACKTRACE_ENABLED is set (default false); `read_backtraces` sets it
+    for the run, and it is cleared afterwards either way.
     """
     module = ARTIFACTS / f"{sequence}.wasm"
     fprime_test_api.clear_histories()
@@ -137,7 +142,11 @@ def run_sequence(fprime_test_api, sequence):
     fprime_test_api.send_and_assert_command(
         "CdhCore.events.SET_EVENT_FILTER", ["DIAGNOSTIC", "ENABLED"], max_delay=5
     )
+    fprime_test_api.send_and_assert_command(
+        f"{SEQUENCER}.READ_BACKTRACE_ENABLED_PRM_SET", [read_backtraces], max_delay=5
+    )
     start = fprime_test_api.get_event_test_history().size()
+    tlm_start = fprime_test_api.get_telemetry_test_history().size()
     finished = False
     try:
         fprime_test_api.send_command(run_command, [ONBOARD_NAME, "BLOCK"])
@@ -152,6 +161,7 @@ def run_sequence(fprime_test_api, sequence):
             sequence,
             finished and succeeded(outcome),
             fprime_test_api.get_event_test_history().retrieve(start),
+            tlm_start,
         )
         assert (
             finished
@@ -161,6 +171,9 @@ def run_sequence(fprime_test_api, sequence):
         if not finished:
             fprime_test_api.send_command(f"{SEQUENCER}.CANCEL")
         fprime_test_api.send_and_assert_command(
+            f"{SEQUENCER}.READ_BACKTRACE_ENABLED_PRM_SET", [False], max_delay=5
+        )
+        fprime_test_api.send_and_assert_command(
             "CdhCore.events.SET_EVENT_FILTER", ["DIAGNOSTIC", "DISABLED"], max_delay=5
         )
         # The flight software owns its working directory; ask it to remove the upload
@@ -169,6 +182,37 @@ def run_sequence(fprime_test_api, sequence):
             args=[ONBOARD_NAME, True],
             max_delay=5,
         )
+
+
+def await_channel(fprime_test_api, run, channel, value=None, timeout=10):
+    """The first update of one of the sequencer's channels since the run started
+
+    The channels update on change, written on the sequencer's rate group, so an update
+    may arrive after the event that ended the run.
+    """
+    update = fprime_test_api.await_telemetry(
+        f"{SEQUENCER}.{channel}",
+        value=value,
+        start=run.tlm_start,
+        timeout=timeout,
+    )
+    wanted = "" if value is None else f" to {value}"
+    assert update is not None, f"No {channel} update{wanted} during {run.sequence}"
+    return update
+
+
+def expect_command_failure(fprime_test_api, command, args, event, event_args=None):
+    """Send one of the sequencer's commands and check it fails, reporting `event`"""
+    fprime_test_api.clear_histories()
+    opcode = fprime_test_api.translate_command_name(command)
+    start = fprime_test_api.get_event_test_history().size()
+    fprime_test_api.send_command(command, args)
+    assert fprime_test_api.await_event(
+        "CdhCore.cmdDisp.OpCodeError", [opcode, None], start=start, timeout=10
+    ), f"{command} {args} did not fail"
+    assert fprime_test_api.await_event(
+        f"{SEQUENCER}.{event}", event_args, start=start, timeout=5
+    ), f"{command} {args} did not report {event}"
 
 
 def assert_backtraces_resolve(dictionary, run):
@@ -234,6 +278,24 @@ def test_host_calls(fprime_test_api, dictionary):
 
     assert_backtraces_resolve(dictionary, run)
 
+    # The refused GLOBAL_GET counts as a failed command, and the run as a success
+    await_channel(fprime_test_api, run, "SequencesSucceeded")
+    await_channel(fprime_test_api, run, "CommandsDispatched")
+    await_channel(fprime_test_api, run, "CommandsFailed")
+
+
+def test_read_backtraces_off_by_default(fprime_test_api, dictionary):
+    """With READ_BACKTRACE_ENABLED clear, reads report no call stack, but commands do
+
+    The DIAGNOSTIC filter is still lifted for the run, so no SequenceBacktrace means the
+    sequencer did not emit one.
+    """
+    run = run_sequence(fprime_test_api, "host_calls", read_backtraces=False)
+    assert run.succeeded, f"host_calls failed\n{run.describe()}"
+    assert not run.named("SequenceBacktrace"), run.describe()
+    backtraces = run.backtraces()
+    assert "COMMAND" in backtraces and "COMMAND_ERROR" in backtraces, run.describe()
+
 
 def test_panics(fprime_test_api, dictionary):
     """A panicking sequence fails, and the panic's call stack names the line"""
@@ -242,3 +304,103 @@ def test_panics(fprime_test_api, dictionary):
     assert run.named("SequencePanic"), f"No SequencePanic\n{run.describe()}"
 
     assert_backtraces_resolve(dictionary, run)
+
+
+def test_traps(fprime_test_api, dictionary):
+    """A trapping sequence fails, says why, and the trap's call stack names the line"""
+    run = run_sequence(fprime_test_api, "traps")
+    assert not run.succeeded, f"traps succeeded\n{run.describe()}"
+    trapped = run.named("SequenceTrapped")
+    assert trapped, f"No SequenceTrapped\n{run.describe()}"
+    assert trapped[0].get_args()[2].val == "UNREACHABLE", run.describe()
+
+    assert_backtraces_resolve(dictionary, run)
+
+    await_channel(fprime_test_api, run, "LastTrapReason", "UNREACHABLE")
+    await_channel(fprime_test_api, run, "SequencesFailed")
+
+
+def test_exits(fprime_test_api, dictionary):
+    """A non-zero exit fails the sequence with its code, and is not a fault"""
+    run = run_sequence(fprime_test_api, "exits")
+    assert not run.succeeded, f"exits succeeded\n{run.describe()}"
+    exited = run.named("SequenceExited")
+    assert [event.get_args()[2].val for event in exited] == [7], run.describe()
+    for fault in ("SequenceTrapped", "SequencePanic", "SequenceHostFailure"):
+        assert not run.named(fault), f"Unexpected {fault}\n{run.describe()}"
+
+    await_channel(fprime_test_api, run, "SequencesFailed")
+
+
+def test_run_missing_file(fprime_test_api):
+    """RUN of a file that is not on board fails to open it"""
+    expect_command_failure(
+        fprime_test_api,
+        f"{SEQUENCER}.RUN",
+        ["no_such_sequence.wasm", "BLOCK"],
+        "FileOpenError",
+        ["no_such_sequence.wasm", None],
+    )
+
+
+def test_run_not_a_module(fprime_test_api, tmp_path):
+    """RUN of a file that is not a Wasm module fails to load it"""
+    garbage = tmp_path / "not_a_module.wasm"
+    garbage.write_text("this is not a wasm module\n")
+    fprime_test_api.clear_histories()
+    assert fprime_test_api.uplink_file_and_await_completion(
+        str(garbage), destination=ONBOARD_NAME, timeout=30
+    ), f"Uplink of {ONBOARD_NAME} did not complete"
+    try:
+        expect_command_failure(
+            fprime_test_api,
+            f"{SEQUENCER}.RUN",
+            [ONBOARD_NAME, "BLOCK"],
+            "ModuleLoadFailed",
+        )
+    finally:
+        fprime_test_api.send_and_assert_command(
+            "FileHandling.fileManager.RemoveFile",
+            args=[ONBOARD_NAME, True],
+            max_delay=5,
+        )
+
+
+def test_run_outside_base_dir(fprime_test_api):
+    """With SEQ_BASE_DIR set, a sequence path that climbs out of it is refused
+
+    SEQ_BASE_DIR is restored to its default, empty, afterwards (and is never saved).
+    """
+    fprime_test_api.send_and_assert_command(
+        f"{SEQUENCER}.SEQ_BASE_DIR_PRM_SET", ["seqs"], max_delay=5
+    )
+    try:
+        expect_command_failure(
+            fprime_test_api,
+            f"{SEQUENCER}.RUN",
+            ["../escape.wasm", "BLOCK"],
+            "SequenceFilePathNotContained",
+            ["seqs", "../escape.wasm"],
+        )
+    finally:
+        fprime_test_api.send_and_assert_command(
+            f"{SEQUENCER}.SEQ_BASE_DIR_PRM_SET", [""], max_delay=5
+        )
+
+
+def test_continue_when_idle(fprime_test_api):
+    """CONTINUE with no sequence running fails"""
+    expect_command_failure(
+        fprime_test_api, f"{SEQUENCER}.CONTINUE", [], "SequenceNotRunning"
+    )
+
+
+def test_global_get_missing_module(fprime_test_api):
+    """GLOBAL_GET from a module that is not loaded fails"""
+    expect_command_failure(
+        fprime_test_api,
+        f"{SEQUENCER}.GLOBAL_GET",
+        ["no_such_module", "no_such_global"],
+        "GlobalGetFailed",
+        ["no_such_module", "no_such_global", None],
+    )
