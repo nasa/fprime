@@ -53,6 +53,24 @@
       "timeout_minutes": 20,
       "failure_policy": "block",
       "on_pr": true
+    },
+    {
+      "id": "python-reference",
+      "repository": "fprime-community/fprime-python-reference",
+      "workflow": "ci.yml",
+      "default_ref": "main",
+      "timeout_minutes": 20,
+      "failure_policy": "block",
+      "on_pr": true
+    },
+    {
+      "id": "yamcs-reference",
+      "repository": "fprime-community/fprime-yamcs-reference",
+      "workflow": "ci.yml",
+      "default_ref": "main",
+      "timeout_minutes": 28,
+      "failure_policy": "block",
+      "on_pr": true
     }
   ]
 }
