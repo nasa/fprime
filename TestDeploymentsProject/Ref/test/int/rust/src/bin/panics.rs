@@ -11,7 +11,7 @@ use ref_int_sequences::*;
 /// The refused command, and the panic it causes, are both reported at the call here.
 #[inline(never)]
 fn read_missing_global() {
-    let _ = Ref.wasmSeq.GLOBAL_GET("", "no_such_global"); // backtrace: COMMAND_ERROR TRAP
+    let _ = Ref.wasmSeq.GLOBAL_GET("", "no_such_global"); // backtrace: COMMAND_ERROR PANIC
 }
 
 #[fprime_main]

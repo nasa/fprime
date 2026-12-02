@@ -235,7 +235,7 @@ TEST_F(WasmSequencerTester, LoadStartModuleTrapRespondsError) {
     // A LOAD-with-start whose start function traps fails during the start phase; a
     // trap is reported via SequenceTrapped regardless of the phase it occurred in.
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 41, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
@@ -503,7 +503,7 @@ TEST_F(WasmSequencerTester, RunUnreachableTraps) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 24, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
@@ -518,7 +518,7 @@ TEST_F(WasmSequencerTester, RunDivZeroTraps) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::DIVIDE_BY_ZERO);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::DIVIDE_BY_ZERO);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -558,7 +558,13 @@ TEST_F(WasmSequencerTester, RunPanicFails) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequencePanic(0, 0, WasmSequencer_SequencePhase::MAIN, 7);
+    this->assertSequencePanic(0, 0, WasmSequencer_SequencePhase::MAIN, 7);
+    // The panic carries its call stack (main only); a fault is not a SequenceBacktrace
+    ASSERT_NE(this->eventHistory_SequencePanic->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequencePanic->at(0).pcs[i], 0u);
+    }
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 27, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
@@ -595,7 +601,7 @@ TEST_F(WasmSequencerTester, RunStartTrapsToIdle) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 28, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 
@@ -697,7 +703,7 @@ TEST_F(WasmSequencerTester, InvokeTrapAfterExitZeroIsNotMisreported) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     // Still exactly one success (from the first invoke); the trap did not add one.
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_CMD_RESPONSE(2, OPCODE_INVOKE, 39, Fw::CmdResponse::EXECUTION_ERROR);
@@ -987,6 +993,10 @@ TEST_F(WasmSequencerTester, TelemetryRead) {
     ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
     ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::TELEMETRY);
     ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
+    ASSERT_NE(this->eventHistory_SequenceBacktrace->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).pcs[i], 0u);
+    }
 }
 
 TEST_F(WasmSequencerTester, TelemetryReadPortNotConnectedTraps) {
@@ -1124,7 +1134,7 @@ TEST_F(WasmSequencerTester, TelemetryReadValueMismatchTraps) {
     ASSERT_from_getTlmChan_SIZE(1);
     ASSERT_EQ(this->fromPortHistory_getTlmChan->at(0).id, static_cast<FwChanIdType>(42));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(0);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
 }
@@ -1142,7 +1152,7 @@ TEST_F(WasmSequencerTester, TelemetryBadTimeSizeTraps) {
     ASSERT_EVENTS_BufferTooSmall_SIZE(1);
     ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::TELEMETRY, 8, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1159,7 +1169,7 @@ TEST_F(WasmSequencerTester, TelemetryBadTimeSizeTooLargeTraps) {
     ASSERT_EVENTS_BufferTooLarge_SIZE(1);
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::TELEMETRY, 16, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1235,6 +1245,10 @@ TEST_F(WasmSequencerTester, ParameterRead) {
     ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
     ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::PARAMETER);
     ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
+    ASSERT_NE(this->eventHistory_SequenceBacktrace->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).pcs[i], 0u);
+    }
 }
 
 TEST_F(WasmSequencerTester, ParameterReadValueMismatchTraps) {
@@ -1252,7 +1266,7 @@ TEST_F(WasmSequencerTester, ParameterReadValueMismatchTraps) {
     ASSERT_from_getParam_SIZE(1);
     ASSERT_EQ(this->fromPortHistory_getParam->at(0).id, static_cast<FwPrmIdType>(7));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(0);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
 }
@@ -1380,7 +1394,7 @@ TEST_F(WasmSequencerTester, TimeBadSizeTraps) {
     ASSERT_EVENTS_BufferTooSmall_SIZE(1);
     ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::TIME, 8, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1398,7 +1412,7 @@ TEST_F(WasmSequencerTester, TimeBadSizeTooLargeTraps) {
     ASSERT_EVENTS_BufferTooLarge_SIZE(1);
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::TIME, 16, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1536,6 +1550,32 @@ TEST_F(WasmSequencerTester, InvokeStartsUnderInvokedModuleName) {
     ASSERT_TLM_SeqName(0, "first");
 }
 
+TEST_F(WasmSequencerTester, InvokeUnnamedStartsUnderItsFileName) {
+    REQUIREMENT("WASM-SEQ-020");
+    // An unnamed module keeps its file name after a later named load, and after a
+    // named INVOKE, rather than reporting whichever name was recorded last.
+    StagedAsset file_asset(*this, "empty.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_LOAD(0, 320, file, Fw::CmdStringArg(""));
+    this->dispatchUntilControllerState(ControllerState::READY);
+    this->sendCmd_LOAD(0, 321, file, Fw::CmdStringArg("lib"));
+    this->dispatchAll();
+
+    this->sendCmd_INVOKE(0, 322, Fw::CmdStringArg(""), BLOCK);
+    this->dispatchAll();
+    this->sendCmd_INVOKE(0, 323, Fw::CmdStringArg("lib"), BLOCK);
+    this->dispatchAll();
+    this->sendCmd_INVOKE(0, 324, Fw::CmdStringArg(""), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceStarting_SIZE(3);
+    ASSERT_EVENTS_SequenceStarting(0, 0, "empty");
+    ASSERT_EVENTS_SequenceStarting(1, 1, "lib");
+    ASSERT_EVENTS_SequenceStarting(2, 0, "empty");
+    this->flushTelemetry();
+    ASSERT_TLM_SeqName(0, "empty");
+}
+
 TEST_F(WasmSequencerTester, TelemetryFailedCount) {
     REQUIREMENT("WASM-SEQ-021");
     // A no-main module fails to invoke -> SequencesFailed increments, others stay 0.
@@ -1599,8 +1639,8 @@ TEST_F(WasmSequencerTester, LastHostFunctionClearedAcrossSequences) {
         StagedAsset bad(*this, "cmd_badptr.wasm");
         this->sendCmd_RUN(0, 610, bad.file(), BLOCK);
         this->dispatchAll();
-        ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                          WasmSequencer_ExitReason::HOST_FAILURE, WasmSequencer_HostFunction::COMMAND);
+        this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
+                                        WasmSequencer_HostFunction::COMMAND);
     }
     this->clearHistory();
 
@@ -1610,8 +1650,8 @@ TEST_F(WasmSequencerTester, LastHostFunctionClearedAcrossSequences) {
     this->dispatchUntilInterpreterState(InterpreterState::RUNNING_SPINNING);
     this->invoke_to_cmdResponseIn(0, 0, this->currentCmdUid(), Fw::CmdResponse::OK);
     this->dispatchUntilControllerState(ControllerState::IDLE);
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                      WasmSequencer_ExitReason::UNEXPECTED_REPLY, WasmSequencer_HostFunction::NONE);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::UNEXPECTED_REPLY,
+                                    WasmSequencer_HostFunction::NONE);
 }
 
 TEST_F(WasmSequencerTester, TelemetryCancelledCount) {
@@ -1729,7 +1769,7 @@ TEST_F(WasmSequencerTester, CommandTooBigTraps) {
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::COMMAND, 600,
                                  FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1764,8 +1804,8 @@ TEST_F(WasmSequencerTester, CommandBadPointerFails) {
     this->assertSequenceFailureCount(1);
     // The guest-memory read failure aborts the sequence as a HOST_FAILURE, naming the
     // COMMAND host function (pins the HOST_FAILURE exit-reason and its payload).
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
-                                      WasmSequencer_HostFunction::COMMAND);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
+                                    WasmSequencer_HostFunction::COMMAND);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 92, Fw::CmdResponse::EXECUTION_ERROR);
     // No command was actually dispatched.
     ASSERT_from_cmdOut_SIZE(0);
@@ -1973,7 +2013,7 @@ TEST_F(WasmSequencerTester, SleepDurationOverflowFails) {
     ASSERT_EVENTS_SleepDurationTooLarge_SIZE(1);
     ASSERT_EVENTS_SleepDurationTooLarge(0, WasmSequencer_HostFunction::RSLEEP, static_cast<U64>(0x7FFFFFFFFFFFFFFFULL));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1992,7 +2032,7 @@ TEST_F(WasmSequencerTester, AbsoluteSleepDurationOverflowFails) {
     ASSERT_EVENTS_SleepDurationTooLarge_SIZE(1);
     ASSERT_EVENTS_SleepDurationTooLarge(0, WasmSequencer_HostFunction::ASLEEP, static_cast<U64>(0x7FFFFFFFFFFFFFFFULL));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -2665,7 +2705,7 @@ TEST_F(WasmSequencerTester, SeqRunInStartTrapEmitsSeqDone) {
     this->dispatchAll();
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_EQ(this->seqStartOutCount, 0u);
     ASSERT_EQ(this->seqDoneOutCount, 1u);
     ASSERT_EQ(this->lastSeqDoneResponse, Fw::CmdResponse::EXECUTION_ERROR);
@@ -2862,8 +2902,16 @@ TEST_F(WasmSequencerTester, HostFunctionTimeoutFailsAwaitingCommand) {
     this->assertSequenceFailureCount(1);
     // A reply timeout aborts as a host failure naming the awaited COMMAND, and counts
     // one failed sequence (pins the REPLY_TIMEOUT exit-reason and the counter).
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::REPLY_TIMEOUT,
-                                      WasmSequencer_HostFunction::COMMAND);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::REPLY_TIMEOUT,
+                                    WasmSequencer_HostFunction::COMMAND);
+    // The command never got a response, so the failure carries its call stack (main only)
+    ASSERT_EVENTS_CommandComplete_SIZE(0);
+    ASSERT_EVENTS_CommandError_SIZE(0);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    ASSERT_NE(this->eventHistory_SequenceHostFailure->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequenceHostFailure->at(0).pcs[i], 0u);
+    }
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 400, Fw::CmdResponse::EXECUTION_ERROR);
     this->flushTelemetry();
     ASSERT_TLM_SequencesFailed(0, static_cast<U64>(1));
@@ -2895,9 +2943,8 @@ TEST_F(WasmSequencerTester, HostFunctionTimeoutTimeIncomparableFails) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                      WasmSequencer_ExitReason::TIMER_INCOMPARABLE,
-                                      WasmSequencer_HostFunction::COMMAND);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
+                                    WasmSequencer_ExitReason::TIMER_INCOMPARABLE, WasmSequencer_HostFunction::COMMAND);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 401, Fw::CmdResponse::EXECUTION_ERROR);
     // Pins the SequencesFailed increment on the default/host-failure branch.
     this->flushTelemetry();
@@ -3229,8 +3276,8 @@ TEST_F(WasmSequencerTester, UnexpectedCmdResponseWhileSpinningFails) {
     this->assertSequenceFailureCount(1);
     // An unexpected reply while spinning aborts as UNEXPECTED_REPLY; no host function
     // was awaited, so the reported host function is NONE (pins the exit-reason payload).
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                      WasmSequencer_ExitReason::UNEXPECTED_REPLY, WasmSequencer_HostFunction::NONE);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::UNEXPECTED_REPLY,
+                                    WasmSequencer_HostFunction::NONE);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -5123,16 +5170,17 @@ TEST_F(WasmSequencerTester, BacktraceAtCommandAndTrap) {
     this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
 
     // A command reports its call stack when its response comes back, not on dispatch
-    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
     ASSERT_EVENTS_CommandComplete_SIZE(0);
 
-    this->invoke_to_cmdResponseIn(0, 0, this->lastCmdContext(), Fw::CmdResponse::OK);
+    // A non-zero opcode, so a dropped or defaulted one cannot pass
+    const FwOpcodeType opcode = 0x1234;
+    this->invoke_to_cmdResponseIn(0, opcode, this->lastCmdContext(), Fw::CmdResponse::OK);
     this->dispatchAll();
 
     ASSERT_EVENTS_CommandComplete_SIZE(1);
     ASSERT_EVENTS_CommandError_SIZE(0);
     const auto& atCmd = this->eventHistory_CommandComplete->at(0);
-    ASSERT_EQ(atCmd.opcode, static_cast<FwOpcodeType>(0));
+    ASSERT_EQ(atCmd.opcode, opcode);
     // Three distinct frames, and the unused slots are zero
     ASSERT_NE(atCmd.pcs[0], 0u);
     ASSERT_NE(atCmd.pcs[0], atCmd.pcs[1]);
@@ -5142,11 +5190,13 @@ TEST_F(WasmSequencerTester, BacktraceAtCommandAndTrap) {
     }
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
-    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
-    const auto& atTrap = this->eventHistory_SequenceBacktrace->at(0);
-    ASSERT_EQ(atTrap.hostFunction, WasmSequencer_HostFunction::NONE);
-    ASSERT_EQ(atTrap.depth, 3u);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    // The trap carries its own call stack; SequenceBacktrace is only for reads
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    const auto& atTrap = this->eventHistory_SequenceTrapped->at(0);
+    for (FwSizeType i = 3; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(atTrap.pcs[i], 0u);
+    }
     // The trap is later in the same function; the callers are the same call sites
     ASSERT_GT(atTrap.pcs[0], atCmd.pcs[0]);
     ASSERT_EQ(atTrap.pcs[1], atCmd.pcs[1]);
@@ -5160,13 +5210,15 @@ TEST_F(WasmSequencerTester, CommandErrorCarriesResponseAndBacktrace) {
     this->sendCmd_RUN(0, 403, file, BLOCK);
     this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
 
-    this->invoke_to_cmdResponseIn(0, 0, this->lastCmdContext(), Fw::CmdResponse::EXECUTION_ERROR);
+    // A non-zero opcode, so a dropped or defaulted one cannot pass
+    const FwOpcodeType opcode = 0x1234;
+    this->invoke_to_cmdResponseIn(0, opcode, this->lastCmdContext(), Fw::CmdResponse::EXECUTION_ERROR);
     this->dispatchAll();
 
     ASSERT_EVENTS_CommandComplete_SIZE(0);
     ASSERT_EVENTS_CommandError_SIZE(1);
     const auto& error = this->eventHistory_CommandError->at(0);
-    ASSERT_EQ(error.opcode, static_cast<FwOpcodeType>(0));
+    ASSERT_EQ(error.opcode, opcode);
     ASSERT_EQ(error.response, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_NE(error.pcs[0], 0u);
     ASSERT_NE(error.pcs[2], 0u);
@@ -5180,12 +5232,12 @@ TEST_F(WasmSequencerTester, BacktraceTruncatesDeepStack) {
     this->sendCmd_RUN(0, 401, file, BLOCK);
     this->dispatchAll();
 
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
-    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
-    const auto& bt = this->eventHistory_SequenceBacktrace->at(0);
-    ASSERT_EQ(bt.hostFunction, WasmSequencer_HostFunction::NONE);
-    ASSERT_EQ(bt.depth, 13u);
-    // Every recursive frame is called from the same call site
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    const auto& bt = this->eventHistory_SequenceTrapped->at(0);
+    // Every slot is filled, and every recursive frame is called from the same call site
+    ASSERT_NE(bt.pcs[0], 0u);
+    ASSERT_NE(bt.pcs[1], 0u);
     for (FwSizeType i = 2; i < WasmSequencer_PcBacktrace::SIZE; i++) {
         ASSERT_EQ(bt.pcs[i], bt.pcs[1]);
     }
@@ -5200,6 +5252,7 @@ TEST_F(WasmSequencerTester, NoBacktraceOnCleanExit) {
 
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    this->assertSequenceFailureCount(0);
 }
 
 }  // namespace Svc

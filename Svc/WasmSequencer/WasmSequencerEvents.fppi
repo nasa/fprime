@@ -210,30 +210,41 @@ event SequenceExited(index: ModuleIdx, $phase: SequencePhase, code: I32) \
     severity warning high \
     format "Sequence at index {} exited during {} with non-zero code {}"
 
-@ The guest called fprime.panic
-event SequencePanic(index: ModuleIdx, $phase: SequencePhase, code: I32) \
+@ The guest called fprime.panic. `pcs` is the guest call stack at the panic,
+@ innermost first, padded with zeros past the outermost frame.
+event SequencePanic(
+    index: ModuleIdx
+    $phase: SequencePhase
+    code: I32
+    pcs: PcBacktrace
+) \
     severity warning high \
-    format "Sequence at index {} panicked during {} with code {}"
+    format "Sequence at index {} panicked during {} with code {} at {}"
 
-@ The interpreter aborted the sequence with a byte-code trap
+@ The interpreter aborted the sequence with a byte-code trap. `pcs` is the guest
+@ call stack at the trap, innermost first, padded with zeros past the outermost frame.
 event SequenceTrapped(
     index: ModuleIdx
     $phase: SequencePhase
     reason: TrapReason
+    pcs: PcBacktrace
 ) \
     severity warning high \
-    format "Sequence at index {} trapped during {}: {}"
+    format "Sequence at index {} trapped during {}: {} at {}"
 
 @ A host function the sequence was awaiting failed: an error reply, a reply
-@ timeout, an unexpected reply, or an incomparable timer
+@ timeout, an unexpected reply, or an incomparable timer. `pcs` is the guest call
+@ stack at the failed host call (e.g. a command whose response timed out),
+@ innermost first, padded with zeros past the outermost frame.
 event SequenceHostFailure(
     index: ModuleIdx
     $phase: SequencePhase
     reason: ExitReason
     hostFunction: HostFunction
+    pcs: PcBacktrace
 ) \
     severity warning high \
-    format "Sequence at index {} failed during {}: {} while awaiting host function {}"
+    format "Sequence at index {} failed during {}: {} while awaiting host function {} at {}"
 
 @ A command sent by the sequence completed successfully. `pcs` is the guest call
 @ stack at the command, innermost first, padded with zeros past the outermost frame.
@@ -254,9 +265,14 @@ event CommandError(
     severity warning high \
     format "Command (opcode {}) completed with error {} at {}"
 
-@ The guest call stack at a telemetry or parameter host call, or at a trap
-@ (hostFunction NONE). `depth` is the full stack depth; only the innermost
+@ The guest call stack at a telemetry or parameter host call, for tracing a
+@ sequence's reads. `depth` is the full stack depth; only the innermost
 @ BACKTRACE_DEPTH PCs are carried in `pcs` and the rest of the array is zero.
+@ Faults carry their call stack in their own event (SequenceTrapped,
+@ SequencePanic, SequenceHostFailure) instead.
+@ Emitted once per telemetry or parameter read, unthrottled: a sequence that polls
+@ a channel emits one event per poll, so enabling DIAGNOSTIC events while such a
+@ sequence runs adds that rate to the event queue and downlink.
 event SequenceBacktrace(
     hostFunction: HostFunction
     depth: U32

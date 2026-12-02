@@ -1,5 +1,5 @@
 ;; A call stack deeper than Wasm.BACKTRACE_DEPTH (4): main recurses 12 frames
-;; into $down, which traps. SequenceBacktrace carries the innermost BACKTRACE_DEPTH PCs and
+;; into $down, which traps. SequenceTrapped carries the innermost BACKTRACE_DEPTH PCs and
 ;; the full depth.
 (module
   (export "main" (func $main))

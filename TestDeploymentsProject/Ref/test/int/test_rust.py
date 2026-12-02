@@ -7,7 +7,8 @@ uplinks one of its sequences (rust/src/bin/<sequence>.rs), runs it on Ref.wasmSe
 Svc.WasmSequencer), and checks how it ends and what it reports.
 
 The sequencer reports the guest call stack for each command (CommandComplete /
-CommandError), and for telemetry and parameter reads and traps (SequenceBacktrace).
+CommandError), for telemetry and parameter reads (SequenceBacktrace), and in the event
+that reports a failed sequence (SequenceTrapped / SequencePanic / SequenceHostFailure).
 Every call stack a test checks is resolved with `fprime-wasm backtrace` against the
 sequence's symbol file, and must name the source line that made the call: the line
 carrying the matching `// backtrace: <KIND>...` marker in the sequence's source.
@@ -84,8 +85,9 @@ class Run:
     def backtraces(self):
         """The first reported call stack of each kind, innermost first
 
-        Kinds are COMMAND and COMMAND_ERROR (CommandComplete / CommandError), and the
-        host function of a SequenceBacktrace: TELEMETRY, PARAMETER, or TRAP for NONE.
+        Kinds are COMMAND and COMMAND_ERROR (CommandComplete / CommandError), the host
+        function of a SequenceBacktrace (TELEMETRY or PARAMETER), and TRAP, PANIC and
+        HOST_FAILURE for the failure events.
         """
         found = {}
         for event in self.events:
@@ -97,11 +99,17 @@ class Run:
                 kind, pcs = "COMMAND_ERROR", args[2]
             elif name == f"{SEQUENCER}.SequenceBacktrace":
                 host_function, depth, pcs = args
-                kind = "TRAP" if host_function == "NONE" else host_function
+                kind = host_function
                 pcs = pcs[: min(depth, len(pcs))]
+            elif name == f"{SEQUENCER}.SequenceTrapped":
+                kind, pcs = "TRAP", args[3]
+            elif name == f"{SEQUENCER}.SequencePanic":
+                kind, pcs = "PANIC", args[3]
+            elif name == f"{SEQUENCER}.SequenceHostFailure":
+                kind, pcs = "HOST_FAILURE", args[4]
             else:
                 continue
-            # Zeros pad a command's call stack past its outermost frame
+            # Zeros pad a call stack past its outermost frame
             found.setdefault(kind, [pc for pc in pcs if pc != 0])
         return found
 

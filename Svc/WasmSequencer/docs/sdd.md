@@ -117,7 +117,7 @@ SpaceWasm uses Rust `1.87` therefore `Svc::WasmSequencer` depends on Rust `>= 1.
 | WASM-SEQ-023 | The sequencer shall let an operator read, and write (when mutable), a loaded module's exported globals addressed by module and global name.                                                    | Exposing module globals lets ground inspect and adjust sequence state (tuning constants, flags, thresholds) without reloading, and enables coordination through shared globals; type mismatches, immutable targets, and unknown module/global names are rejected without disturbing the store. | Unit Test       |
 | WASM-SEQ-024 | The sequencer shall reject a `RUN`, `LOAD`, or `INVOKE` request that arrives while it is already loading or running a sequence, responding `BUSY` without disturbing the in-progress sequence. | The store and interpreter serve one sequence at a time. Reject overlapping requests with `BUSY` keeps execution deterministic and prevents a late or spurious request from corrupting an in-flight sequence.                                                                                   | Unit Test       |
 | WASM-SEQ-025 | The sequencer shall report the outcome of every port-requested sequence run on `seqDoneOut`.                                                                                                   | A caller such as `Svc::SeqDispatcher` reserves a sequencer slot the instant it makes the request and releases it only on a done report, so an unreported outcome retires that sequencer for the rest of the mission.                                                                           | Unit Test       |
-| WASM-SEQ-026 | The sequencer shall report the guest call stack, as interpreter program counters innermost first, with each command response (`CommandComplete` / `CommandError`), and when a sequence reads telemetry or a parameter, or traps (`SequenceBacktrace`). | Ground resolves the program counters against the sequence's symbol file (`fprime-wasm backtrace`) to the source lines that made each call, so operators can trace a sequence's execution and locate a fault without a full instruction trace. | Unit Test       |
+| WASM-SEQ-026 | The sequencer shall report the guest call stack, as interpreter program counters innermost first, with each command response (`CommandComplete` / `CommandError`), when a sequence reads telemetry or a parameter (`SequenceBacktrace`), and with the event reporting a sequence that trapped, panicked or failed while awaiting a host function (`SequenceTrapped` / `SequencePanic` / `SequenceHostFailure`). | Ground resolves the program counters against the sequence's symbol file (`fprime-wasm backtrace`) to the source lines that made each call, so operators can trace a sequence's execution and locate a fault without a full instruction trace. Program counters are store-wide: they resolve directly only when a single module is loaded. | Unit Test       |
 
 ## Design
 
@@ -379,7 +379,7 @@ Every command dispatch will block until a response (or timeout) is reached. Each
 
 The UID is sent to the `CmdDispatcher` along with the `ComBuffer` holding the serialized command. Once the implementing component responds, the dispatcher will reply to WasmSequencer with a reply code and the same UID.
 
-When a command response times out, the sequence exits with failure. If the operator starts another sequence, `seqId` will be incremented and `cmdId` will be cleared. If the timeout from the previous `seqId` comes during the execution of this new sequence, WasmSequencer will drop response and emit a `CmdResponseFromOldSequence` event.
+When a command response times out, the sequence exits with failure, and its `SequenceHostFailure` event carries the call stack of the command that never completed. If the operator starts another sequence, `seqId` will be incremented and `cmdId` will be cleared. If the timeout from the previous `seqId` comes during the execution of this new sequence, WasmSequencer will drop response and emit a `CmdResponseFromOldSequence` event.
 
 Both the `seqId` and `cmdId` are limited to 16-bit counters and wrap around once they overflow. There exists a scenario where 65,536 sequences run and finish followed by a reply from a previously timed-out command. This would cause an aliased UID.
 
@@ -553,7 +553,23 @@ The Wasm guest and host do not share address spaces. This means that pointers in
 
 ## Telemetry and Events
 
-The full set of telemetry channels and events, with their arguments, is defined in the FPP model and enumerated in the generated dictionary. In summary, the component reports the controller and interpreter state-machine states, cumulative counters (sequences succeeded / failed / cancelled, commands dispatched / failed), the most recent trap reason, and the running sequence name (WASM-SEQ-020, WASM-SEQ-021). Its events cover module-load and file errors, the sequence lifecycle and its per-branch completion outcomes (exited / panicked / trapped / host-failure / cancelled, each tagged with the `START` or `MAIN` phase), guest-argument-validation failures, and the guest-emitted log events produced by the `event` host function.
+The full set of telemetry channels and events, with their arguments, is defined in the FPP model and enumerated in the generated dictionary.
+
+In summary, the component reports telemetry for (WASM-SEQ-020, WASM-SEQ-021):
+
+- Controller and interpreter state-machine states
+- Cumulative counters (sequences succeeded / failed / cancelled, commands dispatched / failed)
+- Most recent trap reason
+- Running sequence name
+
+Events cover:
+
+- Module-load and file errors
+- The sequence lifecycle (`SequenceStarting` carries the sequence name) and its per-branch completion outcomes
+- Each command a sequence sends, when its response returns (`CommandComplete` / `CommandError`)
+- The guest call stack at telemetry and parameter reads (`SequenceBacktrace`, WASM-SEQ-026). The failure events carry the call stack where the sequence failed
+- Guest-argument-validation failures
+- Guest-emitted log events produced by the `event` host function
 
 ## Configuration
 
@@ -684,6 +700,7 @@ FPP dictionary constants and the serial-port index enums:
 | `GLOBAL_NAME_STRING_SIZE`  | `16`   | Buffer size (bytes) for a WebAssembly global export name (`GLOBAL_SET_*`/`GLOBAL_GET` and their events).                                 |
 | `GUEST_EVENT_MESSAGE_SIZE` | `128`  | Maximum length (bytes) of a guest-emitted event message (`event` host function).                                                         |
 | `DEFAULT_INSTRUCTION_FUEL` | `1000` | Default value of the `INSTRUCTION_FUEL` parameter: number of Wasm instructions to execute per interpreter cycle.                         |
+| `BACKTRACE_DEPTH`          | `4`    | Maximum call-stack frames (interpreter PCs, innermost first) carried by `CommandComplete`, `CommandError`, `SequenceBacktrace`, `SequenceTrapped`, `SequencePanic` and `SequenceHostFailure`; deeper stacks are truncated. |
 | `MAX_SERIAL_OUT_PORTS`     | `5`    | Number of `serialOut` port indices per instance. Each port index can map to other input ports in a project's topology.                   |
 | `MAX_SERIAL_IN_PORTS`      | `5`    | Number of `serialIn` port indices per instance. Each port index includes it's own serial queue which can be polled/read by the sequence. |
 

@@ -10,7 +10,7 @@ report.
 
 ```shell
 rustup target add wasm32v1-none
-cargo binstall fprime-wasm   # or `cargo install fprime-wasm`
+cargo install fprime-wasm   # or `cargo binstall fprime-wasm`
 ```
 
 `fprime-wasm` carries its own `wasm-opt` and runs it on every release build; set
@@ -36,8 +36,9 @@ Each sequence in `src/bin/` has a ground test in `tests/` and a live test in
 A line ending in `// backtrace: <KIND>...` makes a call the sequencer reports a call
 stack for. The live test resolves that call stack through the sequence's `.sym` and
 checks it names the marked line. The kinds are `COMMAND` and `COMMAND_ERROR`
-(`CommandComplete` / `CommandError`), and `TELEMETRY`, `PARAMETER` and `TRAP`
-(`SequenceBacktrace`). Keep each marked call on a single line.
+(`CommandComplete` / `CommandError`), `TELEMETRY` and `PARAMETER`
+(`SequenceBacktrace`), and `TRAP`, `PANIC` and `HOST_FAILURE` (`SequenceTrapped`,
+`SequencePanic` and `SequenceHostFailure`). Keep each marked call on a single line.
 
 `fprime-wasm add <name>` adds a sequence and a template for its ground test.
 
@@ -57,6 +58,7 @@ fprime-wasm verify   # load each sequence against sequencer.toml, as LOAD would
 fprime-wasm backtrace <sequence> --pc <pc>,<pc>,...
 ```
 
-Names the source lines for the PCs a `CommandComplete`, `CommandError` or
-`SequenceBacktrace` event carries, using the
+Names the source lines for the PCs a `CommandComplete`, `CommandError`,
+`SequenceBacktrace`, `SequenceTrapped`, `SequencePanic` or `SequenceHostFailure`
+event carries, using the
 `target/wasm32v1-none/release/<sequence>.sym` built with the `.wasm`.

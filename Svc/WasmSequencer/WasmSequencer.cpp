@@ -267,7 +267,9 @@ void WasmSequencer ::cmdResponseIn_handler(FwIndexType portNum,
     }
 
     // The engine is still paused on the guest's `cmd` call, so its call stack names
-    // the source line that sent this command
+    // the source line that sent this command. The command events carry only the PCs:
+    // `depth` is deliberately dropped, and a stack deeper than BACKTRACE_DEPTH keeps
+    // its innermost frames
     WasmSequencer_PcBacktrace pcs;
     U32 depth = 0;
     const bool haveBacktrace = this->readBacktrace(pcs, depth);
@@ -392,6 +394,8 @@ void WasmSequencer ::serialIn_handler(FwIndexType portNum, Fw::LinearBufferBase&
                 FW_ASSERT(false, portNum, static_cast<FwAssertArgType>(frameSize),
                           static_cast<FwAssertArgType>(queue.get_free_size()), static_cast<FwAssertArgType>(capacity));
                 break;
+            default:
+                FW_ASSERT(false, static_cast<FwAssertArgType>(fullFullBehavior));
         }
     }
 

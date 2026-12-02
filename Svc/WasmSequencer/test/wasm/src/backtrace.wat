@@ -1,6 +1,7 @@
-;; Nested call stack for the SequenceBacktrace event: main -> $outer -> $inner,
-;; where $inner sends a command and then traps. The command dispatch and the
-;; trap each report a three-deep backtrace, innermost first.
+;; Nested call stack for the backtrace events: main -> $outer -> $inner, where
+;; $inner sends a command and then traps. The command response (CommandComplete /
+;; CommandError) and the trap (SequenceTrapped) each report a three-deep
+;; backtrace, innermost first.
 (module
   (import "fprime_v1" "cmd" (func $cmd (param i32 i32) (result i32)))
   (memory 64 (pagesize 1))

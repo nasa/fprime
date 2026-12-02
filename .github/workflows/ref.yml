@@ -114,18 +114,19 @@ jobs:
           FPRIME_WASM_VERSION: "v0.2.0-rc.3"
         run: |
           rustup target add wasm32v1-none
+          # Release archive digests are pinned here so the workflow, not the release, is the trust root.
+          # Update them with FPRIME_WASM_VERSION.
           case "${RUNNER_OS}-${RUNNER_ARCH}" in
-            Linux-X64)   target=x86_64-unknown-linux-musl ;;
-            Linux-ARM64) target=aarch64-unknown-linux-musl ;;
-            macOS-X64)   target=x86_64-apple-darwin ;;
-            macOS-ARM64) target=aarch64-apple-darwin ;;
+            Linux-X64)   target=x86_64-unknown-linux-musl;  sha256=782e0438bb22e2ede9d44d9bb35735c199bdf7cc8973228fdbc01278e7ab0faa ;;
+            Linux-ARM64) target=aarch64-unknown-linux-musl; sha256=0cb24b6db14f4da1aed4d3c8bac28c6224f1b63c3752b3a1f8f3a66b038aca48 ;;
+            macOS-X64)   target=x86_64-apple-darwin;        sha256=7922e995245be8194cbff6630fd82a8de1dacd5fd431c0d9c493196a327e6ce8 ;;
+            macOS-ARM64) target=aarch64-apple-darwin;       sha256=460eaa58413a0e8d6098fca8c4d218df62e567229b5764d2dbde5c729fb16871 ;;
             *) echo "No fprime-wasm release for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
           esac
           name="fprime-wasm-${FPRIME_WASM_VERSION}-${target}"
           url="https://github.com/fprime-community/fprime-wasm/releases/download/${FPRIME_WASM_VERSION}"
           curl -sSfLO "${url}/${name}.tar.gz"
-          curl -sSfLO "${url}/${name}.tar.gz.sha256"
-          shasum -a 256 -c "${name}.tar.gz.sha256"
+          echo "${sha256}  ${name}.tar.gz" | shasum -a 256 -c -
           tar xzf "${name}.tar.gz"
           mkdir -p "${HOME}/.local/bin"
           install -m 755 "${name}/fprime-wasm" "${HOME}/.local/bin/fprime-wasm"

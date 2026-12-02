@@ -921,9 +921,14 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     bool readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) const;
 
     //! Emit the SequenceBacktrace event with the engine's current call stack.
-    //! `kind` is the host function being serviced, or NONE after a trap. A
+    //! `kind` is the telemetry or parameter host function being serviced. A
     //! no-op when the engine has no call stack.
     void logBacktrace(WasmSequencer_HostFunction::T kind);
+
+    //! Record the engine's current call stack in m_exit.pcs for the failure event.
+    //! Must run before the IDLE-entry reset clears it. Leaves zeros when the
+    //! engine has no call stack.
+    void recordExitBacktrace();
 
     //! Map a spacewasm_trap_t onto the TrapReason event enum.
     static Svc::WasmSequencer_TrapReason::T mapTrapReason(spacewasm_trap_t trap);
@@ -1009,6 +1014,10 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     //! File path of the last module load
     Fw::FileNameString m_lastLoadFileName;
 
+    //! SeqName of the store's unnamed module (RUN, or LOAD with no name), recorded
+    //! when its load succeeds so INVOKE "" reports it after later named loads
+    Fw::FileNameString m_unnamedSequenceName;
+
     WasmSequencer_RequestContext m_executingContext;
     bool m_hasExecutingContext;
 
@@ -1087,6 +1096,10 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
         //! Reason last sequence trapped
         WasmSequencer_TrapReason lastTrapReason{WasmSequencer_TrapReason::NONE};
+
+        //! Guest call stack where the sequence failed (trap, panic, failed host
+        //! call), reported by the failure event. Zero when there was none.
+        WasmSequencer_PcBacktrace pcs{};
     };
 
     //! Status codes for exit reason. Set by the interpreter state machine.
