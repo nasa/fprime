@@ -5273,6 +5273,38 @@ TEST_F(WasmSequencerTester, BacktraceTruncatesDeepStack) {
     }
 }
 
+TEST_F(WasmSequencerTester, ReadBacktraceReportsFullDepth) {
+    REQUIREMENT("WASM-SEQ-026");
+    // A telemetry read 13 frames deep (main + 12 recursions): depth reports all of them,
+    // pcs holds the innermost BACKTRACE_DEPTH
+    U8 raw[4] = {0x11, 0x22, 0x33, 0x44};
+    this->nextTlmValue = Fw::TlmBuffer(raw, sizeof raw);
+    this->nextTlmTime = Fw::Time(1000, 2000);
+    this->nextTlmId = 42;
+
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();  // refresh the component's cached parameter value
+
+    StagedAsset file_asset(*this, "tlm_deep.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 403, file, BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    const auto& bt = this->eventHistory_SequenceBacktrace->at(0);
+    ASSERT_EQ(bt.hostFunction, WasmSequencer_HostFunction::TELEMETRY);
+    ASSERT_EQ(bt.depth, 13u);
+    // Every slot is filled, and every recursive frame is called from the same call site
+    ASSERT_NE(bt.pcs[0], 0u);
+    ASSERT_NE(bt.pcs[1], 0u);
+    ASSERT_NE(bt.pcs[0], bt.pcs[1]);
+    for (FwSizeType i = 2; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(bt.pcs[i], bt.pcs[1]);
+    }
+}
+
 TEST_F(WasmSequencerTester, NoBacktraceOnCleanExit) {
     REQUIREMENT("WASM-SEQ-026");
     StagedAsset file_asset(*this, "exit0.wasm");

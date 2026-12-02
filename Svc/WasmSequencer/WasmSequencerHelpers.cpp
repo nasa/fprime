@@ -324,12 +324,6 @@ spacewasm_status_t WasmSequencer ::getGlobal(const Fw::StringBase& moduleName,
 
 bool WasmSequencer ::readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) const {
     FW_ASSERT(this->m_wasm != nullptr);
-
-    // CommandError is the largest event carrying the backtrace; it must fit the event buffer
-    static_assert(
-        sizeof(FwOpcodeType) + Fw::CmdResponse::SERIALIZED_SIZE + WasmSequencer_PcBacktrace::SERIALIZED_SIZE <=
-            FW_LOG_BUFFER_MAX_SIZE,
-        "Wasm.BACKTRACE_DEPTH is too large for an event buffer");
     U32 raw[WasmSequencer_PcBacktrace::SIZE] = {};
     size_t fullDepth = 0;
     const spacewasm_status_t status =

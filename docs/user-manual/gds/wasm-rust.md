@@ -168,7 +168,8 @@ The sequencer reports the sequence's call stack as interpreter program counters 
 - `CommandComplete` / `CommandError`: once per command the sequence sends, when its response returns.
 - `SequenceTrapped`, `SequencePanic` and `SequenceHostFailure`: where a failed sequence stopped, such as the
   command whose response timed out.
-- `SequenceBacktrace` (`DIAGNOSTIC`, filtered by default): at each telemetry or parameter read.
+- `SequenceBacktrace` (`DIAGNOSTIC`, filtered by default): at each telemetry or parameter read, only while the
+  `READ_BACKTRACE_ENABLED` parameter is set (default `false`).
 
 Only the innermost `Wasm.BACKTRACE_DEPTH` frames are carried; unused slots are zero. A release build writes a symbol
 file (`<sequence>.sym`) next to the `.wasm`. It is not uplinked, but `fprime-wasm backtrace` uses it to resolve the
