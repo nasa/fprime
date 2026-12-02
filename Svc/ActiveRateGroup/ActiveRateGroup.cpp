@@ -12,6 +12,7 @@
  *
  */
 
+#error "DO NOT MERGE: deliberate build break to verify that External CI checks go red"
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Fw/Types/Assert.hpp>
 #include <Os/Console.hpp>
