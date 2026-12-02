@@ -18,24 +18,27 @@ register_fprime_implementation(
   IMPLEMENTS
     Os_Queue
   INTERFACE
+  CONFIGURATION_HEADERS
+    "${CMAKE_CURRENT_LIST_DIR}/selection/PriorityMemQueue/QueueSelection.hpp"
 )
-# Os_Queue instantiates the common class on the implementation: link the whole implementation
-# as nothing earlier in the link order references it
+# Choosing the implementation links the module holding its code
 target_link_libraries(Os_Generic_PriorityMemQueue INTERFACE
-    "$<LINK_LIBRARY:WHOLE_ARCHIVE,Os_Generic_PriorityMemQueue_Implementation>")
+    "Os_Generic_PriorityMemQueue_Implementation")
+# Deployments recurse FPRIME_DEPENDENCIES to find their modules: the generator expression above is not one
+append_list_property("Os_Generic_PriorityMemQueue_Implementation" TARGET "Os_Generic_PriorityMemQueue" PROPERTY FPRIME_DEPENDENCIES)
 
 register_fprime_ut(
     PriorityMemQueue_UnitTest
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/PriorityMemQueueTests.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/PriorityMemQueueInputValidationTests.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/PriorityMemQueueSelectionTests.cpp"
   DEPENDS
     Fw_Types
     Fw_Time
     Os
     STest
-  CHOOSES_IMPLEMENTATIONS
-    Os_Generic_PriorityMemQueue
+    Os_Generic_PriorityMemQueue_Implementation
 )
 
 #### Os/Generic/Queue Section ####
@@ -55,11 +58,14 @@ register_fprime_implementation(
   IMPLEMENTS
     Os_Queue
   INTERFACE
+  CONFIGURATION_HEADERS
+    "${CMAKE_CURRENT_LIST_DIR}/selection/PriorityQueue/QueueSelection.hpp"
 )
-# Os_Queue instantiates the common class on the implementation: link the whole implementation
-# as nothing earlier in the link order references it
+# Choosing the implementation links the module holding its code
 target_link_libraries(Os_Generic_PriorityQueue INTERFACE
-    "$<LINK_LIBRARY:WHOLE_ARCHIVE,Os_Generic_PriorityQueue_Implementation>")
+    "Os_Generic_PriorityQueue_Implementation")
+# Deployments recurse FPRIME_DEPENDENCIES to find their modules: the generator expression above is not one
+append_list_property("Os_Generic_PriorityQueue_Implementation" TARGET "Os_Generic_PriorityQueue" PROPERTY FPRIME_DEPENDENCIES)
 
 register_fprime_ut(
     PriorityQueueTest
@@ -72,8 +78,6 @@ register_fprime_ut(
     Fw_Time
     Os
     STest
-  CHOOSES_IMPLEMENTATIONS
-    Os_Generic_PriorityQueue
 )
 if (TARGET PriorityQueueTest)
     target_compile_options(PriorityQueueTest PRIVATE -Wno-conversion)
@@ -97,11 +101,14 @@ register_fprime_implementation(
   IMPLEMENTS
     Os_Queue
   INTERFACE
+  CONFIGURATION_HEADERS
+    "${CMAKE_CURRENT_LIST_DIR}/selection/LocklessPriorityQueue/QueueSelection.hpp"
 )
-# Os_Queue instantiates the common class on the implementation: link the whole implementation
-# as nothing earlier in the link order references it
+# Choosing the implementation links the module holding its code
 target_link_libraries(Os_Generic_LocklessPriorityQueue INTERFACE
-    "$<LINK_LIBRARY:WHOLE_ARCHIVE,Os_Generic_LocklessPriorityQueue_Implementation>")
+    "Os_Generic_LocklessPriorityQueue_Implementation")
+# Deployments recurse FPRIME_DEPENDENCIES to find their modules: the generator expression above is not one
+append_list_property("Os_Generic_LocklessPriorityQueue_Implementation" TARGET "Os_Generic_LocklessPriorityQueue" PROPERTY FPRIME_DEPENDENCIES)
 
 register_fprime_ut(
     LocklessPriorityQueueTest

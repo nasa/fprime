@@ -4,9 +4,9 @@
 // ======================================================================
 #ifndef Os_Posix_Task_hpp_
 #define Os_Posix_Task_hpp_
+#include <Os/Interfaces/TaskInterface.hpp>
 
 #include <pthread.h>
-#include <Os/Interfaces/TaskInterface.hpp>
 #include <atomic>
 
 #include <Fw/Deprecate.hpp>

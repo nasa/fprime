@@ -24,16 +24,33 @@ function(add_named_os_module NAMES)
     set(HEADER_INPUTS)
     # Add files for each name supplied
     foreach (NAME IN LISTS NAMES)
-        list(APPEND SOURCE_INPUTS "${CMAKE_CURRENT_LIST_DIR}/${NAME}.cpp")
+        # Each service is defined entirely in its header: the module has sources in unit test builds only
         list(APPEND HEADER_INPUTS "${CMAKE_CURRENT_LIST_DIR}/${NAME}.hpp")
+        # Unit test builds select the Os::Ut implementation of each service, which wraps the non-test selection and
+        # lets tests intercept its calls (see Os/<Service>.hpp, Os/test/ut/implementations and Os/test/ut/interceptors)
+        if (BUILD_TESTING)
+            set(UT_NAME "${NAME}")
+            if (NAME STREQUAL "Condition")
+                set(UT_NAME "ConditionVariable")
+            endif()
+            list(APPEND SOURCE_INPUTS "${CMAKE_CURRENT_LIST_DIR}/test/ut/implementations/Ut${UT_NAME}.cpp")
+            list(APPEND HEADER_INPUTS
+                "${CMAKE_CURRENT_LIST_DIR}/test/ut/implementations/Ut${UT_NAME}.hpp"
+                "${CMAKE_CURRENT_LIST_DIR}/test/ut/interceptors/${UT_NAME}TestInterceptor.hpp"
+            )
+        endif()
     endforeach ()
     # Set up module
+    # Without sources nothing compiles, and the module is an INTERFACE library
+    set(SOURCE_ARGUMENTS INTERFACE)
+    if (SOURCE_INPUTS)
+        set(SOURCE_ARGUMENTS SOURCES ${SOURCE_INPUTS})
+    endif()
     register_fprime_module(
           "${OS_MODULE_NAME}"
         REQUIRES_IMPLEMENTATIONS
           "Os_${FIRST_ITEM}"
-        SOURCES
-          ${SOURCE_INPUTS}
+        ${SOURCE_ARGUMENTS}
         HEADERS
           ${HEADER_INPUTS}
         DEPENDS
@@ -59,13 +76,15 @@ function(add_fprime_supplied_os_module NAMES SUFFIX)
 
     # Ensure expected files with expected filenames exist
     foreach (NAME IN LISTS NAMES)
-        # TODO: the service .cpp files only include their header (all definitions live in the .hpp). Remove them
-        # and this requirement when the Os CMake/config selection is reworked.
         if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/${NAME}.cpp")
             message(FATAL_ERROR "${CMAKE_CURRENT_LIST_DIR}/${NAME}.cpp does not exist.")
         endif()
         if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/${NAME}.hpp")
             message(FATAL_ERROR "${CMAKE_CURRENT_LIST_DIR}/${NAME}.hpp does not exist.")
+        endif()
+        # Selects the implementation at compile time when the implementation is chosen: see CONFIGURATION_HEADERS
+        if(NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/selection/${NAME}Selection.hpp")
+            message(FATAL_ERROR "${CMAKE_CURRENT_LIST_DIR}/selection/${NAME}Selection.hpp does not exist.")
         endif()
     endforeach()
 
@@ -74,10 +93,12 @@ function(add_fprime_supplied_os_module NAMES SUFFIX)
     # Clear variables
     set(SOURCE_INPUTS)
     set(HEADER_INPUTS)
+    set(SELECTION_INPUTS)
     # Add files for each name supplied
     foreach (NAME IN LISTS NAMES)
         list(APPEND SOURCE_INPUTS "${CMAKE_CURRENT_LIST_DIR}/${NAME}.cpp")
         list(APPEND HEADER_INPUTS "${CMAKE_CURRENT_LIST_DIR}/${NAME}.hpp")
+        list(APPEND SELECTION_INPUTS "${CMAKE_CURRENT_LIST_DIR}/selection/${NAME}Selection.hpp")
     endforeach ()
     # Set up module
     register_fprime_module(
@@ -92,17 +113,21 @@ function(add_fprime_supplied_os_module NAMES SUFFIX)
         "Os_${FIRST_ITEM}"
         ${ARGN}
     )
-    # The implementation is selected in config/OsSelection.hpp
+    # Choosing the implementation places its selection/<Service>Selection.hpp at config/<Service>Selection.hpp, which
+    # selects it at compile time
     register_fprime_implementation(
          "${OS_MODULE_NAME}"
       IMPLEMENTS
         "Os_${FIRST_ITEM}"
       INTERFACE
+      CONFIGURATION_HEADERS
+        ${SELECTION_INPUTS}
     )
-    # Os_<Name> instantiates the common class on the implementation: link the whole implementation
-    # as nothing earlier in the link order references it
+    # Choosing the implementation links the module holding its code
     target_link_libraries("${OS_MODULE_NAME}" INTERFACE
-        "$<LINK_LIBRARY:WHOLE_ARCHIVE,${OS_MODULE_NAME}_Implementation>")
+        "${OS_MODULE_NAME}_Implementation")
+    # Deployments recurse FPRIME_DEPENDENCIES to find their modules: the generator expression above is not one
+    append_list_property("${OS_MODULE_NAME}_Implementation" TARGET "${OS_MODULE_NAME}" PROPERTY FPRIME_DEPENDENCIES)
 endfunction()
 
 add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/Models")
@@ -135,12 +160,8 @@ register_fprime_module(
 
 add_named_os_module(Console Fw_Logger)
 add_named_os_module("File;FileSystem;Directory" Utils_Hash Fw_DataStructures)
-# Unit test builds select Os::Ut::File::UtFile, which wraps the non-test selection (see config/OsSelection.hpp)
-if (BUILD_TESTING)
-    target_sources(Os_File PRIVATE "${CMAKE_CURRENT_LIST_DIR}/Ut/File.cpp")
-endif()
 add_named_os_module(Task ${CMAKE_THREAD_LIBS_INIT})
-# Os/Task.hpp includes the implementation header selected in config/OsSelection.hpp. The Posix
+# Os/Task.hpp includes the implementation header selected in config/TaskSelection.hpp. The Posix
 # implementation header needs the constants autocoded by Os_Posix_Models, thus users of the Os
 # headers must build after Os_Posix_Models.
 if (TARGET Os_Posix_Models)
@@ -154,10 +175,6 @@ add_named_os_module(Queue)
 add_named_os_module(Cpu)
 add_named_os_module(Memory)
 add_named_os_module(RawTime Fw_Buffer)
-# Unit test builds select Os::Ut::RawTime::UtRawTime, which wraps the non-test selection (see config/OsSelection.hpp)
-if (BUILD_TESTING)
-    target_sources(Os_RawTime PRIVATE "${CMAKE_CURRENT_LIST_DIR}/Ut/RawTime.cpp")
-endif()
 
 ### UTS ### Note: 3 separate UTs registered here.
 register_fprime_ut(

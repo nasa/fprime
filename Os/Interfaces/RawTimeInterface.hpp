@@ -1,12 +1,12 @@
 // ======================================================================
 // \title Os/Interfaces/RawTimeInterface.hpp
-// \brief pure-virtual interface implemented by Os::RawTime implementations
+// \brief interface implemented by Os::RawTime implementations
 // ======================================================================
-// Included before the guard: Os/RawTime.hpp includes the selected implementation, which includes this file
-#include <Os/RawTime.hpp>
-
 #ifndef OS_INTERFACES_RAWTIMEINTERFACE_HPP_
 #define OS_INTERFACES_RAWTIMEINTERFACE_HPP_
+
+#include <Os/Interfaces/RawTimeUserInterface.hpp>
+#include <limits>
 
 namespace Os {
 
@@ -39,6 +39,37 @@ class RawTimeInterface : public RawTimeUserInterface {
     //! \param interval Output parameter to store the calculated time interval.
     //! \return Status indicating the result of the operation.
     virtual Status getTimeInterval(const RawTimeInterface& other, Fw::TimeInterval& interval) const = 0;
+
+    //! \brief Calculate the difference in microseconds between this and another raw time.
+    //!
+    //! The default is computed from `getTimeInterval`. An implementation that can compute the difference faster
+    //! overrides it. Os::RawTimeCommon calls it on the concrete implementation type, so the call is direct.
+    //!
+    //! \warning The result is OP_OVERFLOW with `result` at its maximum when the difference exceeds a U32.
+    //!
+    //! \param other The other raw time to compare against: always the same implementation type as this object.
+    //! \param result Output parameter to store the difference in microseconds.
+    //! \return Status indicating the result of the operation.
+    virtual Status getDiffUsec(const RawTimeInterface& other, U32& result) const {
+        Fw::TimeInterval interval;
+        const Status status = this->getTimeInterval(other, interval);
+        if (status != Status::OP_OK) {
+            return status;
+        }
+        const U32 seconds = interval.getSeconds();
+        const U32 useconds = interval.getUSeconds();
+        if (seconds > (std::numeric_limits<U32>::max() / 1000000)) {
+            result = std::numeric_limits<U32>::max();
+            return Status::OP_OVERFLOW;
+        }
+        const U32 secToUsec = seconds * 1000000;
+        if (secToUsec > (std::numeric_limits<U32>::max() - useconds)) {
+            result = std::numeric_limits<U32>::max();
+            return Status::OP_OVERFLOW;
+        }
+        result = secToUsec + useconds;
+        return status;
+    }
 
     //! \brief Serialize the contents of the RawTimeInterface object into a buffer.
     //!

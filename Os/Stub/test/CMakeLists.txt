@@ -14,16 +14,6 @@ add_compile_options(
     -Wno-conversion
 )
 
-register_os_implementation("File;FileSystem;Directory" Test_Stub)
-register_os_implementation(Console Test_Stub)
-register_os_implementation(Task Test_Stub)
-register_os_implementation("Mutex;ConditionVariable" Test_Stub)
-register_os_implementation(Cpu Test_Stub)
-register_os_implementation(Memory Test_Stub)
-register_os_implementation(Queue Test_Stub)
-register_os_implementation(RawTime Test_Stub) # add Fw_Buffer here?
-register_os_implementation(CountingSemaphore Test_Stub)
-
 #### File Stub Testing ####
 register_fprime_ut(
     StubFileTest
@@ -32,18 +22,11 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/file/CommonTests.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/file/FileRules.cpp"
   DEPENDS
-    Os_File_Test_Stub_Implementation
     Fw_Types
     Os
     Os_Test_File_SyntheticFileSystem
     STest
 )
-if (TARGET StubFileTest)
-    target_compile_definitions(StubFileTest PRIVATE
-        OS_TEST_FILE_HEADER="Os/Stub/test/File.hpp"
-        OS_TEST_FILE_IMPLEMENTATION=Os::Stub::File::Test::TestFile
-    )
-endif ()
 
 #### Console Stub Testing ####
 register_fprime_ut(
@@ -51,7 +34,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubConsoleTests.cpp"
   DEPENDS
-    Os_Console_Test_Stub_Implementation
+    Os
     Fw_Types
     STest
 )
@@ -63,7 +46,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubCpuTests.cpp"
   DEPENDS
-    Os_Cpu_Test_Stub_Implementation
+    Os
     Fw_Types
     STest
 )
@@ -74,7 +57,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubMemoryTests.cpp"
   DEPENDS
-    Os_Memory_Test_Stub_Implementation
+    Os
     Fw_Types
     STest
 )
@@ -87,17 +70,10 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/queue/QueueRules.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/queue/CommonTests.cpp"
   DEPENDS
-    Os_Queue_Test_Stub_Implementation
     Os
     Fw_Types
     STest
 )
-if (TARGET StubQueueTest)
-    target_compile_definitions(StubQueueTest PRIVATE
-        OS_TEST_QUEUE_HEADER="Os/Stub/test/Queue.hpp"
-        OS_TEST_QUEUE_IMPLEMENTATION=Os::Stub::Queue::Test::InjectableStlQueue
-    )
-endif ()
 if (TARGET StubQueueTest)
     target_include_directories(StubQueueTest PRIVATE "${CMAKE_CURRENT_LIST_DIR}/ut")
 endif ()
@@ -110,36 +86,34 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/task/CommonTests.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/task/TaskRules.cpp"
   DEPENDS
-    Os_Task_Test_Stub_Implementation
+    Os
+    Os_Task_Stub_Implementation
     Fw_Types
     STest
-    Os
 )
-if (TARGET StubTaskTest)
-    target_compile_definitions(StubTaskTest PRIVATE
-        OS_TEST_TASK_HEADER="Os/Stub/test/Task.hpp"
-        OS_TEST_TASK_IMPLEMENTATION=Os::Stub::Task::Test::TestTask
-    )
-endif ()
 
-#### Mutex Stub Testing ####
+#### Mutex Interface Testing ####
 register_fprime_ut(
     StubMutexTest
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubMutexTests.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/mutex/CommonTests.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/../../test/ut/mutex/MutexRules.cpp"
   DEPENDS
-    Os_Mutex_Test_Stub_Implementation
+    Os
     Fw_Types
     STest
 )
-if (TARGET StubMutexTest)
-    target_compile_definitions(StubMutexTest PRIVATE
-        OS_TEST_MUTEX_HEADER="Os/Stub/test/Mutex.hpp"
-        OS_TEST_MUTEX_IMPLEMENTATION=Os::Stub::Mutex::Test::TestMutex
-    )
-endif ()
+
+#### CountingSemaphore Interface Testing ####
+register_fprime_ut(
+    StubCountingSemaphoreTest
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/ut/StubCountingSemaphoreTests.cpp"
+  DEPENDS
+    Os
+    Fw_Types
+    Fw_Time
+    STest
+)
 
 #### FileSystem Stub Testing ####
 register_fprime_ut(
@@ -147,7 +121,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubFileSystemTests.cpp"
   DEPENDS
-    Os_File_Test_Stub_Implementation
+    Os
     Fw_Types
     Fw_Time
     STest
@@ -159,7 +133,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubDirectoryTests.cpp"
   DEPENDS
-    Os_File_Test_Stub_Implementation
+    Os
     Fw_Types
     Fw_Time
     STest
@@ -171,7 +145,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubConditionTests.cpp"
   DEPENDS
-    Os_Mutex_Test_Stub_Implementation
+    Os
     Fw_Types
     Fw_Time
     STest
@@ -183,7 +157,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/ut/StubRawTimeTests.cpp"
   DEPENDS
-    Os_RawTime_Test_Stub_Implementation
+    Os
     Fw_Types
     Fw_Time
     STest

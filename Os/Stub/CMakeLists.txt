@@ -17,13 +17,6 @@ register_os_implementation(Queue Stub)
 register_os_implementation(RawTime Stub)
 register_os_implementation(CountingSemaphore Stub)
 
-register_fprime_implementation(
-    Os_File_None
-  IMPLEMENTS
-    Os_File
-  INTERFACE
-)
-
 # Remainder of file is specific to UTs
 if (NOT BUILD_TESTING)
     return()
