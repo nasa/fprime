@@ -1,7 +1,7 @@
 name: External CI Trigger
 
 # Deliberately trivial. This workflow runs under the repository's normal `pull_request`
-# rules, and its completion is what starts the privileged orchestrator in ext-ci.yml via
+# rules, and its completion is what starts the privileged orchestrator in external-ci.yml via
 # `workflow_run`. The design assumes the repository setting "Require approval for all outside
 # collaborators" (GitHub's default gates first-time contributors only). It must never need
 # secrets and must never produce anything the orchestrator trusts. No paths filter here: the
