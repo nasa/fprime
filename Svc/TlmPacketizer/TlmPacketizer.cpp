@@ -262,6 +262,10 @@ Fw::TlmValid TlmPacketizer ::TlmGet_handler(FwIndexType portNum,  //!< The port 
         return Fw::TlmValid::INVALID;
     }
 
+    // TlmRecv_handler writes hasValue and the fill buffers under m_lock, so read both under
+    // the same lock to keep the flag consistent with the value copied out below.
+    Os::ScopeLock lock(this->m_lock);
+
     if (!entry.hasValue) {
         // haven't received a value yet for this entry.
         val.resetSer();
@@ -279,7 +283,6 @@ Fw::TlmValid TlmPacketizer ::TlmGet_handler(FwIndexType portNum,  //!< The port 
         // check if current packet has this channel
         if (entry.packetOffset[pkt] != NOT_IN_PACKET) {
             // okay, it has the channel. copy chan val into the tlm buf
-            Os::ScopeLock lock(this->m_lock);
             timeTag = this->m_fillBuffers[pkt].latestTime;
             U8* ptr = &this->m_fillBuffers[pkt].buffer.getBuffAddr()[entry.packetOffset[pkt]];
             (void)memcpy(val.getBuffAddr(), ptr, static_cast<size_t>(entry.channelSize));
