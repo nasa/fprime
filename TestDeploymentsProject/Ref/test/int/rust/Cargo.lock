@@ -38,9 +38,9 @@ checksum = "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
 
 [[package]]
 name = "fprime_build"
-version = "0.2.0-rc.4"
+version = "0.2.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff5b5b48bef9396122e41cd0381d2f086bf3cee9bf07a9bdf68d7b2040f930a0"
+checksum = "805fca056f6bfebeb00cc12452638d0a7d1d5e1a452a6327357cf7b47aaf4d14"
 dependencies = [
  "fprime_dictionary",
  "prettyplease 0.2.37",
@@ -52,18 +52,18 @@ dependencies = [
 
 [[package]]
 name = "fprime_core"
-version = "0.2.0-rc.4"
+version = "0.2.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e30dee9a8068dc88300ece19eb28d7abd1b9149e535901d0dc5fcb6103c3b60"
+checksum = "e0b0a9af048f52ddd630fdc96743b12e191b6c62efa31f1e662fa8a9dd931d99"
 dependencies = [
  "fprime_macros",
 ]
 
 [[package]]
 name = "fprime_dictionary"
-version = "0.2.0-rc.4"
+version = "0.2.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4ce9d12448c111f4d285490d36c35a02ed7a465962ab996c6a9f2e7bc0882ce6"
+checksum = "5248ffa046ae9702bb3769c911574a75d816c8a873433d8e3fbba14b4e8e9d26"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -73,9 +73,9 @@ dependencies = [
 
 [[package]]
 name = "fprime_macros"
-version = "0.2.0-rc.4"
+version = "0.2.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9fc4e36d2d7a89c619820398f2cf1b201ebc5732742001c830c166c4cf7d15d7"
+checksum = "a47474513b4cfa9829dc788227fffadadb220602e259d4e984894ebe8fc91461"
 dependencies = [
  "fprime_dictionary",
  "proc-macro2",
@@ -87,9 +87,9 @@ dependencies = [
 
 [[package]]
 name = "fprime_test"
-version = "0.2.0-rc.4"
+version = "0.2.0-rc.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d7f14a91da263ff51db7088f0fceb3f96459dce5caec0805d21e0c32e2999374"
+checksum = "0b0e21dd0a55ec9ead91597e777cfd7296217e0666525eec7d170a5473e865b4"
 dependencies = [
  "anyhow",
  "fprime_core",
@@ -289,18 +289,18 @@ dependencies = [
 
 [[package]]
 name = "spacewasm"
-version = "0.8.0-rc.5"
+version = "0.8.0-rc.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da6d24792fd574645e775ab425edfe13243d1d24046af08e7e0fb3615c860585"
+checksum = "13f13ea4aa0f3d8d92a5189cc470b3f4a9e7c674738bb4b65af493d05396577c"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "spacewasm_tools"
-version = "0.8.0-rc.5"
+version = "0.8.0-rc.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2bdd201f5869fa8d1a44938b59b777cdb60894eaf95e364d974aef442974f08f"
+checksum = "219db60a877cbf181e967a96317f5043ffc639492f138731cd70577c4b7dfc06"
 dependencies = [
  "addr2line",
  "gimli",
