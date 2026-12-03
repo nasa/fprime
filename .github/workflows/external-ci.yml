@@ -1,7 +1,7 @@
 name: External CI
 
 on:
-  # PR path: fires after the "External CI Trigger" workflow (ext-ci-trigger.yml) completed, i.e. after
+  # PR path: fires after the "External CI Trigger" workflow (external-ci-trigger.yml) completed, i.e. after
   # GitHub's own approval gate.
   # The workflow file and the checked-out scripts come from the default branch, never from the PR.
   workflow_run:
