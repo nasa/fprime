@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-02T21:13:11Z",
+  "generated_at": "2026-12-03T21:10:40Z",
   "ref": "devel",
-  "commit": "82a7c03316a726b90c40d1c430b51152555925d1",
+  "commit": "4e93f0d3eded01fce246f0e0e3f732031cd7fc46",
   "passed": 3,
   "failed": 9,
   "skipped": 4,
@@ -54,16 +54,12 @@
         "requirement 'TPK-002' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:20) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'TPK-003' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:21) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'TPK-004' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:22) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'TPK-005' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:23) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'TPK-006' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:24) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'TPK-007' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:25) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'TPK-008' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:26) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'TPK-009' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:27) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'TPK-010' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:28) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'TPK-011' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:29) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'TPK-012' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:30) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
-      "detail": "12 requirement(s) checked"
+      "detail": "13 requirement(s) checked"
     },
     {
       "id": "I1",
@@ -107,7 +103,7 @@
         "command 'OVERRIDE_PACKET_RATES' has no requirement referencing it (add a requirement mentioning 'OVERRIDE_PACKET_RATES')",
         "command 'CLEAR_PACKET_OVERRIDE' has no requirement referencing it (add a requirement mentioning 'CLEAR_PACKET_OVERRIDE')"
       ],
-      "detail": "9 command(s) traced against 12 requirement(s)"
+      "detail": "9 command(s) traced against 13 requirement(s)"
     },
     {
       "id": "R2",
@@ -119,7 +115,7 @@
         "telemetry channel 'GroupConfigs' has no requirement referencing it (add a requirement mentioning 'GroupConfigs')",
         "telemetry channel 'SectionEnabled' has no requirement referencing it (add a requirement mentioning 'SectionEnabled')"
       ],
-      "detail": "2 telemetry channel(s) traced against 12 requirement(s)"
+      "detail": "2 telemetry channel(s) traced against 13 requirement(s)"
     },
     {
       "id": "R3",
@@ -144,7 +140,7 @@
         "event 'InvalidPacketConfig' has no requirement referencing it (add a requirement mentioning 'InvalidPacketConfig')",
         "event 'GroupSendStateSet' has no requirement referencing it (add a requirement mentioning 'GroupSendStateSet')"
       ],
-      "detail": "15 event(s) traced against 12 requirement(s)"
+      "detail": "15 event(s) traced against 13 requirement(s)"
     },
     {
       "id": "R4",
@@ -156,7 +152,7 @@
         "parameter 'SECTION_ENABLED' has no requirement referencing it (add a requirement mentioning 'SECTION_ENABLED')",
         "parameter 'SECTION_CONFIGS' has no requirement referencing it (add a requirement mentioning 'SECTION_CONFIGS')"
       ],
-      "detail": "2 parameter(s) traced against 12 requirement(s)"
+      "detail": "2 parameter(s) traced against 13 requirement(s)"
     },
     {
       "id": "R5",
@@ -185,7 +181,7 @@
         "port 'pingOut' has no requirement referencing it (add a requirement mentioning 'pingOut')",
         "port 'packetOverrideReturnOut' has no requirement referencing it (add a requirement mentioning 'packetOverrideReturnOut')"
       ],
-      "detail": "12 port(s) traced against 12 requirement(s)"
+      "detail": "12 port(s) traced against 13 requirement(s)"
     },
     {
       "id": "R7",
@@ -205,9 +201,10 @@
         "requirement 'TPK-009' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:27) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'TPK-010' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:28) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'TPK-011' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:29) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'TPK-012' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:30) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'TPK-012' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:30) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'TPK-013' (/home/runner/work/fprime/fprime/Svc/TlmPacketizer/docs/sdd.md:31) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "12 requirement(s) checked"
+      "detail": "13 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -216,7 +213,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/TlmPacketizer",
       "status": "pass",
       "failures": [],
-      "detail": "12 requirement(s) checked"
+      "detail": "13 requirement(s) checked"
     },
     {
       "id": "U3",

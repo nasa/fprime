@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "artifact": "sdd",
+  "generated_at": "2026-12-03T21:10:43Z",
+  "ref": "devel",
+  "commit": "4e93f0d3eded01fce246f0e0e3f732031cd7fc46",
+  "tier": "silver",
+  "has_sdd": true,
+  "sections": 5,
+  "filled_sections": 3,
+  "prose_words": 582,
+  "placeholder_hits": 0,
+  "table_kinds": [
+    "ports"
+  ],
+  "declared_kinds": [],
+  "rendered_url": "https://fprime.jpl.nasa.gov/devel/Svc/Ccsds/AsmFramer/docs/sdd/",
+  "doxygen": [
+    {
+      "name": "Svc::Ccsds::AsmFramer",
+      "url": "https://fprime.jpl.nasa.gov/devel/docs/reference/api/cpp/html/class_svc_1_1_ccsds_1_1_asm_framer.html"
+    }
+  ]
+}
