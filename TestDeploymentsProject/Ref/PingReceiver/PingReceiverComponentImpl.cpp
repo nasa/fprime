@@ -40,6 +40,7 @@ void PingReceiverComponentImpl::PR_StopPings_cmdHandler(FwOpcodeType opCode, /*!
                                                         U32 cmdSeq           /*!< The command sequence number*/
 ) {
     this->m_inhibitPings = true;
+    this->log_ACTIVITY_HI_PR_PingsDisabled();
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 
