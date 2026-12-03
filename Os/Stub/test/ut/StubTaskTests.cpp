@@ -87,12 +87,26 @@ TEST_F(Interface, Resume) {
 TEST_F(Interface, Join) {
     Os::Task task;
     StaticData::data.joinStatus = Os::Task::Status::JOIN_ERROR;
-    StaticData::data.startStatus = Os::Task::Status::JOIN_ERROR;
+    StaticData::data.startStatus = Os::Task::Status::OP_OK;
     Os::Task::Arguments arguments(Fw::String("Task"), &testMethod, nullptr);
     ASSERT_EQ(task.start(arguments), StaticData::data.startStatus);
     task.invokeRoutine();
     ASSERT_EQ(task.join(), StaticData::data.joinStatus);
     ASSERT_EQ(StaticData::data.lastCalled, StaticData::LastFn::JOIN_FN);
+    Os::Test::Task::Tester::resetNumTasks();  // Reset task count for rules-based testing
+}
+
+// Ensure that a failed implementation start leaves the task not started and join does not call the implementation
+TEST_F(Interface, FailedStartRestoresState) {
+    Os::Task task;
+    StaticData::data.startStatus = Os::Task::Status::INVALID_PARAMS;
+    Os::Task::Arguments arguments(Fw::String("Task"), &testMethod, nullptr);
+    ASSERT_EQ(task.start(arguments), StaticData::data.startStatus);
+    ASSERT_EQ(task.getState(), Os::Task::State::NOT_STARTED);
+    ASSERT_EQ(Os::Task::getNumTasks(), 0);
+    ASSERT_EQ(task.join(), Os::Task::Status::INVALID_STATE);
+    ASSERT_EQ(StaticData::data.lastCalled, StaticData::LastFn::START_FN);
+    ASSERT_EQ(task.getState(), Os::Task::State::NOT_STARTED);
 }
 
 // Ensure that Os::Task properly calls the implementation getHandle

@@ -101,8 +101,11 @@ Task::Status Task::start(const Task::Arguments& arguments) {
     // simultaneously from different threads. (As was observed in UT runs.)
     FW_ASSERT(&this->m_delegate == reinterpret_cast<TaskInterface*>(&this->m_handle_storage[0]));
     FW_ASSERT(arguments.m_routine != nullptr);
+    this->m_lock.lock();
     this->m_name = arguments.m_name;
+    const Task::State previous_state = this->m_state;
     this->m_state = State::STARTING;
+    this->m_lock.unlock();
 
     Arguments wrapped_arguments = arguments;
     // Intercept routine and argument with the local wrapper
@@ -125,6 +128,11 @@ Task::Status Task::start(const Task::Arguments& arguments) {
             Task::s_taskRegistry->addTask(this);
             this->m_registered = true;
         }
+    } else {
+        // No task was created, so the task routine will never advance the state: restore it
+        this->m_lock.lock();
+        this->m_state = previous_state;
+        this->m_lock.unlock();
     }
     return status;
 }
