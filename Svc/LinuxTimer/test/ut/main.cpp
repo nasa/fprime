@@ -11,6 +11,12 @@ TEST(Nominal, InitTest) {
     tester.runCycles();
 }
 
+TEST(Nominal, InterruptedReadTest) {
+    TEST_CASE(103.1.2, "Interrupted Timer Read");
+    Svc::LinuxTimerTester tester;
+    tester.interruptedReadTest();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
