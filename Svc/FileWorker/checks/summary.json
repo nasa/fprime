@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T21:10:40Z",
+  "generated_at": "2026-12-04T21:16:54Z",
   "ref": "devel",
-  "commit": "4e93f0d3eded01fce246f0e0e3f732031cd7fc46",
-  "passed": 1,
-  "failed": 4,
+  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
+  "passed": 2,
+  "failed": 3,
   "skipped": 11,
   "checks": [
     {
@@ -154,12 +154,9 @@
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
       "module": "/home/runner/work/fprime/fprime/Svc/FileWorker",
-      "status": "fail",
-      "failures": [
-        "unit-test dependency 'Os' (from #include \"Os/Delegate.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Os/Posix' (from #include \"Os/Posix/Directory.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
-      ],
-      "detail": "4 dependency module(s) checked"
+      "status": "pass",
+      "failures": [],
+      "detail": "3 dependency module(s) checked"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T21:10:40Z",
+  "generated_at": "2026-12-04T21:16:54Z",
   "ref": "devel",
-  "commit": "4e93f0d3eded01fce246f0e0e3f732031cd7fc46",
+  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
   "passed": 2,
   "failed": 8,
   "skipped": 6,
@@ -114,7 +114,7 @@
         "dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
         "dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
         "dependency 'Fw/Types' (from #include \"Fw/Types/Assert.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)",
-        "dependency 'Os' (from #include \"Os/Mutex.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
+        "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
       ],
       "detail": "5 dependency module(s) checked"
     },
@@ -156,9 +156,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 43 event(s)"
+        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 46 event(s)"
       ],
-      "detail": "43 event(s) traced against 0 requirement(s)"
+      "detail": "46 event(s) traced against 0 requirement(s)"
     },
     {
       "id": "R4",
@@ -167,9 +167,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 3 parameter(s)"
+        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 4 parameter(s)"
       ],
-      "detail": "3 parameter(s) traced against 0 requirement(s)"
+      "detail": "4 parameter(s) traced against 0 requirement(s)"
     },
     {
       "id": "R5",

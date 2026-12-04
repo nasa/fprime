@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T21:10:40Z",
+  "generated_at": "2026-12-04T21:16:54Z",
   "ref": "devel",
-  "commit": "4e93f0d3eded01fce246f0e0e3f732031cd7fc46",
+  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
   "passed": 3,
   "failed": 8,
   "skipped": 5,
@@ -224,11 +224,9 @@
       "failures": [
         "unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/MallocAllocator.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Os/Posix' (from #include \"Os/Posix/Directory.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Os/Stub' (from #include \"Os/Stub/test/File.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+        "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "5 dependency module(s) checked"
+      "detail": "3 dependency module(s) checked"
     }
   ]
 }

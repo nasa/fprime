@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "artifact": "sdd",
+  "generated_at": "2026-12-04T21:16:57Z",
+  "ref": "devel",
+  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
+  "tier": "bronze",
+  "has_sdd": false,
+  "doxygen": []
+}

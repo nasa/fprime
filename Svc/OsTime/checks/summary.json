@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-03T21:10:40Z",
+  "generated_at": "2026-12-04T21:16:54Z",
   "ref": "devel",
-  "commit": "4e93f0d3eded01fce246f0e0e3f732031cd7fc46",
+  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
   "passed": 3,
   "failed": 7,
   "skipped": 6,
@@ -164,7 +164,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/OsTime",
       "status": "fail",
       "failures": [
-        "unit-test dependency 'Os' (from #include \"Os/Delegate.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+        "unit-test dependency 'Fw/Time' (from #include \"Fw/Time/Time.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/Assert.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Os' (from #include \"Os/test/ut/interceptors/RawTimeTestInterceptor.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
       "detail": "3 dependency module(s) checked"
     }
