@@ -15,6 +15,21 @@
 #include "STest/Scenario/BoundedScenario.hpp"
 #include "STest/Scenario/RandomScenario.hpp"
 
+// Wrapper under test: the Os::RawTime selected in config/RawTimeSelection.hpp, unless the test executable names
+// another implementation by defining OS_TEST_RAWTIME_IMPLEMENTATION and OS_TEST_RAWTIME_HEADER (see its CMakeLists.txt)
+#ifdef OS_TEST_RAWTIME_IMPLEMENTATION
+#include OS_TEST_RAWTIME_HEADER
+#endif
+namespace Os {
+namespace Test {
+#ifdef OS_TEST_RAWTIME_IMPLEMENTATION
+using RawTimeUnderTest = Os::RawTimeCommon<OS_TEST_RAWTIME_IMPLEMENTATION>;
+#else
+using RawTimeUnderTest = Os::RawTime;
+#endif
+}  // namespace Test
+}  // namespace Os
+
 namespace Os {
 namespace Test {
 namespace RawTime {
@@ -42,7 +57,7 @@ namespace RawTime {
 //! \param lower_time The lower bound time point
 //! \param upper_time The upper bound time point
 //! \param shadow_time reference to shadow time to update
-void assert_and_update_now(const Os::RawTime& raw_time_under_test,
+void assert_and_update_now(const Os::Test::RawTimeUnderTest& raw_time_under_test,
                            const std::chrono::system_clock::time_point& lower_time,
                            const std::chrono::system_clock::time_point& upper_time,
                            std::chrono::system_clock::time_point& shadow_time  //!< reference to shadow time to update
@@ -59,7 +74,7 @@ struct Tester {
     static constexpr U32 TEST_TIME_COUNT = 5;
 
     //! RawTime (array thereof) under test
-    std::vector<Os::RawTime> m_times;
+    std::vector<Os::Test::RawTimeUnderTest> m_times;
 
     //! Shadow time for testing (vector of std time points)
     std::vector<std::chrono::time_point<std::chrono::system_clock>> m_shadow_times;

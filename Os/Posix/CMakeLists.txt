@@ -28,6 +28,7 @@ register_fprime_module(
   DEPENDS
     Fw_Time
     Fw_Types
+    Os_Posix_Models
 )
 
 # Set up Posix implementations
@@ -56,8 +57,6 @@ register_fprime_ut(PosixFileTest
     Fw_Types
     Os_Test_File_SyntheticFileSystem
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_File_Posix" 
 )
 
 # -----------------------------------------
@@ -70,8 +69,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_Console_Posix"
 )
 
 # -----------------------------------------
@@ -86,8 +83,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-     "Os_Task_Posix"
 )
 
 # -----------------------------------------
@@ -103,8 +98,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_Mutex_Posix"
 )
 
 # -----------------------------------------
@@ -119,8 +112,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_File_Posix"
 )
 
 # -----------------------------------------
@@ -136,8 +127,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_File_Posix"
 )
 
 # -----------------------------------------
@@ -153,8 +142,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_Mutex_Posix"
 )
 
 # -----------------------------------------
@@ -170,8 +157,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_CountingSemaphore_Posix"
 )
 endif()
 
@@ -187,6 +172,4 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_RawTime_Posix"
 )

@@ -68,155 +68,77 @@ Generic services are implemented in the `Os::Generic` namespace and are not tied
 
 ## 5. Implementation Architecture
 
-### 5.1 Delegate Pattern
+### 5.1 Wrapper Pattern
 
 Every OSAL _core service_ (e.g. File, Task, Mutex, etc.) follows a uniform three-layer pattern:
 
 | Layer | Example | Description |
 |---|---|---|
-| Interface | [`Os::FileInterface`](../File.hpp#L27) | A pure-virtual base class that defines the contract for a given OS service. |
-| Wrapper | [`Os::File`](../File.hpp#L225) | A `final` concrete class that holds a reference to the interface delegate constructed inside it. Application code interacts exclusively with the wrapper. |
-| Implementation | [`Os::Posix::File`](../Posix/File.hpp) | A concrete class that implements the interface. This is what needs to be implemented to support a new OS on F Prime. |
+| User interface | [`Os::FileUserInterface`](../Interfaces/FileUserInterface.hpp) | A struct holding the types, enumerations and constants shared by the wrapper and the implementations (e.g. `Status`). |
+| Interface | [`Os::FileInterface`](../Interfaces/FileInterface.hpp) | A pure-virtual base class, derived from the user interface, that defines the contract an implementation must meet. |
+| Wrapper | [`Os::FileCommon<T>`](../File.hpp) | A class template, derived from the user interface, that holds the implementation `T` by value and forwards to it. `Os::File` is an alias of the wrapper instantiated on the selected implementation. Application code interacts exclusively with `Os::File`. |
+| Implementation | [`Os::Posix::File::PosixFile`](../Posix/File.hpp) | A concrete class that implements the interface. This is what needs to be implemented to support a new OS on F Prime. |
 
-This pattern allows for the selection of the implementation used for a given build to be performed through the build system at link-time: CMake chooses which `Default*.cpp` file to link, and that file provides the `getDelegate` factory function for a given OSAL implementation.
+This structure applies to every OSAL service: Console, ConditionVariable, CountingSemaphore, Cpu, Directory, File, FileSystem, Memory, Mutex, Queue, RawTime and Task. The wrapper adds the behavior common to all implementations (argument and state assertions, state tracking, convenience functions such as `Os::Mutex::lock()`), so implementations supply only the OS-specific operations.
 
-The following diagram (simplified for brevity) illustrates the relationship between these layers for the File service as an illustration.  The same pattern applies to all other services. In the final `Os::File` wrapper, the OS functions (e.g. `open()`, `read()`, `close()`) are forwarded to its `m_delegate` which is a reference to an implementation of the `Os::FileInterface`, which is implemented by the platform-specific implementation class.
+The following diagram (simplified for brevity) illustrates the relationship between these layers for the File service. The same pattern applies to all other services. In `Os::File`, the OS functions (e.g. `open()`, `read()`, `close()`) are forwarded to `m_delegate`, a member of the selected implementation type.
 
 ```mermaid
 classDiagram
     direction LR
     namespace Os {
+        class FileUserInterface {
+            +Status
+        }
         class FileInterface {
             <<interface>>
             +read()
         }
-        class File {
-            <<final>>
-            -FileInterface& m_delegate
+        class FileCommon~T~ {
+            -T m_delegate
             +read()
-        } 
-     class PosixFile {
-                +read()
-            }
-            class FreeRTOSFile {
-                +read()
-            }   
+        }
+        class PosixFile {
+            +read()
+        }
+        class FreeRTOSFile {
+            +read()
+        }
     }
 
-
-    File *-- FileInterface
+    FileUserInterface <|-- FileInterface
+    FileUserInterface <|-- FileCommon~T~
     FileInterface <|--  PosixFile
     FileInterface <|--  FreeRTOSFile
-    FileInterface <|--  File
-
+    FileCommon~T~ *-- PosixFile : T selected in config/FileSelection.hpp
 ```
 
-### 5.2 Selection Mechanisms: Link-Time vs Compile-Time
+### 5.2 Compile-Time Selection
 
-The OSAL supports two mechanisms for selecting which platform-specific implementation to use:
+The implementation used by each service is selected at compile time:
 
-#### 5.2.1 Link-Time Selection (Default)
+1. Each service has its own configuration header, `config/<Service>Selection.hpp`, supplied by the chosen implementation, which includes the header defining the selected implementation `T` and names it `Os::Selected::<Service>`.
+2. `Os/<Service>.hpp` includes that header and defines `Os::<Service>` as an alias of `Os::<Service>Common<Os::Selected::<Service>>`. The wrapper holds `T` by value; there is no factory function and no handle storage.
+3. Calls from the wrapper to the implementation are calls on a known type: the compiler binds them directly, without virtual dispatch, and inlines the wrapper into its caller. The implementation functions are defined in their own source files, so inlining them as well requires link-time optimization.
 
-Most OSAL services use **link-time selection** with runtime virtual dispatch:
+Each implementation supplies the selection header that selects it (e.g. `Os/Posix/selection/MutexSelection.hpp`) as one of its `CONFIGURATION_HEADERS` in the build system. Choosing an implementation with `CHOOSES_IMPLEMENTATIONS` in a configuration module (platform or project; the last choice wins) links it and places its header at `config/<Service>Selection.hpp`. The compiled selection and the linked implementation are thus one choice. See [Implementations with Configuration Headers](../../docs/user-manual/build-system/cmake-implementations.md#implementations-with-configuration-headers).
 
-1. The wrapper class (e.g., `Os::File`) contains a reference to an interface delegate
-2. At construction, the wrapper calls `Interface::getDelegate()` to construct the implementation via placement-new
-3. CMake selects which `Default*.cpp` file to link based on platform configuration
-4. All method calls dispatch through the virtual function table at runtime
+The types shared by users and implementations of a service (`<Service>Handle`, `<Service>UserInterface`) are defined in `Os/Interfaces/<Service>UserInterface.hpp`, which includes no other service header. `Os/Interfaces/<Service>Interface.hpp` and the implementation headers build on it, so none of them includes `Os/<Service>.hpp`.
 
-**Advantages:**
-- Runtime flexibility to swap implementations
-- Clean interface/implementation separation
-- Well-suited where call overhead is negligible
+**Constraints:**
 
-**Disadvantages:**
-- Virtual dispatch overhead
-- Compiler cannot inline methods across the virtual boundary
+- **One selection per build**: `Os::<Service>` is a different type for each selection, so the selection is global to the build. Executables, deployments, and unit tests cannot choose an OSAL implementation of their own, and selection headers cannot be replaced with `CONFIGURATION_OVERRIDES`.
+- **No circular dependencies**: an implementation header must not include the `Os/<Service>.hpp` of its own service. It may use other services (e.g. `Os::Generic::PriorityQueue` holds an `Os::Mutex`), provided their selected implementations do not depend back on it.
+- **Paired services**: Mutex and ConditionVariable are supplied by one implementation module, and so are always chosen together.
+- **Mutex and ConditionVariable** must be selected as a compatible pair: a condition variable implementation operates on the handle of the selected `Os::Mutex` (Posix casts it to its own handle type, and its selection header checks the pairing at compile time with a `static_assert`). `Os::ConditionVariableCommon` additionally requires that the same mutex is supplied on every call to `pend()`/`wait()`, returning `ERROR_DIFFERENT_MUTEX` otherwise.
+- **RawTime** implementations must be copyable and constructible from a `RawTimeSource`.
+- **Registries**: `Os::QueueRegistry` and `Os::TaskRegistry` track only wrappers of the selected implementation type.
 
-#### 5.2.2 Compile-Time Selection (Performance Optimization)
+**Testing:**
 
-For performance-critical services, the OSAL supports **compile-time selection** that eliminates virtual dispatch:
-
-1. A configuration header (`default/config/OsSelection.hpp`) defines a type alias
-2. The wrapper type (e.g., `Os::RawTime`) directly aliases the concrete implementation
-3. All calls are direct function calls that the compiler can inline
-4. With LTO enabled, the entire call chain can be optimized away for simple operations
-
-**Advantages:**
-- Zero virtual dispatch overhead
-- Enables aggressive inlining and LTO optimizations
-- Can reduce simple operations (like time reads) from dozens of cycles to single-digit instructions
-
-**Disadvantages:**
-- No runtime flexibility — implementation selected at compile time
-- Different builds using different overrides have incompatible ABIs
-- More complex build configuration
-
-**Currently Supported Services:**
-- **RawTime** (`config/OsSelection.hpp`, `OS_RAW_TIME_HEADER`)
-- **Mutex** (`config/OsSelection.hpp`, `OS_MUTEX_HEADER`)
-- **ConditionVariable** (`config/OsSelection.hpp`, `OS_CONDITION_VARIABLE_HEADER`) — configured in the same header as Mutex; the two must be overridden together (a `static_assert` in `Os/ConditionVariableInterface.hpp` rejects aliasing only one of them), and the selected ConditionVariable must accept the handle of the selected `Os::Mutex` (implementations such as Posix cast it to their own handle type; `Os::Stub::Mutex::StubConditionVariable` accepts any mutex). Note that `ERROR_DIFFERENT_MUTEX` is reported only by the link-time `DelegateConditionVariable`; a directly aliased implementation does not track which mutex it was first used with.
-
-The configuration header mechanism allows projects to opt into compile-time selection while maintaining link-time selection as the default for backward compatibility.
-
-**Example: RawTime Configuration Header**
-
-F´ provides a default `default/config/OsSelection.hpp` that enables link-time selection for RawTime:
-
-```c++
-namespace Os {
-    class DelegateRawTime;
-    using RawTime = DelegateRawTime;  // Wrapper with virtual dispatch
-}
-#define OS_RAW_TIME_HEADER <Os/DelegateRawTime.hpp>
-```
-
-Projects can override this header to enable compile-time selection:
-
-```c++
-namespace MyPlatform {
-    class MyRawTime;  // Concrete implementation
-}
-namespace Os {
-    using RawTime = MyPlatform::MyRawTime;  // Direct alias, no wrapper
-}
-#define OS_RAW_TIME_HEADER "MyPlatform/Os/RawTime.hpp"
-```
-
-> [!IMPORTANT]
-> When using compile-time selection:
-> - All object files in the build directory must use the same configuration (same ABI)
-> - The concrete implementation MUST inherit from the corresponding interface class
-> - The configuration header MUST NOT include Os OSAL headers (to avoid circular dependencies)
-
-### 5.3 API usage
-
-Application code interacts exclusively with the wrapper classes (e.g., `Os::File`) and never directly with the interfaces or implementations.  The wrapper forwards calls to the delegate interface, which is implemented by the platform-specific implementation class.
-
-There are two usage patterns for the wrapper classes:
-
-| Usage Pattern | Description | Service | Example Usage |
-|---|---|---|---|
-| **Singletons** | Global state and/or accessed through static methods | FileSystem, Cpu, Memory, Task | Trough a static call:<br>```Os::FileSystem::rename(source, destination);``` |
-| **Handles** | Represents an OS object that carries state | File, Directory, Mutex, CountingSemaphore, Task, Queue, Console | Through an instance:<br>```Os::File my_file; my_file.open("path/to/file.txt");``` |
-
-The full API for each service is documented in the header files in the [`Os/` module](../).
-
-> [!NOTE]
-> `Os::Task` exposes both usage patterns. `Os::Task::delay()` is a static method that blocks the current task for a specified duration, while `Os::Task` instances represent individual tasks that can be started and stopped.
-
-### 5.4 Initialization
-
-`Os::init()` is called once at system startup.  It initializes the singleton instances used by
-services that have global state (Console, FileSystem, Cpu, Memory, Task).
-
-While calling `Os::init()` is not strictly required, it does provide a deterministic place to initialize all singletons.  When not called, singletons are initialized at the time of their first use.
-
-### 5.5 Error Handling
-
-All operations return a typed `Status` enumeration specific to each service.  Platform
-backends translate native error codes (e.g., `errno`) into these status values so that callers
-never need to interpret platform-specific errors.
+- A test of a specific implementation names its wrapper explicitly, e.g. `Os::MutexCommon<Os::Posix::Mutex::PosixMutex>`, independent of the selection.
+- In unit test builds (`BUILD_UT`) each `Os/<Service>.hpp` wraps the selection in a test-only `Os::Ut::<Service>::Ut<Service>` implementation ([`Os/test/ut/implementations/`](../test/ut/implementations)). Each holds the implementation a non-test build would select (`Os::Selected::<Service>`) and routes every call, and its construction and destruction, through a test-only interceptor ([`Os/test/ut/interceptors/`](../test/ut/interceptors)) when a test installs one; otherwise calls go straight to the selected implementation. At most one interceptor per service may exist at a time, and it must be installed before, and destroyed after, any thread using that service runs.
+- The interface tests (`Os/Stub/test/ut`) use such interceptors to check that each wrapper calls its implementation as expected.
 
 ## 6. OSAL Implementations
 
@@ -229,7 +151,7 @@ The following OSAL implementations are available in the core F´ repository:
 
 Additional OSAL implementations are available through platform support packages. For more information, see [Supported Platforms](../../docs/user-manual/framework/supported-platforms.md) or search for a platform support package in the [fprime-community](https://github.com/fprime-community) GitHub organization.
 
-OSAL selection is controlled by the CMake build system.  Each backend provides a set of `Default<ServiceName>.cpp` files; the build includes exactly one such file per service, giving the linker a single definition of each `getDelegate` factory method which initializes the wrapper's delegate reference to the appropriate implementation.
+OSAL selection is made with `CHOOSES_IMPLEMENTATIONS` in the configuration modules of the platform and project; the CMake build system brings the module of each chosen implementation into the link and places its `config/<Service>Selection.hpp` header (see [Compile-Time Selection](#52-compile-time-selection)).
 
 ## 7. Resources
 
