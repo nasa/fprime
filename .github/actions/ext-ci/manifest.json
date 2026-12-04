@@ -15,7 +15,7 @@
       "workflow": "ci.yml",
       "default_ref": "devel",
       "timeout_minutes": 20,
-      "failure_policy": "notify",
+      "failure_policy": "block",
       "on_pr": true
     },
     {
@@ -26,6 +26,51 @@
       "timeout_minutes": 25,
       "failure_policy": "notify",
       "on_pr": false
+    },
+    {
+      "id": "hello-world",
+      "repository": "fprime-community/fprime-tutorial-hello-world",
+      "workflow": "ci.yml",
+      "default_ref": "devel",
+      "timeout_minutes": 20,
+      "failure_policy": "block",
+      "on_pr": true
+    },
+    {
+      "id": "math-component",
+      "repository": "fprime-community/fprime-tutorial-math-component",
+      "workflow": "ci.yml",
+      "default_ref": "devel",
+      "timeout_minutes": 20,
+      "failure_policy": "block",
+      "on_pr": true
+    },
+    {
+      "id": "generic-hub-reference",
+      "repository": "fprime-community/fprime-generic-hub-reference",
+      "workflow": "ci.yml",
+      "default_ref": "devel",
+      "timeout_minutes": 20,
+      "failure_policy": "block",
+      "on_pr": true
+    },
+    {
+      "id": "python-reference",
+      "repository": "fprime-community/fprime-python-reference",
+      "workflow": "ci.yml",
+      "default_ref": "main",
+      "timeout_minutes": 20,
+      "failure_policy": "block",
+      "on_pr": true
+    },
+    {
+      "id": "yamcs-reference",
+      "repository": "fprime-community/fprime-yamcs-reference",
+      "workflow": "ci.yml",
+      "default_ref": "main",
+      "timeout_minutes": 28,
+      "failure_policy": "block",
+      "on_pr": true
     }
   ]
 }

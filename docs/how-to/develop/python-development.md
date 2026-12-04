@@ -398,17 +398,24 @@ The steps below use `<YOUR_DEPLOYMENT_NAME>` for the name of the phased deployme
     }
     ```
 
-9. **Register the entry point.** In the deployment's `CMakeLists.txt`, add `fsw_main.py` to `SOURCES`, and choose the Python console so that F Prime console output is printed by Python:
+9. **Register the entry point.** In the deployment's `CMakeLists.txt`, add `fsw_main.py` to `SOURCES`:
 
     ```cmake
     register_fprime_deployment(
         SOURCES
             "${CMAKE_CURRENT_LIST_DIR}/Main.cpp"
             "${CMAKE_CURRENT_LIST_DIR}/fsw_main.py"
-        CHOOSES_IMPLEMENTATIONS
-            FprimePython_PythonConsole
         DEPENDS
             ${FPRIME_CURRENT_MODULE}_Top
+    )
+    ```
+
+    Then choose the Python console, so that F Prime console output is printed by Python. OSAL implementations are selected at compile time for the whole build and cannot be chosen by a deployment (see [Implementations with Configuration Headers](../../user-manual/build-system/cmake-implementations.md#implementations-with-configuration-headers)), so make the choice in a configuration module of the project:
+
+    ```cmake
+    register_fprime_config(
+        CHOOSES_IMPLEMENTATIONS
+            FprimePython_PythonConsole
     )
     ```
 
