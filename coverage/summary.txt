@@ -103,6 +103,7 @@ Fw/Types/Assert.cpp                           72      57    79%   10-12,14,23-24
 Fw/Types/Assert.hpp                            2       2   100%
 Fw/Types/BasicTypes.hpp                        2       2   100%
 Fw/Types/ByteArray.hpp                         2       2   100%
+Fw/Types/ConstByteArray.hpp                    2       2   100%
 Fw/Types/ConstExternalString.hpp              12      12   100%
 Fw/Types/ConstStringBase.cpp                  48      41    85%   49-50,91,94,105-107
 Fw/Types/ExternalString.hpp                   24      24   100%
@@ -137,7 +138,7 @@ googletest/googletest/include/gtest/gtest-printers.h
 googletest/googletest/include/gtest/gtest-test-part.h
                                                1       1   100%
 googletest/googletest/include/gtest/gtest.h
-                                              47      26    55%   244,252,257-258,339,1338,1343,1362,1407,1411-1413,1555-1557,1559-1561,1565-1566,1663
+                                              47      27    57%   244,252,257-258,339,1338,1343,1407,1411-1413,1555-1557,1559-1561,1565-1566,1663
 googletest/googletest/include/gtest/internal/gtest-death-test-internal.h
                                                6       4    66%   95-96
 googletest/googletest/include/gtest/internal/gtest-internal.h
@@ -146,93 +147,75 @@ googletest/googletest/include/gtest/internal/gtest-param-util.h
                                              151     138    91%   325-326,344,350,354-355,389,584,588,610-611,710-711
 googletest/googletest/include/gtest/internal/gtest-port.h
                                               15       8    53%   904,910-911,967,1065-1066,2102
-Os/ConditionVariableInterface.hpp              6       6   100%
-Os/Console.cpp                                42      39    92%   39-41
-Os/Console.hpp                                 2       2   100%
-Os/CountingSemaphore.cpp                      20      17    85%   32-34
-Os/CountingSemaphore.hpp                       2       2   100%
-Os/Cpu.cpp                                    23      20    87%   35-37
-Os/Cpu.hpp                                     2       2   100%
-Os/Delegate.hpp                               20      20   100%
-Os/DelegateConditionVariable.cpp              22      21    95%   19
-Os/DelegateMutex.cpp                          16      16   100%
-Os/DelegateRawTime.cpp                        66      64    97%   102-103
-Os/Directory.cpp                              92      77    83%   26-28,86,90,103,109,118,122,135,141,147,150-152
-Os/Directory.hpp                               2       2   100%
-Os/File.cpp                                  211     182    86%   59-60,88-90,115,137,169-173,175-176,290-291,293-294,299-301,312-314,318-319,337-339
-Os/File.hpp                                    1       1   100%
+Os/Condition.hpp                              19      19   100%
+Os/Console.hpp                                31      28    90%   130-132
+Os/CountingSemaphore.hpp                      12      12   100%
+Os/Cpu.hpp                                    16      16   100%
+Os/Directory.hpp                              76      68    89%   233,237,250,256,267,271,284,290
+Os/File.hpp                                  182     158    86%   529,551,584-588,590-591,710-711,713-714,719-721,732-734,738-739,757-759
 Os/FilePathUtils.cpp                         119     111    93%   33,36,40,83,168,185,209,215
-Os/FileSystem.cpp                            203     169    83%   133,159,163,169,184,193,201,217-219,221,235,248-253,267-272,276-280,307,311,316,320,327
-Os/FileSystem.hpp                              2       2   100%
-Os/Generic/DefaultLocklessPriorityQueue.cpp
-                                               3       3   100%
-Os/Generic/DefaultPriorityMemQueue.cpp         3       0     0%   16-18
-Os/Generic/DefaultPriorityQueue.cpp            3       3   100%
+Os/FileSystem.hpp                            191     157    82%   450,479,483,489,507,516,524,541-543,545,560,574-579,594-599,603-607,637,641,646,650,657
 Os/Generic/LocklessPriorityQueue.cpp         202     190    94%   128,130-131,147-149,151-154,368-369
 Os/Generic/LocklessPriorityQueue.hpp           1       1   100%
 Os/Generic/PriorityMemQueue.cpp              352     319    90%   79-80,110-111,123-124,190-192,196-197,213,219-220,223-224,228-230,232,235-236,238,246,424,434-435,460,485,531-532,601,767
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
-Os/Generic/PriorityQueue.cpp                 166     139    83%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193,262-263
+Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
-Os/Generic/Types/AtomicQueue.cpp             169     156    92%   21-26,28,194,248-249,253,318,346
+Os/Generic/Types/AtomicQueue.cpp             169     157    92%   21-26,28,250-251,255,320,348
 Os/Generic/Types/AtomicQueue.hpp               4       4   100%
 Os/Generic/Types/MaxHeap.cpp                 107     107   100%
+Os/Interfaces/ConditionVariableInterface.hpp
+                                               2       2   100%
+Os/Interfaces/ConsoleInterface.hpp             2       2   100%
+Os/Interfaces/CountingSemaphoreInterface.hpp
+                                               2       2   100%
+Os/Interfaces/CpuInterface.hpp                 2       2   100%
+Os/Interfaces/DirectoryInterface.hpp           2       2   100%
+Os/Interfaces/FileInterface.hpp                1       1   100%
+Os/Interfaces/FileSystemInterface.hpp          2       2   100%
+Os/Interfaces/MemoryInterface.hpp              2       2   100%
+Os/Interfaces/MutexInterface.hpp               2       2   100%
+Os/Interfaces/QueueInterface.hpp               2       2   100%
+Os/Interfaces/RawTimeInterface.hpp            19      17    89%   67-68
+Os/Interfaces/TaskInterface.hpp                2       2   100%
+Os/Interfaces/TaskUserInterface.hpp           10      10   100%
 Os/IntervalTimer.cpp                          15      14    93%   26
 Os/IntervalTimer.hpp                           1       1   100%
 Os/Linux/Cpu.cpp                              48      37    77%   35,45,50,62,67,79-80,87,89,99-100
 Os/Linux/Cpu.hpp                               2       2   100%
-Os/Linux/DefaultCpu.cpp                        2       2   100%
-Os/Linux/DefaultMemory.cpp                     2       2   100%
 Os/Linux/Memory.cpp                           15      10    66%   22-24,32-33
 Os/Linux/Memory.hpp                            2       2   100%
-Os/Memory.cpp                                 18      15    83%   34-36
-Os/Memory.hpp                                  2       2   100%
-Os/MutexInterface.hpp                         13      13   100%
+Os/Memory.hpp                                 12      12   100%
+Os/Mutex.hpp                                  21      21   100%
 Os/Os.cpp                                      7       7   100%
-Os/Posix/ConditionVariable.cpp                22      20    90%   39-40
+Os/Posix/ConditionVariable.cpp                22      22   100%
 Os/Posix/Console.cpp                          20      17    85%   37-39
-Os/Posix/Console.hpp                           3       2    66%   39
-Os/Posix/CountingSemaphore.cpp                37      33    89%   44-45,69-70
-Os/Posix/DefaultConsole.cpp                    2       2   100%
-Os/Posix/DefaultCountingSemaphore.cpp          4       4   100%
-Os/Posix/DefaultFile.cpp                       6       6   100%
-Os/Posix/DefaultMutex.cpp                      4       4   100%
-Os/Posix/DefaultRawTime.cpp                    3       3   100%
-Os/Posix/DefaultTask.cpp                       2       2   100%
-Os/Posix/Directory.cpp                        41      38    92%   20-21,83
+Os/Posix/Console.hpp                           4       4   100%
+Os/Posix/CountingSemaphore.cpp                37      35    94%   44-45
+Os/Posix/Directory.cpp                        41      40    97%   83
 Os/Posix/Directory.hpp                         1       1   100%
 Os/Posix/error.cpp                           176      89    50%   37,39-40,54-56,61,64-68,73-85,87-89,91-98,109-111,115-120,124-126,134-136,140-142,153-155,159-164,175-183,194-199,207-209,214-219
-Os/Posix/File.cpp                            172     134    77%   62-64,66,123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325,337-338
+Os/Posix/File.cpp                            172     138    80%   123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325,337-338
 Os/Posix/File.hpp                              2       2   100%
-Os/Posix/FileSystem.cpp                       57      50    87%   50,58,79,88,94,102-103
+Os/Posix/FileSystem.cpp                       57      52    91%   50,58,79,88,94
 Os/Posix/FileSystem.hpp                        2       2   100%
 Os/Posix/Mutex.cpp                            23      23   100%
-Os/Posix/RawTime.cpp                          44      39    88%   49-50,64,76,80
-Os/Posix/RawTime.hpp                           1       1   100%
-Os/Posix/Task.cpp                            156     105    67%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,265-267,269-271,290-292,296-297,299
+Os/Posix/RawTime.cpp                          44      39    88%   50-51,65,77,81
+Os/Posix/RawTime.hpp                           2       2   100%
+Os/Posix/Task.cpp                            158     107    67%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,294-296,300-301,303
 Os/Posix/Task.hpp                              2       2   100%
-Os/Queue.cpp                                  77      71    92%   84,121,139-142
-Os/Queue.hpp                                   4       4   100%
+Os/Queue.hpp                                  70      68    97%   296,335
 Os/QueueString.hpp                            11      11   100%
-Os/RawTimeInterface.hpp                        2       2   100%
+Os/RawTime.hpp                                24      24   100%
 Os/SandboxedFile.cpp                          54      48    88%   78-79,86-87,102-103
 Os/Stub/ConditionVariable.cpp                  8       0     0%   12,15,17,20-21,24,26-27
-Os/Stub/ConditionVariable.hpp                  2       2   100%
+Os/Stub/ConditionVariable.hpp                  1       1   100%
 Os/Stub/Console.cpp                            3       0     0%   11,13-14
-Os/Stub/Console.hpp                            3       2    66%   29
+Os/Stub/Console.hpp                            2       2   100%
 Os/Stub/CountingSemaphore.cpp                 12       0     0%   12,14,16-17,20,22,25-26,29-30,33-34
 Os/Stub/CountingSemaphore.hpp                  1       0     0%   19
 Os/Stub/Cpu.cpp                                9       0     0%   11-13,16-19,22-23
 Os/Stub/Cpu.hpp                                2       2   100%
-Os/Stub/DefaultConsole.cpp                     2       2   100%
-Os/Stub/DefaultCountingSemaphore.cpp           4       0     0%   10,18-20
-Os/Stub/DefaultCpu.cpp                         2       2   100%
-Os/Stub/DefaultFile.cpp                        8       8   100%
-Os/Stub/DefaultMemory.cpp                      2       2   100%
-Os/Stub/DefaultMutex.cpp                       4       4   100%
-Os/Stub/DefaultQueue.cpp                       2       0     0%   10-11
-Os/Stub/DefaultRawTime.cpp                     3       3   100%
-Os/Stub/DefaultTask.cpp                        2       2   100%
 Os/Stub/Directory.cpp                         10       0     0%   11-12,15-16,19-20,23,25,27-28
 Os/Stub/Directory.hpp                          2       2   100%
 Os/Stub/File.cpp                              27       0     0%   11-13,16,18-20,23-25,28-30,33-35,38-40,43-45,48-50,53-54
@@ -242,15 +225,14 @@ Os/Stub/FileSystem.hpp                         2       2   100%
 Os/Stub/Memory.cpp                             6       0     0%   11-14,17-18
 Os/Stub/Memory.hpp                             2       2   100%
 Os/Stub/Mutex.cpp                             10       0     0%   11,13,16,20,23,25,27,31,34-35
-Os/Stub/Mutex.hpp                              2       2   100%
+Os/Stub/Mutex.hpp                              1       1   100%
 Os/Stub/Queue.cpp                             13       0     0%   11,15,18,20,24,27,32,35-36,39-40,43-44
-Os/Stub/Queue.hpp                              2       0     0%   19,22
+Os/Stub/Queue.hpp                              2       2   100%
 Os/Stub/RawTime.cpp                           11       0     0%   11-12,15-16,19-21,24-25,28-29
 Os/Stub/RawTime.hpp                            2       2   100%
 Os/Stub/Task.cpp                              14       0     0%   10,12-13,16,18,20-21,24-25,28-29,32-34
 Os/Stub/Task.hpp                               2       2   100%
-Os/Task.cpp                                  137     133    97%   84,91-93
-Os/Task.hpp                                    4       4   100%
+Os/Task.hpp                                  121     120    99%   502
 Os/TaskString.hpp                             16      16   100%
 Os/ValidatedFile.cpp                          21      13    61%   31-34,44-45,52-53
 Os/ValidateFileCommon.cpp                    139     100    71%   23,38,53,71,79,82,106,109,123-124,127-137,140,145-146,149-150,153-159,162,165-166,169,186,193
@@ -278,6 +260,7 @@ Svc/Ccsds/AosDeframer/AosDeframer.cpp        286     283    99%   498,500-501
 Svc/Ccsds/AosFramer/AosFramer.cpp            190     190   100%
 Svc/Ccsds/ApidManager/ApidManager.cpp         20      20   100%
 Svc/Ccsds/ApidManager/ApidManager.hpp          1       1   100%
+Svc/Ccsds/AsmFramer/AsmFramer.cpp             42      42   100%
 Svc/Ccsds/CcsdsSdlsDeframer/CcsdsSdlsDeframer.cpp
                                               29      29   100%
 Svc/Ccsds/CcsdsSdlsFramer/CcsdsSdlsFramer.cpp
@@ -398,7 +381,7 @@ Svc/FrameAccumulator/FrameAccumulator.cpp
                                               89      89   100%
 Svc/FrameAccumulator/FrameDetector.hpp         1       1   100%
 Svc/FrameAccumulator/FrameDetector/CcsdsTcFrameDetector.cpp
-                                              46      44    95%   30,78
+                                              50      48    96%   35,83
 Svc/FrameAccumulator/FrameDetector/FprimeFrameDetector.cpp
                                               55      49    89%   37,45,68,91,98,128
 Svc/GenericHub/GenericHub.cpp                179     179   100%
@@ -427,15 +410,15 @@ Svc/TlmPacketizer/TlmPacketizer.cpp          499     475    95%   200,334,336-33
 Svc/Types/EventSeverityFilter/EventSeverityFilter.cpp
                                               46      45    97%   41
 Svc/Version/Version.cpp                      238     166    69%   124-126,256-322,324-325
-Svc/WasmSequencer/WasmSequencer.cpp          333     322    96%   34,287-289,382-383,385,504-505,611-612
+Svc/WasmSequencer/WasmSequencer.cpp          342     329    96%   33,298-300,393-394,396-398,517-518,624-625
 Svc/WasmSequencer/WasmSequencer.hpp            7       7   100%
 Svc/WasmSequencer/WasmSequencerController.cpp
-                                             227     222    97%   207-208,460,462-463
+                                             232     227    97%   216-217,473,475-476
 Svc/WasmSequencer/WasmSequencerHelpers.cpp
-                                             242     233    96%   38,44,68,83,255-257,385-386
+                                             268     257    95%   38,44,68,83,255-257,333,360,424-425
 Svc/WasmSequencer/WasmSequencerHost.cpp      253     253   100%
 Svc/WasmSequencer/WasmSequencerInterpreter.cpp
-                                             419     409    97%   57,82-84,194,196-197,583,602-603
+                                             428     418    97%   57,88-90,205,207-208,596,615-616
 TestUtils/OnChangeChannel.hpp                  6       6   100%
 Utils/Algorithms.cpp                          15      15   100%
 Utils/CRCChecker.cpp                         119     106    89%   47,56-57,68-69,90,103-104,173,182-183,194-195
@@ -449,5 +432,5 @@ Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      26881   23053    85%
+TOTAL                                      26752   22978    85%
 ------------------------------------------------------------------------------

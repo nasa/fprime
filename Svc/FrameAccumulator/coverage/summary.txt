@@ -8,9 +8,9 @@ Svc/FrameAccumulator/FrameAccumulator.cpp
                                               89      89   100%
 Svc/FrameAccumulator/FrameDetector.hpp         1       1   100%
 Svc/FrameAccumulator/FrameDetector/CcsdsTcFrameDetector.cpp
-                                              46      44    95%   30,78
+                                              50      48    96%   35,83
 Svc/FrameAccumulator/FrameDetector/FprimeFrameDetector.cpp
                                               55      49    89%   37,45,68,91,98,128
 ------------------------------------------------------------------------------
-TOTAL                                        191     183    95%
+TOTAL                                        195     187    95%
 ------------------------------------------------------------------------------
