@@ -11,16 +11,24 @@
 #ifndef TlmPacketizer_HPP
 #define TlmPacketizer_HPP
 
+#include "Fw/Buffer/Buffer.hpp"
 #include "Fw/DataStructures/Array.hpp"
 #include "Fw/DataStructures/RedBlackTreeMap.hpp"
 #include "Fw/Prm/PrmExternalTypes.hpp"
 #include "Fw/Types/EnabledEnumAc.hpp"
 #include "Os/Mutex.hpp"
+#include "Svc/TlmPacketizer/PacketConfigEntrySerializableAc.hpp"
 #include "Svc/TlmPacketizer/TlmPacketizerComponentAc.hpp"
 #include "Svc/TlmPacketizer/TlmPacketizerTypes.hpp"
+#include "Svc/TlmPacketizer/TlmPacketizer_SectionPacketOverridesArrayAc.hpp"
 #include "Svc/TlmPacketizer/TlmPacketizer_TelemetrySendPortMapArrayAc.hpp"
 #include "TlmPacketizerConfig/FppConstantsAc.hpp"
+#include "TlmPacketizerConfig/FwTlmPacketizeOffsetTypeAliasAc.h"
+#include "TlmPacketizerConfig/FwTlmPacketizePacketIndexTypeAliasAc.h"
+#include "TlmPacketizerConfig/FwTlmPacketizePoolIndexTypeAliasAc.h"
 #include "TlmPacketizerConfig/TlmPacketizerCfg.hpp"
+
+#include <limits>
 
 namespace Svc {
 
@@ -40,6 +48,11 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
     TlmPacketizer(const char* const compName /*!< The component name*/
     );
 
+    //! Configure the packets. Must complete before the component's ports are invoked.
+    //!
+    //! The channel entries summed over all packets of packetList (the memberships) must not exceed
+    //! MAX_PACKETIZER_MEMBERSHIPS; this is asserted, with the number needed as the first assert argument.
+    //! A channel listed more than once, in one packet or in several, is written at every listing.
     void setPacketList(
         const TlmPacketizerPacketList& packetList,   // channels to packetize
         const Svc::TlmPacketizerPacket& ignoreList,  // channels to ignore (i.e. no warning event if not packetized)
@@ -93,6 +106,16 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
                         U32 key                    /*!< Value to return to pinger*/
                         ) override;
 
+    //! Handler for input port packetOverrideIn
+    void packetOverrideIn_handler(FwIndexType portNum,  //!< The port number
+                                  Fw::Buffer& fwBuffer  //!< Serialized PacketConfigEntry records to apply
+                                  ) override;
+
+    //! Handler for input port packetOverrideReturnIn
+    void packetOverrideReturnIn_handler(FwIndexType portNum,  //!< The port number
+                                        Fw::Buffer& fwBuffer  //!< packetOverrideOut mirror buffer being returned
+                                        ) override;
+
     //! Handler for input port TlmGet
     Fw::TlmValid TlmGet_handler(FwIndexType portNum,  //!< The port number
                                 FwChanIdType id,      //!< Telemetry Channel ID
@@ -123,25 +146,16 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
                                    const Fw::Enabled& enable              //!< Section enabled or disabled
                                    ) override;
 
-    //! Handler implementation for command ENABLE_GROUP
+    //! Handler implementation for command CONFIGURE_GROUP_SEND
     //!
-    //! Enable / disable telemetry of a group on a section
-    void ENABLE_GROUP_cmdHandler(FwOpcodeType opCode,                   //!< The opcode
-                                 U32 cmdSeq,                            //!< The command sequence number
-                                 const Svc::TelemetrySection& section,  //!< Section grouping to configure
-                                 FwChanIdType tlmGroup,                 //!< Group Identifier
-                                 const Fw::Enabled& enable              //!< Section enabled or disabled
-                                 ) override;
+    //! Set the send state of a group on a section
+    void CONFIGURE_GROUP_SEND_cmdHandler(FwOpcodeType opCode,                   //!< The opcode
+                                         U32 cmdSeq,                            //!< The command sequence number
+                                         const Svc::TelemetrySection& section,  //!< Section grouping
+                                         FwChanIdType tlmGroup,                 //!< Group Identifier
+                                         const Svc::TlmSendState& sendState     //!< Send state
+                                         ) override;
 
-    //! Handler implementation for command FORCE_GROUP
-    void FORCE_GROUP_cmdHandler(FwOpcodeType opCode,                   //!< The opcode
-                                U32 cmdSeq,                            //!< The command sequence number
-                                const Svc::TelemetrySection& section,  //!< Section grouping
-                                FwChanIdType tlmGroup,                 //!< Group Identifier
-                                const Fw::Enabled& enable              //!< Section enabled or disabled
-                                ) override;
-
-    //! Handler implementation for command CONFIGURE_GROUP_RATES
     void CONFIGURE_GROUP_RATES_cmdHandler(
         FwOpcodeType opCode,                   //!< The opcode
         U32 cmdSeq,                            //!< The command sequence number
@@ -151,6 +165,46 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
         U32 minDelta,  //!< Minimum Sched Ticks to send packets on updates when using ON_CHANGE logic
         U32 maxDelta   //!< Maximum Sched Ticks between packets to send when using EVERY_MAX logic
         ) override;
+
+    //! Handler implementation for command GET_PACKET_CONFIG
+    //!
+    //! Emits the effective per-packet configuration as the PacketConfigReport event.
+    void GET_PACKET_CONFIG_cmdHandler(FwOpcodeType opCode,                   //!< The opcode
+                                      U32 cmdSeq,                            //!< The command sequence number
+                                      const Svc::TelemetrySection& section,  //!< Section to query
+                                      U32 packetId                           //!< Packet identifier
+                                      ) override;
+
+    //! Handler implementation for command OVERRIDE_PACKET_SEND
+    //!
+    //! Override the send state of a single packet in a section, then mirror to packetOverrideOut.
+    void OVERRIDE_PACKET_SEND_cmdHandler(FwOpcodeType opCode,                   //!< The opcode
+                                         U32 cmdSeq,                            //!< The command sequence number
+                                         const Svc::TelemetrySection& section,  //!< Section to configure
+                                         U32 packetId,                          //!< Packet identifier
+                                         const Svc::TlmSendState& sendState     //!< Send state
+                                         ) override;
+
+    //! Override the rate logic and thresholds of a single packet, then mirror to packetOverrideOut.
+    void OVERRIDE_PACKET_RATES_cmdHandler(
+        FwOpcodeType opCode,                   //!< The opcode
+        U32 cmdSeq,                            //!< The command sequence number
+        const Svc::TelemetrySection& section,  //!< Section to configure
+        U32 packetId,                          //!< Packet identifier
+        const Svc::RateLogic& rateLogic,       //!< Rate logic
+        U32 minDelta,                          //!< Minimum Sched ticks between sends when using ON_CHANGE_MIN logic
+        U32 maxDelta                           //!< Maximum Sched ticks between sends when using EVERY_MAX logic
+        ) override;
+
+    //! Handler implementation for command CLEAR_PACKET_OVERRIDE
+    //!
+    //! Clear a single packet's per-packet override, reverting it to group-derived behavior,
+    //! then mirror the cleared state to packetOverrideOut.
+    void CLEAR_PACKET_OVERRIDE_cmdHandler(FwOpcodeType opCode,                   //!< The opcode
+                                          U32 cmdSeq,                            //!< The command sequence number
+                                          const Svc::TelemetrySection& section,  //!< Section to clear
+                                          U32 packetId                           //!< Packet identifier
+                                          ) override;
 
     // number of packets to fill
     FwChanIdType m_numPackets;
@@ -168,16 +222,21 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
     // buffers for filling with telemetry
     BufferEntry m_fillBuffers[MAX_PACKETIZER_PACKETS];
 
-    static constexpr U16 NOT_IN_PACKET = std::numeric_limits<U16>::max();  //!< packetOffset value for no packet
-
     struct TlmEntry {
-        FwChanIdType id;  //!< telemetry id stored in slot
-        // Offsets into packet buffers.
-        // NOT_IN_PACKET means that channel is not in that packet
-        U16 packetOffset[MAX_PACKETIZER_PACKETS];
-        FwSizeType channelSize;  //!< max serialized size of the channel in bytes
-        bool ignored;            //!< ignored channel id
-        bool hasValue;           //!< if the entry has received a value at least once
+        FwChanIdType id;                    //!< telemetry id stored in slot
+        FwSizeType channelSize;             //!< max serialized size of the channel in bytes
+        FwTlmPacketizePoolIndexType first;  //!< index in m_memberships of the channel's first membership
+        //! number of memberships of the channel; 0 for an omitted channel. While setPacketList fills the pool it
+        //! is the channel's fill cursor, and ends at the number of memberships again
+        FwTlmPacketizePoolIndexType count;
+        bool ignored;   //!< ignored channel id
+        bool hasValue;  //!< if the entry has received a value at least once
+    };
+
+    //! One listing of a channel in a packet
+    struct Membership {
+        FwTlmPacketizeOffsetType offset;       //!< byte offset of the channel's value in the packet buffer
+        FwTlmPacketizePacketIndexType packet;  //!< index of the packet in the packet list
     };
 
     Os::Mutex m_lock;  //!< used to lock access to packet buffers
@@ -194,6 +253,9 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
     TlmPacketizer_SectionEnabled m_sectionEnabled{};
 
     TlmPacketizer_SectionConfigs m_groupConfigs{};
+
+    //! Per-packet overrides; GROUP_DEFAULT entries carry no policy of their own
+    TlmPacketizer_SectionPacketOverrides m_packetOverrides{};
 
     enum UpdateFlag : U8 {
         NEVER_UPDATED = 0,  //!< Packet has never been updated (NO DATA)
@@ -241,11 +303,40 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
     //! \return The output port index to send telemetry for the given section and group
     static FwIndexType sectionGroupToPort(const FwIndexType section, const FwSizeType group);
 
+    //! Outcome of a per-packet operation; mapped to a command response by the command handlers
+    enum class PacketStatus : U8 {
+        OK,               //!< Operation applied
+        INVALID_SECTION,  //!< Section out of range
+        UNKNOWN_PACKET,   //!< Packet id not in this deployment
+        MIRROR_FAILED     //!< Override applied locally but could not be mirrored; state rolled back
+    };
+    static Fw::CmdResponse toCmdResponse(PacketStatus status);
+    //! Group policy with the packet's overridden fields copied in
+    Svc::TlmSendConfig effectiveConfig(FwIndexType section, FwChanIdType pkt) const;
+    //! Resolve a send state against the section enable (INHERIT_FROM_PARENT follows the section)
+    bool sendAllowed(const Svc::TlmSendState& sendState, FwIndexType section) const;
+    Fw::Success findPacketIndexById(U32 packetId, FwChanIdType& pkt) const;
+    //! Validate the section and look up the packet; emits the matching warning event on failure
+    PacketStatus resolvePacket(const Svc::TelemetrySection& section, U32 packetId, FwChanIdType& pkt);
+    static Svc::PacketOverrideType mergeOverrideType(const Svc::PacketOverrideType& current,
+                                                     const Svc::PacketOverrideType& requested);
+    //! Merge the requested fields into the stored override and mirror it; rolls back if the mirror fails
+    PacketStatus applyPacketOverride(const Svc::TelemetrySection& section,
+                                     FwChanIdType pkt,
+                                     const Svc::PacketOverrideConfig& requested);
+    //! Command path shared by the per-packet override commands: resolve, apply, report
+    PacketStatus overridePacket(const Svc::TelemetrySection& section,
+                                U32 packetId,
+                                const Svc::PacketOverrideConfig& requested);
+    Fw::Success mirrorOverride(const Svc::TelemetrySection& section, FwChanIdType pkt);
+
   private:
     FwSizeType m_numChannels;  //!< number of channels being packetized
     Fw::RedBlackTreeMap<FwChanIdType, FwSizeType, MAX_PACKETIZER_CHANNELS> m_channelIndices;
     Fw::Array<TlmEntry, MAX_PACKETIZER_CHANNELS>
         m_channels;  //!< flat storage for channel entries indexed by m_channelIndices
+    //! Memberships of all channels; a channel's memberships are contiguous, in packet-list order
+    Fw::Array<Membership, MAX_PACKETIZER_MEMBERSHIPS> m_memberships;
 };
 
 }  // end namespace Svc

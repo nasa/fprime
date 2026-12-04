@@ -8,7 +8,7 @@ This guide provides step-by-step instructions for implementing a new OS Abstract
 
 Before starting, you should have:
 
-* An understanding of the [OSAL architecture](../../../Os/docs/sdd.md#5-implementation-architecture), specifically the [delegate pattern](../../../Os/docs/sdd.md#51-delegate-pattern).
+* An understanding of the [OSAL architecture](../../../Os/docs/sdd.md#5-implementation-architecture), specifically the [wrapper pattern](../../../Os/docs/sdd.md#51-wrapper-pattern).
 * A working F´ build environment for testing.
 * Familiarity with [F´ libraries](../develop/develop-fprime-libraries.md) and [F´ platform files](../develop/develop-fprime-libraries.md#optional-platform-folder-and-platform-files).
 * Knowledge of your target OS APIs (e.g., mutex, task creation, file I/O).
@@ -17,7 +17,7 @@ Before starting, you should have:
 
 ## Overview
 
-The OSAL uses a delegate pattern to decouple F´ application code from platform-specific OS calls. Each OSAL _service_ (Mutex, File, Task, etc.) has three layers: an **interface class** defining the contract, a **wrapper class** (e.g., `Os::Mutex`) that application code uses, and a **platform-specific implementation** that the wrapper delegates to. The build system selects the implementation at link time. Before proceeding, read the [OSAL Software Design Document](../../../Os/docs/sdd.md) — in particular the [delegate pattern](../../../Os/docs/sdd.md#51-delegate-pattern) and [implementation architecture](../../../Os/docs/sdd.md#5-implementation-architecture) sections — as this guide assumes familiarity with those concepts.
+The OSAL uses a wrapper pattern to decouple F´ application code from platform-specific OS calls. Each OSAL _service_ (Mutex, File, Task, etc.) has three layers: an **interface class** defining the contract, a **wrapper class** (e.g., `Os::Mutex`) that application code uses, and a **platform-specific implementation** that the wrapper holds by value and forwards to. The implementation is selected at compile time in the service's `config/<Service>Selection.hpp`. Before proceeding, read the [OSAL Software Design Document](../../../Os/docs/sdd.md) — in particular the [wrapper pattern](../../../Os/docs/sdd.md#51-wrapper-pattern) and [implementation architecture](../../../Os/docs/sdd.md#5-implementation-architecture) sections — as this guide assumes familiarity with those concepts.
 
 This guide walks through implementing an OSAL for a hypothetical OS called **"MyOs"**, and walks through the implementation of the `Os::Mutex` service as the example. The same process applies for all other OSAL services. Reference implementations are linked in the [Additional Resources](#additional-resources) section below.
 
@@ -34,7 +34,8 @@ fprime-my-os/
 │       ├── CMakeLists.txt
 │       ├── Mutex.hpp
 │       ├── Mutex.cpp
-│       └── DefaultMutex.cpp
+│       └── selection/
+│           └── MutexSelection.hpp
 └── library.cmake
 ```
 
@@ -52,7 +53,7 @@ add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/FprimeMyOs/Os")
 
 ## Step 2 — Implement an OSAL Module
 
-Each OSAL service is implemented through a CMake/C++ module that requires an **implementation class** that inherits from the corresponding interface. The interface header files in `fprime/Os/` define the contract (pure virtual methods) that must be implemented. 
+Each OSAL service is implemented through a CMake/C++ module that requires an **implementation class** that inherits from the corresponding interface. The interface header files in `fprime/Os/Interfaces/` define the contract (pure virtual methods) that must be implemented.
 
 To keep track of state through the OS's native constructs (e.g. a mutex handle, such as `pthread_mutex_t` in Posix), the implementation class contains a **m_handle** member that wraps the native OS primitives.
 
@@ -65,7 +66,7 @@ Create `FprimeMyOs/Os/Mutex.hpp`:
 #ifndef MYOS_MUTEX_HPP
 #define MYOS_MUTEX_HPP
 
-#include <Os/MutexInterface.hpp>  // the interface + Status; Os/Mutex.hpp is only the alias/aggregation header
+#include <Os/Interfaces/MutexInterface.hpp>  // the pure-virtual interface; Status comes from Os::MutexUserInterface
 #include <myos/mutex.h>  // MyOs native mutex API
 
 namespace Os {
@@ -98,7 +99,7 @@ class MyOsMutex : public MutexInterface {
 ```
 
 > [!TIP]
-> Look at each interface header in `Os/` (e.g., `Os/MutexInterface.hpp`, `Os/File.hpp`, `Os/Task.hpp`) to see the exact set of pure virtual methods that need to be implemented for each. Each interface also defines a `Status` enum — your implementation must return the appropriate [status values](../../../Os/docs/sdd.md#24-error-handling). Note: for services that support compile-time selection, the pure-virtual contract lives in the `*Interface.hpp` header (e.g. `Os/MutexInterface.hpp`, `Os/RawTimeInterface.hpp`), while `Os/Mutex.hpp` / `Os/RawTime.hpp` are thin alias/aggregation headers.
+> Look at each interface header in `Os/` (e.g., `Os/Interfaces/MutexInterface.hpp`, `Os/Interfaces/FileInterface.hpp`, `Os/Interfaces/TaskInterface.hpp`) to see the exact set of pure virtual methods that need to be implemented for each. Each interface also defines a `Status` enum — your implementation must return the appropriate [status values](../../../Os/docs/sdd.md#24-error-handling). Note: for services that support compile-time selection, the pure-virtual contract lives in the `*Interface.hpp` header (e.g. `Os/Interfaces/MutexInterface.hpp`, `Os/Interfaces/RawTimeInterface.hpp`), while `Os/Mutex.hpp` / `Os/RawTime.hpp` define the wrapper used by application code.
 
 ### 2.2 — Implement the Methods
 
@@ -151,145 +152,48 @@ MutexHandle* MyOsMutex::getHandle() {
 }  // namespace Os
 ```
 
-> [!CAUTION]
-> When an `Os::Mutex` wrapper object is created, the underlying implementation object `MyOsMutex` is constructed in-place using placement new into a fixed-size byte array of size `FW_MUTEX_HANDLE_MAX_SIZE`. This constant must be defined in `PlatformCfg.fpp` in the library configuration. The compiler will help identify the required size based on the `sizeof(MyOsMutex)`.
+> [!NOTE]
+> An `Os::Mutex` wrapper object holds the implementation object `MyOsMutex` by value, so `sizeof(Os::Mutex)` follows from the implementation. There is no handle storage to size.
 
 ---
 
-## Step 2.5 — Optional: Override for Compile-Time Selection (Performance Optimization)
+## Step 3 — Supply the Selection Header
 
-By default, F´ uses **link-time selection** with runtime virtual dispatch through the delegate pattern (see [OSAL SDD §5.2](../../../Os/docs/sdd.md#52-selection-mechanisms-link-time-vs-compile-time)). For performance-critical platforms (e.g., bare-metal embedded systems with tight timing constraints), projects can override the default configuration to enable compile-time selection that eliminates virtual dispatch overhead and enables aggressive compiler optimizations including function inlining and link-time optimization (LTO).
+Every OSAL service is selected at compile time. `Os::Mutex` is an alias of `Os::MutexCommon<T>`, a wrapper template that holds the implementation `T` by value and forwards each call to it directly: no virtual dispatch, no factory function, and no handle storage. The implementation `T` of each service is named by that service's own configuration header, e.g. `config/MutexSelection.hpp` for Mutex.
 
-> [!NOTE]
-> The F´ OSAL provides a default configuration header (`default/config/OsSelection.hpp`) that enables aliasing and defaults to link-time selection. These are part of F´'s core configuration. This step describes how **projects** can override these defaults for their specific deployments.
+A selection header does two things: it includes the header defining the implementation, and names the implementation `Os::Selected::<Service>`. `Os/Mutex.hpp` then defines `Os::Mutex` as `Os::MutexCommon<Os::Selected::Mutex>`.
 
-### Why Compile-Time Selection?
+Each implementation supplies the selection header that selects it, in a `selection` directory next to the implementation. The build system places the header at `config/MutexSelection.hpp` when, and only when, your implementation is chosen (Step 7), so the selected type always matches the implementation that is linked. Projects do not write or override selection headers.
 
-See [OSAL SDD §5.2.2 "Compile-Time Selection"](../../../Os/docs/sdd.md#522-compile-time-selection-performance-optimization) for a detailed explanation of the trade-offs between link-time and compile-time selection. In summary:
-
-- **Link-time selection (default)** uses virtual dispatch (~10-50 cycles overhead) but provides runtime flexibility
-- **Compile-time selection** enables inlining and LTO, eliminating call overhead for performance-critical code
-
-This optimization is most valuable for bare-metal systems with high-frequency operations like telemetry timestamping.
-
-### How Projects Override for Compile-Time Selection
-
-Projects override compile-time selection by providing their own configuration header that replaces F´'s default. The override replaces the whole `config/OsSelection.hpp`, so it must define every alias and `OS_*_HEADER` macro, not just the service being changed. For `RawTime`, create a project-specific override of `config/OsSelection.hpp`:
-
-**Step 1:** In your project's config directory, create `OsSelection.hpp`:
+Create `FprimeMyOs/Os/selection/MutexSelection.hpp`:
 
 ```c++
-// my-project/config-overrides/OsSelection.hpp
-#ifndef CONFIG_OSSELECTION_HPP
-#define CONFIG_OSSELECTION_HPP
+// FprimeMyOs/Os/selection/MutexSelection.hpp
+#ifndef CONFIG_MUTEXSELECTION_HPP
+#define CONFIG_MUTEXSELECTION_HPP
 
-// Do not include any Os OSAL headers here (circular dependency); forward-declare only.
-
-// Forward-declare your concrete implementation class
-namespace MyPlatform {
-    class MyRawTime;
-}
-
-namespace Os {
-    class DelegateMutex;             // Forward-declare the link-time delegates
-    class DelegateConditionVariable; // kept for Mutex and ConditionVariable
-
-    // Alias Os::RawTime directly to your implementation (no delegate wrapper)
-    using RawTime = MyPlatform::MyRawTime;
-
-    // The override file replaces the whole default, so every selection must be
-    // present: keep Mutex and ConditionVariable on the link-time delegates
-    using Mutex = DelegateMutex;
-    using ConditionVariable = DelegateConditionVariable;
-}
-
-// Point to your implementation header (will be included after RawTimeInterface.hpp)
-#define OS_RAW_TIME_HEADER "MyPlatform/Os/RawTime.hpp"
-#define OS_MUTEX_HEADER <Os/DelegateMutex.hpp>
-#define OS_CONDITION_VARIABLE_HEADER <Os/DelegateConditionVariable.hpp>
-
-#endif  // CONFIG_OSSELECTION_HPP
-```
-
-**Step 2:** Register the config header in your project's `config-overrides/CMakeLists.txt` (see [Configuration Modules](../../user-manual/build-system/configuration.md#overriding-configuration-in-a-project)):
-
-```diff
-register_fprime_config(
-    # ... project config name & other options 
-    CONFIGURATION_OVERRIDES
-+        "${CMAKE_CURRENT_LIST_DIR}/OsSelection.hpp"
-        # ... other project override config headers
-    INTERFACE
-)
-```
-
-**Step 3:** Ensure your implementation class inherits from `RawTimeInterface`:
-
-```c++
-// MyPlatform/Os/RawTime.hpp
-#include <Os/RawTimeInterface.hpp>
-
-namespace MyPlatform {
-
-class MyRawTime : public Os::RawTimeInterface {
-    // Implementation of RawTimeInterface methods
-    // Now called directly without delegation wrapper
-    // ...
-};
-
-}  // namespace MyPlatform
-```
-
-### Important Constraints
-
-See [OSAL SDD §5.2.2](../../../Os/docs/sdd.md#522-compile-time-selection-performance-optimization) for the complete list of constraints. Key points:
-
-- **ABI Compatibility**: All files must use the same configuration
-- **No Circular Dependencies**: Config header must not include Os OSAL headers
-- **Interface Inheritance Required**: Implementation must inherit from interface
-- **An Implementation Must Still Be Chosen**: the alias changes only the C++ type. The `Os_<Service>` module still `REQUIRES_IMPLEMENTATIONS`, so CMake will fail with `requires implementation of Os_Mutex but none was chosen` unless some `Os_<Service>_<Impl>` is selected via `CHOOSES_IMPLEMENTATIONS` (an in-tree one such as `Os_Mutex_Stub` is sufficient; its `getDelegate()` is compiled but unused), and the module providing the aliased class must be in the link
-- **Paired Services**: `Os::Mutex` and `Os::ConditionVariable` are both configured in `config/OsSelection.hpp` and must be overridden together with a ConditionVariable that accepts the selected Mutex's handle (see that header)
-
-### Which Services Support Compile-Time Selection?
-
-See [OSAL SDD §5.2.2](../../../Os/docs/sdd.md#522-compile-time-selection-performance-optimization) for OS services which support aliasing. 
-
----
-
-## Step 3 — Register the Delegate Factory
-
-> [!NOTE]
-> If you enabled compile-time selection in Step 2.5, the delegate factory is not called, but the build still requires an implementation to be chosen (see Step 7). You may either keep a `DefaultMutex.cpp` as below, or choose an existing in-tree implementation (e.g. `Os_Mutex_Stub`) and skip this step.
-
-Create `FprimeMyOs/Os/DefaultMutex.cpp`. This file provides the `getDelegate()` factory function that the `Os::Mutex` wrapper calls to construct the implementation:
-
-```c++
-// FprimeMyOs/Os/DefaultMutex.cpp
-#include <Os/Delegate.hpp>
 #include <FprimeMyOs/Os/Mutex.hpp>
 
 namespace Os {
-
-MutexInterface* MutexInterface::getDelegate(MutexHandleStorage& aligned_new_memory) {
-    return Os::Delegate::makeDelegate<MutexInterface, Os::MyOs::Mutex::MyOsMutex>(
-        aligned_new_memory);
-}
-
+namespace Selected {
+using Mutex = MyOs::Mutex::MyOsMutex;
+}  // namespace Selected
 }  // namespace Os
+
+#endif  // CONFIG_MUTEXSELECTION_HPP
 ```
 
-`Os::Delegate::makeDelegate` is a helper that performs the placement-new with compile-time checks that verify:
+> [!WARNING]
+> The header is included as `config/MutexSelection.hpp` from the build cache. Never include it by its path in the `selection` directory.
 
-- `MyOsMutex` derives from `MutexInterface`
-- `sizeof(MyOsMutex)` fits within `MutexHandleStorage`
-- `alignof(MyOsMutex)` is compatible with `FW_HANDLE_ALIGNMENT`
+### Important Constraints
 
-> [!NOTE]
-> Some interfaces require additional parameters in their `getDelegate` signature:
-> - `FileInterface` takes an optional `const FileInterface* to_copy` parameter for copy construction
-> - `RawTimeInterface` takes optional `const RawTimeInterface* to_copy` and `RawTimeSource source` parameters to support both copy construction and selectable timer sources. Pass `source` to the implementation's constructor via the three-argument `makeDelegate(aligned_new_memory, to_copy, source)` overload; the implementation should store the selected source in its handle so copies preserve it, honor it in `now()`, and return `INVALID_PARAMS` from `getTimeInterval()` when the two instances use different sources. See `Os/Posix/RawTime.cpp` and `config/RawTimeSource.hpp`, whose enumerators carry the platform clock id.
-> 
-> The `makeDelegate` helper supports all these signatures. Check each interface header for the exact `getDelegate` signature required.
+- **One Selection per Build**: `Os::Mutex` is a different type for each selection, so the selection is global to the build. An executable, deployment, or unit test cannot choose a different OSAL implementation (see [Implementations with Configuration Headers](../../user-manual/build-system/cmake-implementations.md#implementations-with-configuration-headers)).
+- **No Circular Dependencies**: an implementation header must not include the `Os/<Service>.hpp` of its own service; it includes `Os/Interfaces/<Service>Interface.hpp`. It may include other services (e.g. a queue holding an `Os::Mutex`) as long as their selected implementations do not depend back on it.
+- **Paired Services**: a ConditionVariable implementation operates on the handle of the selected `Os::Mutex`, so the two are registered, and therefore chosen, together (`register_os_implementation("Mutex;ConditionVariable" ...)`). The ConditionVariable selection header should also check the pairing at compile time, as `Os/Posix/selection/ConditionVariableSelection.hpp` does: `static_assert(std::is_same<Os::Selected::Mutex, MyOs::Mutex::MyOsMutex>::value, "...");`.
+- **Arguments of Another Interface**: a function receiving another interface object (e.g. `RawTimeInterface::getTimeInterval`) is only called by `Os::<Service>Common<T>` with an object of the same implementation `T`. Implementations may rely on that and should state it where they convert the argument.
+- **RawTime**: the implementation must be copyable and constructible from a `RawTimeSource`.
+- **Unit Test Builds**: under `BUILD_UT` each `Os/<Service>.hpp` wraps the selection in a test-only `Os::Ut::<Service>::Ut<Service>` implementation so that unit tests can intercept calls (see `Os/test/ut/implementations/` and `Os/test/ut/interceptors/`). A selection header needs nothing for this.
 
 ---
 
@@ -306,9 +210,9 @@ register_os_implementation("Mutex" MyOs) # args: "ServiceName" "PlatformSuffix"
 
 This single `register_os_implementation` call:
 
-1. Expects the files `Mutex.hpp`, `Mutex.cpp`, and `DefaultMutex.cpp` in the current directory.
+1. Expects the files `Mutex.hpp`, `Mutex.cpp`, and `selection/MutexSelection.hpp` in the current directory.
 2. Creates an `Os_Mutex_MyOs_Implementation` target with the implementation sources (`Mutex.cpp`, `Mutex.hpp`).
-3. Creates an `Os_Mutex_MyOs` target with `DefaultMutex.cpp` (the delegate factory), registered as an implementation of `Os_Mutex`.
+3. Creates an `Os_Mutex_MyOs` target, registered as an implementation of `Os_Mutex`, that brings the implementation into the link and supplies `selection/MutexSelection.hpp` as its `CONFIGURATION_HEADERS`.
 
 If the module depends on other modules, pass them as additional arguments:
 
@@ -316,7 +220,7 @@ If the module depends on other modules, pass them as additional arguments:
 register_os_implementation("Task" MyOs MyOs_Shared Fw_Time)
 ```
 
-If multiple interfaces share a `Default*.cpp`, list them together:
+Interfaces that are implemented together are listed together:
 
 ```cmake
 register_os_implementation("Mutex;ConditionVariable" MyOs MyOs_Shared)
@@ -339,7 +243,7 @@ The process described above for `Os::Mutex` is the same for every OSAL module. F
 
 1. Create `<Module>.hpp` with a handle struct and implementation class inheriting from the interface.
 2. Create `<Module>.cpp` implementing the virtual methods using your OS's native APIs.
-3. Create `Default<Module>.cpp` implementing the `getDelegate()` factory.
+3. Create `selection/<Module>Selection.hpp` selecting it.
 4. Register with `register_os_implementation` in `CMakeLists.txt`.
 
 > [!NOTE]
@@ -358,11 +262,11 @@ The full set of [OSAL modules](../../../Os/docs/sdd.md#2-core-services) that can
 | **FileSystem** | `FileSystemInterface` | `rename()`, `remove()`, `stat()` |
 | **Directory** | `DirectoryInterface` | `open()`, `read()`, `close()` |
 | **Console** | `ConsoleInterface` | `write()` |
-| **RawTime** | `RawTimeInterface` | `now()`, `getTimeInterval()` (getDelegate takes `RawTimeSource`) |
+| **RawTime** | `RawTimeInterface` | `now()`, `getTimeInterval()` (constructible from `RawTimeSource`); optionally `getDiffUsec()`, which defaults to a computation from `getTimeInterval()` |
 | **Cpu** | `CpuInterface` | `getCount()`, `getTicks()` |
 | **Memory** | `MemoryInterface` | `getUsage()` |
 
-Refer to each interface header in `Os/` for the full method signatures and status enums.
+Refer to each interface header in `Os/Interfaces/` for the full method signatures and status enums.
 
 ---
 
@@ -370,7 +274,7 @@ Refer to each interface header in `Os/` for the full method signatures and statu
 
 Some guidance is available in the [Porting Guide](porting-guide.md), and a full How-To will soon follow on how to port F Prime to a new platform.
 
-The bottom line is that to use your new OSAL implementation, you need to add the `Os_<Module>_<Suffix>` target to the `CHOOSES_IMPLEMENTATIONS` list in your platform CMake files. Examples are available:
+The bottom line is that to use your new OSAL implementation, you need to add the `Os_<Module>_<Suffix>` target to the `CHOOSES_IMPLEMENTATIONS` list of a `register_fprime_config` call in your platform CMake files. That one choice links the implementation and places its selection header (Step 3) at `config/<Module>Selection.hpp`. A project replaces a choice of its platform by choosing another implementation from its own configuration module. Examples are available:
 
 - [F Prime Zephyr Support Package](https://github.com/fprime-community/fprime-zephyr/tree/main/cmake/platform)
 - [F Prime VxWorks Support Package](https://github.com/fprime-community/fprime-vxworks/tree/devel/cmake/platform)
@@ -381,7 +285,6 @@ The bottom line is that to use your new OSAL implementation, you need to add the
 
 - **Start with Stubs.** Only implement the modules you need. The [Stub backend](../../../Os/Stub) returns `NOT_SUPPORTED` for unimplemented services, allowing you to bring up an OSAL incrementally.
 - **Map error codes consistently.** Create a shared error-translation module (like `Os/Posix/error.hpp`) that converts your OS's native error codes to the F´ Os `Status` enums. This keeps error handling centralized and testable.
-- **Watch the handle size.** Each implementation object must fit in the fixed-size handle storage. If your native OS primitives are large, override `FW_MUTEX_HANDLE_MAX_SIZE` (or equivalent) in your platform configuration.
 - **Use other implementations as references.** The `Os/Posix/` directory is the most complete OSAL implementation in F´ and serves as the canonical example for all modules. Other implementations exist (see links above, or in the resources below)
 - **Test with the F´ OSAL unit tests.** The framework provides OS-agnostic unit tests under `Os/test/` that exercise the OSAL interfaces. Run these tests against your implementation to validate correctness.
 

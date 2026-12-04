@@ -25,7 +25,7 @@ For the canonical process description, see the
 ## Process Overview
 
 ```
-1. Requirements  →  2. Design (FPP)  →  3. Implementation (C++)  →  4. Unit Test  →  5. Integration Test
+1. Requirements  →  2. Design (FPP)  →  3. Test Design  →  4. Implementation (C++)  →  5. Unit Test  →  6. Integration Test
 ```
 
 Each phase has a dedicated skill with detailed guidance:
@@ -34,9 +34,26 @@ Each phase has a dedicated skill with detailed guidance:
 |---|---|---|
 | 1. Requirements | `fprime-component-requirements` | Written requirements list |
 | 2. Design | `fprime-component-design-fpp` | `.fpp` model file |
-| 3. Implementation | `fprime-component-implementation` | `.cpp` / `.hpp` files |
-| 4. Unit Test | `fprime-component-unit-test` | `test/ut/` test suite |
-| 5. Integration Test | `fprime-component-integration-test` | `test/int/` pytest suite |
+| 3. Test Design | `fprime-system-test-design` + `fprime-component-unit-test` (test list) | System test plan, fault menu, unit-test list |
+| 4. Implementation | `fprime-component-implementation` | `.cpp` / `.hpp` files |
+| 5. Unit Test | `fprime-component-unit-test` | `test/ut/` test suite |
+| 6. Integration Test | `fprime-component-integration-test` | `test/int/` pytest suite |
+
+The Component Development Checklist is filled alongside, in three passes;
+each skill runs
+[fprime-auto-checklist](https://github.com/LeStarch/fprime-auto-checklist)
+with `--stage`, decides the rows it queues with `decide`, and performs no
+development step itself:
+
+| After | Skill | Decides |
+|---|---|---|
+| phase 3 (SDD, model and test design reviewed, before Approve SDD) | `fprime-checklist-design` | sections 1–2 review rows; creates `docs/checklist.md` beside the SDD and appends the SDD's last line, `Component Development Checklist: [checklist.md](checklist.md)` |
+| phase 5 (implementation + unit tests) | `fprime-checklist-implementation` | sections 3–4 review rows, plus any earlier decision the tool flags `STALE` because the SDD or model changed |
+| system testing / run-for-record | `fprime-checklist-closeout` | section 5, anything stale, and an audit of every tool-decided row |
+
+Rows that depend on a step the process has not performed (topology build,
+hardware run, CI) stay UNCHECKED until it is; the checklist reports what was
+done, it does not do it.
 
 ---
 
@@ -47,23 +64,36 @@ Each phase has a dedicated skill with detailed guidance:
    **stop and ask the user**. Wrong assumptions in flight software are
    costly.
 
-2. **Each phase gates the next — with explicit user approval.** Present
-   the requirements to the user and obtain approval before starting
-   design. Present the design (FPP model, port layout, behavior, and any
-   configuration) to the user and obtain **explicit confirmation before
-   writing any implementation or unit-test code**. This applies even to
-   trivial or pass-through components; simplicity does not waive the
-   gate. Once the model is confirmed, you may write tests against it
-   following the test-driven development pattern
+2. **Each phase gates the next — with explicit user approval.** When
+   an agent orchestrates this skill, the requirements, design and
+   test-design phases first pass the review loop of
+   `.github/agents/_shared/phase-review-loop.md`; the writing skills
+   themselves do not iterate. Present the requirements (with their
+   review record, when the loop ran) to the user and obtain approval
+   before starting design. Present the design (FPP model, port layout,
+   behavior, and any
+   configuration) to the user and obtain explicit confirmation before
+   test design. Present the test design (system test plan, fault menu,
+   unit-test list — written from requirements and model, not code) and
+   obtain **explicit confirmation before writing any implementation or
+   unit-test code**. This applies even to trivial or pass-through
+   components; simplicity does not waive the gate. At every gate the
+   SDD (`docs/sdd.md`) is the one document the user reads —
+   requirements, design and tests are its sections; review records and
+   the plan are attachments, never a second document or a pack in its
+   place. Once the test design
+   is confirmed, write the unit tests it lists before the
+   implementation, following the test-driven development pattern
    (see `docs/how-to/test-driven-development.md`).
 
 3. **Reference the C++ design skill.** All implementation must comply
    with `fprime-cpp-design` (CPP-1 through CPP-37). Consult
    it before writing any C++ code.
 
-4. **Follow Test-Driven Development when possible.** The recommended
-   F Prime workflow is: design in FPP → write tests → implement to
-   pass tests. See the
+4. **Follow Test-Driven Development.** The workflow is: design in FPP
+   → design tests (phase 3) → write the listed unit tests → implement
+   to pass them; phases 4 and 5 interleave this way, the rest of the
+   sequence is strict. See the
    [TDD guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test-driven-development.md).
 
 5. **Document as you go.** Each component should have an SDD

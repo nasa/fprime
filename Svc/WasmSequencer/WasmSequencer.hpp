@@ -7,6 +7,8 @@
 #ifndef Svc_WasmSequencer_HPP
 #define Svc_WasmSequencer_HPP
 
+#include <atomic>
+
 #include "Fw/Cmd/CmdResponseEnumAc.hpp"
 #include "Fw/DataStructures/FifoQueue.hpp"
 #include "Fw/Types/FileNameString.hpp"
@@ -112,6 +114,21 @@ class WasmSequencer final : public WasmSequencerComponentBase {
         //! Maximum number of Wasm modules that may be loaded into the sequencer's store.
         U8 maxGuestModules = 8;
 
+        //! Validator control-frame capacity used while loading a module. Bounds the block nesting depth
+        //! (block/loop/if) of any single function, counting the function body as one frame.
+        //! A deeper function fails to load with ERR_OUT_OF_MEMORY.
+        //! Must be > 0.
+        //! Costs `maxDecoderControlFrames * sizeof(spacewasm_control_frame_t)` bytes, allocated in configure().
+        FwSizeType maxDecoderControlFrames = 64;
+
+        //! Validator operand-stack capacity used while loading a module. Bounds the operand stack depth of any
+        //! single function.
+        //! A deeper function fails to load with ERR_OUT_OF_MEMORY.
+        //! Storage configured beyond 32767 is allocated but never used.
+        //! Must be > 0.
+        //! Costs `maxDecoderOperands * sizeof(spacewasm_operand_t)` bytes, allocated in configure().
+        FwSizeType maxDecoderOperands = 256;
+
         //! Size (in bytes) of the serialOut buffer used to copy a `serial_send` payload out of guest memory
         //! before invoking the connected serialOut port. A value of 0 leaves serialOut unconfigured (disabled
         //! serial_send).
@@ -125,7 +142,7 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     };
 
     //! [REQUIRED] Configure and allocate the dynamic backing pools for heap memory, guest memory, Wasm stack,
-    //! serialIn queues, and the serialOut buffer.
+    //! serialIn queues, the serialOut buffer, and the module-load validator scratch storage.
     void configure(const Config& cfg, Fw::MemAllocator& mallocator);
 
     //! Tear down the allocations made by `configure()`
@@ -172,6 +189,12 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     void writeTelemetry_handler(FwIndexType portNum,  //!< The port number
                                 U32 context           //!< The call order
                                 ) override;
+
+    //! Internal interface handler for writeTelemetryInternal
+    void writeTelemetryInternal_internalInterfaceHandler() override;
+
+    //! Overflow hook for writeTelemetryInternal
+    void writeTelemetryInternal_overflowHook() override;
 
   private:
     // ----------------------------------------------------------------------
@@ -860,6 +883,25 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     static U8* guestReallocCallback(void* userdata, U8* ptr, size_t old_size, size_t new_size, size_t align);
     static void guestDeallocCallback(void* userdata, U8* ptr, size_t size, size_t align);
 
+    //! Memory allocator identifiers for each allocation made in configure().
+    //! Fixed-count allocations come first; the variable-count serialIn queues
+    //! and heap pages are indexed from their respective base identifiers.
+    enum MemoryId : FwEnumStoreType {
+        MEM_ID_HEAP_PAGE_LIST = 0,
+        MEM_ID_GUEST_POOL,
+        MEM_ID_SERIAL_OUT,
+        MEM_ID_DECODER_CONTROL_FRAMES,
+        MEM_ID_DECODER_OPERANDS,
+        MEM_ID_SERIAL_IN_BASE,
+        MEM_ID_HEAP_PAGE_BASE = MEM_ID_SERIAL_IN_BASE + NUM_SERIALIN_INPUT_PORTS,
+    };
+
+    //! Memory allocator identifier for the serialIn queue on the given port
+    static FwEnumStoreType serialInMemId(FwIndexType portNum);
+
+    //! Memory allocator identifier for the given heap page
+    static FwEnumStoreType heapPageMemId(FwSizeType page);
+
     //! Create a fresh interpreter store with the given module capacity,
     //! destroying any existing store first.
     void createStore();
@@ -872,6 +914,22 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     //! Release control of the spacewasm global allocator on this WasmSequence
     void releaseAllocatorLock();
+
+    //! Read the engine's current call stack (spacewasm_backtrace) into `pcs`,
+    //! innermost first and zero-padded, and its full depth into `depth`.
+    //! Returns false when the engine has no call stack.
+    bool readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) const;
+
+    //! Emit the SequenceBacktrace event with the engine's current call stack.
+    //! `kind` is the telemetry or parameter host function being serviced. A
+    //! no-op when the READ_BACKTRACE_ENABLED parameter is false or the engine
+    //! has no call stack.
+    void logBacktrace(WasmSequencer_HostFunction::T kind);
+
+    //! Record the engine's current call stack in m_exit.pcs for the failure event.
+    //! Must run before the IDLE-entry reset clears it. Leaves zeros when the
+    //! engine has no call stack.
+    void recordExitBacktrace();
 
     //! Map a spacewasm_trap_t onto the TrapReason event enum.
     static Svc::WasmSequencer_TrapReason::T mapTrapReason(spacewasm_trap_t trap);
@@ -931,6 +989,11 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     //! Current bump offset into `m_guestPool`.
     FwSizeType m_guestPoolOffset;
 
+    //! Validator scratch storage lent to spacewasm for the duration of each module load.
+    //! Sized by `m_config.maxDecoderControlFrames` and `m_config.maxDecoderOperands`.
+    spacewasm_control_frame_t* m_decoderControlFrames;
+    spacewasm_operand_t* m_decoderOperands;
+
     //! Opaque handle to the spacewasm engine, or null (before the store is initialized).
     spacewasm_t* m_wasm;
 
@@ -951,6 +1014,10 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     //! File path of the last module load
     Fw::FileNameString m_lastLoadFileName;
+
+    //! SeqName of the store's unnamed module (RUN, or LOAD with no name), recorded
+    //! when its load succeeds so INVOKE "" reports it after later named loads
+    Fw::FileNameString m_unnamedSequenceName;
 
     WasmSequencer_RequestContext m_executingContext;
     bool m_hasExecutingContext;
@@ -1000,6 +1067,9 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     Telemetry m_tlm;
 
+    //! True while a writeTelemetryInternal message is on the queue
+    std::atomic<bool> m_writeTelemetryQueued;
+
     //! Sequences started counter (bumped whenever the interpreter
     //! begins spinning a freshly-invoked program). The low 16 bits form the
     //! high half of the command context (cmdUid) so we can detect a command
@@ -1027,6 +1097,10 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
         //! Reason last sequence trapped
         WasmSequencer_TrapReason lastTrapReason{WasmSequencer_TrapReason::NONE};
+
+        //! Guest call stack where the sequence failed (trap, panic, failed host
+        //! call), reported by the failure event. Zero when there was none.
+        WasmSequencer_PcBacktrace pcs{};
     };
 
     //! Status codes for exit reason. Set by the interpreter state machine.

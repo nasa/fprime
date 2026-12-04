@@ -32,6 +32,24 @@ function(fprime_util_metadata_clear CHILD_DIRECTORY)
 endfunction()
 
 ####
+# Function `fprime_util_metadata_remove`:
+#
+# Removes the metadata files of a directory with no parent to clear it (project root, directory including fprime) so
+# re-configures do not accumulate entries. Removed, not truncated: fprime-util treats missing and empty files differently.
+#
+# **Parameters:**
+# - `DIRECTORY`: binary directory to remove metadata from
+####
+function(fprime_util_metadata_remove DIRECTORY)
+    file(REMOVE
+        "${DIRECTORY}/${FPRIME__INTERNAL_UTILITY_BUILD_TARGETS_FILE}"
+        "${DIRECTORY}/${FPRIME__INTERNAL_UTILITY_SUBDIRECTORY_FILE}"
+        "${DIRECTORY}/${FPRIME__INTERNAL_UTILITY_TESTS_FILE}"
+        "${DIRECTORY}/${FPRIME__INTERNAL_UTILITY_TEST_DIR_FILE}"
+    )
+endfunction()
+
+####
 # Function `fprime_util_metadata_add_subdirectory`:
 #
 # This adds a new subdirectory from a metadata perspective by performing several steps:
@@ -69,6 +87,65 @@ endfunction()
 ####
 function(fprime_util_metadata_add_test TEST_NAME)
     file(APPEND "${CMAKE_CURRENT_BINARY_DIR}/${FPRIME__INTERNAL_UTILITY_TESTS_FILE}" "${TEST_NAME}\n")
+endfunction()
+
+####
+# Function `fprime_util_metadata_add_project_build_target`:
+#
+# Adds a build target to the project-level (root of the build cache) metadata, i.e. the targets built by
+# `fprime-util build` at the project root, regardless of the directory F Prime is included from.
+#
+# - **BUILD_TARGET:** name of the build target to add
+####
+function(fprime_util_metadata_add_project_build_target BUILD_TARGET)
+    file(APPEND "${CMAKE_BINARY_DIR}/${FPRIME__INTERNAL_UTILITY_BUILD_TARGETS_FILE}" "${BUILD_TARGET}\n")
+endfunction()
+
+####
+# Function `fprime_util_metadata_setup_project`:
+#
+# Sets up the project-level (root of the build cache) metadata: `all` is what `fprime-util build` builds at the project
+# root. Runs once per configure; called when a project is registered (`register_fprime_project`) and when the framework
+# and library code is set up (`fprime_setup_included_code`), whichever comes first.
+####
+function(fprime_util_metadata_setup_project)
+    get_property(_FPRIME_PROJECT_METADATA_SETUP GLOBAL PROPERTY FPRIME__INTERNAL_PROJECT_METADATA_SETUP)
+    if (NOT _FPRIME_PROJECT_METADATA_SETUP)
+        set_property(GLOBAL PROPERTY FPRIME__INTERNAL_PROJECT_METADATA_SETUP ON)
+        fprime_util_metadata_add_project_build_target("all")
+    endif()
+endfunction()
+
+####
+# Function `fprime_util_metadata_add_project_test`:
+#
+# Adds a test to the project-level (root of the build cache) metadata, i.e. the tests run by `fprime-util check` at the
+# project root (and by `fprime-util check --project` in fprime-tools releases after 4.4.0).
+#
+# - **TEST_NAME:** name of the test to add
+####
+function(fprime_util_metadata_add_project_test TEST_NAME)
+    file(APPEND "${CMAKE_BINARY_DIR}/${FPRIME__INTERNAL_UTILITY_TESTS_FILE}" "${TEST_NAME}\n")
+endfunction()
+
+####
+# Function `fprime_util_metadata_remove_project_test`:
+#
+# Removes a test from the project-level (root of the build cache) metadata.
+#
+# - **TEST_NAME:** name of the test to remove
+####
+function(fprime_util_metadata_remove_project_test TEST_NAME)
+    set(_PROJECT_TESTS_FILE "${CMAKE_BINARY_DIR}/${FPRIME__INTERNAL_UTILITY_TESTS_FILE}")
+    if (EXISTS "${_PROJECT_TESTS_FILE}")
+        file(STRINGS "${_PROJECT_TESTS_FILE}" _PROJECT_TESTS)
+        list(REMOVE_ITEM _PROJECT_TESTS "${TEST_NAME}")
+        list(JOIN _PROJECT_TESTS "\n" _PROJECT_TESTS_TEXT)
+        if (_PROJECT_TESTS)
+            string(APPEND _PROJECT_TESTS_TEXT "\n")
+        endif()
+        file(WRITE "${_PROJECT_TESTS_FILE}" "${_PROJECT_TESTS_TEXT}")
+    endif()
 endfunction()
 
 ####

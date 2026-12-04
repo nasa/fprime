@@ -64,6 +64,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_spin(
             break;
         }
         case SPACEWASM_RUN_TRAP:
+            // The trap PC is only kept until the IDLE-entry reset, so record it now for
+            // the failure event. A clean fprime.exit is not a fault and carries no backtrace.
+            if (this->m_exit.reason != WasmSequencer_ExitReason::HOST_EXIT) {
+                this->recordExitBacktrace();
+            }
+
             // Filter out HOST traps due to exit/panic. These host functions just use trap as a mechanism
             // to kill the interpreter.
             if (trap == SPACEWASM_TRAP_HOST && (this->m_exit.reason == WasmSequencer_ExitReason::HOST_EXIT ||
@@ -103,6 +109,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_clearExitS
     this->m_exit.lastHostFunction = WasmSequencer_HostFunction::NONE;
     this->m_exit.code = 0;
     this->m_exit.lastTrapReason = WasmSequencer_TrapReason::NONE;
+    this->m_exit.pcs = WasmSequencer_PcBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_INTERPRETER_FINISHED(
@@ -123,24 +130,28 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitRea
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::REPLY_TIMEOUT;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_HOST_FAILURE(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::HOST_FAILURE;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_UNEXPECTED_REPLY(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::UNEXPECTED_REPLY;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_TIMER_INCOMPARABLE(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::TIMER_INCOMPARABLE;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_CANCEL(
@@ -199,9 +210,11 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             this->dispatchCommand();
             break;
         case WasmSequencer_HostFunction::TELEMETRY:
+            this->logBacktrace(WasmSequencer_HostFunction::TELEMETRY);
             this->dispatchTelemetry();
             break;
         case WasmSequencer_HostFunction::PARAMETER:
+            this->logBacktrace(WasmSequencer_HostFunction::PARAMETER);
             this->dispatchParameter();
             break;
         case WasmSequencer_HostFunction::EVENT:

@@ -14,6 +14,7 @@
 
 namespace Os {
 namespace Test {
+using MutexUnderTest = Os::Mutex;
 namespace Mutex {
 
 struct Tester {
@@ -35,7 +36,7 @@ struct Tester {
     virtual ~Tester() = default;
 
     //! Mutex under test
-    Os::Mutex m_mutex;
+    MutexUnderTest m_mutex;
 
     //! Shared value protected by the mutex for testing purposes
     int m_value = 0;

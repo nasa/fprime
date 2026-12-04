@@ -126,6 +126,22 @@ every site. Ask the user if:
 - The event severity level is unclear
 - Parameter defaults or valid ranges are unspecified
 
+Lessons from SunCamMgr (externally powered device):
+
+- Hardware powered up by *another* component after FSW boot gets an
+  explicit **setup command** (probe → settle → apply parameters); do not
+  probe on `drvConnected`, and a power-up banner arriving during the
+  probe acknowledges the setup, it does not fail it.
+- A parameter changed while the device is ready is pushed as soon as the
+  transaction slot is free; before readiness it is stored for the next
+  settings apply. Setting channels change only from device replies
+  (acknowledgements only where the device has no readback).
+- `parameterUpdated(id)` receives the **local** `PARAMID_*`; command
+  opcodes carry the base id. Unit-test the hooks with a non-zero base id —
+  base-id-0 tests hide the confusion.
+- A setting whose push re-settles the device (resolution) must be
+  handled in every activity that can push it (setup, apply, dirty push).
+
 ### Step 4 — Build and Verify
 
 ```bash
@@ -135,11 +151,92 @@ fprime-util build
 The FPP model should compile and generate the base class. Fix any FPP
 errors before proceeding.
 
-### Step 5 — Confirm Design with User
+### Step 5 — Draft the SDD
 
-Present the FPP model to the user and **wait for confirmation**. The
-model is the interface contract — implementation and tests are written
-against it.
+Draft `docs/sdd.md` to the shape and length of
+[`Svc/DpWriter/docs/sdd.md`](https://github.com/nasa/fprime/blob/devel/Svc/DpWriter/docs/sdd.md).
+Numbered sections, in this order and nothing more:
+
+1. **Introduction** — what the component manages and for whom, one
+   paragraph. No out-of-scope list here (see Idiosyncrasies).
+2. **Requirements** — the approved table.
+   Followed by the **External References** table (Document | Identifier /
+   Revision | Type | Governs; a single `None` row when there are none) —
+   the datasheets, ICDs and FDDs the requirements lean on, once, by
+   identifier and revision (see `fprime-component-requirements`).
+3. **Design**
+   - **Component Diagram** — one box for the component; input ports
+     as small squares on the **left** edge, output ports on the
+     **right**, each `name : PortType` (`[N]` for arrays); special
+     ports (command, event, telemetry, time, parameter) are one note
+     under the box. Generated from the FPP model (`fpp-to-layout` +
+     fprime-visual, the generator in `tools/`, or a fenced ASCII box).
+     No topology, no peer components.
+   - **Ports** — table: name, kind (sync/async/guarded, array size),
+     type, purpose in ≤ 8 words; the reason for the kind only when
+     not obvious, as one clause. Queue-full handling is one sentence
+     under the table ("Hooks report BUSY to the command dispatcher on
+     queue overflow"), not a description of the hook mechanics.
+   - **State** — table of the member variables (name, values,
+     meaning) and a Mermaid `stateDiagram-v2` when the component has
+     modes.
+   - **Configuration and Setup** — the configuration constants (FPP
+     constant block or `config/` header) and the topology `instance`
+     line, each as a fenced snippet with one line of meaning. No rate,
+     queue, buffer-pool or scheduling tuning and no size arithmetic —
+     those belong to the deployment.
+   - **Port Handlers** — one subsection per handler (commands may
+     share one), **two short sentences each**: what admits the call,
+     what it does. No flowcharts of handler internals, no outcome
+     tables — the events table already lists the outcomes.
+4. **Data Product Format** (if any) — tables only: container / record
+   id / type / count; struct fields (name, type, value); byte layout
+   of any raw record. No container-size calculations, no buffer-bin
+   advice, no sequence diagram here.
+5. **Ground Interface** — Commands, Parameters, Telemetry, Events
+   tables, one row each; a table that is empty is one sentence.
+6. **Example Uses** — one Mermaid `sequenceDiagram` of the main
+   operation (request → hardware → reply → product). No topology
+   diagram (wiring is the deployment's SDD).
+7. **Idiosyncrasies** (if any) — a documented-vs-observed table of
+   hardware deviations and the out-of-scope table (failure, owner),
+   one SHORT line each. No error-handling narrative.
+8. **Tests** — the system-test table (ID, title, requirements, pass
+   rule) and the unit-test list.
+
+The document's very last line, after Tests, is the link to the checklist
+kept beside it: `Component Development Checklist: [checklist.md](checklist.md)` (written by
+`fprime-checklist-design`; nothing follows it).
+
+Budget: tables and diagrams carry the content; prose is one sentence
+per table and two per handler. Every statement traces to the FPP
+model, the code or a requirement, and nothing is said twice — when a
+section grows, cut before adding. Design notes, alternatives and
+rationale go in the PR description or the review record, never in a
+tracked `docs/design-notes.md` (the F Prime lead removes such files
+from PRs). No change history ("was/now", revision table) and no
+Waivers subsection. A subtopology is written up in
+`Subtopology/docs/sdd.md`, not in the component SDD.
+
+Mermaid: `;` ends a statement, so never use it inside a label, message
+or `loop` title; render every block with mermaid-cli (`mmdc`) before
+pushing — GitHub shows a parse error, not the diagram.
+
+### Step 6 — Confirm Design with User
+
+Present the SDD draft — the one document the user reads, with the
+FPP model attached — and **wait for confirmation**. The model is the
+interface contract — implementation and tests are written against it.
+
+---
+
+## Output Artifact
+
+- The `.fpp` model (and any new port definitions) that builds.
+- The `docs/sdd.md` **Design** section of Step 5 (block diagram with
+  ports on the left/right edges, tables, types and constants, behavior
+  with a sequence diagram where contexts interleave) — no topology
+  delta, no review material.
 
 ---
 

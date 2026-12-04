@@ -76,6 +76,14 @@ void Version ::setVersion_handler(FwIndexType portNum,
     this->customVersion_tlm(ver_slot);
 }
 
+// Scheduled handler to periodically re-emit all version information (without event spamming)
+void Version ::schedIn_handler(FwIndexType portNum, U32 context) {
+    this->projectVersion_tlm(/* sendEvent = */ false);
+    this->fwVersion_tlm(/* sendEvent = */ false);
+    this->libraryVersion_tlm(/* sendEvent = */ false);
+    this->customVersion_tlm_all(/* sendEvent = */ false);
+}
+
 // ----------------------------------------------------------------------
 // Handler implementations for commands
 // ----------------------------------------------------------------------
@@ -123,30 +131,35 @@ void Version ::VERSION_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, const Svc::Ve
 // ----------------------------------------------------------------------
 // implementations for internal functions
 // ----------------------------------------------------------------------
-// Send both events and tlm for framework version
-void Version ::fwVersion_tlm() {
-    Fw::LogStringArg fw_event = (Project::Version::FRAMEWORK_VERSION);
-    this->log_ACTIVITY_LO_FrameworkVersion(fw_event);
+// Write framework version tlm; also emit the event when sendEvent is true (default in Version.hpp)
+void Version ::fwVersion_tlm(bool sendEvent) {
+    if (sendEvent) {
+        Fw::LogStringArg fw_event = (Project::Version::FRAMEWORK_VERSION);
+        this->log_ACTIVITY_LO_FrameworkVersion(fw_event);
+    }
     Fw::TlmString fw_tlm = (Project::Version::FRAMEWORK_VERSION);
     this->tlmWrite_FrameworkVersion(fw_tlm);
 }
-
-// Send both events and tlm for project version
-void Version ::projectVersion_tlm() {
-    Fw::LogStringArg proj_event = Project::Version::PROJECT_VERSION;
-    this->log_ACTIVITY_LO_ProjectVersion(proj_event);
+// Write project version tlm; also emit the event when sendEvent is true (default in Version.hpp)
+void Version ::projectVersion_tlm(bool sendEvent) {
+    if (sendEvent) {
+        Fw::LogStringArg proj_event = Project::Version::PROJECT_VERSION;
+        this->log_ACTIVITY_LO_ProjectVersion(proj_event);
+    }
     Fw::TlmString proj_tlm = Project::Version::PROJECT_VERSION;
     this->tlmWrite_ProjectVersion(proj_tlm);
 }
-
-// Send both events and tlm for library versions
-void Version ::libraryVersion_tlm() {
+// Write library version tlm; also emit the event when sendEvent is true (default in Version.hpp)
+void Version ::libraryVersion_tlm(bool sendEvent) {
     // Process libraries array
-    for (U8 i = 0; i < Project::Version::LIBRARY_VERSIONS_COUNT; i++) {
+    for (FwIndexType i = 0; i < Project::Version::LIBRARY_VERSIONS_COUNT; i++) {
         FW_ASSERT(Project::Version::LIBRARY_VERSIONS[i] != nullptr, static_cast<FwAssertArgType>(i));
-        // Emit Event/TLM on library versions
-        this->log_ACTIVITY_LO_LibraryVersions(Fw::LogStringArg(Project::Version::LIBRARY_VERSIONS[i]));
-        // Write to the telemetry channel for this library slot
+        // Write to Events, if enabled via sendEvent function argument
+        if (sendEvent) {
+            this->log_ACTIVITY_LO_LibraryVersions(Fw::LogStringArg(Project::Version::LIBRARY_VERSIONS[i]));
+        }
+
+        // Emit TLM on library versions
         switch (i) {
             case VER_SLOT_00:
                 this->tlmWrite_LibraryVersion01(Fw::TlmString(Project::Version::LIBRARY_VERSIONS[i]));
@@ -185,24 +198,27 @@ void Version ::libraryVersion_tlm() {
         }
     }
 }
-
-// Send all events and tlm (if verbosity is enabled) for custom versions
-void Version ::customVersion_tlm_all() {
+// Write all custom version tlm; also emit the event when sendEvent is true (default in Version.hpp)
+void Version ::customVersion_tlm_all(bool sendEvent) {
+    // projects may define a maximum of 32 custom slots
+    static_assert(Svc::VersionCfg::VersionEnum::NUM_CONSTANTS <= VER_SLOT_31 + 1,
+                  "Svc::Version supports at most 32 custom version slots");
     for (U8 i = 0; (m_num_custom_elements != 0) && (i < Svc::VersionCfg::VersionEnum::NUM_CONSTANTS); i++) {
-        Version::customVersion_tlm(VersionSlot(i));
+        this->customVersion_tlm(static_cast<VersionSlot>(i), sendEvent);
     }
 }
-
-// Send events and tlm (if verbosity is enabled) for custom versions
-void Version ::customVersion_tlm(VersionSlot custom_slot) {
+// Write custom version tlm; also emit the event when sendEvent is true (default in Version.hpp)
+void Version ::customVersion_tlm(VersionSlot custom_slot, bool sendEvent) {
     // Process custom version TLM only if verbosity is enabled and there are any valid writes to it;
     //  it doesn't necessarily have to be consecutive
     if ((this->verId_db[custom_slot].get_version_value() != "no_ver") &&
         (this->m_num_custom_elements > 0)) {  // Write TLM for valid writes
 
-        // Emit Events/TLM on custom versions
-        this->log_ACTIVITY_LO_CustomVersions(this->verId_db[custom_slot].get_version_enum(),
-                                             this->verId_db[custom_slot].get_version_value());
+        // Write to Events, if enabled via sendEvent function argument
+        if (sendEvent) {
+            this->log_ACTIVITY_LO_CustomVersions(this->verId_db[custom_slot].get_version_enum(),
+                                                 this->verId_db[custom_slot].get_version_value());
+        }
 
         if (m_enable == true) {  // Send TLM only if verbosity is enabled
             // Write to TLM
@@ -237,8 +253,74 @@ void Version ::customVersion_tlm(VersionSlot custom_slot) {
                 case VER_SLOT_09:
                     this->tlmWrite_CustomVersion10(verId_db[custom_slot]);
                     break;
+                case VER_SLOT_10:
+                    this->tlmWrite_CustomVersion11(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_11:
+                    this->tlmWrite_CustomVersion12(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_12:
+                    this->tlmWrite_CustomVersion13(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_13:
+                    this->tlmWrite_CustomVersion14(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_14:
+                    this->tlmWrite_CustomVersion15(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_15:
+                    this->tlmWrite_CustomVersion16(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_16:
+                    this->tlmWrite_CustomVersion17(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_17:
+                    this->tlmWrite_CustomVersion18(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_18:
+                    this->tlmWrite_CustomVersion19(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_19:
+                    this->tlmWrite_CustomVersion20(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_20:
+                    this->tlmWrite_CustomVersion21(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_21:
+                    this->tlmWrite_CustomVersion22(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_22:
+                    this->tlmWrite_CustomVersion23(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_23:
+                    this->tlmWrite_CustomVersion24(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_24:
+                    this->tlmWrite_CustomVersion25(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_25:
+                    this->tlmWrite_CustomVersion26(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_26:
+                    this->tlmWrite_CustomVersion27(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_27:
+                    this->tlmWrite_CustomVersion28(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_28:
+                    this->tlmWrite_CustomVersion29(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_29:
+                    this->tlmWrite_CustomVersion30(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_30:
+                    this->tlmWrite_CustomVersion31(verId_db[custom_slot]);
+                    break;
+                case VER_SLOT_31:
+                    this->tlmWrite_CustomVersion32(verId_db[custom_slot]);
+                    break;
                 default:
-                    // There are only 10 custom slots available
+                    // There are only 32 custom slots available
                     FW_ASSERT(false, custom_slot);
                     break;
             }

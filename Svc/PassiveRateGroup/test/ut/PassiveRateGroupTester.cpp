@@ -338,4 +338,25 @@ void PassiveRateGroupTester::runRawTimeSourceTest() {
     ASSERT_GT(this->tlmHistory_CycleTime->at(0).arg, 0U);
 }
 
+void PassiveRateGroupTester::runInitialTlmTest() {
+    TEST_CASE(101.5.1, "Test initial telemetry written by configure");
+
+    // configure() was called after the ports were connected and before any cycle ran
+    ASSERT_TLM_MaxCycleTime_SIZE(1);
+    ASSERT_TLM_MaxCycleTime(0, 0U);
+    ASSERT_TLM_CycleTime_SIZE(1);
+    ASSERT_TLM_CycleTime(0, 0U);
+    ASSERT_TLM_CycleCount_SIZE(1);
+    ASSERT_TLM_CycleCount(0, 0U);
+    if (Svc::PassiveRateGroupCfg::PortCycleTime) {
+        ASSERT_TLM_PortCycleTime_SIZE(1);
+        ASSERT_TLM_PortCycleTimeHWM_SIZE(1);
+        // No port has run yet, so every cycle time is zero
+        PassiveRateGroup_CycleTime initialCycleTime = this->tlmHistory_PortCycleTime->at(0).arg;
+        for (FwSizeType portIdx = 0; portIdx < Svc::PassiveRateGroup::CONNECTION_COUNT_MAX; portIdx++) {
+            ASSERT_EQ(initialCycleTime[portIdx], 0U);
+        }
+    }
+}
+
 }  // namespace Svc

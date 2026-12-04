@@ -22,6 +22,7 @@ set(EXPECTED_FULL_DEPENDENCIES
     Fw_Prm
     Fw_StringFormat_snprintf
     Fw_StringScan_sscanf
+    Fw_AssertHook_fputs
     Fw_Time
     Fw_Tlm
     Fw_Types
@@ -44,6 +45,7 @@ set(EXPECTED_FULL_DEPENDENCIES
     Os_Memory
     Os_Memory_${FPRIME_PLATFORM}
     Os_Memory_${FPRIME_PLATFORM}_Implementation
+    Os_Models
     Os_Mutex
     Os_Mutex_Posix
     Os_Mutex_Posix_Implementation

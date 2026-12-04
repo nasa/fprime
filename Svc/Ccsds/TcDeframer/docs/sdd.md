@@ -20,6 +20,8 @@ void configure(U16 vcId, U16 spacecraftId, bool acceptAllVcid);
 - `spacecraftId`: The spacecraft ID to accept.
 - `acceptAllVcid`: If `true`, the deframer accepts all VCIDs. If `false`, it only accepts the `vcId` specified.
 
+When the spacecraft ID is set at runtime, the `Svc::FrameDetectors::CcsdsTcFrameDetector` used by the upstream `Svc::FrameAccumulator` must be given the same value with its `configure(U16 spacecraftId)` method. Otherwise, the frame accumulator drops frames that do not carry the `config/ComCfg.fpp` spacecraft ID before they reach the deframer.
+
 ## Port Descriptions
 
 | Kind | Name | Port Type | Description |

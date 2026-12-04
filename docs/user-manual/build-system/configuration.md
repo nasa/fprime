@@ -27,7 +27,7 @@ A configuration module supplies files under three directives, each with a differ
 | Directive | Contents | Typical use |
 |---|---|---|
 | `AUTOCODER_INPUTS` | `.fpp` files | Constants and types consumed by FPP models and by the autocoder: `FpConfig.fpp`, `AcConstants.fpp`, `PlatformTypes.fpp`, `<Subtopology>Config.fpp` |
-| `HEADERS` | `.h` / `.hpp` files | Compile-time C++ settings: `FpConfig.h`, `<Component>Cfg.hpp`, `PlatformTypes.h`, `OsDelegateRawTime.hpp` |
+| `HEADERS` | `.h` / `.hpp` files | Compile-time C++ settings: `FpConfig.h`, `<Component>Cfg.hpp`, `PlatformTypes.h` |
 | `SOURCES` | `.cpp` files | C++ implementations that are themselves configuration, e.g. the allocator set-up shipped by a subtopology |
 
 Only files listed under these directives are treated as configuration and can be overridden. In particular, a
@@ -133,7 +133,8 @@ module in the build (everything depending on `Fw_Types`) sees it without an expl
 ### Platform Packages
 
 A platform supplies the platform-dependent types and chooses the implementations (OSAL, string formatting,
-...) used on that platform. The platform CMake file registers a configuration module with `AUTOCODER_INPUTS`
+default assert handling via `Fw_AssertHook` — see [Asserts](../framework/assert.md#default-assert-handling), ...)
+used on that platform. The platform CMake file registers a configuration module with `AUTOCODER_INPUTS`
 for `PlatformTypes.fpp`, `HEADERS` for `PlatformTypes.h`, `CHOOSES_IMPLEMENTATIONS` for the implementation
 selections, and `GLOBAL_IMPLICIT_DEPENDENCY` so that all modules see the platform types. For example, the shared Unix
 platform module (`cmake/platform/unix/Platform/CMakeLists.txt`) and the Linux platform file
@@ -387,7 +388,7 @@ overrides `CdhCoreTlmConfig.fpp`.
 | `GLOBAL_IMPLICIT_DEPENDENCY` | Linked into the global interface target: visible to every module without `DEPENDS`. Used by framework defaults and platform packages; available to library defaults. Replaces the deprecated `BASE_CONFIG`, which still works as a synonym and emits a warning. |
 | `DEPENDS` | Modules this configuration needs to compile, typically `Fw_Types` (or `${FPRIME_GLOBAL_INTERFACE_TARGET}` when the module is `GLOBAL_IMPLICIT_DEPENDENCY`; see [Library Defaults](#library-defaults)). Not required for FPP imports, which the FPP dependency analysis discovers. |
 | `CHOOSES_IMPLEMENTATIONS` | Implementation selections (see [CMake Implementations](./cmake-implementations.md)). Platform packages must choose every required implementation; projects may override. |
-| `EXCLUDE_FROM_ALL` | Build only when depended upon. Used by subtopology configuration. |
+| `EXCLUDE_FROM_ALL` | Leave out of `all`: build only when named or depended upon, or through the `universe` target (see [Targets](./cmake-targets.md#all-and-universe)). Used by subtopology configuration. |
 
 ## Errors
 
