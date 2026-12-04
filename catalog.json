@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
-  "generated_at": "2026-12-04T21:17:44Z",
+  "generated_at": "2026-12-04T21:21:00Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -36,28 +36,28 @@
     "tier": "bronze"
   },
   "overall_codeql": {
-    "findings": 652,
+    "findings": 653,
     "by_severity": {
       "error": 12,
       "medium": 348,
-      "low": 292
+      "low": 293
     },
     "worst": "error",
     "tier": "bronze",
-    "dismissed": 112,
+    "dismissed": 111,
     "report": "codeql/index.html"
   },
   "overall_codeql_checks": {
     "codeql": {
-      "findings": 5,
+      "findings": 6,
       "by_severity": {
         "error": 0,
         "medium": 3,
-        "low": 2
+        "low": 3
       },
       "worst": "medium",
       "tier": "bronze",
-      "dismissed": 7,
+      "dismissed": 6,
       "label": "Static Analysis (Security) [CodeQL]",
       "report": "codeql/index.html"
     },
@@ -4813,28 +4813,28 @@
         "tier": "bronze"
       },
       "codeql": {
-        "findings": 22,
+        "findings": 23,
         "by_severity": {
           "error": 0,
           "medium": 16,
-          "low": 6
+          "low": 7
         },
         "worst": "medium",
         "tier": "bronze",
-        "dismissed": 6,
+        "dismissed": 5,
         "report": "Os/codeql/index.html"
       },
       "codeql_checks": {
         "codeql": {
-          "findings": 0,
+          "findings": 1,
           "by_severity": {
             "error": 0,
             "medium": 0,
-            "low": 0
+            "low": 1
           },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 1,
+          "worst": "low",
+          "tier": "silver",
+          "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
           "report": "Os/codeql/index.html"
         },
@@ -6494,7 +6494,19 @@
         "report": "Svc/Ccsds/AsmFramer/codeql/index.html"
       },
       "codeql_checks": {
-        "codeql": null,
+        "codeql": {
+          "findings": 0,
+          "by_severity": {
+            "error": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "worst": null,
+          "tier": "platinum",
+          "dismissed": 0,
+          "label": "Static Analysis (Security) [CodeQL]",
+          "report": "Svc/Ccsds/AsmFramer/codeql/index.html"
+        },
         "codeql-jpl": {
           "findings": 0,
           "by_severity": {
@@ -9838,9 +9850,32 @@
       "has_coverage": false,
       "ut": null,
       "int": null,
-      "codeql": null,
+      "codeql": {
+        "findings": 0,
+        "by_severity": {
+          "error": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "worst": null,
+        "tier": "platinum",
+        "dismissed": 0,
+        "report": "Svc/FileWorker/test/FileTester/codeql/index.html"
+      },
       "codeql_checks": {
-        "codeql": null,
+        "codeql": {
+          "findings": 0,
+          "by_severity": {
+            "error": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "worst": null,
+          "tier": "platinum",
+          "dismissed": 0,
+          "label": "Static Analysis (Security) [CodeQL]",
+          "report": "Svc/FileWorker/test/FileTester/codeql/index.html"
+        },
         "codeql-jpl": null
       },
       "checks": {
@@ -9859,7 +9894,7 @@
         "overall": "bronze",
         "ut": "bronze",
         "int": null,
-        "codeql": null,
+        "codeql": "platinum",
         "checks": "platinum",
         "sdd": "bronze"
       }
