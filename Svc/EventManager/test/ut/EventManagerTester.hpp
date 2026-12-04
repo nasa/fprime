@@ -35,7 +35,8 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
                               U32 context                 //!< context (not used)
                               ) override;
     void from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
-                                    FwEventIdType Id            //!< The ID of the FATAL event
+                                    FwEventIdType Id,           //!< The ID of the FATAL event
+                                    const Fw::LogBuffer& args   //!< Serialized arguments of the FATAL event
                                     ) override;
 
     Svc::EventManager& m_impl;
@@ -45,6 +46,7 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
 
     bool m_receivedFatalEvent;
     FwEventIdType m_fatalID;
+    Fw::LogBuffer m_fatalArgs;
 
     void runWithFilters(Fw::LogSeverity filter);
 

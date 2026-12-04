@@ -35,7 +35,7 @@ Port Data Type | Name | Direction | Kind | Usage
 -------------- | ---- | --------- | ---- | -----
 [`Fw::Log`](../../../Fw/Log/docs/sdd.md) | LogRecv | Input | Synchronous | Receive events from components
 [`Fw::Com`](../../../Fw/Log/docs/sdd.md) | PktSend | Output | n/a | Send event packets to external user
-[`Svc::FatalEvent`](../../../Svc/Fatal/docs/sdd.md) | FatalAnnounce | Output | n/a | Send FATAL event (to health)
+[`Svc::FatalEvent`](../../../Svc/Fatal/docs/sdd.md) | FatalAnnounce | Output | n/a | Send the FATAL event ID and serialized arguments
 [`Svc::Sched`](../../../Svc/Sched/docs/sdd.md) | run | Input | Synchronous | Rate group driven telemetry updates
 n/a | runInternal | Internal | Asynchronous (`hook` overflow behavior) | Performs the `run` work on the component thread; at most one message queued
 [`Svc::Ping`](../../../Svc/Ping/docs/sdd.md) | pingIn | Input | Asynchronous | Ping input from health checker
@@ -70,9 +70,9 @@ the F´ ground format and sent out using the `PktSend` port.
 
 #### 3.2.2 Fatal Announce
 
-When the `EventManager` component receives a FATAL event, it calls the FatalAnnounce port. Another component that
-handles the system response to FATALs (such as resetting the system) can connect to this port to be informed when a
-FATAL has occurred.
+When `EventManager` receives a FATAL event, it calls `FatalAnnounce` if the port is connected. The call passes the
+event ID and its serialized arguments (`Fw::LogBuffer`), so the handler can record diagnostic details before taking
+action such as resetting the system.
 
 #### 3.2.3 Dropped Event Reporting
 
