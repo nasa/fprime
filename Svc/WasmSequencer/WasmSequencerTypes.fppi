@@ -24,6 +24,12 @@ enum MemoryGrowFailReason : U8 {
     INSUFFICIENT_POOL_SPACE  @< The grown size would exceed the configured guest memory pool
 }
 
+@ Interpreter IR program counters of a guest call stack, innermost first, as
+@ written by spacewasm_backtrace; slots past the outermost frame are zero.
+@ Resolve to source on the ground with `fprime-wasm backtrace <seq> --pc ...`
+@ (or `spacewasm backtrace`).
+array PcBacktrace = [Wasm.BACKTRACE_DEPTH] U32 format "{x}"
+
 @ Corresponds to spacewasm_status_t
 enum Status : I32 {
     OK                                      = 0
