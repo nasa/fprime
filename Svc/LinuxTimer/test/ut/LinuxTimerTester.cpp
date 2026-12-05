@@ -58,8 +58,8 @@ void LinuxTimerTester ::interruptedReadTest() {
 #else
     // Direct SIGUSR1 at the timer thread while it is blocked in the timerfd read. The read
     // returns EINTR having consumed no expiration, so no tick is due.
-    struct sigaction action {};
-    struct sigaction previous {};
+    struct sigaction action{};
+    struct sigaction previous{};
     action.sa_handler = &discardSignal;
     action.sa_flags = 0;
     const bool installed = (sigemptyset(&action.sa_mask) == 0) && (::sigaction(SIGUSR1, &action, &previous) == 0);
