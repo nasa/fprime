@@ -74,9 +74,12 @@ void LinuxTimerTester ::interruptedReadTest() {
     // An interval longer than the test window keeps real expirations out of the measurement
     std::thread timerThread([this]() { this->component.startTimer(Fw::TimeInterval(5, 0)); });
 
-    // Let the timer thread reach the blocking read, then interrupt it
-    std::this_thread::sleep_for(std::chrono::milliseconds(150));
-    EXPECT_EQ(::pthread_kill(timerThread.native_handle(), SIGUSR1), 0);
+    // Interrupt repeatedly so that at least one signal lands while the timer thread is
+    // blocked in the read
+    for (U32 i = 0; i < 10; i++) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        EXPECT_EQ(::pthread_kill(timerThread.native_handle(), SIGUSR1), 0);
+    }
 
     // Allow a spurious tick time to reach the handler
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
