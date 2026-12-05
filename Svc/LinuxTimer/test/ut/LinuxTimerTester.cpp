@@ -20,6 +20,7 @@
 #define INSTANCE 0
 #define MAX_HISTORY_SIZE 10
 
+#if defined TGT_OS_TYPE_LINUX
 namespace {
 
 //! Handler that does nothing, installed without SA_RESTART so that a blocking read is
@@ -28,6 +29,7 @@ namespace {
 void discardSignal(int) {}
 
 }  // end anonymous namespace
+#endif
 
 namespace Svc {
 
