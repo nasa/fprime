@@ -64,10 +64,8 @@ void LinuxTimerTester ::interruptedReadTest() {
     struct sigaction previous{};
     action.sa_handler = &discardSignal;
     action.sa_flags = 0;
-    const bool installed = (sigemptyset(&action.sa_mask) == 0) && (::sigaction(SIGUSR1, &action, &previous) == 0);
-    if (!installed) {
-        GTEST_SKIP() << "Could not install a SIGUSR1 handler";
-    }
+    ASSERT_EQ(sigemptyset(&action.sa_mask), 0);
+    ASSERT_EQ(::sigaction(SIGUSR1, &action, &previous), 0);
 
     // Keep the shared handler from quitting the timer on a tick this test does not expect
     this->m_numCalls = 100;
