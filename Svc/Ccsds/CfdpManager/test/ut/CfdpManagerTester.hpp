@@ -441,6 +441,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 2 RX CRC verification of a file shorter than the declared size
     void testClass2RxCrcShortFile();
 
+    //! Test Class 2 RX NAK PDUs with an RX chunk list larger than NakMaxSegments
+    void testClass2RxChunkListAboveNakMaxSegments();
+
     //! Test Class 2 RX handling of a zero-length FileData segment (GHSA-mh5x-2m6h-8267)
     void testClass2RxZeroLengthFileData();
 
