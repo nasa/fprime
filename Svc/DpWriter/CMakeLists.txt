@@ -24,6 +24,4 @@ register_fprime_ut(
   DEPENDS
     STest
   UT_AUTO_HELPERS
-  CHOOSES_IMPLEMENTATIONS
-    Os_File_Test_Stub
 )

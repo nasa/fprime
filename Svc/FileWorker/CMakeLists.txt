@@ -27,8 +27,6 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileWorkerTestMain.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileWorkerTester.cpp"
-  CHOOSES_IMPLEMENTATIONS
-    Os_File
   DEPENDS
     STest
   UT_AUTO_HELPERS
@@ -51,10 +49,9 @@ if (BUILD_TESTING AND NOT __FPRIME_NO_UT_GEN__)
         SOURCES
           "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileWorkerErrTestMain.cpp"
           "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileWorkerErrTester.cpp"
-        CHOOSES_IMPLEMENTATIONS
-          Svc_FileWorker_test_FileTester
         DEPENDS
           STest
+          Svc_FileWorker_test_FileTester
         UT_AUTO_HELPERS
         WORKING_DIRECTORY
           "${CMAKE_CURRENT_LIST_DIR}"

@@ -349,7 +349,13 @@ void PassiveRateGroupTester::runInitialTlmTest() {
     ASSERT_TLM_CycleCount_SIZE(1);
     ASSERT_TLM_CycleCount(0, 0U);
     if (Svc::PassiveRateGroupCfg::PortCycleTime) {
+        ASSERT_TLM_PortCycleTime_SIZE(1);
         ASSERT_TLM_PortCycleTimeHWM_SIZE(1);
+        // No port has run yet, so every cycle time is zero
+        PassiveRateGroup_CycleTime initialCycleTime = this->tlmHistory_PortCycleTime->at(0).arg;
+        for (FwSizeType portIdx = 0; portIdx < Svc::PassiveRateGroup::CONNECTION_COUNT_MAX; portIdx++) {
+            ASSERT_EQ(initialCycleTime[portIdx], 0U);
+        }
     }
 }
 

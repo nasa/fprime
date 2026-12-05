@@ -57,21 +57,6 @@ telemetry packets RefPackets {
     rateGroup3Comp.RgCycleSlips
   }
 
-  packet DriveTlm id 3 group 1 {
-    pingRcvr.PR_NumPings
-    sendBuffComp.PacketsSent
-    sendBuffComp.NumErrorsInjected
-    sendBuffComp.Parameter3
-    sendBuffComp.Parameter4
-    sendBuffComp.SendState
-    recvBuffComp.PktState
-    recvBuffComp.Sensor1
-    recvBuffComp.Sensor2
-    recvBuffComp.Parameter1
-    recvBuffComp.Parameter2
-    blockDrv.BD_Cycles
-  }
-
   packet SigGenSum id 4 group 1 {
     SG1.Output
     SG1.Type

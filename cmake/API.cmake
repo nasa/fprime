@@ -732,6 +732,51 @@ macro(register_fprime_build_autocoder TARGET_FILE_PATH TO_PREPEND)
 endmacro(register_fprime_build_autocoder)
 
 ####
+# Function `register_fprime_dictionary_check`:
+#
+# Registers a dictionary checker owned by the current module. A dictionary checker is a Python script that reads a
+# deployment's topology dictionary and generates a C++ source file, typically of `static_assert`s on the module's
+# configuration. The dictionary check stage (`cmake/target/dictionary_check.cmake`, which adds no build target of its
+# own) runs the checker as part of building every deployment that depends on the owning module
+# and compiles the generated file into that deployment, so a deployment whose dictionary violates the check fails to
+# build. See: [Targets](../../../user-manual/build-system/cmake-targets.md).
+#
+# The script is invoked as `<script> <dictionary> -o <output> [-D <variable>=<value>]...` and must exit non-zero
+# without writing the output when the dictionary cannot be checked. Each variable named under VARIABLES that is
+# defined when a deployment is registered is passed to the script with its value at that point; the script supplies
+# the default for a variable that is not passed.
+#
+# A checker must be registered before the deployments it applies to are registered.
+#
+# Example:
+# ```
+# register_fprime_dictionary_check("${CMAKE_CURRENT_LIST_DIR}/tools/my_check.py" VARIABLES MY_CHECK_SETTING)
+# ```
+#
+# **SCRIPT**: path to the checker script
+# **VARIABLES**: (optional) names of CMake variables passed to the script
+####
+function(register_fprime_dictionary_check SCRIPT)
+    cmake_parse_arguments(CHECK "" "" "VARIABLES" ${ARGN})
+    if (CHECK_UNPARSED_ARGUMENTS)
+        fprime_cmake_fatal_error("register_fprime_dictionary_check: unknown arguments: ${CHECK_UNPARSED_ARGUMENTS}")
+    endif()
+    get_filename_component(SCRIPT "${SCRIPT}" ABSOLUTE)
+    if (NOT EXISTS "${SCRIPT}" OR IS_DIRECTORY "${SCRIPT}")
+        fprime_cmake_fatal_error("register_fprime_dictionary_check: script does not exist: ${SCRIPT}")
+    endif()
+    if (NOT DEFINED FPRIME_CURRENT_MODULE)
+        fprime_cmake_fatal_error("register_fprime_dictionary_check: must be called from a module's CMakeLists.txt")
+    endif()
+    # Parallel lists: each element must stay free of ';', so the variable names are joined with ','. A leading ','
+    # keeps the element non-empty, since CMake drops empty list elements
+    string(REPLACE ";" "," CHECK_VARIABLES ",${CHECK_VARIABLES}")
+    set_property(GLOBAL APPEND PROPERTY FPRIME_DICTIONARY_CHECK_MODULES "${FPRIME_CURRENT_MODULE}")
+    set_property(GLOBAL APPEND PROPERTY FPRIME_DICTIONARY_CHECK_SCRIPTS "${SCRIPT}")
+    set_property(GLOBAL APPEND PROPERTY FPRIME_DICTIONARY_CHECK_VARIABLES "${CHECK_VARIABLES}")
+endfunction(register_fprime_dictionary_check)
+
+####
 # Function `create_implementation_interface`:
 #
 # Helper function to create implementation interface library once and only once to ensure it exists.
@@ -756,6 +801,20 @@ endfunction()
 # > [!WARNING]
 # > The result of this call will always be an OBJECT library.
 #
+# The following directive is supported in addition to those of `register_fprime_library`:
+#
+# - **CONFIGURATION_HEADERS**: headers that configure the code using the implemented package for this implementation
+#   (e.g. a header naming the C++ type of the implementation). When, and only when, the implementation is the one
+#   chosen for the build (CHOOSES_IMPLEMENTATIONS of `register_fprime_config`; the last choice for a package wins)
+#   each header is placed in the build cache and included as `config/<header file name>`. As these headers are global
+#   to the build:
+#     - an implementation supplying them may only be chosen by `register_fprime_config`: it is an error for an
+#       executable, deployment, or unit test to choose it
+#     - when one implementation of a package supplies them, the chosen implementation of that package must as well
+#     - chosen implementations supplying a header of the same file name must supply identical content
+#     - a configuration module may not supply a file of the same name: the headers cannot be replaced with
+#       CONFIGURATION_OVERRIDES, another implementation is chosen instead
+#
 # **Example:**
 #
 # ```
@@ -770,6 +829,8 @@ endfunction()
 #         model.fpp
 #     HEADERS
 #         module.h
+#     CONFIGURATION_HEADERS
+#         selection/SomeImplementationSelection.hpp
 # )
 # ```
 #
@@ -783,7 +844,7 @@ function(register_fprime_implementation)
     if (NOT "OBJECT" IN_LIST ARGN_PASS AND NOT INTERFACE IN_LIST ARGN_PASS)
         list(APPEND ARGN_PASS OBJECT)
     endif()
-    fprime__internal_add_build_target("Library" "IMPLEMENTS;OBJECT;INTERFACE" ${ARGN_PASS})
+    fprime__internal_add_build_target("Library" "IMPLEMENTS;OBJECT;INTERFACE;CONFIGURATION_HEADERS" ${ARGN_PASS})
 
     #### Special implementation handling ####
 
@@ -800,6 +861,9 @@ function(register_fprime_implementation)
     )
     set_target_properties("${INTERNAL_MODULE_NAME}" PROPERTIES FPRIME_IMPLEMENTS "${INTERNAL_IMPLEMENTS}")
     append_list_property("${INTERNAL_MODULE_NAME}" GLOBAL PROPERTY "FPRIME_${INTERNAL_IMPLEMENTS}_IMPLEMENTORS")
+    if (DEFINED INTERNAL_CONFIGURATION_HEADERS)
+        fprime__internal_implementation_configuration_headers("${INTERNAL_MODULE_NAME}" "${INTERNAL_CONFIGURATION_HEADERS}")
+    endif()
 
     fprime_attach_custom_targets("${INTERNAL_MODULE_NAME}")
 endfunction()
@@ -809,10 +873,12 @@ endfunction()
 #
 # Assumptions:
 #   1. NAMES is a list of 1 or more named files separated by ;
-#   2. There exists a file named Default${FIRST_ITEM}, where FIRST_ITEM is the first element in NAME, in the same
-#       directory where this cmake function was called
-#   3. For each item e listed in NAMES, there exists a file called ${e}.hpp and ${e}.cpp in the same directory
+#   2. For each item e listed in NAMES, there exists a file called ${e}.hpp and ${e}.cpp in the same directory
 #       where this cmake function was called
+#   3. For each item e listed in NAMES, there exists a file called selection/${e}Selection.hpp in that directory
+#       selecting the implementation as Os::Selected::${e}. These are supplied as the CONFIGURATION_HEADERS of the
+#       implementation (see `register_fprime_implementation`): choosing the implementation places them at
+#       config/${e}Selection.hpp
 #
 # NAMES: list of named files to add to this module.  The first will be treated as the name of the module.
 #        i.e. File;Directory;FileSystem will contain the file, directory, and filesystem files in a module called File.
