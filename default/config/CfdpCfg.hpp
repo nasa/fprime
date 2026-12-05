@@ -32,7 +32,25 @@ namespace Cfdp {
  * gap detection and NAK generation for reliable Class 2 transfers.
  *
  *  @par Limits:
+ *       Each entry must be 1 to 65535, and the array needs an entry for each of the
+ *       NumChannels channels; both are checked at compile time. Values above
+ *       NakMaxSegments are allowed: a NAK PDU still carries at most NakMaxSegments
+ *       segment requests, and the remaining gaps are requested in later NAK PDUs.
  *
+ *       Each File Data PDU received is written to the file and then tracked here.
+ *       Contiguous data joins one chunk, so each gap in the received data adds a chunk.
+ *       When the list is full, new data that joins no tracked chunk replaces the
+ *       smallest tracked chunk if it is larger, and otherwise is not tracked. Data that
+ *       is not tracked is in the file but is requested again, so on a lossy link a list
+ *       that is too small makes the sender resend much more data than was lost. Size it
+ *       for the gaps one transfer is expected to have: about (file size / file data
+ *       bytes per File Data PDU) x PDU loss rate, plus margin. The default
+ *       (NakMaxSegments, 58) tracks up to 58 separate runs of received data.
+ *
+ *       Memory: each entry costs sizeof(Chunk) (2 x sizeof(FileSize)) bytes for every
+ *       transaction of the channel (CFDP_NUM_TRANSACTIONS_PER_CHANNEL, 50 by default),
+ *       allocated from the allocator passed to CfdpManager::configure(). With a U32
+ *       FileSize, 2048 RX chunks use 800 KiB per channel.
  */
 #define CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION {NakMaxSegments, NakMaxSegments}
 
@@ -53,7 +71,13 @@ namespace Cfdp {
  * This allows the sender to queue and retransmit the requested missing file data.
  *
  *  @par Limits:
- *
+ *       Each entry must be 1 to 65535, and the array needs an entry for each of the
+ *       NumChannels channels; both are checked at compile time. Each segment request
+ *       of a received NAK PDU is added to this list until it is resent. When the list is
+ *       full, a request that joins no queued request replaces the smallest queued
+ *       request if it is larger, and otherwise is dropped; the receiver requests data
+ *       that is still missing in a later NAK PDU. The default (NakMaxSegments) holds
+ *       every request of one NAK PDU. Memory per entry is the same as for RX chunks.
  */
 #define CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION {NakMaxSegments, NakMaxSegments}
 

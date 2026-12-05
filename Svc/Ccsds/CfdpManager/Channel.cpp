@@ -31,6 +31,7 @@
 // ======================================================================
 
 #include <string.h>
+#include <limits>
 #include <new>
 
 #include <Fw/FPrimeBasicTypes.hpp>
@@ -43,6 +44,33 @@
 namespace Svc {
 namespace Ccsds {
 namespace Cfdp {
+
+namespace {
+
+// Chunk list sizes per channel, from CfdpCfg.hpp
+constexpr U32 RX_CHUNKS_PER_CHANNEL[] = CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION;
+constexpr U32 TX_CHUNKS_PER_CHANNEL[] = CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION;
+
+//! True if every entry can size a chunk list (1 to the ChunkIdx maximum)
+constexpr bool chunkCountsValid(const U32* counts, FwSizeType numCounts) {
+    for (FwSizeType i = 0; i < numCounts; i++) {
+        if ((counts[i] == 0) || (counts[i] > std::numeric_limits<ChunkIdx>::max())) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static_assert(FW_NUM_ARRAY_ELEMENTS(RX_CHUNKS_PER_CHANNEL) >= static_cast<FwSizeType>(NumChannels),
+              "CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION needs an entry for each of NumChannels channels");
+static_assert(FW_NUM_ARRAY_ELEMENTS(TX_CHUNKS_PER_CHANNEL) >= static_cast<FwSizeType>(NumChannels),
+              "CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION needs an entry for each of NumChannels channels");
+static_assert(chunkCountsValid(RX_CHUNKS_PER_CHANNEL, FW_NUM_ARRAY_ELEMENTS(RX_CHUNKS_PER_CHANNEL)),
+              "Each CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION entry must be 1 to 65535");
+static_assert(chunkCountsValid(TX_CHUNKS_PER_CHANNEL, FW_NUM_ARRAY_ELEMENTS(TX_CHUNKS_PER_CHANNEL)),
+              "Each CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION entry must be 1 to 65535");
+
+}  // namespace
 
 // ----------------------------------------------------------------------
 // Construction
@@ -108,10 +136,8 @@ Channel::Channel(Engine* engine,
     U32 total_chunks_needed;
 
     // Initialize chunk configuration for this channel
-    const U32 rxChunksPerChannel[] = CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION;
-    const U32 txChunksPerChannel[] = CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION;
-    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_RX)] = rxChunksPerChannel[m_channelId];
-    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_TX)] = txChunksPerChannel[m_channelId];
+    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_RX)] = RX_CHUNKS_PER_CHANNEL[m_channelId];
+    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_TX)] = TX_CHUNKS_PER_CHANNEL[m_channelId];
 
     // Calculate total chunks needed for this channel
     total_chunks_needed = 0;

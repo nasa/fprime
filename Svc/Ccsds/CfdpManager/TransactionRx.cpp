@@ -868,7 +868,7 @@ Status::T Transaction::rSubstateSendNak() {
             status = this->m_engine->sendNak(this, nakPdu);
             if (status == Cfdp::Status::SUCCESS) {
                 this->m_flags.rx.fd_nak_sent = true;
-                this->m_cfdpManager->addSentNakSegmentRequests(this->m_chan_num, gapCount);
+                this->m_cfdpManager->addSentNakSegmentRequests(this->m_chan_num, nakPdu.getNumSegments());
             }
         }
     } else {
