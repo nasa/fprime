@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-04 21:13:37</td>
+      <td>2026-12-05 21:12:41</td>
     </tr>
   </table>
 </div>
@@ -70,10 +70,10 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l12">Os::SandboxedFile::SandboxedFile() (line 12)</a></td><td>called 86 times</td><td>79.0%</td></tr>
+    <tr><td><a href="#l12">Os::SandboxedFile::SandboxedFile() (line 12)</a></td><td>called 89 times</td><td>79.0%</td></tr>
     <tr><td><a href="#l106">Os::SandboxedFile::calculateCrc(unsigned int&amp;) (line 106)</a></td><td>called 21 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l62">Os::SandboxedFile::close() (line 62)</a></td><td>called 29 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l20">Os::SandboxedFile::configure(char const*) (line 20)</a></td><td>called 80 times</td><td>83.0%</td></tr>
+    <tr><td><a href="#l62">Os::SandboxedFile::close() (line 62)</a></td><td>called 32 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l20">Os::SandboxedFile::configure(char const*) (line 20)</a></td><td>called 83 times</td><td>83.0%</td></tr>
     <tr><td><a href="#l86">Os::SandboxedFile::flush() (line 86)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l110">Os::SandboxedFile::getSandboxDirectory() const (line 110)</a></td><td>called 2 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l35">Os::SandboxedFile::isConfigured() const (line 35)</a></td><td>called 2 times</td><td>80.0%</td></tr>
@@ -87,7 +87,7 @@
     <tr><td><a href="#l70">Os::SandboxedFile::size(unsigned long&amp;) (line 70)</a></td><td>called 6 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l102">Os::SandboxedFile::write(unsigned char const*, unsigned long&amp;) (line 102)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l98">Os::SandboxedFile::write(unsigned char const*, unsigned long&amp;, Os::FileUserInterface::WaitType) (line 98)</a></td><td>called 122 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l14">Os::SandboxedFile::~SandboxedFile() (line 14)</a></td><td>called 86 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l14">Os::SandboxedFile::~SandboxedFile() (line 14)</a></td><td>called 89 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -184,11 +184,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 7 taken 86 times.</div>
+            <div class="takenBranch">&check; Branch 7 taken 89 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">86</td>
+      <td class="linecount coveredLine">89</td>
       <td class="src coveredLine"><span class="n">SandboxedFile</span><span class="o">::</span><span class="n">SandboxedFile</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">m_file</span><span class="p">(),</span><span class="w"> </span><span class="n">m_allowedDirectory</span><span class="p">(</span><span class="s">&quot;&quot;</span><span class="p">),</span><span class="w"> </span><span class="n">m_configured</span><span class="p">(</span><span class="nb">false</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -202,7 +202,7 @@
       <td class="lineno"><a id="l14" href="#l14">14</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">172</td>
+      <td class="linecount coveredLine">178</td>
       <td class="src coveredLine"><span class="n">SandboxedFile</span><span class="o">::~</span><span class="n">SandboxedFile</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -212,11 +212,11 @@
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
             <div class="takenBranch">&check; Branch 3 taken 45 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 41 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 44 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">86</td>
+      <td class="linecount coveredLine">89</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_file</span><span class="p">.</span><span class="n">isOpen</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -237,7 +237,7 @@
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">172</td>
+      <td class="linecount coveredLine">178</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -251,21 +251,21 @@
       <td class="lineno"><a id="l20" href="#l20">20</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">SandboxedFile</span><span class="o">::</span><span class="n">configure</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">allowedDirectory</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">allowedDirectory</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="o">!</span><span class="n">m_file</span><span class="p">.</span><span class="n">isOpen</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
@@ -293,7 +293,7 @@
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">char</span><span class="w"> </span><span class="n">resolved</span><span class="p">[</span><span class="n">FilePathUtils</span><span class="o">::</span><span class="n">MAX_PATH_LENGTH</span><span class="p">];</span></td>
     </tr>
     <tr class="source-line">
@@ -309,18 +309,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 80 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 83 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">FilePathUtils</span><span class="o">::</span><span class="n">resolveDirectoryFromCwd</span><span class="p">(</span><span class="n">allowedDirectory</span><span class="p">,</span><span class="w"> </span><span class="n">resolved</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="n">resolved</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l29" href="#l29">29</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">resolveStatus</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">FilePathUtils</span><span class="o">::</span><span class="n">VALID</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">resolveStatus</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -336,25 +336,25 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 6 taken 80 times.</div>
+            <div class="takenBranch">&check; Branch 6 taken 83 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">m_allowedDirectory</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">resolved</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">m_configured</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">80</td>
+      <td class="linecount coveredLine">83</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -600,21 +600,21 @@
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">29</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">SandboxedFile</span><span class="o">::</span><span class="n">close</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">29</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">m_file</span><span class="p">.</span><span class="n">close</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">29</td>
+      <td class="linecount coveredLine">32</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
