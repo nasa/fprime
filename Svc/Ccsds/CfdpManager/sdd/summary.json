@@ -1,14 +1,14 @@
 {
   "schema": 1,
   "artifact": "sdd",
-  "generated_at": "2026-12-04T21:16:57Z",
+  "generated_at": "2026-12-05T21:07:54Z",
   "ref": "devel",
-  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
+  "commit": "4edc239527d259d1bbac26dd2991ec7a92205db9",
   "tier": "gold",
   "has_sdd": true,
   "sections": 50,
-  "filled_sections": 24,
-  "prose_words": 4211,
+  "filled_sections": 25,
+  "prose_words": 4531,
   "placeholder_hits": 0,
   "table_kinds": [
     "events",

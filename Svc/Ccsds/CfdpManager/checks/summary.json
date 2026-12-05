@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-04T21:16:54Z",
+  "generated_at": "2026-12-05T21:07:51Z",
   "ref": "devel",
-  "commit": "4cba3f5f614dbb692685f4d807fd823446922620",
+  "commit": "4edc239527d259d1bbac26dd2991ec7a92205db9",
   "passed": 3,
   "failed": 9,
   "skipped": 4,
@@ -50,23 +50,24 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
       "status": "fail",
       "failures": [
-        "requirement 'CFDP-001' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:736) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-002' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:737) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-003' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:738) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-004' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:739) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-005' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:740) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-006' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:741) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-007' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:742) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-008' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:743) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-009' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:744) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-010' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:745) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-011' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:746) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-012' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:747) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-013' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:748) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-014' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:749) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'CFDP-015' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:750) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
+        "requirement 'CFDP-001' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:745) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-002' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:746) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-003' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:747) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-004' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:748) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-005' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:749) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-006' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:750) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-007' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:751) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-008' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:752) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-009' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:753) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-010' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:754) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-011' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:755) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-012' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:756) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-013' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:757) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-014' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:758) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-015' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:759) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'CFDP-016' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:760) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
-      "detail": "15 requirement(s) checked"
+      "detail": "16 requirement(s) checked"
     },
     {
       "id": "I1",
@@ -108,7 +109,7 @@
         "command 'AbandonTransaction' has no requirement referencing it (add a requirement mentioning 'AbandonTransaction')",
         "command 'ResetCounters' has no requirement referencing it (add a requirement mentioning 'ResetCounters')"
       ],
-      "detail": "9 command(s) traced against 15 requirement(s)"
+      "detail": "9 command(s) traced against 16 requirement(s)"
     },
     {
       "id": "R2",
@@ -129,7 +130,7 @@
         "telemetry channel 'PRM_FILE_IN_DEFAULT_PRIORITY' has no requirement referencing it (add a requirement mentioning 'PRM_FILE_IN_DEFAULT_PRIORITY')",
         "telemetry channel 'PRM_CHANNEL_CONFIG' has no requirement referencing it (add a requirement mentioning 'PRM_CHANNEL_CONFIG')"
       ],
-      "detail": "11 telemetry channel(s) traced against 15 requirement(s)"
+      "detail": "11 telemetry channel(s) traced against 16 requirement(s)"
     },
     {
       "id": "R3",
@@ -175,6 +176,8 @@
         "event 'RxSeekCrcFailed' has no requirement referencing it (add a requirement mentioning 'RxSeekCrcFailed')",
         "event 'RxReadCrcFailed' has no requirement referencing it (add a requirement mentioning 'RxReadCrcFailed')",
         "event 'RxEofMdSizeMismatch' has no requirement referencing it (add a requirement mentioning 'RxEofMdSizeMismatch')",
+        "event 'RxFileTooLarge' has no requirement referencing it (add a requirement mentioning 'RxFileTooLarge')",
+        "event 'RxDataPastMdSize' has no requirement referencing it (add a requirement mentioning 'RxDataPastMdSize')",
         "event 'RxFileRenameFailed' has no requirement referencing it (add a requirement mentioning 'RxFileRenameFailed')",
         "event 'RxFileReopenFailed' has no requirement referencing it (add a requirement mentioning 'RxFileReopenFailed')",
         "event 'RxInactivityTimeout' has no requirement referencing it (add a requirement mentioning 'RxInactivityTimeout')",
@@ -182,7 +185,9 @@
         "event 'TxAckLimitReached' has no requirement referencing it (add a requirement mentioning 'TxAckLimitReached')",
         "event 'TxInactivityTimeout' has no requirement referencing it (add a requirement mentioning 'TxInactivityTimeout')",
         "event 'TxZeroLengthFile' has no requirement referencing it (add a requirement mentioning 'TxZeroLengthFile')",
+        "event 'TxFileTooLarge' has no requirement referencing it (add a requirement mentioning 'TxFileTooLarge')",
         "event 'TxFileOpenFailed' has no requirement referencing it (add a requirement mentioning 'TxFileOpenFailed')",
+        "event 'TxFileShortRead' has no requirement referencing it (add a requirement mentioning 'TxFileShortRead')",
         "event 'TxFileSeekFailed' has no requirement referencing it (add a requirement mentioning 'TxFileSeekFailed')",
         "event 'TxSendMetadataFailed' has no requirement referencing it (add a requirement mentioning 'TxSendMetadataFailed')",
         "event 'TxEarlyFinReceived' has no requirement referencing it (add a requirement mentioning 'TxEarlyFinReceived')",
@@ -213,7 +218,7 @@
         "event 'ResetCounters' has no requirement referencing it (add a requirement mentioning 'ResetCounters')",
         "event 'TxLateFinAcked' has no requirement referencing it (add a requirement mentioning 'TxLateFinAcked')"
       ],
-      "detail": "74 event(s) traced against 15 requirement(s)"
+      "detail": "78 event(s) traced against 16 requirement(s)"
     },
     {
       "id": "R4",
@@ -232,7 +237,7 @@
         "parameter 'FileInDefaultKeep' has no requirement referencing it (add a requirement mentioning 'FileInDefaultKeep')",
         "parameter 'FileInDefaultPriority' has no requirement referencing it (add a requirement mentioning 'FileInDefaultPriority')"
       ],
-      "detail": "10 parameter(s) traced against 15 requirement(s)"
+      "detail": "10 parameter(s) traced against 16 requirement(s)"
     },
     {
       "id": "R5",
@@ -262,7 +267,7 @@
         "port 'dataInReturn' has no requirement referencing it (add a requirement mentioning 'dataInReturn')",
         "port 'fileDoneOut' has no requirement referencing it (add a requirement mentioning 'fileDoneOut')"
       ],
-      "detail": "11 port(s) traced against 15 requirement(s)"
+      "detail": "11 port(s) traced against 16 requirement(s)"
     },
     {
       "id": "R7",
@@ -271,23 +276,24 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
       "status": "fail",
       "failures": [
-        "requirement 'CFDP-001' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:736) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-002' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:737) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-003' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:738) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-004' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:739) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-005' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:740) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-006' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:741) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-007' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:742) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-008' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:743) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-009' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:744) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-010' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:745) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-011' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:746) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-012' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:747) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-013' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:748) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-014' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:749) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'CFDP-015' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:750) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'CFDP-001' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:745) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-002' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:746) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-003' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:747) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-004' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:748) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-005' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:749) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-006' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:750) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-007' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:751) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-008' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:752) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-009' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:753) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-010' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:754) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-011' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:755) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-012' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:756) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-013' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:757) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-014' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:758) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-015' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:759) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-016' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:760) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "15 requirement(s) checked"
+      "detail": "16 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -296,7 +302,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
       "status": "pass",
       "failures": [],
-      "detail": "15 requirement(s) checked"
+      "detail": "16 requirement(s) checked"
     },
     {
       "id": "U3",
