@@ -1468,7 +1468,7 @@ void CfdpManagerTester::testClass2RxChunkListAboveNakMaxSegments() {
     const char* dstFile = "test/ut/output/many_gaps_rx.bin";
     cleanupTestFile(dstFile);
 
-    TransactionSetup setup;
+    TransactionSetup setup{};
     setupRxTransaction(srcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2, fileSize, transactionSeq,
                        TxnState::TXN_STATE_R2, setup);
     ASSERT_NE(nullptr, setup.txn);
@@ -1476,7 +1476,7 @@ void CfdpManagerTester::testClass2RxChunkListAboveNakMaxSegments() {
     // RX chunk list of 4 * NakMaxSegments chunks. Gap k is [2k * runSize, (2k + 1) * runSize); the
     // data after it is received.
     constexpr ChunkIdx listSize = static_cast<ChunkIdx>(4 * NakMaxSegments);
-    Chunk listMem[listSize];
+    Chunk listMem[listSize] = {};
     CfdpChunkWrapper list(listSize, listMem);
     for (U32 k = 0; k < numGaps; k++) {
         list.chunks.add((2 * k + 1) * runSize, runSize);
@@ -1484,6 +1484,7 @@ void CfdpManagerTester::testClass2RxChunkListAboveNakMaxSegments() {
     ASSERT_EQ(numGaps, list.chunks.getCount());
 
     CfdpChunkWrapper* const configuredList = setup.txn->m_chunks;
+    // Use only EXPECT_* from here to the restore below: a fatal ASSERT_* would leave m_chunks pointing at `list`
     setup.txn->m_chunks = &list;
     Channel* chan = this->component.m_engine->m_channels[channelId];
 

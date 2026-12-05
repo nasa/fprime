@@ -26,16 +26,22 @@ namespace Cfdp {
  * of received file data. By tracking received chunks, the receiver can identify gaps
  * in the file data and generate NAK PDUs to request retransmission of missing segments.
  *
- * (array size must be NumChannels)
+ * (one entry per channel)
  * CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION is an array for each channel indicating
  * the number of chunks per transaction to track received file segments. This enables
  * gap detection and NAK generation for reliable Class 2 transfers.
  *
  *  @par Limits:
- *       Each entry must be 1 to 65535, and the array needs an entry for each of the
- *       NumChannels channels; both are checked at compile time. Values above
- *       NakMaxSegments are allowed: a NAK PDU still carries at most NakMaxSegments
- *       segment requests, and the remaining gaps are requested in later NAK PDUs.
+ *       Each entry must be 2 to 65535, and the array needs an entry for each of the
+ *       NumChannels channels; both are checked at compile time. The minimum is 2: a
+ *       NAK PDU built from a full list requests at most (entries - 1) gaps after the
+ *       first tracked chunk, so a full 1-entry list never requests the gap after its
+ *       chunk, and a lost end of file is never requested. Values above NakMaxSegments are
+ *       allowed: a NAK PDU still carries at most NakMaxSegments segment requests, and
+ *       the remaining gaps are requested in later NAK PDUs. A later NAK PDU is sent only
+ *       after the channel's ack_timer (2 s by default) expires with no file data
+ *       received, so G gaps take about G / NakMaxSegments such waits (2048 gaps: 36
+ *       waits, 72 s at the default).
  *
  *       Each File Data PDU received is written to the file and then tracked here.
  *       Contiguous data joins one chunk, so each gap in the received data adds a chunk.
@@ -50,7 +56,12 @@ namespace Cfdp {
  *       Memory: each entry costs sizeof(Chunk) (2 x sizeof(FileSize)) bytes for every
  *       transaction of the channel (CFDP_NUM_TRANSACTIONS_PER_CHANNEL, 50 by default),
  *       allocated from the allocator passed to CfdpManager::configure(). With a U32
- *       FileSize, 2048 RX chunks use 800 KiB per channel.
+ *       FileSize, 2048 RX chunks use 800 KiB per channel and 65535 use 25 MiB.
+ *
+ *       CPU: each File Data PDU that starts a new chunk moves up to (entries x
+ *       sizeof(Chunk)) bytes, and when the list is full each untracked PDU also scans
+ *       every entry, on the component thread: up to 16 KiB and 2048 entries at 2048,
+ *       512 KiB and 65535 entries at 65535.
  */
 #define CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION {NakMaxSegments, NakMaxSegments}
 
@@ -65,7 +76,7 @@ namespace Cfdp {
  * the receiver has requested via NAK PDUs. Each chunk represents a gap (offset, size)
  * that needs to be retransmitted.
  *
- * (array size must be NumChannels)
+ * (one entry per channel)
  * CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION is an array for each channel indicating
  * the number of chunks to track NAK segment requests from the receiver per transaction.
  * This allows the sender to queue and retransmit the requested missing file data.
