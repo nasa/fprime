@@ -322,6 +322,45 @@ spacewasm_status_t WasmSequencer ::getGlobal(const Fw::StringBase& moduleName,
     return spacewasm_get_global(this->m_wasm, moduleIdx, globalIdx, &value);
 }
 
+bool WasmSequencer ::readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) const {
+    FW_ASSERT(this->m_wasm != nullptr);
+    U32 raw[WasmSequencer_PcBacktrace::SIZE] = {};
+    size_t fullDepth = 0;
+    const spacewasm_status_t status =
+        spacewasm_backtrace(this->m_wasm, raw, WasmSequencer_PcBacktrace::SIZE, &fullDepth);
+    if (status == SPACEWASM_ERR_WRONG_STATE) {
+        // Nothing invoked, or the last call finished
+        return false;
+    }
+    // A stack deeper than the event holds still fills every slot: report its true depth
+    FW_ASSERT(status == SPACEWASM_OK || status == SPACEWASM_ERR_CAPACITY, status);
+
+    for (FwSizeType i = 0; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        pcs[i] = raw[i];
+    }
+    depth = static_cast<U32>(fullDepth);
+    return true;
+}
+
+void WasmSequencer ::logBacktrace(WasmSequencer_HostFunction::T kind) {
+    Fw::ParamValid prmValid;
+    if (!this->paramGet_READ_BACKTRACE_ENABLED(prmValid)) {
+        return;
+    }
+    WasmSequencer_PcBacktrace pcs;
+    U32 depth = 0;
+    if (this->readBacktrace(pcs, depth)) {
+        this->log_DIAGNOSTIC_SequenceBacktrace(kind, depth, pcs);
+    }
+}
+
+void WasmSequencer ::recordExitBacktrace() {
+    U32 depth = 0;
+    if (!this->readBacktrace(this->m_exit.pcs, depth)) {
+        this->m_exit.pcs = WasmSequencer_PcBacktrace();
+    }
+}
+
 Svc::WasmSequencer_TrapReason::T WasmSequencer ::mapTrapReason(spacewasm_trap_t trap) {
     // spacewasm_trap_t values 0..14 map 1:1 onto the TrapReason enum ordinals.
     switch (trap) {

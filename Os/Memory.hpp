@@ -2,64 +2,49 @@
 // \title Os/Memory.hpp
 // \brief common function definitions for Os::Memory
 // ======================================================================
-#include "Os/Os.hpp"
-
 #ifndef OS_MEMORY_HPP_
 #define OS_MEMORY_HPP_
 
+#include <Os/Interfaces/MemoryUserInterface.hpp>
+#include "Fw/Types/Assert.hpp"
+#include "Os/Os.hpp"
+#include "config/MemorySelection.hpp"
+#ifdef BUILD_UT
+#include <Os/test/ut/implementations/UtMemory.hpp>
+#endif
+
 namespace Os {
 
-//! \brief Memory variable handle parent
-class MemoryHandle {};
+template <typename T>
+class MemoryCommon;
 
-//! \brief interface for memory implementation
-class MemoryInterface {
-  public:
-    using Status = Os::Generic::Status;
-    using Usage = Os::Generic::UsedTotal;
-
-    //! Default constructor
-    MemoryInterface() = default;
-    //! Default destructor
-    virtual ~MemoryInterface() = default;
-
-    //! \brief copy constructor is forbidden
-    MemoryInterface(const MemoryInterface& other) = delete;  // NO_CODESONAR (cpp:S3657)
-
-    //! \brief assignment operator is forbidden
-    virtual MemoryInterface& operator=(const MemoryInterface& other) = delete;
-
-    //! \brief get system memory usage
-    //!
-    //! \param memory_usage: (output) data structure used to store memory usage
-    //! \return: ERROR when error occurs, OK otherwise.
-    virtual Status _getUsage(Usage& memory_usage) = 0;
-
-    //! \brief return the underlying memory handle (implementation specific).
-    //! \return internal task handle representation
-    virtual MemoryHandle* getHandle() = 0;
-
-    //! \brief provide a pointer to a Mutex delegate object
-    static MemoryInterface* getDelegate(MemoryHandleStorage& aligned_new_memory);
-};
+#ifdef BUILD_UT
+//! \brief Os::Memory in unit test builds: wraps the implementation selected in config/MemorySelection.hpp in the
+//! test-only UtMemory, so that tests may intercept its calls
+using Memory = MemoryCommon<Ut::Memory::UtMemory>;
+#else
+//! \brief Os::Memory: the common class on the implementation selected in config/MemorySelection.hpp
+using Memory = MemoryCommon<Selected::Memory>;
+#endif
 
 //! \brief memory implementation
-class Memory final : public MemoryInterface {
+template <typename T>
+class MemoryCommon final : public MemoryUserInterface {
   public:
     //! \brief default constructor
-    Memory();
+    MemoryCommon();
 
     //! \brief default virtual destructor
-    ~Memory() final;
+    ~MemoryCommon();
 
     //! \brief copy constructor is forbidden
-    Memory(const MemoryInterface& other) = delete;
+    MemoryCommon(const MemoryCommon& other) = delete;
 
     //! \brief copy constructor is forbidden
-    Memory(const MemoryInterface* other) = delete;
+    MemoryCommon(const MemoryCommon* other) = delete;
 
     //! \brief assignment operator is forbidden
-    MemoryInterface& operator=(const MemoryInterface& other) override = delete;
+    MemoryCommon& operator=(const MemoryCommon& other) = delete;
 
     //-----------------------------------------------------------------------------
     // Interface methods
@@ -69,7 +54,7 @@ class Memory final : public MemoryInterface {
     static void init();
 
     //! \brief return singleton
-    static Memory& getSingleton();
+    static MemoryCommon& getSingleton();
 
     //-----------------------------------------------------------------------------
     // Delegating methods
@@ -81,11 +66,11 @@ class Memory final : public MemoryInterface {
     //!
     //! \param memory_usage: (output) data structure used to store memory usage
     //! \return:  ERROR when error occurs, OK otherwise.
-    Status _getUsage(Usage& memory_usage) override;
+    Status _getUsage(Usage& memory_usage);
 
     //! \brief return the underlying memory handle (implementation specific).
     //! \return internal task handle representation
-    MemoryHandle* getHandle() override;
+    MemoryHandle* getHandle();
 
     //-----------------------------------------------------------------------------
     // Static interface (singleton) methods
@@ -103,8 +88,43 @@ class Memory final : public MemoryInterface {
     // This section is used to store the implementation-defined file handle. To Os::File and fprime, this type is
     // opaque and thus normal allocation cannot be done. Instead, we allow the implementor to store then handle in
     // the byte-array here and set `handle` to that address for storage.
-    alignas(FW_HANDLE_ALIGNMENT) MemoryHandleStorage m_handle_storage;  //!< Storage for aligned data
-    MemoryInterface& m_delegate;                                        //!< Delegate for the real implementation
+    T m_delegate;  //!< Delegate for the real implementation
 };
+
 }  // namespace Os
+namespace Os {
+
+template <typename T>
+MemoryCommon<T>::MemoryCommon() : m_delegate() {}
+
+template <typename T>
+MemoryCommon<T>::~MemoryCommon() {}
+
+template <typename T>
+void MemoryCommon<T>::init() {
+    (void)MemoryCommon::getSingleton();
+}
+
+template <typename T>
+MemoryCommon<T>& MemoryCommon<T>::getSingleton() {
+    static MemoryCommon _singleton;
+    return _singleton;
+}
+
+template <typename T>
+typename MemoryCommon<T>::Status MemoryCommon<T>::_getUsage(Os::MemoryCommon<T>::Usage& memory_usage) {
+    return this->m_delegate._getUsage(memory_usage);
+}
+
+template <typename T>
+typename MemoryCommon<T>::Status MemoryCommon<T>::getUsage(Os::MemoryCommon<T>::Usage& memory_usage) {
+    return MemoryCommon::getSingleton()._getUsage(memory_usage);
+}
+
+template <typename T>
+MemoryHandle* MemoryCommon<T>::getHandle() {
+    return this->m_delegate.getHandle();
+}
+}  // namespace Os
+
 #endif  // OS_CONDITION_HPP_

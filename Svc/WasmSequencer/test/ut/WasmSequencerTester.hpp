@@ -213,6 +213,42 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
         ASSERT_EQ(expected, actual);
     }
 
+    //! Assert the non-backtrace arguments of a sequence-failure event. These events
+    //! also carry the call stack (`pcs`), which the WASM-SEQ-026 tests check on
+    //! their own; most tests only care how the sequence ended.
+    void assertSequenceTrapped(U32 index,
+                               WasmSequencer_ModuleIdx moduleIdx,
+                               WasmSequencer_SequencePhase phase,
+                               WasmSequencer_TrapReason reason) const {
+        ASSERT_LT(index, this->eventHistory_SequenceTrapped->size());
+        const auto& e = this->eventHistory_SequenceTrapped->at(index);
+        ASSERT_EQ(e.index, moduleIdx);
+        ASSERT_EQ(e.phase, phase);
+        ASSERT_EQ(e.reason, reason);
+    }
+    void assertSequencePanic(U32 index,
+                             WasmSequencer_ModuleIdx moduleIdx,
+                             WasmSequencer_SequencePhase phase,
+                             I32 code) const {
+        ASSERT_LT(index, this->eventHistory_SequencePanic->size());
+        const auto& e = this->eventHistory_SequencePanic->at(index);
+        ASSERT_EQ(e.index, moduleIdx);
+        ASSERT_EQ(e.phase, phase);
+        ASSERT_EQ(e.code, code);
+    }
+    void assertSequenceHostFailure(U32 index,
+                                   WasmSequencer_ModuleIdx moduleIdx,
+                                   WasmSequencer_SequencePhase phase,
+                                   WasmSequencer_ExitReason reason,
+                                   WasmSequencer_HostFunction hostFunction) const {
+        ASSERT_LT(index, this->eventHistory_SequenceHostFailure->size());
+        const auto& e = this->eventHistory_SequenceHostFailure->at(index);
+        ASSERT_EQ(e.index, moduleIdx);
+        ASSERT_EQ(e.phase, phase);
+        ASSERT_EQ(e.reason, reason);
+        ASSERT_EQ(e.hostFunction, hostFunction);
+    }
+
     // ----------------------------------------------------------------------
     // White-box accessors into the component under test
     // ----------------------------------------------------------------------

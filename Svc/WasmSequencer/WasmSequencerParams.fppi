@@ -18,3 +18,8 @@ param INSTRUCTION_FUEL: FwSizeType default Wasm.DEFAULT_INSTRUCTION_FUEL
 @ rejected rather than being allowed to escape the prefix.
 param SEQ_BASE_DIR: string size FileNameStringSize \
     default Wasm.DEFAULT_SEQ_BASE_DIR
+
+@ Emit SequenceBacktrace, the guest call stack, at each telemetry and parameter
+@ read. Off by default since a sequence polling a channel emits one event per
+@ read. Command responses and failure events carry their call stack regardless.
+param READ_BACKTRACE_ENABLED: bool default false
