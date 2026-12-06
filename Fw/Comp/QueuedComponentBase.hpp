@@ -28,6 +28,15 @@ class QueuedComponentBase : public PassiveComponentBase {
     } MsgDispatchStatus;
     void deinit() override;  //!< Allows de-initialization on teardown
 
+    //! \brief set the memory allocation identifier used when creating the component queue
+    //!
+    //! By default the component queue is created with the component instance as its memory allocation identifier. This
+    //! overrides that identifier. It must be called before the queue is created (i.e. before the component init()) to
+    //! take effect.
+    //!
+    //! \param identifier: memory allocation identifier passed to the queue's allocator
+    void setMemAllocIdentifier(FwEnumStoreType identifier);
+
   protected:
     QueuedComponentBase(const char* name);  //!< Constructor
     virtual ~QueuedComponentBase();         //!< Destructor
@@ -48,7 +57,9 @@ class QueuedComponentBase : public PassiveComponentBase {
     FwSizeType getNumMsgsDropped();  //!< return number of messages dropped
     void incNumMsgDropped();         //!< increment the number of messages dropped
   private:
-    FwSizeType m_msgsDropped;  //!< number of messages dropped from full queue
+    FwSizeType m_msgsDropped;         //!< number of messages dropped from full queue
+    FwEnumStoreType m_memIdentifier;  //!< memory allocation identifier set by setMemAllocIdentifier()
+    bool m_customMemIdentifierSet;    //!< true when setMemAllocIdentifier() has been called
 };
 
 }  // namespace Fw
