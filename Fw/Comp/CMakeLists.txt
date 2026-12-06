@@ -31,3 +31,12 @@ register_fprime_module("Fw_CompQueued"
     Os
     Fw_Comp
 )
+
+### UTs ###
+register_fprime_ut(
+    Fw_CompQueued_ut_exe
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/QueuedComponentBaseTest.cpp"
+  DEPENDS
+    Fw_CompQueued
+)
