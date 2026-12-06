@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 #include <Fw/Comp/QueuedComponentBase.hpp>
 #include <Fw/FPrimeBasicTypes.hpp>
+#include <Fw/Types/Assert.hpp>
 #include <Fw/Types/MallocAllocator.hpp>
 #include <Fw/Types/MemAllocator.hpp>
 #include <Os/Os.hpp>
@@ -98,6 +99,17 @@ TEST(QueuedComponentBase, QueueUsesCustomIdentifierWhenSet) {
     TestQueuedComponent component;
     component.setMemAllocIdentifier(CUSTOM_IDENTIFIER);
     createAndTeardown(component, CUSTOM_IDENTIFIER);
+}
+
+TEST(QueuedComponentBase, SetMemAllocIdentifierAfterQueueCreationAsserts) {
+#if FW_ASSERT_LEVEL == FW_NO_ASSERT
+    GTEST_SKIP() << "Assertions are compiled out";
+#endif
+    TestQueuedComponent component;
+    s_allocator.reset(INSTANCE);
+    ASSERT_EQ(component.initAndCreateQueue(), Os::Queue::Status::OP_OK);
+    EXPECT_DEATH(component.setMemAllocIdentifier(CUSTOM_IDENTIFIER), ".*");
+    component.deinit();
 }
 
 int main(int argc, char** argv) {

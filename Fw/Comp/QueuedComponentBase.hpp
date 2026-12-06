@@ -28,13 +28,21 @@ class QueuedComponentBase : public PassiveComponentBase {
     } MsgDispatchStatus;
     void deinit() override;  //!< Allows de-initialization on teardown
 
-    //! \brief set the memory allocation identifier used when creating the component queue
+    //! \brief set the identifier used when creating the component's dispatch queue
     //!
-    //! By default the component queue is created with the component instance as its memory allocation identifier. This
-    //! overrides that identifier. It must be called before the queue is created (i.e. before the component init()) to
-    //! take effect.
+    //! By default createQueue() passes the component instance as the `id` argument of Os::Queue::create(). This
+    //! overrides that identifier. The queue implementation uses it as the memory allocation identifier and, for
+    //! Os::Generic::PriorityMemQueue, as the key matched against
+    //! Os::Generic::PriorityMemQueue::QueueConfig::instanceId.
     //!
-    //! \param identifier: memory allocation identifier passed to the queue's allocator
+    //! This only affects the component's dispatch queue created by createQueue(), not other memory the component may
+    //! allocate with its instance as the identifier.
+    //!
+    //! \warning Must be called before the queue is created, i.e. before the component's init(). Asserts otherwise.
+    //! \warning If the queue is configured through Os::Generic::PriorityMemQueue::configure(), the configuration entry
+    //! for this component must use this identifier as its `instanceId`.
+    //!
+    //! \param identifier: identifier passed to Os::Queue::create() for the dispatch queue
     void setMemAllocIdentifier(FwEnumStoreType identifier);
 
   protected:

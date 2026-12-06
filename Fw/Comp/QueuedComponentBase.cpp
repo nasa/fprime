@@ -21,6 +21,8 @@ void QueuedComponentBase::deinit() {
 }
 
 void QueuedComponentBase::setMemAllocIdentifier(FwEnumStoreType identifier) {
+    // The identifier is only read by createQueue(); a call after the queue is created would have no effect
+    FW_ASSERT(this->m_queue.getDepth() == 0, static_cast<FwAssertArgType>(identifier));
     this->m_memIdentifier = identifier;
     this->m_customMemIdentifierSet = true;
 }
@@ -39,8 +41,9 @@ Os::Queue::Status QueuedComponentBase::createQueue(FwSizeType depth, FwSizeType 
     // Truncation of a queue name is benign
     (void)queueName.format("CompQ_%" PRI_FwSizeType, Os::Queue::getNumQueues());
 #endif
-    const FwEnumStoreType memIdentifier = this->m_customMemIdentifierSet ? this->m_memIdentifier : this->getInstance();
-    return this->m_queue.create(memIdentifier, queueName, depth, msgSize);
+    const FwEnumStoreType queueIdentifier =
+        this->m_customMemIdentifierSet ? this->m_memIdentifier : this->getInstance();
+    return this->m_queue.create(queueIdentifier, queueName, depth, msgSize);
 }
 
 FwSizeType QueuedComponentBase::getNumMsgsDropped() {
