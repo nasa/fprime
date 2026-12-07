@@ -46,6 +46,11 @@ TEST(Transaction, Class1TxNominal) {
     tester.testClass1TxNominal();
 }
 
+TEST(Transaction, Class1TxWideEidFileDataPduSizing) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1TxWideEidFileDataPduSizing();
+}
+
 TEST(Transaction, Class2TxNominal) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2TxNominal();
@@ -69,6 +74,26 @@ TEST(Transaction, Class2TxQueuedEarlyFinNoHang) {
 TEST(Transaction, Class2TxQueuedAbandonNoHang) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2TxQueuedAbandonNoHang();
+}
+
+TEST(Transaction, Class2TxInactivityReleasesCommandedSlot) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInactivityReleasesCommandedSlot();
+}
+
+TEST(Transaction, Class2TxInactivityNotifiesPortRequester) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInactivityNotifiesPortRequester();
+}
+
+TEST(Transaction, Class2TxInactivityReleasesPlaybackCount) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInactivityReleasesPlaybackCount();
+}
+
+TEST(Transaction, Class2TxHoldRecycleDoesNotFinishTwice) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxHoldRecycleDoesNotFinishTwice();
 }
 
 TEST(Transaction, Class2TxMalformedEarlyFinNoSpin) {
@@ -136,6 +161,26 @@ TEST(Transaction, Class2RxFileDataOffsetOverflow) {
     tester.testClass2RxFileDataOffsetOverflow();
 }
 
+TEST(Transaction, Class2RxDataBeforeMdPastDeclaredSize) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxDataBeforeMdPastDeclaredSize();
+}
+
+TEST(Transaction, Class2RxDataBeforeMdAtDeclaredSize) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxDataBeforeMdAtDeclaredSize();
+}
+
+TEST(Transaction, Class1TxSourceTruncated) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1TxSourceTruncated();
+}
+
+TEST(Transaction, Class2TxSourceTruncated) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxSourceTruncated();
+}
+
 TEST(Transaction, Class2RxTruncatedFileDataCrcSpin) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2RxTruncatedFileDataCrcSpin();
@@ -165,6 +210,21 @@ TEST(Command, SendFileZeroLength) {
 TEST(Command, SendFileNonExistent) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testSendFileNonExistent();
+}
+
+TEST(Command, SendFileTooLarge) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testSendFileTooLarge();
+}
+
+TEST(Command, SendFileMaxRepresentableSize) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testSendFileMaxRepresentableSize();
+}
+
+TEST(Command, PollDirectoryFileTooLarge) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testPollDirectoryFileTooLarge();
 }
 
 TEST(Command, StopPollDirNotActive) {
@@ -820,6 +880,16 @@ TEST(Coverage, DataInBufferTooSmall) {
 TEST(Coverage, DataInWrongDescriptor) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testDataInWrongDescriptor();
+}
+
+TEST(Coverage, DataInDescriptorOnly) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testDataInDescriptorOnly();
+}
+
+TEST(Coverage, DataInDescriptorPlusOneByte) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testDataInDescriptorPlusOneByte();
 }
 
 TEST(Coverage, GetPduBufferMaxOutgoing) {

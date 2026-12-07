@@ -45,6 +45,7 @@ set(EXPECTED_FULL_DEPENDENCIES
     Os_Memory
     Os_Memory_${FPRIME_PLATFORM}
     Os_Memory_${FPRIME_PLATFORM}_Implementation
+    Os_Models
     Os_Mutex
     Os_Mutex_Posix
     Os_Mutex_Posix_Implementation

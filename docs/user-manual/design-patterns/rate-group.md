@@ -81,7 +81,7 @@ completed during the cycle because all work runs concurrently and competes for t
 ## Rate Group Example: `Ref`
 
 The `Ref` application uses rate groups to drive several system components as well as the demonstration SignalGen components.
-In the `Ref` application, the `blockDrv` component is used to drive the rate group driver. That drives active rate groups
+In the `Ref` application, the `linuxTimer` component is used to drive the rate group driver. That drives active rate groups
 that then drive the components.
 
 The topology connections for rate groups can be seen here:

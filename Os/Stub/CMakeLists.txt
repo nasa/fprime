@@ -17,13 +17,6 @@ register_os_implementation(Queue Stub)
 register_os_implementation(RawTime Stub)
 register_os_implementation(CountingSemaphore Stub)
 
-register_fprime_implementation(
-    Os_File_None
-  IMPLEMENTS
-    Os_File
-  INTERFACE
-)
-
 # Remainder of file is specific to UTs
 if (NOT BUILD_TESTING)
     return()
@@ -41,15 +34,14 @@ register_fprime_ut(
     Fw_Time
     Os
     Os_Models
-  CHOOSES_IMPLEMENTATIONS
-    Os_Task_Stub
-    Os_Mutex_Stub
-    Os_File_Stub
-    Os_Console_Stub
-    Os_Cpu_Stub
-    Os_Memory_Stub
-    Os_RawTime_Stub
-    Os_CountingSemaphore_Stub
+    Os_Task_Stub_Implementation
+    Os_File_Stub_Implementation
+    Os_Console_Stub_Implementation
+    Os_Cpu_Stub_Implementation
+    Os_Memory_Stub_Implementation
+    Os_Queue_Stub_Implementation
+    Os_Mutex_Stub_Implementation
+    Os_RawTime_Stub_Implementation
 )
 if (TARGET StubTest)
     target_compile_options(StubTest PRIVATE -Wno-conversion)

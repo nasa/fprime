@@ -8,176 +8,48 @@
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Fw/Obj/ObjBase.hpp>
 #include <Fw/Types/Serializable.hpp>
+#include <Os/Interfaces/QueueUserInterface.hpp>
 #include <Os/Mutex.hpp>
 #include <Os/Os.hpp>
 #include <Os/QueueString.hpp>
+#include "Fw/Types/Assert.hpp"
+#include "config/QueueSelection.hpp"
+#ifdef BUILD_UT
+#include <Os/test/ut/implementations/UtQueue.hpp>
+#endif
 namespace Os {
+
+template <typename T>
+class QueueCommon;
+
+#ifdef BUILD_UT
+//! \brief Os::Queue in unit test builds: wraps the implementation selected in config/QueueSelection.hpp in the
+//! test-only UtQueue, so that tests may intercept its calls
+using Queue = QueueCommon<Ut::Queue::UtQueue>;
+#else
+//! \brief Os::Queue: the common class on the implementation selected in config/QueueSelection.hpp
+using Queue = QueueCommon<Selected::Queue>;
+#endif
 // Forward declaration for registry
 class QueueRegistry;
 
-//! \brief QueueHandle parent class
-class QueueHandle {};
-
-//! \brief base queue interface
-//!
-//! Queues are used internally to fprime in order to support the messaging between components. The
-//! QueueInterface is used to abstract away from the standard OS-based queue, allowing F prime support
-//! multiple OSes in a consistent way.
-//!
-class QueueInterface {
-  public:
-    //! \brief status returned from the queue send function
-    enum Status {
-        OP_OK,              //!<  message sent/received okay
-        ALREADY_CREATED,    //!<  creating an already created queue
-        EMPTY,              //!<  If non-blocking, all the messages have been drained.
-        UNINITIALIZED,      //!<  Queue wasn't initialized successfully
-        SIZE_MISMATCH,      //!<  attempted to send or receive with buffer too large, too small
-        SEND_ERROR,         //!<  message send error
-        RECEIVE_ERROR,      //!<  message receive error
-        INVALID_PRIORITY,   //!<  invalid priority requested
-        FULL,               //!<  Queue was full when attempting to send a message
-        NOT_SUPPORTED,      //!<  Queue feature is not supported
-        ALLOCATION_FAILED,  //!<  required memory could not be allocated
-        UNKNOWN_ERROR       //!<  Unexpected error; can't match with returns
-    };
-
-    //! \brief message type
-    enum BlockingType {
-        BLOCKING,    //!< Message will block until space is available
-        NONBLOCKING  //!< Message will return with status when space is unavailable
-    };
-
-    //! \brief default queue interface constructor
-    QueueInterface() = default;
-
-    //! \brief default queue destructor
-    virtual ~QueueInterface() = default;
-
-    //! \brief copy constructor is forbidden
-    QueueInterface(const QueueInterface& other) = delete;
-
-    //! \brief copy constructor is forbidden
-    QueueInterface(const QueueInterface* other) = delete;
-
-    //! \brief assignment operator is forbidden
-    virtual QueueInterface& operator=(const QueueInterface& other) = delete;  // NO_CODESONAR (cpp:S3657)
-
-    //! \brief create queue storage
-    //!
-    //! Creates a queue ensuring sufficient storage to hold `depth` messages of `messageSize` size each. Resource
-    //! allocation is dependent on the underlying implementation and users should assume that resource allocation is
-    //! possible.
-    //!
-    //! \param id: identifier for the queue, used for memory allocation
-    //! \param name: name of queue
-    //! \param depth: depth of queue in number of messages
-    //! \param messageSize: size of an individual message
-    //! \return: status of the creation
-    virtual Status create(FwEnumStoreType id,
-                          const Fw::ConstStringBase& name,
-                          FwSizeType depth,
-                          FwSizeType messageSize) = 0;
-
-    //! \brief teardown the queue
-    //!
-    //! Allow for queues to deallocate resources as part of system shutdown. This delegates to the underlying queue
-    //! implementation.
-    virtual void teardown() = 0;
-
-    //! \brief send a message into the queue
-    //!
-    //! Send a message into the queue, providing the message data, size, priority, and blocking type. When
-    //! `blockType` is set to BLOCKING, this call will block on queue full. Otherwise, this will return an error
-    //! status on queue full.
-    //!
-    //! It is invalid to send a null buffer.
-    //! This method will block if the queue is full and blockType is set to BLOCKING
-    //!
-    //! \param buffer: message data
-    //! \param size: size of message data
-    //! \param priority: priority of the message
-    //! \param blockType: BLOCKING to block for space or NONBLOCKING to return error when queue is full
-    //! \return: status of the send
-    virtual Status send(const U8* buffer, FwSizeType size, FwQueuePriorityType priority, BlockingType blockType) = 0;
-
-    //! \brief receive a message from the queue
-    //!
-    //! Receive a message from the queue, providing the message destination, capacity, priority, and blocking type.
-    //! When `blockType` is set to BLOCKING, this call will block on queue empty. Otherwise, this will return an
-    //! error status on queue empty. Actual size received and priority of message is set on success status.
-    //!
-    //! It is invalid to send a null buffer.
-    //! This method will block if the queue is empty and blockType is set to BLOCKING
-    //!
-    //! \param destination: destination for message data
-    //! \param capacity: maximum size of message data
-    //! \param blockType: BLOCKING to wait for message or NONBLOCKING to return error when queue is empty
-    //! \param actualSize: (output) actual size of message read
-    //! \param priority: (output) priority of message read
-    //! \return: status of the send
-    virtual Status receive(U8* destination,
-                           FwSizeType capacity,
-                           BlockingType blockType,
-                           FwSizeType& actualSize,
-                           FwQueuePriorityType& priority) = 0;
-
-    //! \brief get number of messages available
-    //!
-    //! Returns the number of messages currently available in the queue.
-    //!
-    //! \return number of messages available
-    virtual FwSizeType getMessagesAvailable() const = 0;
-
-    //! \brief get maximum messages stored at any given time
-    //!
-    //! Returns the maximum number of messages in this queue at any given time. This is the high-water mark for this
-    //! queue.
-    //! \return queue message high-water mark
-    virtual FwSizeType getMessageHighWaterMark() const = 0;
-
-    //! \brief return the underlying queue handle (implementation specific)
-    //! \return internal task handle representation
-    virtual QueueHandle* getHandle() = 0;
-
-    //! \brief provide a pointer to a queue delegate object
-    //!
-    //! This function must return a pointer to a `QueueInterface` object that contains the real implementation of the
-    //! queue functions as defined by the implementor.  This function must do several things to be considered correctly
-    //! implemented:
-    //!
-    //! 1. Assert that the supplied memory is non-null. e.g `FW_ASSERT(aligned_placement_new_memory != NULL);`
-    //! 2. Assert that their implementation fits within FW_HANDLE_MAX_SIZE.
-    //!    e.g. `static_assert(sizeof(PosixQueueImplementation) <= sizeof Os::Queue::m_handle_storage,
-    //!        "FW_HANDLE_MAX_SIZE to small");`
-    //! 3. Assert that their implementation aligns within FW_HANDLE_ALIGNMENT.
-    //!    e.g. `static_assert((FW_HANDLE_ALIGNMENT % alignof(PosixQueueImplementation)) == 0, "Bad handle alignment");`
-    //! 4. Placement new their implementation into `aligned_placement_new_memory`
-    //!    e.g. `TaskInterface* interface = new (aligned_placement_new_memory) PosixQueueImplementation;`
-    //! 5. Return the result of the placement new
-    //!    e.g. `return interface;`
-    //!
-    //! \return result of placement new, must be equivalent to `aligned_placement_new_memory`
-    //!
-    static QueueInterface* getDelegate(QueueHandleStorage& aligned_placement_new_memory);
-};
-
-class Queue final : public QueueInterface {
+template <typename T>
+class QueueCommon final : public QueueUserInterface {
   public:
     //! \brief queue constructor
-    Queue();
+    QueueCommon();
 
     //! \brief default queue destructor
-    virtual ~Queue();
+    ~QueueCommon();
 
     //! \brief copy constructor is forbidden
-    Queue(const Queue& other) = delete;
+    QueueCommon(const QueueCommon& other) = delete;
 
     //! \brief copy constructor is forbidden
-    Queue(const Queue* other) = delete;
+    QueueCommon(const QueueCommon* other) = delete;
 
     //! \brief assignment operator is forbidden
-    QueueInterface& operator=(const QueueInterface& other) override = delete;
+    QueueCommon& operator=(const QueueCommon& other) = delete;
 
     //! \brief create queue storage through delegate
     //!
@@ -189,17 +61,14 @@ class Queue final : public QueueInterface {
     //! \param depth: depth of queue in number of messages
     //! \param messageSize: size of an individual message
     //! \return: status of the creation
-    Status create(FwEnumStoreType id,
-                  const Fw::ConstStringBase& name,
-                  FwSizeType depth,
-                  FwSizeType messageSize) override;
+    Status create(FwEnumStoreType id, const Fw::ConstStringBase& name, FwSizeType depth, FwSizeType messageSize);
 
     //! \brief teardown the queue
     //!
     //! Allow for queues to deallocate resources as part of system shutdown. This delegates to the underlying queue
     //! implementation.
     //! implementation.
-    void teardown() override;
+    void teardown();
 
     //! \brief send a message into the queue through delegate
     //!
@@ -215,7 +84,7 @@ class Queue final : public QueueInterface {
     //! \param priority: priority of the message
     //! \param blockType: BLOCKING to block for space or NONBLOCKING to return error when queue is full
     //! \return: status of the send
-    Status send(const U8* buffer, FwSizeType size, FwQueuePriorityType priority, BlockingType blockType) override;
+    Status send(const U8* buffer, FwSizeType size, FwQueuePriorityType priority, BlockingType blockType);
 
     //! \brief receive a message from the queue through delegate
     //!
@@ -237,7 +106,7 @@ class Queue final : public QueueInterface {
                    FwSizeType capacity,
                    BlockingType blockType,
                    FwSizeType& actualSize,
-                   FwQueuePriorityType& priority) override;
+                   FwQueuePriorityType& priority);
 
     //! \brief get number of messages available
     //!
@@ -245,22 +114,22 @@ class Queue final : public QueueInterface {
     //! implementation.
     //!
     //! \return number of messages available
-    FwSizeType getMessagesAvailable() const override;
+    FwSizeType getMessagesAvailable() const;
 
     //! \brief get maximum messages stored at any given time through delegate
     //!
     //! Returns the maximum number of messages in this queue at any given time. This is the high-water mark for
     //! this queue.
     //! \return queue message high-water mark
-    FwSizeType getMessageHighWaterMark() const override;
+    FwSizeType getMessageHighWaterMark() const;
 
     //! \brief return the underlying queue handle (implementation specific). Delegates to implementation.
     //! \return internal task handle representation
-    QueueHandle* getHandle() override;
+    QueueHandle* getHandle();
 
     //! \brief send a message to a queue
     //!
-    //! Send a message to a queue with the given priority and block type. See: QueueInterface::send
+    //! Send a message to a queue with the given priority and block type. See: QueueUserInterface::send
     //!
     //! \warning This method will block if the queue is full and blockType is set to BLOCKING
     //!
@@ -272,8 +141,8 @@ class Queue final : public QueueInterface {
 
     //! \brief receive a message from a queue
     //!
-    //! Receive a message from a queue with the given block type. See: QueueInterface::receive. Note: this will entirely
-    //! overwrite the buffer.
+    //! Receive a message from a queue with the given block type. See: QueueUserInterface::receive. Note: this will
+    //! entirely overwrite the buffer.
     //!
     //! \warning This method will block if the queue is full and blockType is set to BLOCKING
     //!
@@ -314,15 +183,20 @@ class Queue final : public QueueInterface {
 
   private:
     static QueueRegistry* s_queueRegistry;  //!< Queue registry store
+
+    //! \brief register a queue of the type selected in config/QueueSelection.hpp (Os::Queue)
+    static void registerQueue(QueueRegistry& registry, Queue* queue);
+    //! \brief queues of any other type are not tracked: the registry handles Os::Queue only
+    static void registerQueue(QueueRegistry& registry, const void* queue);
 #endif
 
     // This section is used to store the implementation-defined file handle. To Os::File and fprime, this type is
     // opaque and thus normal allocation cannot be done. Instead, we allow the implementor to store then handle in
     // the byte-array here and set `handle` to that address for storage.
     //
-    alignas(FW_HANDLE_ALIGNMENT) QueueHandleStorage m_handle_storage;  //!< Storage for aligned handle
-    QueueInterface& m_delegate;                                        //!< Delegate for the real implementation
+    T m_delegate;  //!< Delegate for the real implementation
 };
+
 //! \brief queue registry interface
 //!
 //! The QueueRegistry is used to track queues in the system. There is intended to be a single, global, queue registry
@@ -342,4 +216,171 @@ class QueueRegistry {
     virtual void registerQueue(Queue* queue) = 0;  //!< method called by queue init() methods to register a new queue
 };
 }  // namespace Os
+namespace Os {
+
+template <typename T>
+FwSizeType QueueCommon<T>::s_queueCount = 0;
+#if FW_QUEUE_REGISTRATION
+template <typename T>
+QueueRegistry* QueueCommon<T>::s_queueRegistry = nullptr;
+#endif
+
+template <typename T>
+QueueCommon<T>::QueueCommon() : m_name(""), m_depth(0), m_size(0), m_delegate() {}
+
+template <typename T>
+QueueCommon<T>::~QueueCommon() {}
+
+template <typename T>
+QueueUserInterface::Status QueueCommon<T>::create(FwEnumStoreType id,
+                                                  const Fw::ConstStringBase& name,
+                                                  FwSizeType depth,
+                                                  FwSizeType messageSize) {
+    FW_ASSERT(depth > 0);
+    FW_ASSERT(messageSize > 0);
+    // Check for previous creation call
+    if (this->m_depth > 0 || this->m_size > 0) {
+        return QueueUserInterface::Status::ALREADY_CREATED;
+    }
+    QueueUserInterface::Status status = this->m_delegate.create(id, name, depth, messageSize);
+    if (status == QueueUserInterface::Status::OP_OK) {
+        this->m_name = name;
+        this->m_depth = depth;
+        this->m_size = messageSize;
+        ScopeLock lock(QueueCommon::getStaticMutex());
+        QueueCommon::s_queueCount++;
+#if FW_QUEUE_REGISTRATION
+        if (QueueCommon::s_queueRegistry != nullptr) {
+            QueueCommon::registerQueue(*QueueCommon::s_queueRegistry, this);
+        }
+#endif
+    }
+    return status;
+}
+
+template <typename T>
+void QueueCommon<T>::teardown() {
+    return this->m_delegate.teardown();
+}
+
+template <typename T>
+QueueUserInterface::Status QueueCommon<T>::send(const U8* buffer,
+                                                FwSizeType size,
+                                                FwQueuePriorityType priority,
+                                                QueueUserInterface::BlockingType blockType) {
+    FW_ASSERT(buffer != nullptr);
+    // Check if initialized
+    if (this->m_depth == 0 || this->m_size == 0) {
+        return QueueUserInterface::Status::UNINITIALIZED;
+    }
+    // Check size before proceeding
+    else if (size > this->getMessageSize()) {
+        return QueueUserInterface::Status::SIZE_MISMATCH;
+    }
+    return this->m_delegate.send(buffer, size, priority, blockType);
+}
+
+template <typename T>
+QueueUserInterface::Status QueueCommon<T>::receive(U8* destination,
+                                                   FwSizeType capacity,
+                                                   QueueUserInterface::BlockingType blockType,
+                                                   FwSizeType& actualSize,
+                                                   FwQueuePriorityType& priority) {
+    FW_ASSERT(destination != nullptr);
+    // Check if initialized
+    if (this->m_depth == 0 || this->m_size == 0) {
+        return QueueUserInterface::Status::UNINITIALIZED;
+    }
+    // Check capacity before proceeding
+    else if (capacity < this->getMessageSize()) {
+        return QueueUserInterface::Status::SIZE_MISMATCH;
+    }
+    return this->m_delegate.receive(destination, capacity, blockType, actualSize, priority);
+}
+
+template <typename T>
+FwSizeType QueueCommon<T>::getMessagesAvailable() const {
+    return this->m_delegate.getMessagesAvailable();
+}
+
+template <typename T>
+FwSizeType QueueCommon<T>::getMessageHighWaterMark() const {
+    return this->m_delegate.getMessageHighWaterMark();
+}
+
+template <typename T>
+QueueHandle* QueueCommon<T>::getHandle() {
+    return this->m_delegate.getHandle();
+}
+
+template <typename T>
+QueueUserInterface::Status QueueCommon<T>::send(const Fw::LinearBufferBase& message,
+                                                FwQueuePriorityType priority,
+                                                QueueUserInterface::BlockingType blockType) {
+    return this->send(message.getBuffAddr(), message.getSize(), priority, blockType);
+}
+
+template <typename T>
+QueueUserInterface::Status QueueCommon<T>::receive(Fw::LinearBufferBase& destination,
+                                                   QueueUserInterface::BlockingType blockType,
+                                                   FwQueuePriorityType& priority) {
+    FwSizeType actualSize = 0;
+    destination.resetSer();  // Reset the buffer
+    QueueUserInterface::Status status =
+        this->receive(destination.getBuffAddrSer(), destination.getCapacity(), blockType, actualSize, priority);
+    if (status == QueueUserInterface::Status::OP_OK) {
+        Fw::SerializeStatus serializeStatus =
+            destination.setBuffLen(static_cast<Fw::Serializable::SizeType>(actualSize));
+        if (serializeStatus != Fw::SerializeStatus::FW_SERIALIZE_OK) {
+            status = QueueUserInterface::Status::SIZE_MISMATCH;
+        }
+    }
+    return status;
+}
+
+template <typename T>
+FwSizeType QueueCommon<T>::getDepth() const {
+    return this->m_depth;
+}
+
+template <typename T>
+FwSizeType QueueCommon<T>::getMessageSize() const {
+    return this->m_size;
+}
+
+template <typename T>
+const QueueString& QueueCommon<T>::getName() const {
+    return this->m_name;
+}
+
+template <typename T>
+FwSizeType QueueCommon<T>::getNumQueues() {
+    ScopeLock lock(QueueCommon::getStaticMutex());
+    return QueueCommon::s_queueCount;
+}
+
+template <typename T>
+Os::Mutex& QueueCommon<T>::getStaticMutex() {
+    static Os::Mutex s_mutex;
+    return s_mutex;
+}
+
+#if FW_QUEUE_REGISTRATION
+template <typename T>
+void QueueCommon<T>::registerQueue(QueueRegistry& registry, Queue* queue) {
+    registry.registerQueue(queue);
+}
+
+template <typename T>
+void QueueCommon<T>::registerQueue(QueueRegistry& registry, const void* queue) {}
+
+template <typename T>
+void QueueCommon<T>::setRegistry(QueueRegistry* registry) {
+    ScopeLock lock(QueueCommon::getStaticMutex());
+    QueueCommon::s_queueRegistry = registry;
+}
+#endif
+
+}  // namespace Os
+
 #endif

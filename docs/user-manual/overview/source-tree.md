@@ -411,26 +411,6 @@ logic. An adapter would use the framework layers, drivers, and services
 that are meant to be reusable, along with application components for a
 particular task.
 
-### BlockDriver
-
-This represents a hardware driver that accepts buffers of data to send
-to a device, and sends buffers that it receives from the device. Since
-there is no real hardware behind the driver, the driver takes any
-incoming data buffers from the input port and sends them out the output
-port.
-
-### SendBuffApp
-
-This passive component represents a part of the application that sends
-data to a consumer. It runs periodically in a rate group and sends a
-packet upon command. It uses the driver described in Section 5.6.1.
-
-### RecvBuffApp
-
-This active component represents a part of the application that receives
-data from a sender, in this case SendBuffApp. It receives a buffer from
-the driver.
-
 ### Top
 
 This is the topology module. This is where all the components are
