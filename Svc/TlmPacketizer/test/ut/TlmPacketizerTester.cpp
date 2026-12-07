@@ -16,6 +16,8 @@
 
 #include <Fw/Com/ComPacket.hpp>
 #include <algorithm>
+#include <atomic>
+#include <thread>
 namespace Svc {
 
 // ----------------------------------------------------------------------
@@ -1034,6 +1036,96 @@ void TlmPacketizerTester ::getChannelValueTest() {
     // should not have a value
     ASSERT_EQ(val.getSize(), 0);
     ASSERT_EQ(valid, Fw::TlmValid::INVALID);
+}
+
+// The functional checks in concurrentTlmRecvTlmGetTest() hold for every interleaving (the payload is
+// constant and hasValue is only set after the copy), so detection of the race rests on
+// ThreadSanitizer. The test skips when it was not built with -fsanitize=thread, so that a green
+// default run is not read as coverage of the fix.
+#if defined(__SANITIZE_THREAD__)
+#define FPRIME_TLMPACKETIZER_TSAN_BUILD 1
+#elif defined(__has_feature)
+#if __has_feature(thread_sanitizer)
+#define FPRIME_TLMPACKETIZER_TSAN_BUILD 1
+#endif
+#endif
+
+//! concurrent receive and get test
+//!
+void TlmPacketizerTester ::concurrentTlmRecvTlmGetTest() {
+#ifndef FPRIME_TLMPACKETIZER_TSAN_BUILD
+    GTEST_SKIP() << "TlmRecv/TlmGet race detection requires a ThreadSanitizer build";
+#endif
+
+    this->stockConfiguration();
+    this->component.setPacketList(packetList, ignore, 2);
+
+    // Both ports are sync inputs, so TlmRecv_handler and TlmGet_handler run on the calling
+    // thread and a deployment may invoke them concurrently. TlmRecv_handler publishes the
+    // value and sets TlmEntry::hasValue under m_lock; TlmGet_handler must read that flag
+    // under the same lock, otherwise the two accesses race.
+    constexpr FwChanIdType channel = 10;
+    constexpr FwSizeType channelSize = 4;
+    constexpr U32 iterations = 2000;
+    // A bounded spin keeps a stalled worker from hanging CI; it cannot flake, since a worker
+    // that does not reach ready() means the thread never started.
+    constexpr U32 maxSpins = 100000000;
+
+    std::atomic<bool> start(false);
+    std::atomic<U32> ready(0);
+
+    std::thread recvThread([&]() {
+        Fw::Time timeIn(123, 456);
+        Fw::TlmBuffer valIn;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, valIn.serializeFrom(static_cast<I32>(789)));
+        ready.fetch_add(1);
+        while (!start.load(std::memory_order_acquire)) {
+        }
+        for (U32 iteration = 0; iteration < iterations; iteration++) {
+            this->invoke_to_TlmRecv(0, channel, timeIn, valIn);
+        }
+    });
+
+    std::thread getThread([&]() {
+        Fw::Time time;
+        Fw::TlmBuffer val;
+        ready.fetch_add(1);
+        while (!start.load(std::memory_order_acquire)) {
+        }
+        for (U32 iteration = 0; iteration < iterations; iteration++) {
+            const Fw::TlmValid valid = this->invoke_to_TlmGet(0, channel, time, val);
+            if (valid == Fw::TlmValid::VALID) {
+                // a value was reported, so the buffer must hold the whole channel
+                EXPECT_EQ(val.getSize(), channelSize);
+                I32 readBack = 0;
+                EXPECT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+                EXPECT_EQ(readBack, 789);
+                // the time tag is copied under the same lock hold as the bytes
+                EXPECT_EQ(time, Fw::Time(123, 456));
+            } else {
+                // no value was reported, so the buffer must have been reset
+                EXPECT_EQ(val.getSize(), static_cast<FwSizeType>(0));
+            }
+        }
+    });
+
+    for (U32 spin = 0; (ready.load() < 2) && (spin < maxSpins); spin++) {
+        std::this_thread::yield();
+    }
+    ASSERT_EQ(ready.load(), static_cast<U32>(2));
+    start.store(true, std::memory_order_release);
+    recvThread.join();
+    getThread.join();
+
+    // once both threads are done the value must be readable
+    Fw::Time time;
+    Fw::TlmBuffer val;
+    ASSERT_EQ(this->invoke_to_TlmGet(0, channel, time, val), Fw::TlmValid::VALID);
+    ASSERT_EQ(val.getSize(), channelSize);
+    ASSERT_EQ(time, Fw::Time(123, 456));
+    I32 readBack = 0;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+    ASSERT_EQ(readBack, 789);
 }
 
 //! Configured tlm groups test

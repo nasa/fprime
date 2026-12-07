@@ -272,6 +272,12 @@ TEST(TestNominal, IgnoreOmitListTest) {
     tester.ignoreOmitListTest();
 }
 
+TEST(TestNominal, ConcurrentTlmRecvTlmGetTest) {
+    TEST_CASE(100.1.34, "Concurrent TlmRecv and TlmGet on the same channel");
+    Svc::TlmPacketizerTester tester;
+    tester.concurrentTlmRecvTlmGetTest();
+}
+
 TEST(TestOffNominal, PortsBeforeSetPacketListAssertTest) {
     TEST_CASE(100.2.9, "TlmRecv, TlmGet and Run assert before setPacketList");
     Svc::TlmPacketizerTester tester;

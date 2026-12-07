@@ -79,6 +79,10 @@ class TlmPacketizerTester : public TlmPacketizerGTestBase {
     //!
     void getChannelValueTest(void);
 
+    //! concurrent receive and get test
+    //!
+    void concurrentTlmRecvTlmGetTest(void);
+
     //! Configured tlm groups test
     //!
     void configuredTelemetryGroupsTests(void);

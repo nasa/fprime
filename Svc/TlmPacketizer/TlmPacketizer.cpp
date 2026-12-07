@@ -299,26 +299,32 @@ Fw::TlmValid TlmPacketizer ::TlmGet_handler(FwIndexType portNum,  //!< The port 
         return Fw::TlmValid::INVALID;
     }
 
-    if (!entry.hasValue) {
-        // haven't received a value yet for this entry.
-        val.resetSer();
-        return Fw::TlmValid::INVALID;
-    }
-
-    // make sure we have enough space to store this entry in our buf
+    // channelSize and the membership pool are fixed by setPacketList(), so the capacity check runs
+    // before the lock: a task parked by a non-aborting assert hook must not hold m_lock.
     FW_ASSERT(entry.channelSize <= val.getCapacity(), static_cast<FwAssertArgType>(entry.channelSize),
               static_cast<FwAssertArgType>(val.getCapacity()));
 
     // okay, we have the matching entry.
     // read from the channel's first membership: the first packet which stores this channel
-
     if (entry.count > 0) {
         const Membership& membership = this->m_memberships[entry.first];
         FW_ASSERT(membership.packet < this->m_numPackets, static_cast<FwAssertArgType>(membership.packet),
                   static_cast<FwAssertArgType>(this->m_numPackets));
         const BufferEntry& fillBuffer = this->m_fillBuffers[membership.packet];
-        // copy chan val into the tlm buf
+
+        // TlmRecv_handler writes hasValue and the fill buffers under m_lock, so read both under
+        // the same lock to keep the flag consistent with the value copied out below.
+        // The lock is held until the handler returns (every path below, including the asserts):
+        // do not add events or port calls below this line.
         Os::ScopeLock lock(this->m_lock);
+
+        if (!entry.hasValue) {
+            // haven't received a value yet for this entry.
+            val.resetSer();
+            return Fw::TlmValid::INVALID;
+        }
+
+        // copy chan val into the tlm buf
         timeTag = fillBuffer.latestTime;
         const U8* ptr = &fillBuffer.buffer.getBuffAddr()[membership.offset];
         (void)memcpy(val.getBuffAddr(), ptr, static_cast<size_t>(entry.channelSize));
