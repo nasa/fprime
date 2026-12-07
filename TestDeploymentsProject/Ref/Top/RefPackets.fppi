@@ -57,21 +57,6 @@ telemetry packets RefPackets {
     rateGroup3Comp.RgCycleSlips
   }
 
-  packet DriveTlm id 3 group 1 {
-    pingRcvr.PR_NumPings
-    sendBuffComp.PacketsSent
-    sendBuffComp.NumErrorsInjected
-    sendBuffComp.Parameter3
-    sendBuffComp.Parameter4
-    sendBuffComp.SendState
-    recvBuffComp.PktState
-    recvBuffComp.Sensor1
-    recvBuffComp.Sensor2
-    recvBuffComp.Parameter1
-    recvBuffComp.Parameter2
-    blockDrv.BD_Cycles
-  }
-
   packet SigGenSum id 4 group 1 {
     SG1.Output
     SG1.Type
@@ -304,6 +289,28 @@ telemetry packets RefPackets {
 
 } omit {
   CdhCore.cmdDisp.CommandErrors
+  CdhCore.version.CustomVersion11
+  CdhCore.version.CustomVersion12
+  CdhCore.version.CustomVersion13
+  CdhCore.version.CustomVersion14
+  CdhCore.version.CustomVersion15
+  CdhCore.version.CustomVersion16
+  CdhCore.version.CustomVersion17
+  CdhCore.version.CustomVersion18
+  CdhCore.version.CustomVersion19
+  CdhCore.version.CustomVersion20
+  CdhCore.version.CustomVersion21
+  CdhCore.version.CustomVersion22
+  CdhCore.version.CustomVersion23
+  CdhCore.version.CustomVersion24
+  CdhCore.version.CustomVersion25
+  CdhCore.version.CustomVersion26
+  CdhCore.version.CustomVersion27
+  CdhCore.version.CustomVersion28
+  CdhCore.version.CustomVersion29
+  CdhCore.version.CustomVersion30
+  CdhCore.version.CustomVersion31
+  CdhCore.version.CustomVersion32
   cmdSeq.CS_CurrentSequence
   wasmSeq.SeqName
 }

@@ -6,6 +6,7 @@
 register_fprime_config(
     AUTOCODER_INPUTS
         "${CMAKE_CURRENT_LIST_DIR}/AcConstants.fpp"
+        "${CMAKE_CURRENT_LIST_DIR}/AsmFramerCfg.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/AsyncI2cCfg.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/AsyncSpiCfg.fpp"
         "${CMAKE_CURRENT_LIST_DIR}/CfdpCfg.fpp"
@@ -44,7 +45,6 @@ register_fprime_config(
         "${CMAKE_CURRENT_LIST_DIR}/FPrimeNumericalConfig.h"
         "${CMAKE_CURRENT_LIST_DIR}/IpCfg.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/LocklessQueueCfg.hpp"
-        "${CMAKE_CURRENT_LIST_DIR}/OsSelection.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/PassiveTextLoggerCfg.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/PrmDbImplCfg.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/PrmDbImplTesterCfg.hpp"

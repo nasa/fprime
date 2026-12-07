@@ -367,7 +367,7 @@ The default implementation, `Os::Generic::PriorityQueue`, uses `Os::Mutex` and c
 
 Both allocate all memory up front. `LocklessPriorityQueue`'s non-blocking send/receive paths are fully lock-free and ISR-safe; `PriorityMemQueue`'s non-blocking send posts a counting semaphore, so its ISR safety is platform-dependent — verify `Os_CountingSemaphore` ISR safety for the target (see its SDD). The blocking variants of both must not be called from an ISR.
 
-The implementation is selected at build time with the `CHOOSES_IMPLEMENTATIONS` directive (`Os_Generic_LocklessPriorityQueue` or `Os_Generic_PriorityMemQueue`), either in the platform definition or as a per-deployment override. See [CMake Implementations](../build-system/cmake-implementations.md).
+The implementation is selected at build time with the `CHOOSES_IMPLEMENTATIONS` directive (`Os_Generic_LocklessPriorityQueue` or `Os_Generic_PriorityMemQueue`), in a `register_fprime_config` call: either in the platform definition or in a configuration module of the project. The queue is selected at compile time for the whole build, so an individual deployment, executable, or unit test cannot choose it. See [CMake Implementations](../build-system/cmake-implementations.md).
 
 ## Resources
 

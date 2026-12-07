@@ -37,6 +37,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <limits>
+
 #include <Svc/Ccsds/CfdpManager/CfdpManager.hpp>
 #include <Svc/Ccsds/CfdpManager/Channel.hpp>
 #include <Svc/Ccsds/CfdpManager/Chunk.hpp>
@@ -256,6 +258,15 @@ void Transaction::sTick(I32* cont /* unused */) {
     bool should_recycle = this->m_flags.com.inactivity_fired && (!pending_send || retries_exhausted);
 
     if (should_recycle) {
+        // A transaction that reaches this point in HOLD was already finished. One that timed out
+        // while still waiting on the peer (S2 waiting for the EOF-ACK or the FIN) was not, so finish
+        // it first. Recycling alone returns the object to the free pool without the transmit-side
+        // completion work: the commanded-transfer slot, the playback count, the failure event, the
+        // fileDoneOut notification and the retention handling.
+        if (this->m_state != TxnState::TXN_STATE_HOLD) {
+            this->m_engine->finishTransaction(this, true);
+        }
+
         // the transaction is now recyclable - this means we will
         // no longer have a record of this transaction seq.  If the sender
         // wakes up or if the network delivers severely delayed PDUs at
@@ -346,7 +357,14 @@ Status::T Transaction::sSendFileData(FileSize foffs, FileSize bytes_to_read, U8 
 
     // Create File Data PDU
     FileDataPdu fdPdu;
-    Cfdp::PduDirection direction = PduDirection::DIRECTION_TOWARD_RECEIVER;
+    const Cfdp::PduDirection direction = PduDirection::DIRECTION_TOWARD_RECEIVER;
+    const EntityId sourceEid = this->m_cfdpManager->getLocalEidParam();
+    const TransactionSeq seqNum = this->m_history->seq_num;
+    const EntityId destEid = this->m_history->peer_eid;
+
+    // Initialize the header first: the PDU overhead depends on the encoded width of the
+    // entity IDs and sequence number, so the capacity must be computed from the real values
+    fdPdu.initialize(direction, this->getClass(), sourceEid, seqNum, destEid, foffs, 0, nullptr);
 
     // Calculate maximum data size we can send, accounting for PDU overhead
     U32 maxDataCapacity = fdPdu.getMaxFileDataSize();
@@ -377,6 +395,14 @@ Status::T Transaction::sSendFileData(FileSize foffs, FileSize bytes_to_read, U8 
         Os::File::Status fileStatus = this->m_fd.read(fileDataBuffer, actual_bytes, Os::File::WaitType::WAIT);
         if (fileStatus != Os::File::OP_OK) {
             status = Cfdp::Status::ERROR;
+        } else if ((actual_bytes == 0) && (max_data_bytes > 0)) {
+            // The read succeeded but returned nothing before the size captured when the transfer
+            // started: the source file was truncated while it was being sent. Retrying would read
+            // 0 bytes forever and never advance, so fail instead of sending an empty File Data PDU.
+            this->m_cfdpManager->log_WARNING_LO_TxFileShortRead(
+                this->getClass(), this->m_history->src_eid, this->m_history->seq_num,
+                this->m_history->fnames.src_filename, foffs, this->m_fsize);
+            status = Cfdp::Status::ERROR;
         }
     }
 
@@ -388,13 +414,13 @@ Status::T Transaction::sSendFileData(FileSize foffs, FileSize bytes_to_read, U8 
         this->m_state_data.send.cached_pos += static_cast<FileSize>(actual_bytes);
 
         fdPdu.initialize(direction,
-                         this->getClass(),                         // transmission mode
-                         this->m_cfdpManager->getLocalEidParam(),  // source EID
-                         this->m_history->seq_num,                 // transaction sequence number
-                         this->m_history->peer_eid,                // destination EID
-                         foffs,                                    // file offset
-                         static_cast<U16>(actual_bytes),           // data size
-                         fileDataBuffer                            // data pointer
+                         this->getClass(),                // transmission mode
+                         sourceEid,                       // source EID
+                         seqNum,                          // transaction sequence number
+                         destEid,                         // destination EID
+                         foffs,                           // file offset
+                         static_cast<U16>(actual_bytes),  // data size
+                         fileDataBuffer                   // data pointer
         );
 
         status = this->m_engine->sendFd(this, fdPdu);
@@ -532,21 +558,37 @@ void Transaction::sSubstateSendMetadata() {
         }
 
         if (success) {
-            FwSizeType file_size;
+            FwSizeType file_size = 0;
             fileStatus = this->m_fd.size(file_size);
-            this->m_fsize = static_cast<FileSize>(file_size);
             if (fileStatus != Os::File::Status::OP_OK) {
                 this->m_cfdpManager->log_WARNING_LO_TxFileSeekFailed(this->getClass(), this->m_history->src_eid,
                                                                      this->m_history->seq_num, fileStatus);
                 this->m_cfdpManager->incrementFaultFileSeek(this->m_chan_num);
                 success = false;
-            } else if (this->m_fsize == 0) {
-                // Zero-length file - fail transaction gracefully instead of asserting
-                this->m_cfdpManager->log_WARNING_LO_TxZeroLengthFile(this->getClass(), this->m_history->src_eid,
-                                                                     this->m_history->seq_num,
-                                                                     this->m_history->fnames.src_filename);
+            } else if (file_size > static_cast<FwSizeType>(std::numeric_limits<FileSize>::max())) {
+                // The source is larger than the configured Cfdp::FileSize can represent. Narrowing it with a
+                // static_cast would silently truncate the transfer to a wrapped-around prefix, report that
+                // prefix as a completed file, and - under DELETE retention - remove the complete original.
+                // Fail the transaction here, before any PDU or completion event.
+                this->m_cfdpManager->log_WARNING_HI_TxFileTooLarge(
+                    this->getClass(), this->m_history->src_eid, this->m_history->seq_num,
+                    this->m_history->fnames.src_filename, static_cast<U64>(file_size),
+                    static_cast<U64>(std::numeric_limits<FileSize>::max()));
                 this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
+                // Save the file: a failed transfer of a polled file is otherwise moved to fail_dir or
+                // deleted, and this source cannot be transferred until an operator intervenes.
+                this->m_keep = Cfdp::Keep::KEEP;
                 success = false;
+            } else {
+                this->m_fsize = static_cast<FileSize>(file_size);
+                if (this->m_fsize == 0) {
+                    // Zero-length file - fail transaction gracefully instead of asserting
+                    this->m_cfdpManager->log_WARNING_LO_TxZeroLengthFile(this->getClass(), this->m_history->src_eid,
+                                                                         this->m_history->seq_num,
+                                                                         this->m_history->fnames.src_filename);
+                    this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
+                    success = false;
+                }
             }
         }
     }
