@@ -93,8 +93,8 @@ void Transaction::reset() {
     this->m_txn_class = Cfdp::Class::CLASS_1;
     this->m_fsize = 0;
     this->m_foffs = 0;
-    // A received file is kept only once its checksum has been verified; transmit transactions set
-    // their own keep value in initTxFile().
+    // Receive transactions take their keep value from ChannelConfig.rx_keep_incomplete in
+    // startRxTransaction(); transmit transactions set their own in initTxFile().
     this->m_keep = Cfdp::Keep::DELETE;
     this->m_priority = 0;
     this->m_initType = TransactionInitType::INIT_BY_COMMAND;
@@ -323,8 +323,8 @@ void Transaction::rTick(I32* cont /* unused */) {
          * some future point, then they will be seen as spurious.  They
          * will no longer be associable with this transaction at all */
         if ((this->m_state == TxnState::TXN_STATE_R1) || (this->m_state == TxnState::TXN_STATE_R2)) {
-            /* the reception never finished: report it as failed and dispose of its file (removed
-             * unless its checksum was already verified) before the slot is recycled */
+            /* the reception never finished: report it as failed and dispose of its file per
+             * ChannelConfig.rx_keep_incomplete before the slot is recycled */
             this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
             this->m_engine->finishTransaction(this, true);
         }
@@ -386,6 +386,7 @@ void Transaction::rInit() {
             this->r1Reset();
         }
     } else {
+        this->m_flags.rx.file_created = true;
         this->m_state_data.receive.sub_state = RxSubState::RX_SUB_STATE_FILEDATA;
     }
 }
@@ -669,7 +670,7 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
                 /* successfully processed the file */
                 this->m_keep = Cfdp::Keep::KEEP; /* save the file */
             } else {
-                /* rCheckCrc() generates the event; fail the transaction so the file is removed */
+                /* rCheckCrc() generates the event; fail the transaction so it is reported failed */
                 this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
             }
         }
@@ -1117,6 +1118,8 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
                                                                         this->m_state_data.receive.r2.eof_size);
                 this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
                 this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
+                // The data is still in the temp file: dispose of that, never the Metadata destination
+                this->m_history->fnames.dst_filename = fname;
                 success = false;
             }
         }
@@ -1131,6 +1134,7 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
                 this->m_state_data.receive.max_recv_end, this->m_fsize);
             this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
             this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
+            this->m_history->fnames.dst_filename = fname;
             success = false;
         }
 
@@ -1145,6 +1149,7 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
                     this->m_history->fnames.dst_filename, fileSysStatus);
                 this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
                 this->m_cfdpManager->incrementFaultFileRename(this->m_chan_num);
+                this->m_history->fnames.dst_filename = fname;
                 success = false;
             } else {
                 // File was successfully renamed, open for writing
