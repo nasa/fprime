@@ -1054,7 +1054,11 @@ void TlmPacketizerTester ::getChannelValueTest() {
 //!
 void TlmPacketizerTester ::concurrentTlmRecvTlmGetTest() {
 #ifndef FPRIME_TLMPACKETIZER_TSAN_BUILD
-    GTEST_SKIP() << "TlmRecv/TlmGet race detection requires a ThreadSanitizer build";
+    // Nothing below can observe the race without ThreadSanitizer, so report a skip rather than a
+    // pass. This is the only TSan-gated test in this file: the TSan coverage of TlmGet rests on
+    // the `TSan UTs` job building this executable with -fsanitize=thread, and getChannelValueTest
+    // stays the single-threaded coverage of the same value and time tag.
+    GTEST_SKIP() << "TlmRecv/TlmGet race detection requires a ThreadSanitizer build (TSan UTs job)";
 #endif
 
     this->stockConfiguration();

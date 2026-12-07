@@ -857,20 +857,28 @@ Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, 
 }
 
 void TlmPacketizer::missingChannel(FwChanIdType id) {
-    // Both sync handlers can report a missing channel from their own thread: the slot search and
-    // the claim below are one critical section, so two unknowns cannot take the same slot.
-    Os::ScopeLock lock(this->m_lock);
-    // search to see if missing channel has already been sent
-    for (FwChanIdType slot = 0; slot < TLMPACKETIZER_MAX_MISSING_TLM_CHECK; slot++) {
-        // if it's been checked, return
-        if (this->m_missTlmCheck[slot].checked and (this->m_missTlmCheck[slot].id == id)) {
-            return;
-        } else if (not this->m_missTlmCheck[slot].checked) {
-            this->m_missTlmCheck[slot].checked = true;
-            this->m_missTlmCheck[slot].id = id;
-            this->log_WARNING_LO_NoChan(id);
-            return;
+    bool claimed = false;
+    {
+        // Both sync handlers can report a missing channel from their own thread: the slot search
+        // and the claim are one critical section, so two unknowns cannot take the same slot. The
+        // NoChan event is emitted after the scope, not under the lock: TlmRecv/TlmGet run on the
+        // caller's thread and the event path must not block every other caller (or re-enter this
+        // component from a synchronous event sink).
+        Os::ScopeLock lock(this->m_lock);
+        for (FwChanIdType slot = 0; slot < TLMPACKETIZER_MAX_MISSING_TLM_CHECK; slot++) {
+            // if it's been checked, return
+            if (this->m_missTlmCheck[slot].checked and (this->m_missTlmCheck[slot].id == id)) {
+                break;
+            } else if (not this->m_missTlmCheck[slot].checked) {
+                this->m_missTlmCheck[slot].checked = true;
+                this->m_missTlmCheck[slot].id = id;
+                claimed = true;
+                break;
+            }
         }
+    }
+    if (claimed) {
+        this->log_WARNING_LO_NoChan(id);
     }
 }
 

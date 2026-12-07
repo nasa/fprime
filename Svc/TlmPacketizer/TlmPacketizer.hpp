@@ -239,7 +239,7 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
         FwTlmPacketizePacketIndexType packet;  //!< index of the packet in the packet list
     };
 
-    Os::Mutex m_lock;  //!< used to lock access to packet buffers
+    Os::Mutex m_lock;  //!< guards the packet buffers, TlmEntry::hasValue and m_missTlmCheck
 
     bool m_configured;  //!< indicates a table has been passed and packets configured
 
