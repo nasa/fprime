@@ -239,14 +239,16 @@ static Status baseNameOfLength(const char* path, FwSizeType pathLen, char* baseN
 
     // Drop trailing separators
     FwSizeType end = pathLen;
-    for (; end > 0 && path[end - 1] == '/'; end--) {
+    for (FwSizeType i = pathLen; (i > 0) && (path[i - 1] == '/'); i--) {
+        end = i - 1;
     }
     if (end == 0) {
         return INVALID_PATH;
     }
     // Back up to the character after the last remaining separator
     FwSizeType start = end;
-    for (; start > 0 && path[start - 1] != '/'; start--) {
+    for (FwSizeType i = end; (i > 0) && (path[i - 1] != '/'); i--) {
+        start = i - 1;
     }
     const FwSizeType nameLen = end - start;
     if (nameLen >= baseNameSize) {
@@ -273,11 +275,13 @@ static Status joinOfLength(const char* directory,
     }
     // Drop trailing separators of the directory; nothing left means the root directory
     FwSizeType dirEnd = directoryLen;
-    for (; dirEnd > 0 && directory[dirEnd - 1] == '/'; dirEnd--) {
+    for (FwSizeType i = directoryLen; (i > 0) && (directory[i - 1] == '/'); i--) {
+        dirEnd = i - 1;
     }
     // Drop leading separators of the name
     FwSizeType nameStart = 0;
-    for (; nameStart < nameLen && name[nameStart] == '/'; nameStart++) {
+    for (FwSizeType i = 0; (i < nameLen) && (name[i] == '/'); i++) {
+        nameStart = i + 1;
     }
     const FwSizeType keptNameLen = nameLen - nameStart;
     if (keptNameLen == 0) {
@@ -285,8 +289,8 @@ static Status joinOfLength(const char* directory,
     }
     // Compare by subtraction so the sum of the lengths cannot overflow
     const FwSizeType separatorAndTerminator = 2;
-    if (joinedSize < separatorAndTerminator || dirEnd > joinedSize - separatorAndTerminator ||
-        keptNameLen > joinedSize - separatorAndTerminator - dirEnd) {
+    if ((joinedSize < separatorAndTerminator) || (dirEnd > (joinedSize - separatorAndTerminator)) ||
+        (keptNameLen > (joinedSize - separatorAndTerminator - dirEnd))) {
         return TOO_LONG;
     }
     (void)std::memcpy(joinedOut, directory, dirEnd);
