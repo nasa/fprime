@@ -571,6 +571,12 @@ void CfdpManagerTester::runClass2RxReopenAfterMoveFailedCase(TransactionSeq tran
 
     (void)::unlink(dstFile);
     setRxKeepIncomplete(channelId, keep);
+    // Keep the temp file on the destination's filesystem so the move is a rename, never a copy
+    Fw::ParamValid valid;
+    ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
+    config[channelId].set_tmp_dir(Fw::String("test/ut/output"));
+    this->paramSet_ChannelConfig(config, Fw::ParamValid::VALID);
+    this->paramSend_ChannelConfig(0, 0);
     this->clearHistory();
 
     sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, sizeof(data), data, Cfdp::Class::CLASS_2);
