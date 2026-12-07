@@ -100,26 +100,13 @@ Status checkContainment(const char* resolvedPath, const char* allowedDirectory);
 //! Purely textual: the base name is the text after the last `/`, ignoring any
 //! trailing `/` separators, so `/data/file.bin`, `/data/file.bin/` and
 //! `/data/file.bin//` all give `file.bin`. A path without a `/` is its own base
-//! name. `.` and `..` are not interpreted. The output is written only on success
-//! and must not overlap the input.
-//!
-//! \param path: input path (null-terminated, shorter than MAX_PATH_LENGTH)
-//! \param baseNameOut: output buffer for the base name
-//! \param baseNameSize: size of the output buffer
-//! \return VALID on success; INVALID_PATH if the path is empty, consists only of
-//!         `/` separators, or is not terminated within MAX_PATH_LENGTH; TOO_LONG if
-//!         the base name and its terminator do not fit in the output buffer
-//!
-Status baseName(const char* path, char* baseNameOut, FwSizeType baseNameSize);
-
-//! \brief Get the base name of a path (Fw::StringBase overload)
-//!
-//! Same as the buffer form, bounded by the length of path and the capacity of
-//! baseNameOut instead of MAX_PATH_LENGTH.
+//! name. `.` and `..` are not interpreted. No memory is allocated. The output
+//! is written only on success.
 //!
 //! \param path: input path string
 //! \param baseNameOut: output string (must not be the same object as path)
-//! \return VALID on success, INVALID_PATH or TOO_LONG on failure
+//! \return VALID on success; INVALID_PATH if the path is empty or consists only
+//!         of `/` separators; TOO_LONG if the base name does not fit in baseNameOut
 //!
 Status baseName(const Fw::ConstStringBase& path, Fw::StringBase& baseNameOut);
 
@@ -130,28 +117,14 @@ Status baseName(const Fw::ConstStringBase& path, Fw::StringBase& baseNameOut);
 //! dropped, so `/data`, `/data/` and `/data//` joined with `file.bin` all give
 //! `/data/file.bin`; a directory made only of `/` is the root and gives
 //! `/file.bin`. The name is otherwise copied unchanged (it may contain `/`).
-//! The output is written only on success and must not overlap the inputs.
-//!
-//! \param directory: directory part (null-terminated, shorter than MAX_PATH_LENGTH)
-//! \param name: name part (null-terminated, shorter than MAX_PATH_LENGTH)
-//! \param joinedOut: output buffer for the joined path
-//! \param joinedSize: size of the output buffer
-//! \return VALID on success; INVALID_PATH if the directory is empty, the name is
-//!         empty or consists only of `/` separators, or either is not terminated
-//!         within MAX_PATH_LENGTH; TOO_LONG if the joined path and its terminator do
-//!         not fit in the output buffer
-//!
-Status joinPath(const char* directory, const char* name, char* joinedOut, FwSizeType joinedSize);
-
-//! \brief Join a directory and a name (Fw::StringBase overload)
-//!
-//! Same as the buffer form, bounded by the lengths of the inputs and the capacity
-//! of joinedOut instead of MAX_PATH_LENGTH.
+//! No memory is allocated. The output is written only on success.
 //!
 //! \param directory: directory part
 //! \param name: name part
 //! \param joinedOut: output string (must not be the same object as either input)
-//! \return VALID on success, INVALID_PATH or TOO_LONG on failure
+//! \return VALID on success; INVALID_PATH if the directory is empty, or the name
+//!         is empty or consists only of `/` separators; TOO_LONG if the joined
+//!         path does not fit in joinedOut
 //!
 Status joinPath(const Fw::ConstStringBase& directory, const Fw::ConstStringBase& name, Fw::StringBase& joinedOut);
 

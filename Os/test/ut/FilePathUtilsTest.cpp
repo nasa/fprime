@@ -252,18 +252,12 @@ TEST_F(FilePathUtilsResolveDirectoryTest, NoRoomForTrailingSlash) {
 
 namespace {
 
-//! Expected result of a baseName or joinPath call
+//! Inputs and expected output of a baseName or joinPath call
 struct PathCase {
     const char* first;     //!< path (baseName) or directory (joinPath)
     const char* second;    //!< unused (baseName) or name (joinPath)
     const char* expected;  //!< expected output on success
 };
-
-//! Fill a buffer with a sentinel so tests can tell that it was left alone
-void fillSentinel(char* buffer, FwSizeType size) {
-    (void)std::memset(buffer, 'X', size - 1);
-    buffer[size - 1] = '\0';
-}
 
 }  // namespace
 
@@ -294,90 +288,63 @@ TEST_F(FilePathUtilsBaseNameTest, ValidPaths) {
         {"..", nullptr, ".."},
     };
     for (const PathCase& testCase : cases) {
-        char name[Os::FilePathUtils::MAX_PATH_LENGTH];
-        fillSentinel(name, sizeof(name));
-        ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(testCase.first, name, sizeof(name)))
+        Fw::FileNameString name("previous");
+        ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(Fw::FileNameString(testCase.first), name))
             << "path: " << testCase.first;
-        ASSERT_STREQ(testCase.expected, name) << "path: " << testCase.first;
+        ASSERT_STREQ(testCase.expected, name.toChar()) << "path: " << testCase.first;
+        ASSERT_EQ(std::strlen(testCase.expected), name.length()) << "path: " << testCase.first;
     }
 }
 
 TEST_F(FilePathUtilsBaseNameTest, PathsWithoutBaseName) {
     const char* const paths[] = {"", "/", "//", "///"};
     for (const char* path : paths) {
-        char name[16];
-        fillSentinel(name, sizeof(name));
-        ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::baseName(path, name, sizeof(name)))
+        Fw::FileNameString name("previous");
+        ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::baseName(Fw::FileNameString(path), name))
             << "path: \"" << path << "\"";
-        ASSERT_STREQ("XXXXXXXXXXXXXXX", name) << "output must be untouched on failure";
+        ASSERT_STREQ("previous", name.toChar()) << "output must be untouched on failure";
     }
 }
 
-TEST_F(FilePathUtilsBaseNameTest, OutputBufferBoundary) {
-    // "file.bin" is 8 characters: it needs 9 bytes with its terminator
-    char exact[9];
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName("/data/file.bin//", exact, sizeof(exact)));
-    ASSERT_STREQ("file.bin", exact);
+TEST_F(FilePathUtilsBaseNameTest, OutputCapacityBoundary) {
+    const Fw::FileNameString path("/data/file.bin//");
+    // "file.bin" is 8 characters: StringTemplate<8> holds it exactly
+    Fw::StringTemplate<8> exact("old");
+    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(path, exact));
+    ASSERT_STREQ("file.bin", exact.toChar());
 
-    char small[8];
-    fillSentinel(small, sizeof(small));
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::baseName("/data/file.bin//", small, sizeof(small)));
-    ASSERT_STREQ("XXXXXXX", small) << "output must be untouched on failure";
+    Fw::StringTemplate<7> small("old");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::baseName(path, small));
+    ASSERT_STREQ("old", small.toChar()) << "output must be untouched on failure";
 
-    char one[1] = {'X'};
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::baseName("a", one, sizeof(one)));
-    ASSERT_EQ('X', one[0]);
-
-    // A zero-sized output buffer is rejected without being written
-    char guard = 'X';
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::baseName("a", &guard, 0));
-    ASSERT_EQ('X', guard);
+    // Smallest output: one character fits, two do not
+    Fw::StringTemplate<1> one("o");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::baseName(Fw::FileNameString("/ab"), one));
+    ASSERT_STREQ("o", one.toChar());
+    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(Fw::FileNameString("/a"), one));
+    ASSERT_STREQ("a", one.toChar());
 }
 
-TEST_F(FilePathUtilsBaseNameTest, InputLengthBoundary) {
-    // Longest accepted input: MAX_PATH_LENGTH - 1 characters
-    char longest[Os::FilePathUtils::MAX_PATH_LENGTH];
+TEST_F(FilePathUtilsBaseNameTest, LongestInput) {
+    // Path that fills its string: '/' followed by the longest name that fits
+    Fw::FileNameString path;
+    char longest[Fw::FileNameString::STRING_SIZE + 1];
     (void)std::memset(longest, 'a', sizeof(longest));
     longest[0] = '/';
     longest[sizeof(longest) - 1] = '\0';
-    char name[Os::FilePathUtils::MAX_PATH_LENGTH];
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(longest, name, sizeof(name)));
-    ASSERT_STREQ(&longest[1], name);
+    path = longest;
+    ASSERT_EQ(sizeof(longest) - 1, path.length());
 
-    // One character more is not terminated within MAX_PATH_LENGTH
-    char overlong[Os::FilePathUtils::MAX_PATH_LENGTH + 1];
-    (void)std::memset(overlong, 'a', sizeof(overlong));
-    overlong[sizeof(overlong) - 1] = '\0';
-    fillSentinel(name, sizeof(name));
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::baseName(overlong, name, sizeof(name)));
-    ASSERT_EQ('X', name[0]) << "output must be untouched on failure";
-}
-
-TEST_F(FilePathUtilsBaseNameTest, StringBaseOverload) {
     Fw::FileNameString name;
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(Fw::FileNameString("/data/file.bin//"), name));
-    ASSERT_STREQ("file.bin", name.toChar());
-    ASSERT_EQ(8u, name.length());
+    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(path, name));
+    ASSERT_STREQ(&longest[1], name.toChar());
 
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(Fw::FileNameString("file.bin"), name));
-    ASSERT_STREQ("file.bin", name.toChar());
-}
-
-TEST_F(FilePathUtilsBaseNameTest, StringBaseOverloadFailureLeavesOutput) {
-    Fw::FileNameString name("previous");
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::baseName(Fw::FileNameString(""), name));
+    // A path made only of separators up to its full length has no base name
+    (void)std::memset(longest, '/', sizeof(longest) - 1);
+    path = longest;
+    name = "previous";
+    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::baseName(path, name));
     ASSERT_STREQ("previous", name.toChar());
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::baseName(Fw::FileNameString("//"), name));
-    ASSERT_STREQ("previous", name.toChar());
-
-    // Output string too small for the base name: capacity 8 holds 7 characters
-    Fw::StringTemplate<7> small("old");
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::baseName(Fw::FileNameString("/data/file.bin"), small));
-    ASSERT_STREQ("old", small.toChar());
-    // and exactly large enough
-    Fw::StringTemplate<8> exact("old");
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::baseName(Fw::FileNameString("/data/file.bin"), exact));
-    ASSERT_STREQ("file.bin", exact.toChar());
 }
 
 // ======================================================================
@@ -410,12 +377,13 @@ TEST_F(FilePathUtilsJoinPathTest, ValidJoins) {
         {"d", "f", "d/f"},                                // shortest parts
     };
     for (const PathCase& testCase : cases) {
-        char joined[Os::FilePathUtils::MAX_PATH_LENGTH];
-        fillSentinel(joined, sizeof(joined));
-        ASSERT_EQ(Os::FilePathUtils::VALID,
-                  Os::FilePathUtils::joinPath(testCase.first, testCase.second, joined, sizeof(joined)))
+        Fw::FileNameString joined("previous");
+        ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(Fw::FileNameString(testCase.first),
+                                                                        Fw::FileNameString(testCase.second), joined))
             << "directory: " << testCase.first << " name: " << testCase.second;
-        ASSERT_STREQ(testCase.expected, joined) << "directory: " << testCase.first << " name: " << testCase.second;
+        ASSERT_STREQ(testCase.expected, joined.toChar())
+            << "directory: " << testCase.first << " name: " << testCase.second;
+        ASSERT_EQ(std::strlen(testCase.expected), joined.length());
     }
 }
 
@@ -428,108 +396,74 @@ TEST_F(FilePathUtilsJoinPathTest, InvalidParts) {
         {"/data", "//", nullptr},  {"/", "/", nullptr}, {"//", "//", nullptr},
     };
     for (const PathCase& testCase : cases) {
-        char joined[16];
-        fillSentinel(joined, sizeof(joined));
+        Fw::FileNameString joined("previous");
         ASSERT_EQ(Os::FilePathUtils::INVALID_PATH,
-                  Os::FilePathUtils::joinPath(testCase.first, testCase.second, joined, sizeof(joined)))
+                  Os::FilePathUtils::joinPath(Fw::FileNameString(testCase.first), Fw::FileNameString(testCase.second),
+                                              joined))
             << "directory: \"" << testCase.first << "\" name: \"" << testCase.second << "\"";
-        ASSERT_STREQ("XXXXXXXXXXXXXXX", joined) << "output must be untouched on failure";
+        ASSERT_STREQ("previous", joined.toChar()) << "output must be untouched on failure";
     }
 }
 
-TEST_F(FilePathUtilsJoinPathTest, OutputBufferBoundary) {
-    // "/data/file.bin" is 14 characters: it needs 15 bytes with its terminator
-    char exact[15];
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath("/data//", "file.bin", exact, sizeof(exact)));
-    ASSERT_STREQ("/data/file.bin", exact);
+TEST_F(FilePathUtilsJoinPathTest, OutputCapacityBoundary) {
+    const Fw::FileNameString directory("/data//");
+    const Fw::FileNameString name("file.bin");
+    // "/data/file.bin" is 14 characters: StringTemplate<14> holds it exactly
+    Fw::StringTemplate<14> exact("old");
+    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(directory, name, exact));
+    ASSERT_STREQ("/data/file.bin", exact.toChar());
 
-    char small[14];
-    fillSentinel(small, sizeof(small));
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath("/data//", "file.bin", small, sizeof(small)));
-    ASSERT_STREQ("XXXXXXXXXXXXX", small) << "output must be untouched on failure";
+    Fw::StringTemplate<13> small("old");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(directory, name, small));
+    ASSERT_STREQ("old", small.toChar()) << "output must be untouched on failure";
 
-    // Root directory: "/f" needs 3 bytes
-    char rootExact[3];
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath("/", "f", rootExact, sizeof(rootExact)));
-    ASSERT_STREQ("/f", rootExact);
-    char rootSmall[2] = {'X', '\0'};
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath("/", "f", rootSmall, sizeof(rootSmall)));
-    ASSERT_STREQ("X", rootSmall);
+    // Root directory: "/f" is 2 characters
+    const Fw::FileNameString root("/");
+    const Fw::FileNameString shortName("f");
+    Fw::StringTemplate<2> rootExact("o");
+    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(root, shortName, rootExact));
+    ASSERT_STREQ("/f", rootExact.toChar());
+    Fw::StringTemplate<1> rootSmall("o");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(root, shortName, rootSmall));
+    ASSERT_STREQ("o", rootSmall.toChar());
 
-    // Buffers too small for even a separator and a terminator are rejected without being written
-    char guard = 'X';
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath("/", "f", &guard, 1));
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath("/", "f", &guard, 0));
-    ASSERT_EQ('X', guard);
+    // The directory alone fills the output
+    Fw::StringTemplate<5> dirOnly("old");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(directory, shortName, dirOnly));
+    ASSERT_STREQ("old", dirOnly.toChar());
 }
 
-TEST_F(FilePathUtilsJoinPathTest, InputLengthBoundary) {
-    // Longest accepted inputs: MAX_PATH_LENGTH - 1 characters each
-    char longest[Os::FilePathUtils::MAX_PATH_LENGTH];
+TEST_F(FilePathUtilsJoinPathTest, LongestInputs) {
+    // Directory and name that each fill their string
+    char longest[Fw::FileNameString::STRING_SIZE + 1];
     (void)std::memset(longest, 'a', sizeof(longest));
     longest[sizeof(longest) - 1] = '\0';
+    const Fw::FileNameString full(longest);
+    ASSERT_EQ(sizeof(longest) - 1, full.length());
 
-    // Both at full length: accepted as inputs, joined result fits in a buffer of twice the size
-    char large[2 * Os::FilePathUtils::MAX_PATH_LENGTH];
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(longest, longest, large, sizeof(large)));
-    ASSERT_EQ(2 * (sizeof(longest) - 1) + 1, std::strlen(large));
-    ASSERT_EQ('/', large[sizeof(longest) - 1]);
+    // The joined path does not fit in a string of the same size ...
+    Fw::FileNameString joined("previous");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(full, full, joined));
+    ASSERT_STREQ("previous", joined.toChar()) << "output must be untouched on failure";
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(full, Fw::FileNameString("f"), joined));
+    ASSERT_STREQ("previous", joined.toChar()) << "output must be untouched on failure";
 
-    // ... one byte less than needed does not fit
-    char joined[2 * Os::FilePathUtils::MAX_PATH_LENGTH - 1];
-    fillSentinel(joined, sizeof(joined));
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(longest, longest, joined, sizeof(joined)));
-    ASSERT_EQ('X', joined[0]) << "output must be untouched on failure";
+    // ... it fits exactly in 2 * size + 1 characters, and not in one fewer
+    Fw::StringTemplate<2 * Fw::FileNameString::STRING_SIZE + 1> large;
+    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(full, full, large));
+    ASSERT_EQ(2 * full.length() + 1, large.length());
+    ASSERT_EQ('/', large.toChar()[full.length()]);
+    Fw::StringTemplate<2 * Fw::FileNameString::STRING_SIZE> oneShort("old");
+    ASSERT_EQ(Os::FilePathUtils::TOO_LONG, Os::FilePathUtils::joinPath(full, full, oneShort));
+    ASSERT_STREQ("old", oneShort.toChar());
 
     // Trailing separators of the directory do not count against the output
-    char slashes[Os::FilePathUtils::MAX_PATH_LENGTH];
-    (void)std::memset(slashes, '/', sizeof(slashes));
-    slashes[0] = 'd';
-    slashes[sizeof(slashes) - 1] = '\0';
-    char tiny[4];
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(slashes, "f", tiny, sizeof(tiny)));
-    ASSERT_STREQ("d/f", tiny);
-
-    // An input not terminated within MAX_PATH_LENGTH is rejected, whichever part it is
-    char overlong[Os::FilePathUtils::MAX_PATH_LENGTH + 1];
-    (void)std::memset(overlong, 'a', sizeof(overlong));
-    overlong[sizeof(overlong) - 1] = '\0';
-    fillSentinel(large, sizeof(large));
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::joinPath(overlong, "f", large, sizeof(large)));
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH, Os::FilePathUtils::joinPath("/d", overlong, large, sizeof(large)));
-    ASSERT_EQ('X', large[0]) << "output must be untouched on failure";
-}
-
-TEST_F(FilePathUtilsJoinPathTest, StringBaseOverload) {
-    Fw::FileNameString joined;
-    ASSERT_EQ(Os::FilePathUtils::VALID, Os::FilePathUtils::joinPath(Fw::FileNameString("/data/archive//"),
-                                                                    Fw::FileNameString("file.bin"), joined));
-    ASSERT_STREQ("/data/archive/file.bin", joined.toChar());
-    ASSERT_EQ(22u, joined.length());
-
+    (void)std::memset(longest, '/', sizeof(longest) - 1);
+    longest[0] = 'd';
+    Fw::StringTemplate<3> tiny;
     ASSERT_EQ(Os::FilePathUtils::VALID,
-              Os::FilePathUtils::joinPath(Fw::FileNameString("/"), Fw::FileNameString("file.bin"), joined));
-    ASSERT_STREQ("/file.bin", joined.toChar());
-}
-
-TEST_F(FilePathUtilsJoinPathTest, StringBaseOverloadFailureLeavesOutput) {
-    Fw::FileNameString joined("previous");
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH,
-              Os::FilePathUtils::joinPath(Fw::FileNameString(""), Fw::FileNameString("file.bin"), joined));
-    ASSERT_STREQ("previous", joined.toChar());
-    ASSERT_EQ(Os::FilePathUtils::INVALID_PATH,
-              Os::FilePathUtils::joinPath(Fw::FileNameString("/data"), Fw::FileNameString(""), joined));
-    ASSERT_STREQ("previous", joined.toChar());
-
-    // "/data/file.bin" is 14 characters: StringTemplate<13> is one too small, <14> is exact
-    Fw::StringTemplate<13> small("old");
-    ASSERT_EQ(Os::FilePathUtils::TOO_LONG,
-              Os::FilePathUtils::joinPath(Fw::FileNameString("/data/"), Fw::FileNameString("file.bin"), small));
-    ASSERT_STREQ("old", small.toChar());
-    Fw::StringTemplate<14> exact("old");
-    ASSERT_EQ(Os::FilePathUtils::VALID,
-              Os::FilePathUtils::joinPath(Fw::FileNameString("/data/"), Fw::FileNameString("file.bin"), exact));
-    ASSERT_STREQ("/data/file.bin", exact.toChar());
+              Os::FilePathUtils::joinPath(Fw::FileNameString(longest), Fw::FileNameString("f"), tiny));
+    ASSERT_STREQ("d/f", tiny.toChar());
 }
 
 TEST_F(FilePathUtilsJoinPathTest, BaseNameThenJoin) {
