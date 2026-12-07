@@ -857,6 +857,9 @@ Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, 
 }
 
 void TlmPacketizer::missingChannel(FwChanIdType id) {
+    // Both sync handlers can report a missing channel from their own thread: the slot search and
+    // the claim below are one critical section, so two unknowns cannot take the same slot.
+    Os::ScopeLock lock(this->m_lock);
     // search to see if missing channel has already been sent
     for (FwChanIdType slot = 0; slot < TLMPACKETIZER_MAX_MISSING_TLM_CHECK; slot++) {
         // if it's been checked, return
