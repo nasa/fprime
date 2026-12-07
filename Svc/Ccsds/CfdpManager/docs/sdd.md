@@ -426,6 +426,7 @@ sequenceDiagram
 - Spacecraft detects missing data and sends NAK with gap information
 - Ground retransmits requested segments
 - FIN PDU from receiver confirms final delivery status
+- An EOF with a non-zero condition code (for example, the ground cancels the upload) is still acknowledged, and the spacecraft then sends a FIN (delivery code incomplete, file status discarded) and waits for ACK(FIN) like any other FIN. The FIN carries the transaction's condition code: the EOF's, unless an earlier error was already recorded for the transaction
 - Timers ensure protocol progress and detect failures
   - Spacecraft NAK timer: Armed when NAK is sent with duration `ChannelConfig.ack_timer`, cancelled when **all** requested data is received. If the timer expires before receiving retransmitted data, the spacecraft sends another NAK and rearms the timer. After `ChannelConfig.nack_limit` retries without data, the transaction is abandoned with status `NAK_LIMIT_REACHED`
   - Spacecraft ACK timer: Armed when FIN is sent with duration `ChannelConfig.ack_timer`, cancelled when ACK(FIN) is received. If the timer expires, the spacecraft retransmits FIN and rearms the timer. After `ChannelConfig.ack_limit` retries without ACK(FIN), the transaction is abandoned

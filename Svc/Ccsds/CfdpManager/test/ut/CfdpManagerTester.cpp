@@ -1498,6 +1498,175 @@ void CfdpManagerTester::testClass2RxZeroLengthFileData() {
     cleanupTestFile(txn->m_history->fnames.dst_filename.toChar());
 }
 
+void CfdpManagerTester::startClass2RxWithPartialFile(const char* dstFile, U32 transactionSeq, TransactionSetup& setup) {
+    const U8 channelId = 0;
+    const U16 dataSize = 16;
+    const FileSize declaredSize = 4 * dataSize;
+    U8 data[dataSize] = {};
+    memset(data, 0x3C, sizeof(data));
+    cleanupTestFile(dstFile);
+
+    setupRxTransaction("/ground/test_class2_rx_cancel_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_2, declaredSize, transactionSeq, TxnState::TXN_STATE_R2, setup);
+
+    // Only the first segment arrives, leaving a gap at the end of the file
+    this->clearHistory();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+}
+
+void CfdpManagerTester::sendEofCancelAndExpectFinPending(TransactionSetup& setup, U32 transactionSeq) {
+    const U8 channelId = 0;
+    // An EOF (cancel) carries the progress so far as its file size; it is not checked against the
+    // size declared in the Metadata PDU
+    this->clearHistory();
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED, 0, 16, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxEofCancelReceived_SIZE(1);
+    ASSERT_EVENTS_RxEofCancelReceived(0, Cfdp::Class::CLASS_2, TEST_GROUND_EID, transactionSeq);
+    EXPECT_TRUE(setup.txn->m_flags.rx.eof_recv);
+    EXPECT_TRUE(setup.txn->m_flags.rx.send_eof_ack);
+    EXPECT_TRUE(setup.txn->m_flags.rx.send_fin) << "EOF (cancel) must be answered with a FIN in Class 2";
+    EXPECT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state) << "Transaction must stay open until ACK(FIN)";
+    EXPECT_EQ(TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED, setup.txn->m_history->txn_stat);
+}
+
+void CfdpManagerTester::runOneCycle() {
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+}
+
+bool CfdpManagerTester::isSentPduType(FwIndexType pduIndex, Cfdp::PduTypeEnum::T pduType) {
+    const U8* pduData = nullptr;
+    FwSizeType pduSize = 0;
+    Fw::Buffer pduBuffer = this->getSentPduBuffer(pduIndex);
+    // const_cast: Fw::Buffer takes a non-const pointer; peekPduType only reads the bytes
+    return this->getPduData(pduBuffer, pduData, pduSize) &&
+           (Cfdp::peekPduType(Fw::Buffer(const_cast<U8*>(pduData), pduSize)) == pduType);
+}
+
+U32 CfdpManagerTester::runCyclesCountingSentPdus(TransactionSetup& setup,
+                                                 Cfdp::PduTypeEnum::T pduType,
+                                                 U32 maxCycles,
+                                                 U32 stopAtCount) {
+    U32 count = 0;
+    FwSizeType checked = this->fromPortHistory_dataOut->size();
+    for (U32 cycle = 0; (cycle < maxCycles) && (count < stopAtCount) && (setup.txn->m_state == TxnState::TXN_STATE_R2);
+         ++cycle) {
+        this->runOneCycle();
+        for (; checked < this->fromPortHistory_dataOut->size(); ++checked) {
+            if (isSentPduType(static_cast<FwIndexType>(checked), pduType)) {
+                ++count;
+            }
+        }
+    }
+    return count;
+}
+
+void CfdpManagerTester::expectNextCycleSendsEofAck(U32 transactionSeq) {
+    this->clearHistory();
+    this->runOneCycle();
+    ASSERT_EQ(1u, this->fromPortHistory_dataOut->size());
+    verifyAckPdu(this->getSentPduBuffer(0), TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                 Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 1,
+                 Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED,
+                 Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+}
+
+void CfdpManagerTester::expectNextCycleSendsCancelFin(TransactionSetup& setup, U32 transactionSeq) {
+    this->clearHistory();
+    this->runOneCycle();
+    ASSERT_EQ(1u, this->fromPortHistory_dataOut->size());
+    ASSERT_TRUE(isSentPduType(0, Cfdp::PduTypeEnum::FINISHED)) << "FIN must follow the ACK(EOF)";
+    verifyFinPdu(this->getSentPduBuffer(0), TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                 Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED,
+                 Cfdp::FinDeliveryCode::FIN_DELIVERY_CODE_INCOMPLETE, Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED);
+    EXPECT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state);
+    EXPECT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.receive.sub_state);
+}
+
+void CfdpManagerTester::sendFinAckAndExpectClosed(TransactionSetup& setup, U32 transactionSeq) {
+    const U8 channelId = 0;
+    this->clearHistory();
+    this->sendAckPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_FIN, 1,
+                     Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+    this->component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    EXPECT_EQ(TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED, setup.txn->m_history->txn_stat);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+}
+
+void CfdpManagerTester::expectFinRetransmittedUntilAckLimit(TransactionSetup& setup) {
+    // No ACK(FIN) arrives: the ACK timer must retransmit the FIN and give up at the ACK limit, like any
+    // other Class 2 FIN. Stop before the inactivity timer could fire, so only the ACK timer is exercised.
+    const U8 channelId = 0;
+    const U32 maxCycles = this->component.getInactivityTimerParam(channelId) - 1;
+    this->clearHistory();
+    const U32 finCount = runCyclesCountingSentPdus(setup, Cfdp::PduTypeEnum::FINISHED, maxCycles, maxCycles);
+    U32 nakCount = 0;
+    for (FwSizeType i = 0; i < this->fromPortHistory_dataOut->size(); ++i) {
+        if (isSentPduType(static_cast<FwIndexType>(i), Cfdp::PduTypeEnum::NEGATIVE_ACK)) {
+            ++nakCount;
+        }
+    }
+    EXPECT_EQ(0u, nakCount) << "No NAK may follow an EOF (cancel)";
+    EXPECT_FALSE(setup.txn->m_flags.com.inactivity_fired) << "Only the ACK timer may drive the retransmissions";
+    EXPECT_GE(finCount, 2u) << "FIN for EOF (cancel) must be retransmitted while ACK(FIN) is missing";
+    ASSERT_EVENTS_RxAckLimitReached_SIZE(1);
+    ASSERT_EVENTS_RxAckLimitReached(0, Cfdp::Class::CLASS_2, TEST_GROUND_EID, setup.txn->m_history->seq_num);
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state) << "Transaction must be abandoned at the ACK limit";
+}
+
+void CfdpManagerTester::testClass2RxEofCancelSendsFin() {
+    const U32 transactionSeq = 510;
+    const char* dstFile = "test/ut/output/test_class2_rx_cancel_received.bin";
+    TransactionSetup setup{};
+    startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
+    sendEofCancelAndExpectFinPending(setup, transactionSeq);
+    expectNextCycleSendsEofAck(transactionSeq);
+    expectNextCycleSendsCancelFin(setup, transactionSeq);
+    sendFinAckAndExpectClosed(setup, transactionSeq);
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxEofCancelFinRetransmit() {
+    const U32 transactionSeq = 511;
+    const char* dstFile = "test/ut/output/test_class2_rx_cancel_retx_received.bin";
+    TransactionSetup setup{};
+    startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
+    sendEofCancelAndExpectFinPending(setup, transactionSeq);
+    expectFinRetransmittedUntilAckLimit(setup);
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxEofCancelAfterNakRetries() {
+    // NAK recovery has nearly used up its retries when the sender cancels; the FIN closeout must
+    // still get its own retries
+    const U8 channelId = 0;
+    const U32 transactionSeq = 512;
+    const char* dstFile = "test/ut/output/test_class2_rx_cancel_nak_received.bin";
+    const U32 nakRetries = static_cast<U32>(this->component.getAckLimitParam(channelId)) - 1;
+    ASSERT_GT(static_cast<U32>(this->component.getNackLimitParam(channelId)), nakRetries)
+        << "Test needs NAK recovery to stay below the NAK limit";
+    TransactionSetup setup{};
+    startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
+
+    // The ACK timer drives NAKs for the missing data until one short of the ACK limit
+    this->clearHistory();
+    const U32 maxCycles = this->component.getInactivityTimerParam(channelId) - 1;
+    const U32 nakCount = runCyclesCountingSentPdus(setup, Cfdp::PduTypeEnum::NEGATIVE_ACK, maxCycles, nakRetries);
+    ASSERT_EQ(nakRetries, nakCount);
+
+    sendEofCancelAndExpectFinPending(setup, transactionSeq);
+    expectFinRetransmittedUntilAckLimit(setup);
+    cleanupTestFile(dstFile);
+}
+
 // ----------------------------------------------------------------------
 // Port-Based Transaction Tests
 // ----------------------------------------------------------------------

@@ -444,6 +444,15 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 2 RX handling of a zero-length FileData segment (GHSA-mh5x-2m6h-8267)
     void testClass2RxZeroLengthFileData();
 
+    //! Class 2 RX: EOF (cancel) is answered with ACK(EOF) then FIN, and ACK(FIN) closes the transaction (#6376)
+    void testClass2RxEofCancelSendsFin();
+
+    //! Class 2 RX: the FIN for EOF (cancel) is retransmitted by the ACK timer when ACK(FIN) is missing (#6376)
+    void testClass2RxEofCancelFinRetransmit();
+
+    //! Class 2 RX: EOF (cancel) after NAK retries still gets a full FIN retry budget (#6376)
+    void testClass2RxEofCancelAfterNakRetries();
+
     //! Test multiple transactions in series
     void testMultipleTransactionsInSeries();
 
@@ -880,6 +889,37 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
                                 U8 channelId,
                                 TxnState expectedState,
                                 TransactionSetup& setup);
+
+    //! Start a Class 2 RX transaction and deliver only the first segment of the file
+    void startClass2RxWithPartialFile(const char* dstFile, U32 transactionSeq, TransactionSetup& setup);
+
+    //! Deliver EOF (cancel) and check the EOF-ACK and FIN are pending
+    void sendEofCancelAndExpectFinPending(TransactionSetup& setup, U32 transactionSeq);
+
+    //! Run one 1 Hz cycle and dispatch
+    void runOneCycle();
+
+    //! True if the PDU sent at pduIndex on dataOut has the given type
+    bool isSentPduType(FwIndexType pduIndex, Cfdp::PduTypeEnum::T pduType);
+
+    //! Run cycles while the transaction is in R2, counting sent PDUs of one type
+    //! @return number of PDUs of that type sent (stops at stopAtCount)
+    U32 runCyclesCountingSentPdus(TransactionSetup& setup,
+                                  Cfdp::PduTypeEnum::T pduType,
+                                  U32 maxCycles,
+                                  U32 stopAtCount);
+
+    //! Run one cycle and check it sends exactly the ACK(EOF) for EOF (cancel)
+    void expectNextCycleSendsEofAck(U32 transactionSeq);
+
+    //! Run one cycle and check it sends exactly the FIN for EOF (cancel)
+    void expectNextCycleSendsCancelFin(TransactionSetup& setup, U32 transactionSeq);
+
+    //! Deliver ACK(FIN) and check the transaction closes as cancelled
+    void sendFinAckAndExpectClosed(TransactionSetup& setup, U32 transactionSeq);
+
+    //! Tick until the transaction leaves R2 and check the FIN was retransmitted up to the ACK limit, with no NAK
+    void expectFinRetransmittedUntilAckLimit(TransactionSetup& setup);
 
     //! Setup RX transaction via Metadata PDU and verify initial state
     void setupRxTransaction(const char* srcFile,
