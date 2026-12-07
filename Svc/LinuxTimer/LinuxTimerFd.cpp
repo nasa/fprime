@@ -69,7 +69,8 @@ void LinuxTimer::startTimer(const Fw::TimeInterval& interval) {
         }
         if (-1 == ret) {
             // The read was interrupted by a signal and consumed no expiration, so no tick is
-            // due. The quit flag was checked above, so waiting again cannot miss a shutdown.
+            // due. A quit() already requested was observed above; one that arrives before the
+            // read blocks again is observed at the next expiration, at most one interval later.
             continue;
         }
         Os::RawTime::Status rawTimeStatus = this->m_rawTime.now();

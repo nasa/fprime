@@ -45,6 +45,10 @@ class LinuxTimerTester : public LinuxTimerGTestBase {
     //!
     void interruptedReadTest();
 
+    //! Real expiration after interrupts test
+    //!
+    void realExpirationTest();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports
