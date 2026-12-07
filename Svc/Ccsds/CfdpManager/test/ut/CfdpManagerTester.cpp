@@ -1726,6 +1726,7 @@ void CfdpManagerTester::testClass2RxEofCancelKeepsEarlierError() {
                Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED, 0, dataSize, Cfdp::Class::CLASS_2);
     component.doDispatch();
     ASSERT_EVENTS_RxEofCancelReceived_SIZE(1);
+    ASSERT_EVENTS_RxEofCancelReceived(0, Cfdp::Class::CLASS_2, TEST_GROUND_EID, transactionSeq);
     EXPECT_EQ(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, setup.txn->m_history->txn_stat)
         << "EOF (cancel) must not overwrite an earlier error";
 
