@@ -464,6 +464,30 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 2 RX that never receives metadata removes its temporary file
     void testClass2RxWithoutMetadataRemovesTempFile();
 
+    // ChannelConfig.rx_keep_incomplete: retain (default) and discard, for each way a reception fails
+    void testClass1RxChecksumMismatchRetainsFile();
+    void testClass1RxInactivityRetainsFile();
+    void testClass2RxStalledRetainsFile();
+    void testClass2RxWithoutMetadataRetainsTempFile();
+    void testClass1RxVerifiedFileKeptWhenDiscarding();
+    void testClass1RxFileCreateFailureReportsFailed();
+    void testClass1RxMalformedFileDataRemovesFile();
+    void testClass1RxMalformedFileDataRetainsFile();
+    void testClass1RxMalformedEofRemovesFile();
+    void testClass1RxMalformedEofRetainsFile();
+    void testClass2RxLateMetadataEofSizeMismatchRemovesOnlyTempFile();
+    void testClass2RxLateMetadataEofSizeMismatchRetainsTempFile();
+    void testClass2RxLateMetadataDataPastSizeRemovesOnlyTempFile();
+    void testClass2RxMoveFailedRemovesTempFile();
+    void testClass2RxMoveFailedRetainsTempFile();
+    void testClass2RxReopenAfterMoveFailedRemovesFile();
+    void testClass2RxReopenAfterMoveFailedRetainsFile();
+    void testClass2RxCrcReopenFailedRemovesFile();
+    void testClass2RxCrcReopenFailedRetainsFile();
+    void testClass1RxAbandonRemovesFile();
+    void testClass2RxAbandonRemovesFile();
+    void testClass2RxAbandonRetainsFile();
+
     //! Test multiple transactions in series
     void testMultipleTransactionsInSeries();
 
@@ -882,8 +906,38 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Expect exactly one RX failure event with the given status, no completion, and no file at path
     void expectRxFailedAndRemoved(TxnStatus expectedStatus, const char* path);
 
+    //! Expect exactly one RX failure event with the given status, no completion, and the file still at path
+    void expectRxFailedAndRetained(TxnStatus expectedStatus, const char* path);
+
+    //! Expect a failed reception whose file was retained (KEEP) or removed (DELETE)
+    void expectRxFailedAndDisposed(Cfdp::Keep::T keep, TxnStatus expectedStatus, const char* path);
+
+    //! Set ChannelConfig.rx_keep_incomplete for a channel
+    void setRxKeepIncomplete(U8 channelId, Cfdp::Keep::T keep);
+
     //! Send part of a file, then go quiet until the reception is given up
-    void runRxInactivityCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq);
+    void runRxInactivityCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 2 file data with no Metadata PDU, left until the reception is given up
+    void runRxWithoutMetadataCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 1 reception ended by a File Data (or EOF) PDU that fails to deserialize
+    void runClass1RxMalformedPduCase(bool malformedEof, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Ways a Class 2 reception fails on a late Metadata PDU while its data is in the temporary file
+    enum class LateMetadataFailure { EOF_SIZE_MISMATCH, DATA_PAST_SIZE, MOVE_FAILED };
+
+    //! Class 2 reception that fails on a late Metadata PDU naming an existing file as destination
+    void runClass2RxLateMetadataCase(LateMetadataFailure failure, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 2 reception whose file cannot be reopened after the move to the destination
+    void runClass2RxReopenAfterMoveFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 2 reception whose file cannot be reopened for the checksum pass
+    void runClass2RxCrcReopenFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Reception in progress ended by the AbandonTransaction command
+    void runRxAbandonCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
 
     //! Create test file and verify size matches expected
     void createAndVerifyTestFile(const char* filePath, FwSizeType expectedFileSize, FwSizeType& actualFileSize);
