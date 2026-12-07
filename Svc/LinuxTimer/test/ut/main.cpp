@@ -18,7 +18,7 @@ TEST(Nominal, InterruptedReadTest) {
 }
 
 TEST(Nominal, RealExpirationTest) {
-    TEST_CASE(103.1.1, "Cycle Test");
+    TEST_CASE(103.1.3, "Real Expiration After Interrupts");
     Svc::LinuxTimerTester tester;
     tester.realExpirationTest();
 }
