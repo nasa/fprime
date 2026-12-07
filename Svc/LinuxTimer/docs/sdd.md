@@ -34,7 +34,7 @@ Two implementations are provided; the build selects one based on the target plat
 
 On each tick, the implementation captures a raw timestamp (`Os::RawTime`) and invokes `CycleOut`. The loop checks the mutex-protected quit flag each iteration and returns when it is set.
 
-In the timerfd implementation, a `read()` interrupted by a signal (`EINTR`) consumes no expiration and does not invoke `CycleOut`; the quit flag is still checked, so a signal delivered to the timer thread after `quit()` ends the loop without waiting for the next expiration. A `quit()` that arrives after that check and before the read blocks again is observed at the next expiration, so shutdown latency is bounded by one interval.
+In the timerfd implementation, a `read()` interrupted by a signal (`EINTR`) consumes no expiration and does not invoke `CycleOut`; the quit flag is still checked, so a signal delivered to the timer thread after `quit()` ends the loop without waiting for the next expiration, provided its handler was installed without `SA_RESTART` (a restarted `read()` does not return, so the flag is only seen at the next expiration). Otherwise, and for a `quit()` that arrives after that check and before the read blocks again, the flag is observed at the next expiration, so shutdown latency is bounded by one interval.
 
 ## 4. Usage
 

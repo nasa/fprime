@@ -53,7 +53,7 @@ void LinuxTimerTester ::runCycles() {
     this->m_numCalls = 5;
     this->m_ticks = 0;
     this->component.startTimer(Fw::TimeInterval(1, 0));
-    // runCycles() returns once the handler has quit the timer on the fifth tick
+    // startTimer() returns once the handler has quit the timer on the fifth tick
     ASSERT_EQ(this->m_ticks, static_cast<U32>(5));
 }
 
@@ -114,7 +114,9 @@ void LinuxTimerTester ::realExpirationTest() {
     ASSERT_EQ(::sigaction(SIGUSR1, &action, &previous), 0);
 #endif
 
-    std::thread timerThread([this]() { this->component.startTimer(Fw::TimeInterval(1, 0)); });
+    // A two second interval leaves a ten-fold margin over the ~200 ms interrupt window below, so a
+    // heavily loaded or ThreadSanitizer-slowed runner cannot let a real expiration into it
+    std::thread timerThread([this]() { this->component.startTimer(Fw::TimeInterval(2, 0)); });
 
 #if defined TGT_OS_TYPE_LINUX
     // Every signal here lands before the first expiration, so the timer thread is still blocked
@@ -124,6 +126,12 @@ void LinuxTimerTester ::realExpirationTest() {
         EXPECT_EQ(::pthread_kill(timerThread.native_handle(), SIGUSR1), 0);
     }
 #endif
+
+    // The first expiration is still over a second away, so any tick counted here came from an
+    // interrupt. Without this check the test would pass on the pre-fix loop too: the first EINTR
+    // would tick once, the handler (m_numCalls = 1) would quit, and the next EINTR would end the
+    // loop, for the same final count of one.
+    EXPECT_EQ(this->m_ticks, static_cast<U32>(0));
 
     // The first real expiration ticks and the handler quits the timer; the loop then returns at
     // the following iteration, so the join does not need another interrupt
