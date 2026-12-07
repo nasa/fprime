@@ -232,5 +232,113 @@ Status checkContainment(const char* resolvedPath, const char* allowedDirectory) 
     return VALID;
 }
 
+// Helper: base name of path[0..pathLen) written to baseNameOut.
+static Status baseNameOfLength(const char* path, FwSizeType pathLen, char* baseNameOut, FwSizeType baseNameSize) {
+    FW_ASSERT(path != nullptr);
+    FW_ASSERT(baseNameOut != nullptr);
+
+    // Drop trailing separators
+    FwSizeType end = pathLen;
+    for (; end > 0 && path[end - 1] == '/'; end--) {
+    }
+    if (end == 0) {
+        return INVALID_PATH;
+    }
+    // Back up to the character after the last remaining separator
+    FwSizeType start = end;
+    for (; start > 0 && path[start - 1] != '/'; start--) {
+    }
+    const FwSizeType nameLen = end - start;
+    if (nameLen >= baseNameSize) {
+        return TOO_LONG;
+    }
+    (void)std::memcpy(baseNameOut, &path[start], nameLen);
+    baseNameOut[nameLen] = '\0';
+    return VALID;
+}
+
+// Helper: join directory[0..directoryLen) and name[0..nameLen) into joinedOut.
+static Status joinOfLength(const char* directory,
+                           FwSizeType directoryLen,
+                           const char* name,
+                           FwSizeType nameLen,
+                           char* joinedOut,
+                           FwSizeType joinedSize) {
+    FW_ASSERT(directory != nullptr);
+    FW_ASSERT(name != nullptr);
+    FW_ASSERT(joinedOut != nullptr);
+
+    if (directoryLen == 0) {
+        return INVALID_PATH;
+    }
+    // Drop trailing separators of the directory; nothing left means the root directory
+    FwSizeType dirEnd = directoryLen;
+    for (; dirEnd > 0 && directory[dirEnd - 1] == '/'; dirEnd--) {
+    }
+    // Drop leading separators of the name
+    FwSizeType nameStart = 0;
+    for (; nameStart < nameLen && name[nameStart] == '/'; nameStart++) {
+    }
+    const FwSizeType keptNameLen = nameLen - nameStart;
+    if (keptNameLen == 0) {
+        return INVALID_PATH;
+    }
+    // Compare by subtraction so the sum of the lengths cannot overflow
+    const FwSizeType separatorAndTerminator = 2;
+    if (joinedSize < separatorAndTerminator || dirEnd > joinedSize - separatorAndTerminator ||
+        keptNameLen > joinedSize - separatorAndTerminator - dirEnd) {
+        return TOO_LONG;
+    }
+    (void)std::memcpy(joinedOut, directory, dirEnd);
+    joinedOut[dirEnd] = '/';
+    (void)std::memcpy(&joinedOut[dirEnd + 1], &name[nameStart], keptNameLen);
+    joinedOut[dirEnd + 1 + keptNameLen] = '\0';
+    return VALID;
+}
+
+Status baseName(const char* path, char* baseNameOut, FwSizeType baseNameSize) {
+    FW_ASSERT(path != nullptr);
+    FW_ASSERT(baseNameOut != nullptr);
+
+    const FwSizeType pathLen = Fw::StringUtils::string_length(path, MAX_PATH_LENGTH);
+    if (!isValidCString(pathLen, MAX_PATH_LENGTH)) {
+        return INVALID_PATH;
+    }
+    return baseNameOfLength(path, pathLen, baseNameOut, baseNameSize);
+}
+
+Status baseName(const Fw::ConstStringBase& path, Fw::StringBase& baseNameOut) {
+    // SAFETY: write directly into baseNameOut's internal buffer to avoid a temporary copy.
+    // baseNameOfLength writes only on success and always null-terminates what it writes.
+    char* outBuffer = const_cast<char*>(baseNameOut.toChar());
+    FW_ASSERT(outBuffer != path.toChar());
+    return baseNameOfLength(path.toChar(), static_cast<FwSizeType>(path.length()), outBuffer,
+                            static_cast<FwSizeType>(baseNameOut.getCapacity()));
+}
+
+Status joinPath(const char* directory, const char* name, char* joinedOut, FwSizeType joinedSize) {
+    FW_ASSERT(directory != nullptr);
+    FW_ASSERT(name != nullptr);
+    FW_ASSERT(joinedOut != nullptr);
+
+    const FwSizeType directoryLen = Fw::StringUtils::string_length(directory, MAX_PATH_LENGTH);
+    const FwSizeType nameLen = Fw::StringUtils::string_length(name, MAX_PATH_LENGTH);
+    if (!isValidCString(directoryLen, MAX_PATH_LENGTH) || !isValidCString(nameLen, MAX_PATH_LENGTH)) {
+        return INVALID_PATH;
+    }
+    return joinOfLength(directory, directoryLen, name, nameLen, joinedOut, joinedSize);
+}
+
+Status joinPath(const Fw::ConstStringBase& directory, const Fw::ConstStringBase& name, Fw::StringBase& joinedOut) {
+    // SAFETY: write directly into joinedOut's internal buffer to avoid a temporary copy.
+    // joinOfLength writes only on success and always null-terminates what it writes.
+    char* outBuffer = const_cast<char*>(joinedOut.toChar());
+    FW_ASSERT(outBuffer != directory.toChar());
+    FW_ASSERT(outBuffer != name.toChar());
+    return joinOfLength(directory.toChar(), static_cast<FwSizeType>(directory.length()), name.toChar(),
+                        static_cast<FwSizeType>(name.length()), outBuffer,
+                        static_cast<FwSizeType>(joinedOut.getCapacity()));
+}
+
 }  // namespace FilePathUtils
 }  // namespace Os
