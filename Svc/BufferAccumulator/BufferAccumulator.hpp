@@ -143,18 +143,18 @@ class BufferAccumulator final : public BufferAccumulatorComponentBase {
     //! Handler implementation for bufferSendInFill
     //!
     void bufferSendInFill_handler(const FwIndexType portNum,  //!< The port number
-                                  Fw::Buffer& buffer);
+                                  Fw::Buffer& buffer) override;
 
     //! Handler implementation for bufferSendInReturn
     //!
     void bufferSendInReturn_handler(const FwIndexType portNum,  //!< The port number
-                                    Fw::Buffer& buffer);
+                                    Fw::Buffer& buffer) override;
 
     //! Handler implementation for pingIn
     //!
     void pingIn_handler(const FwIndexType portNum,  //!< The port number
                         U32 key                     //!< Value to return to pinger
-    );
+                        ) override;
 
   private:
     // ----------------------------------------------------------------------
@@ -166,21 +166,21 @@ class BufferAccumulator final : public BufferAccumulatorComponentBase {
     void BA_SetMode_cmdHandler(const FwOpcodeType opCode,             //!< The opcode
                                const U32 cmdSeq,                      //!< The command sequence number
                                const BufferAccumulator_OpState& mode  //!< The mode
-    );
+                               ) override;
 
     //! Implementation for BA_DrainBuffers command handler
     //! Drain the commanded number of buffers
     void BA_DrainBuffers_cmdHandler(const FwOpcodeType opCode, /*!< The opcode*/
                                     const U32 cmdSeq,          /*!< The command sequence number*/
                                     U32 numToDrain,
-                                    const BufferAccumulator_BlockMode& blockMode);
+                                    const BufferAccumulator_BlockMode& blockMode) override;
 
     //! Implementation for BA_SetDrainLimit command handler
     //! Set the maximum number of drained buffers that may be outstanding at once
     void BA_SetDrainLimit_cmdHandler(const FwOpcodeType opCode,  //!< The opcode
                                      const U32 cmdSeq,           //!< The command sequence number
                                      U32 maxOutstanding          //!< The new drain limit
-    );
+                                     ) override;
 
   private:
     // ----------------------------------------------------------------------
