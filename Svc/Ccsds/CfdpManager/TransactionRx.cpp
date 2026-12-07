@@ -708,6 +708,8 @@ void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
                 /* EOF with a non-zero condition code (e.g. cancel): reply with a FIN and wait for ACK(FIN).
                  * The FIN reports the transaction status, which keeps an earlier error if one was recorded.
                  * The FIN closeout starts with a fresh ACK retry count and ACK timer, and no NAK is sent.
+                 * rx.complete here means "no more data wanted", not "file complete": it is what makes
+                 * rAckTimerTick() retransmit the FIN on expiry instead of calling r2Complete() to look for gaps.
                  * All CFDP CC values directly correspond to a Transaction Status of the same numeric value */
                 this->m_flags.rx.complete = true;
                 this->m_flags.rx.send_nak = false;

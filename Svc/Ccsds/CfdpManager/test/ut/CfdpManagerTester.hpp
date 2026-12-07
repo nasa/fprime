@@ -453,6 +453,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Class 2 RX: EOF (cancel) after NAK retries still gets a full FIN retry budget (#6376)
     void testClass2RxEofCancelAfterNakRetries();
 
+    //! Class 2 RX: EOF (cancel) while a NAK is requested but not yet sent; the NAK is dropped (#6376)
+    void testClass2RxEofCancelWithNakPending();
+
+    //! Class 2 RX: the FIN for EOF (cancel) reports an error recorded before the EOF (#6376)
+    void testClass2RxEofCancelKeepsEarlierError();
+
     //! Test multiple transactions in series
     void testMultipleTransactionsInSeries();
 
@@ -912,8 +918,10 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Run one cycle and check it sends exactly the ACK(EOF) for EOF (cancel)
     void expectNextCycleSendsEofAck(U32 transactionSeq);
 
-    //! Run one cycle and check it sends exactly the FIN for EOF (cancel)
-    void expectNextCycleSendsCancelFin(TransactionSetup& setup, U32 transactionSeq);
+    //! Run one cycle and check it sends exactly the FIN for EOF (cancel), carrying the given condition code
+    void expectNextCycleSendsCancelFin(TransactionSetup& setup,
+                                       U32 transactionSeq,
+                                       Cfdp::ConditionCode expectedConditionCode);
 
     //! Deliver ACK(FIN) and check the transaction closes as cancelled
     void sendFinAckAndExpectClosed(TransactionSetup& setup, U32 transactionSeq);

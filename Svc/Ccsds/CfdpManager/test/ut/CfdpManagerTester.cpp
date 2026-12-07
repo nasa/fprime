@@ -1576,14 +1576,16 @@ void CfdpManagerTester::expectNextCycleSendsEofAck(U32 transactionSeq) {
                  Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
 }
 
-void CfdpManagerTester::expectNextCycleSendsCancelFin(TransactionSetup& setup, U32 transactionSeq) {
+void CfdpManagerTester::expectNextCycleSendsCancelFin(TransactionSetup& setup,
+                                                      U32 transactionSeq,
+                                                      Cfdp::ConditionCode expectedConditionCode) {
     this->clearHistory();
     this->runOneCycle();
     ASSERT_EQ(1u, this->fromPortHistory_dataOut->size());
     ASSERT_TRUE(isSentPduType(0, Cfdp::PduTypeEnum::FINISHED)) << "FIN must follow the ACK(EOF)";
     verifyFinPdu(this->getSentPduBuffer(0), TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
-                 Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED,
-                 Cfdp::FinDeliveryCode::FIN_DELIVERY_CODE_INCOMPLETE, Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED);
+                 expectedConditionCode, Cfdp::FinDeliveryCode::FIN_DELIVERY_CODE_INCOMPLETE,
+                 Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED);
     EXPECT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state);
     EXPECT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.receive.sub_state);
 }
@@ -1616,7 +1618,8 @@ void CfdpManagerTester::expectFinRetransmittedUntilAckLimit(TransactionSetup& se
     }
     EXPECT_EQ(0u, nakCount) << "No NAK may follow an EOF (cancel)";
     EXPECT_FALSE(setup.txn->m_flags.com.inactivity_fired) << "Only the ACK timer may drive the retransmissions";
-    EXPECT_GE(finCount, 2u) << "FIN for EOF (cancel) must be retransmitted while ACK(FIN) is missing";
+    EXPECT_EQ(static_cast<U32>(this->component.getAckLimitParam(channelId)), finCount)
+        << "FIN for EOF (cancel) must be retransmitted with a full ACK retry budget";
     ASSERT_EVENTS_RxAckLimitReached_SIZE(1);
     ASSERT_EVENTS_RxAckLimitReached(0, Cfdp::Class::CLASS_2, TEST_GROUND_EID, setup.txn->m_history->seq_num);
     EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state) << "Transaction must be abandoned at the ACK limit";
@@ -1629,7 +1632,7 @@ void CfdpManagerTester::testClass2RxEofCancelSendsFin() {
     startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
     sendEofCancelAndExpectFinPending(setup, transactionSeq);
     expectNextCycleSendsEofAck(transactionSeq);
-    expectNextCycleSendsCancelFin(setup, transactionSeq);
+    expectNextCycleSendsCancelFin(setup, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED);
     sendFinAckAndExpectClosed(setup, transactionSeq);
     cleanupTestFile(dstFile);
 }
@@ -1664,6 +1667,72 @@ void CfdpManagerTester::testClass2RxEofCancelAfterNakRetries() {
 
     sendEofCancelAndExpectFinPending(setup, transactionSeq);
     expectFinRetransmittedUntilAckLimit(setup);
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxEofCancelWithNakPending() {
+    // The ACK timer has just asked for a NAK (sent on the next cycle) when the sender cancels; that
+    // NAK must not go out
+    const U8 channelId = 0;
+    const U32 transactionSeq = 513;
+    const char* dstFile = "test/ut/output/test_class2_rx_cancel_nak_pending_received.bin";
+    TransactionSetup setup{};
+    startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
+
+    this->clearHistory();
+    const U32 maxCycles = this->component.getInactivityTimerParam(channelId) - 1;
+    bool nakPending = false;
+    for (U32 cycle = 0; (cycle < maxCycles) && !nakPending; ++cycle) {
+        this->runOneCycle();
+        nakPending = setup.txn->m_flags.rx.send_nak;
+    }
+    ASSERT_TRUE(nakPending) << "Test needs a NAK requested but not yet sent";
+    ASSERT_EQ(0u, this->fromPortHistory_dataOut->size()) << "No NAK may have been sent yet";
+
+    sendEofCancelAndExpectFinPending(setup, transactionSeq);
+    expectFinRetransmittedUntilAckLimit(setup);
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxEofCancelKeepsEarlierError() {
+    // An error recorded before the EOF (cancel) is the one the FIN reports
+    const U8 channelId = 0;
+    const U32 transactionSeq = 514;
+    const U16 dataSize = 16;
+    const FileSize farOffset = 4096;
+    const char* srcFile = "/ground/test_class2_rx_cancel_err_source.bin";
+    const char* dstFile = "test/ut/output/test_class2_rx_cancel_err_received.bin";
+    U8 data[dataSize] = {};
+    memset(data, 0x5A, sizeof(data));
+    cleanupTestFile(dstFile);
+
+    // FileData before Metadata, past the size the Metadata then declares: file size error
+    this->clearHistory();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, farOffset, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    TransactionSetup setup{};
+    setup.txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, setup.txn);
+    const Fw::String tempFile = setup.txn->m_history->fnames.dst_filename;
+    this->clearHistory();
+    sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, dataSize, srcFile,
+                    dstFile, Cfdp::Class::CLASS_2, 1);
+    component.doDispatch();
+    ASSERT_EQ(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, setup.txn->m_history->txn_stat);
+
+    this->clearHistory();
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED, 0, dataSize, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    ASSERT_EVENTS_RxEofCancelReceived_SIZE(1);
+    EXPECT_EQ(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, setup.txn->m_history->txn_stat)
+        << "EOF (cancel) must not overwrite an earlier error";
+
+    expectNextCycleSendsEofAck(transactionSeq);
+    expectNextCycleSendsCancelFin(setup, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_FILE_SIZE_ERROR);
+
+    cleanupTestFile(tempFile.toChar());
     cleanupTestFile(dstFile);
 }
 

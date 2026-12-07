@@ -212,6 +212,16 @@ TEST(Transaction, Class2RxEofCancelAfterNakRetries) {
     tester.testClass2RxEofCancelAfterNakRetries();
 }
 
+TEST(Transaction, Class2RxEofCancelWithNakPending) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelWithNakPending();
+}
+
+TEST(Transaction, Class2RxEofCancelKeepsEarlierError) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelKeepsEarlierError();
+}
+
 TEST(Transaction, MultipleTransactionsInSeries) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testMultipleTransactionsInSeries();
