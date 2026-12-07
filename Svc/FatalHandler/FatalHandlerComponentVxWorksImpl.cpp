@@ -20,7 +20,7 @@ namespace Svc {
 void FatalHandlerComponentImpl::FatalReceive_handler(const FwIndexType portNum,
                                                      FwEventIdType Id,
                                                      const Fw::LogBuffer& args) {
-    Fw::Logger::log("FATAL %d handled.\n", Id, 0, 0, 0, 0, 0);
+    Fw::Logger::log("FATAL %" PRI_FwEventIdType " handled.\n", Id, 0, 0, 0, 0, 0);
     taskSuspend(0);
 }
 
