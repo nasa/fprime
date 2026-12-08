@@ -275,40 +275,13 @@ the same serialized framework types and limits, including `FwBuffSizeType`,
 `FwOpcodeType`, `FwEventIdType`, `FwChanIdType`, the `Fw::Time` fields, and
 `FW_COM_BUFFER_MAX_SIZE`. GenericHub requires `FW_PORT_SERIALIZATION`.
 
-## Event and telemetry wiring
-
-A deployment can send its events and telemetry through the hub in one of two
-ways. In both, the hub must not be a direct event or telemetry sink of the
-allocator connected to its `allocate` port; see
-[Allocation failure](#allocation-failure).
-
-### Direct forwarding
-
-Components connect their event and telemetry ports to `eventIn` and `tlmIn`,
-and the remote hub re-emits each call on `eventOut` and `tlmOut`. This needs no
-event manager or telemetry database, and so no extra thread, on the sending
-deployment. Use the explicit form of the pattern connections and leave out the
-hub's allocator, because the plain form (`event connections instance hub`)
-connects every instance, including the allocator:
+To use the event and telemetry pattern connections, include the hub in the
+corresponding topology specifiers:
 
 ```text
-event connections instance hub { componentA, componentB }
-telemetry connections instance hub { componentA, componentB }
+event connections instance hub
+telemetry connections instance hub
 ```
-
-`eventIn` and `tlmIn` forward on the calling thread, and event severity is
-forwarded unchanged. A `FATAL` event from the sending deployment therefore
-reaches the event manager of the receiving deployment as a `FATAL`, which
-triggers the receiving deployment's fatal handling.
-
-### Local event manager and telemetry database
-
-Each deployment keeps its own event manager and telemetry database, and sends
-their output packets through the hub's `serialIn` ports; the receiving
-deployment routes the matching `serialOut` ports to its downlink path. The
-packets are sent from the event manager's and telemetry database's own threads,
-so the hub's allocator can use the plain pattern connections to them. Fatal
-handling stays in the deployment that raised the event.
 
 ## Idiosyncrasies
 
@@ -332,11 +305,10 @@ Size the pool for the worst case: the capacity of every queue downstream of
 `toBufferDriver`, plus buffers held by the driver, plus one per thread that can
 call the hub's input ports concurrently.
 
-The allocator must not send its own events or telemetry directly into the hub
-it serves. `Svc::BufferManager` emits them from guarded ports, so the hub would
-call back into `allocate` on the same thread while the allocator's lock is
-held, which fails a `FW_ASSERT` in the mutex. See
-[Event and telemetry wiring](#event-and-telemetry-wiring).
+When the hub is the event or telemetry sink of the `Svc::BufferManager` on its
+`allocate` port, the message is not dropped: the buffer manager reports through
+the hub from its guarded ports, the hub calls back into `allocate` on the same
+thread, and the buffer manager's mutex fails a `FW_ASSERT`.
 
 The hub is not itself an event source or telemetry database. Its `eventOut`
 and `tlmOut` ports still need to be wired to the deployment's event manager and
@@ -375,4 +347,4 @@ The following diagrams show progressively more detail:
 | 2023-06-09 | Added telemetry and event helpers |
 | 2026-07-09 | Documented command routing, current configuration constants, buffer-driver interfaces, framing, and buffer lifecycle |
 | 2026-09-29 | Documented threading, command index pairing, cross-deployment type agreement, silent receive drops, and allocation failure |
-| 2026-12-07 | Allocation failure drops the message instead of asserting; documented event and telemetry wiring |
+| 2026-12-07 | Allocation failure drops the message instead of asserting |
