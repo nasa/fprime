@@ -13,8 +13,9 @@ namespace Os {
 
 //! \brief Utility for canonicalizing file paths and checking directory containment
 //!
-//! Provides standalone functions for resolving relative paths (collapsing `.` and `..` segments)
-//! and verifying that a resolved path falls within an allowed directory prefix.
+//! Provides standalone functions for resolving relative paths (collapsing `.` and `..` segments),
+//! verifying that a resolved path falls within an allowed directory prefix, and taking the base
+//! name of a path or joining a directory and a name. No function allocates memory.
 //! These utilities can be used independently of SandboxedFile for any path-validation need.
 //!
 namespace FilePathUtils {
@@ -93,6 +94,40 @@ Status resolveDirectoryFromCwd(const char* path, char* resolvedOut, FwSizeType r
 //! \return VALID if contained, OUTSIDE_SANDBOX or INVALID_PATH otherwise
 //!
 Status checkContainment(const char* resolvedPath, const char* allowedDirectory);
+
+//! \brief Get the base name (final component) of a path
+//!
+//! Purely textual: the base name is the text after the last `/`, ignoring any
+//! trailing `/` separators, so `/data/file.bin`, `/data/file.bin/` and
+//! `/data/file.bin//` all give `file.bin`. A path without a `/` is its own base
+//! name. `.` and `..` are not interpreted. No memory is allocated. The output
+//! is written only on success.
+//!
+//! \param path: input path string
+//! \param baseNameOut: output string (must not be the same object as path)
+//! \return VALID on success; INVALID_PATH if the path is empty or consists only
+//!         of `/` separators; TOO_LONG if the base name does not fit in baseNameOut
+//!
+Status baseName(const Fw::ConstStringBase& path, Fw::StringBase& baseNameOut);
+
+//! \brief Join a directory and a name as `<directory>/<name>`
+//!
+//! Purely textual: exactly one `/` separates the two parts. Trailing `/`
+//! separators of the directory are dropped, so `/data`, `/data/` and `/data//`
+//! joined with `file.bin` all give `/data/file.bin`; a directory made only of
+//! `/` is the root and gives `/file.bin`. The name must be relative: a name
+//! starting with `/` is rejected, so the result is always below the directory.
+//! The name is copied unchanged (it may contain `/` after its first character).
+//! No memory is allocated. The output is written only on success.
+//!
+//! \param directory: directory part
+//! \param name: name part
+//! \param joinedOut: output string (must not be the same object as either input)
+//! \return VALID on success; INVALID_PATH if the directory is empty, or the name
+//!         is empty or starts with `/`; TOO_LONG if the joined
+//!         path does not fit in joinedOut
+//!
+Status joinPath(const Fw::ConstStringBase& directory, const Fw::ConstStringBase& name, Fw::StringBase& joinedOut);
 
 }  // namespace FilePathUtils
 }  // namespace Os

@@ -232,5 +232,76 @@ Status checkContainment(const char* resolvedPath, const char* allowedDirectory) 
     return VALID;
 }
 
+Status baseName(const Fw::ConstStringBase& path, Fw::StringBase& baseNameOut) {
+    const char* const in = path.toChar();
+    // SAFETY: write directly into baseNameOut's internal buffer to avoid a temporary copy.
+    // The buffer is written only on success and is always null-terminated.
+    char* const out = const_cast<char*>(baseNameOut.toChar());
+    FW_ASSERT(in != nullptr);
+    FW_ASSERT(out != nullptr);
+    FW_ASSERT(out != in);
+
+    // Drop trailing separators
+    FwSizeType end = static_cast<FwSizeType>(path.length());
+    for (FwSizeType i = end; (i > 0) && (in[i - 1] == '/'); i--) {
+        end = i - 1;
+    }
+    if (end == 0) {
+        return INVALID_PATH;
+    }
+    // Back up to the character after the last remaining separator
+    FwSizeType start = end;
+    for (FwSizeType i = end; (i > 0) && (in[i - 1] != '/'); i--) {
+        start = i - 1;
+    }
+    const FwSizeType nameLen = end - start;
+    if (nameLen >= static_cast<FwSizeType>(baseNameOut.getCapacity())) {
+        return TOO_LONG;
+    }
+    (void)std::memcpy(out, &in[start], nameLen);
+    out[nameLen] = '\0';
+    return VALID;
+}
+
+Status joinPath(const Fw::ConstStringBase& directory, const Fw::ConstStringBase& name, Fw::StringBase& joinedOut) {
+    const char* const dirIn = directory.toChar();
+    const char* const nameIn = name.toChar();
+    // SAFETY: write directly into joinedOut's internal buffer to avoid a temporary copy.
+    // The buffer is written only on success and is always null-terminated.
+    char* const out = const_cast<char*>(joinedOut.toChar());
+    FW_ASSERT(dirIn != nullptr);
+    FW_ASSERT(nameIn != nullptr);
+    FW_ASSERT(out != nullptr);
+    FW_ASSERT(out != dirIn);
+    FW_ASSERT(out != nameIn);
+
+    const FwSizeType directoryLen = static_cast<FwSizeType>(directory.length());
+    if (directoryLen == 0) {
+        return INVALID_PATH;
+    }
+    // Drop trailing separators of the directory; nothing left means the root directory
+    FwSizeType dirEnd = directoryLen;
+    for (FwSizeType i = directoryLen; (i > 0) && (dirIn[i - 1] == '/'); i--) {
+        dirEnd = i - 1;
+    }
+    // The name must be non-empty and relative
+    const FwSizeType nameLen = static_cast<FwSizeType>(name.length());
+    if ((nameLen == 0) || (nameIn[0] == '/')) {
+        return INVALID_PATH;
+    }
+    // Compare by subtraction so the sum of the lengths cannot overflow
+    const FwSizeType capacity = static_cast<FwSizeType>(joinedOut.getCapacity());
+    const FwSizeType separatorAndTerminator = 2;
+    if ((capacity < separatorAndTerminator) || (dirEnd > (capacity - separatorAndTerminator)) ||
+        (nameLen > (capacity - separatorAndTerminator - dirEnd))) {
+        return TOO_LONG;
+    }
+    (void)std::memcpy(out, dirIn, dirEnd);
+    out[dirEnd] = '/';
+    (void)std::memcpy(&out[dirEnd + 1], nameIn, nameLen);
+    out[dirEnd + 1 + nameLen] = '\0';
+    return VALID;
+}
+
 }  // namespace FilePathUtils
 }  // namespace Os

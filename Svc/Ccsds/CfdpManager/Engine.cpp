@@ -1245,7 +1245,17 @@ void Engine::handleNotKeepFile(Transaction* txn) {
             // If move directory is defined attempt move
             moveDir = m_manager->getMoveDirParam(txn->getChannelId());
             if (moveDir.length() > 0) {
-                fileStatus = Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), moveDir.toChar());
+                Fw::String moveName;
+                Fw::String moveDest;
+                // Destination is <moveDir>/<base name of the source file>
+                if ((Os::FilePathUtils::baseName(txn->m_history->fnames.src_filename, moveName) ==
+                     Os::FilePathUtils::VALID) &&
+                    (Os::FilePathUtils::joinPath(moveDir, moveName, moveDest) == Os::FilePathUtils::VALID)) {
+                    fileStatus =
+                        Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), moveDest.toChar());
+                } else {
+                    fileStatus = Os::FileSystem::INVALID_PATH;
+                }
                 if (fileStatus != Os::FileSystem::OP_OK) {
                     m_manager->log_WARNING_LO_FailKeepFileMove(txn->m_history->fnames.src_filename, moveDir,
                                                                fileStatus);
@@ -1265,8 +1275,17 @@ void Engine::handleNotKeepFile(Transaction* txn) {
                 // If fail directory is defined attempt move
                 failDir = m_manager->getFailDirParam(txn->getChannelId());
                 if (failDir.length() > 0) {
-                    fileStatus =
-                        Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), failDir.toChar());
+                    Fw::String failName;
+                    Fw::String failDest;
+                    // Destination is <failDir>/<base name of the source file>
+                    if ((Os::FilePathUtils::baseName(txn->m_history->fnames.src_filename, failName) ==
+                         Os::FilePathUtils::VALID) &&
+                        (Os::FilePathUtils::joinPath(failDir, failName, failDest) == Os::FilePathUtils::VALID)) {
+                        fileStatus =
+                            Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), failDest.toChar());
+                    } else {
+                        fileStatus = Os::FileSystem::INVALID_PATH;
+                    }
                     if (fileStatus != Os::FileSystem::OP_OK) {
                         m_manager->log_WARNING_LO_FailPollFileMove(txn->m_history->fnames.src_filename, failDir,
                                                                    fileStatus);
