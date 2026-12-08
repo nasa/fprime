@@ -67,6 +67,12 @@ void LinuxTimer::startTimer(const Fw::TimeInterval& interval) {
             (void)::close(fd);
             return;
         }
+        if (-1 == ret) {
+            // The read was interrupted by a signal and consumed no expiration, so no tick is
+            // due. A quit() already requested was observed above; one that arrives before the
+            // read blocks again is observed at the next expiration, at most one interval later.
+            continue;
+        }
         Os::RawTime::Status rawTimeStatus = this->m_rawTime.now();
         if ((rawTimeStatus != Os::RawTime::Status::OP_OK) && !this->m_rawTimeErrorLogged) {
             // Latch the report so a persistent failure does not flood the console at the timer rate
