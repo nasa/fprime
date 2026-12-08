@@ -202,6 +202,31 @@ TEST(Transaction, Class2RxZeroLengthFileData) {
     tester.testClass2RxZeroLengthFileData();
 }
 
+TEST(Transaction, Class2RxEofCancelSendsFin) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelSendsFin();
+}
+
+TEST(Transaction, Class2RxEofCancelFinRetransmit) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelFinRetransmit();
+}
+
+TEST(Transaction, Class2RxEofCancelAfterNakRetries) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelAfterNakRetries();
+}
+
+TEST(Transaction, Class2RxEofCancelWithNakPending) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelWithNakPending();
+}
+
+TEST(Transaction, Class2RxEofCancelKeepsEarlierError) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelKeepsEarlierError();
+}
+
 TEST(Transaction, Class1RxChecksumMismatchRemovesFile) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass1RxChecksumMismatchRemovesFile();

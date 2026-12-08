@@ -724,10 +724,17 @@ void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
                 static_cast<U8>(ConditionCode::CONDITION_CODE_NO_ERROR)) {
                 this->r2Complete(true); /* CFDP_R2_Complete() will change state */
             } else {
-                /* All CFDP CC values directly correspond to a Transaction Status of the same numeric value */
-                this->m_engine->setTxnStatus(
-                    this, static_cast<TxnStatus>(static_cast<I32>(this->m_state_data.receive.r2.eof_cc)));
-                this->r2Reset();
+                /* EOF with a non-zero condition code (e.g. cancel): reply with a FIN and wait for ACK(FIN).
+                 * The FIN reports the transaction status, which keeps an earlier error if one was recorded.
+                 * The FIN closeout starts with a fresh ACK retry count and ACK timer, and no NAK is sent.
+                 * rx.complete here means "no more data wanted", not "file complete": it is what makes
+                 * rAckTimerTick() retransmit the FIN on expiry instead of calling r2Complete() to look for gaps.
+                 * All CFDP CC values directly correspond to a Transaction Status of the same numeric value */
+                this->m_flags.rx.complete = true;
+                this->m_flags.rx.send_nak = false;
+                this->m_state_data.receive.r2.acknak_count = 0;
+                this->m_engine->armAckTimer(this);
+                this->r2SetFinTxnStatus(static_cast<TxnStatus>(static_cast<I32>(this->m_state_data.receive.r2.eof_cc)));
             }
         } else {
             /* bad EOF sent? */
