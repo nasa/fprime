@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-07T21:08:49Z",
+  "generated_at": "2026-12-08T21:09:03Z",
   "ref": "devel",
-  "commit": "4edc239527d259d1bbac26dd2991ec7a92205db9",
-  "passed": 1,
+  "commit": "2954641add36fc3d1be1a6b7ee5c3849a0ed262f",
+  "passed": 2,
   "failed": 0,
-  "skipped": 15,
+  "skipped": 14,
   "checks": [
     {
       "id": "D1",
@@ -147,9 +147,9 @@
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
       "module": "/home/runner/work/fprime/fprime/Fw/Comp",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no unit-test sources found"
+      "detail": "2 dependency module(s) checked"
     }
   ]
 }
