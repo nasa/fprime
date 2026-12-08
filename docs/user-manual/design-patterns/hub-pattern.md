@@ -69,8 +69,10 @@ port.
   buffer-driver interface expected by GenericHub.
 - Wire command ports with the same indices on both hubs; the index is how a
   command response finds its originator.
-- Size the hub's buffer pool for the worst case. GenericHub asserts when
-  allocation fails.
+- Size the hub's buffer pool for the worst case. GenericHub drops the message
+  when allocation fails.
+- Do not send the events or telemetry of the hub's own buffer manager directly
+  into that hub. See the GenericHub SDD for the supported wirings.
 - Monitor the link outside the hub. GenericHub reports no transport errors and
   silently drops invalid received messages.
 

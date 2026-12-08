@@ -57,6 +57,16 @@ TEST(Invalid, TestDeserializationGuards) {
     tester.test_invalid_deserialization_paths();
 }
 
+TEST(OffNominal, TestAllocationEmpty) {
+    Svc::GenericHubTester tester;
+    tester.test_allocation_failure(Svc::GenericHubTester::AllocationMode::EMPTY);
+}
+
+TEST(OffNominal, TestAllocationUndersized) {
+    Svc::GenericHubTester tester;
+    tester.test_allocation_failure(Svc::GenericHubTester::AllocationMode::UNDERSIZED);
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);

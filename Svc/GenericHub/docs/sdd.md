@@ -275,13 +275,40 @@ the same serialized framework types and limits, including `FwBuffSizeType`,
 `FwOpcodeType`, `FwEventIdType`, `FwChanIdType`, the `Fw::Time` fields, and
 `FW_COM_BUFFER_MAX_SIZE`. GenericHub requires `FW_PORT_SERIALIZATION`.
 
-To use the event and telemetry pattern connections, include the hub in the
-corresponding topology specifiers:
+## Event and telemetry wiring
+
+A deployment can send its events and telemetry through the hub in one of two
+ways. In both, the hub must not be a direct event or telemetry sink of the
+allocator connected to its `allocate` port; see
+[Allocation failure](#allocation-failure).
+
+### Direct forwarding
+
+Components connect their event and telemetry ports to `eventIn` and `tlmIn`,
+and the remote hub re-emits each call on `eventOut` and `tlmOut`. This needs no
+event manager or telemetry database, and so no extra thread, on the sending
+deployment. Use the explicit form of the pattern connections and leave out the
+hub's allocator, because the plain form (`event connections instance hub`)
+connects every instance, including the allocator:
 
 ```text
-event connections instance hub
-telemetry connections instance hub
+event connections instance hub { componentA, componentB }
+telemetry connections instance hub { componentA, componentB }
 ```
+
+`eventIn` and `tlmIn` forward on the calling thread, and event severity is
+forwarded unchanged. A `FATAL` event from the sending deployment therefore
+reaches the event manager of the receiving deployment as a `FATAL`, which
+triggers the receiving deployment's fatal handling.
+
+### Local event manager and telemetry database
+
+Each deployment keeps its own event manager and telemetry database, and sends
+their output packets through the hub's `serialIn` ports; the receiving
+deployment routes the matching `serialOut` ports to its downlink path. The
+packets are sent from the event manager's and telemetry database's own threads,
+so the hub's allocator can use the plain pattern connections to them. Fatal
+handling stays in the deployment that raised the event.
 
 ## Idiosyncrasies
 
@@ -291,12 +318,27 @@ that handling around or within the component. Received messages with an
 invalid type, size, or port index, or for an unconnected output port, are
 dropped without an event or telemetry.
 
-GenericHub does not check the buffer returned by `allocate`. If the allocator
-returns an invalid buffer (for example, `Svc::BufferManager` with no free
-buffer of sufficient size), serialization fails a `FW_ASSERT`. Size the pool for
-the worst case: the capacity of every queue downstream of `toBufferDriver`,
-plus buffers held by the driver, plus one per thread that can call the hub's
-input ports concurrently.
+### Allocation failure
+
+If `allocate` returns an invalid buffer (for example, `Svc::BufferManager` with
+no free buffer of sufficient size) or a buffer smaller than requested, the hub
+drops the message. It emits no event or telemetry of its own; with
+`Svc::BufferManager` the drop is visible through the `NoBuffsAvailable` event
+and the `NoBuffs` channel. A buffer that is valid but too small is returned
+through `deallocate`. A `bufferIn` buffer is still returned through
+`bufferInReturn`. A dropped `cmdDispIn` command is answered on the matching
+`cmdRespOut` port with `EXECUTION_ERROR`, the command's opcode, and the
+dispatch context as the sequence number.
+
+Size the pool for the worst case: the capacity of every queue downstream of
+`toBufferDriver`, plus buffers held by the driver, plus one per thread that can
+call the hub's input ports concurrently.
+
+The allocator must not send its own events or telemetry directly into the hub
+it serves. `Svc::BufferManager` emits them from guarded ports, so the hub would
+call back into `allocate` on the same thread while the allocator's lock is
+held, which fails a `FW_ASSERT` in the mutex. See
+[Event and telemetry wiring](#event-and-telemetry-wiring).
 
 The hub is not itself an event source or telemetry database. Its `eventOut`
 and `tlmOut` ports still need to be wired to the deployment's event manager and
@@ -311,6 +353,9 @@ telemetry database, respectively.
 | GENHUB-003 | The GenericHub shall deserialize incoming transport buffers to output port and buffer calls. | Unit test |
 | GENHUB-004 | The GenericHub shall work with another GenericHub to send port and buffer calls. | Unit test |
 | GENHUB-005 | The GenericHub shall forward command dispatches and command responses between deployments. | Unit test |
+| GENHUB-006 | The GenericHub shall drop a message, without asserting, when `allocate` returns a buffer that is invalid or too small for it. | Unit test |
+| GENHUB-007 | The GenericHub shall return a valid but too-small buffer through `deallocate`, and shall return a `bufferIn` buffer through `bufferInReturn` when its message is dropped. | Unit test |
+| GENHUB-008 | The GenericHub shall respond `EXECUTION_ERROR` on the matching `cmdRespOut` port when it drops a `cmdDispIn` command. | Unit test |
 
 ## Example formations
 
@@ -333,3 +378,4 @@ The following diagrams show progressively more detail:
 | 2023-06-09 | Added telemetry and event helpers |
 | 2026-07-09 | Documented command routing, current configuration constants, buffer-driver interfaces, framing, and buffer lifecycle |
 | 2026-09-29 | Documented threading, command index pairing, cross-deployment type agreement, silent receive drops, and allocation failure |
+| 2026-12-07 | Allocation failure drops the message instead of asserting; documented event and telemetry wiring |

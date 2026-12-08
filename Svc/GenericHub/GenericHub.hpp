@@ -13,6 +13,7 @@
 #ifndef Svc_GenericHub_HPP
 #define Svc_GenericHub_HPP
 
+#include "Fw/Types/SuccessEnumAc.hpp"
 #include "Svc/GenericHub/GenericHubComponentAc.hpp"
 
 namespace Svc {
@@ -121,7 +122,8 @@ class GenericHub final : public GenericHubComponentBase {
                           ) override;
 
     // Helpers and members
-    void send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size);
+    //! Frame and send a message; returns FAILURE when the message was dropped for lack of a transport buffer
+    Fw::Success send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size);
 };
 
 }  // end namespace Svc

@@ -28,11 +28,20 @@ GenericHub::GenericHub(const char* const compName) : GenericHubComponentBase(com
 
 GenericHub::~GenericHub() {}
 
-void GenericHub::send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size) {
+Fw::Success GenericHub::send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size) {
     FW_ASSERT(data != nullptr);
     Fw::SerializeStatus status;
+    const FwSizeType needed = size + sizeof(U32) + sizeof(U32) + sizeof(FwBuffSizeType);
     // Buffer to send and a buffer used to write to it
-    Fw::Buffer outgoing = allocate_out(0, static_cast<U32>(size + sizeof(U32) + sizeof(U32) + sizeof(FwBuffSizeType)));
+    Fw::Buffer outgoing = allocate_out(0, needed);
+    // Allocation can fail at runtime (e.g. pool exhausted): drop the message
+    if (!outgoing.isValid()) {
+        return Fw::Success::FAILURE;
+    }
+    if (outgoing.getSize() < needed) {
+        deallocate_out(0, outgoing);
+        return Fw::Success::FAILURE;
+    }
     auto serialize = outgoing.getSerializer();
     // Write data to our buffer
     status = serialize.serializeFrom(static_cast<U32>(type));
@@ -43,6 +52,7 @@ void GenericHub::send_data(const HubType type, const FwIndexType port, const U8*
     FW_ASSERT(status == Fw::FW_SERIALIZE_OK, static_cast<FwAssertArgType>(status));
     outgoing.setSize(serialize.getSize());
     toBufferDriver_out(0, outgoing);
+    return Fw::Success::SUCCESS;
 }
 
 // ----------------------------------------------------------------------
@@ -50,7 +60,7 @@ void GenericHub::send_data(const HubType type, const FwIndexType port, const U8*
 // ----------------------------------------------------------------------
 
 void GenericHub::bufferIn_handler(const FwIndexType portNum, Fw::Buffer& fwBuffer) {
-    this->send_data(HUB_TYPE_BUFFER, portNum, fwBuffer.getData(), fwBuffer.getSize());
+    (void)this->send_data(HUB_TYPE_BUFFER, portNum, fwBuffer.getData(), fwBuffer.getSize());
     bufferInReturn_out(portNum, fwBuffer);
 }
 
@@ -74,7 +84,20 @@ void GenericHub ::cmdDispIn_handler(FwIndexType portNum, Fw::ComBuffer& data, U3
     FW_ASSERT(status == Fw::FW_SERIALIZE_OK, static_cast<FwAssertArgType>(status));
     FwSizeType size = serializer.getSize();
 
-    this->send_data(HUB_TYPE_CMD_DISP, portNum, buffer, size);
+    if ((this->send_data(HUB_TYPE_CMD_DISP, portNum, buffer, size) != Fw::Success::SUCCESS) &&
+        this->isConnected_cmdRespOut_OutputPort(portNum)) {
+        // Fail the dropped command back to its sender; opcode stays 0 if the packet is too short to hold one
+        FwPacketDescriptorType descriptor = 0;
+        FwOpcodeType opCode = 0;
+        Fw::ExternalSerializeBuffer command(data.getBuffAddr(), data.getSize());
+        status = command.setBuffLen(data.getSize());
+        FW_ASSERT(status == Fw::FW_SERIALIZE_OK, static_cast<FwAssertArgType>(status));
+        status = command.deserializeTo(descriptor);
+        if (status == Fw::FW_SERIALIZE_OK) {
+            (void)command.deserializeTo(opCode);
+        }
+        this->cmdRespOut_out(portNum, opCode, context, Fw::CmdResponse::EXECUTION_ERROR);
+    }
 }
 
 void GenericHub ::cmdRespIn_handler(FwIndexType portNum,
@@ -94,7 +117,7 @@ void GenericHub ::cmdRespIn_handler(FwIndexType portNum,
     FW_ASSERT(status == Fw::SerializeStatus::FW_SERIALIZE_OK);
     FwSizeType size = serializer.getSize();
 
-    this->send_data(HUB_TYPE_CMD_RESP, portNum, buffer, size);
+    (void)this->send_data(HUB_TYPE_CMD_RESP, portNum, buffer, size);
 }
 
 void GenericHub::fromBufferDriver_handler(const FwIndexType portNum, Fw::Buffer& fwBuffer) {
@@ -276,7 +299,7 @@ void GenericHub::eventIn_handler(const FwIndexType portNum,
     status = serializer.serializeFrom(args);
     FW_ASSERT(status == Fw::SerializeStatus::FW_SERIALIZE_OK);
     FwSizeType size = serializer.getSize();
-    this->send_data(HubType::HUB_TYPE_EVENT, portNum, buffer, size);
+    (void)this->send_data(HubType::HUB_TYPE_EVENT, portNum, buffer, size);
 }
 
 void GenericHub::tlmIn_handler(const FwIndexType portNum, FwChanIdType id, Fw::Time& timeTag, Fw::TlmBuffer& val) {
@@ -291,7 +314,7 @@ void GenericHub::tlmIn_handler(const FwIndexType portNum, FwChanIdType id, Fw::T
     status = serializer.serializeFrom(val);
     FW_ASSERT(status == Fw::SerializeStatus::FW_SERIALIZE_OK);
     FwSizeType size = serializer.getSize();
-    this->send_data(HubType::HUB_TYPE_CHANNEL, portNum, buffer, size);
+    (void)this->send_data(HubType::HUB_TYPE_CHANNEL, portNum, buffer, size);
 }
 
 // ----------------------------------------------------------------------
@@ -301,7 +324,7 @@ void GenericHub::tlmIn_handler(const FwIndexType portNum, FwChanIdType id, Fw::T
 void GenericHub::serialIn_handler(FwIndexType portNum,         /*!< The port number*/
                                   Fw::LinearBufferBase& Buffer /*!< The serialization buffer*/
 ) {
-    send_data(HUB_TYPE_PORT, portNum, Buffer.getBuffAddr(), Buffer.getSize());
+    (void)send_data(HUB_TYPE_PORT, portNum, Buffer.getBuffAddr(), Buffer.getSize());
 }
 
 }  // end namespace Svc
