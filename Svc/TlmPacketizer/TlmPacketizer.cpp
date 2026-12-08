@@ -851,17 +851,24 @@ Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, 
 }
 
 void TlmPacketizer::missingChannel(FwChanIdType id) {
-    // search to see if missing channel has already been sent
-    for (FwChanIdType slot = 0; slot < TLMPACKETIZER_MAX_MISSING_TLM_CHECK; slot++) {
-        // if it's been checked, return
-        if (this->m_missTlmCheck[slot].checked and (this->m_missTlmCheck[slot].id == id)) {
-            return;
-        } else if (not this->m_missTlmCheck[slot].checked) {
-            this->m_missTlmCheck[slot].checked = true;
-            this->m_missTlmCheck[slot].id = id;
-            this->log_WARNING_LO_NoChan(id);
-            return;
+    bool reported = false;
+    {
+        Os::ScopeLock lock(this->m_lock);
+        // search to see if missing channel has already been sent
+        for (FwChanIdType slot = 0; slot < TLMPACKETIZER_MAX_MISSING_TLM_CHECK; slot++) {
+            // if it's been checked, stop
+            if (this->m_missTlmCheck[slot].checked and (this->m_missTlmCheck[slot].id == id)) {
+                break;
+            } else if (not this->m_missTlmCheck[slot].checked) {
+                this->m_missTlmCheck[slot].checked = true;
+                this->m_missTlmCheck[slot].id = id;
+                reported = true;
+                break;
+            }
         }
+    }
+    if (reported){
+        this->log_WARNING_LO_NoChan(id);
     }
 }
 
