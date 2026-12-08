@@ -113,17 +113,18 @@ Status baseName(const Fw::ConstStringBase& path, Fw::StringBase& baseNameOut);
 //! \brief Join a directory and a name as `<directory>/<name>`
 //!
 //! Purely textual: exactly one `/` separates the two parts. Trailing `/`
-//! separators of the directory and leading `/` separators of the name are
-//! dropped, so `/data`, `/data/` and `/data//` joined with `file.bin` all give
-//! `/data/file.bin`; a directory made only of `/` is the root and gives
-//! `/file.bin`. The name is otherwise copied unchanged (it may contain `/`).
+//! separators of the directory are dropped, so `/data`, `/data/` and `/data//`
+//! joined with `file.bin` all give `/data/file.bin`; a directory made only of
+//! `/` is the root and gives `/file.bin`. The name must be relative: a name
+//! starting with `/` is rejected, so the result is always below the directory.
+//! The name is copied unchanged (it may contain `/` after its first character).
 //! No memory is allocated. The output is written only on success.
 //!
 //! \param directory: directory part
 //! \param name: name part
 //! \param joinedOut: output string (must not be the same object as either input)
 //! \return VALID on success; INVALID_PATH if the directory is empty, or the name
-//!         is empty or consists only of `/` separators; TOO_LONG if the joined
+//!         is empty or starts with `/`; TOO_LONG if the joined
 //!         path does not fit in joinedOut
 //!
 Status joinPath(const Fw::ConstStringBase& directory, const Fw::ConstStringBase& name, Fw::StringBase& joinedOut);

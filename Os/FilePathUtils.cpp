@@ -284,27 +284,22 @@ Status joinPath(const Fw::ConstStringBase& directory, const Fw::ConstStringBase&
     for (FwSizeType i = directoryLen; (i > 0) && (dirIn[i - 1] == '/'); i--) {
         dirEnd = i - 1;
     }
-    // Drop leading separators of the name
+    // The name must be non-empty and relative
     const FwSizeType nameLen = static_cast<FwSizeType>(name.length());
-    FwSizeType nameStart = 0;
-    for (FwSizeType i = 0; (i < nameLen) && (nameIn[i] == '/'); i++) {
-        nameStart = i + 1;
-    }
-    const FwSizeType keptNameLen = nameLen - nameStart;
-    if (keptNameLen == 0) {
+    if ((nameLen == 0) || (nameIn[0] == '/')) {
         return INVALID_PATH;
     }
     // Compare by subtraction so the sum of the lengths cannot overflow
     const FwSizeType capacity = static_cast<FwSizeType>(joinedOut.getCapacity());
     const FwSizeType separatorAndTerminator = 2;
     if ((capacity < separatorAndTerminator) || (dirEnd > (capacity - separatorAndTerminator)) ||
-        (keptNameLen > (capacity - separatorAndTerminator - dirEnd))) {
+        (nameLen > (capacity - separatorAndTerminator - dirEnd))) {
         return TOO_LONG;
     }
     (void)std::memcpy(out, dirIn, dirEnd);
     out[dirEnd] = '/';
-    (void)std::memcpy(&out[dirEnd + 1], &nameIn[nameStart], keptNameLen);
-    out[dirEnd + 1 + keptNameLen] = '\0';
+    (void)std::memcpy(&out[dirEnd + 1], nameIn, nameLen);
+    out[dirEnd + 1 + nameLen] = '\0';
     return VALID;
 }
 

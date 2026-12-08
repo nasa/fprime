@@ -368,13 +368,9 @@ TEST_F(FilePathUtilsJoinPathTest, ValidJoins) {
         {".", "file.bin", "./file.bin"},                            // "." is not interpreted
         {"..", "file.bin", "../file.bin"},                          // ".." is not interpreted
         {"/data//archive", "file.bin", "/data//archive/file.bin"},  // interior separators are kept
-        {"/data", "/file.bin", "/data/file.bin"},                   // leading separator of the name is dropped
-        {"/data/", "//file.bin", "/data/file.bin"},                 // separators on both sides collapse to one
-        {"/data//", "///file.bin", "/data/file.bin"},
-        {"/", "/file.bin", "/file.bin"},
-        {"/data", "sub/file.bin", "/data/sub/file.bin"},  // name may contain separators
-        {"/data", "file.bin/", "/data/file.bin/"},        // trailing separator of the name is kept
-        {"d", "f", "d/f"},                                // shortest parts
+        {"/data", "sub/file.bin", "/data/sub/file.bin"},            // name may contain separators
+        {"/data", "file.bin/", "/data/file.bin/"},                  // trailing separator of the name is kept
+        {"d", "f", "d/f"},                                          // shortest parts
     };
     for (const PathCase& testCase : cases) {
         Fw::FileNameString joined("previous");
@@ -393,7 +389,13 @@ TEST_F(FilePathUtilsJoinPathTest, InvalidParts) {
         {"", "", nullptr},          // both empty
         {"/data", "", nullptr},     // empty name
         {"/data", "/", nullptr},    // name made only of separators
-        {"/data", "//", nullptr},  {"/", "/", nullptr}, {"//", "//", nullptr},
+        {"/data", "//", nullptr},
+        {"/", "/", nullptr},
+        {"//", "//", nullptr},
+        {"/data", "/file.bin", nullptr},  // name starting with a separator is rejected
+        {"/data/", "//file.bin", nullptr},
+        {"/", "/file.bin", nullptr},
+        {"/data", "/etc/passwd", nullptr},  // absolute name would leave the directory
     };
     for (const PathCase& testCase : cases) {
         Fw::FileNameString joined("previous");
