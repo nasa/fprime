@@ -357,25 +357,9 @@ void GenericHubTester ::test_allocation_failure(AllocationMode mode) {
     fromPortHistory_bufferInReturn->clear();
     this->assert_send_dropped(mode);
 
-    // A dropped command is failed back on the matching port with its opcode and context
-    const FwIndexType port = 1;
-    const FwOpcodeType opCode = 0x3A56BF8C;
     Fw::ComBuffer command;
-    ASSERT_EQ(Fw::FW_SERIALIZE_OK, command.serializeFrom(static_cast<FwPacketDescriptorType>(0)));
-    ASSERT_EQ(Fw::FW_SERIALIZE_OK, command.serializeFrom(opCode));
-    invoke_to_cmdDispIn(port, command, 279);
-    ASSERT_from_cmdRespOut_SIZE(1);
-    ASSERT_from_cmdRespOut(0, opCode, 279, Fw::CmdResponse::EXECUTION_ERROR);
-    ASSERT_EQ(m_cmdRespOutPort, port);
-    fromPortHistory_cmdRespOut->clear();
-    this->assert_send_dropped(mode);
-
-    // A command too short to hold an opcode is failed back with opcode 0
-    command.resetSer();
-    invoke_to_cmdDispIn(port, command, 280);
-    ASSERT_from_cmdRespOut_SIZE(1);
-    ASSERT_from_cmdRespOut(0, 0, 280, Fw::CmdResponse::EXECUTION_ERROR);
-    fromPortHistory_cmdRespOut->clear();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, command.serializeFrom(static_cast<U32>(0x3A56BF8C)));
+    invoke_to_cmdDispIn(1, command, 279);
     this->assert_send_dropped(mode);
 
     // The hub recovers once the allocator can serve requests again
@@ -537,11 +521,6 @@ void GenericHubTester ::connectPorts() {
     // cmdRespOut
     for (FwIndexType i = 0; i < this->componentOut.getNum_cmdRespOut_OutputPorts(); i++) {
         this->componentOut.set_cmdRespOut_OutputPort(i, this->get_from_cmdRespOut(i));
-    }
-
-    // cmdRespOut of the sending hub, used when a command is dropped
-    for (FwIndexType i = 0; i < this->componentIn.getNum_cmdRespOut_OutputPorts(); i++) {
-        this->componentIn.set_cmdRespOut_OutputPort(i, this->get_from_cmdRespOut(i));
     }
 
     // toBufferDriver

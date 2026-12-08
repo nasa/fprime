@@ -326,9 +326,7 @@ drops the message. It emits no event or telemetry of its own; with
 `Svc::BufferManager` the drop is visible through the `NoBuffsAvailable` event
 and the `NoBuffs` channel. A buffer that is valid but too small is returned
 through `deallocate`. A `bufferIn` buffer is still returned through
-`bufferInReturn`. A dropped `cmdDispIn` command is answered on the matching
-`cmdRespOut` port with `EXECUTION_ERROR`, the command's opcode, and the
-dispatch context as the sequence number.
+`bufferInReturn`. A dropped `cmdDispIn` command produces no command response.
 
 Size the pool for the worst case: the capacity of every queue downstream of
 `toBufferDriver`, plus buffers held by the driver, plus one per thread that can
@@ -355,7 +353,6 @@ telemetry database, respectively.
 | GENHUB-005 | The GenericHub shall forward command dispatches and command responses between deployments. | Unit test |
 | GENHUB-006 | The GenericHub shall drop a message, without asserting, when `allocate` returns a buffer that is invalid or too small for it. | Unit test |
 | GENHUB-007 | The GenericHub shall return a valid but too-small buffer through `deallocate`, and shall return a `bufferIn` buffer through `bufferInReturn` when its message is dropped. | Unit test |
-| GENHUB-008 | The GenericHub shall respond `EXECUTION_ERROR` on the matching `cmdRespOut` port when it drops a `cmdDispIn` command. | Unit test |
 
 ## Example formations
 
