@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 21:16:32</td>
+      <td>2026-12-08 21:11:55</td>
     </tr>
   </table>
 </div>
@@ -71,13 +71,13 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l48">Os::ConditionVariableCommon&lt;Os::Stub::Mutex::StubConditionVariable&gt;::~ConditionVariableCommon() (line 48)</a></td><td>called 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l45">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::ConditionVariableCommon() (line 45)</a></td><td>called 4196 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l45">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::ConditionVariableCommon() (line 45)</a></td><td>called 4352 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l128">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::getHandle() (line 128)</a></td><td>called 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l118">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::notify() (line 118)</a></td><td>called 315734 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l123">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::notifyAll() (line 123)</a></td><td>called 24 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l102">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::pend(Os::MutexCommon&lt;Os::Ut::Mutex::UtMutex&gt;&amp;) (line 102)</a></td><td>called 19 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l111">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::wait(Os::MutexCommon&lt;Os::Ut::Mutex::UtMutex&gt;&amp;) (line 111)</a></td><td>called 12 times</td><td>80.0%</td></tr>
-    <tr><td><a href="#l48">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::~ConditionVariableCommon() (line 48)</a></td><td>called 4196 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l118">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::notify() (line 118)</a></td><td>called 389143 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l123">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::notifyAll() (line 123)</a></td><td>called 84 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l102">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::pend(Os::MutexCommon&lt;Os::Ut::Mutex::UtMutex&gt;&amp;) (line 102)</a></td><td>called 21 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l111">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::wait(Os::MutexCommon&lt;Os::Ut::Mutex::UtMutex&gt;&amp;) (line 111)</a></td><td>called 14 times</td><td>80.0%</td></tr>
+    <tr><td><a href="#l48">Os::ConditionVariableCommon&lt;Os::Ut::Mutex::UtConditionVariable&gt;::~ConditionVariableCommon() (line 48)</a></td><td>called 4352 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -403,7 +403,7 @@
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4196</td>
+      <td class="linecount coveredLine">4352</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">ConditionVariableCommon</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -424,7 +424,7 @@
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4197</td>
+      <td class="linecount coveredLine">4353</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">~</span><span class="n">ConditionVariableCommon</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -802,7 +802,7 @@
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="k">typename</span><span class="w"> </span><span class="nc">ConditionVariableCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">Status</span><span class="w"> </span><span class="n">ConditionVariableCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">pend</span><span class="p">(</span><span class="n">Os</span><span class="o">::</span><span class="n">Mutex</span><span class="o">&amp;</span><span class="w"> </span><span class="n">mutex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -811,14 +811,14 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">4/4</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 6 times.</div>
-            <div class="takenBranch">&check; Branch 2 taken 13 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 7 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 14 times.</div>
             <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">21</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_lock</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_lock</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -839,14 +839,14 @@
       <td class="lineno"><a id="l106" href="#l106">106</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">17</td>
+      <td class="linecount coveredLine">19</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_lock</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="o">&amp;</span><span class="n">mutex</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l107" href="#l107">107</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">17</td>
+      <td class="linecount coveredLine">19</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">pend</span><span class="p">(</span><span class="n">mutex</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -874,21 +874,21 @@
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConditionVariableCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">wait</span><span class="p">(</span><span class="n">Os</span><span class="o">::</span><span class="n">Mutex</span><span class="o">&amp;</span><span class="w"> </span><span class="n">mutex</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l112" href="#l112">112</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">Status</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">pend</span><span class="p">(</span><span class="n">mutex</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l113" href="#l113">113</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Status</span><span class="o">::</span><span class="n">OP_OK</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="n">PlatformPointerCastType</span><span class="o">&gt;</span><span class="p">(</span><span class="k">this</span><span class="p">)),</span></td>
     </tr>
     <tr class="source-line">
@@ -902,7 +902,7 @@
       <td class="lineno"><a id="l115" href="#l115">115</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -923,21 +923,21 @@
       <td class="lineno"><a id="l118" href="#l118">118</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">315734</td>
+      <td class="linecount coveredLine">389143</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConditionVariableCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">notify</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l119" href="#l119">119</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">315734</td>
+      <td class="linecount coveredLine">389143</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">notify</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l120" href="#l120">120</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">315734</td>
+      <td class="linecount coveredLine">389143</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -958,21 +958,21 @@
       <td class="lineno"><a id="l123" href="#l123">123</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">24</td>
+      <td class="linecount coveredLine">84</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConditionVariableCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">notifyAll</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l124" href="#l124">124</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">24</td>
+      <td class="linecount coveredLine">84</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">notifyAll</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l125" href="#l125">125</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">24</td>
+      <td class="linecount coveredLine">84</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

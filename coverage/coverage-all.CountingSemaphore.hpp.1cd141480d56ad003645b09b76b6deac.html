@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-07 21:16:32</td>
+      <td>2026-12-08 21:11:55</td>
     </tr>
   </table>
 </div>
@@ -70,13 +70,13 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l60">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::CountingSemaphoreCommon(unsigned int) (line 60)</a></td><td>called 2590 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l60">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::CountingSemaphoreCommon(unsigned int) (line 60)</a></td><td>called 2586 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l86">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::getHandle() (line 86)</a></td><td>called 3 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l81">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::post() (line 81)</a></td><td>called 227157 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l76">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::tryWait() (line 76)</a></td><td>called 224143 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l81">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::post() (line 81)</a></td><td>called 179175 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l76">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::tryWait() (line 76)</a></td><td>called 178980 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l66">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::wait() (line 66)</a></td><td>called 1046 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l71">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::waitTimeout(Fw::TimeInterval const&amp;) (line 71)</a></td><td>called 9 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l63">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::~CountingSemaphoreCommon() (line 63)</a></td><td>called 2590 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l63">Os::CountingSemaphoreCommon&lt;Os::Ut::CountingSemaphore::UtCountingSemaphore&gt;::~CountingSemaphoreCommon() (line 63)</a></td><td>called 2586 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -507,7 +507,7 @@
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2590</td>
+      <td class="linecount coveredLine">2586</td>
       <td class="src coveredLine"><span class="n">CountingSemaphoreCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">CountingSemaphoreCommon</span><span class="p">(</span><span class="n">U32</span><span class="w"> </span><span class="n">initial_count</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">m_delegate</span><span class="p">(</span><span class="n">initial_count</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -528,7 +528,7 @@
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2590</td>
+      <td class="linecount coveredLine">2586</td>
       <td class="src coveredLine"><span class="n">CountingSemaphoreCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::~</span><span class="n">CountingSemaphoreCommon</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -619,14 +619,14 @@
       <td class="lineno"><a id="l76" href="#l76">76</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">224143</td>
+      <td class="linecount coveredLine">178980</td>
       <td class="src coveredLine"><span class="k">typename</span><span class="w"> </span><span class="nc">CountingSemaphoreCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">Status</span><span class="w"> </span><span class="n">CountingSemaphoreCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">tryWait</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">224143</td>
+      <td class="linecount coveredLine">178980</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">tryWait</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -654,14 +654,14 @@
       <td class="lineno"><a id="l81" href="#l81">81</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">227157</td>
+      <td class="linecount coveredLine">179175</td>
       <td class="src coveredLine"><span class="k">typename</span><span class="w"> </span><span class="nc">CountingSemaphoreCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">Status</span><span class="w"> </span><span class="n">CountingSemaphoreCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="k">post</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l82" href="#l82">82</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">227157</td>
+      <td class="linecount coveredLine">179175</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="k">post</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
