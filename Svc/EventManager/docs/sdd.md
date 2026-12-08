@@ -35,7 +35,8 @@ Port Data Type | Name | Direction | Kind | Usage
 -------------- | ---- | --------- | ---- | -----
 [`Fw::Log`](../../../Fw/Log/docs/sdd.md) | LogRecv | Input | Synchronous | Receive events from components
 [`Fw::Com`](../../../Fw/Log/docs/sdd.md) | PktSend | Output | n/a | Send event packets to external user
-[`Svc::FatalEvent`](../../../Svc/Fatal/docs/sdd.md) | FatalAnnounce | Output | n/a | Send the FATAL event ID and serialized arguments
+[`Svc::FatalEvent`](../../../Svc/Fatal/docs/sdd.md) | FatalAnnounce | Output | n/a | Send the FATAL event ID; used when `FatalAnnounceWithArgs` is not connected
+[`Svc::FatalEventWithArgs`](../../../Svc/Fatal/docs/sdd.md) | FatalAnnounceWithArgs | Output | n/a | Send the FATAL event ID and serialized arguments
 [`Svc::Sched`](../../../Svc/Sched/docs/sdd.md) | run | Input | Synchronous | Rate group driven telemetry updates
 n/a | runInternal | Internal | Asynchronous (`hook` overflow behavior) | Performs the `run` work on the component thread; at most one message queued
 [`Svc::Ping`](../../../Svc/Ping/docs/sdd.md) | pingIn | Input | Asynchronous | Ping input from health checker
@@ -70,9 +71,13 @@ the F´ ground format and sent out using the `PktSend` port.
 
 #### 3.2.2 Fatal Announce
 
-When `EventManager` receives a FATAL event, it calls `FatalAnnounce` if the port is connected. The call passes the
-event ID and its serialized arguments (`Fw::LogBuffer`), so the handler can record diagnostic details before taking
-action such as resetting the system.
+When `EventManager` receives a FATAL event, it announces it on exactly one port:
+
+1. If `FatalAnnounceWithArgs` is connected, it calls that port with the event ID and its serialized arguments
+   (`Fw::LogBuffer`), so the handler can record diagnostic details before taking action such as resetting the system.
+2. Otherwise, if `FatalAnnounce` is connected, it calls that port with the event ID only.
+
+`FatalAnnounce` is never called when `FatalAnnounceWithArgs` is connected.
 
 #### 3.2.3 Dropped Event Reporting
 
@@ -112,6 +117,7 @@ Date | Description
 10/28/2015 | Added FATAL announce port
 12/1/2020 | Removed event buffers and post-filter
 6/27/2026 | Added EventsDropped telemetry channel and rate group port
+12/7/2026 | Added FatalAnnounceWithArgs port carrying the FATAL event arguments
 
 
 

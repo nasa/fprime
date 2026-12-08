@@ -1,14 +1,23 @@
-# Svc::FatalEvent Port
+# Svc::FatalEvent and Svc::FatalEventWithArgs Ports
 
 ## 1. Introduction
 
-The `Svc::FatalEvent` port announces a FATAL event with its ID and serialized arguments.
+The `Svc::FatalEvent` port announces a FATAL event with its ID. The `Svc::FatalEventWithArgs` port announces a FATAL
+event with its ID and serialized arguments.
 
 ## 2. Design
 
 ### 2.1 Context
 
 #### 2.1.1 Port Arguments
+
+`Svc::FatalEvent`:
+
+| Argument | Type | Description |
+| --- | --- | --- |
+| `Id` | `FwEventIdType` | ID of the FATAL event. |
+
+`Svc::FatalEventWithArgs`:
 
 | Argument | Type | Description |
 | --- | --- | --- |
@@ -24,7 +33,7 @@ No serializables.
 Date | Description
 ---- | -----------
 10/28/2015 |  Initial Version
-11/30/2026 | Added serialized FATAL event arguments to the port.
+12/7/2026 | Added the `Svc::FatalEventWithArgs` port carrying the serialized FATAL event arguments.
 
 
 

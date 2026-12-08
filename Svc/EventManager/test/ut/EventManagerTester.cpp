@@ -23,7 +23,8 @@ EventManagerTester::EventManagerTester(Svc::EventManager& inst)
     : Svc::EventManagerGTestBase("testerbase", 100),
       m_impl(inst),
       m_receivedPacket(false),
-      m_receivedFatalEvent(false) {}
+      m_receivedFatalEvent(false),
+      m_receivedFatalEventWithArgs(false) {}
 
 EventManagerTester::~EventManagerTester() {
     this->m_impl.deinit();
@@ -37,12 +38,19 @@ void EventManagerTester::from_PktSend_handler(const FwIndexType portNum,  //!< T
     this->m_receivedPacket = true;
 }
 
-void EventManagerTester::from_FatalAnnounce_handler(
+void EventManagerTester::from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
+                                                    FwEventIdType Id            //!< The ID of the FATAL event
+) {
+    this->m_receivedFatalEvent = true;
+    this->m_fatalID = Id;
+}
+
+void EventManagerTester::from_FatalAnnounceWithArgs_handler(
     const FwIndexType portNum,  //!< The port number
     FwEventIdType Id,           //!< The ID of the FATAL event
     const Fw::LogBuffer& args   //!< Serialized arguments of the FATAL event
 ) {
-    this->m_receivedFatalEvent = true;
+    this->m_receivedFatalEventWithArgs = true;
     this->m_fatalID = Id;
     this->m_fatalArgs = args;
 }
@@ -352,7 +360,7 @@ void EventManagerTester::runFilterDump() {
     ASSERT_EVENTS_SEVERITY_FILTER_STATE(5, FilterSeverity::DIAGNOSTIC, true);
 }
 
-void EventManagerTester::runEventFatal() {
+void EventManagerTester::runEventFatal(bool withArgs) {
     Fw::LogBuffer buff;
     U32 val = 10;
     FwEventIdType id = 29;
@@ -369,10 +377,13 @@ void EventManagerTester::runEventFatal() {
 
     // should not have received packet
     ASSERT_FALSE(this->m_receivedPacket);
-    // should have seen event port
-    ASSERT_TRUE(this->m_receivedFatalEvent);
+    // should have seen exactly one of the FATAL announce ports
+    ASSERT_EQ(this->m_receivedFatalEventWithArgs, withArgs);
+    ASSERT_EQ(this->m_receivedFatalEvent, not withArgs);
     ASSERT_EQ(this->m_fatalID, id);
-    ASSERT_EQ(this->m_fatalArgs, buff);
+    if (withArgs) {
+        ASSERT_EQ(this->m_fatalArgs, buff);
+    }
     // dispatch message
     this->m_impl.doDispatch();
     // should have received packet
