@@ -156,7 +156,25 @@ TEST(EventManagerTest, FatalTesting) {
     // connect ports
     connectPorts(impl, tester);
 
-    tester.runEventFatal();
+    tester.runEventFatal(false);
+}
+
+TEST(EventManagerTest, FatalWithArgsTesting) {
+    TEST_CASE(100.2.3, "Off-Nominal FATAL processing with event arguments");
+
+    Svc::EventManager impl("EventManager");
+
+    impl.init(10, 0);
+
+    Svc::EventManagerTester tester(impl);
+
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+    impl.set_FatalAnnounceWithArgs_OutputPort(0, tester.get_from_FatalAnnounceWithArgs(0));
+
+    tester.runEventFatal(true);
 }
 
 int main(int argc, char* argv[]) {
