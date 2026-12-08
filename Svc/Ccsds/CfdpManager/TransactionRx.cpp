@@ -68,7 +68,7 @@ Transaction::Transaction(Channel* channel, U8 channelId, Engine* engine, CfdpMan
       m_foffs(0),
       m_fd(),
       m_crc(),
-      m_keep(Cfdp::Keep::KEEP),
+      m_keep(Cfdp::Keep::DELETE),
       m_chan_num(channelId),  // Initialize from parameter
       m_priority(0),
       m_initType(TransactionInitType::INIT_BY_COMMAND),
@@ -93,7 +93,9 @@ void Transaction::reset() {
     this->m_txn_class = Cfdp::Class::CLASS_1;
     this->m_fsize = 0;
     this->m_foffs = 0;
-    this->m_keep = Cfdp::Keep::KEEP;
+    // Receive transactions take their keep value from ChannelConfig.rx_keep_incomplete in
+    // startRxTransaction(); transmit transactions set their own in initTxFile().
+    this->m_keep = Cfdp::Keep::DELETE;
     this->m_priority = 0;
     this->m_initType = TransactionInitType::INIT_BY_COMMAND;
     this->m_crc = CFDP::Checksum(0);
@@ -320,6 +322,12 @@ void Transaction::rTick(I32* cont /* unused */) {
          * wakes up or if the network delivers severely delayed PDUs at
          * some future point, then they will be seen as spurious.  They
          * will no longer be associable with this transaction at all */
+        if ((this->m_state == TxnState::TXN_STATE_R1) || (this->m_state == TxnState::TXN_STATE_R2)) {
+            /* the reception never finished: report it as failed and dispose of its file per
+             * ChannelConfig.rx_keep_incomplete before the slot is recycled */
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
+            this->m_engine->finishTransaction(this, true);
+        }
         this->m_chan->recycleTransaction(this);
 
         /* NOTE: this must be the last thing in here.  Do not use txn after this */
@@ -374,9 +382,11 @@ void Transaction::rInit() {
         if (this->m_state == TxnState::TXN_STATE_R2) {
             this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
         } else {
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
             this->r1Reset();
         }
     } else {
+        this->m_flags.rx.file_created = true;
         this->m_state_data.receive.sub_state = RxSubState::RX_SUB_STATE_FILEDATA;
     }
 }
@@ -496,6 +506,7 @@ Status::T Transaction::rProcessFd(const Fw::Buffer& buffer) {
     if (deserStatus != Fw::FW_SERIALIZE_OK) {
         this->m_cfdpManager->log_WARNING_LO_FailFileDataPduDeserialization(this->getChannelId(),
                                                                            static_cast<I32>(deserStatus));
+        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_PROTOCOL_ERROR);
         ret = Cfdp::Status::ERROR;
     }
 
@@ -642,6 +653,7 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
         // Bad EOF, reset transaction
         this->m_cfdpManager->log_WARNING_LO_FailEofPduDeserialization(this->getChannelId(),
                                                                       static_cast<I32>(deserStatus));
+        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_PROTOCOL_ERROR);
         this->r1Reset();
         return;
     }
@@ -657,9 +669,16 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
             if (this->rCheckCrc(crc) == Cfdp::Status::SUCCESS) {
                 /* successfully processed the file */
                 this->m_keep = Cfdp::Keep::KEEP; /* save the file */
+            } else {
+                /* rCheckCrc() generates the event; fail the transaction so it is reported failed */
+                this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
             }
-            /* if file failed to process, there's nothing to do. CFDP_R_CheckCrc() generates an event on failure */
         }
+    } else if (ret == Cfdp::Status::REC_PDU_FSIZE_MISMATCH_ERROR) {
+        /* rSubstateRecvEof() generates the event */
+        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
+    } else {
+        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_PROTOCOL_ERROR);
     }
 
     /* after exit, always reset since we are done */
@@ -705,10 +724,17 @@ void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
                 static_cast<U8>(ConditionCode::CONDITION_CODE_NO_ERROR)) {
                 this->r2Complete(true); /* CFDP_R2_Complete() will change state */
             } else {
-                /* All CFDP CC values directly correspond to a Transaction Status of the same numeric value */
-                this->m_engine->setTxnStatus(
-                    this, static_cast<TxnStatus>(static_cast<I32>(this->m_state_data.receive.r2.eof_cc)));
-                this->r2Reset();
+                /* EOF with a non-zero condition code (e.g. cancel): reply with a FIN and wait for ACK(FIN).
+                 * The FIN reports the transaction status, which keeps an earlier error if one was recorded.
+                 * The FIN closeout starts with a fresh ACK retry count and ACK timer, and no NAK is sent.
+                 * rx.complete here means "no more data wanted", not "file complete": it is what makes
+                 * rAckTimerTick() retransmit the FIN on expiry instead of calling r2Complete() to look for gaps.
+                 * All CFDP CC values directly correspond to a Transaction Status of the same numeric value */
+                this->m_flags.rx.complete = true;
+                this->m_flags.rx.send_nak = false;
+                this->m_state_data.receive.r2.acknak_count = 0;
+                this->m_engine->armAckTimer(this);
+                this->r2SetFinTxnStatus(static_cast<TxnStatus>(static_cast<I32>(this->m_state_data.receive.r2.eof_cc)));
             }
         } else {
             /* bad EOF sent? */
@@ -736,6 +762,7 @@ void Transaction::r1SubstateRecvFileData(const Fw::Buffer& buffer) {
         // Bad file data PDU, reset transaction
         this->m_cfdpManager->log_WARNING_LO_FailFileDataPduDeserialization(this->getChannelId(),
                                                                            static_cast<I32>(deserStatus));
+        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_PROTOCOL_ERROR);
         this->r1Reset();
         return;
     }
@@ -868,7 +895,7 @@ Status::T Transaction::rSubstateSendNak() {
             status = this->m_engine->sendNak(this, nakPdu);
             if (status == Cfdp::Status::SUCCESS) {
                 this->m_flags.rx.fd_nak_sent = true;
-                this->m_cfdpManager->addSentNakSegmentRequests(this->m_chan_num, gapCount);
+                this->m_cfdpManager->addSentNakSegmentRequests(this->m_chan_num, nakPdu.getNumSegments());
             }
         }
     } else {
@@ -1098,6 +1125,8 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
                                                                         this->m_state_data.receive.r2.eof_size);
                 this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
                 this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
+                // The data is still in the temp file: dispose of that, never the Metadata destination
+                this->m_history->fnames.dst_filename = fname;
                 success = false;
             }
         }
@@ -1112,6 +1141,7 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
                 this->m_state_data.receive.max_recv_end, this->m_fsize);
             this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
             this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
+            this->m_history->fnames.dst_filename = fname;
             success = false;
         }
 
@@ -1126,6 +1156,7 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
                     this->m_history->fnames.dst_filename, fileSysStatus);
                 this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
                 this->m_cfdpManager->incrementFaultFileRename(this->m_chan_num);
+                this->m_history->fnames.dst_filename = fname;
                 success = false;
             } else {
                 // File was successfully renamed, open for writing

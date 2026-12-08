@@ -236,18 +236,17 @@ Fw::SerializeStatus TlvList::fromSerialBuffer(Fw::SerialBufferBase& serialBuffer
     // Clear existing TLVs
     this->m_numTlv = 0;
 
-    // Decode TLVs until buffer is exhausted or max count reached
-    while (serialBuffer.getDeserializeSizeLeft() > 0 && this->m_numTlv < MaxTlv) {
+    // Decode TLVs until the buffer is exhausted. Any TLV that fails to decode, or any data left
+    // once the list is full, rejects the whole list.
+    while (serialBuffer.getDeserializeSizeLeft() > 0) {
+        if (this->m_numTlv >= MaxTlv) {
+            this->m_numTlv = 0;
+            return Fw::FW_DESERIALIZE_SIZE_MISMATCH;
+        }
         status = this->m_tlvs[this->m_numTlv].fromSerialBuffer(serialBuffer);
         if (status != Fw::FW_SERIALIZE_OK) {
-            // If we fail to decode a TLV, stop (could be end of buffer or invalid data)
-            // Only return error if we haven't successfully decoded any TLVs yet
-            if (this->m_numTlv == 0) {
-                return status;
-            } else {
-                // We've decoded some TLVs successfully, so consider this a success
-                break;
-            }
+            this->m_numTlv = 0;
+            return status;
         }
         this->m_numTlv++;
     }

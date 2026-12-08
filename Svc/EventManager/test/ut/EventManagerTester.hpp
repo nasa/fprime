@@ -24,7 +24,7 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
     void runFilterIdNominal();
     void runFilterDump();
     void runFilterInvalidCommands();
-    void runEventFatal();
+    void runEventFatal(bool withArgs);
     void runDroppedTelemetry();
     void runFileDump();
     void runFileDumpErrors();
@@ -37,6 +37,10 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
     void from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
                                     FwEventIdType Id            //!< The ID of the FATAL event
                                     ) override;
+    void from_FatalAnnounceWithArgs_handler(const FwIndexType portNum,  //!< The port number
+                                            FwEventIdType Id,           //!< The ID of the FATAL event
+                                            const Fw::LogBuffer& args   //!< Serialized arguments of the FATAL event
+                                            ) override;
 
     Svc::EventManager& m_impl;
 
@@ -44,7 +48,9 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
     Fw::ComBuffer m_sentPacket;
 
     bool m_receivedFatalEvent;
+    bool m_receivedFatalEventWithArgs;
     FwEventIdType m_fatalID;
+    Fw::LogBuffer m_fatalArgs;
 
     void runWithFilters(Fw::LogSeverity filter);
 
