@@ -31,6 +31,7 @@
 // ======================================================================
 
 #include <string.h>
+#include <limits>
 #include <new>
 
 #include <Fw/FPrimeBasicTypes.hpp>
@@ -43,6 +44,39 @@
 namespace Svc {
 namespace Ccsds {
 namespace Cfdp {
+
+namespace {
+
+// Chunks per transaction, one entry per channel, from CfdpCfg.hpp
+constexpr U32 RX_CHUNKS_PER_TRANSACTION[] = CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION;
+constexpr U32 TX_CHUNKS_PER_TRANSACTION[] = CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION;
+
+//! Smallest RX list that can request every gap: a NAK PDU built from a full list requests
+//! at most (entries - 1) gaps after the first tracked chunk (see Transaction::rSubstateSendNak)
+constexpr U32 MIN_RX_CHUNKS_PER_TRANSACTION = 2;
+constexpr U32 MIN_TX_CHUNKS_PER_TRANSACTION = 1;
+
+//! True if every entry can size a chunk list (minCount to the ChunkIdx maximum)
+template <FwSizeType N>
+constexpr bool chunkCountsValid(const U32 (&counts)[N], U32 minCount) {
+    for (FwSizeType i = 0; i < N; i++) {
+        if ((counts[i] < minCount) || (counts[i] > std::numeric_limits<ChunkIdx>::max())) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static_assert(FW_NUM_ARRAY_ELEMENTS(RX_CHUNKS_PER_TRANSACTION) >= static_cast<FwSizeType>(NumChannels),
+              "CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION needs an entry for each of NumChannels channels");
+static_assert(FW_NUM_ARRAY_ELEMENTS(TX_CHUNKS_PER_TRANSACTION) >= static_cast<FwSizeType>(NumChannels),
+              "CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION needs an entry for each of NumChannels channels");
+static_assert(chunkCountsValid(RX_CHUNKS_PER_TRANSACTION, MIN_RX_CHUNKS_PER_TRANSACTION),
+              "Each CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION entry must be 2 to the ChunkIdx maximum");
+static_assert(chunkCountsValid(TX_CHUNKS_PER_TRANSACTION, MIN_TX_CHUNKS_PER_TRANSACTION),
+              "Each CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION entry must be 1 to the ChunkIdx maximum");
+
+}  // namespace
 
 // ----------------------------------------------------------------------
 // Construction
@@ -108,10 +142,8 @@ Channel::Channel(Engine* engine,
     U32 total_chunks_needed;
 
     // Initialize chunk configuration for this channel
-    const U32 rxChunksPerChannel[] = CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION;
-    const U32 txChunksPerChannel[] = CFDP_CHANNEL_NUM_TX_CHUNKS_PER_TRANSACTION;
-    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_RX)] = rxChunksPerChannel[m_channelId];
-    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_TX)] = txChunksPerChannel[m_channelId];
+    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_RX)] = RX_CHUNKS_PER_TRANSACTION[m_channelId];
+    m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_TX)] = TX_CHUNKS_PER_TRANSACTION[m_channelId];
 
     // Calculate total chunks needed for this channel
     total_chunks_needed = 0;

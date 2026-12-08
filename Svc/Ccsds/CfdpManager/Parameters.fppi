@@ -50,7 +50,8 @@ param ChannelConfig: Cfdp.ChannelArrayParams \
             max_outgoing_pdus_per_cycle = 64, \
             tmp_dir = "/tmp", \
             fail_dir = "/fail", \
-            rx_dir = "" \
+            rx_dir = "", \
+            rx_keep_incomplete = Cfdp.Keep.KEEP \
         }, \
         {
             ack_limit = 10, \
@@ -62,6 +63,7 @@ param ChannelConfig: Cfdp.ChannelArrayParams \
             max_outgoing_pdus_per_cycle = 64, \
             tmp_dir = "/tmp", \
             fail_dir = "/fail", \
-            rx_dir = "" \
+            rx_dir = "", \
+            rx_keep_incomplete = Cfdp.Keep.KEEP \
         } \
     ]

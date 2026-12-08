@@ -1455,6 +1455,82 @@ void CfdpManagerTester::testClass2RxCrcShortFile() {
     cleanupTestFile(dstFile);
 }
 
+void CfdpManagerTester::testClass2RxChunkListAboveNakMaxSegments() {
+    // A project may set CFDP_CHANNEL_NUM_RX_CHUNKS_PER_TRANSACTION above NakMaxSegments. With more
+    // gaps than one NAK PDU can carry, each NAK PDU carries NakMaxSegments requests in file order,
+    // later NAK PDUs request the remaining gaps, and sentNakSegmentRequests counts the requests sent.
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U32 transactionSeq = 504;
+    const FileSize runSize = 16;
+    const U32 numGaps = 2 * NakMaxSegments + 3;
+    const U32 fileSize = 2 * runSize * numGaps;
+    const char* srcFile = "/ground/many_gaps.bin";
+    const char* dstFile = "test/ut/output/many_gaps_rx.bin";
+    cleanupTestFile(dstFile);
+
+    TransactionSetup setup{};
+    setupRxTransaction(srcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2, fileSize, transactionSeq,
+                       TxnState::TXN_STATE_R2, setup);
+    ASSERT_NE(nullptr, setup.txn);
+
+    // RX chunk list of 4 * NakMaxSegments chunks. Gap k is [2k * runSize, (2k + 1) * runSize); the
+    // data after it is received.
+    constexpr ChunkIdx listSize = static_cast<ChunkIdx>(4 * NakMaxSegments);
+    Chunk listMem[listSize] = {};
+    CfdpChunkWrapper list(listSize, listMem);
+    for (U32 k = 0; k < numGaps; k++) {
+        list.chunks.add((2 * k + 1) * runSize, runSize);
+    }
+    ASSERT_EQ(numGaps, list.chunks.getCount());
+
+    CfdpChunkWrapper* const configuredList = setup.txn->m_chunks;
+    // Use only EXPECT_* from here to the restore below: a fatal ASSERT_* would leave m_chunks pointing at `list`
+    setup.txn->m_chunks = &list;
+    Channel* chan = this->component.m_engine->m_channels[channelId];
+
+    U32 gapsRequested = 0;
+    while (gapsRequested < numGaps) {
+        const U32 gapsLeft = numGaps - gapsRequested;
+        const U32 expectedCount = (gapsLeft < NakMaxSegments) ? gapsLeft : static_cast<U32>(NakMaxSegments);
+        Cfdp::SegmentRequest expected[NakMaxSegments];
+        for (U32 i = 0; i < expectedCount; i++) {
+            const U32 k = gapsRequested + i;
+            expected[i].offsetStart = 2 * k * runSize;
+            expected[i].offsetEnd = (2 * k + 1) * runSize;
+        }
+        const U32 sentBefore = this->component.m_channelTelemetry[channelId].get_sentNakSegmentRequests();
+
+        this->clearHistory();
+        chan->m_outgoingCounter = 0;
+        EXPECT_EQ(Cfdp::Status::SUCCESS, setup.txn->rSubstateSendNak());
+        EXPECT_FALSE(setup.txn->m_flags.rx.complete);
+        EXPECT_EQ(1u, this->fromPortHistory_dataOut->size()) << "One NAK PDU per call";
+        if (this->fromPortHistory_dataOut->size() == 1u) {
+            verifyNakPdu(this->getSentPduBuffer(0), TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, 0,
+                         static_cast<U8>(expectedCount), expected);
+        }
+        EXPECT_EQ(sentBefore + expectedCount,
+                  this->component.m_channelTelemetry[channelId].get_sentNakSegmentRequests())
+            << "sentNakSegmentRequests must count the requests in the NAK PDU";
+
+        // The sender resends the requested data
+        for (U32 i = 0; i < expectedCount; i++) {
+            list.chunks.add(expected[i].offsetStart, runSize);
+        }
+        gapsRequested += expectedCount;
+    }
+
+    // Every gap was requested and filled: no NAK PDU is sent and reception is complete
+    this->clearHistory();
+    chan->m_outgoingCounter = 0;
+    EXPECT_EQ(Cfdp::Status::SUCCESS, setup.txn->rSubstateSendNak());
+    EXPECT_EQ(0u, this->fromPortHistory_dataOut->size());
+    EXPECT_TRUE(setup.txn->m_flags.rx.complete);
+
+    setup.txn->m_chunks = configuredList;
+    cleanupTestFile(dstFile);
+}
+
 void CfdpManagerTester::testClass2RxZeroLengthFileData() {
     // Regression test for GHSA-mh5x-2m6h-8267.
     //
