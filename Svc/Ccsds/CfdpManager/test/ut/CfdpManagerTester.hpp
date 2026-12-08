@@ -344,6 +344,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test nominal Class 1 TX file transfer
     void testClass1TxNominal();
 
+    //! Test Class 1 TX File Data PDU sizing with multi-byte entity IDs and a non-binding chunk size
+    void testClass1TxWideEidFileDataPduSizing();
+
     //! Test nominal Class 2 TX file transfer
     void testClass2TxNominal();
 
@@ -360,6 +363,25 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Regression: ABANDON_TRANSACTION of a downlink still waiting on
     //! PEND must not leave a HOLD transaction on PEND and hang cycleTxFirstActive.
     void testClass2TxQueuedAbandonNoHang();
+
+    //! Regression: a Class 2 downlink that times out waiting for the peer releases its
+    //! commanded-transfer slot and is reported as a failed transfer.
+    void testClass2TxInactivityReleasesCommandedSlot();
+
+    //! Regression: a port-initiated Class 2 downlink that times out reports the failure
+    //! on fileDoneOut.
+    void testClass2TxInactivityNotifiesPortRequester();
+
+    //! Regression: a playback child that times out is removed from the playback's
+    //! outstanding-transaction count.
+    void testClass2TxInactivityReleasesPlaybackCount();
+
+    //! A transaction already finished and in HOLD is recycled without repeating its
+    //! completion work.
+    void testClass2TxHoldRecycleDoesNotFinishTwice();
+
+    //! Time out a Class 2 sender that is waiting for the peer after EOF
+    void expireWaitingClass2Tx(Transaction* txn);
 
     //! Regression: a malformed early FIN must not leave an active downlink in
     //! CLOSEOUT_SYNC on TXA and hang cycleTxFirstActive.
@@ -402,11 +424,25 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 2 RX rejection of a FileData PDU whose offset and length overflow the offset space
     void testClass2RxFileDataOffsetOverflow();
 
+    //! Test Class 2 RX rejection of metadata declaring a size below FileData already received
+    void testClass2RxDataBeforeMdPastDeclaredSize();
+
+    //! Test Class 2 RX acceptance of FileData before metadata ending exactly at the declared size
+    void testClass2RxDataBeforeMdAtDeclaredSize();
+
+    //! Test a downlink whose source file is truncated mid-transfer fails instead of stalling
+    void testClass1TxSourceTruncated();
+    void testClass2TxSourceTruncated();
+    void runTxSourceTruncatedCase(Cfdp::Class::T cfdpClass, const char* srcFile);
+
     //! Test Class 2 RX handling of a truncated FileData PDU followed by a scheduler tick
     void testClass2RxTruncatedFileDataCrcSpin();
 
     //! Test Class 2 RX CRC verification of a file shorter than the declared size
     void testClass2RxCrcShortFile();
+
+    //! Test Class 2 RX NAK PDUs with an RX chunk list larger than NakMaxSegments
+    void testClass2RxChunkListAboveNakMaxSegments();
 
     //! Test Class 2 RX handling of a zero-length FileData segment (GHSA-mh5x-2m6h-8267)
     void testClass2RxZeroLengthFileData();
@@ -424,6 +460,16 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Test SendFile command with nonexistent file
     void testSendFileNonExistent();
+
+    //! Test SendFile command with a source larger than Cfdp::FileSize can represent:
+    //! refused before any PDU, and not removed under DELETE retention
+    void testSendFileTooLarge();
+
+    //! Test SendFile command with a source of exactly the maximum representable size
+    void testSendFileMaxRepresentableSize();
+
+    //! Test that an oversized file in a polled directory is refused and left in place
+    void testPollDirectoryFileTooLarge();
 
     //! Test StopPollDirectory command on inactive directory
     void testStopPollDirNotActive();
@@ -738,6 +784,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! dataIn_handler: packet descriptor is not FW_PACKET_FILE
     void testDataInWrongDescriptor();
 
+    //! dataIn_handler: FW_PACKET_FILE descriptor with no PDU bytes after it
+    void testDataInDescriptorOnly();
+
+    //! dataIn_handler: FW_PACKET_FILE descriptor plus one PDU byte (truncated header)
+    void testDataInDescriptorPlusOneByte();
+
     //! getPduBuffer: max outgoing PDUs per cycle reached
     void testGetPduBufferMaxOutgoing();
 
@@ -951,12 +1003,15 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Memory allocator for component
     Fw::MallocAllocator m_allocator;
 
+    //! Largest buffer a PDU send may request: a MaxPduSize PDU plus its packet descriptor
+    static constexpr FwSizeType MAX_PDU_BUFFER_SIZE = MaxPduSize + CfdpManager::PACKET_DESCRIPTOR_SIZE;
+
     //! Reusable buffer for allocation handler
-    U8 m_internalDataBuffer[MaxPduSize];
+    U8 m_internalDataBuffer[MAX_PDU_BUFFER_SIZE];
 
     //! Storage for PDU copies (to avoid buffer reuse issues)
     static constexpr FwSizeType MAX_PDU_COPIES = 100;
-    U8 m_pduCopyStorage[MAX_PDU_COPIES][MaxPduSize];
+    U8 m_pduCopyStorage[MAX_PDU_COPIES][MAX_PDU_BUFFER_SIZE];
     FwSizeType m_pduCopyCount;
 
     //! Flag to simulate buffer allocation failure for testing

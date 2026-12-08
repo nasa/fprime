@@ -97,10 +97,14 @@ TaskFake fake;
 void testMethod(void* test) {}
 
 // Basic file tests
-//! Resets the injections of the fake before and after each test
+//! Resets the injections of the fake before and after each test. Also clears the task registry, which the rules-based
+//! tests leave pointing at their destroyed tester, so that tests here that start a task never use it.
 class Interface : public ::testing::Test {
   public:
-    void SetUp() override { fake.reset(); }
+    void SetUp() override {
+        fake.reset();
+        Os::Task::registerTaskRegistry(nullptr);
+    }
     void TearDown() override { fake.reset(); }
 };
 
@@ -168,12 +172,44 @@ TEST_F(Interface, Resume) {
 TEST_F(Interface, Join) {
     Os::Task task;
     fake.joinStatus = Os::Task::Status::JOIN_ERROR;
-    fake.startStatus = Os::Task::Status::JOIN_ERROR;
+    fake.startStatus = Os::Task::Status::OP_OK;
     Os::Task::Arguments arguments(Fw::String("Task"), &testMethod, nullptr);
     ASSERT_EQ(task.start(arguments), fake.startStatus);
     task.invokeRoutine();
     ASSERT_EQ(task.join(), fake.joinStatus);
     ASSERT_EQ(fake.lastCalled, TaskFake::JOIN_FN);
+    Os::Test::Task::Tester::resetNumTasks();  // Reset task count for rules-based testing
+}
+
+// Ensure that a failed implementation start leaves the task not started and join does not call the implementation
+TEST_F(Interface, FailedStartRestoresState) {
+    Os::Task task;
+    const FwSizeType numTasksBefore = Os::Task::getNumTasks();
+    fake.startStatus = Os::Task::Status::INVALID_PARAMS;
+    Os::Task::Arguments arguments(Fw::String("Task"), &testMethod, nullptr);
+    ASSERT_EQ(task.start(arguments), fake.startStatus);
+    ASSERT_EQ(task.getState(), Os::Task::State::NOT_STARTED);
+    ASSERT_EQ(Os::Task::getNumTasks(), numTasksBefore);
+    ASSERT_EQ(task.join(), Os::Task::Status::INVALID_STATE);
+    ASSERT_EQ(fake.lastCalled, TaskFake::START_FN);
+    ASSERT_EQ(task.getState(), Os::Task::State::NOT_STARTED);
+}
+
+// Ensure that a failed implementation start restores the state the task had before, not only NOT_STARTED
+TEST_F(Interface, FailedStartRestoresPreviousState) {
+    Os::Task task;
+    Os::Task::Arguments arguments(Fw::String("Task"), &testMethod, nullptr);
+    ASSERT_EQ(task.start(arguments), Os::Task::Status::OP_OK);
+    task.invokeRoutine();
+    ASSERT_EQ(task.join(), Os::Task::Status::OP_OK);
+    ASSERT_EQ(task.getState(), Os::Task::State::EXITED);
+
+    const FwSizeType numTasksBefore = Os::Task::getNumTasks();
+    fake.startStatus = Os::Task::Status::INVALID_PARAMS;
+    ASSERT_EQ(task.start(arguments), fake.startStatus);
+    ASSERT_EQ(task.getState(), Os::Task::State::EXITED);
+    ASSERT_EQ(Os::Task::getNumTasks(), numTasksBefore);
+    Os::Test::Task::Tester::resetNumTasks();  // Reset task count for rules-based testing
 }
 
 // Ensure that Os::Task properly calls the implementation getHandle

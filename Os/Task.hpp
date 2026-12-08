@@ -136,6 +136,10 @@ class TaskCommon final : public TaskUserInterface {
     //
     //! It is illegal for arguments.m_routine to be null.
     //!
+    //! If the implementation fails to start the task (any status other than OP_OK), no task was created and the task
+    //! state is left as it was before the call: a task that was never started stays NOT_STARTED, and a later `join`
+    //! returns INVALID_STATE.
+    //!
     //! \param arguments: arguments supplied to the task start call
     //! \return status of the task start
     Status start(const Arguments& arguments);
@@ -362,8 +366,11 @@ typename TaskCommon<T>::Status TaskCommon<T>::start(const TaskCommon<T>::Argumen
     // result in a stack overflow when multiple calls to getSingleton are made
     // simultaneously from different threads. (As was observed in UT runs.)
     FW_ASSERT(arguments.m_routine != nullptr);
+    this->m_lock.lock();
     this->m_name = arguments.m_name;
+    const TaskCommon::State previous_state = this->m_state;
     this->m_state = State::STARTING;
+    this->m_lock.unlock();
 
     Arguments wrapped_arguments = arguments;
     // Intercept routine and argument with the local wrapper
@@ -385,6 +392,14 @@ typename TaskCommon<T>::Status TaskCommon<T>::start(const TaskCommon<T>::Argumen
         if (TaskCommon::s_taskRegistry) {
             this->m_registered = TaskCommon::addToRegistry(*TaskCommon::s_taskRegistry, this);
         }
+    } else {
+        // No task was created, so the task routine will never advance the state: restore it. Only restore from
+        // STARTING, so a state set meanwhile by an already running task is not overwritten.
+        this->m_lock.lock();
+        if (this->m_state == State::STARTING) {
+            this->m_state = previous_state;
+        }
+        this->m_lock.unlock();
     }
     return status;
 }

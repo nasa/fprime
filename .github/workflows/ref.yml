@@ -107,6 +107,30 @@ jobs:
       # which needs the compiler's wasm extra (LLVM and wasm-ld) on top of the pinned package
       - name: "Install the Fpy wasm backend"
         run: pip3 install "fprime-fpy[wasm]"
+      # The Rust integration test (Ref/test/int/test_rust.py) builds the crate in Ref/test/int/rust
+      # with fprime-wasm, which also resolves the sequence's backtraces. Use the prebuilt release.
+      - name: "Install fprime-wasm"
+        env:
+          FPRIME_WASM_VERSION: "v0.2.0-rc.5"
+        run: |
+          rustup target add wasm32v1-none
+          # Release archive digests are pinned here so the workflow, not the release, is the trust root.
+          # Update them with FPRIME_WASM_VERSION.
+          case "${RUNNER_OS}-${RUNNER_ARCH}" in
+            Linux-X64)   target=x86_64-unknown-linux-musl;  sha256=7f2e43634d7ba7ed33912318f3f4b79f4bc0c0cc7bce34d4cb9304de2388ba29 ;;
+            Linux-ARM64) target=aarch64-unknown-linux-musl; sha256=4fb973e3e68b7097e4d2761d2504e99a7d0fea1c11951fe0df4b42922e95f43e ;;
+            macOS-X64)   target=x86_64-apple-darwin;        sha256=58c5431ed9f128252fb73f2844ed137d9b305e68f710cfe2b17751879a9e2405 ;;
+            macOS-ARM64) target=aarch64-apple-darwin;       sha256=4a26f37e07f359aaeff8b61fd00dceb230e0e3d3b1c37576ee5f33eea0456c2a ;;
+            *) echo "No fprime-wasm release for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
+          esac
+          name="fprime-wasm-${FPRIME_WASM_VERSION}-${target}"
+          url="https://github.com/fprime-community/fprime-wasm/releases/download/${FPRIME_WASM_VERSION}"
+          curl -sSfLO "${url}/${name}.tar.gz"
+          echo "${sha256}  ${name}.tar.gz" | shasum -a 256 -c -
+          tar xzf "${name}.tar.gz"
+          mkdir -p "${HOME}/.local/bin"
+          install -m 755 "${name}/fprime-wasm" "${HOME}/.local/bin/fprime-wasm"
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
       - name: "Download Build Artifacts"
         uses: actions/download-artifact@v8
         with:

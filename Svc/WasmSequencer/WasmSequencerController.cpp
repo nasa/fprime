@@ -35,6 +35,15 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_processInvo
         this->log_WARNING_LO_ModuleNotFound(value.get_moduleName());
         this->controller_sendSignal_invokeFailed(value.get_context());
     } else {
+        // A module loaded under a name runs under that name. The store holds at most one
+        // unnamed module (RUN, or LOAD with no name), which runs under the file name its
+        // load recorded
+        if (value.get_moduleName().length() > 0) {
+            this->m_tlm.sequenceName = value.get_moduleName();
+        } else {
+            this->m_tlm.sequenceName = this->m_unnamedSequenceName;
+        }
+
         Svc::WasmSequencer_RequestContext context = value.get_context();
         context.set_moduleIdx(static_cast<WasmSequencer_ModuleIdx>(moduleIdx));
         this->controller_sendSignal_invoked(context);
@@ -285,6 +294,10 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
     file.close();
 
     if (status == SPACEWASM_OK) {
+        if (value.get_moduleName().length() == 0) {
+            // Remember the unnamed module's name for a later INVOKE ""
+            this->m_unnamedSequenceName = this->m_tlm.sequenceName;
+        }
         this->controller_sendSignal_loadSucceeded(next);
     } else {
         this->log_WARNING_HI_ModuleLoadFailed(WasmSequencer_Status(status));
@@ -347,7 +360,7 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_reportModul
     SmId smId,
     Svc_WasmSequencer_ControllerStateMachine::Signal signal,
     const Svc::WasmSequencer_RequestContext& value) {
-    this->log_ACTIVITY_HI_SequenceStarting(value.get_moduleIdx());
+    this->log_ACTIVITY_HI_SequenceStarting(value.get_moduleIdx(), this->m_tlm.sequenceName);
     if (value.get_source() == Svc::WasmSequencer_SignalSource::COMMAND_RUN ||
         value.get_source() == Svc::WasmSequencer_SignalSource::PORT_RUN) {
         if (this->isConnected_seqStartOut_OutputPort(0)) {
@@ -413,11 +426,11 @@ void WasmSequencer ::reportSequenceRuntimeFailure(WasmSequencer_ModuleIdx module
             break;
         case WasmSequencer_ExitReason::HOST_PANIC:
             this->m_tlm.sequencesFailed++;
-            this->log_WARNING_HI_SequencePanic(moduleIdx, phase, this->m_exit.code);
+            this->log_WARNING_HI_SequencePanic(moduleIdx, phase, this->m_exit.code, this->m_exit.pcs);
             break;
         case WasmSequencer_ExitReason::INTERPRETER_TRAP:
             this->m_tlm.sequencesFailed++;
-            this->log_WARNING_HI_SequenceTrapped(moduleIdx, phase, this->m_exit.lastTrapReason);
+            this->log_WARNING_HI_SequenceTrapped(moduleIdx, phase, this->m_exit.lastTrapReason, this->m_exit.pcs);
             break;
         case WasmSequencer_ExitReason::INTERPRETER_FINISHED:  // fallthrough is intended
         case WasmSequencer_ExitReason::HOST_EXIT:
@@ -434,7 +447,7 @@ void WasmSequencer ::reportSequenceRuntimeFailure(WasmSequencer_ModuleIdx module
         default:
             this->m_tlm.sequencesFailed++;
             this->log_WARNING_HI_SequenceHostFailure(moduleIdx, phase, this->m_exit.reason,
-                                                     this->m_exit.lastHostFunction);
+                                                     this->m_exit.lastHostFunction, this->m_exit.pcs);
             break;
     }
 }

@@ -85,6 +85,9 @@ class TaskInterface : public TaskUserInterface {
     //!
     //! Starts the task given the supplied arguments.
     //!
+    //! Any status other than OP_OK must mean that no task was created and the task routine will not run: Os::Task
+    //! restores its state on such a failure.
+    //!
     //! \param arguments: arguments supplied to the task start call
     //! \return status of the task start
     virtual Status start(const Arguments& arguments) = 0;
