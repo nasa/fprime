@@ -299,10 +299,13 @@ Fw::TlmValid TlmPacketizer ::TlmGet_handler(FwIndexType portNum,  //!< The port 
         return Fw::TlmValid::INVALID;
     }
 
-    if (!entry.hasValue) {
-        // haven't received a value yet for this entry.
-        val.resetSer();
-        return Fw::TlmValid::INVALID;
+    {
+        Os::ScopeLock lock(this->m_lock);
+        if (!entry.hasValue) {
+            // haven't received a value yet for this entry.
+            val.resetSer();
+            return Fw::TlmValid::INVALID;
+        }
     }
 
     // make sure we have enough space to store this entry in our buf
