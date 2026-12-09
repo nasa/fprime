@@ -242,7 +242,6 @@ void SpacePacketDeframerTester ::testSeqCountValidationUnconnected() {
     unconnected.get_dataIn_InputPort(0)->invoke(buffer, nullContext);
 
     ASSERT_from_dataOut_SIZE(1);
-    ASSERT_from_validateApidSeqCount_SIZE(0);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
     ASSERT_EQ(this->fromPortHistory_dataOut->at(0).context.get_sequenceCount(), seqCount);
 }
