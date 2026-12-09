@@ -229,7 +229,7 @@ class PrmDbImpl final : public PrmDbComponentBase {
     //!
     //!  \param opCode The opcode of this commands
     //!  \param cmdSeq The sequence number of the command
-    void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) override;
+    void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq);
 
     //! ----------------------------------------------------------------------
     //! Helpers for database management
