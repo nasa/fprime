@@ -143,8 +143,6 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //! Send a CancelPacket
     //!
     void sendCancelPacket();
-    void sendRawPacket(U8* const data, const size_t size);
-    void writeFileDescriptor(U8* const data);
 
     //! Verify file data
     //!

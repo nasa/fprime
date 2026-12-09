@@ -207,13 +207,17 @@ void FileUplinkTester ::packetOffsetBeyondSignedRange() {
     ASSERT_TLM_PacketsReceived(0, ++this->expectedPacketsReceived);
     ASSERT_EVENTS_SIZE(0);
 
+    // sendFilePacket() clears the history, so each packet is checked against its own output
     this->sendDataPacket(byteOffset, packetData);
-    ASSERT_TLM_SIZE(2);
     ASSERT_TLM_PacketsReceived(0, ++this->expectedPacketsReceived);
-
-    // The write either succeeds or reports FileWriteError; both are normal status paths.
     if (this->tlmHistory_Warnings->size() > 0) {
+        // The file system cannot represent the offset: the failure arrives as FileWriteError,
+        // a normal status path, and the channel is written alongside PacketsReceived
+        ASSERT_TLM_SIZE(2);
         ASSERT_EVENTS_FileWriteError_SIZE(1);
+    } else {
+        // The offset was written: only PacketsReceived is written
+        ASSERT_TLM_SIZE(1);
     }
 }
 
@@ -474,25 +478,6 @@ void FileUplinkTester ::connectPorts() {
 void FileUplinkTester ::initComponents() {
     this->init();
     this->component.init(QUEUE_DEPTH, INSTANCE);
-}
-
-void FileUplinkTester ::sendRawPacket(U8* const data, const size_t size) {
-    this->clearHistory();
-
-    Fw::Buffer buffer(data, static_cast<Fw::Buffer::SizeType>(size));
-    this->invoke_to_bufferSendIn(0, buffer);
-    this->component.doDispatch();
-
-    // The buffer is always handed back to the sender
-    ASSERT_from_bufferSendOut_SIZE(1);
-    ASSERT_from_bufferSendOut(0, buffer);
-}
-
-void FileUplinkTester ::writeFileDescriptor(U8* const data) {
-    Fw::Buffer buffer(data, sizeof(FwPacketDescriptorType));
-    const Fw::SerializeStatus status =
-        buffer.getSerializer().serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_FILE));
-    ASSERT_EQ(Fw::FW_SERIALIZE_OK, status);
 }
 
 void FileUplinkTester ::sendFilePacket(const Fw::FilePacket& filePacket) {

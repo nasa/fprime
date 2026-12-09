@@ -149,11 +149,11 @@ TEST_F(SandboxedFileTest, SeekAbsoluteBeyondSignedRange) {
     auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
     ASSERT_EQ(Os::File::OP_OK, status);
 
-    // A successful seek reports back the requested position.
+    status = file.seek_absolute(offset);
     // The value is above what any 32-bit signed offset can represent. Reaching this line at all
     // means the call returned instead of asserting, which is the property under test: the
     // failure mode before the fix was an assertion inside Os::File::seek().
-    status = file.seek_absolute(offset);
+    // A successful seek reports back the requested position.
     if (status == Os::File::OP_OK) {
         FwSizeType position = 0;
         const auto positionStatus = file.position(position);
