@@ -248,12 +248,9 @@ class DpContainer {
 
     //! Get the packet size for a given data size
     //!
-    //! Returns the packet size for a data size that fits in FwSizeType, and the maximum
-    //! FwSizeType value for any larger data size. Saturating rather than wrapping matters:
-    //! a wrapped result is smaller than the minimum packet and silently passes the
-    //! "is the buffer big enough for the packet" check in Svc::DpWriter, so a malformed
-    //! header could then drive the data hash over a declared size larger than the buffer.
-    //! A saturated result is always at least the buffer size, so that check rejects it.
+    //! Saturates: a data size larger than MAX_DATA_SIZE yields the maximum FwSizeType value.
+    //! The result is therefore always at least MIN_PACKET_SIZE, so a caller comparing it
+    //! against a buffer size never sees a wrapped, too-small packet size.
     static constexpr FwSizeType getPacketSizeForDataSize(FwSizeType dataSize  //!< The data size
     ) {
         return (dataSize <= MAX_DATA_SIZE) ? (MIN_PACKET_SIZE + dataSize) : std::numeric_limits<FwSizeType>::max();

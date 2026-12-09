@@ -66,16 +66,10 @@ void DpWriter::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& buffe
     if (status == Fw::Success::SUCCESS) {
         status = this->deserializePacketHeader(buffer, container);
     }
-    // Check that the declared data size leaves room for the packet header and hashes
+    // Check that the declared data size fits the buffer
     //
-    // This check is written as a subtraction on purpose. The direct form
-    // "bufferSize < Header::SIZE + dataSize + 2 * HASH_DIGEST_LENGTH" computes the packet
-    // size first, and for a data size near the top of FwSizeType that addition wraps around
-    // to a value smaller than the minimum packet. The check would then pass for a buffer that
-    // is far too small, and the data hash would be computed over the declared size rather than
-    // over the bytes actually available. Comparing the data size against the capacity implied
-    // by the buffer cannot overflow, because bufferSize is already known to be at least
-    // MIN_PACKET_SIZE above.
+    // bufferSize is at least MIN_PACKET_SIZE here, so the capacity subtraction cannot
+    // underflow and comparing against it cannot overflow.
     if (status == Fw::Success::SUCCESS) {
         const FwSizeType dataSize = container.getDataSize();
         const FwSizeType dataCapacity = bufferSize - Fw::DpContainer::MIN_PACKET_SIZE;
