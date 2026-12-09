@@ -115,7 +115,7 @@ void SpacePacketDeframer ::dataIn_handler(FwIndexType portNum, Fw::Buffer& data,
                                        SpacePacketSubfields::SeqFlagsOffset);
     contextCopy.set_sequenceFlags(sequenceFlags);
 
-    // Validate with the ApidManager that the sequence count is correct
+    // Validate the sequence count (e.g. with the ApidManager), only if the port is connected
     U16 receivedSequenceCount = header.get_packetSequenceControl() & SpacePacketSubfields::SeqCountMask;
     if (this->isConnected_validateApidSeqCount_OutputPort(0)) {
         (void)this->validateApidSeqCount_out(0, apid, receivedSequenceCount);
