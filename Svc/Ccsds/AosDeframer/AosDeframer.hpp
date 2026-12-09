@@ -21,12 +21,24 @@
 #include "Svc/Ccsds/Types/M_PDUHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/TfvnEnumAc.hpp"
 #include "config/FppConstantsAc.hpp"
+#include <limits>
 #include "config/PvnEnumAc.hpp"
 
 namespace Svc {
 namespace Ccsds {
 
 class AosDeframer : public AosDeframerComponentBase {
+    // extractPackets() holds its packet extraction bound in a U16, which exactly covers the
+    // data zone of an AOS transfer frame: CCSDS 131.0-B-6 Sections 11.1 and 11.3-11.4 allow
+    // frames up to 65536 octets, and the data zone excludes the 6-octet AOS header and the
+    // 2-octet M_PDU header, so it never exceeds 65528 octets. Reject configurations that raise
+    // the compile-time frame limit past what a single AOS frame may carry.
+    static_assert(ComCfg::AosMaxFrameFixedSize <=
+                      AOSHeader::SERIALIZED_SIZE + M_PDUHeader::SERIALIZED_SIZE +
+                          static_cast<FwSizeType>(std::numeric_limits<U16>::max()),
+                  "ComCfg.AosMaxFrameFixedSize must not exceed the largest AOS transfer frame "
+                  "(65536 octets), whose data zone must fit the U16 packet extraction bound");
+
   public:
     // ----------------------------------------------------------------------
     // Component construction and destruction

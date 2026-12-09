@@ -446,12 +446,16 @@ void AosDeframer::extractPackets(AosDeframerVc& vc, Fw::Buffer& data) {
     // Move to first packet header
     FwSizeType currentOffset = firstHeaderPointer;
 
-    // Max Bound is a sequence of 1 byte EPP Idle Packets
-    const FwIndexType maxIters = static_cast<FwIndexType>(dataZoneSize - firstHeaderPointer);
+    // Max Bound is a sequence of 1 byte EPP Idle Packets. The data zone of an AOS
+    // transfer frame is at most 65528 octets (CCSDS 131.0-B-6 Sections 11.1 and 11.3-11.4
+    // permit frames up to 65536 octets, less the 6-octet AOS header and 2-octet M_PDU
+    // header), so the bound is held in a U16. A narrower signed type would truncate the
+    // bound to a negative value for large frames and silently skip packet extraction.
+    const U16 maxIters = static_cast<U16>(dataZoneSize - firstHeaderPointer);
 
     // Extract packets starting at First Header Pointer
     // (All fresh packets from here on out)
-    for (FwIndexType iter = 0; iter < maxIters && currentOffset < dataZoneSize; iter++) {
+    for (U16 iter = 0; iter < maxIters && currentOffset < dataZoneSize; iter++) {
         // Clear out any prior packet data
         this->abandonSpanningPacket(vc);
 

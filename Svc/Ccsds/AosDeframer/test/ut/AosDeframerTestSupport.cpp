@@ -39,8 +39,9 @@ Fw::Buffer AosDeframerTester::assembleFrameBuffer(U8* payload,
                                                   U8 vcid,
                                                   U32 vcCount,
                                                   U8 tfvn,
-                                                  bool includeFecf) {
-    const U32 frameSize = includeFecf ? TEST_FRAME_SIZE : (TEST_FRAME_SIZE - AOSTrailer::SERIALIZED_SIZE);
+                                                  bool includeFecf,
+                                                  U32 testFrameSize) {
+    const U32 frameSize = includeFecf ? testFrameSize : (testFrameSize - AOSTrailer::SERIALIZED_SIZE);
     ::memset(this->m_frameData, 0, sizeof(this->m_frameData));
 
     // Build AOS Primary Header (6 bytes)
