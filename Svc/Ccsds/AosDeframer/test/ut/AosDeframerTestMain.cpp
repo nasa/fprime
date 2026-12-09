@@ -253,12 +253,12 @@ TEST(AosDeframer, testEppSizeOverflowHeaderSpansFrame) {
 }
 
 // ----------------------------------------------------------------------
-// Tests - Regression (data zone byte count exceeding FwIndexType range)
+// Tests - Regression (data zone byte count exceeding the signed 16-bit range)
 // ----------------------------------------------------------------------
 
-// A data zone wider than the range of FwIndexType must not narrow the packet extraction
-// iteration bound. Skipped for configurations whose maximum frame size keeps every data zone
-// inside that range.
+// A data zone wider than a signed 16-bit type can hold must not narrow the packet extraction
+// iteration bound, which is held in a U16. Skipped for configurations whose maximum frame size
+// keeps every data zone inside that range.
 TEST(AosDeframer, testLargeFrameIterationBound) {
     Svc::Ccsds::AosDeframerTester tester;
     tester.testLargeFrameIterationBound();

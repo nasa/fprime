@@ -1245,6 +1245,11 @@ void AosDeframerTester::testLargeFrameIterationBound() {
     ASSERT_from_dataOut_SIZE(1);
     ASSERT_from_dataReturnOut_SIZE(1);
     this->assertDataOutVcId(0);
+
+    // The extracted packet is the one that was assembled: same length, same protocol
+    Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+    ASSERT_EQ(outBuffer.getSize(), packetSize);
+    ASSERT_EQ(this->fromPortHistory_dataOut->at(0).context.get_pvn(), ComCfg::Pvn::SPACE_PACKET_PROTOCOL);
 }
 
 }  // namespace Ccsds
