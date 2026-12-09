@@ -17,7 +17,7 @@ module Svc {
         Id: FwChanIdType @< The telemetry ID that could not be stored
     ) severity warning high \
     format "TlmChan bucket pool exhausted: dropping new telemetry ID 0x{x}" \
-    throttle 10
+    throttle 5 every { seconds = 60 }
 
 #-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 #Ports

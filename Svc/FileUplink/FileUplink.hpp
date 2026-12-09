@@ -50,7 +50,7 @@ class FileUplink final : public FileUplinkComponentBase {
         ::CFDP::Checksum m_checksum;
 
       public:
-        //! Open the OS file for writing and initialize the checksum
+        //! Open the OS file for writing, truncating any existing file, and initialize the checksum
         Os::File::Status open(const Fw::FilePacket::StartPacket& startPacket);
 
         //! Write bytes into the OS file and update the checksum

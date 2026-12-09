@@ -111,7 +111,8 @@ then close
 [*file*](#writeFileDescriptor)
 and issue an *InvalidReceiveMode* warning.
 
-2. Open [*file*](#writeFileDescriptor) for writing.
+2. Open [*file*](#writeFileDescriptor) for writing, truncating any existing file
+at the destination path.
 
 3. If step 2 succeeded, then set
 [*lastSequenceIndex*](#lastSequenceIndex)

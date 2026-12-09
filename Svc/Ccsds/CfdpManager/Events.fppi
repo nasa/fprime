@@ -1,5 +1,6 @@
 event BuffersExhausted severity warning low \
-    format "Unable to allocate a PDU buffer"
+    format "Unable to allocate a PDU buffer" \
+    throttle 10
 
 event InvalidChannel(
     channelId: U8 @< Requested channel index

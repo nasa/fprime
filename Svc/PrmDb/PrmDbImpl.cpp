@@ -364,6 +364,12 @@ void PrmDbImpl::PRM_COMMIT_STAGED_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 
+void PrmDbImpl::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
+    this->log_WARNING_LO_PrmIdNotFound_ThrottleClear();
+    this->log_ACTIVITY_HI_PrmDbEventThrottleCleared();
+    this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
+}
+
 //! ----------------------------------------------------------------------
 //! Helpers for construction/destruction, init, & handlers
 //! ----------------------------------------------------------------------
@@ -433,6 +439,7 @@ PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& file
     U32 recordNumAdded = 0;
     U32 recordNumUpdated = 0;
     U32 recordNumDropped = 0;
+    bool endOfFile = false;
 
     for (FwSizeType entry = 0; entry < PRMDB_NUM_DB_ENTRIES; entry++) {
         U8 delimiter;
@@ -444,6 +451,7 @@ PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& file
         // check for end of file (successful read of size 0); a failed read can
         // also yield size 0 and must not be mistaken for a clean EOF
         if ((Os::File::OP_OK == fStat) && (0 == readSize)) {
+            endOfFile = true;
             break;
         }
 
@@ -553,6 +561,18 @@ PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& file
             recordNumDropped++;
         }
         recordNumTotal++;
+    }
+
+    // The record limit was reached: any data left in the file is records that were not read.
+    // A RECORD_COUNT error with an OP_OK status means data follows the last record.
+    if (not endOfFile) {
+        U8 extra = 0;
+        readSize = static_cast<FwSizeType>(sizeof(extra));
+        const Os::File::Status fStat = paramFile.read(&extra, readSize, Os::File::WaitType::WAIT);
+        if ((fStat != Os::File::OP_OK) || (readSize != 0)) {
+            this->log_WARNING_HI_PrmFileReadError(PrmReadError::RECORD_COUNT, static_cast<I32>(recordNumTotal), fStat);
+            return PrmLoadStatus::ERROR;
+        }
     }
 
     // Dropped records mean the database does not reflect the file: report an error

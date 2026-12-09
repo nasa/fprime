@@ -576,6 +576,12 @@ DpCatalog::ProcessFileStatus DpCatalog::processFile(const Fw::String& fullFile, 
 
     this->log_ACTIVITY_LO_ProcessingFile(fullFile);
 
+    // A path longer than a file name string cannot name a data product file: reject it before it is opened
+    if (fullFile.length() > Fw::FileNameString::STRING_SIZE) {
+        this->log_WARNING_HI_FilePathTooLong(fullFile, fullFile.length());
+        return ProcessFileStatus::FAILED;
+    }
+
     // get file size
     FwSizeType fileSize = 0;
     Os::FileSystem::Status sizeStat = Os::FileSystem::getFileSize(fullFile.toChar(), fileSize);
@@ -1037,6 +1043,12 @@ void DpCatalog::startXmitCmd(FwOpcodeType opCode,
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
+    // A rejected command must not disturb the transmit in progress: keep its state to restore
+    const bool prevRemainActive = this->m_remainActive;
+    const bool prevXmitCmdWait = this->m_xmitCmdWait;
+    const FwOpcodeType prevXmitOpCode = this->m_xmitOpCode;
+    const U32 prevXmitCmdSeq = this->m_xmitCmdSeq;
+
     this->m_remainActive = remainActive;
 
     // Arm the waited response before starting: an empty catalog completes the
@@ -1051,9 +1063,10 @@ void DpCatalog::startXmitCmd(FwOpcodeType opCode,
     FW_ASSERT(resp.isValid(), static_cast<FwAssertArgType>(resp.e));
 
     if (resp != Fw::CmdResponse::OK) {
-        this->m_xmitCmdWait = false;
-        this->m_xmitOpCode = 0;
-        this->m_xmitCmdSeq = 0;
+        this->m_remainActive = prevRemainActive;
+        this->m_xmitCmdWait = prevXmitCmdWait;
+        this->m_xmitOpCode = prevXmitOpCode;
+        this->m_xmitCmdSeq = prevXmitCmdSeq;
         this->cmdResponse_out(opCode, cmdSeq, resp);
     } else if (Fw::Wait::NO_WAIT == wait) {
         this->cmdResponse_out(opCode, cmdSeq, resp);
@@ -1297,6 +1310,31 @@ Fw::CmdResponse DpCatalog ::doDeleteDp(FwDpIdType id, U32 tSec, U32 tSub) {
 
 void DpCatalog ::RETRANSMIT_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwDpIdType id, U32 tSec, U32 tSub) {
     this->cmdResponse_out(opCode, cmdSeq, this->doRetransmitDp(id, tSec, tSub));
+}
+
+void DpCatalog ::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
+    // One clear per event declared with a throttle in DpCatalog.fpp
+    this->log_WARNING_HI_ComponentNotInitialized_ThrottleClear();
+    this->log_WARNING_HI_ComponentNoMemory_ThrottleClear();
+    this->log_WARNING_HI_CatalogFull_ThrottleClear();
+    this->log_WARNING_HI_FileOpenError_ThrottleClear();
+    this->log_WARNING_HI_FileReadError_ThrottleClear();
+    this->log_WARNING_HI_FileHdrError_ThrottleClear();
+    this->log_WARNING_HI_FileHdrDesError_ThrottleClear();
+    this->log_WARNING_HI_DpInsertError_ThrottleClear();
+    this->log_DIAGNOSTIC_DpDuplicate_ThrottleClear();
+    this->log_WARNING_HI_DpCatalogFull_ThrottleClear();
+    this->log_WARNING_LO_DpXmitInProgress_ThrottleClear();
+    this->log_WARNING_HI_FileSizeError_ThrottleClear();
+    this->log_WARNING_HI_DpFileXmitError_ThrottleClear();
+    this->log_WARNING_HI_DpFileSendError_ThrottleClear();
+    this->log_WARNING_HI_InvalidFileName_ThrottleClear();
+    this->log_WARNING_HI_FileNameFormatError_ThrottleClear();
+    this->log_WARNING_LO_StaleFileDone_ThrottleClear();
+    this->log_WARNING_HI_StateFileDirectoryInvalid_ThrottleClear();
+    this->log_WARNING_HI_FilePathTooLong_ThrottleClear();
+    this->log_ACTIVITY_HI_EventThrottleCleared();
+    this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 
 Fw::CmdResponse DpCatalog ::doRetransmitDp(FwDpIdType id, U32 tSec, U32 tSub) {
