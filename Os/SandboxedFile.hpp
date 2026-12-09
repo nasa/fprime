@@ -120,13 +120,16 @@ class SandboxedFile {
 
     //! \brief Seek file pointer to an absolute offset over the full range of FwSizeType
     //!
-    //! Equivalent to `seek` with `ABSOLUTE`, except that the offset is unsigned and the full
-    //! range of `FwSizeType` is supported. Offsets above the maximum representable by
-    //! `FwSignedSizeType` are reached through intermediate relative seeks rather than being
-    //! truncated to a negative absolute offset.
+    //! Equivalent to `seek` with `ABSOLUTE`, except that the offset is unsigned, so it is never
+    //! truncated to a negative absolute offset. Offsets above the maximum representable by
+    //! `FwSignedSizeType` are reached through intermediate relative seeks.
+    //!
+    //! Any offset representable by `FwSizeType` is an accepted input. Whether a position is
+    //! actually reachable still depends on the underlying file system, and an offset it cannot
+    //! represent is reported as an error status rather than asserted.
     //!
     //! \param offset: offset to seek to
-    //! \return OP_OK on success
+    //! \return OP_OK on success, an error status when the position cannot be reached
     Os::FileInterface::Status seek_absolute(FwSizeType offset);
 
     //! \brief Flush file contents to storage
