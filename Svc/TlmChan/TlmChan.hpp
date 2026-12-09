@@ -39,6 +39,12 @@ class TlmChan final : public TlmChanComponentBase {
     void pingIn_handler(const FwIndexType portNum, /*!< The port number*/
                         U32 key                    /*!< Value to return to pinger*/
     );
+    //! Handler implementation for command CLEAR_EVENT_THROTTLE
+    //!
+    //! Clears the throttle of the TlmChanBucketPoolExhausted event and emits TlmChanEventThrottleCleared
+    void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, /*!< The opcode*/
+                                         U32 cmdSeq           /*!< The command sequence number*/
+    );
     enum class ActiveBuffer : U8 { Buffer_0 = 0, Buffer_1 = 1 };
     struct TlmEntry {
         FwChanIdType id;  //!< telemetry id stored in slot

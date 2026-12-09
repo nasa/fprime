@@ -17,7 +17,19 @@ module Svc {
         Id: FwChanIdType @< The telemetry ID that could not be stored
     ) severity warning high \
     format "TlmChan bucket pool exhausted: dropping new telemetry ID 0x{x}" \
-    throttle 5 every { seconds = 60 }
+    throttle 10
+
+    @ Event throttling was cleared by command
+    event TlmChanEventThrottleCleared \
+    severity activity high \
+    format "Event throttling cleared"
+
+#-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+#Commands
+#-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+    @ Clear event throttling
+    async command CLEAR_EVENT_THROTTLE
 
 #-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 #Ports
@@ -49,5 +61,14 @@ module Svc {
 
     @ Event port for emitting text events
     text event port eventOutText
+
+    @ Command receive port
+    command recv port cmdIn
+
+    @ Command registration port
+    command reg port cmdRegOut
+
+    @ Command response port
+    command resp port cmdResponseOut
   }
 }
