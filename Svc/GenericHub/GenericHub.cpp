@@ -31,6 +31,7 @@ GenericHub::~GenericHub() {}
 void GenericHub::send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size) {
     FW_ASSERT(data != nullptr);
     Fw::SerializeStatus status;
+    // Framed size: payload plus the U32 type, U32 port, and FwBuffSizeType payload length that precede it
     const FwSizeType needed = size + sizeof(U32) + sizeof(U32) + sizeof(FwBuffSizeType);
     // Buffer to send and a buffer used to write to it
     Fw::Buffer outgoing = allocate_out(0, needed);
