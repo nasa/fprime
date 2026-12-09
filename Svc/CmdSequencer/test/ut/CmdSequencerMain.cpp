@@ -9,6 +9,7 @@
 
 #include <Os/FileSystem.hpp>
 #include "CmdSequencerTester.hpp"
+#include "STest/Random/Random.hpp"
 #include "Svc/CmdSequencer/test/ut/AMPCS.hpp"
 #include "Svc/CmdSequencer/test/ut/Health.hpp"
 #include "Svc/CmdSequencer/test/ut/Immediate.hpp"
@@ -531,6 +532,52 @@ TEST(CmdSequencerCrcTest, HardcodedValue_Hello) {
     // Standard CRC32 of "Hello" = 0xF7D18982
     ASSERT_EQ(crc.finalize(), static_cast<U32>(0xF7D18982)) << "CmdSequencer CRC of \"Hello\" must equal 0xF7D18982";
 }
+
+namespace Svc {
+
+TEST(CmdSequencerRules, Random) {
+    REQUIREMENT("ISF-CMDS-001");
+    REQUIREMENT("ISF-CMDS-003");
+    REQUIREMENT("ISF-CMDS-004");
+    REQUIREMENT("ISF-CMDS-005");
+    STest::Random::seed();
+    CmdSequencerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestRandom();
+}
+
+// The manual mode: the commands of the sequence go out one by one, each on a command
+TEST(CmdSequencerRules, ManualMode) {
+    REQUIREMENT("ISF-CMDS-001");
+    CmdSequencerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestManualMode();
+}
+
+// A sequence loaded at startup runs when the port asks for it with no file name
+TEST(CmdSequencerRules, LoadSequence) {
+    REQUIREMENT("ISF-CMDS-001");
+    CmdSequencerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestLoadSequence();
+}
+
+// Files whose records are wrong, with a good checksum
+TEST(CmdSequencerRules, BadRecords) {
+    REQUIREMENT("ISF-CMDS-003");
+    CmdSequencerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestBadRecords();
+}
+
+TEST(CmdSequencerRules, BadRecordsAMPCS) {
+    REQUIREMENT("ISF-CMDS-003");
+    CmdSequencerTester tester(SequenceFiles::File::Format::AMPCS);
+    tester.rulesSetUp();
+    tester.rulesTestBadRecordsAMPCS();
+}
+
+}  // namespace Svc
 
 int main(int argc, char** argv) {
     // Create ./bin directory for test files

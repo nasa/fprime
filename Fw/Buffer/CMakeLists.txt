@@ -21,4 +21,8 @@ register_fprime_module(
 register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/TestBuffer.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/BufferRulesTest.cpp"
+  DEPENDS
+    Drv_Ports_DataTypes
+    STest
 )

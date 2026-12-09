@@ -173,3 +173,16 @@ register_fprime_ut(
     Fw_Types
     STest
 )
+
+# -----------------------------------------
+### Os/Posix error conversion Test Section
+# -----------------------------------------
+register_fprime_ut(
+     PosixErrorTest
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/PosixErrorRulesTests.cpp"
+  DEPENDS
+    Fw_Types
+    Os_Posix_Shared
+    STest
+)
