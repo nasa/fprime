@@ -32,6 +32,7 @@ register_fprime_library(
 register_fprime_ut(
     SOURCES
         "${CMAKE_CURRENT_LIST_DIR}/Crc32/test/ut/Crc32Test.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/libcrc/test/ut/LibCrcTest.cpp"
     DEPENDS
         Utils_Hash
 )
