@@ -15,8 +15,8 @@
 #include <cstring>
 
 #include <Os/FilePathUtils.hpp>
-#include "FileUplinkTester.hpp"
 #include <limits>
+#include "FileUplinkTester.hpp"
 #include "Fw/Com/ComPacket.hpp"
 
 #define INSTANCE 0
