@@ -19,6 +19,11 @@ TEST(FileUplink, FileOpenError) {
     tester.fileOpenError();
 }
 
+TEST(FileUplink, PacketOffsetBeyondSignedRange) {
+    Svc::FileUplinkTester tester;
+    tester.packetOffsetBeyondSignedRange();
+}
+
 TEST(FileUplink, FileWriteError) {
     Svc::FileUplinkTester tester;
     tester.fileWriteError();
@@ -62,6 +67,21 @@ TEST(FileUplink, CancelPacketInStartMode) {
 TEST(FileUplink, CancelPacketInDataMode) {
     Svc::FileUplinkTester tester;
     tester.cancelPacketInDataMode();
+}
+
+TEST(FileUplink, TooShortPacket) {
+    Svc::FileUplinkTester tester;
+    tester.tooShortPacket();
+}
+
+TEST(FileUplink, DescriptorOnlyPacket) {
+    Svc::FileUplinkTester tester;
+    tester.descriptorOnlyPacket();
+}
+
+TEST(FileUplink, TruncatedBodyPacket) {
+    Svc::FileUplinkTester tester;
+    tester.truncatedBodyPacket();
 }
 
 int main(int argc, char** argv) {

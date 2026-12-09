@@ -36,7 +36,11 @@ Os::File::Status FileUplink::File::open(const Fw::FilePacket::StartPacket& start
 
 Os::File::Status FileUplink::File::write(const U8* const data, const U32 byteOffset, const U32 length) {
     Os::File::Status status;
-    status = this->osFile.seek(byteOffset, Os::File::SeekType::ABSOLUTE);
+    // Seek through the full-range absolute seek: byteOffset is an unsigned U32 offset that may
+    // exceed the maximum representable by FwSignedSizeType (e.g. FwSizeType = U32 and
+    // FwSignedSizeType = I32). A plain absolute seek with the narrowed argument would become a
+    // negative offset and trip the assertion in Os::File::seek().
+    status = this->osFile.seek_absolute(byteOffset);
     if (status != Os::File::OP_OK) {
         return status;
     }
