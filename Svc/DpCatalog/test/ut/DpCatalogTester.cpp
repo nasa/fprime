@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "DpCatalogTester.hpp"
+#include <algorithm>
 #include <cstdlib>
 #include <cstring>
 #include <set>
@@ -16,6 +17,7 @@
 #include "Os/File.hpp"
 #include "Os/FileSystem.hpp"
 #include "config/DpCfg.hpp"
+#include "config/FppConstantsAc.hpp"
 
 namespace Svc {
 
@@ -162,6 +164,8 @@ void DpCatalogTester::readDps(Fw::FileNameString* dpDirs,
 
     ASSERT_EVENTS_DpFileAdded_SIZE(0);
 
+    // the component is reused across calls: give the build a fresh per-file event budget
+    this->clearFileEventThrottles();
     this->component.configure(Fw::ExternalArray<Fw::FileNameString>(dpDirs, numDirs), stateFile, 100, alloc);
 
     this->sendCmd_BUILD_CATALOG(0, 10);
@@ -169,7 +173,7 @@ void DpCatalogTester::readDps(Fw::FileNameString* dpDirs,
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10, Fw::CmdResponse::OK);
 
-    ASSERT_EVENTS_DpFileAdded_SIZE(numDps - numRuntime);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(numDps - numRuntime));
 
     this->sendCmd_START_XMIT_CATALOG(0, 11, wait, true);
 
@@ -189,7 +193,8 @@ void DpCatalogTester::readDps(Fw::FileNameString* dpDirs,
                                             dpSet[dp].state, false, dpSet[dp].dir);
             ASSERT_STRNE(dpPath.toChar(), "");
 
-            // Add the runtime Dp to the catalog
+            // Add the runtime Dp to the catalog, in a later throttle period than the build
+            this->advanceFileEventThrottlePeriod();
             this->invoke_to_addToCat(0, dpPath, 0, 0);
             this->component.doDispatch();
         }
@@ -237,7 +242,7 @@ void DpCatalogTester::readDps(Fw::FileNameString* dpDirs,
         // This should fail since we just cleaned up the catalog
         ASSERT_CMD_RESPONSE(4, DpCatalog::OPCODE_START_XMIT_CATALOG, 125, Fw::CmdResponse::EXECUTION_ERROR);
     } else {
-        ASSERT_EVENTS_DpFileAdded_SIZE(numDps);
+        ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(numDps - numRuntime) + numRuntime);
         ASSERT_from_fileOut_SIZE(numDps);
 
         ASSERT_CMD_RESPONSE_SIZE(2);
@@ -1319,8 +1324,9 @@ void DpCatalogTester::test_NonDpFilesDoNotConsumeSlots() {
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10, Fw::CmdResponse::OK);
 
-    // every DP file must be cataloged despite the non-DP files
-    ASSERT_EVENTS_DpFileAdded_SIZE(DP_MAX_FILES);
+    // every DP file must be cataloged despite the non-DP files; DpFileAdded is throttled
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(DP_MAX_FILES));
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), DP_MAX_FILES);
     ASSERT_EVENTS_CatalogFull_SIZE(1);
 
     this->component.shutdown();
@@ -1490,6 +1496,62 @@ void DpCatalogTester::test_InsertDuringTransmitInPriorityOrder() {
     this->component.shutdown();
 }
 
+void DpCatalogTester::test_FileEventsThrottled() {
+    // A build over more files than the throttle allows reports only the first ones, but catalogs them all;
+    // a runtime insert in the same period is cataloged without DpFileAdded, and one in a later period is reported
+    Fw::MallocAllocator alloc;
+    Fw::FileNameString dir("./DpTest_FileEventsThrottled");
+    Fw::FileNameString stateFile("");
+    this->makeDpDir(dir.toChar());
+    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 5 <= DP_MAX_FILES, "test needs throttle + 5 catalog slots");
+    const FwSizeType throttle = static_cast<FwSizeType>(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE);
+    const FwDpIdType numBuilt = static_cast<FwDpIdType>(throttle + 3);
+    const FwDpIdType sameId = numBuilt + 1;
+    const FwDpIdType laterId = numBuilt + 2;
+    for (FwDpIdType id = 1; id <= laterId; id++) {
+        this->delDp(id, Fw::Time(2000 + id, 0), dir.toChar());
+    }
+    for (FwDpIdType id = 1; id <= numBuilt; id++) {
+        Fw::String file =
+            this->genDP(id, 10, Fw::Time(2000 + id, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
+        ASSERT_STRNE(file.toChar(), "");
+    }
+
+    ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 10, alloc));
+    ASSERT_EVENTS_ProcessingFile_SIZE(throttle);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttle);
+    ASSERT_EVENTS_ProcessingDirectoryComplete_SIZE(1);
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numBuilt));
+    ASSERT_EQ(this->component.m_pendingFiles, static_cast<U32>(numBuilt));
+
+    // same period: cataloged, not reported
+    Fw::String same =
+        this->genDP(sameId, 10, Fw::Time(2000 + sameId, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
+    ASSERT_STRNE(same.toChar(), "");
+    this->invoke_to_addToCat(0, same, 10, 0);
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProcessingFile_SIZE(throttle);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttle);
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(sameId));
+
+    // next period: reported again
+    this->advanceFileEventThrottlePeriod();
+    Fw::String later =
+        this->genDP(laterId, 10, Fw::Time(2000 + laterId, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
+    ASSERT_STRNE(later.toChar(), "");
+    this->invoke_to_addToCat(0, later, 10, 0);
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProcessingFile_SIZE(throttle + 1);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttle + 1);
+    ASSERT_EVENTS_DpFileAdded(throttle, later.toChar());
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(laterId));
+
+    for (FwDpIdType id = 1; id <= laterId; id++) {
+        this->delDp(id, Fw::Time(2000 + id, 0), dir.toChar());
+    }
+    this->component.shutdown();
+}
+
 void DpCatalogTester::test_InsertWhenFull() {
     // With every slot in use, a runtime insert is refused with DpCatalogFull and leaves the catalog
     // untouched; once a slot is freed by a completed send, the same insert succeeds
@@ -1508,7 +1570,7 @@ void DpCatalogTester::test_InsertWhenFull() {
     }
 
     ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 10, alloc));
-    ASSERT_EVENTS_DpFileAdded_SIZE(DP_MAX_FILES);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(DP_MAX_FILES));
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), DP_MAX_FILES);
     const U32 pendingFiles = this->component.m_pendingFiles;
     const U64 pendingBytes = this->component.m_pendingDpBytes;
@@ -1521,7 +1583,7 @@ void DpCatalogTester::test_InsertWhenFull() {
     ASSERT_EVENTS_DpCatalogFull_SIZE(1);
     ASSERT_EQ(this->eventHistory_DpCatalogFull->at(0).dp.get_id(), extraId);
     ASSERT_EVENTS_DpInsertError_SIZE(0);
-    ASSERT_EVENTS_DpFileAdded_SIZE(DP_MAX_FILES);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(DP_MAX_FILES));
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), DP_MAX_FILES);
     ASSERT_EQ(this->component.m_pendingFiles, pendingFiles);
     ASSERT_EQ(this->component.m_pendingDpBytes, pendingBytes);
@@ -1536,11 +1598,13 @@ void DpCatalogTester::test_InsertWhenFull() {
     ASSERT_from_fileOut_SIZE(2);
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), DP_MAX_FILES - 1);
 
+    // a later throttle period than the build, so the insertion is reported
+    this->advanceFileEventThrottlePeriod();
     this->invoke_to_addToCat(0, extra, 10, 0);
     this->component.doDispatch();
     ASSERT_EVENTS_DpCatalogFull_SIZE(1);
-    ASSERT_EVENTS_DpFileAdded_SIZE(DP_MAX_FILES + 1);
-    ASSERT_EVENTS_DpFileAdded(DP_MAX_FILES, extra.toChar());
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(DP_MAX_FILES) + 1);
+    ASSERT_EVENTS_DpFileAdded(throttledFileEvents(DP_MAX_FILES), extra.toChar());
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), DP_MAX_FILES);
 
     for (FwDpIdType id = 1; id <= extraId; id++) {
@@ -3410,6 +3474,21 @@ void DpCatalogTester ::test_DeleteDpStateFileWriteError() {
 // RETRANSMIT_DP
 // ----------------------------------------------------------------------
 
+void DpCatalogTester ::advanceFileEventThrottlePeriod() {
+    this->m_testSeconds += Svc::DpCatalogCfg::FILE_EVENT_THROTTLE_SECONDS;
+    this->setTestTime(Fw::Time(this->m_testSeconds, 0));
+}
+
+void DpCatalogTester ::clearFileEventThrottles() {
+    this->component.log_ACTIVITY_LO_ProcessingFile_ThrottleClear();
+    this->component.log_ACTIVITY_HI_DpFileAdded_ThrottleClear();
+    this->component.log_ACTIVITY_HI_DpFileSkipped_ThrottleClear();
+}
+
+FwSizeType DpCatalogTester ::throttledFileEvents(FwSizeType count) {
+    return std::min(count, static_cast<FwSizeType>(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE));
+}
+
 void DpCatalogTester ::retransmit(U32 cmdSeq, FwDpIdType id, const Fw::Time& time, Fw::CmdResponse expected) {
     this->clearHistory();
     this->sendCmd_RETRANSMIT_DP(0, cmdSeq, id, time.getSeconds(), time.getUSeconds());
@@ -4038,14 +4117,15 @@ void DpCatalogTester ::test_RetransmitFullStateFile() {
         }
     }
     ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 10, alloc));
-    ASSERT_EVENTS_DpFileAdded_SIZE(DP_MAX_FILES);
+    ASSERT_EVENTS_DpFileAdded_SIZE(throttledFileEvents(DP_MAX_FILES));
     ASSERT_NO_FATAL_FAILURE(this->xmitAll(11, false));
     ASSERT_EVENTS_ProductComplete_SIZE(DP_MAX_FILES);
     this->component.shutdown();
 
     this->clearHistory();
+    this->advanceFileEventThrottlePeriod();
     ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 20, alloc));
-    ASSERT_EVENTS_DpFileSkipped_SIZE(DP_MAX_FILES);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(throttledFileEvents(DP_MAX_FILES));
     ASSERT_EQ(this->component.m_stateFileEntries, static_cast<FwSizeType>(DP_MAX_FILES));
     ASSERT_NO_FATAL_FAILURE(this->retransmit(21, 1, time, Fw::CmdResponse::OK));
     ASSERT_EVENTS_DpRetransmitScheduled_SIZE(1);
@@ -4054,8 +4134,9 @@ void DpCatalogTester ::test_RetransmitFullStateFile() {
 
     // the reset survives the reboot and the file still holds exactly one record per product
     this->clearHistory();
+    this->advanceFileEventThrottlePeriod();
     ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 30, alloc));
-    ASSERT_EVENTS_DpFileSkipped_SIZE(DP_MAX_FILES - 1);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(throttledFileEvents(DP_MAX_FILES - 1));
     ASSERT_EVENTS_DpFileAdded_SIZE(1);
     ASSERT_EVENTS_DpFileAdded(0, firstFile.toChar());
     ASSERT_NO_FATAL_FAILURE(this->xmitAll(31, false));
@@ -4066,8 +4147,9 @@ void DpCatalogTester ::test_RetransmitFullStateFile() {
     ASSERT_EQ(fileSize, (static_cast<FwSizeType>(DP_MAX_FILES) + 1) * STATE_ENTRY_SIZE);
     this->component.shutdown();
     this->clearHistory();
+    this->advanceFileEventThrottlePeriod();
     ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 40, alloc));
-    ASSERT_EVENTS_DpFileSkipped_SIZE(DP_MAX_FILES);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(throttledFileEvents(DP_MAX_FILES));
     ASSERT_EVENTS_DpFileAdded_SIZE(0);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), fileSize), Os::FileSystem::OP_OK);
     ASSERT_EQ(fileSize, static_cast<FwSizeType>(DP_MAX_FILES) * STATE_ENTRY_SIZE);

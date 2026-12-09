@@ -4,6 +4,7 @@ Test the command dpWriter with basic integration tests.
 """
 
 import re
+import time
 from collections import namedtuple
 
 import pytest
@@ -36,6 +37,8 @@ def test_send_dpWriter_command(fprime_test_api):
 
 # Highest FwDpPriorityType (U32) value; with a start of 0 this requests the whole catalog
 PRIORITY_MAX = 4294967295
+# Seconds of the per-file event throttle period (Svc.DpCatalogCfg.FILE_EVENT_THROTTLE_SECONDS), plus margin
+FILE_EVENT_THROTTLE_WAIT = 1.5
 
 
 def test_start_xmit_catalog_inverted_range_rejected(fprime_test_api):
@@ -144,6 +147,9 @@ def _build_catalog(fprime_test_api):
     fprime_test_api.send_and_assert_command(dp_cat + ".STOP_XMIT_CATALOG", max_delay=10)
     fprime_test_api.send_and_assert_command(dp_cat + ".CLEAR_CATALOG", max_delay=10)
     fprime_test_api.send_and_assert_command(dp_cat + ".BUILD_CATALOG", max_delay=10)
+    # a build over many leftover products can use up the DpFileAdded throttle; wait one period so that
+    # the DpFileAdded of a product generated next is reported
+    time.sleep(FILE_EVENT_THROTTLE_WAIT)
     return dp_cat
 
 

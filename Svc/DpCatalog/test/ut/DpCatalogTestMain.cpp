@@ -355,6 +355,11 @@ TEST(OffNominal, BadHeaderHashRejected) {
     tester.test_BadHeaderHashRejected();
 }
 
+TEST(NominalManual, FileEventsThrottled) {
+    Svc::DpCatalogTester tester;
+    tester.test_FileEventsThrottled();
+}
+
 TEST(NominalManual, NonDpFilesDoNotConsumeSlots) {
     Svc::DpCatalogTester tester;
     tester.test_NonDpFilesDoNotConsumeSlots();

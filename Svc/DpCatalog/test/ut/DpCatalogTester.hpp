@@ -146,6 +146,9 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! When true, from_fileOut_handler invokes a successful fileDone automatically
     bool m_autoFileDone = true;
 
+    //! Seconds of the test time, advanced by advanceFileEventThrottlePeriod
+    U32 m_testSeconds = 0;
+
     //! Context handed back by from_fileOut_handler for each send, as FileDownlink does
     U32 m_nextContext = 1;
 
@@ -185,6 +188,9 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void test_TruncatedDpRejected();
     void test_NonCanonicalDpRejected();
     void test_BadHeaderHashRejected();
+    //! Per-file events are throttled within a period and reported again in the next one (SVC-DPCAT-029)
+    void test_FileEventsThrottled();
+
     void test_NonDpFilesDoNotConsumeSlots();
     void test_InsertIntoEmptyBuiltCatalog();
     void test_InsertDuringTransmitInPriorityOrder();
@@ -346,6 +352,17 @@ class DpCatalogTester : public DpCatalogGTestBase {
 
     //! Send RETRANSMIT_DP for one product and dispatch it; the command response is at index 0 of a cleared history
     void retransmit(U32 cmdSeq, FwDpIdType id, const Fw::Time& time, Fw::CmdResponse expected);
+
+    //! Advance the test time by one per-file event throttle period, so that the next per-file event
+    //! (ProcessingFile, DpFileAdded, DpFileSkipped) starts a new period
+    void advanceFileEventThrottlePeriod();
+
+    //! Clear the per-file event throttles, so that a component reused across builds starts each one with a
+    //! fresh budget instead of one an earlier build may have used up
+    void clearFileEventThrottles();
+
+    //! Number of per-file events of one kind expected from processing count files within one throttle period
+    static FwSizeType throttledFileEvents(FwSizeType count);
 
     //! Send START_XMIT_CATALOG (no wait) and drain the queue so every auto-completed send is processed
     void xmitAll(U32 cmdSeq, bool remainActive);

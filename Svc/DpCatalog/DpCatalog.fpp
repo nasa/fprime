@@ -195,7 +195,8 @@ module Svc {
                           ) \
       severity activity low \
       id 2 \
-      format "Processing file {}"
+      format "Processing file {}" \
+      throttle DpCatalogCfg.FILE_EVENT_THROTTLE every {seconds = DpCatalogCfg.FILE_EVENT_THROTTLE_SECONDS}
 
 
     @ Directory Processing complete
@@ -463,7 +464,8 @@ module Svc {
       ) \
       severity activity high \
       id 43 \
-      format "DP file {} added at runtime"
+      format "DP file {} added at runtime" \
+      throttle DpCatalogCfg.FILE_EVENT_THROTTLE every {seconds = DpCatalogCfg.FILE_EVENT_THROTTLE_SECONDS}
 
     event NotLoaded(
                             file: string size FileNameStringSize @< The file
@@ -478,7 +480,8 @@ module Svc {
       ) \
       severity activity high \
       id 45 \
-      format "Already Transmitted DP file {} not added"
+      format "Already Transmitted DP file {} not added" \
+      throttle DpCatalogCfg.FILE_EVENT_THROTTLE every {seconds = DpCatalogCfg.FILE_EVENT_THROTTLE_SECONDS}
 
     event XmitUnbuiltCatalog() \
       severity warning high \
