@@ -4,6 +4,8 @@
 // \brief  cpp file for WasmSequencer controller state machine
 // ======================================================================
 
+#include <cstring>
+
 #include "Fw/Cmd/CmdResponseEnumAc.hpp"
 #include "Fw/Prm/ParamValid.hpp"
 #include "Fw/Prm/ParamValidEnumAc.hpp"
@@ -215,16 +217,10 @@ struct WasmFileReader {
 
     static constexpr U8 WASM_EXPECTED_HEADER[] = {
         // Wasm magic
-        '\0',
-        'a',
-        's',
-        'm',
+        '\0', 'a', 's', 'm',
 
         // Wasm version magic
-        0x1,
-        0x0,
-        0x0,
-        0x0,
+        0x1, 0x0, 0x0, 0x0,
 
         // 'fp1' custom section marker
         0x0,
@@ -236,9 +232,7 @@ struct WasmFileReader {
         0x3,
 
         // Custom section name (UTF-8 encoded)
-        'f',
-        'p',
-        '1',
+        'f', 'p', '1',
 
         // The CRC32 should live here
         // 0x00, 0x00, 0x00, 0x00
