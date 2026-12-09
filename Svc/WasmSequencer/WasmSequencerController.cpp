@@ -278,7 +278,11 @@ struct WasmFileReader {
 
                         // Deserialize the CRC into the 'expected' buffer
                         Fw::ExternalSerializeBuffer buf(this->m_readBuf, HEADER_SIZE);
-                        auto serStatus = buf.moveDeserToOffset(sizeof(WASM_EXPECTED_HEADER));
+                        // The buffer starts out empty: mark all HEADER_SIZE bytes as holding data
+                        auto serStatus = buf.setBuffLen(HEADER_SIZE);
+                        FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+                        serStatus = buf.moveDeserToOffset(sizeof(WASM_EXPECTED_HEADER));
                         FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
 
                         serStatus = buf.deserializeTo(this->m_storedHash);
@@ -359,6 +363,9 @@ struct WasmFileReader {
     //! Buffer handed to the streaming loader, filled from `m_loadFile`.
     U8 m_readBuf[Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE]{};
 };
+
+// C++14: a static constexpr member that is odr-used (memcmp takes its address) needs a definition
+constexpr U8 WasmFileReader::WASM_EXPECTED_HEADER[];
 }  // namespace
 
 void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(

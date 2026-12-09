@@ -120,6 +120,7 @@ SpaceWasm uses Rust `1.87` therefore `Svc::WasmSequencer` depends on Rust `>= 1.
 | WASM-SEQ-024 | The sequencer shall reject a `RUN`, `LOAD`, or `INVOKE` request that arrives while it is already loading or running a sequence, responding `BUSY` without disturbing the in-progress sequence. | The store and interpreter serve one sequence at a time. Reject overlapping requests with `BUSY` keeps execution deterministic and prevents a late or spurious request from corrupting an in-flight sequence.                                                                                   | Unit Test       |
 | WASM-SEQ-025 | The sequencer shall report the outcome of every port-requested sequence run on `seqDoneOut`.                                                                                                   | A caller such as `Svc::SeqDispatcher` reserves a sequencer slot the instant it makes the request and releases it only on a done report, so an unreported outcome retires that sequencer for the rest of the mission.                                                                           | Unit Test       |
 | WASM-SEQ-026 | The sequencer shall report the guest call stack, as interpreter program counters innermost first, with each command response (`CommandComplete` / `CommandError`), when a sequence reads telemetry or a parameter while the `READ_BACKTRACE_ENABLED` parameter is set (`SequenceBacktrace`), and with the event reporting a sequence that trapped, panicked or failed while awaiting a host function (`SequenceTrapped` / `SequencePanic` / `SequenceHostFailure`). | Ground resolves the program counters against the sequence's symbol file (`fprime-wasm backtrace`) to the source lines that made each call, so operators can trace a sequence's execution and locate a fault without a full instruction trace. Program counters are store-wide: they resolve directly only when a single module is loaded. | Unit Test       |
+| WASM-SEQ-027 | The sequencer shall refuse to load a module whose `fp1` CRC32 does not match the bytes that follow it, and shall refuse a module without a leading `fp1` section while the `REQUIRE_CRC` parameter is set. | A sequence corrupted between the ground and the store (uplink, file storage, a partial write) must not run. Clearing `REQUIRE_CRC` admits modules from toolchains that do not yet write the section, with a warning, without weakening the check on modules that carry one. | Unit Test       |
 
 ## Design
 
@@ -580,7 +581,7 @@ In summary, the component reports telemetry for (WASM-SEQ-020, WASM-SEQ-021):
 
 Events cover:
 
-- Module-load and file errors
+- Module-load and file errors, including a missing or mismatched [`fp1`](#fp1) checksum (`ModuleChecksumMismatch`, `ModuleMissingChecksumIgnored`, WASM-SEQ-027)
 - The sequence lifecycle (`SequenceStarting` carries the sequence name) and its per-branch completion outcomes
 - Each command a sequence sends, when its response returns (`CommandComplete` / `CommandError`)
 - The guest call stack at telemetry and parameter reads (`SequenceBacktrace`, WASM-SEQ-026), when the `READ_BACKTRACE_ENABLED` parameter is set. The failure events carry the call stack where the sequence failed
@@ -732,7 +733,7 @@ To add a new fixture, write a `.wat` file in `test/wasm/src/`, then regenerate a
 python3 test/wasm/build_wasm.py
 ```
 
-This requires [`wat2wasm`](https://github.com/WebAssembly/wabt) (from WABT) on `PATH`, built with custom-page-size support. The `.wasm` binaries are committed alongside their `.wat` sources so the unit tests don't depend on WABT being installed to build or run.
+This requires [`wat2wasm`](https://github.com/WebAssembly/wabt) (from WABT) on `PATH`, built with custom-page-size support, and [`fprime-wasm`](https://github.com/fprime-community/fprime-wasm) on `PATH`: the script gives every module the [`fp1`](#fp1) header with `fprime-wasm transform --only header`, as a flight sequence would carry, so the fixtures load under the default `REQUIRE_CRC`. The `crc_*.wasm` fixtures, derived from `empty.wasm`, exercise the checksum paths (missing, misplaced, short and corrupted headers). The `.wasm` binaries are committed alongside their `.wat` sources so the unit tests don't depend on WABT or `fprime-wasm` being installed to build or run.
 
 These tests are meant to test the WasmSequencer rather than every instruction and Wasm behavior. The SpaceWasm engine includes it's own set of unit and integration [tests](https://github.com/nasa/spacewasm).
 

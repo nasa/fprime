@@ -6,6 +6,9 @@ The crate in rust/ is built once against the running deployment's dictionary. Ea
 uplinks one of its sequences (rust/src/bin/<sequence>.rs), runs it on Ref.wasmSeq (a
 Svc.WasmSequencer), and checks how it ends and what it reports.
 
+Every built sequence carries the `fp1` CRC32 header the sequencer checks at load (while
+its REQUIRE_CRC parameter is set, as by default, a module without one is refused).
+
 The sequencer reports the guest call stack for each command (CommandComplete /
 CommandError), for telemetry and parameter reads (SequenceBacktrace, while
 READ_BACKTRACE_ENABLED is set), and in the event that reports a failed sequence
@@ -19,6 +22,7 @@ import os
 import re
 import shutil
 import subprocess
+import zlib
 from pathlib import Path
 
 import pytest
@@ -36,6 +40,11 @@ ARTIFACTS = CRATE / "target" / "wasm32v1-none" / "release"
 ONBOARD_NAME = "rust_int_test.wasm"
 # Sequences sleep, and the flight software may be running under valgrind
 SEQUENCE_TIMEOUT = 120
+# A module's `fp1` header follows its 8-byte magic and version: custom section id 0,
+# size 8, name length 3, "fp1", then the big-endian CRC32 of every byte after it
+WASM_PREAMBLE_SIZE = 8
+FP1_PREFIX = b"\x00\x08\x03fp1"
+FP1_HEADER_SIZE = len(FP1_PREFIX) + 4
 
 
 def fprime_wasm(dictionary, *args):
@@ -117,6 +126,23 @@ class Run:
         return found
 
 
+def uplink(fprime_test_api, module):
+    """Uplink a module to ONBOARD_NAME, clearing the test histories first"""
+    fprime_test_api.clear_histories()
+    assert fprime_test_api.uplink_file_and_await_completion(
+        str(module), destination=ONBOARD_NAME, timeout=30
+    ), f"Uplink of {ONBOARD_NAME} did not complete"
+
+
+def remove_upload(fprime_test_api):
+    """The flight software owns its working directory; ask it to remove the upload"""
+    fprime_test_api.send_and_assert_command(
+        "FileHandling.fileManager.RemoveFile",
+        args=[ONBOARD_NAME, True],
+        max_delay=5,
+    )
+
+
 def run_sequence(fprime_test_api, sequence, read_backtraces=True):
     """Uplink a built sequence and run it to completion
 
@@ -125,11 +151,7 @@ def run_sequence(fprime_test_api, sequence, read_backtraces=True):
     only while READ_BACKTRACE_ENABLED is set (default false); `read_backtraces` sets it
     for the run, and it is cleared afterwards either way.
     """
-    module = ARTIFACTS / f"{sequence}.wasm"
-    fprime_test_api.clear_histories()
-    assert fprime_test_api.uplink_file_and_await_completion(
-        str(module), destination=ONBOARD_NAME, timeout=30
-    ), f"Uplink of {ONBOARD_NAME} did not complete"
+    uplink(fprime_test_api, ARTIFACTS / f"{sequence}.wasm")
 
     run_command = f"{SEQUENCER}.RUN"
     run_opcode = fprime_test_api.translate_command_name(run_command)
@@ -176,12 +198,7 @@ def run_sequence(fprime_test_api, sequence, read_backtraces=True):
         fprime_test_api.send_and_assert_command(
             "CdhCore.events.SET_EVENT_FILTER", ["DIAGNOSTIC", "DISABLED"], max_delay=5
         )
-        # The flight software owns its working directory; ask it to remove the upload
-        fprime_test_api.send_and_assert_command(
-            "FileHandling.fileManager.RemoveFile",
-            args=[ONBOARD_NAME, True],
-            max_delay=5,
-        )
+        remove_upload(fprime_test_api)
 
 
 def await_channel(fprime_test_api, run, channel, value=None, timeout=10):
@@ -344,26 +361,138 @@ def test_run_missing_file(fprime_test_api):
 
 
 def test_run_not_a_module(fprime_test_api, tmp_path):
-    """RUN of a file that is not a Wasm module fails to load it"""
+    """RUN of a file that is not a Wasm module fails to load it
+
+    Such a file has no `fp1` header either, and REQUIRE_CRC (default true) refuses it
+    for that before decoding it.
+    """
     garbage = tmp_path / "not_a_module.wasm"
     garbage.write_text("this is not a wasm module\n")
-    fprime_test_api.clear_histories()
-    assert fprime_test_api.uplink_file_and_await_completion(
-        str(garbage), destination=ONBOARD_NAME, timeout=30
-    ), f"Uplink of {ONBOARD_NAME} did not complete"
+    uplink(fprime_test_api, garbage)
     try:
         expect_command_failure(
             fprime_test_api,
             f"{SEQUENCER}.RUN",
             [ONBOARD_NAME, "BLOCK"],
             "ModuleLoadFailed",
+            [None, "CHECKSUM_MISSING"],
         )
     finally:
-        fprime_test_api.send_and_assert_command(
-            "FileHandling.fileManager.RemoveFile",
-            args=[ONBOARD_NAME, True],
-            max_delay=5,
+        remove_upload(fprime_test_api)
+
+
+def without_header(module):
+    """A module's bytes without the `fp1` header `fprime-wasm build` gave it"""
+    data = module.read_bytes()
+    assert (
+        data[WASM_PREAMBLE_SIZE : WASM_PREAMBLE_SIZE + len(FP1_PREFIX)] == FP1_PREFIX
+    ), f"{module.name} has no fp1 header"
+    return data[:WASM_PREAMBLE_SIZE] + data[WASM_PREAMBLE_SIZE + FP1_HEADER_SIZE :]
+
+
+def test_built_sequences_carry_checksum(dictionary):
+    """`fprime-wasm build` gives each sequence an `fp1` header the sequencer accepts
+
+    Its CRC32 is big-endian, and covers every byte of the module after the header.
+    """
+    for module in sorted(ARTIFACTS.glob("*.wasm")):
+        data = module.read_bytes()
+        header = data[WASM_PREAMBLE_SIZE : WASM_PREAMBLE_SIZE + FP1_HEADER_SIZE]
+        assert (
+            header[: len(FP1_PREFIX)] == FP1_PREFIX
+        ), f"{module.name} has no fp1 header"
+        stored = int.from_bytes(header[len(FP1_PREFIX) :], "big")
+        computed = zlib.crc32(data[WASM_PREAMBLE_SIZE + FP1_HEADER_SIZE :])
+        assert (
+            stored == computed
+        ), f"{module.name}: stored {stored:#010x}, computed {computed:#010x}"
+
+
+def test_run_checksum_mismatch(fprime_test_api, dictionary, tmp_path):
+    """A module whose bytes do not match its `fp1` CRC is refused before it runs
+
+    One byte of the module's last section is flipped after the header was computed.
+    """
+    data = bytearray((ARTIFACTS / "exits.wasm").read_bytes())
+    stored = int.from_bytes(
+        data[
+            WASM_PREAMBLE_SIZE + len(FP1_PREFIX) : WASM_PREAMBLE_SIZE + FP1_HEADER_SIZE
+        ],
+        "big",
+    )
+    data[-1] ^= 0xFF
+    computed = zlib.crc32(data[WASM_PREAMBLE_SIZE + FP1_HEADER_SIZE :])
+    corrupt = tmp_path / "corrupt.wasm"
+    corrupt.write_bytes(bytes(data))
+
+    uplink(fprime_test_api, corrupt)
+    try:
+        expect_command_failure(
+            fprime_test_api,
+            f"{SEQUENCER}.RUN",
+            [ONBOARD_NAME, "BLOCK"],
+            "ModuleChecksumMismatch",
+            [stored, computed],
         )
+        # expect_command_failure cleared the histories before sending RUN, so the whole
+        # history belongs to this run
+        assert fprime_test_api.await_event(
+            f"{SEQUENCER}.ModuleLoadFailed",
+            [None, "CHECKSUM_MISMATCH"],
+            start=0,
+            timeout=5,
+        ), "No ModuleLoadFailed for the checksum mismatch"
+        started = [
+            event
+            for event in fprime_test_api.get_event_test_history().retrieve()
+            if event.template.get_full_name() == f"{SEQUENCER}.SequenceStarting"
+        ]
+        assert not started, "The corrupted sequence started"
+    finally:
+        remove_upload(fprime_test_api)
+
+
+def test_run_missing_checksum(fprime_test_api, dictionary, tmp_path):
+    """A module without an `fp1` header is refused while REQUIRE_CRC is set (the
+    default), and runs with a warning while it is clear
+
+    REQUIRE_CRC is restored to true afterwards (and is never saved).
+    """
+    bare = tmp_path / "bare.wasm"
+    bare.write_bytes(without_header(ARTIFACTS / "host_calls.wasm"))
+
+    uplink(fprime_test_api, bare)
+    try:
+        expect_command_failure(
+            fprime_test_api,
+            f"{SEQUENCER}.RUN",
+            [ONBOARD_NAME, "BLOCK"],
+            "ModuleLoadFailed",
+            [None, "CHECKSUM_MISSING"],
+        )
+
+        fprime_test_api.send_and_assert_command(
+            f"{SEQUENCER}.REQUIRE_CRC_PRM_SET", [False], max_delay=5
+        )
+        start = fprime_test_api.get_event_test_history().size()
+        # host_calls sleeps, so its BLOCK RUN completes long after the default timeout
+        fprime_test_api.send_and_assert_command(
+            f"{SEQUENCER}.RUN",
+            [ONBOARD_NAME, "BLOCK"],
+            max_delay=SEQUENCE_TIMEOUT,
+            timeout=SEQUENCE_TIMEOUT,
+        )
+        assert fprime_test_api.await_event(
+            f"{SEQUENCER}.ModuleMissingChecksumIgnored", start=start, timeout=5
+        ), "No ModuleMissingChecksumIgnored for the module without a checksum"
+        assert fprime_test_api.await_event(
+            f"{SEQUENCER}.SequenceSucceeded", start=start, timeout=5
+        ), "The module without a checksum did not run to completion"
+    finally:
+        fprime_test_api.send_and_assert_command(
+            f"{SEQUENCER}.REQUIRE_CRC_PRM_SET", [True], max_delay=5
+        )
+        remove_upload(fprime_test_api)
 
 
 def test_run_outside_base_dir(fprime_test_api):
