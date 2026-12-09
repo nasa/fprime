@@ -153,8 +153,8 @@ TEST_F(SandboxedFileTest, SeekAbsoluteBeyondSignedRange) {
     // The value is above what any 32-bit signed offset can represent. Reaching this line at all
     // means the call returned instead of asserting, which is the property under test: the
     // failure mode before the fix was an assertion inside Os::File::seek().
-    // A successful seek reports back the requested position.
     if (status == Os::File::OP_OK) {
+        // The file system represents the position: it must report the offset back
         FwSizeType position = 0;
         const auto positionStatus = file.position(position);
         ASSERT_EQ(Os::File::OP_OK, positionStatus);
@@ -174,9 +174,16 @@ TEST_F(SandboxedFileTest, SeekAbsoluteAtReportedOffset) {
     auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
     ASSERT_EQ(Os::File::OP_OK, status);
 
+    // A host whose off_t cannot represent the offset reports an error status rather than
+    // asserting; this test covers the hosts where the position is representable.
+    if (static_cast<FwSizeType>(std::numeric_limits<FwSignedSizeType>::max()) < offset ||
+        static_cast<FwSizeType>(std::numeric_limits<off_t>::max()) < offset) {
+        GTEST_SKIP() << "off_t or FwSignedSizeType cannot represent the offset on this host";
+    }
+
     status = file.seek_absolute(offset);
 
-    // On a 64-bit host the position is representable, so the seek must succeed and report it.
+    // The position is representable, so the seek must succeed and report it.
     ASSERT_EQ(Os::File::OP_OK, status);
     FwSizeType position = 0;
     const auto positionStatus = file.position(position);
