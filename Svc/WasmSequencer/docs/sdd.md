@@ -58,6 +58,8 @@ This document focuses on a subset of these members.
 > [!TIP]
 > Exports can name/re-export a definition listed as an _import_.
 
+ - **Custom Sections**: An unspecified set of data. Custom sections can be placed between other sections. Every custom section has a UTF-8 name. WasmSequencer specifies it's own custom section in the [custom section section](#custom-sections).
+ 
 ### Store
 
 Holds the set of loaded modules. As a module is loaded, it is _linked_ against the store and the imports are resolved against exports of previously loaded modules.
@@ -383,6 +385,18 @@ When a command response times out, the sequence exits with failure, and its `Seq
 
 Both the `seqId` and `cmdId` are limited to 16-bit counters and wrap around once they overflow. There exists a scenario where 65,536 sequences run and finish followed by a reply from a previously timed-out command. This would cause an aliased UID.
 
+## Custom Sections
+WasmSequencer defines a single custom section `fp1`.
+
+### `fp1`
+
+The `fp1` section is a custom section that holds a 32-bit cyclic redunancy check (CRC32). This section must be the _first_ section before any other section. The CRC32 checksum is computed over the entire file _after_ the checksum. It is computed using the IEEE 802.3 CRC32 with a `0x82608EDB` polynomial when expressed as a reverse reciprocal form. The checksum is encoded in big-endian form. When loading a module, the WasmSequencer computes a checksum from the bytes in the module after the `fp1` section. If the checksum that is embedded into the `fp1` section does not match the computed checksum, the WasmSequencer will fail to load the module and report an error.
+
+The `REQUIRE_CRC` parameter will control the behavior of the WasmSequencer on module load when this section does _not_ exist. When this parameter is `true`, the engine will _fail_ to load the module if the `fp1` section is not the first section or does not exist in the module. When this parameter is `false`, a missing `fp1` section will simply report an event.
+
+> [!NOTE]
+> If this section exists as the first section. The `REQUIRE_CRC` will not change the behavior of the WasmSequencer. A failing checksum match will fail the module load regardless of the `REQUIRE_CRC` parameter value.
+
 ## Serial Ports
 
 Most of the host functions in `fprime_v1` interface with F´ framework functionality. The two serial functions `serial_out` and `serial_recv` provide generic functionality where projects can interface with any other components in F´ outside of the interfaces of the base framework. This allows arbitrary data to be passed across the sequence/flight-software boundary as needed by a project.
@@ -551,6 +565,7 @@ The Wasm guest and host do not share address spaces. This means that pointers in
 | `INSTRUCTION_FUEL`           | `FwSizeType` | `1000`  | IR instructions executed per interpreter cycle. Larger values run faster but respond to `PAUSE` and `CANCEL` less quickly. |
 | `HOST_FUNCTION_TIMEOUT_SECS` | `F32`        | `60`    | Timeout in seconds for a blocking host function. See [timeouts](#timeouts). `<= 0` disables it.                            |
 | `READ_BACKTRACE_ENABLED`     | `bool`       | `false` | Emit `SequenceBacktrace` (the guest call stack) at each telemetry and parameter read. Off by default: a sequence polling a channel would emit one event per read. Command and failure events carry their call stack regardless. |
+| `REQUIRE_CRC`                             | `bool`             | `true`        | Controls whether the custom [`fp1`](#fp1) that holds a CRC32 for validating the sequence is enforced at load-time by the engine. If this is false and the component has the `fp1` section, it is still validated and rejected on a mismatch.                                                                                                                                                                                                                                |
 
 ## Telemetry and Events
 

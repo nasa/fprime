@@ -5,14 +5,20 @@
 // ======================================================================
 
 #include "Fw/Cmd/CmdResponseEnumAc.hpp"
+#include "Fw/Prm/ParamValid.hpp"
+#include "Fw/Prm/ParamValidEnumAc.hpp"
 #include "Fw/Types/Assert.hpp"
+#include "Fw/Types/Serializable.hpp"
 #include "Os/File.hpp"
 #include "Svc/Seq/BlockStateEnumAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer.hpp"
+#include "Svc/WasmSequencer/WasmSequencer_ChecksumStatusEnumAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_LoadRequestSerializableAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_ModuleIdxAliasAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_SignalSourceEnumAc.hpp"
 #include "config/FwAssertArgTypeAliasAc.h"
+#include "config/FwSizeTypeAliasAc.h"
+#include "config/WasmSequencerConfig.hpp"
 #include "spacewasm.h"
 
 namespace Svc {
@@ -205,13 +211,109 @@ bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::Str
 
 namespace {
 struct WasmFileReader {
-    explicit WasmFileReader(Os::File& loadFile) : m_loadFile(loadFile) {}
+    explicit WasmFileReader(Os::File& loadFile, bool requireCrc) : m_loadFile(loadFile), m_requireCrc(requireCrc) {}
+
+    static constexpr U8 WASM_EXPECTED_HEADER[] = {
+        // Wasm magic
+        '\0',
+        'a',
+        's',
+        'm',
+
+        // Wasm version magic
+        0x1,
+        0x0,
+        0x0,
+        0x0,
+
+        // 'fp1' custom section marker
+        0x0,
+
+        // 'fp1' Custom section length (name+payload)
+        0x8,
+
+        // 'fp1' custom section name length (LEB128 encoded)
+        0x3,
+
+        // Custom section name (UTF-8 encoded)
+        'f',
+        'p',
+        '1',
+
+        // The CRC32 should live here
+        // 0x00, 0x00, 0x00, 0x00
+
+        // ... The rest of the .wasm file
+        // This is what the CRC is validated against
+    };
 
     spacewasm_read_result_t readChunk(const U8** outBuf, std::size_t* outLen) {
-        FwSizeType size = sizeof(this->m_readBuf);
-        const Os::File::Status status = this->m_loadFile.read(this->m_readBuf, size);
-
+        FwSizeType currPosInWasm;
+        Os::File::Status status;
         spacewasm_read_result_t readStatus;
+        FwSizeType size;
+
+        status = this->m_loadFile.position(currPosInWasm);
+
+        if (status == Os::File::Status::OP_OK) {
+            // If this is the very first chunk, we need to read the initial header is a single shot
+            if (currPosInWasm == 0) {
+                constexpr FwSizeType CRC32_PAYLOAD_SIZE = 4;
+                constexpr FwSizeType HEADER_SIZE = sizeof(WASM_EXPECTED_HEADER) + CRC32_PAYLOAD_SIZE;
+                static_assert(Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE >= HEADER_SIZE,
+                              "Read chunk must be at least as large as the Wasm header+fp1 section");
+
+                // Validate the leading bytes against the "expected header"
+                size = HEADER_SIZE;
+                status = this->m_loadFile.read(this->m_readBuf, size, Os::File::WaitType::WAIT);
+
+                if (status == Os::File::Status::OP_OK) {
+                    // We were able to read the first chunk which now should hold the full header
+
+                    // First lets validate the 'preamble' of the header matches our expectation
+                    if (std::memcmp(WASM_EXPECTED_HEADER, this->m_readBuf, sizeof(WASM_EXPECTED_HEADER)) == 0) {
+                        // The header actually contains the fp1 section
+                        // The final 4 bytes hold the expected CRC
+                        this->m_crcState = HashState::INCLUDED;
+
+                        // Deserialize the CRC into the 'expected' buffer
+                        Fw::ExternalSerializeBuffer buf(this->m_readBuf, HEADER_SIZE);
+                        auto serStatus = buf.moveDeserToOffset(sizeof(WASM_EXPECTED_HEADER));
+                        FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+                        serStatus = buf.deserializeTo(this->m_storedHash);
+                        FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+                        // Reset out computed hash
+                        // This will be updated on chunks over the file as they are read
+                        this->m_computedHash.init();
+                    } else {
+                        // The header is not as expected
+                        // This means the fp1 section is not in the expected spot or not in the module at all
+                        // `REQUIRE_CRC`, tells us what to do next
+                        if (this->m_requireCrc) {
+                            // Fall through to error out
+                            status = Os::File::Status::INVALID_ARGUMENT;
+                            this->m_crcState = HashState::MISSING;
+                        } else {
+                            // We are tolerant to no hash
+                            // m_hasHash is already false
+                            // We will emit an event later
+                            this->m_crcState = HashState::MISSING_ALLOWED;
+                        }
+                    }
+                }
+            } else {
+                // Read as many bytes as we can
+                size = sizeof(this->m_readBuf);
+                status = this->m_loadFile.read(this->m_readBuf, size);
+
+                if (size > 0) {
+                    this->m_computedHash.update(this->m_readBuf, size);
+                }
+            }
+        }
+
         if (status != Os::File::Status::OP_OK) {
             *outLen = 0;
             readStatus = SPACEWASM_READ_ERROR;
@@ -237,6 +339,22 @@ struct WasmFileReader {
 
     //! Currently loading file handle
     Os::File& m_loadFile;
+
+    //! The CRC32 hash embedded into the fp1 section
+    U32 m_storedHash = 0x0;
+
+    //! The computed hash which is updated on every read chunk after the fp1 section
+    Utils::Hash m_computedHash{};
+
+    enum class HashState {
+        MISSING,
+        MISSING_ALLOWED,
+        INCLUDED,
+    };
+
+    bool m_requireCrc;
+
+    HashState m_crcState = HashState::MISSING;
 
     //! Buffer handed to the streaming loader, filled from `m_loadFile`.
     U8 m_readBuf[Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE]{};
@@ -275,7 +393,11 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
     U32 moduleIndex = 0;
     Svc::WasmSequencer_RequestContext next = value.get_context();
 
-    WasmFileReader reader(file);
+    Fw::ParamValid valid;
+    auto requireCrc = this->paramGet_REQUIRE_CRC(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    WasmFileReader reader(file, requireCrc);
 
     spacewasm_decoder_stack_t decoderStack{};
     decoderStack.control_frames = this->m_decoderControlFrames;
@@ -293,14 +415,41 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
 
     file.close();
 
-    if (status == SPACEWASM_OK) {
+    WasmSequencer_ChecksumStatus checksumStatus;
+    switch (reader.m_crcState) {
+        case WasmFileReader::HashState::MISSING:
+            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISSING;
+            break;
+        case WasmFileReader::HashState::MISSING_ALLOWED:
+            this->log_WARNING_LO_ModuleMissingChecksumIgnored();
+            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_ALLOWED;
+            break;
+        case WasmFileReader::HashState::INCLUDED: {
+            // Validate the hash
+            U32 computedHash;
+            reader.m_computedHash.finalize(computedHash);
+            if (reader.m_storedHash == computedHash) {
+                checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MATCH;
+            } else {
+                checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH;
+                this->log_WARNING_HI_ModuleChecksumMismatch(reader.m_storedHash, computedHash);
+            }
+            break;
+        }
+    }
+
+    // Nominal checksum branches
+    bool checksumOk = (checksumStatus == WasmSequencer_ChecksumStatus::CHECKSUM_MATCH ||
+                       checksumStatus == WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_ALLOWED);
+
+    if (status == SPACEWASM_OK && checksumOk) {
         if (value.get_moduleName().length() == 0) {
             // Remember the unnamed module's name for a later INVOKE ""
             this->m_unnamedSequenceName = this->m_tlm.sequenceName;
         }
         this->controller_sendSignal_loadSucceeded(next);
     } else {
-        this->log_WARNING_HI_ModuleLoadFailed(WasmSequencer_Status(status));
+        this->log_WARNING_HI_ModuleLoadFailed(WasmSequencer_Status(status), checksumStatus);
         this->controller_sendSignal_loadFailed(value.get_context());
     }
 }
