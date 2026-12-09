@@ -228,6 +228,25 @@ void SpacePacketDeframerTester ::testSequenceFlagsAccepted() {
     this->testControlFieldAccepted(0x0, 0x0, 0x0, ComCfg::Apid::FW_PACKET_TELEM, 0x1);
 }
 
+void SpacePacketDeframerTester ::testSeqCountValidationUnconnected() {
+    // Separate instance wired without validateApidSeqCount
+    SpacePacketDeframer unconnected("SpacePacketDeframerUnconnected");
+    unconnected.init(SpacePacketDeframerTester::TEST_INSTANCE_ID);
+    unconnected.set_dataOut_OutputPort(0, this->get_from_dataOut(0));
+
+    U8 payload[2] = {0xAA, 0xBB};
+    const U16 seqCount = 0x0012;
+    Fw::Buffer buffer = this->assemblePacket(ComCfg::Apid::FW_PACKET_TELEM, seqCount,
+                                             static_cast<U16>(sizeof(payload) - 1), payload, sizeof(payload));
+    ComCfg::FrameContext nullContext;
+    unconnected.get_dataIn_InputPort(0)->invoke(buffer, nullContext);
+
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_from_validateApidSeqCount_SIZE(0);
+    ASSERT_FROM_PORT_HISTORY_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_dataOut->at(0).context.get_sequenceCount(), seqCount);
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------

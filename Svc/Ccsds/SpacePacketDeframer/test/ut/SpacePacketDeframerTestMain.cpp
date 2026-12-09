@@ -66,6 +66,11 @@ TEST(SpacePacketDeframer, testSequenceFlagsAccepted) {
     tester.testSequenceFlagsAccepted();
 }
 
+TEST(SpacePacketDeframer, testSeqCountValidationUnconnected) {
+    Svc::Ccsds::SpacePacketDeframerTester tester;
+    tester.testSeqCountValidationUnconnected();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);
