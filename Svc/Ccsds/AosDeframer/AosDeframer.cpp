@@ -447,9 +447,9 @@ void AosDeframer::extractPackets(AosDeframerVc& vc, Fw::Buffer& data) {
     FwSizeType currentOffset = firstHeaderPointer;
 
     // Bound the iteration count: every pass consumes at least one octet, so the number of
-    // remaining octets is a safe upper bound. Holding it in a U16 requires that the data zone
-    // itself fit a U16; see the static_assert in AosDeframer.hpp for the frame size limit that
-    // guarantees this.
+    // remaining octets is a safe upper bound. The static_assert in AosDeframer.hpp caps
+    // ComCfg::AosMaxFrameFixedSize so that the data zone fits a U16, which keeps this cast
+    // lossless.
     const U16 maxIters = static_cast<U16>(dataZoneSize - firstHeaderPointer);
 
     // Extract packets starting at First Header Pointer
