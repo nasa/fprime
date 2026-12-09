@@ -342,7 +342,8 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
     this->invoke_to_bufferSendIn(0, buffer);
     this->doDispatch();
     // Check events
-    if (this->abstractState.m_bufferTooSmallForDataEventCount < Svc::DpWriterTester::getInvalidHeaderThrottle()) {
+    if (this->abstractState.m_bufferTooSmallForDataEventCount <
+        Svc::DpWriterTester::getBufferTooSmallForDataThrottleThrottle()) {
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), static_cast<U32>(container.getPacketSize()));
         this->abstractState.m_bufferTooSmallForDataEventCount++;
@@ -381,21 +382,23 @@ void TestState ::action__BufferSendIn__BufferTooSmallForDataOverflow() {
     // Take the data size from the header
     Fw::SerializeStatus serialStatus = container.deserializeHeader();
     ASSERT_EQ(serialStatus, Fw::FW_SERIALIZE_OK);
-    // Declare the largest data size the header field can carry. On a 64-bit build that is
-    // above DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE, so the packet size saturates.
-    container.setDataSize(std::numeric_limits<FwSizeStoreType>::max());
+    // Declare the largest data size the header field can carry. When FwSizeStoreType is as wide
+    // as FwSizeType that is above DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE, so the packet size
+    // saturates; with a narrower store type it does not, so the expectation is derived.
+    const FwSizeType storedSize = std::numeric_limits<FwSizeStoreType>::max();
+    container.setDataSize(storedSize);
     container.updateHeaderHash();
     container.serializeHeader();
     // Send the buffer
     this->invoke_to_bufferSendIn(0, buffer);
     this->doDispatch();
-    // Check events. The saturated packet size is clamped for the event argument, so only the
-    // buffer size in the event is meaningful.
-    if (this->abstractState.m_bufferTooSmallForDataEventCount < Svc::DpWriterTester::getInvalidHeaderThrottle()) {
+    // Check events
+    if (this->abstractState.m_bufferTooSmallForDataEventCount <
+        Svc::DpWriterTester::getBufferTooSmallForDataThrottleThrottle()) {
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(),
-                                            static_cast<U32>(std::numeric_limits<FwSizeType>::max()));
+                                            static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(storedSize)));
         this->abstractState.m_bufferTooSmallForDataEventCount++;
     } else {
         ASSERT_EVENTS_SIZE(0);
