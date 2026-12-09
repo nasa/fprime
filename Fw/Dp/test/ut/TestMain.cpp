@@ -180,6 +180,30 @@ TEST(Header, BadPacketDescriptor) {
     ASSERT_EQ(serialStatus, Fw::FW_SERIALIZE_FORMAT_ERROR);
 }
 
+// Regression: a data size near the top of FwSizeType must not wrap the packet size around
+// to a value below MIN_PACKET_SIZE. A wrapped value passes the "buffer is large enough"
+// check in Svc::DpWriter, which then hashes a declared size larger than the buffer.
+TEST(DpContainer, PacketSizeDoesNotOverflow) {
+    COMMENT("Compute the packet size for a data size that cannot fit alongside the header and hashes.");
+    // The largest data size that still fits in a packet
+    const FwSizeType maxDataSize = std::numeric_limits<FwSizeType>::max() - DpContainer::MIN_PACKET_SIZE;
+    ASSERT_EQ(DpContainer::MAX_DATA_SIZE, maxDataSize);
+    // A data size at the boundary must still produce a representable packet size
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(maxDataSize), std::numeric_limits<FwSizeType>::max());
+    // One byte beyond the boundary must saturate, not wrap
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(maxDataSize + 1), std::numeric_limits<FwSizeType>::max());
+    // The pathological value from the report
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(std::numeric_limits<FwSizeType>::max()),
+              std::numeric_limits<FwSizeType>::max());
+    // Saturation keeps the value usable as a bound: it must never be smaller than the minimum
+    // packet, otherwise a small buffer would pass a naive size check
+    ASSERT_GE(DpContainer::getPacketSizeForDataSize(std::numeric_limits<FwSizeType>::max()),
+              DpContainer::MIN_PACKET_SIZE);
+    // Ordinary sizes are unchanged
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(0), DpContainer::MIN_PACKET_SIZE);
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(100), DpContainer::MIN_PACKET_SIZE + 100);
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     STest::Random::seed();

@@ -12,6 +12,11 @@
 
 namespace Fw {
 
+// Out-of-line definitions required because the unit tests ODR-use these constants
+// (for example inside ASSERT_EQ), which takes their address.
+constexpr FwSizeType DpContainer::MIN_PACKET_SIZE;
+constexpr FwSizeType DpContainer::MAX_DATA_SIZE;
+
 // ----------------------------------------------------------------------
 // Constructor
 // ----------------------------------------------------------------------
