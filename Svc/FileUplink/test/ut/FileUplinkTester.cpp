@@ -15,7 +15,6 @@
 #include <cstring>
 
 #include <Os/FilePathUtils.hpp>
-#include <limits>
 #include "FileUplinkTester.hpp"
 #include "Fw/Com/ComPacket.hpp"
 
@@ -194,10 +193,8 @@ void FileUplinkTester ::packetOffsetBeyondSignedRange() {
     const char* const destPath = "dest.bin";
     U8 packetData[] = {0, 1, 2, 3, 4};
 
-    // The offset is above the largest value FwSignedSizeType can represent. Narrowing it to a
-    // signed absolute seek argument yields a negative offset, which Os::File::seek() rejects
-    // with an assertion. The component must instead route the unsigned offset through the
-    // full-range seek and report any failure as a normal write error.
+    // The offset is above the largest value FwSignedSizeType can represent. Passing it to a
+    // signed absolute seek would make it negative and trip the assertion in Os::File::seek().
     constexpr size_t signedMax = static_cast<size_t>(std::numeric_limits<FwSignedSizeType>::max());
     if (signedMax >= std::numeric_limits<U32>::max()) {
         GTEST_SKIP() << "U32 offsets cannot exceed the range of FwSignedSizeType in this configuration";
@@ -214,9 +211,7 @@ void FileUplinkTester ::packetOffsetBeyondSignedRange() {
     ASSERT_TLM_SIZE(2);
     ASSERT_TLM_PacketsReceived(0, ++this->expectedPacketsReceived);
 
-    // Either the offset is supported by the filesystem and the write reports OP_OK, or the
-    // filesystem cannot represent it and the failure surfaces as FileWriteError. Both are
-    // normal status paths; reaching the assertion in Os::File::seek() would abort the test.
+    // The write either succeeds or reports FileWriteError; both are normal status paths.
     if (this->tlmHistory_Warnings->size() > 0) {
         ASSERT_EVENTS_FileWriteError_SIZE(1);
     }
