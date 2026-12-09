@@ -1206,9 +1206,8 @@ void AosDeframerTester::testEppSizeOverflowHeaderSpansFrame() {
 
 void AosDeframerTester::testLargeFrameIterationBound() {
     // The packet extraction loop in extractPackets is bounded by a count of data zone bytes held
-    // in a U16. Holding that count in a narrower signed type truncates it (CWE-197 / CWE-681):
-    // the bound becomes negative, the loop body never runs, and the packet at the First Header
-    // Pointer is silently dropped while the frame is still reported as processed.
+    // in a U16. A narrower signed bound would be negative for a data zone above INT16_MAX, so
+    // the loop would not run and the packet at the First Header Pointer would be dropped.
     //
     // CCSDS 131.0-B-6 permits AOS transfer frames up to 65536 octets. The default configuration
     // caps frames at ComCfg::AosMaxFrameFixedSize = 1536, so this test is only meaningful when a

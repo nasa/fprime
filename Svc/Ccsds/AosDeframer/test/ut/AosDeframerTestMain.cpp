@@ -256,9 +256,9 @@ TEST(AosDeframer, testEppSizeOverflowHeaderSpansFrame) {
 // Tests - Regression (data zone byte count exceeding FwIndexType range)
 // ----------------------------------------------------------------------
 
-// Regression test: a data zone wider than the range of FwIndexType must not narrow the
-// packet extraction iteration bound. Skipped for configurations whose maximum frame size
-// keeps every data zone inside that range.
+// A data zone wider than the range of FwIndexType must not narrow the packet extraction
+// iteration bound. Skipped for configurations whose maximum frame size keeps every data zone
+// inside that range.
 TEST(AosDeframer, testLargeFrameIterationBound) {
     Svc::Ccsds::AosDeframerTester tester;
     tester.testLargeFrameIterationBound();
