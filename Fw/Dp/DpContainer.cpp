@@ -14,6 +14,7 @@ namespace Fw {
 
 // Out-of-line definitions for the static constexpr members, which the unit tests ODR-use.
 constexpr FwSizeType DpContainer::MIN_PACKET_SIZE;
+constexpr FwSizeType DpContainer::DATA_OFFSET;
 constexpr FwSizeType DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE;
 
 // ----------------------------------------------------------------------
@@ -198,6 +199,11 @@ Success::T DpContainer::checkHeaderHash(Utils::HashBuffer& storedHash, Utils::Ha
     storedHash = this->getHeaderHash();
     computedHash = this->computeHeaderHash();
     return (storedHash == computedHash) ? Success::SUCCESS : Success::FAILURE;
+}
+
+FwSizeType DpContainer::getDataHashOffset() const {
+    // Data hash goes after the header, the header hash, and the data
+    return getPacketSizeForDataSize(this->m_dataSize) - HASH_DIGEST_LENGTH;
 }
 
 Utils::HashBuffer DpContainer::getDataHash() const {

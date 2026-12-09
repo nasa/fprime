@@ -66,8 +66,10 @@ class DpContainer {
     static constexpr FwSizeType MIN_PACKET_SIZE = Header::SIZE + 2 * HASH_DIGEST_LENGTH;
 
     //! The largest data size for which computing a packet size does not overflow FwSizeType
-    //! This is an arithmetic bound, not a payload limit: it sits far above any real buffer and
-    //! above the range of the data size field. Use it only to keep size arithmetic in range.
+    //! This is an arithmetic bound, not a payload limit: it sits far above any real buffer.
+    //! When FwSizeStoreType is as wide as FwSizeType, which is the default configuration, the
+    //! data size field of a header can still hold a larger value. Use this bound only to keep
+    //! size arithmetic in range, never as a validity check on incoming data.
     static constexpr FwSizeType MAX_NON_OVERFLOWING_DATA_SIZE =
         std::numeric_limits<FwSizeType>::max() - MIN_PACKET_SIZE;
 
@@ -220,10 +222,9 @@ class DpContainer {
     ) const;
 
     //! Get the data hash offset
-    FwSizeType getDataHashOffset() const {
-        // Data hash goes after the header, the header hash, and the data
-        return Header::SIZE + HASH_DIGEST_LENGTH + this->m_dataSize;
-    }
+    //! Saturates like getPacketSizeForDataSize(), so the result is always an offset within a
+    //! packet rather than a wrapped value below DATA_OFFSET.
+    FwSizeType getDataHashOffset() const;
 
     //! Get the stored data hash
     //! \return The hash
