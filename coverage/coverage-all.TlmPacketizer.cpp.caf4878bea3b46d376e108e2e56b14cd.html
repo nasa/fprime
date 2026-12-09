@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-08 21:11:55</td>
+      <td>2026-12-09 21:19:13</td>
     </tr>
   </table>
 </div>
@@ -40,9 +40,9 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>477</td>
-      <td>501</td>
-      <td class="coverage-high">95.2%</td>
+      <td>482</td>
+      <td>506</td>
+      <td class="coverage-high">95.3%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
@@ -52,9 +52,9 @@
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>438</td>
-      <td>516</td>
-      <td class="coverage-medium">84.9%</td>
+      <td>441</td>
+      <td>519</td>
+      <td class="coverage-medium">85.0%</td>
     </tr>
   </table>
 </div>
@@ -87,7 +87,7 @@
     <tr><td><a href="#l613">Svc::TlmPacketizer::configureSectionGroupRate(Svc::TelemetrySection const&amp;, unsigned int, Svc::RateLogic const&amp;, unsigned int, unsigned int) (line 613)</a></td><td>called 347 times</td><td>83.0%</td></tr>
     <tr><td><a href="#l267">Svc::TlmPacketizer::configureSectionGroupRate_handler(short, Svc::TelemetrySection const&amp;, unsigned int, Svc::RateLogic const&amp;, unsigned int, unsigned int) (line 267)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l457">Svc::TlmPacketizer::controlIn_handler(short, Svc::TelemetrySection const&amp;, Fw::Enabled const&amp;) (line 457)</a></td><td>called 2 times</td><td>84.0%</td></tr>
-    <tr><td><a href="#l871">Svc::TlmPacketizer::deserializeParam(unsigned int, unsigned int, Fw::ParamValid, Fw::SerialBufferBase&amp;) (line 871)</a></td><td>called 96 times</td><td>87.0%</td></tr>
+    <tr><td><a href="#l876">Svc::TlmPacketizer::deserializeParam(unsigned int, unsigned int, Fw::ParamValid, Fw::SerialBufferBase&amp;) (line 876)</a></td><td>called 96 times</td><td>87.0%</td></tr>
     <tr><td><a href="#l653">Svc::TlmPacketizer::effectiveConfig(short, unsigned int) const (line 653)</a></td><td>called 447 times</td><td>92.0%</td></tr>
     <tr><td><a href="#l689">Svc::TlmPacketizer::findPacketIndexById(unsigned int, unsigned int&amp;) const (line 689)</a></td><td>called 36 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l713">Svc::TlmPacketizer::mergeOverrideType(Svc::PacketOverrideType const&amp;, Svc::PacketOverrideType const&amp;) (line 713)</a></td><td>called 17 times</td><td>100.0%</td></tr>
@@ -100,7 +100,7 @@
     <tr><td><a href="#l699">Svc::TlmPacketizer::resolvePacket(Svc::TelemetrySection const&amp;, unsigned int, unsigned int&amp;) (line 699)</a></td><td>called 33 times</td><td>98.0%</td></tr>
     <tr><td><a href="#l630">Svc::TlmPacketizer::sectionGroupToPort(short, unsigned long) (line 630)</a></td><td>called 764 times</td><td>80.0%</td></tr>
     <tr><td><a href="#l673">Svc::TlmPacketizer::sendAllowed(Svc::TlmSendState const&amp;, short) const (line 673)</a></td><td>called 441 times</td><td>74.0%</td></tr>
-    <tr><td><a href="#l908">Svc::TlmPacketizer::serializeParam(unsigned int, unsigned int, Fw::SerialBufferBase&amp;) const (line 908)</a></td><td>called 2 times</td><td>93.0%</td></tr>
+    <tr><td><a href="#l913">Svc::TlmPacketizer::serializeParam(unsigned int, unsigned int, Fw::SerialBufferBase&amp;) const (line 913)</a></td><td>called 2 times</td><td>93.0%</td></tr>
     <tr><td><a href="#l66">Svc::TlmPacketizer::setPacketList(Svc::TlmPacketizerPacketList const&amp;, Svc::TlmPacketizerPacket const&amp;, unsigned int) (line 66)</a></td><td>called 35 times</td><td>85.0%</td></tr>
     <tr><td><a href="#l642">Svc::TlmPacketizer::toCmdResponse(Svc::TlmPacketizer::PacketStatus) (line 642)</a></td><td>called 29 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l64">Svc::TlmPacketizer::~TlmPacketizer() (line 64)</a></td><td>called 44 times</td><td>100.0%</td></tr>
@@ -7552,11 +7552,18 @@
       <td class="lineno"><a id="l857" href="#l857">857</a></td>
       <td class="linebranch">
       </td>
+      <td class="linecount coveredLine">53</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="kt">bool</span><span class="w"> </span><span class="n">needs_report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l858" href="#l858">858</a></td>
+      <td class="linebranch">
+      </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">    </span><span class="c1">// search to see if missing channel has already been sent</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l858" href="#l858">858</a></td>
+      <td class="lineno"><a id="l859" href="#l859">859</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
@@ -7570,14 +7577,27 @@
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">FwChanIdType</span><span class="w"> </span><span class="n">slot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">slot</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">TLMPACKETIZER_MAX_MISSING_TLM_CHECK</span><span class="p">;</span><span class="w"> </span><span class="n">slot</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l859" href="#l859">859</a></td>
+      <td class="lineno"><a id="l860" href="#l860">860</a></td>
+      <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">1/1</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 5 taken 677 times.</div>
+          </div>
+        </details>
+      </td>
+      <td class="linecount coveredLine">677</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="n">Os</span><span class="o">::</span><span class="n">ScopeLock</span><span class="w"> </span><span class="nf">lock</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_lock</span><span class="p">);</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l861" href="#l861">861</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="c1">// if it&#39;s been checked, return</span></td>
+      <td class="src "><span class="w">        </span><span class="c1">// if it&#39;s been checked, stop</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l860" href="#l860">860</a></td>
+      <td class="lineno"><a id="l862" href="#l862">862</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">5/6</summary>
@@ -7595,14 +7615,14 @@
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_missTlmCheck</span><span class="p">[</span><span class="n">slot</span><span class="p">].</span><span class="n">checked</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_missTlmCheck</span><span class="p">[</span><span class="n">slot</span><span class="p">].</span><span class="n">id</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l861" href="#l861">861</a></td>
+      <td class="lineno"><a id="l863" href="#l863">863</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">25</td>
-      <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="p">;</span></td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l862" href="#l862">862</a></td>
+      <td class="lineno"><a id="l864" href="#l864">864</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">3/4</summary>
@@ -7618,91 +7638,119 @@
       <td class="src partialCoveredLine"><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_missTlmCheck</span><span class="p">[</span><span class="n">slot</span><span class="p">].</span><span class="n">checked</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l863" href="#l863">863</a></td>
+      <td class="lineno"><a id="l865" href="#l865">865</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">27</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_missTlmCheck</span><span class="p">[</span><span class="n">slot</span><span class="p">].</span><span class="n">checked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l864" href="#l864">864</a></td>
+      <td class="lineno"><a id="l866" href="#l866">866</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">27</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_missTlmCheck</span><span class="p">[</span><span class="n">slot</span><span class="p">].</span><span class="n">id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l865" href="#l865">865</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount coveredLine">27</td>
-      <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">log_WARNING_LO_NoChan</span><span class="p">(</span><span class="n">id</span><span class="p">);</span></td>
-    </tr>
-    <tr class="source-line">
-      <td class="lineno"><a id="l866" href="#l866">866</a></td>
-      <td class="linebranch">
-      </td>
-      <td class="linecount coveredLine">27</td>
-      <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="p">;</span></td>
-    </tr>
-    <tr class="source-line">
       <td class="lineno"><a id="l867" href="#l867">867</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="p">}</span></td>
+      <td class="linecount coveredLine">27</td>
+      <td class="src coveredLine"><span class="w">            </span><span class="n">needs_report</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">true</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l868" href="#l868">868</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="p">}</span></td>
+      <td class="linecount coveredLine">27</td>
+      <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l869" href="#l869">869</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="p">}</span></td>
+      <td class="src "><span class="w">        </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l870" href="#l870">870</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "></td>
+      <td class="linecount coveredLine">677</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l871" href="#l871">871</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/2</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 0 taken 27 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 26 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount coveredLine">96</td>
-      <td class="src coveredLine"><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">TlmPacketizer</span><span class="o">::</span><span class="n">deserializeParam</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">base_id</span><span class="p">,</span></td>
+      <td class="linecount coveredLine">53</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">needs_report</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l872" href="#l872">872</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">                                                    </span><span class="k">const</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">local_id</span><span class="p">,</span></td>
+      <td class="linecount coveredLine">27</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">log_WARNING_LO_NoChan</span><span class="p">(</span><span class="n">id</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l873" href="#l873">873</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                                                    </span><span class="k">const</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamValid</span><span class="w"> </span><span class="n">prmStat</span><span class="p">,</span></td>
+      <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l874" href="#l874">874</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">53</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l875" href="#l875">875</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l876" href="#l876">876</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount coveredLine">96</td>
+      <td class="src coveredLine"><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">TlmPacketizer</span><span class="o">::</span><span class="n">deserializeParam</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">base_id</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l877" href="#l877">877</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">                                                    </span><span class="k">const</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">local_id</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l878" href="#l878">878</a></td>
+      <td class="linebranch">
+      </td>
+      <td class="linecount "></td>
+      <td class="src "><span class="w">                                                    </span><span class="k">const</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamValid</span><span class="w"> </span><span class="n">prmStat</span><span class="p">,</span></td>
+    </tr>
+    <tr class="source-line">
+      <td class="lineno"><a id="l879" href="#l879">879</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                                                    </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerialBufferBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">buff</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l875" href="#l875">875</a></td>
+      <td class="lineno"><a id="l880" href="#l880">880</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">4/6</summary>
@@ -7720,7 +7768,7 @@
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">FW_PARAM_OK</span><span class="p">(</span><span class="n">prmStat</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l876" href="#l876">876</a></td>
+      <td class="lineno"><a id="l881" href="#l881">881</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/3</summary>
@@ -7735,28 +7783,28 @@
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">local_id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l877" href="#l877">877</a></td>
+      <td class="lineno"><a id="l882" href="#l882">882</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">            </span><span class="c1">// A stored value of a different shape (e.g. saved by a previous FSW load) must not load as a scrambled</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l878" href="#l878">878</a></td>
+      <td class="lineno"><a id="l883" href="#l883">883</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">            </span><span class="c1">// table</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l879" href="#l879">879</a></td>
+      <td class="lineno"><a id="l884" href="#l884">884</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">47</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="no">PARAMID_SECTION_ENABLED</span><span class="p">:</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l880" href="#l880">880</a></td>
+      <td class="lineno"><a id="l885" href="#l885">885</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
@@ -7769,7 +7817,7 @@
       <td class="src coveredLine"><span class="w">                </span><span class="n">Svc</span><span class="o">::</span><span class="n">TlmPacketizer_SectionEnabled</span><span class="w"> </span><span class="n">loaded</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l881" href="#l881">881</a></td>
+      <td class="lineno"><a id="l886" href="#l886">886</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
@@ -7782,7 +7830,7 @@
       <td class="src coveredLine"><span class="w">                </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">buff</span><span class="p">.</span><span class="n">deserializeTo</span><span class="p">(</span><span class="n">loaded</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l882" href="#l882">882</a></td>
+      <td class="lineno"><a id="l887" href="#l887">887</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">6/7</summary>
@@ -7801,21 +7849,21 @@
       <td class="src partialCoveredLine"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="p">(</span><span class="n">buff</span><span class="p">.</span><span class="n">getDeserializeSizeLeft</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l883" href="#l883">883</a></td>
+      <td class="lineno"><a id="l888" href="#l888">888</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
       <td class="src coveredLine"><span class="w">                    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_DESERIALIZE_SIZE_MISMATCH</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l884" href="#l884">884</a></td>
+      <td class="lineno"><a id="l889" href="#l889">889</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l885" href="#l885">885</a></td>
+      <td class="lineno"><a id="l890" href="#l890">890</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
@@ -7829,7 +7877,7 @@
       <td class="src coveredLine"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l886" href="#l886">886</a></td>
+      <td class="lineno"><a id="l891" href="#l891">891</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
@@ -7842,35 +7890,35 @@
       <td class="src coveredLine"><span class="w">                    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_sectionEnabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loaded</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l887" href="#l887">887</a></td>
+      <td class="lineno"><a id="l892" href="#l892">892</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l888" href="#l888">888</a></td>
+      <td class="lineno"><a id="l893" href="#l893">893</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">47</td>
       <td class="src coveredLine"><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l889" href="#l889">889</a></td>
+      <td class="lineno"><a id="l894" href="#l894">894</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">47</td>
       <td class="src coveredLine"><span class="w">            </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l890" href="#l890">890</a></td>
+      <td class="lineno"><a id="l895" href="#l895">895</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">49</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="no">PARAMID_SECTION_CONFIGS</span><span class="p">:</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l891" href="#l891">891</a></td>
+      <td class="lineno"><a id="l896" href="#l896">896</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
@@ -7883,7 +7931,7 @@
       <td class="src coveredLine"><span class="w">                </span><span class="n">Svc</span><span class="o">::</span><span class="n">TlmPacketizer_SectionConfigs</span><span class="w"> </span><span class="n">loaded</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l892" href="#l892">892</a></td>
+      <td class="lineno"><a id="l897" href="#l897">897</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
@@ -7896,7 +7944,7 @@
       <td class="src coveredLine"><span class="w">                </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">buff</span><span class="p">.</span><span class="n">deserializeTo</span><span class="p">(</span><span class="n">loaded</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l893" href="#l893">893</a></td>
+      <td class="lineno"><a id="l898" href="#l898">898</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">7/7</summary>
@@ -7915,21 +7963,21 @@
       <td class="src coveredLine"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="k">and</span><span class="w"> </span><span class="p">(</span><span class="n">buff</span><span class="p">.</span><span class="n">getDeserializeSizeLeft</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="mi">0</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l894" href="#l894">894</a></td>
+      <td class="lineno"><a id="l899" href="#l899">899</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
       <td class="src coveredLine"><span class="w">                    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_DESERIALIZE_SIZE_MISMATCH</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l895" href="#l895">895</a></td>
+      <td class="lineno"><a id="l900" href="#l900">900</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l896" href="#l896">896</a></td>
+      <td class="lineno"><a id="l901" href="#l901">901</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
@@ -7943,7 +7991,7 @@
       <td class="src coveredLine"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l897" href="#l897">897</a></td>
+      <td class="lineno"><a id="l902" href="#l902">902</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
@@ -7956,98 +8004,98 @@
       <td class="src coveredLine"><span class="w">                    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_groupConfigs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">loaded</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l898" href="#l898">898</a></td>
+      <td class="lineno"><a id="l903" href="#l903">903</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l899" href="#l899">899</a></td>
+      <td class="lineno"><a id="l904" href="#l904">904</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">49</td>
       <td class="src coveredLine"><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l900" href="#l900">900</a></td>
+      <td class="lineno"><a id="l905" href="#l905">905</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">49</td>
       <td class="src coveredLine"><span class="w">            </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l901" href="#l901">901</a></td>
+      <td class="lineno"><a id="l906" href="#l906">906</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
       <td class="src uncoveredLine"><span class="w">            </span><span class="k">default</span><span class="o">:</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l902" href="#l902">902</a></td>
+      <td class="lineno"><a id="l907" href="#l907">907</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
       <td class="src uncoveredLine"><span class="w">                </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">local_id</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l903" href="#l903">903</a></td>
+      <td class="lineno"><a id="l908" href="#l908">908</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">        </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l904" href="#l904">904</a></td>
+      <td class="lineno"><a id="l909" href="#l909">909</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l905" href="#l905">905</a></td>
+      <td class="lineno"><a id="l910" href="#l910">910</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
       <td class="src uncoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="o">::</span><span class="n">FW_DESERIALIZE_TYPE_MISMATCH</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l906" href="#l906">906</a></td>
+      <td class="lineno"><a id="l911" href="#l911">911</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l907" href="#l907">907</a></td>
+      <td class="lineno"><a id="l912" href="#l912">912</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l908" href="#l908">908</a></td>
+      <td class="lineno"><a id="l913" href="#l913">913</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">2</td>
       <td class="src coveredLine"><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">TlmPacketizer</span><span class="o">::</span><span class="n">serializeParam</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">base_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l909" href="#l909">909</a></td>
+      <td class="lineno"><a id="l914" href="#l914">914</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                                                  </span><span class="k">const</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">local_id</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l910" href="#l910">910</a></td>
+      <td class="lineno"><a id="l915" href="#l915">915</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">                                                  </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerialBufferBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">buff</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l911" href="#l911">911</a></td>
+      <td class="lineno"><a id="l916" href="#l916">916</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/3</summary>
@@ -8062,84 +8110,84 @@
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">local_id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l912" href="#l912">912</a></td>
+      <td class="lineno"><a id="l917" href="#l917">917</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">PARAMID_SECTION_ENABLED</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l913" href="#l913">913</a></td>
+      <td class="lineno"><a id="l918" href="#l918">918</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">buff</span><span class="p">.</span><span class="n">serializeFrom</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_sectionEnabled</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l914" href="#l914">914</a></td>
+      <td class="lineno"><a id="l919" href="#l919">919</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">PARAMID_SECTION_CONFIGS</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l915" href="#l915">915</a></td>
+      <td class="lineno"><a id="l920" href="#l920">920</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">buff</span><span class="p">.</span><span class="n">serializeFrom</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_groupConfigs</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l916" href="#l916">916</a></td>
+      <td class="lineno"><a id="l921" href="#l921">921</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
       <td class="src uncoveredLine"><span class="w">        </span><span class="k">default</span><span class="o">:</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l917" href="#l917">917</a></td>
+      <td class="lineno"><a id="l922" href="#l922">922</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
       <td class="src uncoveredLine"><span class="w">            </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="nb">false</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">local_id</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l918" href="#l918">918</a></td>
+      <td class="lineno"><a id="l923" href="#l923">923</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l919" href="#l919">919</a></td>
+      <td class="lineno"><a id="l924" href="#l924">924</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount uncoveredLine">&cross;</td>
       <td class="src uncoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="o">::</span><span class="n">FW_SERIALIZE_FORMAT_ERROR</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l920" href="#l920">920</a></td>
+      <td class="lineno"><a id="l925" href="#l925">925</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l921" href="#l921">921</a></td>
+      <td class="lineno"><a id="l926" href="#l926">926</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l922" href="#l922">922</a></td>
+      <td class="lineno"><a id="l927" href="#l927">927</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
       <td class="src "><span class="p">}</span><span class="w">  </span><span class="c1">// end namespace Svc</span></td>
     </tr>
     <tr class="source-line">
-      <td class="lineno"><a id="l923" href="#l923">923</a></td>
+      <td class="lineno"><a id="l928" href="#l928">928</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>

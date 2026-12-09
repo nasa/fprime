@@ -42,7 +42,7 @@ Fw/DataStructures/Array.hpp                   46      46   100%
 Fw/DataStructures/ArrayMap.hpp                17      17   100%
 Fw/DataStructures/ArraySet.hpp                17      17   100%
 Fw/DataStructures/ArraySetOrMapImpl.hpp       96      95    99%   170
-Fw/DataStructures/CircularIndex.hpp           38      38   100%
+Fw/DataStructures/CircularIndex.hpp           38      37    97%   101
 Fw/DataStructures/ExternalArray.hpp           57      57   100%
 Fw/DataStructures/ExternalArrayMap.hpp        32      32   100%
 Fw/DataStructures/ExternalArraySet.hpp        34      34   100%
@@ -152,7 +152,7 @@ Os/Console.hpp                                31      28    90%   130-132
 Os/CountingSemaphore.hpp                      12      12   100%
 Os/Cpu.hpp                                    16      16   100%
 Os/Directory.hpp                              76      67    88%   233,237,250,256,267,271,282,284,290
-Os/File.hpp                                  182     158    86%   529,551,584-588,590-591,710-711,713-714,719-721,732-734,738-739,757-759
+Os/File.hpp                                  182     158    86%   528,550,583-587,589-590,709-710,712-713,718-720,731-733,737-738,756-758
 Os/FilePathUtils.cpp                         167     159    95%   33,36,40,83,168,185,209,215
 Os/FileSystem.hpp                            191     157    82%   450,479,483,489,507,516,524,541-543,545,560,574-579,594-599,603-607,637,641,646,650,657
 Os/Generic/LocklessPriorityQueue.cpp         202     190    94%   128,130-131,147-149,151-154,368-369
@@ -161,7 +161,7 @@ Os/Generic/PriorityMemQueue.cpp              352     319    90%   79-80,110-111,
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
 Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
-Os/Generic/Types/AtomicQueue.cpp             169     155    91%   21-26,28,203,250-251,255,320,345,348
+Os/Generic/Types/AtomicQueue.cpp             169     156    92%   21-26,28,196,250-251,255,320,348
 Os/Generic/Types/AtomicQueue.hpp               4       4   100%
 Os/Generic/Types/MaxHeap.cpp                 107     107   100%
 Os/Interfaces/ConditionVariableInterface.hpp
@@ -195,7 +195,7 @@ Os/Posix/CountingSemaphore.cpp                37      35    94%   44-45
 Os/Posix/Directory.cpp                        41      40    97%   83
 Os/Posix/Directory.hpp                         1       1   100%
 Os/Posix/error.cpp                           176      89    50%   37,39-40,54-56,61,64-68,73-85,87-89,91-98,109-111,115-120,124-126,134-136,140-142,153-155,159-164,175-183,194-199,207-209,214-219
-Os/Posix/File.cpp                            172     135    78%   113-115,123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325,337-338
+Os/Posix/File.cpp                            172     138    80%   123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325,337-338
 Os/Posix/File.hpp                              2       2   100%
 Os/Posix/FileSystem.cpp                       57      52    91%   50,58,79,88,94
 Os/Posix/FileSystem.hpp                        2       2   100%
@@ -407,7 +407,7 @@ Svc/StaticMemory/StaticMemoryComponentImpl.cpp
 Svc/SystemResources/SystemResources.cpp       79      76    96%   37,107-108
 Svc/TimeConverter/TimeConverter.cpp          114     113    99%   208
 Svc/TlmChan/TlmChan.cpp                      182     145    79%   100,130,132,134,137-141,143,146,150-151,156,159-160,198-200,206-209,211-213,221-223,268-269,290,339-340,356,375-376
-Svc/TlmPacketizer/TlmPacketizer.cpp          501     477    95%   200,337,339-340,380,465,524-525,558-559,683-685,739-741,811,831,901-902,905,916-917,919
+Svc/TlmPacketizer/TlmPacketizer.cpp          506     482    95%   200,337,339-340,380,465,524-525,558-559,683-685,739-741,811,831,906-907,910,921-922,924
 Svc/Types/EventSeverityFilter/EventSeverityFilter.cpp
                                               46      45    97%   41
 Svc/Version/Version.cpp                      238     166    69%   124-126,256-322,324-325
@@ -433,5 +433,5 @@ Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      26900   23163    86%
+TOTAL                                      26905   23171    86%
 ------------------------------------------------------------------------------
