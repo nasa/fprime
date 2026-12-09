@@ -88,20 +88,13 @@
     *                                                                   *
     \*******************************************************************/
 
-// F PRIME CHANGE: the lookup tables are precomputed constants.
+// F PRIME CHANGE: the lookup tables are precomputed static const data.
 //
-// Upstream lib_crc built each table lazily on first use, guarded by a plain crc_tab*_init
-// flag with no synchronization. Two threads computing the same CRC for the first time
-// therefore raced on the flag and on the table array (undefined behavior), and because the
-// flag is a plain store with no release semantics a thread could observe it as set before
-// the table writes were visible and read a stale entry, producing an incorrect CRC. That is
-// reachable here: Svc::Ccsds::Utils::CRC16 calls update_crc_ccitt per byte, and uplink
-// deframing and downlink framing normally run on different threads.
-//
-// The tables are now static const: there are no runtime writes to synchronize, the hot path
-// loses a branch, and the arrays move from .ram to .rodata. The generator loops are preserved
-// in the unit test, which recomputes every entry and asserts it matches, so the constants
-// cannot silently drift.
+// The tables live in .rodata, are initialized at load time, and are never written at run
+// time, so the CRC routines are safe to call concurrently before any prior call has warmed
+// them, and the per-byte path has no initialization branch. The generator loops that produce
+// the tables are preserved in the unit test, which recomputes every entry and asserts it
+// matches, so a constant cannot silently drift from its polynomial.
 
 static const unsigned short crc_tab16[256] = {
     0x0000, 0xC0C1, 0xC181, 0x0140, 0xC301, 0x03C0, 0x0280, 0xC241,

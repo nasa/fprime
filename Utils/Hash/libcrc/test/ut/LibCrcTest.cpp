@@ -16,11 +16,10 @@
 
 // Unit tests for the libcrc lookup tables used by Svc::Ccsds::Utils::CRC16.
 //
-// The tables in lib_crc.c are compile-time constants. Upstream lib_crc built them lazily on
-// first use behind an unsynchronized flag, which was a data race when two threads computed a
-// CRC for the first time. These tests recompute every entry with the original generator loops
-// and compare against the emitted constants, so the tables cannot silently drift from the
-// polynomials they represent. They also pin known-answer vectors for each algorithm.
+// The tables in lib_crc.c are compile-time constants. These tests recompute every entry with
+// the generator loops and compare against the emitted constants, so a table cannot silently
+// drift from the polynomial it represents. They also pin known-answer vectors for each
+// algorithm.
 
 #include <gtest/gtest.h>
 #include <cstring>
