@@ -446,10 +446,10 @@ void AosDeframer::extractPackets(AosDeframerVc& vc, Fw::Buffer& data) {
     // Move to first packet header
     FwSizeType currentOffset = firstHeaderPointer;
 
-    // Max Bound is a sequence of 1 byte EPP Idle Packets. The data zone of an AOS
-    // transfer frame is at most 65528 octets (CCSDS 131.0-B-6 Sections 11.1 and 11.3-11.4
-    // permit frames up to 65536 octets, less the 6-octet AOS header and 2-octet M_PDU
-    // header), so the bound is held in a U16.
+    // Bound the iteration count: every pass consumes at least one octet, so the number of
+    // remaining octets is a safe upper bound. Holding it in a U16 requires that the data zone
+    // itself fit a U16; see the static_assert in AosDeframer.hpp for the frame size limit that
+    // guarantees this.
     const U16 maxIters = static_cast<U16>(dataZoneSize - firstHeaderPointer);
 
     // Extract packets starting at First Header Pointer
