@@ -31,8 +31,7 @@ Os::File::Status FileUplink::File::open(const Fw::FilePacket::StartPacket& start
     this->size = startPacket.getFileSize();
     CFDP::Checksum checksum;
     this->m_checksum = checksum;
-    // Truncate the destination so that no stale bytes of a previous, larger file remain
-    return this->osFile.open(path, Os::File::OPEN_CREATE, Os::File::OVERWRITE);
+    return this->osFile.open(path, Os::File::OPEN_WRITE);
 }
 
 Os::File::Status FileUplink::File::write(const U8* const data, const U32 byteOffset, const U32 length) {
