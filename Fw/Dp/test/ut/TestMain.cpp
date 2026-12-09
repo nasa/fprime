@@ -183,12 +183,12 @@ TEST(Header, BadPacketDescriptor) {
 TEST(DpContainer, PacketSizeDoesNotOverflow) {
     COMMENT("Compute the packet size for a data size that cannot fit alongside the header and hashes.");
     const FwSizeType maxDataSize = std::numeric_limits<FwSizeType>::max() - DpContainer::MIN_PACKET_SIZE;
-    ASSERT_EQ(DpContainer::MAX_DATA_SIZE, maxDataSize);
+    ASSERT_EQ(DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE, maxDataSize);
     ASSERT_EQ(DpContainer::getPacketSizeForDataSize(maxDataSize), std::numeric_limits<FwSizeType>::max());
     ASSERT_EQ(DpContainer::getPacketSizeForDataSize(maxDataSize + 1), std::numeric_limits<FwSizeType>::max());
     ASSERT_EQ(DpContainer::getPacketSizeForDataSize(std::numeric_limits<FwSizeType>::max()),
               std::numeric_limits<FwSizeType>::max());
-    // A saturated result is still a usable upper bound
+    // A saturated result does not wrap below the minimum packet size
     ASSERT_GE(DpContainer::getPacketSizeForDataSize(std::numeric_limits<FwSizeType>::max()),
               DpContainer::MIN_PACKET_SIZE);
     ASSERT_EQ(DpContainer::getPacketSizeForDataSize(0), DpContainer::MIN_PACKET_SIZE);
