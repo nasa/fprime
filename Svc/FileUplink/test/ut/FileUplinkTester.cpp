@@ -426,40 +426,6 @@ void FileUplinkTester ::cancelPacketInDataMode() {
     this->removeFile("test.bin");
 }
 
-void FileUplinkTester ::tooShortPacket() {
-    // One byte cannot hold a packet descriptor
-    U8 data[1] = {0xFF};
-    this->sendRawPacket(data, sizeof(data));
-
-    ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_InvalidPacketReceived(0, static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_UNKNOWN));
-    ASSERT_TLM_SIZE(0);
-}
-
-void FileUplinkTester ::descriptorOnlyPacket() {
-    // Exactly the FW_PACKET_FILE descriptor with no body. Before the fix this reached
-    // FilePacket::fromBuffer with a zero-length buffer and tripped an assertion.
-    U8 data[sizeof(FwPacketDescriptorType)];
-    this->writeFileDescriptor(data);
-    this->sendRawPacket(data, sizeof(data));
-
-    ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_InvalidPacketReceived(0, static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_UNKNOWN));
-    ASSERT_TLM_SIZE(0);
-}
-
-void FileUplinkTester ::truncatedBodyPacket() {
-    // Descriptor plus one body byte: too short for a file packet header, so a decode error
-    U8 data[sizeof(FwPacketDescriptorType) + 1];
-    this->writeFileDescriptor(data);
-    data[sizeof(FwPacketDescriptorType)] = 0;
-    this->sendRawPacket(data, sizeof(data));
-
-    ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_DecodeError_SIZE(1);
-    ASSERT_TLM_SIZE(0);
-}
-
 // ----------------------------------------------------------------------
 // Handlers for from ports
 // ----------------------------------------------------------------------

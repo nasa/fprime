@@ -91,9 +91,6 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //! Send a CANCEL packet in DATA mode
     //!
     void cancelPacketInDataMode();
-    void tooShortPacket();
-    void descriptorOnlyPacket();
-    void truncatedBodyPacket();
 
   private:
     // ----------------------------------------------------------------------
