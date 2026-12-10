@@ -161,6 +161,16 @@ TEST(Sandbox, resolvesPaths) {
     tester.sandboxResolvesPaths();
 }
 
+TEST(Sandbox, pathLengthLimits) {
+    Svc::FileManagerTester tester;
+    tester.sandboxPathLengthLimits();
+}
+
+TEST(Sandbox, dirLengthLimits) {
+    Svc::FileManagerTester tester;
+    tester.sandboxDirLengthLimits();
+}
+
 TEST(Sandbox, openRootIsUnrestricted) {
     Svc::FileManagerTester tester;
     tester.sandboxOpenRootIsUnrestricted();

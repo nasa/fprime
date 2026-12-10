@@ -217,6 +217,12 @@ class FileManagerTester : public FileManagerGTestBase {
     //! An unconfigured FileManager rejects every command (fail-closed)
     void sandboxFailClosed();
 
+    //! A path resolving to MAX_PATH_LENGTH - 1 characters is accepted; one more is rejected
+    void sandboxPathLengthLimits();
+
+    //! A sandbox directory of MAX_PATH_LENGTH - 2 characters is accepted; one more asserts
+    void sandboxDirLengthLimits();
+
     //! Relative paths and internal '..' segments resolve before containment is checked
     void sandboxResolvesPaths();
 

@@ -12,9 +12,12 @@
 
 #include <cstring>
 #include <fstream>
+#include <string>
 
 #include "FileManagerTester.hpp"
 #include "Os/File.hpp"
+#include "Os/FilePathUtils.hpp"
+#include "Os/FileSystem.hpp"
 
 #define INSTANCE 0
 #define CMD_SEQ 0
@@ -1076,6 +1079,75 @@ void FileManagerTester ::sandboxResolvesPaths() {
     ASSERT_EVENTS_FileSizeSucceeded_SIZE(1);
 
     this->system("rm -rf sandbox_res");
+    this->component.configure("/");
+}
+
+void FileManagerTester ::sandboxPathLengthLimits() {
+    // The longest resolved path that fits a resolution buffer with its terminator
+    const FwSizeType maxLength = Os::FilePathUtils::MAX_PATH_LENGTH - 1;
+    // Command string arguments are short, so the working directory supplies most of the length
+    const FwSizeType nameLength = 20;
+    const FwSizeType longCwdLength = maxLength - nameLength - 1;
+    char cwd[Os::FilePathUtils::MAX_PATH_LENGTH];
+    ASSERT_EQ(Os::FileSystem::getWorkingDirectory(cwd, sizeof(cwd)), Os::FileSystem::OP_OK);
+    const std::string startCwd(cwd);
+    if (startCwd.length() + 2 > longCwdLength) {
+        GTEST_SKIP() << "Working directory is too long to build a path at the limit";
+    }
+    const std::string longCwd = startCwd + "/" + std::string(longCwdLength - startCwd.length() - 1, 'd');
+    (void)Os::FileSystem::removeDirectory(longCwd.c_str());
+    ASSERT_EQ(Os::FileSystem::createDirectory(longCwd.c_str()), Os::FileSystem::OP_OK);
+
+    // Return to the starting directory and remove the long one however the test ends
+    struct CwdGuard {
+        const std::string& start;
+        const std::string& created;
+        ~CwdGuard() {
+            (void)Os::FileSystem::changeWorkingDirectory(start.c_str());
+            (void)Os::FileSystem::removeDirectory(created.c_str());
+        }
+    } guard{startCwd, longCwd};
+    ASSERT_EQ(Os::FileSystem::changeWorkingDirectory(longCwd.c_str()), Os::FileSystem::OP_OK);
+    ASSERT_EQ(Os::FileSystem::getWorkingDirectory(cwd, sizeof(cwd)), Os::FileSystem::OP_OK);
+    ASSERT_STREQ(cwd, longCwd.c_str());
+
+    // At the limit: the directory is created at the full resolved path
+    const std::string atLimit(nameLength, 'p');
+    const std::string atLimitResolved = longCwd + "/" + atLimit;
+    ASSERT_EQ(atLimitResolved.length(), maxLength);
+    this->clearHistory();
+    this->createDirectory(atLimit.c_str());
+    this->assertSuccess(FileManager::OPCODE_CREATEDIRECTORY);
+    ASSERT_EQ(Os::FileSystem::getPathType(atLimitResolved.c_str()), Os::FileSystem::DIRECTORY);
+    ASSERT_EQ(Os::FileSystem::removeDirectory(atLimitResolved.c_str()), Os::FileSystem::OP_OK);
+
+    // One past the limit: the command is rejected and nothing is created
+    const std::string pastLimit(nameLength + 1, 'p');
+    const std::string pastLimitResolved = longCwd + "/" + pastLimit;
+    ASSERT_EQ(pastLimitResolved.length(), maxLength + 1);
+    this->clearHistory();
+    this->createDirectory(pastLimit.c_str());
+    this->assertSandboxRejection(FileManager::OPCODE_CREATEDIRECTORY, pastLimit.c_str());
+    ASSERT_EQ(Os::FileSystem::getPathType(pastLimitResolved.c_str()), Os::FileSystem::NOT_EXIST);
+}
+
+void FileManagerTester ::sandboxDirLengthLimits() {
+    // The longest sandbox directory that still fits with its trailing '/'
+    const FwSizeType maxLength = Os::FilePathUtils::MAX_PATH_LENGTH - 2;
+    char dir[Os::FilePathUtils::MAX_PATH_LENGTH + 1];
+
+    dir[0] = '/';
+    (void)::memset(dir + 1, 's', maxLength - 1);
+    dir[maxLength] = '\0';
+    const std::string expected = std::string(dir) + "/";
+    this->component.configure(dir);
+    ASSERT_STREQ(this->component.m_sandboxDir.toChar(), expected.c_str());
+    ASSERT_EQ(this->component.m_sandboxDir.length(), maxLength + 1);
+
+    dir[maxLength] = 's';
+    dir[maxLength + 1] = '\0';
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(dir), "FileManager.cpp");
+    ASSERT_STREQ(this->component.m_sandboxDir.toChar(), expected.c_str());
     this->component.configure("/");
 }
 
