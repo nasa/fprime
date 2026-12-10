@@ -284,6 +284,58 @@ void ActivePhaserTester ::test_rollover() {
     this->test_lethargic_children(true, 1000llu, cycle_start);
     ASSERT_LT(component.m_ticks, cycle_start) << "Component rollover failed";
 }
+
+void ActivePhaserTester ::test_length_at_cycle() {
+    m_cycle = 100, m_ticks = 0, m_nominal = true;
+    component.configure(m_cycle);
+    // A window as long as the whole cycle is the largest accepted length
+    create_child(0, m_cycle);
+    ASSERT_EQ(component.m_state.used, 1U);
+    ASSERT_EQ(component.m_state.entries[0].length, m_cycle);
+    ASSERT_EQ(component.m_state.entries[0].start, 0U);
+
+    for (U64 i = 0; i < MAX_CYCLES; i++) {
+        while (!this->new_cycle(i)) {
+        }
+        ASSERT_EVENTS_MissedDeadline_SIZE(0);
+    }
+}
+
+void ActivePhaserTester ::test_length_past_cycle() {
+    m_cycle = 100;
+    component.configure(m_cycle);
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, m_cycle + 1), "ActivePhaser.cpp");
+    ASSERT_EQ(component.m_state.used, 0U);
+}
+
+void ActivePhaserTester ::test_port_at_limit() {
+    const FwIndexType lastPort = static_cast<FwIndexType>(component.getNum_PhaserMemberOut_OutputPorts() - 1);
+    m_cycle = 100, m_ticks = 0, m_nominal = true;
+    component.configure(m_cycle);
+    create_child(0, 5);
+    create_child(lastPort, 5);
+    ASSERT_EQ(component.m_state.used, 2U);
+    ASSERT_EQ(component.m_state.entries[0].port, 0);
+    ASSERT_EQ(component.m_state.entries[1].port, lastPort);
+
+    // check_cycle fails unless both ports are called once per cycle
+    for (U64 i = 0; i < MAX_CYCLES; i++) {
+        while (!this->new_cycle(i)) {
+        }
+        ASSERT_EVENTS_MissedDeadline_SIZE(0);
+    }
+    ASSERT_TRUE(calls[0].empty());
+    ASSERT_TRUE(calls[lastPort].empty());
+}
+
+void ActivePhaserTester ::test_port_past_limit() {
+    const FwIndexType pastLastPort = component.getNum_PhaserMemberOut_OutputPorts();
+    m_cycle = 100;
+    component.configure(m_cycle);
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(pastLastPort, 5), "ActivePhaser.cpp");
+    ASSERT_EQ(component.m_state.used, 0U);
+}
+
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------

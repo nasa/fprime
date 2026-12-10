@@ -66,6 +66,32 @@ TEST(Stress, Rollover) {
     tester.test_rollover();
 }
 
+TEST(Boundary, LengthAtCycle) {
+    COMMENT("A child whose length equals the cycle is registered and called every cycle without a missed deadline.");
+    REQUIREMENT("AP-002");
+    Svc::ActivePhaserTester tester;
+    tester.test_length_at_cycle();
+}
+
+TEST(Boundary, LengthPastCycle) {
+    COMMENT("Registering a child whose length is cycle + 1 asserts.");
+    Svc::ActivePhaserTester tester;
+    tester.test_length_past_cycle();
+}
+
+TEST(Boundary, PortAtLimit) {
+    COMMENT("Children on output ports 0 and N-1 are both called in registration order.");
+    REQUIREMENT("AP-002");
+    Svc::ActivePhaserTester tester;
+    tester.test_port_at_limit();
+}
+
+TEST(Boundary, PortPastLimit) {
+    COMMENT("Registering a child on output port N asserts.");
+    Svc::ActivePhaserTester tester;
+    tester.test_port_past_limit();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
