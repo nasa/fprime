@@ -236,7 +236,7 @@ class ComLoggerDp final : public ComLoggerDpComponentBase {
     FwDpPriorityType m_priority{ContainerPriority::ComBuffContainer};  // Default priority from FPP
 
     //! Buffer for building records with sentry + ComBuffer data
-    U8 m_recordBuffer[MAX_RECORD_DATA_SIZE];
+    U8 m_recordBuffer[MAX_RECORD_DATA_SIZE] = {};
 };
 
 }  // namespace Svc

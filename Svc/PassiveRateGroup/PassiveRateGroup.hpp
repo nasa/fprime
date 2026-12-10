@@ -115,7 +115,7 @@ class PassiveRateGroup final : public PassiveRateGroupComponentBase {
     std::atomic<U32> m_portCycleTimeHWMUsec[NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS];  //!< HWM per port in microseconds
     Os::RawTimeSource m_rawTimeSource;                                             //!< time source set by client
     FwIndexType m_numContexts;                                                     //!< number of contexts
-    U32 m_contexts[NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS];  //!< Must match number of output ports
+    U32 m_contexts[NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS] = {};  //!< Must match number of output ports
 };
 
 }  // namespace Svc
