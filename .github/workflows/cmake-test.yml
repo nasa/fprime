@@ -7,6 +7,8 @@ on:
     - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
   push:
     branches: [ release/** ]
+  # Manual runs on devel save the ccache that pull requests restore
+  workflow_dispatch:
   pull_request:
     # The branches below must be a subset of the branches above
     branches: [ devel, release/** ]
