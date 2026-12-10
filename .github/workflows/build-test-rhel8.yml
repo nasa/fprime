@@ -92,6 +92,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: redhat/ubi8:8.10
+    env:
+      # EPEL's ccache (3.7) stores objects uncompressed by default, which overflows the cache size limit
+      CCACHE_COMPRESS: "1"
     steps:
     - name: "Setup output-cleaner"
       uses: nasa/fprime-actions/output-cleaner@devel
