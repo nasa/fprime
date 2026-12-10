@@ -44,8 +44,9 @@ class TlmChanTester : public TlmChanGTestBase {
     //! number of updated telemetry entries exceeds TLMCHAN_MAX_ENTRIES_PER_RUN.
     //! Checks that deferred entries are counted, that a TlmChanEpochProcessingCapReached
     //! WARNING_HI event is emitted with the deferred count (and that no extra
-    //! guard packet is injected into the downlink stream), and that
-    //! m_procCapCount increments cumulatively across successive capped invocations.
+    //! guard packet is injected into the downlink stream), that
+    //! m_procCapCount increments cumulatively across successive capped invocations,
+    //! and that the event stops at its throttle until CLEAR_EVENT_THROTTLE.
     void runProcGuard();
 
     //! Verify that exhausting the hash-bucket pool drops the new channel with a

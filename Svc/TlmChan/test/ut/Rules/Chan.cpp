@@ -22,6 +22,9 @@ namespace {
 constexpr U32 RULES_MAX_VALUE_SIZE = 12;
 // Throttle of the TlmChanBucketPoolExhausted event, as declared in TlmChan.fpp
 constexpr U32 RULES_POOL_EXHAUSTED_THROTTLE = 10;
+
+// Throttle of the TlmChanEpochProcessingCapReached event, as declared in TlmChan.fpp
+constexpr U32 RULES_CAP_REACHED_THROTTLE = 5;
 }  // namespace
 
 // ----------------------------------------------------------------------
@@ -286,7 +289,11 @@ void TlmChanTester::Chan__Run__action() {
     ASSERT_from_PktSend_SIZE(static_cast<U32>(this->m_numBuffs));
     this->rulesCheckPackets(expectedIds, source);
 
-    if (deferred > 0) {
+    if ((deferred > 0) && (this->m_rulesCapCount >= RULES_CAP_REACHED_THROTTLE)) {
+        // The cap is still counted once the event throttle is reached
+        this->m_rulesCapCount++;
+        ASSERT_EVENTS_SIZE(0);
+    } else if (deferred > 0) {
         this->m_rulesCapCount++;
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_TlmChanEpochProcessingCapReached_SIZE(1);

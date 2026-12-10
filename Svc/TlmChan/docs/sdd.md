@@ -65,7 +65,7 @@ During each `Run` invocation:
 
 - Up to `TLMCHAN_MAX_ENTRIES_PER_RUN` updated entries are serialized into downlink packets and sent via `PktSend`.
 - Any updated entries beyond this limit are **deferred** (skipped) for the current cycle. Deferred entries are not re-queued; they are dropped when the active buffer is swapped at the start of the next `Run` invocation.
-- If any entries are deferred, a `WARNING_HI` event `TlmChanEpochProcessingCapReached` is emitted via `eventOut` reporting the number of dropped entries and the cumulative count of invocations where the cap was reached.
+- If any entries are deferred, a `WARNING_HI` event `TlmChanEpochProcessingCapReached` is emitted via `eventOut` reporting the number of dropped entries and the cumulative count of invocations where the cap was reached. The event is throttled after 5 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command; the cumulative count keeps incrementing while throttled.
 
 The default value of `TLMCHAN_MAX_ENTRIES_PER_RUN` is `TLMCHAN_HASH_BUCKETS`, which makes the cap a no-op and preserves identical behavior to prior versions. Deployments that need to bound `Run` handler execution time can lower this value.
 
@@ -113,7 +113,7 @@ Where the platform provides genuine boot-time entropy (a high-resolution clock t
 
 Event | Severity | Arguments | Description
 ----- | -------- | --------- | -----------
-`TlmChanEpochProcessingCapReached` | WARNING_HI | `numDeferred: U32`, `numTimesDeferredCountReached: U32` | Emitted when `Run_handler` reaches `TLMCHAN_MAX_ENTRIES_PER_RUN` before processing all updated entries. `numDeferred` is the count of entries dropped this cycle; `numTimesDeferredCountReached` is the cumulative count of invocations where the cap was reached.
+`TlmChanEpochProcessingCapReached` | WARNING_HI | `numDeferred: U32`, `numTimesDeferredCountReached: U32` | Emitted when `Run_handler` reaches `TLMCHAN_MAX_ENTRIES_PER_RUN` before processing all updated entries. `numDeferred` is the count of entries dropped this cycle; `numTimesDeferredCountReached` is the cumulative count of invocations where the cap was reached. Throttled after 5 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command.
 `TlmChanBucketPoolExhausted` | WARNING_HI | `Id: FwChanIdType` | Emitted when the hash bucket pool is exhausted and a new telemetry channel is dropped. Throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command.
 `TlmChanEventThrottleCleared` | ACTIVITY_HI | none | Emitted when the `CLEAR_EVENT_THROTTLE` command clears event throttling.
 
@@ -121,7 +121,7 @@ Event | Severity | Arguments | Description
 
 Command | Kind | Arguments | Description
 ------- | ---- | --------- | -----------
-`CLEAR_EVENT_THROTTLE` | Asynchronous | none | Clears the throttle of the `TlmChanBucketPoolExhausted` event and emits `TlmChanEventThrottleCleared`.
+`CLEAR_EVENT_THROTTLE` | Asynchronous | none | Clears the throttles of the `TlmChanBucketPoolExhausted` and `TlmChanEpochProcessingCapReached` events and emits `TlmChanEventThrottleCleared`.
 
 ## 4. Dictionaries
 

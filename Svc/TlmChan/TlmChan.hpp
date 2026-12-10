@@ -41,7 +41,8 @@ class TlmChan final : public TlmChanComponentBase {
     );
     //! Handler implementation for command CLEAR_EVENT_THROTTLE
     //!
-    //! Clears the throttle of the TlmChanBucketPoolExhausted event and emits TlmChanEventThrottleCleared
+    //! Clears the throttles of the TlmChanBucketPoolExhausted and TlmChanEpochProcessingCapReached events and emits
+    //! TlmChanEventThrottleCleared
     void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, /*!< The opcode*/
                                          U32 cmdSeq           /*!< The command sequence number*/
     );
