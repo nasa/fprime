@@ -28,7 +28,7 @@ namespace Ref {
 
 SignalGen ::SignalGen(const char* name)
     : SignalGenComponentBase(name),
-      sampleFrequency(25),
+      sampleFrequency(DEFAULT_SAMPLE_FREQUENCY_HZ),
       signalFrequency(1),
       signalAmplitude(0.0f),
       signalPhase(0.0f),
@@ -51,6 +51,9 @@ SignalGen ::~SignalGen() {}
 // ----------------------------------------------------------------------
 
 F32 SignalGen::generateSample(U32 ticks) {
+    constexpr F64 TWO_PI = 2.0 * M_PI;
+    constexpr F32 SQUARE_HIGH = 1.0f;
+    constexpr F32 SQUARE_LOW = -1.0f;
     F32 val = 0.0f;
     if (this->skipOne) {
         return val;
@@ -73,14 +76,14 @@ F32 SignalGen::generateSample(U32 ticks) {
         }
         case SignalType::SINE: {
             F32 normalizedFrequency = 1.0f / samplesPerPeriod;
-            val = static_cast<F32>(this->signalAmplitude *
-                                   std::sin((2.0 * M_PI * normalizedFrequency * static_cast<F32>(ticks)) +
-                                            (this->signalPhase * 2.0 * M_PI)));
+            val = static_cast<F32>(
+                this->signalAmplitude *
+                std::sin((TWO_PI * normalizedFrequency * static_cast<F32>(ticks)) + (this->signalPhase * TWO_PI)));
             break;
         }
         case SignalType::SQUARE: {
             val = this->signalAmplitude *
-                  ((ticks % static_cast<U32>(samplesPerPeriod) < halfSamplesPerPeriod) ? 1.0f : -1.0f);
+                  ((ticks % static_cast<U32>(samplesPerPeriod) < halfSamplesPerPeriod) ? SQUARE_HIGH : SQUARE_LOW);
             break;
         }
         case SignalType::NOISE: {

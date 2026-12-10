@@ -351,7 +351,8 @@ void FpySequencer::cmdResponseIn_handler(FwIndexType portNum,             //!< T
     // pull the sequence index (modulo 2^16) out of the cmdUid. see the comment in FpySequencer::dispatchCommand
     // for info on the binary format of this cmdUid. as a reminder, this should be equal to the first 16 bits of
     // the m_sequencesStarted variable
-    U16 sequenceIndex = static_cast<U16>((cmdUid & 0xFFFF0000) >> 16);
+    constexpr U32 SEQUENCE_INDEX_MASK = 0xFFFF0000;
+    U16 sequenceIndex = static_cast<U16>((cmdUid & SEQUENCE_INDEX_MASK) >> 16);
     U16 currentSequenceIndex = static_cast<U16>(this->m_sequencesStarted & 0xFFFF);
 
     // if it was from a different sequence:

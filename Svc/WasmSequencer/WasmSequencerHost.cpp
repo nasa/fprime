@@ -94,7 +94,8 @@ static spacewasm_hostcall_result_t hostFunctionTrampoline(struct spacewasm_calle
 void WasmSequencer ::hostFprimeV1(spacewasm_host_t* host) {
     spacewasm_status_t status;
     U32 module_idx;
-    status = spacewasm_add_host_module(host, "fprime_v1", 12, 0, &module_idx);
+    constexpr U32 HOST_FUNCTION_COUNT = 12;
+    status = spacewasm_add_host_module(host, "fprime_v1", HOST_FUNCTION_COUNT, 0, &module_idx);
     FW_ASSERT(status == SPACEWASM_OK, status);
 
     status = spacewasm_add_host_function(host, module_idx, "exit", "i", "",

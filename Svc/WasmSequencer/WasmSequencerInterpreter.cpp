@@ -422,7 +422,8 @@ void WasmSequencer ::dispatchRelativeSleep() {
 
     Fw::Time timer = now;
     if (deadlineSeconds > static_cast<U64>(std::numeric_limits<U32>::max())) {
-        timer.set(std::numeric_limits<U32>::max(), 999999u);
+        constexpr U32 MAX_USECONDS = 999999u;
+        timer.set(std::numeric_limits<U32>::max(), MAX_USECONDS);
     } else {
         timer.add(seconds, useconds);
     }
@@ -621,7 +622,8 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkTimeo
     // Deadline = function start + timeout. Round microseconds up so the timeout
     // is never reported early.
     U32 seconds = static_cast<U32>(timeoutSecs);
-    U32 useconds = static_cast<U32>((timeoutSecs - static_cast<F32>(seconds)) * 1000000.0f + 0.5f);
+    constexpr F32 ROUND_TO_NEAREST = 0.5f;
+    U32 useconds = static_cast<U32>((timeoutSecs - static_cast<F32>(seconds)) * 1000000.0f + ROUND_TO_NEAREST);
 
     // Rounding up can push the microsecond field to 1000000; carry it into
     // seconds so Fw::Time::add() always receives a normalized (< 1e6) value.
