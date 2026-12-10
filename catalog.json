@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "9be2aac8506d6f4595da6616d333768392729378",
-  "generated_at": "2026-12-10T21:08:22Z",
+  "generated_at": "2026-12-10T21:10:25Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -3790,10 +3790,10 @@
         }
       },
       "checks": {
-        "passed": 0,
-        "failed": 1,
-        "skipped": 15,
-        "tier": "bronze",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 14,
+        "tier": "platinum",
         "report": "Fw/Fpy/checks/index.html"
       },
       "sdd": {
@@ -3806,7 +3806,7 @@
         "ut": "bronze",
         "int": "bronze",
         "codeql": "bronze",
-        "checks": "bronze",
+        "checks": "platinum",
         "sdd": "bronze"
       }
     },
@@ -9836,8 +9836,8 @@
         }
       },
       "checks": {
-        "passed": 2,
-        "failed": 3,
+        "passed": 1,
+        "failed": 4,
         "skipped": 11,
         "tier": "bronze",
         "report": "Svc/FileWorker/checks/index.html"
@@ -11257,8 +11257,8 @@
       },
       "checks": {
         "passed": 3,
-        "failed": 7,
-        "skipped": 6,
+        "failed": 8,
+        "skipped": 5,
         "tier": "bronze",
         "report": "Svc/PrmDb/checks/index.html"
       },
@@ -12472,9 +12472,9 @@
         }
       },
       "checks": {
-        "passed": 2,
-        "failed": 6,
-        "skipped": 8,
+        "passed": 3,
+        "failed": 7,
+        "skipped": 6,
         "tier": "bronze",
         "report": "Svc/TlmChan/checks/index.html"
       },

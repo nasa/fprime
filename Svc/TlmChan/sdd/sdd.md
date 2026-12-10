@@ -45,6 +45,9 @@ Port Data Type | Name | Direction | Kind | Usage
 `Fw::Time` | timeCaller | Output | n/a | Retrieve current time for hash seed initialization
 `Fw::Log` | eventOut | Output | n/a | Emit structured events (e.g. processing cap warning)
 `Fw::LogText` | eventOutText | Output | n/a | Emit text-form events for ground display
+`Fw::Cmd` | cmdIn | Input | n/a | Receive commands
+`Fw::CmdReg` | cmdRegOut | Output | n/a | Register commands
+`Fw::CmdResponse` | cmdResponseOut | Output | n/a | Report command status
 
 #### 3.2 Functional Description
 
@@ -111,6 +114,14 @@ Where the platform provides genuine boot-time entropy (a high-resolution clock t
 Event | Severity | Arguments | Description
 ----- | -------- | --------- | -----------
 `TlmChanEpochProcessingCapReached` | WARNING_HI | `numDeferred: U32`, `numTimesDeferredCountReached: U32` | Emitted when `Run_handler` reaches `TLMCHAN_MAX_ENTRIES_PER_RUN` before processing all updated entries. `numDeferred` is the count of entries dropped this cycle; `numTimesDeferredCountReached` is the cumulative count of invocations where the cap was reached.
+`TlmChanBucketPoolExhausted` | WARNING_HI | `Id: FwChanIdType` | Emitted when the hash bucket pool is exhausted and a new telemetry channel is dropped. Throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command.
+`TlmChanEventThrottleCleared` | ACTIVITY_HI | none | Emitted when the `CLEAR_EVENT_THROTTLE` command clears event throttling.
+
+### 3.7 Commands
+
+Command | Kind | Arguments | Description
+------- | ---- | --------- | -----------
+`CLEAR_EVENT_THROTTLE` | Asynchronous | none | Clears the throttle of the `TlmChanBucketPoolExhausted` event and emits `TlmChanEventThrottleCleared`.
 
 ## 4. Dictionaries
 

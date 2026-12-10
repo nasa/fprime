@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T21:17:45Z",
+  "generated_at": "2026-12-10T21:10:21Z",
   "ref": "devel",
-  "commit": "35ab604aa232260fb7f0728225262eb64d3a1219",
+  "commit": "9be2aac8506d6f4595da6616d333768392729378",
   "passed": 3,
   "failed": 8,
   "skipped": 5,
@@ -23,7 +23,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/DpCatalog",
       "status": "pass",
       "failures": [],
-      "detail": "8 command(s) checked"
+      "detail": "9 command(s) checked"
     },
     {
       "id": "D3",
@@ -108,9 +108,10 @@
         "command 'CLEAR_CATALOG' has no requirement referencing it (add a requirement mentioning 'CLEAR_CATALOG')",
         "command 'SET_DP_PRIORITY' has no requirement referencing it (add a requirement mentioning 'SET_DP_PRIORITY')",
         "command 'DELETE_DP' has no requirement referencing it (add a requirement mentioning 'DELETE_DP')",
-        "command 'RETRANSMIT_DP' has no requirement referencing it (add a requirement mentioning 'RETRANSMIT_DP')"
+        "command 'RETRANSMIT_DP' has no requirement referencing it (add a requirement mentioning 'RETRANSMIT_DP')",
+        "command 'CLEAR_EVENT_THROTTLE' has no requirement referencing it (add a requirement mentioning 'CLEAR_EVENT_THROTTLE')"
       ],
-      "detail": "8 command(s) traced against 28 requirement(s)"
+      "detail": "9 command(s) traced against 28 requirement(s)"
     },
     {
       "id": "R2",
@@ -177,9 +178,10 @@
         "event 'DpRetransmitError' has no requirement referencing it (add a requirement mentioning 'DpRetransmitError')",
         "event 'DpRetransmitScheduled' has no requirement referencing it (add a requirement mentioning 'DpRetransmitScheduled')",
         "event 'DpRetransmitNameError' has no requirement referencing it (add a requirement mentioning 'DpRetransmitNameError')",
-        "event 'StateFileDirectoryInvalid' has no requirement referencing it (add a requirement mentioning 'StateFileDirectoryInvalid')"
+        "event 'StateFileDirectoryInvalid' has no requirement referencing it (add a requirement mentioning 'StateFileDirectoryInvalid')",
+        "event 'FilePathTooLong' has no requirement referencing it (add a requirement mentioning 'FilePathTooLong')"
       ],
-      "detail": "47 event(s) traced against 28 requirement(s)"
+      "detail": "48 event(s) traced against 28 requirement(s)"
     },
     {
       "id": "R4",
@@ -269,10 +271,10 @@
       "status": "fail",
       "failures": [
         "unit-test dependency 'Fw/Dp' (from #include \"Fw/Dp/DpContainer.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/FileNameString.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/MallocAllocator.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Os' (from #include \"Os/File.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "5 dependency module(s) checked"
+      "detail": "6 dependency module(s) checked"
     }
   ]
 }

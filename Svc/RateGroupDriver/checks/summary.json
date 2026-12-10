@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T21:17:45Z",
+  "generated_at": "2026-12-10T21:10:21Z",
   "ref": "devel",
-  "commit": "35ab604aa232260fb7f0728225262eb64d3a1219",
+  "commit": "9be2aac8506d6f4595da6616d333768392729378",
   "passed": 2,
   "failed": 5,
   "skipped": 9,
@@ -51,7 +51,7 @@
       "status": "fail",
       "failures": [
         "requirement 'RGD-001' (/home/runner/work/fprime/fprime/Svc/RateGroupDriver/docs/sdd.md:15) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'RCD-002' (/home/runner/work/fprime/fprime/Svc/RateGroupDriver/docs/sdd.md:16) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
+        "requirement 'RGD-002' (/home/runner/work/fprime/fprime/Svc/RateGroupDriver/docs/sdd.md:16) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
       "detail": "2 requirement(s) checked"
     },
@@ -140,7 +140,7 @@
       "status": "fail",
       "failures": [
         "requirement 'RGD-001' (/home/runner/work/fprime/fprime/Svc/RateGroupDriver/docs/sdd.md:15) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'RCD-002' (/home/runner/work/fprime/fprime/Svc/RateGroupDriver/docs/sdd.md:16) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'RGD-002' (/home/runner/work/fprime/fprime/Svc/RateGroupDriver/docs/sdd.md:16) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
       "detail": "2 requirement(s) checked"
     },

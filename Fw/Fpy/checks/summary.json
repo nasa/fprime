@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T21:17:45Z",
+  "generated_at": "2026-12-10T21:10:21Z",
   "ref": "devel",
-  "commit": "35ab604aa232260fb7f0728225262eb64d3a1219",
-  "passed": 0,
-  "failed": 1,
-  "skipped": 15,
+  "commit": "9be2aac8506d6f4595da6616d333768392729378",
+  "passed": 2,
+  "failed": 0,
+  "skipped": 14,
   "checks": [
     {
       "id": "D1",
@@ -57,10 +57,8 @@
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
       "module": "/home/runner/work/fprime/fprime/Fw/Fpy",
-      "status": "fail",
-      "failures": [
-        "dependency 'Fw/Types' (from #include \"Fw/Types/Assert.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)"
-      ],
+      "status": "pass",
+      "failures": [],
       "detail": "1 dependency module(s) checked"
     },
     {
@@ -149,9 +147,9 @@
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
       "module": "/home/runner/work/fprime/fprime/Fw/Fpy",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no unit-test sources found"
+      "detail": "4 dependency module(s) checked"
     }
   ]
 }

@@ -15,6 +15,7 @@ PRMDB-002 | The `Svc::PrmDb` component shall provide an interface to read parame
 PRMDB-003 | The `Svc::PrmDb` component shall provide an interface to update parameter values | Inspection, Unit Test
 PRMDB-004 | The `Svc::PrmDb` component shall provide a command to save the current parameter values | Inspection, Unit Test
 PRMDB-005 | The `Svc::PrmDb` component shall reject a `PRM_LOAD_FILE` command with an empty file name with a `VALIDATION_ERROR` response and a `PrmDbFileLoadFailed` event, without asserting or altering the staging database | Unit Test, Integration Test
+PRMDB-006 | The `Svc::PrmDb` component shall report the outcome of the most recent parameter file load, and the number of records it read, as telemetry | Unit Test
 
 ## 3. Design
 
@@ -45,6 +46,10 @@ When the component receives the `PRM_SAVE_FILE` command, it saves the entire tab
 
 The `PRM_LOAD_FILE` command loads a parameter file from an operator-supplied path into the staging database. Paths rejected by the sandbox emit a `PrmFileReadError` event with an `OPEN` stage. An empty file name is rejected before the load begins: the command emits `PrmDbFileLoadFailed`, returns `VALIDATION_ERROR`, and leaves the staging database and load state unchanged.
 
+A parameter file holds at most `PRMDB_NUM_DB_ENTRIES` records. A file with data after that many records emits a `PrmFileReadError` event with a `RECORD_COUNT` stage: a `PRM_LOAD_FILE` command fails and clears the staging database, while the startup read keeps the records already read.
+
+The `PrmIdNotFound` event is throttled. The `CLEAR_EVENT_THROTTLE` command clears the throttle, so that the event is reported again, and emits `PrmDbEventThrottleCleared`.
+
 > [!WARNING]
 > All `PrmDb` file access — the startup `readParamFile` read, `PRM_SAVE_FILE` writes, and
 > `PRM_LOAD_FILE` reads — goes through an `Os::SandboxedFile` restricted to the directory set by
@@ -67,6 +72,15 @@ Entry Delimiter | 1 | 0xA5
 Record Size | 4 | Id type size + number of bytes in parameter value
 Parameter ID | Size of FwPrmIdType | Value of parameter ID
 Parameter value | number of bytes in parameter | serialized bytes of value
+
+Each parameter file load, at startup (`readParamFile()`) or by the `PRM_LOAD_FILE` command, writes two telemetry channels:
+
+Channel | Type | Description
+------- | ---- | -----------
+PrmFileLoadStatus | PrmFileLoadStatus | Outcome of the most recent load: `LOADED` (every record loaded), `FAILED` (no record from the file kept), or `PARTIAL` (the startup load failed after records were loaded into the active database; those records stay in use).
+PrmFileLoadRecords | U32 | Number of records read from the file by the most recent load, including records read before a failure.
+
+A failed `PRM_LOAD_FILE` clears the staging database, so it reports `FAILED`, never `PARTIAL`.
 
 ### 3.3 Scenarios
 
@@ -124,4 +138,4 @@ Date | Description
 ---- | -----------
 7/15/2015 | Design review edits
 10/6/2015 | Unit test review edits 
-
+11/23/2026 | Added the `PrmFileLoadStatus` and `PrmFileLoadRecords` telemetry channels

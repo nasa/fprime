@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T21:17:45Z",
+  "generated_at": "2026-12-10T21:10:21Z",
   "ref": "devel",
-  "commit": "35ab604aa232260fb7f0728225262eb64d3a1219",
+  "commit": "9be2aac8506d6f4595da6616d333768392729378",
   "passed": 3,
   "failed": 7,
   "skipped": 6,
@@ -54,9 +54,10 @@
         "requirement 'FPRIME-PRG-002' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:14) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'FPRIME-PRG-003' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:15) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'FPRIME-PRG-004' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:16) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPRIME-PRG-005' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:17) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
+        "requirement 'FPRIME-PRG-005' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:17) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'FPRIME-PRG-006' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:18) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
-      "detail": "5 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "I1",
@@ -88,7 +89,7 @@
       "failures": [
         "command 'CLEAR_STATISTICS' has no requirement referencing it (add a requirement mentioning 'CLEAR_STATISTICS')"
       ],
-      "detail": "1 command(s) traced against 5 requirement(s)"
+      "detail": "1 command(s) traced against 6 requirement(s)"
     },
     {
       "id": "R2",
@@ -100,10 +101,11 @@
         "telemetry channel 'MaxCycleTime' has no requirement referencing it (add a requirement mentioning 'MaxCycleTime')",
         "telemetry channel 'CycleTime' has no requirement referencing it (add a requirement mentioning 'CycleTime')",
         "telemetry channel 'CycleCount' has no requirement referencing it (add a requirement mentioning 'CycleCount')",
+        "telemetry channel 'CycleSlips' has no requirement referencing it (add a requirement mentioning 'CycleSlips')",
         "telemetry channel 'PortCycleTime' has no requirement referencing it (add a requirement mentioning 'PortCycleTime')",
         "telemetry channel 'PortCycleTimeHWM' has no requirement referencing it (add a requirement mentioning 'PortCycleTimeHWM')"
       ],
-      "detail": "5 telemetry channel(s) traced against 5 requirement(s)"
+      "detail": "6 telemetry channel(s) traced against 6 requirement(s)"
     },
     {
       "id": "R3",
@@ -139,10 +141,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/PassiveRateGroup",
       "status": "fail",
       "failures": [
-        "port 'CycleIn' has no requirement referencing it (add a requirement mentioning 'CycleIn')",
         "port 'RateGroupMemberOut' has no requirement referencing it (add a requirement mentioning 'RateGroupMemberOut')"
       ],
-      "detail": "2 port(s) traced against 5 requirement(s)"
+      "detail": "2 port(s) traced against 6 requirement(s)"
     },
     {
       "id": "R7",
@@ -155,9 +156,10 @@
         "requirement 'FPRIME-PRG-002' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:14) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'FPRIME-PRG-003' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:15) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'FPRIME-PRG-004' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:16) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPRIME-PRG-005' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'FPRIME-PRG-005' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPRIME-PRG-006' (/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "5 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -166,7 +168,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/PassiveRateGroup",
       "status": "pass",
       "failures": [],
-      "detail": "5 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "U3",
@@ -175,9 +177,10 @@
       "module": "/home/runner/work/fprime/fprime/Svc/PassiveRateGroup",
       "status": "fail",
       "failures": [
-        "unit-test dependency 'Fw/Obj' (from #include \"Fw/Obj/SimpleObjRegistry.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+        "unit-test dependency 'Fw/Obj' (from #include \"Fw/Obj/SimpleObjRegistry.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Os' (from #include \"Os/RawTime.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "1 dependency module(s) checked"
+      "detail": "5 dependency module(s) checked"
     }
   ]
 }

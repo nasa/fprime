@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T21:17:45Z",
+  "generated_at": "2026-12-10T21:10:21Z",
   "ref": "devel",
-  "commit": "35ab604aa232260fb7f0728225262eb64d3a1219",
+  "commit": "9be2aac8506d6f4595da6616d333768392729378",
   "passed": 3,
-  "failed": 7,
-  "skipped": 6,
+  "failed": 8,
+  "skipped": 5,
   "checks": [
     {
       "id": "D1",
@@ -23,7 +23,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/PrmDb",
       "status": "pass",
       "failures": [],
-      "detail": "3 command(s) checked"
+      "detail": "4 command(s) checked"
     },
     {
       "id": "D3",
@@ -54,9 +54,10 @@
         "requirement 'PRMDB-002' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:14) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'PRMDB-003' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:15) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'PRMDB-004' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:16) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'PRMDB-005' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:17) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
+        "requirement 'PRMDB-005' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:17) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'PRMDB-006' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:18) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
-      "detail": "5 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "I1",
@@ -89,18 +90,22 @@
       "status": "fail",
       "failures": [
         "command 'PRM_SAVE_FILE' has no requirement referencing it (add a requirement mentioning 'PRM_SAVE_FILE')",
-        "command 'PRM_COMMIT_STAGED' has no requirement referencing it (add a requirement mentioning 'PRM_COMMIT_STAGED')"
+        "command 'PRM_COMMIT_STAGED' has no requirement referencing it (add a requirement mentioning 'PRM_COMMIT_STAGED')",
+        "command 'CLEAR_EVENT_THROTTLE' has no requirement referencing it (add a requirement mentioning 'CLEAR_EVENT_THROTTLE')"
       ],
-      "detail": "3 command(s) traced against 5 requirement(s)"
+      "detail": "4 command(s) traced against 6 requirement(s)"
     },
     {
       "id": "R2",
       "name": "Requirement per telemetry channel",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/PrmDb",
-      "status": "skip",
-      "failures": [],
-      "detail": "no telemetry channels declared in the FPP model"
+      "status": "fail",
+      "failures": [
+        "telemetry channel 'PrmFileLoadStatus' has no requirement referencing it (add a requirement mentioning 'PrmFileLoadStatus')",
+        "telemetry channel 'PrmFileLoadRecords' has no requirement referencing it (add a requirement mentioning 'PrmFileLoadRecords')"
+      ],
+      "detail": "2 telemetry channel(s) traced against 6 requirement(s)"
     },
     {
       "id": "R3",
@@ -120,9 +125,10 @@
         "event 'PrmDbCommitComplete' has no requirement referencing it (add a requirement mentioning 'PrmDbCommitComplete')",
         "event 'PrmDbCopyAllComplete' has no requirement referencing it (add a requirement mentioning 'PrmDbCopyAllComplete')",
         "event 'PrmDbFileLoadInvalidAction' has no requirement referencing it (add a requirement mentioning 'PrmDbFileLoadInvalidAction')",
-        "event 'PrmFileBadCrc' has no requirement referencing it (add a requirement mentioning 'PrmFileBadCrc')"
+        "event 'PrmFileBadCrc' has no requirement referencing it (add a requirement mentioning 'PrmFileBadCrc')",
+        "event 'PrmDbEventThrottleCleared' has no requirement referencing it (add a requirement mentioning 'PrmDbEventThrottleCleared')"
       ],
-      "detail": "13 event(s) traced against 5 requirement(s)"
+      "detail": "14 event(s) traced against 6 requirement(s)"
     },
     {
       "id": "R4",
@@ -154,7 +160,7 @@
         "port 'pingIn' has no requirement referencing it (add a requirement mentioning 'pingIn')",
         "port 'pingOut' has no requirement referencing it (add a requirement mentioning 'pingOut')"
       ],
-      "detail": "4 port(s) traced against 5 requirement(s)"
+      "detail": "4 port(s) traced against 6 requirement(s)"
     },
     {
       "id": "R7",
@@ -167,9 +173,10 @@
         "requirement 'PRMDB-002' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:14) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'PRMDB-003' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:15) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'PRMDB-004' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:16) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'PRMDB-005' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'PRMDB-005' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'PRMDB-006' (/home/runner/work/fprime/fprime/Svc/PrmDb/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "5 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -178,7 +185,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/PrmDb",
       "status": "pass",
       "failures": [],
-      "detail": "5 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "U3",
@@ -189,10 +196,11 @@
       "failures": [
         "unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComBuffer.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Fw/Obj' (from #include \"Fw/Obj/SimpleObjRegistry.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/Serializable.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Os' (from #include \"Os/test/ut/interceptors/FileTestInterceptor.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Utils/Hash' (from #include \"Utils/Hash/Hash.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "4 dependency module(s) checked"
+      "detail": "8 dependency module(s) checked"
     }
   ]
 }

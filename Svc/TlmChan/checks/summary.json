@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T21:17:45Z",
+  "generated_at": "2026-12-10T21:10:21Z",
   "ref": "devel",
-  "commit": "35ab604aa232260fb7f0728225262eb64d3a1219",
-  "passed": 2,
-  "failed": 6,
-  "skipped": 8,
+  "commit": "9be2aac8506d6f4595da6616d333768392729378",
+  "passed": 3,
+  "failed": 7,
+  "skipped": 6,
   "checks": [
     {
       "id": "D1",
@@ -21,9 +21,9 @@
       "name": "Command handlers defined",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/TlmChan",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no commands declared"
+      "detail": "1 command(s) checked"
     },
     {
       "id": "D3",
@@ -88,9 +88,11 @@
       "name": "Requirement per command",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/TlmChan",
-      "status": "skip",
-      "failures": [],
-      "detail": "no commands declared in the FPP model"
+      "status": "fail",
+      "failures": [
+        "command 'CLEAR_EVENT_THROTTLE' has no requirement referencing it (add a requirement mentioning 'CLEAR_EVENT_THROTTLE')"
+      ],
+      "detail": "1 command(s) traced against 6 requirement(s)"
     },
     {
       "id": "R2",
@@ -178,10 +180,11 @@
       "module": "/home/runner/work/fprime/fprime/Svc/TlmChan",
       "status": "fail",
       "failures": [
+        "unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Fw/Time' (from #include \"Fw/Time/TimeInterval.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Os' (from #include \"Os/Task.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "2 dependency module(s) checked"
+      "detail": "6 dependency module(s) checked"
     }
   ]
 }
