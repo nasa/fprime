@@ -28,12 +28,12 @@ DpDemo ::~DpDemo() {}
 void DpDemo ::run_handler(FwIndexType portNum, U32 context) {
     // If a Data product is being generated, store records
     if (this->dpInProgress) {
-        this->dpContainer.serializeRecord_StringRecord(Fw::String("Test string"));
-        this->dpContainer.serializeRecord_BooleanRecord(true);
-        this->dpContainer.serializeRecord_I32Record(-100);
-        this->dpContainer.serializeRecord_F64Record(1.25);
-        this->dpContainer.serializeRecord_U32ArrayRecord(DpDemo_U32Array({1, 2, 3, 4, 5}));
-        this->dpContainer.serializeRecord_F32ArrayRecord(DpDemo_F32Array({1.1f, 2.2f, 3.3f}));
+        (void)this->dpContainer.serializeRecord_StringRecord(Fw::String("Test string"));
+        (void)this->dpContainer.serializeRecord_BooleanRecord(true);
+        (void)this->dpContainer.serializeRecord_I32Record(-100);
+        (void)this->dpContainer.serializeRecord_F64Record(1.25);
+        (void)this->dpContainer.serializeRecord_U32ArrayRecord(DpDemo_U32Array({1, 2, 3, 4, 5}));
+        (void)this->dpContainer.serializeRecord_F32ArrayRecord(DpDemo_F32Array({1.1f, 2.2f, 3.3f}));
         this->dpContainer.serializeRecord_BooleanArrayRecord(DpDemo_BooleanArray({true, false}));
         // Array Records
         // Array record of strings

@@ -96,7 +96,7 @@ void SignalGen::schedIn_handler(FwIndexType portNum, /*!< The port number*/
     F32 value = 0.0f;
     // This is a queued component, so it must intentionally run the dispatch of commands and queue processing on this
     // synchronous scheduled call
-    this->doDispatch();
+    (void)this->doDispatch();
 
     // This short-circuits when the signal generator is not running
     if (not this->running) {

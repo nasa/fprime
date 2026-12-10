@@ -376,12 +376,12 @@ void ComQueue::comPacketQueueIn_overflowHook(FwIndexType portNum, Fw::ComBuffer&
     FW_ASSERT(portNum >= 0 && portNum < COM_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
     (void)data;
     (void)context;
-    this->m_comIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
+    (void)this->m_comIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
 }
 
 void ComQueue::bufferQueueIn_overflowHook(FwIndexType portNum, Fw::Buffer& fwBuffer) {
     FW_ASSERT(portNum >= 0 && portNum < BUFFER_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
-    this->m_buffIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
+    (void)this->m_buffIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
     this->bufferReturnOut_out(portNum, fwBuffer);
 }
 
