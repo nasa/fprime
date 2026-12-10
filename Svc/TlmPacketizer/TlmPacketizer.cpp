@@ -826,6 +826,8 @@ void TlmPacketizer ::packetOverrideReturnIn_handler(FwIndexType portNum, Fw::Buf
 }
 
 Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, FwChanIdType pkt) {
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
     // persistent storage component should mirror this state; skip if not wired
     if (not this->isConnected_packetOverrideOut_OutputPort(0)) {
         return Fw::Success::SUCCESS;
@@ -834,8 +836,6 @@ Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, 
     // mirror buffers could never be freed; the SDD requires the whole mirror path wired or none of it
     FW_ASSERT(this->isConnected_allocate_OutputPort(0));
     FW_ASSERT(this->isConnected_deallocate_OutputPort(0));
-    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
-              static_cast<FwAssertArgType>(this->m_numPackets));
     const FwSizeType sectionIndex = static_cast<FwSizeType>(section.e);
     const Svc::PacketConfigEntry entry(static_cast<U32>(this->m_fillBuffers[pkt].id), section,
                                        this->m_packetOverrides[sectionIndex][pkt]);
