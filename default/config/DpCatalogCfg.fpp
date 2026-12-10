@@ -16,8 +16,9 @@ module Svc {
     @ the first event; once the limit is reached, further events are suppressed until
     @ the period has elapsed, and the next event after that starts a new period.
     @ The period is measured with the component's time port: if time is not
-    @ running, events past the limit stay suppressed. Must be at least 1 (0 turns
-    @ the throttle off)
+    @ running, events past the limit stay suppressed; each CLEAR_EVENT_THROTTLE
+    @ then allows FILE_EVENT_THROTTLE more of each event. Must be at least 1
+    @ (0 turns the throttle off)
     constant FILE_EVENT_THROTTLE_SECONDS = 1
 
   }

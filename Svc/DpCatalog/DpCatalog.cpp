@@ -1333,6 +1333,9 @@ void DpCatalog ::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq
     this->log_WARNING_LO_StaleFileDone_ThrottleClear();
     this->log_WARNING_HI_StateFileDirectoryInvalid_ThrottleClear();
     this->log_WARNING_HI_FilePathTooLong_ThrottleClear();
+    this->log_ACTIVITY_LO_ProcessingFile_ThrottleClear();
+    this->log_ACTIVITY_HI_DpFileAdded_ThrottleClear();
+    this->log_ACTIVITY_HI_DpFileSkipped_ThrottleClear();
     this->log_ACTIVITY_HI_EventThrottleCleared();
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }

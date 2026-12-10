@@ -360,6 +360,11 @@ TEST(NominalManual, FileEventsThrottled) {
     tester.test_FileEventsThrottled();
 }
 
+TEST(NominalManual, ClearEventThrottleRearmsFileEvents) {
+    Svc::DpCatalogTester tester;
+    tester.test_ClearEventThrottleRearmsFileEvents();
+}
+
 TEST(NominalManual, NonDpFilesDoNotConsumeSlots) {
     Svc::DpCatalogTester tester;
     tester.test_NonDpFilesDoNotConsumeSlots();
