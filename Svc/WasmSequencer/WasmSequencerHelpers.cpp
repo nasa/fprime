@@ -260,8 +260,12 @@ void WasmSequencer ::respondToRequest(const Svc::WasmSequencer_RequestContext& v
 
 void WasmSequencer ::respondToWaiting(const Fw::CmdResponse& response) {
     // Drain every WAIT command blocked on sequence completion, answering each.
+    // The queue holds at most MAX_CONCURRENT_WAIT_COMMANDS entries.
     WaitingCmd cmd{};
-    while (this->m_waiting.dequeue(cmd) == Fw::Success::SUCCESS) {
+    for (FwSizeType i = 0; i < WasmSequencerConfig::MAX_CONCURRENT_WAIT_COMMANDS; i++) {
+        if (this->m_waiting.dequeue(cmd) != Fw::Success::SUCCESS) {
+            break;
+        }
         this->cmdResponse_out(cmd.opCode, cmd.cmdSeq, response);
     }
 }
