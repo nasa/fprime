@@ -98,6 +98,9 @@ jobs:
     - name: "Install dependencies"
       run: |
         dnf install -y git python3.12 python3.12-pip llvm-toolset libasan libubsan java-1.8.0-openjdk zlib-devel rust cargo
+        # ccache is not in the UBI repositories: it comes from EPEL
+        dnf install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-8.noarch.rpm
+        dnf install -y ccache
         git config --global --add safe.directory ${GITHUB_WORKSPACE}
     - name: "Checkout F´ Repository"
       uses: actions/checkout@v4
@@ -109,7 +112,6 @@ jobs:
       uses: nasa/fprime-actions/setup@devel
       with:
         location: ${{ github.workspace }}
-        ccache: "false"
         # Bare pip, as users install: keeps the documented install path tested
         installer: pip
     # Some UTs require a non-root user to run properly due to using file permissions in tests
@@ -118,6 +120,9 @@ jobs:
       run: |
         useradd -m -u 1001 -s /bin/bash test-user
         chown -R test-user:test-user .
+        # The build runs as test-user, which must be able to write the compiler cache
+        mkdir -p "${CCACHE_DIR}"
+        chown -R test-user:test-user "${CCACHE_DIR}"
     - name: UT Build and Run
       run: |
         su test-user -c "
@@ -126,4 +131,8 @@ jobs:
           fprime-util build --all --ut -j4 2>&1 | output-cleaner &&
           fprime-util check --all -j4 --pass-through --output-on-failure
         "
+      shell: bash
+    - name: "ccache statistics"
+      if: always()
+      run: ccache -s
       shell: bash
