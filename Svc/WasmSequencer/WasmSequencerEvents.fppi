@@ -109,11 +109,15 @@ enum ChecksumStatus : U8 {
     @ The fp1 section is missing entirely or it is not the first section
     CHECKSUM_MISSING
 
-    @ The fp1 section is missing though this is allowed by REQUIRE_CRC == false
-    CHECKSUM_MISSING_ALLOWED
+    @ The fp1 section is missing, which REQUIRE_CRC == false allows: the checksum is not checked
+    CHECKSUM_MISSING_IGNORED
 
     @ The checksum exists in the wasm file but it does not match the computed checksum
     CHECKSUM_MISMATCH
+
+    @ The checksum was not compared: the file could not be read to its end, or its
+    @ leading bytes could not be read to look for the fp1 section
+    CHECKSUM_NOT_EVALUATED
 }
 
 @ A module failed to decode/validate while loading

@@ -188,10 +188,20 @@ def build_crc() -> bool:
     if not add_header([multichunk]):
         return False
 
-    # crc_multichunk_corrupt.wasm: crc_multichunk.wasm with its last byte (in the
-    # padding, so it still decodes) flipped after the header was added
-    good = read("crc_multichunk.wasm")
-    write("crc_multichunk_corrupt.wasm", good[:-1] + bytes([good[-1] ^ 0xFF]))
+    # crc_multichunk_invalid.wasm: crc_multichunk.wasm with its type section repeated,
+    # so the decoder refuses it in its first read chunk, long before the end of the file
+    first = no_header[WASM_PREAMBLE_SIZE:first_end]
+    invalid = write(
+        "crc_multichunk_invalid.wasm",
+        no_header[:first_end] + first + no_header[first_end:] + custom_section(b"pad", pad),
+    )
+    if not add_header([invalid]):
+        return False
+
+    # crc_multichunk_invalid_corrupt.wasm: crc_multichunk_invalid.wasm with its last
+    # byte, which the decoder never reads, flipped after the header was added
+    good = read("crc_multichunk_invalid.wasm")
+    write("crc_multichunk_invalid_corrupt.wasm", good[:-1] + bytes([good[-1] ^ 0xFF]))
     return True
 
 

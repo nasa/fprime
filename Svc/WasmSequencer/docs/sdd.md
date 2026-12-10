@@ -391,9 +391,11 @@ WasmSequencer defines a single custom section `fp1`.
 
 ### `fp1`
 
-The `fp1` section is a custom section that holds a 32-bit cyclic redunancy check (CRC32). This section must be the _first_ section before any other section. The CRC32 checksum is computed over the entire file _after_ the checksum. It is computed using the IEEE 802.3 CRC32 with a `0x82608EDB` polynomial when expressed as a reverse reciprocal form. The checksum is encoded in big-endian form. When loading a module, the WasmSequencer computes a checksum from the bytes in the module after the `fp1` section. If the checksum that is embedded into the `fp1` section does not match the computed checksum, the WasmSequencer will fail to load the module and report an error.
+The `fp1` section is a custom section that holds a 32-bit cyclic redunancy check (CRC32). This section must be the _first_ section before any other section. The CRC32 checksum is computed over the entire file _after_ the checksum. It is computed using the IEEE 802.3 CRC32 with a `0x82608EDB` polynomial when expressed as a reverse reciprocal form. The checksum is encoded in big-endian form. When loading a module, the WasmSequencer computes a checksum from the bytes in the module after the `fp1` section. If the checksum that is embedded into the `fp1` section does not match the computed checksum, the WasmSequencer will fail to load the module and report an error (`ModuleChecksumMismatch`).
 
-The `REQUIRE_CRC` parameter will control the behavior of the WasmSequencer on module load when this section does _not_ exist. When this parameter is `true`, the engine will _fail_ to load the module if the `fp1` section is not the first section or does not exist in the module. When this parameter is `false`, a missing `fp1` section will simply report an event.
+The checksum is computed over the whole file even when the load fails part way through it.
+
+The `REQUIRE_CRC` parameter will control the behavior of the WasmSequencer on module load when this section does _not_ exist. When this parameter is `true`, the engine will _fail_ to load the module if the `fp1` section is not the first section or does not exist in the module. When this parameter is `false`, a missing `fp1` section will simply report an event. The parameter's default comes from `DEFAULT_REQUIRE_CRC` in [`config/WasmSequencerCfg.fpp`](#configwasmsequencercfgfpp) (`true`).
 
 > [!NOTE]
 > If this section exists as the first section. The `REQUIRE_CRC` will not change the behavior of the WasmSequencer. A failing checksum match will fail the module load regardless of the `REQUIRE_CRC` parameter value.
@@ -566,7 +568,7 @@ The Wasm guest and host do not share address spaces. This means that pointers in
 | `INSTRUCTION_FUEL`           | `FwSizeType` | `1000`  | IR instructions executed per interpreter cycle. Larger values run faster but respond to `PAUSE` and `CANCEL` less quickly. |
 | `HOST_FUNCTION_TIMEOUT_SECS` | `F32`        | `60`    | Timeout in seconds for a blocking host function. See [timeouts](#timeouts). `<= 0` disables it.                            |
 | `READ_BACKTRACE_ENABLED`     | `bool`       | `false` | Emit `SequenceBacktrace` (the guest call stack) at each telemetry and parameter read. Off by default: a sequence polling a channel would emit one event per read. Command and failure events carry their call stack regardless. |
-| `REQUIRE_CRC`                             | `bool`             | `true`        | Controls whether the custom [`fp1`](#fp1) that holds a CRC32 for validating the sequence is enforced at load-time by the engine. If this is false and the component has the `fp1` section, it is still validated and rejected on a mismatch.                                                                                                                                                                                                                                |
+| `REQUIRE_CRC`                | `bool`       | `true`  | Whether a module must begin with the [`fp1`](#fp1) CRC32 section to load. A module that has the section is checked against it and refused on a mismatch either way. Defaults to `Wasm.DEFAULT_REQUIRE_CRC`. |
 
 ## Telemetry and Events
 
@@ -717,6 +719,7 @@ FPP dictionary constants and the serial-port index enums:
 | `GLOBAL_NAME_STRING_SIZE`  | `16`   | Buffer size (bytes) for a WebAssembly global export name (`GLOBAL_SET_*`/`GLOBAL_GET` and their events).                                 |
 | `GUEST_EVENT_MESSAGE_SIZE` | `128`  | Maximum length (bytes) of a guest-emitted event message (`event` host function).                                                         |
 | `DEFAULT_INSTRUCTION_FUEL` | `1000` | Default value of the `INSTRUCTION_FUEL` parameter: number of Wasm instructions to execute per interpreter cycle.                         |
+| `DEFAULT_REQUIRE_CRC`      | `true` | Default value of the `REQUIRE_CRC` parameter: whether a module must begin with an [`fp1`](#fp1) CRC32 section to load.                   |
 | `BACKTRACE_DEPTH`          | `4`    | Maximum call-stack frames (interpreter PCs, innermost first) carried by `CommandComplete`, `CommandError`, `SequenceBacktrace`, `SequenceTrapped`, `SequencePanic` and `SequenceHostFailure`; deeper stacks are truncated. |
 | `MAX_SERIAL_OUT_PORTS`     | `5`    | Number of `serialOut` port indices per instance. Each port index can map to other input ports in a project's topology.                   |
 | `MAX_SERIAL_IN_PORTS`      | `5`    | Number of `serialIn` port indices per instance. Each port index includes it's own serial queue which can be polled/read by the sequence. |
@@ -733,7 +736,7 @@ To add a new fixture, write a `.wat` file in `test/wasm/src/`, then regenerate a
 python3 test/wasm/build_wasm.py
 ```
 
-This requires [`wat2wasm`](https://github.com/WebAssembly/wabt) (from WABT) on `PATH`, built with custom-page-size support, and [`fprime-wasm`](https://github.com/fprime-community/fprime-wasm) on `PATH`: the script gives every module the [`fp1`](#fp1) header with `fprime-wasm transform --only header`, as a flight sequence would carry, so the fixtures load under the default `REQUIRE_CRC`. The `crc_*.wasm` fixtures, derived from `empty.wasm`, exercise the checksum paths (missing, misplaced, short and corrupted headers). The `.wasm` binaries are committed alongside their `.wat` sources so the unit tests don't depend on WABT or `fprime-wasm` being installed to build or run.
+This requires [`wat2wasm`](https://github.com/WebAssembly/wabt) (from WABT) on `PATH`, built with custom-page-size support, and [`fprime-wasm`](https://github.com/fprime-community/fprime-wasm) on `PATH`: the script gives every module the [`fp1`](#fp1) header with `fprime-wasm transform --only header`, as a flight sequence would carry, so the fixtures load under the default `REQUIRE_CRC`. The `crc_*.wasm` fixtures, derived from `empty.wasm`, exercise the checksum paths (missing, misplaced, short and corrupted headers, and an intact and a corrupted module the decoder refuses long before the end of the file). The `.wasm` binaries are committed alongside their `.wat` sources so the unit tests don't depend on WABT or `fprime-wasm` being installed to build or run.
 
 These tests are meant to test the WasmSequencer rather than every instruction and Wasm behavior. The SpaceWasm engine includes it's own set of unit and integration [tests](https://github.com/nasa/spacewasm).
 

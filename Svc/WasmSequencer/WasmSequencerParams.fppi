@@ -28,4 +28,4 @@ param READ_BACKTRACE_ENABLED: bool default false
 @ is enforced at load-time by the engine.
 @ If this is false and the component has the `fp1` section, it is still
 @ validated and rejected on a mismatch.
-param REQUIRE_CRC: bool default true
+param REQUIRE_CRC: bool default Wasm.DEFAULT_REQUIRE_CRC

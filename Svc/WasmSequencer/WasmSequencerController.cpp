@@ -241,98 +241,67 @@ struct WasmFileReader {
         // This is what the CRC is validated against
     };
 
+    //! How far the file has been read, and with it what is known of its fp1 checksum
+    enum class State {
+        START,                //!< Nothing has been read yet
+        HASHING,              //!< The fp1 section was read into `m_storedHash`; the bytes after it are being hashed
+        HASHED,               //!< Every byte after the fp1 section has been hashed: the checksum can be compared
+        CRC_MISSING_IGNORED,  //!< No leading fp1 section, which REQUIRE_CRC == false allows; the rest is not hashed
+        CRC_MISSING,          //!< No leading fp1 section, so REQUIRE_CRC refuses the module. Reads fail from here
+        READ_ERROR,           //!< A read of the file failed. Reads fail from here
+    };
+
+    //! Supply the decoder with the next chunk of the file
     spacewasm_read_result_t readChunk(const U8** outBuf, std::size_t* outLen) {
-        FwSizeType currPosInWasm;
-        Os::File::Status status;
-        spacewasm_read_result_t readStatus;
-        FwSizeType size;
-
-        status = this->m_loadFile.position(currPosInWasm);
-
-        if (status == Os::File::Status::OP_OK) {
-            // If this is the very first chunk, we need to read the initial header is a single shot
-            if (currPosInWasm == 0) {
-                constexpr FwSizeType CRC32_PAYLOAD_SIZE = 4;
-                constexpr FwSizeType HEADER_SIZE = sizeof(WASM_EXPECTED_HEADER) + CRC32_PAYLOAD_SIZE;
-                static_assert(Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE >= HEADER_SIZE,
-                              "Read chunk must be at least as large as the Wasm header+fp1 section");
-
-                // Validate the leading bytes against the "expected header"
-                size = HEADER_SIZE;
-                status = this->m_loadFile.read(this->m_readBuf, size, Os::File::WaitType::WAIT);
-
-                if (status == Os::File::Status::OP_OK) {
-                    // We were able to read the first chunk which now should hold the full header
-
-                    // First lets validate the 'preamble' of the header matches our expectation
-                    if (std::memcmp(WASM_EXPECTED_HEADER, this->m_readBuf, sizeof(WASM_EXPECTED_HEADER)) == 0) {
-                        // The header actually contains the fp1 section
-                        // The final 4 bytes hold the expected CRC
-                        this->m_crcState = HashState::INCLUDED;
-
-                        // Deserialize the CRC into the 'expected' buffer
-                        Fw::ExternalSerializeBuffer buf(this->m_readBuf, HEADER_SIZE);
-                        // The buffer starts out empty: mark all HEADER_SIZE bytes as holding data
-                        auto serStatus = buf.setBuffLen(HEADER_SIZE);
-                        FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
-
-                        serStatus = buf.moveDeserToOffset(sizeof(WASM_EXPECTED_HEADER));
-                        FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
-
-                        serStatus = buf.deserializeTo(this->m_storedHash);
-                        FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
-
-                        // Reset out computed hash
-                        // This will be updated on chunks over the file as they are read
-                        this->m_computedHash.init();
-                    } else {
-                        // The header is not as expected
-                        // This means the fp1 section is not in the expected spot or not in the module at all
-                        // `REQUIRE_CRC`, tells us what to do next
-                        if (this->m_requireCrc) {
-                            // Fall through to error out
-                            status = Os::File::Status::INVALID_ARGUMENT;
-                            this->m_crcState = HashState::MISSING;
-                        } else {
-                            // We are tolerant to no hash
-                            // m_hasHash is already false
-                            // We will emit an event later
-                            this->m_crcState = HashState::MISSING_ALLOWED;
-                        }
-                    }
-                }
-            } else {
-                // Read as many bytes as we can
-                size = sizeof(this->m_readBuf);
-                status = this->m_loadFile.read(this->m_readBuf, size);
-
-                if (size > 0) {
-                    this->m_computedHash.update(this->m_readBuf, size);
-                }
-            }
+        FwSizeType size = 0;
+        switch (this->m_state) {
+            case State::START:
+                size = this->readHeader();
+                break;
+            case State::HASHING:
+            case State::HASHED:
+            case State::CRC_MISSING_IGNORED:
+                size = this->readNext();
+                break;
+            case State::CRC_MISSING:
+            case State::READ_ERROR:
+            default:
+                // The load has already failed
+                break;
         }
 
-        if (status != Os::File::Status::OP_OK) {
+        if ((this->m_state == State::CRC_MISSING) || (this->m_state == State::READ_ERROR)) {
             *outLen = 0;
-            readStatus = SPACEWASM_READ_ERROR;
-        } else {
-            // `size` is updated in-place with the number of bytes actually read.
-            *outBuf = this->m_readBuf;
-            *outLen = static_cast<std::size_t>(size);
-
-            if (size == 0) {
-                readStatus = SPACEWASM_READ_EOF;
-            } else {
-                readStatus = SPACEWASM_READ_OK;
-            }
+            return SPACEWASM_READ_ERROR;
         }
 
-        return readStatus;
+        // `size` is the number of bytes actually read: none at the end of the file
+        *outBuf = this->m_readBuf;
+        *outLen = static_cast<std::size_t>(size);
+        return (size == 0) ? SPACEWASM_READ_EOF : SPACEWASM_READ_OK;
     }
 
     static spacewasm_read_result_t readChunkCallback(void* userdata, const U8** outBuf, size_t* outLen) {
         FW_ASSERT(userdata != nullptr);
         return static_cast<WasmFileReader*>(userdata)->readChunk(outBuf, outLen);
+    }
+
+    //! Read+hash the left-over bytes in the file.
+    void readToEnd() {
+        if (this->m_state != State::HASHING) {
+            return;
+        }
+
+        FwSizeType fileSize = 0;
+        if (this->m_loadFile.size(fileSize) != Os::File::Status::OP_OK) {
+            this->m_state = State::READ_ERROR;
+            return;
+        }
+
+        const FwSizeType maxReads = (fileSize / sizeof(this->m_readBuf)) + 2;
+        for (FwSizeType i = 0; (i < maxReads) && (this->m_state == State::HASHING); i++) {
+            (void)this->readNext();
+        }
     }
 
     //! Currently loading file handle
@@ -344,18 +313,77 @@ struct WasmFileReader {
     //! The computed hash which is updated on every read chunk after the fp1 section
     Utils::Hash m_computedHash{};
 
-    enum class HashState {
-        MISSING,
-        MISSING_ALLOWED,
-        INCLUDED,
-    };
-
     bool m_requireCrc;
 
-    HashState m_crcState = HashState::MISSING;
+    State m_state = State::START;
 
     //! Buffer handed to the streaming loader, filled from `m_loadFile`.
     U8 m_readBuf[Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE]{};
+
+  private:
+    //! Read the module's leading bytes, and with them its fp1 section if it has one. Every
+    //! byte read goes to the decoder, to which the fp1 section is an ordinary custom section.
+    //!
+    //! \return the number of bytes read
+    FwSizeType readHeader() {
+        constexpr FwSizeType CRC32_PAYLOAD_SIZE = 4;
+        constexpr FwSizeType HEADER_SIZE = sizeof(WASM_EXPECTED_HEADER) + CRC32_PAYLOAD_SIZE;
+        static_assert(Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE >= HEADER_SIZE,
+                      "Read chunk must be at least as large as the Wasm header+fp1 section");
+
+        FwSizeType size = HEADER_SIZE;
+        if (this->m_loadFile.read(this->m_readBuf, size, Os::File::WaitType::WAIT) != Os::File::Status::OP_OK) {
+            this->m_state = State::READ_ERROR;
+            return 0;
+        }
+
+        // A file too short to hold the whole fp1 section has none
+        if ((size == HEADER_SIZE) &&
+            (std::memcmp(WASM_EXPECTED_HEADER, this->m_readBuf, sizeof(WASM_EXPECTED_HEADER)) == 0)) {
+            // The final 4 bytes hold the stored CRC
+            Fw::ExternalSerializeBuffer buf(this->m_readBuf, HEADER_SIZE);
+            // The buffer starts out empty: mark all HEADER_SIZE bytes as holding data
+            auto serStatus = buf.setBuffLen(HEADER_SIZE);
+            FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+            serStatus = buf.moveDeserToOffset(sizeof(WASM_EXPECTED_HEADER));
+            FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+            serStatus = buf.deserializeTo(this->m_storedHash);
+            FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+            // Every chunk read after this one is hashed
+            this->m_computedHash.init();
+            this->m_state = State::HASHING;
+        } else if (this->m_requireCrc) {
+            // The fp1 section is missing, or not the first section
+            this->m_state = State::CRC_MISSING;
+        } else {
+            // The caller emits ModuleMissingChecksumIgnored after the load
+            this->m_state = State::CRC_MISSING_IGNORED;
+        }
+        return size;
+    }
+
+    //! Read the next chunk of the file, hashing it once the fp1 section has been read
+    //!
+    //! \return the number of bytes read: none at the end of the file
+    FwSizeType readNext() {
+        FwSizeType size = sizeof(this->m_readBuf);
+        if (this->m_loadFile.read(this->m_readBuf, size) != Os::File::Status::OP_OK) {
+            this->m_state = State::READ_ERROR;
+            return 0;
+        }
+
+        if (this->m_state == State::HASHING) {
+            if (size == 0) {
+                this->m_state = State::HASHED;
+            } else {
+                this->m_computedHash.update(this->m_readBuf, size);
+            }
+        }
+        return size;
+    }
 };
 
 // C++14: a static constexpr member that is odr-used (memcmp takes its address) needs a definition
@@ -414,20 +442,14 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
 
     this->releaseAllocatorLock();
 
+    // Hash whatever the decoder left unread, so the checksum covers the whole file
+    reader.readToEnd();
     file.close();
 
-    WasmSequencer_ChecksumStatus checksumStatus;
-    switch (reader.m_crcState) {
-        case WasmFileReader::HashState::MISSING:
-            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISSING;
-            break;
-        case WasmFileReader::HashState::MISSING_ALLOWED:
-            this->log_WARNING_LO_ModuleMissingChecksumIgnored();
-            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_ALLOWED;
-            break;
-        case WasmFileReader::HashState::INCLUDED: {
-            // Validate the hash
-            U32 computedHash;
+    WasmSequencer_ChecksumStatus checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_NOT_EVALUATED;
+    switch (reader.m_state) {
+        case WasmFileReader::State::HASHED: {
+            U32 computedHash = 0;
             reader.m_computedHash.finalize(computedHash);
             if (reader.m_storedHash == computedHash) {
                 checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MATCH;
@@ -437,11 +459,26 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
             }
             break;
         }
+        case WasmFileReader::State::CRC_MISSING_IGNORED:
+            this->log_WARNING_LO_ModuleMissingChecksumIgnored();
+            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_IGNORED;
+            break;
+        case WasmFileReader::State::CRC_MISSING:
+            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_MISSING;
+            break;
+        case WasmFileReader::State::START:
+        case WasmFileReader::State::HASHING:
+        case WasmFileReader::State::READ_ERROR:
+        default:
+            // The file was not read to its end: the load failed before reading it, a read
+            // failed, or the file grew while it was read
+            checksumStatus = WasmSequencer_ChecksumStatus::CHECKSUM_NOT_EVALUATED;
+            break;
     }
 
     // Nominal checksum branches
     bool checksumOk = (checksumStatus == WasmSequencer_ChecksumStatus::CHECKSUM_MATCH ||
-                       checksumStatus == WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_ALLOWED);
+                       checksumStatus == WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_IGNORED);
 
     if (status == SPACEWASM_OK && checksumOk) {
         if (value.get_moduleName().length() == 0) {
