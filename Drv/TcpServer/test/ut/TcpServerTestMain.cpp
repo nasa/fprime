@@ -50,6 +50,21 @@ TEST(AutoConnect, AutoConnectOnRecvOff) {
     tester.test_no_automatic_recv_connection();
 }
 
+TEST(Boundary, TcpServerSendTimeoutMicroseconds) {
+    REQUIREMENT("TCP-SERVER-COMP-003");
+    COMMENT("send_timeout_microseconds at the limit (999999) and one past the limit (1000000)");
+    Drv::TcpServerTester tester;
+    tester.test_send_timeout_boundary();
+}
+
+TEST(Boundary, TcpServerReceiveSize) {
+    REQUIREMENT("TCP-SERVER-COMP-002");
+    REQUIREMENT("TCP-SERVER-COMP-003");
+    COMMENT("Message at the receive buffer size and one byte past the receive buffer size");
+    Drv::TcpServerTester tester;
+    tester.test_receive_size_boundary();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
