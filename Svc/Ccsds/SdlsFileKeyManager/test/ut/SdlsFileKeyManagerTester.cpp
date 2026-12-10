@@ -95,6 +95,32 @@ void SdlsFileKeyManagerTester ::testShortFile() {
     ASSERT_EVENTS_KeyReadFailed(0, static_cast<I32>(Os::File::OP_OK), fileSize, keySize);
 }
 
+void SdlsFileKeyManagerTester ::testKeySizeLimits() {
+    const FwSizeType limits[] = {1, SdlsCfg::MAX_SDLS_KEY_SIZE};
+    for (const FwSizeType keySize : limits) {
+        this->clearHistory();
+        this->writeKeyFile(TEST_KEY_FILE, keySize);
+        this->component.configure(TEST_KEY_FILE, keySize);
+
+        SdlsKeyBuffer key;
+        const SdlsStatus status = this->invoke_to_keyGet(0, TEST_SA_INDEX, key);
+
+        ASSERT_EQ(status, SdlsStatus::SUCCESS);
+        ASSERT_EQ(key.getSize(), keySize);
+        ASSERT_EQ(::memcmp(key.getBuffAddr(), this->m_keyData, static_cast<size_t>(keySize)), 0);
+        ASSERT_EVENTS_SIZE(0);
+    }
+}
+
+void SdlsFileKeyManagerTester ::testKeySizePastLimits() {
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(TEST_KEY_FILE, 0), "SdlsFileKeyManager.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(TEST_KEY_FILE, SdlsCfg::MAX_SDLS_KEY_SIZE + 1),
+                              "SdlsFileKeyManager.cpp");
+    // A rejected configuration leaves the component unconfigured
+    SdlsKeyBuffer key;
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_keyGet(0, TEST_SA_INDEX, key), "SdlsFileKeyManager.cpp");
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------

@@ -55,6 +55,12 @@ class SdlsFileKeyManagerTester : public SdlsFileKeyManagerGTestBase {
     //! Test a key request against a file shorter than the configured key length
     void testShortFile();
 
+    //! Read keys of the smallest and largest configurable sizes
+    void testKeySizeLimits();
+
+    //! Reject key sizes one past the smallest and largest configurable sizes
+    void testKeySizePastLimits();
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions
