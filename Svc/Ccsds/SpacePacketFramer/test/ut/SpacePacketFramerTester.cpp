@@ -5,6 +5,8 @@
 // ======================================================================
 
 #include "SpacePacketFramerTester.hpp"
+#include <cstring>
+#include <limits>
 #include "STest/Random/Random.hpp"
 #include "Svc/Ccsds/TestUtils/TestUtils.hpp"
 #include "Svc/Ccsds/Types/FppConstantsAc.hpp"
@@ -12,6 +14,13 @@
 namespace Svc {
 
 namespace Ccsds {
+
+//! Largest packet data field, in bytes
+static const FwSizeType MAX_PACKET_DATA_SIZE = std::numeric_limits<U16>::max();
+//! Payload one byte past the largest packet data field
+static U8 s_largePayload[MAX_PACKET_DATA_SIZE + 1];
+//! Frame storage for the large payload
+static U8 s_largeFrame[SpacePacketHeader::SERIALIZED_SIZE + sizeof(s_largePayload)];
 
 // ----------------------------------------------------------------------
 // Construction and destruction
@@ -192,6 +201,48 @@ void SpacePacketFramerTester ::testUndersizedAllocationEmitsComStatus() {
     ASSERT_from_comStatusOut(0, Fw::Success(Fw::Success::SUCCESS));
 }
 
+void SpacePacketFramerTester ::testDataSizeLimits() {
+    for (FwSizeType i = 0; i < sizeof(s_largePayload); ++i) {
+        s_largePayload[i] = static_cast<U8>(STest::Random::lowerUpper(0, 0xFF));
+    }
+    ComCfg::FrameContext context;
+    context.set_apid(static_cast<ComCfg::Apid::T>(0x01));
+    this->m_nextSeqCount = 0;
+    this->m_useLargeAlloc = true;
+
+    const FwSizeType limits[] = {1, MAX_PACKET_DATA_SIZE};
+    for (const FwSizeType dataSize : limits) {
+        this->clearHistory();
+        Fw::Buffer data(s_largePayload, dataSize);
+        this->invoke_to_dataIn(0, data, context);
+
+        ASSERT_from_dataOut_SIZE(1);
+        Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+        ASSERT_EQ(outBuffer.getData(), s_largeFrame);
+        ASSERT_EQ(outBuffer.getSize(), SpacePacketHeader::SERIALIZED_SIZE + dataSize);
+        SpacePacketHeader header;
+        ASSERT_EQ(outBuffer.getDeserializer().deserializeTo(header), Fw::FW_SERIALIZE_OK);
+        // The length field holds the data size minus one
+        ASSERT_EQ(header.get_packetDataLength(), dataSize - 1);
+        ASSERT_EQ(::memcmp(outBuffer.getData() + SpacePacketHeader::SERIALIZED_SIZE, s_largePayload, dataSize), 0);
+        ASSERT_from_dataReturnOut_SIZE(1);
+        ASSERT_from_dataReturnOut(0, data, context);
+    }
+}
+
+void SpacePacketFramerTester ::testDataSizePastLimits() {
+    ComCfg::FrameContext context;
+    context.set_apid(static_cast<ComCfg::Apid::T>(0x01));
+    this->m_nextSeqCount = 0;
+    this->m_useLargeAlloc = true;
+
+    Fw::Buffer empty(s_largePayload, 0);
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, empty, context), "SpacePacketFramer.cpp");
+    Fw::Buffer tooLarge(s_largePayload, MAX_PACKET_DATA_SIZE + 1);
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, tooLarge, context), "SpacePacketFramer.cpp");
+    ASSERT_from_dataOut_SIZE(0);
+}
+
 // ----------------------------------------------------------------------
 // Output port handler overrides
 // ----------------------------------------------------------------------
@@ -206,6 +257,9 @@ Fw::Buffer SpacePacketFramerTester ::from_bufferAllocate_handler(FwIndexType por
     if (this->m_useInvalidAlloc) {
         // Simulate an exhausted pool: return an invalid (empty) buffer
         return Fw::Buffer();
+    }
+    if (this->m_useLargeAlloc) {
+        return Fw::Buffer(s_largeFrame, size);
     }
     FwSizeType allocation = (this->m_useOversizedAlloc) ? sizeof(this->m_internalDataBuffer) : size;
     if (this->m_useUndersizedAlloc) {
