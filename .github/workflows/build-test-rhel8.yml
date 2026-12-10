@@ -49,6 +49,8 @@ jobs:
       with:
         location: ${{ github.workspace }}
         ccache: "false"
+        # Bare pip, as users install: keeps the documented install path tested
+        installer: pip
     - name: Build Framework
       run: |
         fprime-util generate 2>&1 | output-cleaner
@@ -77,6 +79,8 @@ jobs:
       with:
         location: ${{ github.workspace }}
         ccache: "false"
+        # Bare pip, as users install: keeps the documented install path tested
+        installer: pip
     - name: Build Ref
       run: |
         cd TestDeploymentsProject
@@ -106,6 +110,8 @@ jobs:
       with:
         location: ${{ github.workspace }}
         ccache: "false"
+        # Bare pip, as users install: keeps the documented install path tested
+        installer: pip
     # Some UTs require a non-root user to run properly due to using file permissions in tests
     # This issue shows up on RHEL8 containers
     - name: Setup test environment for permission tests
