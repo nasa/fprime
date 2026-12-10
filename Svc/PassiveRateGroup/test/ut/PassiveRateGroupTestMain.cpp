@@ -160,6 +160,16 @@ TEST_F(PassiveRateGroupTestFixture, CycleSlips) {
     tester.runCycleSlipTest();
 }
 
+TEST_F(PassiveRateGroupTestFixture, ContextCountLimit) {
+    COMMENT("Configure with exactly one context per member port, with one more and with one fewer");
+    Svc::PassiveRateGroup impl("PassiveRateGroup");
+    Svc::PassiveRateGroupTester tester(impl);
+
+    configureAndConnect(impl, tester);
+
+    tester.runContextCountLimitTest();
+}
+
 int main(int argc, char* argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
