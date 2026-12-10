@@ -107,7 +107,7 @@ module Svc {
       IN_FLIGHT = 1 @< The data product is being transmitted
       PENDING = 2 @< The data product is pending in the catalog and will be transmitted
       NOT_FOUND = 3 @< No file of the data product exists in a managed directory
-      FILE_ERROR = 4 @< The data product file could not be cataloged (see the preceding file event)
+      FILE_ERROR = 4 @< The data product file could not be cataloged (see the preceding file event, which may be throttled)
     }
 
     # ----------------------------------------------------------------------

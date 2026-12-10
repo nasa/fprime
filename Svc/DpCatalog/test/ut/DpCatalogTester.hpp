@@ -77,6 +77,17 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! Verify transmitted state is preserved across catalog rebuilds
     void stateFileSkipsTransmitted();
 
+    //! Advance the test time by one per-file event throttle period, so that the next per-file event
+    //! (ProcessingFile, DpFileAdded, DpFileSkipped) starts a new period
+    void advanceFileEventThrottlePeriod();
+
+    //! Clear the per-file event throttles, so that a component reused across builds starts each one with a
+    //! fresh budget instead of one an earlier build may have used up
+    void clearFileEventThrottles();
+
+    //! Number of per-file events of one kind expected from processing count files within one throttle period
+    static FwSizeType expectedFileEvents(FwSizeType count);
+
     //! configure the component on one directory and build the catalog as the first command
     void configureAndBuild(Fw::FileNameString& dir, Fw::FileNameString& stateFile, U32 cmdSeq, Fw::MemAllocator& alloc);
 
@@ -352,17 +363,6 @@ class DpCatalogTester : public DpCatalogGTestBase {
 
     //! Send RETRANSMIT_DP for one product and dispatch it; the command response is at index 0 of a cleared history
     void retransmit(U32 cmdSeq, FwDpIdType id, const Fw::Time& time, Fw::CmdResponse expected);
-
-    //! Advance the test time by one per-file event throttle period, so that the next per-file event
-    //! (ProcessingFile, DpFileAdded, DpFileSkipped) starts a new period
-    void advanceFileEventThrottlePeriod();
-
-    //! Clear the per-file event throttles, so that a component reused across builds starts each one with a
-    //! fresh budget instead of one an earlier build may have used up
-    void clearFileEventThrottles();
-
-    //! Number of per-file events of one kind expected from processing count files within one throttle period
-    static FwSizeType throttledFileEvents(FwSizeType count);
 
     //! Send START_XMIT_CATALOG (no wait) and drain the queue so every auto-completed send is processed
     void xmitAll(U32 cmdSeq, bool remainActive);

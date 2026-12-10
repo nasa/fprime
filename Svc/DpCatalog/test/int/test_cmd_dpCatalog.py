@@ -37,7 +37,8 @@ def test_send_dpWriter_command(fprime_test_api):
 
 # Highest FwDpPriorityType (U32) value; with a start of 0 this requests the whole catalog
 PRIORITY_MAX = 4294967295
-# Seconds of the per-file event throttle period (Svc.DpCatalogCfg.FILE_EVENT_THROTTLE_SECONDS), plus margin
+# Seconds to wait out the per-file event throttle period. This assumes the default
+# Svc.DpCatalogCfg.FILE_EVENT_THROTTLE_SECONDS of 1; a deployment that raises it must raise this too
 FILE_EVENT_THROTTLE_WAIT = 1.5
 
 

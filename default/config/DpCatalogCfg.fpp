@@ -7,8 +7,9 @@ module Svc {
   module DpCatalogCfg {
 
     @ The per-file DpCatalog events (ProcessingFile, DpFileAdded and DpFileSkipped)
-    @ are each emitted at most this many times per throttle period, so building a
-    @ catalog over many files cannot flood the event path
+    @ are each emitted at most this many times per throttle period. A build over
+    @ many files can therefore emit up to 3 times this many per-file events per
+    @ period: choose a value the event queues of the deployment can absorb
     constant FILE_EVENT_THROTTLE = 10
 
     @ Length of the per-file event throttle period in seconds. A period starts with
