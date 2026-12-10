@@ -345,6 +345,18 @@ FileHandle* PosixFile::getHandle() {
     return &this->m_handle;
 }
 
+PosixFile::Status PosixFile::truncate(FwSizeType size) {
+    if (size > OFF_T_MAX_LIMIT){
+         return Os::File::Status::BAD_SIZE;
+    }
+    if (::ftruncate(this->m_handle.m_file_descriptor, static_cast<off_t>(size)) ==
+        PosixFileHandle::ERROR_RETURN_VALUE){
+        const int errno_store = errno;
+	return Os::Posix::errno_to_file_status(errno_store);
+    }
+    return Os::File::Status::OP_OK;
+}
+
 }  // namespace File
 }  // namespace Posix
 }  // namespace Os

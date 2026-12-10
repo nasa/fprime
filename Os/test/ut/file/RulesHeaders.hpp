@@ -94,6 +94,10 @@ struct Tester {
     //!
     void shadow_preallocate(const FwSizeType offset, const FwSizeType length);
 
+    //! Perform the "truncate" action on the shadow state.
+    //!
+    void shadow_truncate(FwSizeType size);
+
     //! Perform the "flush" action on the shadow state.
     //!
     void shadow_flush();

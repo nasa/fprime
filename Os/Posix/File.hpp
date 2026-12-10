@@ -172,6 +172,14 @@ class PosixFile : public FileInterface {
     //!
     FileHandle* getHandle() override;
 
+    //! \brief truncate the open file to the given size
+    //!
+    //! Data past `size` is discarded. The file must be open for writing.
+    //!
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success otherwise error status
+    Status truncate(FwSizeType size) override;
+
   private:
     //! \brief Maps FILE_MODE_ constants in config/OsCfg.fpp to mode_t type for open
     //!

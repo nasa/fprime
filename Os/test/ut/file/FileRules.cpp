@@ -78,6 +78,11 @@ void Os::Test::FileTest::Tester::shadow_preallocate(const FwSizeType offset, con
     ASSERT_EQ(status, Os::File::Status::OP_OK);
 }
 
+void Os::Test::FileTest::Tester::shadow_truncate(FwSizeType size){
+	Os::File::Status status = m_shadow.truncate(size);
+	ASSERT_EQ(status, Os::File::Status::OP_OK);
+}
+
 void Os::Test::FileTest::Tester::shadow_flush() {
     Os::File::Status status = m_shadow.flush();
     ASSERT_EQ(status, Os::File::Status::OP_OK);
@@ -658,6 +663,33 @@ void Os::Test::FileTest::Tester::Preallocate::action(Os::Test::FileTest::Tester&
     FileState final_file_state = state.current_file_state();
     ASSERT_EQ(final_file_state.size, std::max(original_file_state.size, offset + length));
     ASSERT_EQ(final_file_state.position, original_file_state.position);
+    state.assert_file_consistent();
+}
+
+// ------------------------------------------------------------------------------------------------------
+// Rule:  Truncate
+//
+// ------------------------------------------------------------------------------------------------------
+
+Os::Test::FileTest::Tester::Truncate::Truncate() : STest::Rule<Os::Test::FileTest::Tester>("Truncate") {}
+
+bool Os::Test::FileTest::Tester::Truncate::precondition(const Os::Test::FileTest::Tester& state  //!< The test state
+) {
+    return Os::File::Mode::OPEN_CREATE <= state.m_mode;
+}
+
+void Os::Test::FileTest::Tester::Truncate::action(Os::Test::FileTest::Tester& state  //!< The test state
+) {
+    printf("--> Rule: %s \n", this->getName());
+    state.assert_file_consistent();
+    FileState original = state.current_file_state();
+    FwSizeType size = static_cast<FwSizeType>(STest::Pick::lowerUpper(0, FILE_DATA_MAXIMUM));
+    Os::File::Status status = state.m_file.truncate(size);
+    ASSERT_EQ(status, Os::File::Status::OP_OK);
+    state.shadow_truncate(size);
+    FileState final_file_state = state.current_file_state();
+    ASSERT_EQ(final_file_state.size, size);
+    ASSERT_EQ(final_file_state.position, original.position);
     state.assert_file_consistent();
 }
 

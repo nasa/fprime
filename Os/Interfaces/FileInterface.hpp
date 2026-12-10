@@ -137,6 +137,16 @@ class FileInterface : public FileUserInterface {
     //! \return raw file handle
     //!
     virtual FileHandle* getHandle() = 0;
+
+    //! \brief truncate the open file to the given size
+    //!
+    //! Data past `size` is discarded. The file must be open for writing.
+    //!
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success otherwise error status
+    //!
+    virtual Status truncate(FwSizeType size) = 0;
+
 };
 
 }  // namespace Os

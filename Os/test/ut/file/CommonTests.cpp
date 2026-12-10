@@ -308,6 +308,16 @@ TEST_F(FunctionalIO, Preallocate) {
     preallocate_rule.apply(*tester);
 }
 
+TEST_F(FunctionalIO, Truncate) {
+    Os::Test::FileTest::Tester::OpenFileCreate open_rule{false};
+    Os::Test::FileTest::Tester::Write write_rule;
+    Os::Test::FileTest::Tester::Truncate truncate_rule;
+    
+    open_rule.apply(*tester);
+    write_rule.apply(*tester);
+    truncate_rule.apply(*tester);
+}
+
 // Randomized testing on the interfaces
 TEST_F(Functionality, RandomizedInterfaceTesting) {
     // Enumerate all rules and construct an instance of each

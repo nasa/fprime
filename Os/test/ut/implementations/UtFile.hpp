@@ -32,6 +32,7 @@ class UtFile : public FileInterface {
     Status flush() override;
     Status read(U8* buffer, FwSizeType& size, WaitType wait) override;
     Status write(const U8* buffer, FwSizeType& size, WaitType wait) override;
+    Status truncate(FwSizeType size) override;
     FileHandle* getHandle() override;
 
   private:

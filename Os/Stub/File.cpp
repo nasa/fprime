@@ -54,6 +54,10 @@ FileHandle* StubFile::getHandle() {
     return &this->m_handle;
 }
 
+StubFile::Status StubFile::truncate(FwSizeType size) {
+	return Status::NOT_SUPPORTED;
+}
+
 }  // namespace File
 }  // namespace Stub
 }  // namespace Os

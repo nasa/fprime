@@ -157,6 +157,9 @@ class SandboxedFile {
     //! \return pointer to the sandbox directory string, or an empty string if unconfigured
     const char* getSandboxDirectory() const;
 
+
+    Os::FileInterface::Status truncate(FwSizeType size);
+
   private:
     //! The underlying OS file
     Os::File m_file;

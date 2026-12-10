@@ -137,6 +137,10 @@ class StubFile : public FileInterface {
     //!
     FileHandle* getHandle() override;
 
+
+    Status truncate(FwSizeType size) override;
+
+
   private:
     //! File handle for PosixFile
     StubFileHandle m_handle;

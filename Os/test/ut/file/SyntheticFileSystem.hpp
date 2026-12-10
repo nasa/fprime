@@ -107,6 +107,15 @@ class SyntheticFile : public FileInterface {
     //!
     Os::File::Status preallocate(const FwSizeType offset, const FwSizeType length) override;
 
+    //! \brief truncate the open file to the given size
+    //!
+    //! Data past `size` is discarded. The file must be open for writing.
+    //!
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success otherwise error status
+    //!
+    Os::File::Status truncate(FwSizeType size) override;
+
     //! \brief flush is no-op
     //!
     Os::File::Status flush() override;

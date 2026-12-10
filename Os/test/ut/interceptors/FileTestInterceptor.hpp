@@ -64,6 +64,9 @@ class FileTestInterceptor : public FileUserInterface, public TestInterceptor<Fil
     //! \brief intercept `FileInterface::write`
     virtual Status write(FileInterface& real, const U8* buffer, FwSizeType& size, WaitType wait);
 
+    //! \brief intercept `FileInterface::truncate`
+    virtual Status truncate(FileInterface& real, FwSizeType size);
+
     //! \brief intercept `FileInterface::getHandle`
     virtual FileHandle* getHandle(FileInterface& real);
 };

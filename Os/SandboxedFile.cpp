@@ -111,4 +111,8 @@ const char* SandboxedFile::getSandboxDirectory() const {
     return m_allowedDirectory.toChar();
 }
 
+Os::FileInterface::Status SandboxedFile::truncate(FwSizeType size) {
+    return m_file.truncate(size);
+}
+
 }  // namespace Os

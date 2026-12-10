@@ -41,6 +41,10 @@ FileTestInterceptor::Status FileTestInterceptor::preallocate(FileInterface& real
     return real.preallocate(offset, length);
 }
 
+FileTestInterceptor::Status FileTestInterceptor::truncate(FileInterface& real, FwSizeType size) {
+    return real.truncate(size);
+}
+
 FileTestInterceptor::Status FileTestInterceptor::seek(FileInterface& real, FwSignedSizeType offset, SeekType seekType) {
     return real.seek(offset, seekType);
 }
@@ -136,6 +140,12 @@ UtFile::Status UtFile::preallocate(FwSizeType offset, FwSizeType length) {
     FileTestInterceptor* interceptor = FileTestInterceptor::getInstalled();
     return (interceptor != nullptr) ? interceptor->preallocate(this->m_real, offset, length)
                                     : this->m_real.preallocate(offset, length);
+}
+
+UtFile::Status UtFile::truncate(FwSizeType size) {
+    FileTestInterceptor* interceptor = FileTestInterceptor::getInstalled();
+    return (interceptor != nullptr) ? interceptor->truncate(this->m_real, size)
+	                            : this->m_real.truncate(size);
 }
 
 UtFile::Status UtFile::seek(FwSignedSizeType offset, SeekType seekType) {

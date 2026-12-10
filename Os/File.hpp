@@ -401,6 +401,15 @@ class FileCommon final : public FileUserInterface {
     //! \return status of the CRC calculation
     //!
     Status finalizeCrc(U32& crc);
+    
+    //! \brief truncate the open file to the given size
+    //!
+    //! Data past `size` is discarded. The file must be open for writing.
+    //!
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success otherwise error status
+    Status truncate(FwSizeType size);
+
 
   private:
     static const U32 INITIAL_CRC = 0xFFFFFFFF;  //!< Initial value for CRC calculation
@@ -551,6 +560,17 @@ typename FileCommon<T>::Status FileCommon<T>::preallocate(FwSizeType offset, FwS
         return FileCommon::Status::INVALID_MODE;
     }
     return this->m_delegate.preallocate(offset, length);
+}
+
+template <typename T>
+typename FileCommon<T>::Status FileCommon<T>::truncate(FwSizeType size) {
+    FW_ASSERT((0 <= this->m_mode) && (this->m_mode < Mode::MAX_OPEN_MODE));
+    if (OPEN_NO_MODE == this->m_mode) {
+        return FileCommon::Status::NOT_OPENED;
+    } else if (OPEN_READ == this->m_mode) {
+        return FileCommon::Status::INVALID_MODE;
+    }
+    return this->m_delegate.truncate(size);
 }
 
 template <typename T>

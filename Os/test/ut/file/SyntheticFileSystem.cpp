@@ -249,6 +249,26 @@ Os::File::Status SyntheticFile::preallocate(const FwSizeType offset, const FwSiz
     return status;
 }
 
+Os::File::Status SyntheticFile::truncate(FwSizeType size) {
+    FW_ASSERT(this->m_data != nullptr);
+
+    if (this->m_data->m_mode == Os::File::Mode::OPEN_NO_MODE) {
+	return Os::File::Status::NOT_OPENED;
+    }
+
+    if (this->m_data->m_mode == Os::File::Mode::OPEN_READ) {
+	return Os::File::Status::INVALID_MODE;
+    }
+
+    if (size < this->m_data->m_data.size()) {
+        this->m_data->m_data.resize(size);
+    } else {
+        this->m_data->m_data.resize(size, 0);
+    }
+
+    return Os::File::Status::OP_OK;
+}
+
 Os::File::Status SyntheticFile::flush() {
     FW_ASSERT(this->m_data != nullptr);
     Os::File::Status status = Os::File::Status::OP_OK;
