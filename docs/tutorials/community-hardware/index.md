@@ -24,7 +24,7 @@ Explore F Prime on microcontrollers with these community-contributed walkthrough
 
     ---
 
-    Build and deploy an F Prime project on an STM32 microcontroller. The walkthrough uses an STM32H7 board and STM32CubeMX. See the [F Prime revision pinned by the reference project](https://github.com/fprime-community/fprime-tutorial-stm32-project/tree/master/lib/fprime).
+    Build and deploy an F Prime project on an STM32 microcontroller. The walkthrough uses an STM32H7 board and STM32CubeMX. See the [F Prime revision pinned by the reference project](https://github.com/nasa/fprime/commit/f75ffedb0e71a588d593e3637080dfa86de757ea).
 
     [View STM32 Project Tutorial](../../../tutorials-stm32-project/docs/fprime-tutorial-stm32-project.md){ .md-button .md-button--primary }
 
