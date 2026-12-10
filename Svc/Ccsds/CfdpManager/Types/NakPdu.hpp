@@ -7,6 +7,7 @@
 #ifndef Svc_Ccsds_Cfdp_NakPdu_HPP
 #define Svc_Ccsds_Cfdp_NakPdu_HPP
 
+#include <Fw/Types/Assert.hpp>
 #include <Svc/Ccsds/CfdpManager/Types/PduBase.hpp>
 #include <Svc/Ccsds/CfdpManager/Types/Types.hpp>
 
@@ -71,8 +72,12 @@ class NakPdu : public PduBase {
     //! Get number of segments
     U8 getNumSegments() const { return this->m_numSegments; }
 
-    //! Get segment at index (no bounds checking - caller must verify index < getNumSegments())
-    const SegmentRequest& getSegment(U8 index) const { return this->m_segments[index]; }
+    //! Get segment at index (caller must verify index < getNumSegments())
+    const SegmentRequest& getSegment(U8 index) const {
+        FW_ASSERT(index < this->m_numSegments, static_cast<FwAssertArgType>(index),
+                  static_cast<FwAssertArgType>(this->m_numSegments));
+        return this->m_segments[index];
+    }
 
     //! Add a segment request
     //! @return True if segment was added, false if segment array is full
