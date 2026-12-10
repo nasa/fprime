@@ -235,6 +235,9 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
         case WasmSequencer_HostFunction::SERIAL_RECV:
             this->dispatchSerialRecv();
             break;
+        default:
+            FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind));
+            break;
     }
 }
 
@@ -503,11 +506,15 @@ void WasmSequencer ::dispatchSerialRecv() {
                 this->m_hostFunctionStart = this->getTime();
                 this->m_hasHostFunctionStart = true;
                 break;
-            case Svc::BlockState::NO_BLOCK:
+            case Svc::BlockState::NO_BLOCK: {
                 // We are non-blocking and the queue is empty, report this back to the interpreter and wake back
                 // up
                 constexpr I32 FPRIME_SERIAL_RECV_QUEUE_STATUS_EMPTY = 1;
                 this->interpreter_sendSignal_hostResumeI32(FPRIME_SERIAL_RECV_QUEUE_STATUS_EMPTY);
+                break;
+            }
+            default:
+                FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.serialRecv.blockingType));
                 break;
         }
     }
@@ -583,6 +590,9 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkSleep
             // Time base / context changed since we set the timer
             this->interpreter_sendSignal_hostResponseTimeIncomparable();
             break;
+        default:
+            FW_ASSERT(false);
+            break;
     }
 }
 
@@ -632,6 +642,9 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkTimeo
         case Fw::TimeComparison::INCOMPARABLE:
             // Time base / context changed since the host function started.
             this->interpreter_sendSignal_hostResponseTimeIncomparable();
+            break;
+        default:
+            FW_ASSERT(false);
             break;
     }
 }

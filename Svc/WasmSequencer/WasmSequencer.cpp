@@ -363,14 +363,16 @@ void WasmSequencer ::serialIn_handler(FwIndexType portNum, Fw::LinearBufferBase&
 
     // Total framed size; <= capacity by the assertions above, so it cannot overflow.
     const FwSizeType frameSize = headerSize + payloadSize;
+    const FwSizeType maxDrops = capacity / headerSize;
 
     // Check if we _can_ push the data to the queue
     if (frameSize > queue.get_free_size()) {
         // The queue is full and cannot push this data
         switch (fullFullBehavior) {
             case SerialInQueueFullBehavior::DROP_OLDEST:
-                // Drop oldest messages until this one fits.
-                while (frameSize > queue.get_free_size()) {
+                // Drop oldest messages until this one fits. Each drop frees at least a header,
+                // so the queue is empty after at most capacity / headerSize drops.
+                for (FwSizeType drops = 0; (drops < maxDrops) && (frameSize > queue.get_free_size()); drops++) {
                     U32 nextMsgSize;
                     auto status = queue.peek(nextMsgSize);
                     FW_ASSERT(status == Fw::FW_SERIALIZE_OK, portNum, status);
@@ -384,6 +386,8 @@ void WasmSequencer ::serialIn_handler(FwIndexType portNum, Fw::LinearBufferBase&
 
                     FW_ASSERT(status == Fw::FW_SERIALIZE_OK, portNum, status);
                 }
+                FW_ASSERT(frameSize <= queue.get_free_size(), portNum, static_cast<FwAssertArgType>(frameSize),
+                          static_cast<FwAssertArgType>(queue.get_free_size()));
 
                 // Now it fits, fall through to push the data to the queue
                 break;
