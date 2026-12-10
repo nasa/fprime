@@ -232,7 +232,8 @@ AosDeframer::AosDeframerVc* AosDeframer::parseAndValidateHeader(Fw::Buffer& data
         // Extend the 24-bit frame count with the 4-bit cycle count
         rxVcFrameCount |= static_cast<U32>(rxVcFrameCountCycle) << 24;
         // Add the 4 additional bits to our modulo
-        frameCountMask |= 0x0F00'0000;
+        constexpr U32 FRAME_COUNT_CYCLE_EXTENSION_MASK = 0x0F00'0000;
+        frameCountMask |= FRAME_COUNT_CYCLE_EXTENSION_MASK;
     }
 
     // Gap detect after the first accepted frame on a VC

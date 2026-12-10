@@ -174,11 +174,13 @@ void AosFramer ::setup_header(const ComCfg::FrameContext& context) {
     frameCountAndSignaling |= static_cast<U32>(1 << AOSHeaderSubfields::cycleCountFlagOffset);
 
     // Spacecraft ID MSB (4.1.2.5.4)
+    constexpr U16 SPACECRAFT_ID_MSB_MASK = 0x0300;
     frameCountAndSignaling |=
-        static_cast<U32>((m_spacecraftId & 0x0300) >> (8 - AOSHeaderSubfields::spacecraftIdMsbOffset));
+        static_cast<U32>((m_spacecraftId & SPACECRAFT_ID_MSB_MASK) >> (8 - AOSHeaderSubfields::spacecraftIdMsbOffset));
 
     // Virtual Channel Frame Cycle Count (4.1.2.5.5)
-    frameCountAndSignaling |= static_cast<U32>((currentVc.virtualFrameCount & 0x0F000000) >> 24);
+    constexpr U32 FRAME_COUNT_CYCLE_MASK = 0x0F000000;
+    frameCountAndSignaling |= static_cast<U32>((currentVc.virtualFrameCount & FRAME_COUNT_CYCLE_MASK) >> 24);
 
     header.set_globalVcId(globalVcId);
     header.set_frameCountAndSignaling(frameCountAndSignaling);

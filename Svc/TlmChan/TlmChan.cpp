@@ -97,7 +97,8 @@ TlmChan::TlmChan(const char* name)
     // Substituting a known non-zero constant keeps every branch keyed and the
     // seed uniform to reason about across platforms.
     if (seed == 0) {
-        seed = 0xDEADBEEFU;
+        constexpr U32 NONZERO_FALLBACK_SEED = 0xDEADBEEFU;
+        seed = NONZERO_FALLBACK_SEED;
     }
 
     this->m_hashSeed = seed;
