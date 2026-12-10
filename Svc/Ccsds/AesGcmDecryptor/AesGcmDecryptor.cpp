@@ -110,7 +110,8 @@ void AesGcmDecryptor ::decryptIn_handler(FwIndexType portNum,
     plainLen = len;
 
     // Verify the MAC
-    if (EVP_DecryptFinal_ex(this->m_ctx, ciphertext + plainLen, &len) != 1) {
+    const int finalStatus = EVP_DecryptFinal_ex(this->m_ctx, ciphertext + plainLen, &len);
+    if (finalStatus != 1) {
         this->decryptOut_out(0, Svc::Ccsds::SdlsStatus::MAC_VERIFICATION_FAILURE, data, context);
         return;
     }
