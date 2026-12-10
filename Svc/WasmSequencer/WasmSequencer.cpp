@@ -57,6 +57,7 @@ WasmSequencer ::WasmSequencer(const char* const compName)
       m_decoderControlFrames(nullptr),
       m_decoderOperands(nullptr),
       m_wasm(nullptr),
+      m_guest_allocator(nullptr),
       m_hasExecutingContext(false),
       m_pendingTimer(),
       m_hasPendingTimer(false),
