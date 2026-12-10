@@ -49,4 +49,16 @@ else()
       Os
       Fw_Logger
   )
+
+  # The unit tests check the process termination of the Linux implementation
+  register_fprime_ut(
+    AUTOCODER_INPUTS
+      "${CMAKE_CURRENT_LIST_DIR}/FatalHandler.fpp"
+    SOURCES
+      "${CMAKE_CURRENT_LIST_DIR}/test/ut/FatalHandlerTester.cpp"
+      "${CMAKE_CURRENT_LIST_DIR}/test/ut/FatalHandlerTestMain.cpp"
+    DEPENDS
+      STest
+    UT_AUTO_HELPERS
+  )
 endif()
