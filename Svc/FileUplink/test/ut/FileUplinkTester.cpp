@@ -214,7 +214,9 @@ void FileUplinkTester ::packetOffsetBeyondSignedRange() {
         // The file system cannot represent the offset: the failure arrives as FileWriteError,
         // a normal status path, and the channel is written alongside PacketsReceived
         ASSERT_TLM_SIZE(2);
-        ASSERT_EVENTS_FileWriteError_SIZE(1);
+        ASSERT_TLM_Warnings(0, 1);
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_FileWriteError(0, destPath);
     } else {
         // The offset was written: only PacketsReceived is written
         ASSERT_TLM_SIZE(1);
