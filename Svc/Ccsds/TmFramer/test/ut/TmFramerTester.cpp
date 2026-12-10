@@ -6,6 +6,7 @@
 
 #include "TmFramerTester.hpp"
 #include "Fw/Test/UnitTestAssert.hpp"
+#include "STest/Random/Random.hpp"
 #include "Svc/Ccsds/Types/TMHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/TMTrailerSerializableAc.hpp"
 #include "Svc/Ccsds/Utils/IdlePacket.hpp"
@@ -207,6 +208,29 @@ void TmFramerTester ::testVirtualChannelIdFromContext() {
     this->component.m_bufferState = TmFramer::BufferOwnershipState::OWNED;
     context.set_vcId(static_cast<U8>(TMSubfields::vcIdMask + 1));
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, buffer, context), "TmFramer.cpp");
+}
+
+void TmFramerTester ::testSingleVirtualChannel() {
+    U8 bufferData[TmFramer::TmPayloadCapacity] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+    ComCfg::FrameContext context;
+
+    // The framer keeps one Virtual Channel Frame Count: whatever VCID the context names, the
+    // count goes up by one with each frame and stays equal to the Master Channel Frame Count
+    const U32 numFrames = 300;  // more than one wrap of the 8-bit counts
+    for (U32 iter = 0; iter < numFrames; iter++) {
+        this->clearHistory();
+        const U8 vcId = static_cast<U8>(STest::Random::lowerUpper(0, TMSubfields::vcIdMask));
+        context.set_vcId(vcId);
+        this->invoke_to_dataIn(0, buffer, context);
+        ASSERT_from_dataOut_SIZE(1);
+        Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+        ASSERT_EQ(this->getFrameVcId(outBuffer.getData()), vcId);
+        ASSERT_EQ(this->getFrameMcCount(outBuffer.getData()), static_cast<U8>(iter));
+        ASSERT_EQ(this->getFrameVcCount(outBuffer.getData()), static_cast<U8>(iter));
+        // Give the frame back so that the framer can build the next one
+        this->invoke_to_dataReturnIn(0, outBuffer, context);
+    }
 }
 
 void TmFramerTester ::testVirtualChannelIdMaskedWithoutAssert() {

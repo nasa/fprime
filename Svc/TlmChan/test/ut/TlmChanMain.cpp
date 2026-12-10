@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 #include <Fw/Test/UnitTest.hpp>
 #include <Svc/TlmChan/TlmChan.hpp>
+#include "STest/Random/Random.hpp"
 #include "TlmChanTester.hpp"
 
 // ============================================================================
@@ -20,6 +21,9 @@ TEST(TlmChanTest, InitTest) {
 }
 
 TEST(TlmChanTest, NominalChannelTest) {
+    REQUIREMENT("TLC-001");
+    REQUIREMENT("TLC-002");
+    REQUIREMENT("TLC-004");
     TEST_CASE(107.1.1, "Nominal channelized telemetry");
     COMMENT("Write a single channel and verify it is read back and pushed correctly.");
 
@@ -29,6 +33,10 @@ TEST(TlmChanTest, NominalChannelTest) {
 }
 
 TEST(TlmChanTest, MultiChannelTest) {
+    REQUIREMENT("TLC-001");
+    REQUIREMENT("TLC-002");
+    REQUIREMENT("TLC-003");
+    REQUIREMENT("TLC-004");
     TEST_CASE(107.1.2, "Nominal Multi-channel channelized telemetry");
     COMMENT("Write multiple channels and verify they are read back and pushed correctly.");
 
@@ -39,6 +47,7 @@ TEST(TlmChanTest, MultiChannelTest) {
 }
 
 TEST(TlmChanTest, OffNominal) {
+    REQUIREMENT("TLC-002");
     TEST_CASE(107.2.1, "Off-nominal channelized telemetry");
     COMMENT("Attempt to read a channel that hasn't been written.");
 
@@ -49,6 +58,7 @@ TEST(TlmChanTest, OffNominal) {
 }
 
 TEST(TlmChanTest, UpdatedFlagClearGuarded) {
+    REQUIREMENT("TLC-004");
     TEST_CASE(107.2.2, "Run guards each post-serialization updated-flag clear");
     COMMENT("Block Run after PktSend and verify it cannot complete while the guarded-port mutex is held.");
 
@@ -57,6 +67,8 @@ TEST(TlmChanTest, UpdatedFlagClearGuarded) {
 }
 
 TEST(TlmChanTest, ProcGuardTest) {
+    REQUIREMENT("TLC-005");
+    REQUIREMENT("TLC-006");
     TEST_CASE(107.3.1, "Off-nominal Run_handler processing limit (per epoch)");
     COMMENT("Verify Run_handler defers entries beyond TLMCHAN_MAX_ENTRIES_PER_RUN to next epoch.");
 
@@ -67,6 +79,7 @@ TEST(TlmChanTest, ProcGuardTest) {
 }
 
 TEST(TlmChanTest, BucketPoolExhaustionTest) {
+    REQUIREMENT("TLC-001");
     TEST_CASE(107.3.2, "Off-nominal hash-bucket pool exhaustion");
     COMMENT("Verify a new channel arriving with no free buckets is dropped with a warning event, not an assert.");
 
@@ -74,6 +87,16 @@ TEST(TlmChanTest, BucketPoolExhaustionTest) {
 
     // run test
     tester.runBucketPoolExhaustion();
+}
+
+TEST(TlmChanTest, BucketPoolExhaustionThrottleClearTest) {
+    REQUIREMENT("TLC-001");
+    COMMENT("Verify the bucket pool warning stops at its throttle and is emitted again after CLEAR_EVENT_THROTTLE.");
+
+    Svc::TlmChanTester tester;
+
+    // run test
+    tester.runBucketPoolExhaustionThrottleClear();
 }
 
 // ============================================================================
@@ -203,4 +226,54 @@ TEST(TlmChanHashTest, HashDistribution) {
 
     Svc::TlmChanTester tester;
     tester.runHashDistribution();
+}
+
+// ============================================================================
+// Rules-based tests (random dispatch against a shadow model)
+// ============================================================================
+
+TEST(TlmChanRules, RandomConnected) {
+    COMMENT("Random dispatch of the Chan rules against a shadow model, PktSend connected");
+    REQUIREMENT("TLC-001");
+    REQUIREMENT("TLC-002");
+    REQUIREMENT("TLC-003");
+    REQUIREMENT("TLC-004");
+    REQUIREMENT("TLC-005");
+    REQUIREMENT("TLC-006");
+    STest::Random::seed();
+    Svc::TlmChanTester tester;
+    tester.runRandomRules(5000);
+}
+
+TEST(TlmChanRules, RandomPktSendDisconnected) {
+    COMMENT("Random dispatch of the Chan rules with PktSend unconnected: Run must not downlink or lose values");
+    REQUIREMENT("TLC-001");
+    REQUIREMENT("TLC-002");
+    STest::Random::seed();
+    Svc::TlmChanTester tester(false);
+    tester.runRandomRules(5000);
+}
+
+// ----------------------------------------------------------------------
+// WHITE-BOX tests
+// ----------------------------------------------------------------------
+
+TEST(TlmChanWhiteBox, NarrowHashWidths) {
+    COMMENT("WHITE-BOX: doHash() branches for 16-bit and narrower channel IDs (not selectable through ports)");
+    Svc::TlmChanTester tester;
+    tester.runWhiteBoxNarrowHashWidths();
+}
+
+TEST(TlmChanWhiteBox, EmptySlotExhaustion) {
+    COMMENT("WHITE-BOX: bucket pool exhausted while the new channel's hash slot is empty (needs the private hash)");
+    REQUIREMENT("TLC-001");
+    Svc::TlmChanTester tester;
+    tester.runWhiteBoxEmptySlotExhaustion();
+}
+
+TEST(TlmChanWhiteBox, IncomparableInactiveUpdated) {
+    COMMENT("WHITE-BOX: TlmGet with a pending inactive copy and incomparable time tags (needs a deferred entry)");
+    REQUIREMENT("TLC-002");
+    Svc::TlmChanTester tester;
+    tester.runWhiteBoxIncomparableInactiveUpdated();
 }

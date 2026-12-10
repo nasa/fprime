@@ -18,7 +18,7 @@
 
 #define INSTANCE 0
 #define CMD_SEQ 0
-#define MAX_HISTORY_SIZE 10
+#define MAX_HISTORY_SIZE 100
 #define QUEUE_DEPTH 10
 #define LOG_FILE "log.txt"
 
@@ -37,6 +37,9 @@ FileManagerTester ::FileManagerTester() : FileManagerGTestBase("Tester", MAX_HIS
 }
 
 FileManagerTester ::~FileManagerTester() {
+    if (this->m_rulesActive) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
 }
 
@@ -368,6 +371,14 @@ void FileManagerTester ::resetDpState() {
 }
 
 Fw::Success::T FileManagerTester ::productGet_handler(FwDpIdType id, FwSizeType size, Fw::Buffer& buffer) {
+    if (this->m_rulesActive) {
+        // The rules ask for data products larger than a com buffer
+        if (size > sizeof(this->m_rulesProductData)) {
+            return Fw::Success::FAILURE;
+        }
+        buffer = Fw::Buffer(this->m_rulesProductData, static_cast<Fw::Buffer::SizeType>(size));
+        return Fw::Success::SUCCESS;
+    }
     if (this->m_dpGetShouldFail || (size > sizeof this->m_dpContainerData)) {
         return Fw::Success::FAILURE;
     }
@@ -381,6 +392,7 @@ Fw::Success::T FileManagerTester ::productGet_handler(FwDpIdType id, FwSizeType 
 
 void FileManagerTester ::productSend_handler(FwDpIdType id, const Fw::Buffer& buffer) {
     this->m_dpSendCount++;
+    this->m_rulesProductsSent++;
     this->m_dpBytesSent += buffer.getSize();
 
     // Recover the priority and payload size from the serialized container.

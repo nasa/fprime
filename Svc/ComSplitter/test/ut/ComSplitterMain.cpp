@@ -12,6 +12,8 @@
 #include "ComSplitterTester.hpp"
 
 TEST(TestNominal, Nominal) {
+    REQUIREMENT("SVC-COMSPLITTER-001");
+    REQUIREMENT("SVC-COMSPLITTER-002");
     Svc::ComSplitterTester tester;
     tester.test_nominal();
 }

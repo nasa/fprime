@@ -18,6 +18,8 @@
 #include <Svc/PassiveRateGroup/test/ut/PassiveRateGroupTester.hpp>
 
 #include <gtest/gtest.h>
+#include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 // Test fixture for common setup/teardown
 class PassiveRateGroupTestFixture : public ::testing::Test {
@@ -35,7 +37,8 @@ class PassiveRateGroupTestFixture : public ::testing::Test {
                              Svc::PassiveRateGroupTester& tester,
                              FwEnumStoreType instance = 0,
                              Os::RawTimeSource rawTimeSource = Os::RAWTIME_DEFAULT,
-                             bool configureAfterConnect = false) {
+                             bool configureAfterConnect = false,
+                             FwIndexType connectEvery = 1) {
         // Configure with optional rawTimeSource
         if (!configureAfterConnect) {
             impl.configure(contexts, rawTimeSource);
@@ -50,7 +53,7 @@ class PassiveRateGroupTestFixture : public ::testing::Test {
 
         for (FwIndexType portNum = 0;
              portNum < static_cast<FwIndexType>(Svc::PassiveRateGroupTester::getNumRateGroupMemberOutPorts());
-             portNum++) {
+             portNum = static_cast<FwIndexType>(portNum + connectEvery)) {
             impl.set_RateGroupMemberOut_OutputPort(portNum, tester.get_from_RateGroupMemberOut(portNum));
         }
 
@@ -98,6 +101,7 @@ TEST_F(PassiveRateGroupTestFixture, ClearStatistics) {
 }
 
 TEST_F(PassiveRateGroupTestFixture, RawTimeSourceConfiguration) {
+    REQUIREMENT("FPRIME-PRG-003");
     Svc::PassiveRateGroup impl("PassiveRateGroup");
     Svc::PassiveRateGroupTester tester(impl);
 
@@ -108,6 +112,7 @@ TEST_F(PassiveRateGroupTestFixture, RawTimeSourceConfiguration) {
 }
 
 TEST_F(PassiveRateGroupTestFixture, InitialTelemetry) {
+    REQUIREMENT("FPRIME-PRG-003");
     Svc::PassiveRateGroup impl("PassiveRateGroup");
     Svc::PassiveRateGroupTester tester(impl);
 
@@ -116,6 +121,34 @@ TEST_F(PassiveRateGroupTestFixture, InitialTelemetry) {
     configureAndConnect(impl, tester, 0, Os::RAWTIME_DEFAULT, true);
 
     tester.runInitialTlmTest();
+}
+
+TEST_F(PassiveRateGroupTestFixture, RandomRulesAllConnected) {
+    COMMENT("Random dispatch of the Group rules against a shadow model, every member port connected");
+    REQUIREMENT("FPRIME-PRG-001");
+    REQUIREMENT("FPRIME-PRG-002");
+    REQUIREMENT("FPRIME-PRG-003");
+    REQUIREMENT("FPRIME-PRG-004");
+    REQUIREMENT("FPRIME-PRG-005");
+    STest::Random::seed();
+    Svc::PassiveRateGroup impl("PassiveRateGroup");
+    Svc::PassiveRateGroupTester tester(impl);
+    configureAndConnect(impl, tester, 0, Os::RAWTIME_DEFAULT, true);
+    tester.runRandomRules(2000, 1);
+}
+
+TEST_F(PassiveRateGroupTestFixture, RandomRulesSparselyConnected) {
+    COMMENT("Random dispatch of the Group rules with only every third member port connected");
+    REQUIREMENT("FPRIME-PRG-001");
+    REQUIREMENT("FPRIME-PRG-002");
+    REQUIREMENT("FPRIME-PRG-003");
+    REQUIREMENT("FPRIME-PRG-004");
+    REQUIREMENT("FPRIME-PRG-005");
+    STest::Random::seed();
+    Svc::PassiveRateGroup impl("PassiveRateGroup");
+    Svc::PassiveRateGroupTester tester(impl);
+    configureAndConnect(impl, tester, 0, Os::RAWTIME_DEFAULT, true, 3);
+    tester.runRandomRules(2000, 3);
 }
 
 int main(int argc, char* argv[]) {

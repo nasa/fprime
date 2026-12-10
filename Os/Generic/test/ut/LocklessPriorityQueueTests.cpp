@@ -6,6 +6,7 @@
 #include <atomic>
 #include <thread>
 #include "Fw/FPrimeBasicTypes.hpp"
+#include "Fw/Test/UnitTest.hpp"
 #include "Fw/Types/String.hpp"
 #include "Os/Generic/LocklessPriorityQueue.hpp"
 #include "Os/Queue.hpp"
@@ -107,6 +108,7 @@ void consumer_worker(ConcurrentTestState* state) {
 //! reorder messages in a way that violates priority ordering. This test relies on real OS
 //! threads to exercise the lockless state machine.
 TEST(LocklessConcurrent, MultiProducerMultiConsumer) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     ConcurrentTestState state;
     Fw::String name("concurrent-test");
     ASSERT_EQ(state.queue.create(0, name, CONCURRENT_DEPTH, CONCURRENT_MESSAGE_SIZE),
@@ -145,6 +147,7 @@ TEST(LocklessConcurrent, MultiProducerMultiConsumer) {
 //! before the READY publish; this test asserts the invariant `available <= depth` holds
 //! throughout the run (a wrapped value of ~0u would trivially violate it).
 TEST(LocklessConcurrent, AvailableNeverWraps) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr FwSizeType WRAP_DEPTH = 8;
     constexpr U32 WRAP_PRODUCERS = 4;
     constexpr U32 WRAP_CONSUMERS = 4;
@@ -233,6 +236,7 @@ TEST(LocklessConcurrent, AvailableNeverWraps) {
 //! must drain in non-increasing priority order. (Concurrent-drain and FIFO-tiebreak coverage
 //! live in the TSan adversarial suite.)
 TEST(LocklessConcurrent, PriorityOrderSingleProducer) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
     constexpr FwSizeType DEPTH = 32;
     constexpr FwSizeType MESSAGE_SIZE = sizeof(U32);
     constexpr U32 BATCHES = 200;
@@ -272,6 +276,7 @@ TEST(LocklessConcurrent, PriorityOrderSingleProducer) {
 //! touch any memory). This guards against the static-destruction-order fault described in
 //! the SDD §12.1.
 TEST(LocklessLifetime, DestructWithoutCreate) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     {
         QueueUnderTest queue;
         // No create(), no teardown(): the queue object simply leaves scope. The destructor
@@ -286,6 +291,7 @@ TEST(LocklessLifetime, DestructWithoutCreate) {
 //! the destructor performs no further work. Tests run under ASan/UBSan/LSan; if the
 //! destructor were to free resources it would double-free the slot pool.
 TEST(LocklessLifetime, CreateTeardownDestruct) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     {
         QueueUnderTest queue;
         Fw::String name("lifetime-test");
@@ -299,6 +305,7 @@ TEST(LocklessLifetime, CreateTeardownDestruct) {
 //! Validate that `teardown()` is idempotent: calling it twice on the same queue must not
 //! double-free or otherwise misbehave.
 TEST(LocklessLifetime, TeardownIsIdempotent) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     QueueUnderTest queue;
     Fw::String name("idempotent-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -310,6 +317,7 @@ TEST(LocklessLifetime, TeardownIsIdempotent) {
 
 //! Validate that an oversized send is rejected with SIZE_MISMATCH and leaves the queue empty.
 TEST(LocklessLifetime, OversizedSendRejected) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     QueueUnderTest queue;
     Fw::String name("oversize-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -323,6 +331,7 @@ TEST(LocklessLifetime, OversizedSendRejected) {
 //! Validate the delegate-level oversized-send check directly (the Os::Queue wrapper performs
 //! its own size check before delegating, so this path is otherwise unreachable).
 TEST(LocklessLifetime, OversizedSendRejectedAtDelegate) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("oversize-delegate-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -335,6 +344,7 @@ TEST(LocklessLifetime, OversizedSendRejectedAtDelegate) {
 
 //! Validate that a zero-size message round-trips: no payload copy, size 0 and priority intact.
 TEST(LocklessLifetime, ZeroSizeMessage) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("zero-size-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -354,6 +364,7 @@ TEST(LocklessLifetime, ZeroSizeMessage) {
 //! Validate the getMessagesAvailable() receivable-count contract: counts track
 //! sends/receives exactly, and the high-water mark reflects peak occupancy.
 TEST(LocklessLifetime, MessagesAvailableTracksReceivableCount) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("available-count-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -387,6 +398,7 @@ int main(int argc, char** argv) {
 
 //! Validate that an undersized receive buffer returns SIZE_MISMATCH and leaves the message queued.
 TEST(LocklessLifetime, ReceiveTooSmallReportsSizeMismatch) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("receive-too-small");
     const U8 message[sizeof(U32)] = {1, 2, 3, 4};
@@ -401,4 +413,53 @@ TEST(LocklessLifetime, ReceiveTooSmallReportsSizeMismatch) {
               Os::QueueInterface::Status::SIZE_MISMATCH);
     EXPECT_EQ(queue.getMessagesAvailable(), 1u);
     queue.teardown();
+}
+
+//! Validate that every non-blocking call returns at each fill level of the queue, for random
+//! depths: a send on a full queue reports FULL and a receive on an empty queue reports EMPTY
+//! instead of waiting or searching without end. The test checks termination and the result
+//! of each call; the bound on the number of steps is shown by inspection (SDD).
+TEST(LocklessLifetime, NonBlockingPathsTerminateAtEveryFillLevel) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-002");
+    const Os::QueueInterface::BlockingType nonblocking = Os::QueueInterface::BlockingType::NONBLOCKING;
+    for (U32 iteration = 0; iteration < 20; iteration++) {
+        const FwSizeType depth = STest::Random::lowerUpper(1, 200);
+        QueueUnderTest queue;
+        Fw::String name("bounded-test");
+        ASSERT_EQ(queue.create(0, name, depth, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
+        U8 buffer[sizeof(U32)] = {0};
+        FwSizeType actualSize = 0;
+        FwQueuePriorityType priority = 0;
+        // Two rounds, so the second runs on slots that were used and freed
+        for (U32 round = 0; round < 2; round++) {
+            // Empty queue: receive returns EMPTY
+            ASSERT_EQ(queue.receive(buffer, sizeof buffer, nonblocking, actualSize, priority),
+                      Os::QueueInterface::Status::EMPTY);
+            // Fill the queue with random priorities
+            for (FwSizeType index = 0; index < depth; index++) {
+                pack_value(static_cast<U32>(index), buffer);
+                const FwQueuePriorityType sendPriority =
+                    static_cast<FwQueuePriorityType>(STest::Random::lowerUpper(0, 1000));
+                ASSERT_EQ(queue.send(buffer, sizeof buffer, sendPriority, nonblocking),
+                          Os::QueueInterface::Status::OP_OK);
+                ASSERT_EQ(queue.getMessagesAvailable(), index + 1);
+            }
+            // Full queue: send returns FULL, again and again, and stores nothing
+            for (U32 attempt = 0; attempt < 3; attempt++) {
+                ASSERT_EQ(queue.send(buffer, sizeof buffer, 0, nonblocking), Os::QueueInterface::Status::FULL);
+                ASSERT_EQ(queue.getMessagesAvailable(), depth);
+            }
+            ASSERT_EQ(queue.getMessageHighWaterMark(), depth);
+            // Drain the queue
+            for (FwSizeType index = 0; index < depth; index++) {
+                ASSERT_EQ(queue.receive(buffer, sizeof buffer, nonblocking, actualSize, priority),
+                          Os::QueueInterface::Status::OP_OK);
+                ASSERT_EQ(actualSize, sizeof buffer);
+                ASSERT_EQ(queue.getMessagesAvailable(), depth - index - 1);
+            }
+            ASSERT_EQ(queue.receive(buffer, sizeof buffer, nonblocking, actualSize, priority),
+                      Os::QueueInterface::Status::EMPTY);
+        }
+        queue.teardown();
+    }
 }
