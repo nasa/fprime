@@ -137,7 +137,7 @@ FwChanIdType TlmChan::doHash(FwChanIdType id) const {
         h = static_cast<U16>(h ^ (h >> 7));
         h = static_cast<U16>(h * WANG16_C1);
         h = static_cast<U16>(h ^ (h >> 5));
-        h = static_cast<U16>(h * WANG16_C2);
+        h = static_cast<U16>(static_cast<U32>(h) * WANG16_C2);
         h = static_cast<U16>(h ^ (h >> 3));
 
         result = static_cast<FwChanIdType>(h % TLMCHAN_NUM_TLM_HASH_SLOTS);

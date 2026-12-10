@@ -102,6 +102,9 @@ void TimeConverter ::SET_OFFSET_cmdHandler(FwOpcodeType opCode,
         case StoreStatus::INVALID:
             response = Fw::CmdResponse::VALIDATION_ERROR;
             break;
+        default:
+            FW_ASSERT(false);
+            break;
     }
     this->cmdResponse_out(opCode, cmdSeq, response);
 }
