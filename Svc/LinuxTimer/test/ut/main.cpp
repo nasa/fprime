@@ -22,6 +22,14 @@ TEST(Nominal, InterruptedReadTest) {
     tester.interruptedReadTest();
 }
 
+TEST(Limits, IntervalSeconds) {
+    REQUIREMENT("SVC-LINUXTIMER-002");
+    REQUIREMENT("SVC-LINUXTIMER-004");
+    COMMENT("Start the timer with the largest interval-seconds value accepted, and with one second more");
+    Svc::LinuxTimerTester tester;
+    tester.intervalSecondsLimitTest();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
