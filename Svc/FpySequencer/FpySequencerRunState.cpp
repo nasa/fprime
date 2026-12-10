@@ -741,11 +741,12 @@ Signal FpySequencer::checkStatementTimeout() {
         return Signal::result_checkStatementTimeout_noTimeout;
     }
 
-    U64 currentUSeconds = static_cast<U64>(currentTime.getSeconds()) * 1000000 + currentTime.getUSeconds();
-    U64 dispatchUSeconds = static_cast<U64>(this->m_runtime.currentStatementDispatchTime.getSeconds()) * 1000000 +
-                           this->m_runtime.currentStatementDispatchTime.getUSeconds();
+    U64 currentUSeconds = static_cast<U64>(currentTime.getSeconds()) * USECONDS_PER_SECOND + currentTime.getUSeconds();
+    U64 dispatchUSeconds =
+        static_cast<U64>(this->m_runtime.currentStatementDispatchTime.getSeconds()) * USECONDS_PER_SECOND +
+        this->m_runtime.currentStatementDispatchTime.getUSeconds();
 
-    U64 timeoutUSeconds = static_cast<U64>(timeout * 1000000.0f);
+    U64 timeoutUSeconds = static_cast<U64>(timeout * static_cast<F32>(USECONDS_PER_SECOND));
 
     if (currentUSeconds - dispatchUSeconds < timeoutUSeconds) {
         // not over timeout
