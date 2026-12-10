@@ -55,6 +55,8 @@ jobs:
         uses: nasa/fprime-actions/setup@devel
         with:
           location: ${{ github.workspace }}
+          # Bare pip, as users install: keeps the documented install path tested
+          installer: pip
       - name: "Build Ref"
         uses: nasa/fprime-actions/build@devel
         with:
@@ -89,6 +91,10 @@ jobs:
         uses: nasa/fprime-actions/setup@devel
         with:
           location: ${{ github.workspace }}
+          # Bare pip, as users install: keeps the documented install path tested
+          installer: pip
+          # No C/C++ is compiled here: the Ref binary comes from the build job
+          ccache: "false"
       # Upgrade GDS to a matching pr-xxxx branch if it exists; never fall back to devel
       - name: "Upgrade fprime-gds to pr-xxxx (if it exists)"
         if: github.event_name == 'pull_request'
@@ -182,6 +188,8 @@ jobs:
         uses: nasa/fprime-actions/setup@devel
         with:
           location: ${{ github.workspace }}
+          # Bare pip, as users install: keeps the documented install path tested
+          installer: pip
       - name: "Run Unit Tests"
         uses: nasa/fprime-actions/run-unit-tests@devel
         with:
