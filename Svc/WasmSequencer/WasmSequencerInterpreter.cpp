@@ -619,6 +619,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkTimeo
         seconds += useconds / 1000000u;
         useconds %= 1000000u;
     }
+    FW_ASSERT(useconds < 1000000u, static_cast<FwAssertArgType>(useconds));
 
     Fw::Time deadline = this->m_hostFunctionStart;
     deadline.add(seconds, useconds);
