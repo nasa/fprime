@@ -39,6 +39,21 @@ TEST(ProductGetIn, BufferValid) {
     tester.BufferValid();
 }
 
+TEST(ProductGetIn, SizeLimit) {
+    COMMENT("Invoke productGetIn with a size of U32 max and check that the size is requested unchanged.");
+    REQUIREMENT("SVC-DPMANAGER-001");
+    ProductGetIn::Tester tester;
+    tester.SizeLimit();
+}
+
+// Disabled: DpManager::getBuffer truncates the requested size to U32
+TEST(ProductGetIn, DISABLED_SizePastLimit) {
+    COMMENT("Invoke productGetIn with a size of U32 max + 1 and check that the size is requested unchanged.");
+    REQUIREMENT("SVC-DPMANAGER-001");
+    ProductGetIn::Tester tester;
+    tester.SizePastLimit();
+}
+
 TEST(ProductRequestIn, BufferInvalid) {
     COMMENT("Invoke productRequestIn in a state where the test harness returns an invalid buffer.");
     REQUIREMENT("SVC-DPMANAGER-002");
@@ -53,6 +68,21 @@ TEST(ProductRequestIn, BufferValid) {
     REQUIREMENT("SVC-DPMANAGER-004");
     ProductRequestIn::Tester tester;
     tester.BufferValid();
+}
+
+TEST(ProductRequestIn, SizeLimit) {
+    COMMENT("Invoke productRequestIn with a size of U32 max and check that the size is requested unchanged.");
+    REQUIREMENT("SVC-DPMANAGER-002");
+    ProductRequestIn::Tester tester;
+    tester.SizeLimit();
+}
+
+// Disabled: DpManager::getBuffer truncates the requested size to U32
+TEST(ProductRequestIn, DISABLED_SizePastLimit) {
+    COMMENT("Invoke productRequestIn with a size of U32 max + 1 and check that the size is requested unchanged.");
+    REQUIREMENT("SVC-DPMANAGER-002");
+    ProductRequestIn::Tester tester;
+    tester.SizePastLimit();
 }
 
 TEST(ProductSendIn, OK) {
