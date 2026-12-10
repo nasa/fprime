@@ -779,6 +779,23 @@ TEST(NominalManual, RetransmitWithoutRecord) {
     tester.test_RetransmitWithoutRecord();
 }
 
+TEST(NominalManual, RejectedStartKeepsWaitedResponse) {
+    REQUIREMENT("SVC-DPCAT-007");
+    Svc::DpCatalogTester tester;
+    tester.test_RejectedStartKeepsWaitedResponse();
+}
+
+TEST(NominalManual, FilePathTooLong) {
+    REQUIREMENT("SVC-DPCAT-001");
+    Svc::DpCatalogTester tester;
+    tester.test_FilePathTooLong();
+}
+
+TEST(NominalManual, ClearEventThrottle) {
+    Svc::DpCatalogTester tester;
+    tester.test_ClearEventThrottle();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     STest::Random::seed();

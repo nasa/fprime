@@ -48,7 +48,6 @@ const Severity SEVERITIES[] = {
     {Fw::LogSeverity::DIAGNOSTIC, "DIAGNOSTIC"},
 };
 static_assert(FW_NUM_ARRAY_ELEMENTS(SEVERITIES) == ActiveTextLoggerTester::NUM_SEVERITIES, "One entry per severity");
-constexpr U32 NUM_SEVERITIES = ActiveTextLoggerTester::NUM_SEVERITIES;
 
 //! Event IDs come from a small range so that filtered IDs are hit often
 constexpr U32 MAX_EVENT_ID = 40;

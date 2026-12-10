@@ -15,6 +15,7 @@
 #include <cinttypes>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 #include <string>
 
 #include "STest/Pick/Pick.hpp"
@@ -469,4 +470,35 @@ TEST(PolyTypeRules, Random) {
     STest::Random::seed();
     PolyTypeRulesTester tester;
     tester.runRandomScenario(20000);
+}
+
+TEST(PolyTypeRules, ToStringKeepsSeparator) {
+    // A value of 20 characters keeps its trailing separator, as a shorter value does (nasa/fprime#6501)
+    Fw::String text;
+    Fw::PolyType(static_cast<U64>(1)).toString(text);
+    ASSERT_STREQ("1 ", text.toChar());
+    Fw::PolyType(std::numeric_limits<U64>::max()).toString(text);
+    ASSERT_STREQ("18446744073709551615 ", text.toChar());
+    Fw::PolyType(std::numeric_limits<I64>::min()).toString(text);
+    ASSERT_STREQ("-9223372036854775808 ", text.toChar());
+    // Appended values stay apart
+    Fw::PolyType(std::numeric_limits<U64>::max()).toString(text, true);
+    ASSERT_STREQ("-9223372036854775808 18446744073709551615 ", text.toChar());
+}
+
+TEST(PolyTypeRules, DeserializeRejectsInvalidType) {
+    // A stored type outside the enumeration is refused (nasa/fprime#6501)
+    const FwEnumStoreType invalid[] = {-1, 0x7777, std::numeric_limits<FwEnumStoreType>::min(),
+                                       std::numeric_limits<FwEnumStoreType>::max()};
+    for (const FwEnumStoreType type : invalid) {
+        U8 store[32];
+        Fw::ExternalSerializeBuffer buffer(store, sizeof store);
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(type));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(static_cast<U64>(0)));
+        Fw::PolyType poly(static_cast<U8>(3));
+        ASSERT_EQ(Fw::FW_DESERIALIZE_FORMAT_ERROR, poly.deserializeFrom(buffer));
+        // The refused type is not stored: the value held before is still there
+        ASSERT_TRUE(poly.isU8());
+        ASSERT_EQ(3, static_cast<U8>(poly));
+    }
 }

@@ -88,6 +88,16 @@ TEST(TlmChanTest, BucketPoolExhaustionTest) {
     tester.runBucketPoolExhaustion();
 }
 
+TEST(TlmChanTest, BucketPoolExhaustionThrottleClearTest) {
+    REQUIREMENT("TLC-001");
+    COMMENT("Verify the bucket pool warning stops at its throttle and is emitted again after CLEAR_EVENT_THROTTLE.");
+
+    Svc::TlmChanTester tester;
+
+    // run test
+    tester.runBucketPoolExhaustionThrottleClear();
+}
+
 // ============================================================================
 // doHash() cyber-security tests  (107.4.x)
 //

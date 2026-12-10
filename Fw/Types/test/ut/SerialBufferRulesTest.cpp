@@ -826,3 +826,48 @@ TEST(SerialBufferRules, PositioningAndExternalStorage) {
     buffer.clear();
     ASSERT_EQ(0U, buffer.getCapacity());
 }
+
+TEST(SerialBufferRules, LengthPrefixedFailureLeavesBufferUnchanged) {
+    // Bytes with a length prefix that do not fit leave nothing behind (nasa/fprime#6501)
+    const U8 data[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+    for (FwSizeType room = 0; room < sizeof(FwSizeStoreType) + sizeof data; room++) {
+        U8 store[sizeof(U32) + sizeof(FwSizeStoreType) + sizeof data];
+        Fw::ExternalSerializeBuffer buffer(store, static_cast<Fw::Serializable::SizeType>(sizeof(U32) + room));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(static_cast<U32>(0xA5A5A5A5)));
+        ASSERT_EQ(Fw::FW_SERIALIZE_NO_ROOM_LEFT,
+                  buffer.serializeFrom(data, static_cast<FwSizeType>(sizeof data), Fw::Serialization::INCLUDE_LENGTH));
+        ASSERT_EQ(sizeof(U32), buffer.getSize());
+    }
+    // With exactly enough room the prefix and the bytes are both written
+    U8 store[sizeof(FwSizeStoreType) + sizeof data];
+    Fw::ExternalSerializeBuffer buffer(store, sizeof store);
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK,
+              buffer.serializeFrom(data, static_cast<FwSizeType>(sizeof data), Fw::Serialization::INCLUDE_LENGTH));
+    ASSERT_EQ(sizeof store, buffer.getSize());
+}
+
+TEST(SerialBufferRules, SkipZeroBytes) {
+    // Skipping no bytes succeeds when nothing is left to read (nasa/fprime#6501)
+    U8 store[6];
+    Fw::ExternalSerializeBuffer buffer(store, sizeof store);
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.deserializeSkip(0));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.moveDeserToOffset(0));
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, buffer.deserializeSkip(1));
+    // The same holds once the contents have all been read
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(static_cast<U16>(0x1234)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.deserializeSkip(sizeof(U16)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.deserializeSkip(0));
+    ASSERT_EQ(0U, buffer.getDeserializeSizeLeft());
+}
+
+TEST(SerialBufferRules, StreamPrintsBytesAsHex) {
+    // Each byte prints as two hex digits, not as a character (nasa/fprime#6501)
+    U8 store[4];
+    Fw::ExternalSerializeBuffer buffer(store, sizeof store);
+    for (const U8 byte : {static_cast<U8>(0x00), static_cast<U8>(0x0A), static_cast<U8>(0x41), static_cast<U8>(0xFF)}) {
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(byte));
+    }
+    std::ostringstream stream;
+    stream << buffer;
+    ASSERT_EQ("[00][0a][41][ff]", stream.str());
+}

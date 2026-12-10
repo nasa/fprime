@@ -728,6 +728,7 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     // Buffer Management Events
     void testBuffersExhaustedEvent();
+    void testBuffersExhaustedThrottle();
     void testChunklistUnavailableEvent();
 
     // Receive directory (rx_dir)

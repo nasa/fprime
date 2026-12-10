@@ -313,6 +313,49 @@ void TlmChanTester::runBucketPoolExhaustion() {
     ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(0);
 }
 
+void TlmChanTester::runBucketPoolExhaustionThrottleClear() {
+    const U32 throttle = TlmChanComponentBase::EVENTID_TLMCHANBUCKETPOOLEXHAUSTED_THROTTLE;
+    const U32 cmdSeq = 12;
+    Fw::TlmBuffer buff;
+    Fw::Time timeTag;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(0xABCD)));
+
+    // The existing port connections leave the command ports out: connect them for this test
+    this->connect_to_cmdIn(0, this->component.get_cmdIn_InputPort(0));
+    this->component.set_cmdResponseOut_OutputPort(0, this->get_from_cmdResponseOut(0));
+
+    // Fill every bucket, then keep sending new channels: the warning stops at the throttle
+    for (U32 n = 0; n < TLMCHAN_HASH_BUCKETS; n++) {
+        this->invoke_to_TlmRecv(0, static_cast<FwChanIdType>(0x5000u + n), timeTag, buff);
+    }
+    ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(0);
+    FwChanIdType overflowId = static_cast<FwChanIdType>(0x5000u + TLMCHAN_HASH_BUCKETS);
+    for (U32 n = 0; n < throttle + 5; n++) {
+        this->invoke_to_TlmRecv(0, overflowId++, timeTag, buff);
+    }
+    ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(throttle);
+
+    // The command clears the throttle and reports it
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, cmdSeq);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmChanComponentBase::OPCODE_CLEAR_EVENT_THROTTLE, cmdSeq, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanEventThrottleCleared_SIZE(1);
+
+    // The warning is emitted again, up to the throttle
+    this->clearHistory();
+    for (U32 n = 0; n < throttle + 5; n++) {
+        this->invoke_to_TlmRecv(0, overflowId, timeTag, buff);
+        ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(((n < throttle) ? n + 1 : throttle));
+        if (n < throttle) {
+            ASSERT_EVENTS_TlmChanBucketPoolExhausted(n, overflowId);
+        }
+        overflowId++;
+    }
+}
+
 void TlmChanTester ::from_PktSend_handler(const FwIndexType portNum, Fw::ComBuffer& data, U32 context) {
     if (this->m_packetSendGateArmed.tryWait() == Os::CountingSemaphore::Status::OP_OK) {
         (void)this->m_packetSendEntered.post();

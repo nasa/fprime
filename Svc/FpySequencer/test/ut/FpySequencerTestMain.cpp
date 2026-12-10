@@ -1839,6 +1839,19 @@ TEST_F(FpySequencerTester, sub_overflow) {
     tester_push<I64>(-1);
     ASSERT_EQ(tester_op_sub(), DirectiveError::ARITHMETIC_OVERFLOW);
 }
+TEST_F(FpySequencerTester, sub_overflow_lhs_zero) {
+    REQUIREMENT("FPY-SEQ-002");
+    REQUIREMENT("FPY-SEQ-021");
+    // lhs zero, rhs most negative: 0 - rhs overflows (nasa/fprime#6501)
+    tester_push<I64>(0);
+    tester_push<I64>(std::numeric_limits<I64>::min());
+    ASSERT_EQ(tester_op_sub(), DirectiveError::ARITHMETIC_OVERFLOW);
+    // lhs zero, rhs one above the most negative: the result is the largest value
+    tester_push<I64>(0);
+    tester_push<I64>(std::numeric_limits<I64>::min() + 1);
+    ASSERT_EQ(tester_op_sub(), DirectiveError::NO_ERROR);
+    ASSERT_EQ(tester_pop<I64>(), std::numeric_limits<I64>::max());
+}
 TEST_F(FpySequencerTester, sub_arithmetic_underflow) {
     REQUIREMENT("FPY-SEQ-002");
     REQUIREMENT("FPY-SEQ-021");

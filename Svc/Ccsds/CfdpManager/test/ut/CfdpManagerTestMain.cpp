@@ -763,6 +763,11 @@ TEST(Event, BuffersExhausted) {
     tester.testBuffersExhaustedEvent();
 }
 
+TEST(Event, BuffersExhaustedThrottle) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testBuffersExhaustedThrottle();
+}
+
 TEST(Event, FailPduHeaderDeserialization) {
     REQUIREMENT("CFDP-013");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;

@@ -49,6 +49,10 @@ class TlmChanTester : public TlmChanGTestBase {
     //! TlmChanBucketPoolExhausted WARNING_HI event instead of asserting.
     void runBucketPoolExhaustion();
 
+    //! Verify that the TlmChanBucketPoolExhausted warning stops at its throttle and that
+    //! CLEAR_EVENT_THROTTLE lets it be emitted again.
+    void runBucketPoolExhaustionThrottleClear();
+
     // ----------------------------------------------------------------------
     // doHash() cyber-security tests
     //

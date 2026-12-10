@@ -35,6 +35,8 @@ class PrmDbTester : public PrmDbGTestBase {
     void runPrmFileLoadEmptyFileName();
     void runPrmFileLoadSandboxViolation();
     void runShorterSaveDoesNotCorrupt();
+    void runPrmFileLoadTooManyRecords();
+    void runPrmIdNotFoundThrottleClear();
 
     void runRefPrmFile();
 

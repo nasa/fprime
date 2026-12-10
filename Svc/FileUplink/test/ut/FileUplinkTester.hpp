@@ -79,6 +79,10 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //!
     void packetDuplicated();
 
+    //! Duplicate a packet more often than the warning throttle allows, then start a new file
+    //!
+    void packetDuplicateThrottleCleared();
+
     //! Send a CANCEL packet in START mode
     //!
     void cancelPacketInStartMode();

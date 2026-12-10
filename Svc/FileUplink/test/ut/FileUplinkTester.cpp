@@ -337,6 +337,40 @@ void FileUplinkTester ::packetDuplicated() {
     this->removeFile("test.bin");
 }
 
+void FileUplinkTester ::packetDuplicateThrottleCleared() {
+    const char* const sourcePath = "source.bin";
+    const char* const destPath = "dest.bin";
+    U8 packetData[] = {5, 6, 7, 8, 9};
+    const size_t fileSize = 2 * PACKET_SIZE;
+    const size_t byteOffset = 0;
+    const U32 throttle = FileUplinkComponentBase::EVENTID_PACKETDUPLICATE_THROTTLE;
+
+    // Start a file and send data packet 1
+    this->sendStartPacket(sourcePath, destPath, fileSize);
+    ASSERT_EVENTS_SIZE(0);
+    this->sendDataPacket(byteOffset, packetData);
+    ASSERT_EVENTS_SIZE(0);
+
+    // Duplicate packet 1 more often than the throttle allows: the warning stops at the throttle
+    for (U32 duplicate = 0; duplicate < throttle + 5; duplicate++) {
+        --this->sequenceIndex;
+        this->sendDataPacket(byteOffset, packetData);
+        ASSERT_EVENTS_PacketDuplicate_SIZE((duplicate < throttle) ? 1 : 0);
+    }
+
+    // A new start packet clears the throttle (nasa/fprime#6358): a duplicate in the new file is reported again
+    this->sendStartPacket(sourcePath, destPath, fileSize);
+    ASSERT_EVENTS_PacketDuplicate_SIZE(0);
+    this->sendDataPacket(byteOffset, packetData);
+    ASSERT_EVENTS_PacketDuplicate_SIZE(0);
+    --this->sequenceIndex;
+    this->sendDataPacket(byteOffset, packetData);
+    ASSERT_EVENTS_PacketDuplicate_SIZE(1);
+    ASSERT_EVENTS_PacketDuplicate(0, 1);
+
+    this->removeFile("test.bin");
+}
+
 void FileUplinkTester ::cancelPacketInStartMode() {
     const char* const sourcePath = "source.bin";
     const char* const destPath = "dest.bin";

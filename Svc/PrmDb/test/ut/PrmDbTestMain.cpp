@@ -324,6 +324,42 @@ TEST(ParameterDbTest, PrmShorterSaveDoesNotCorrupt) {
     tester.runShorterSaveDoesNotCorrupt();
 }
 
+TEST(ParameterDbTest, PrmFileLoadTooManyRecords) {
+    REQUIREMENT("PRMDB-001");
+    Svc::PrmDbImpl impl("PrmDbImpl");
+
+    impl.init(10, 0);
+    impl.configure("/prm/TestFile.prm");
+    impl.configureSandbox("/prm");
+
+    Svc::PrmDbTester tester(impl);
+
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runPrmFileLoadTooManyRecords();
+}
+
+TEST(ParameterDbTest, PrmIdNotFoundThrottleClear) {
+    REQUIREMENT("PRMDB-002");
+    Svc::PrmDbImpl impl("PrmDbImpl");
+
+    impl.init(10, 0);
+    impl.configure("/prm/TestFile.prm");
+    impl.configureSandbox("/prm");
+
+    Svc::PrmDbTester tester(impl);
+
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runPrmIdNotFoundThrottleClear();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

@@ -66,6 +66,12 @@ TEST(FileUplink, PacketDuplicated) {
     tester.packetDuplicated();
 }
 
+TEST(FileUplink, PacketDuplicateThrottleCleared) {
+    REQUIREMENT("FPRIME-FU-001");
+    Svc::FileUplinkTester tester;
+    tester.packetDuplicateThrottleCleared();
+}
+
 TEST(FileUplink, CancelPacketInStartMode) {
     REQUIREMENT("FPRIME-FU-001");
     Svc::FileUplinkTester tester;

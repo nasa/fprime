@@ -37,10 +37,6 @@ namespace Svc {
 
 namespace {
 
-constexpr FwSizeType RULES_QUEUE_DEPTH = 10;
-constexpr FwEnumStoreType RULES_INSTANCE = 0;
-constexpr FwSizeType RULES_MAX_HISTORY = 100;
-
 constexpr U32 CHUNK_SIZE = 100;    //!< Bytes that the component moves at a time
 constexpr U32 NUM_FILES = 5;       //!< File names in use
 constexpr U32 HASH_DIR_FILE = 4;   //!< The file whose checksum file cannot be: a directory has its name

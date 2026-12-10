@@ -1537,6 +1537,115 @@ void PrmDbTester::runShorterSaveDoesNotCorrupt() {
     EXPECT_EQ(Fw::ParamValid::INVALID, this->invoke_to_getPrm(0, ID_C, pBuff).e);
 }
 
+void PrmDbTester::runPrmFileLoadTooManyRecords() {
+    const Fw::String file("/prm/TestFile.prm");
+    const FwPrmIdType firstId = 0x200;
+    // One record: delimiter, record size, parameter ID and a one-byte value
+    const FwSizeType recordSize = sizeof(U8) + sizeof(U32) + sizeof(FwPrmIdType) + sizeof(U8);
+    U8 fileData[sizeof(U32) + (PRMDB_NUM_DB_ENTRIES + 1) * recordSize];
+    (void)::memset(fileData, 0, sizeof fileData);
+
+    // Fill the database to its limit and save it: the file holds as many records as the database
+    for (FwPrmIdType entry = 0; entry < PRMDB_NUM_DB_ENTRIES; entry++) {
+        Fw::ParamBuffer pBuff;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(static_cast<U8>(entry)));
+        this->invoke_to_setPrm(0, firstId + entry, pBuff);
+        ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    }
+    m_fileInterceptor.setWriteResult(fileData, sizeof fileData);
+    m_fileInterceptor.setNextStatus(Os::File::OP_OK);
+    this->clearHistory();
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_PrmFileSaveComplete(0, PRMDB_NUM_DB_ENTRIES);
+    const FwSizeType fullSize = m_fileInterceptor.pointer;
+    ASSERT_EQ(sizeof fileData - recordSize, fullSize);
+
+    // A file at the limit loads
+    m_fileInterceptor.setReadResult(fileData, fullSize);
+    this->clearHistory();
+    this->sendCmd_PRM_LOAD_FILE(0, 13, file, PrmDb_Merge::RESET);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 13, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_PrmFileReadError_SIZE(0);
+    ASSERT_EVENTS_PrmFileLoadComplete_SIZE(1);
+    ASSERT_EVENTS_PrmFileLoadComplete(0, "STAGING", PRMDB_NUM_DB_ENTRIES, PRMDB_NUM_DB_ENTRIES, 0);
+    this->clearHistory();
+    this->sendCmd_PRM_COMMIT_STAGED(0, 14);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_COMMIT_STAGED, 14, Fw::CmdResponse::OK);
+
+    // Append one more valid record and recompute the file checksum
+    Fw::ExternalSerializeBuffer extra(fileData + fullSize, static_cast<Fw::Serializable::SizeType>(recordSize));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<U8>(PRMDB_ENTRY_DELIMITER)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<U32>(sizeof(FwPrmIdType) + sizeof(U8))));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<FwPrmIdType>(firstId + PRMDB_NUM_DB_ENTRIES)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<U8>(0x5A)));
+    Utils::Hash hash;
+    hash.update(fileData + sizeof(U32), sizeof fileData - sizeof(U32));
+    U32 checksum = 0;
+    hash.finalize(checksum);
+    Fw::ExternalSerializeBuffer header(fileData, sizeof(U32));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, header.serializeFrom(static_cast<U32>(~checksum)));
+
+    // A file with a record beyond the limit is rejected (nasa/fprime#6501), not loaded short
+    m_fileInterceptor.setReadResult(fileData, sizeof fileData);
+    this->clearHistory();
+    this->sendCmd_PRM_LOAD_FILE(0, 15, file, PrmDb_Merge::RESET);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 15, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_PrmFileBadCrc_SIZE(0);
+    ASSERT_EVENTS_PrmFileLoadComplete_SIZE(0);
+    ASSERT_EVENTS_PrmFileReadError_SIZE(1);
+    ASSERT_EVENTS_PrmFileReadError(0, PrmDb_PrmReadError::RECORD_COUNT, PRMDB_NUM_DB_ENTRIES, Os::File::OP_OK);
+    ASSERT_EVENTS_PrmDbFileLoadFailed_SIZE(1);
+
+    // Nothing is staged after the rejected load
+    this->clearHistory();
+    this->sendCmd_PRM_COMMIT_STAGED(0, 16);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_COMMIT_STAGED, 16, Fw::CmdResponse::VALIDATION_ERROR);
+}
+
+void PrmDbTester::runPrmIdNotFoundThrottleClear() {
+    const U32 throttle = PrmDbImpl::EVENTID_PRMIDNOTFOUND_THROTTLE;
+    const FwPrmIdType missingId = 0x1000;
+    Fw::ParamBuffer pBuff;
+
+    // The warning for a missing ID stops at its throttle
+    this->clearHistory();
+    for (U32 request = 0; request < throttle + 3; request++) {
+        ASSERT_EQ(Fw::ParamValid::INVALID, this->invoke_to_getPrm(0, missingId, pBuff).e);
+    }
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_PrmIdNotFound_SIZE(throttle);
+
+    // The command clears the throttle and reports it
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 21);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_CLEAR_EVENT_THROTTLE, 21, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmDbEventThrottleCleared_SIZE(1);
+
+    // The warning is reported again, up to the throttle
+    this->clearHistory();
+    for (U32 request = 0; request < throttle + 3; request++) {
+        ASSERT_EQ(Fw::ParamValid::INVALID, this->invoke_to_getPrm(0, missingId, pBuff).e);
+    }
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_PrmIdNotFound_SIZE(throttle);
+    ASSERT_EVENTS_PrmIdNotFound(throttle - 1, missingId);
+}
+
 PrmDbTester* PrmDbTester::PrmDbTestFile::s_tester = nullptr;
 
 void PrmDbTester::PrmDbTestFile::setNextStatus(Os::File::Status status) {

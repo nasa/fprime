@@ -300,6 +300,9 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! Without a state file nothing is written; without a record one is added, or StateFileFull reported, and the file
     //! rewritten
     void test_RetransmitWithoutRecord();
+    void test_RejectedStartKeepsWaitedResponse();
+    void test_FilePathTooLong();
+    void test_ClearEventThrottle();
 
   private:
     //! Generate one DP per priority (ids 1..numPrios) in dir, configure the component, and build the catalog

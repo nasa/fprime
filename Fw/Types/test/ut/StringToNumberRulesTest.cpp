@@ -413,3 +413,32 @@ TEST(StringToNumberRules, Limits) {
     STRING_TO_NUMBER_INTEGERS(X)
 #undef X
 }
+
+// Each input error keeps its own status and clears the next pointer (nasa/fprime#6501)
+template <typename T>
+void checkInputErrorStatuses() {
+    T output = 0;
+    char* next = const_cast<char*>(DIGITS);
+    ASSERT_EQ(Fw::StringUtils::NULL_INPUT, Fw::StringUtils::string_to_number(nullptr, 10, output, &next, 10));
+    ASSERT_EQ(nullptr, next);
+    next = const_cast<char*>(DIGITS);
+    ASSERT_EQ(Fw::StringUtils::INVALID_BASE, Fw::StringUtils::string_to_number("12", 3, output, &next, 37));
+    ASSERT_EQ(nullptr, next);
+    next = const_cast<char*>(DIGITS);
+    ASSERT_EQ(Fw::StringUtils::INVALID_BASE, Fw::StringUtils::string_to_number("12", 3, output, &next, 1));
+    ASSERT_EQ(nullptr, next);
+    next = const_cast<char*>(DIGITS);
+    ASSERT_EQ(Fw::StringUtils::INVALID_STRING, Fw::StringUtils::string_to_number("123456", 3, output, &next, 10));
+    ASSERT_EQ(nullptr, next);
+}
+
+TEST(StringToNumberRules, InputErrorStatuses) {
+    checkInputErrorStatuses<U8>();
+    checkInputErrorStatuses<I8>();
+    checkInputErrorStatuses<U16>();
+    checkInputErrorStatuses<I16>();
+    checkInputErrorStatuses<U32>();
+    checkInputErrorStatuses<I32>();
+    checkInputErrorStatuses<U64>();
+    checkInputErrorStatuses<I64>();
+}
