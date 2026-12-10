@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-09 21:20:43</td>
+      <td>2026-12-10 21:13:34</td>
     </tr>
   </table>
 </div>
@@ -90,7 +90,7 @@
     <tr><td><a href="#l534">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::position(unsigned long&amp;) (line 534)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l544">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::preallocate(unsigned long, unsigned long) (line 544)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l609">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::read(unsigned char*, unsigned long&amp;) (line 609)</a></td><td>called 2 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l614">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::read(unsigned char*, unsigned long&amp;, Os::FileUserInterface::WaitType) (line 614)</a></td><td>called 219471 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l614">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::read(unsigned char*, unsigned long&amp;, Os::FileUserInterface::WaitType) (line 614)</a></td><td>called 219495 times</td><td>67.0%</td></tr>
     <tr><td><a href="#l703">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::readline(unsigned char*, unsigned long&amp;, Os::FileUserInterface::WaitType) (line 703)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l556">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::seek(long, Os::FileUserInterface::SeekType) (line 556)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l569">Os::FileCommon&lt;Os::Ut::File::UtFile&gt;::seek_absolute(unsigned long) (line 569)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -4453,21 +4453,21 @@
       <td class="lineno"><a id="l614" href="#l614">614</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">219471</td>
+      <td class="linecount coveredLine">219495</td>
       <td class="src coveredLine"><span class="k">typename</span><span class="w"> </span><span class="nc">FileCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">Status</span><span class="w"> </span><span class="n">FileCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">read</span><span class="p">(</span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">FwSizeType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">FileCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">WaitType</span><span class="w"> </span><span class="n">wait</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l615" href="#l615">615</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">219471</td>
+      <td class="linecount coveredLine">219495</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">buffer</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l616" href="#l616">616</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">219471</td>
+      <td class="linecount coveredLine">219495</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_mode</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">Mode</span><span class="o">::</span><span class="n">MAX_OPEN_MODE</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -4484,13 +4484,13 @@
           <summary class="linebranchSummary">2/4</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-            <div class="takenBranch">&check; Branch 2 taken 219471 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 219495 times.</div>
             <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-            <div class="takenBranch">&check; Branch 4 taken 219471 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 219495 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">219471</td>
+      <td class="linecount partialCoveredLine">219495</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OPEN_NO_MODE</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_mode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -4514,13 +4514,13 @@
           <summary class="linebranchSummary">2/4</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-            <div class="takenBranch">&check; Branch 2 taken 219471 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 219495 times.</div>
             <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-            <div class="takenBranch">&check; Branch 4 taken 219471 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 219495 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">219471</td>
+      <td class="linecount partialCoveredLine">219495</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">OPEN_READ</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_mode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -4548,7 +4548,7 @@
       <td class="lineno"><a id="l625" href="#l625">625</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">219471</td>
+      <td class="linecount coveredLine">219495</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">read</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">wait</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">

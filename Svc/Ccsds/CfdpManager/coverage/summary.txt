@@ -4,22 +4,22 @@ Directory: ../../..
 ------------------------------------------------------------------------------
 File                                       Lines    Exec  Cover   Missing
 ------------------------------------------------------------------------------
-Svc/Ccsds/CfdpManager/CfdpManager.cpp        403     392    97%   31,117-119,219-221,234-235,630-631
+Svc/Ccsds/CfdpManager/CfdpManager.cpp        404     395    97%   31,117-119,219-221,631-632
 Svc/Ccsds/CfdpManager/CfdpManager.hpp         99      99   100%
-Svc/Ccsds/CfdpManager/Channel.cpp            449     368    82%   287,346-347,350,359,444-445,483,509-510,517,519-520,523,526-529,558,560-561,566-567,578,580-582,584-586,588-590,592-594,596-597,602-603,610-612,616-625,628-630,717,744,762,845,873-874,876,878-879,881-882,885,893,902-905,953-954,993,999-1003
+Svc/Ccsds/CfdpManager/Channel.cpp            449     372    82%   287,346-347,350,359,483,509-510,517,519-520,523,526-529,558,560-561,566-567,578,580-582,584-586,588-590,592-594,596-597,602-603,610-612,616-625,628-630,744,762,845,873-874,876,878-879,881-882,885,902-905,953-954,993,999-1003
 Svc/Ccsds/CfdpManager/Channel.hpp             25      25   100%
-Svc/Ccsds/CfdpManager/Chunk.cpp              141     120    85%   91,98,122-125,127,167,188-189,292-296,303,305,307-309,313
+Svc/Ccsds/CfdpManager/Chunk.cpp              141     136    96%   91,188-189,295-296
 Svc/Ccsds/CfdpManager/Chunk.hpp                6       5    83%   65
 Svc/Ccsds/CfdpManager/Clist.cpp               95      94    98%   204
 Svc/Ccsds/CfdpManager/Clist.hpp                5       5   100%
-Svc/Ccsds/CfdpManager/Engine.cpp             618     583    94%   146-148,155-157,161,163,237,464-468,507-508,524-525,540-541,543,569-571,573-574,576-577,581,623,665,741,1284,1302,1314
+Svc/Ccsds/CfdpManager/Engine.cpp             618     587    95%   155-157,161,163,464-468,507-508,524-525,540-541,543,569-571,573-574,576-577,581,623,665,741,1284,1302,1314
 Svc/Ccsds/CfdpManager/Timer.cpp               19      19   100%
 Svc/Ccsds/CfdpManager/Transaction.hpp          5       5   100%
-Svc/Ccsds/CfdpManager/TransactionRx.cpp      571     538    94%   110,284,287-288,314,340,342-344,346,348,383,411,507,509-510,593,595,681,702,704-705,741-742,745,793,1026,1052,1070,1072-1073,1104,1106
-Svc/Ccsds/CfdpManager/TransactionTx.cpp      388     366    94%   78,81-82,169,179,218-220,226-228,253,302,388,397,488,515,532-535,789
-Svc/Ccsds/CfdpManager/Types/AckPdu.cpp        72      63    87%   56,63,66,89,96,109,122,137,153
+Svc/Ccsds/CfdpManager/TransactionRx.cpp      571     551    96%   110,287-288,314,383,411,507,509-510,593,595,681,745,793,1026,1070,1072-1073,1104,1106
+Svc/Ccsds/CfdpManager/TransactionTx.cpp      388     372    95%   169,179,219-220,227-228,253,388,397,488,515,532-535,789
+Svc/Ccsds/CfdpManager/Types/AckPdu.cpp        72      65    90%   56,63,66,89,96,109,122
 Svc/Ccsds/CfdpManager/Types/AckPdu.hpp        10      10   100%
-Svc/Ccsds/CfdpManager/Types/EofPdu.cpp        71      60    84%   56,68,71,94,101,109,115,121,127,143,163
+Svc/Ccsds/CfdpManager/Types/EofPdu.cpp        71      61    85%   56,68,71,94,101,109,115,121,127,163
 Svc/Ccsds/CfdpManager/Types/EofPdu.hpp         8       7    87%   81
 Svc/Ccsds/CfdpManager/Types/FileDataPdu.cpp
                                               85      74    87%   36,50,75,103,109-110,117,124,148,166,186
@@ -33,9 +33,9 @@ Svc/Ccsds/CfdpManager/Types/MetadataPdu.hpp
                                               12      12   100%
 Svc/Ccsds/CfdpManager/Types/NakPdu.cpp        85      74    87%   76,102,109,115,121,129,135,150,156,177,183
 Svc/Ccsds/CfdpManager/Types/NakPdu.hpp         6       6   100%
-Svc/Ccsds/CfdpManager/Types/PduBase.hpp        3       3   100%
+Svc/Ccsds/CfdpManager/Types/PduBase.hpp        7       7   100%
 Svc/Ccsds/CfdpManager/Types/PduHeader.cpp
-                                             162     150    92%   57,89,134,140,156,162,167,172,185,205,212,238
+                                             162     154    95%   57,134,140,156,162,167,172,185
 Svc/Ccsds/CfdpManager/Types/PduHeader.hpp
                                                9       9   100%
 Svc/Ccsds/CfdpManager/Types/Tlv.cpp          122     109    89%   88,95,104,112,127,135,154,171,226,243-244,248-249
@@ -43,5 +43,5 @@ Svc/Ccsds/CfdpManager/Types/Types.hpp          1       1   100%
 Svc/Ccsds/CfdpManager/Utils.cpp               50      46    92%   105-106,109-110
 Svc/Ccsds/CfdpManager/Utils.hpp                4       4   100%
 ------------------------------------------------------------------------------
-TOTAL                                       3721    3414    91%
+TOTAL                                       3726    3471    93%
 ------------------------------------------------------------------------------

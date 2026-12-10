@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-09 21:20:38</td>
+      <td>2026-12-10 21:13:31</td>
     </tr>
   </table>
 </div>
@@ -40,14 +40,14 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>19</td>
-      <td>19</td>
+      <td>25</td>
+      <td>25</td>
       <td class="coverage-high">100.0%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>13</td>
-      <td>13</td>
+      <td>16</td>
+      <td>16</td>
       <td class="coverage-high">100.0%</td>
     </tr>
     <tr>
@@ -70,17 +70,20 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l1440">Fw::ExternalSerializeBuffer::~ExternalSerializeBuffer() (line 1440)</a></td><td>called 8 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1440">Fw::ExternalSerializeBuffer::~ExternalSerializeBuffer() (line 1440)</a></td><td>called 28428 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1496">Fw::ExternalSerializeBufferWithDataCopy::ExternalSerializeBufferWithDataCopy(unsigned char*, unsigned long) (line 1496)</a></td><td>called 3757 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1525">Fw::ExternalSerializeBufferWithDataCopy::operator=(Fw::LinearBufferBase&amp;) (line 1525)</a></td><td>called 3757 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1508">Fw::ExternalSerializeBufferWithDataCopy::~ExternalSerializeBufferWithDataCopy() (line 1508)</a></td><td>called 3757 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l1553">Fw::ExternalSerializeBufferWithMemberCopy::ExternalSerializeBufferWithMemberCopy(unsigned char*, unsigned long) (line 1553)</a></td><td>called 2 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l1588">Fw::ExternalSerializeBufferWithMemberCopy::operator=(Fw::ExternalSerializeBufferWithMemberCopy const&amp;) (line 1588)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l1565">Fw::ExternalSerializeBufferWithMemberCopy::~ExternalSerializeBufferWithMemberCopy() (line 1565)</a></td><td>called 2 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l1201">Fw::LinearBufferBase::getBuffAddr() (line 1201)</a></td><td>called 3 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l1210">Fw::LinearBufferBase::getBuffAddr() const (line 1210)</a></td><td>called 2 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l1164">Fw::LinearBufferBase::getCapacity() const (line 1164)</a></td><td>called 17 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1201">Fw::LinearBufferBase::getBuffAddr() (line 1201)</a></td><td>called 1945 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1210">Fw::LinearBufferBase::getBuffAddr() const (line 1210)</a></td><td>called 16998 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1164">Fw::LinearBufferBase::getCapacity() const (line 1164)</a></td><td>called 60292 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l1390">Fw::LinearBufferBase::getDeserLoc() const (line 1390)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l1389">Fw::LinearBufferBase::getSerLoc() const (line 1389)</a></td><td>called 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l1396">Fw::LinearBufferBase::setBuffAddrInternal(unsigned char*) (line 1396)</a></td><td>called 23 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l1397">Fw::LinearBufferBase::setCapacityInternal(unsigned long) (line 1397)</a></td><td>called 23 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1396">Fw::LinearBufferBase::setBuffAddrInternal(unsigned char*) (line 1396)</a></td><td>called 56865 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l1397">Fw::LinearBufferBase::setCapacityInternal(unsigned long) (line 1397)</a></td><td>called 56865 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l1392">Fw::LinearBufferBase::setDeserLoc(unsigned long) (line 1392)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l1391">Fw::LinearBufferBase::setSerLoc(unsigned long) (line 1391)</a></td><td>called 1 time</td><td>100.0%</td></tr>
   </table>
@@ -8241,7 +8244,7 @@
       <td class="lineno"><a id="l1164" href="#l1164">1164</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">17</td>
+      <td class="linecount coveredLine">60292</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Serializable</span><span class="o">::</span><span class="n">SizeType</span><span class="w"> </span><span class="nf">getCapacity</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_capacity</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -8500,7 +8503,7 @@
       <td class="lineno"><a id="l1201" href="#l1201">1201</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
+      <td class="linecount coveredLine">1945</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="nf">getBuffAddr</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_buffAddr</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -8563,7 +8566,7 @@
       <td class="lineno"><a id="l1210" href="#l1210">1210</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2</td>
+      <td class="linecount coveredLine">16998</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="nf">getBuffAddr</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_buffAddr</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -9865,14 +9868,14 @@
       <td class="lineno"><a id="l1396" href="#l1396">1396</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">23</td>
+      <td class="linecount coveredLine">56865</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">setBuffAddrInternal</span><span class="p">(</span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">addr</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_buffAddr</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">addr</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1397" href="#l1397">1397</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">23</td>
+      <td class="linecount coveredLine">56865</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="nf">setCapacityInternal</span><span class="p">(</span><span class="n">Serializable</span><span class="o">::</span><span class="n">SizeType</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_capacity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">capacity</span><span class="p">;</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -10173,7 +10176,7 @@
       <td class="lineno"><a id="l1440" href="#l1440">1440</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">16</td>
+      <td class="linecount coveredLine">56856</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">~</span><span class="n">ExternalSerializeBuffer</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -10565,15 +10568,15 @@
       <td class="lineno"><a id="l1496" href="#l1496">1496</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">ExternalSerializeBufferWithDataCopy</span><span class="p">(</span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">buffPtr</span><span class="p">,</span><span class="w"> </span><span class="n">Serializable</span><span class="o">::</span><span class="n">SizeType</span><span class="w"> </span><span class="n">size</span><span class="p">)</span></td>
+      <td class="linecount coveredLine">3757</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">ExternalSerializeBufferWithDataCopy</span><span class="p">(</span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">buffPtr</span><span class="p">,</span><span class="w"> </span><span class="n">Serializable</span><span class="o">::</span><span class="n">SizeType</span><span class="w"> </span><span class="n">size</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1497" href="#l1497">1497</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="n">ExternalSerializeBuffer</span><span class="p">(</span><span class="n">buffPtr</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
+      <td class="linecount coveredLine">3757</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="o">:</span><span class="w"> </span><span class="n">ExternalSerializeBuffer</span><span class="p">(</span><span class="n">buffPtr</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1498" href="#l1498">1498</a></td>
@@ -10649,8 +10652,8 @@
       <td class="lineno"><a id="l1508" href="#l1508">1508</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="o">~</span><span class="n">ExternalSerializeBufferWithDataCopy</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span></td>
+      <td class="linecount coveredLine">7514</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="o">~</span><span class="n">ExternalSerializeBufferWithDataCopy</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1509" href="#l1509">1509</a></td>
@@ -10768,22 +10771,22 @@
       <td class="lineno"><a id="l1525" href="#l1525">1525</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">ExternalSerializeBufferWithDataCopy</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="n">LinearBufferBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">3757</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">ExternalSerializeBufferWithDataCopy</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="n">LinearBufferBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">src</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1526" href="#l1526">1526</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">LinearBufferBase</span><span class="o">::</span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="n">src</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">3757</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">LinearBufferBase</span><span class="o">::</span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="n">src</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1527" href="#l1527">1527</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount "></td>
-      <td class="src "><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="k">this</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">3757</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="k">this</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l1528" href="#l1528">1528</a></td>
