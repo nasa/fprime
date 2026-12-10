@@ -5,7 +5,7 @@ module TestDictionaryCheck {
   deployment topology TestDictionaryCheck {
     instance rateGroup
 
-    # 3 memberships, 2 channels listed in packets, 3 omitted channels
+    # 3 memberships, 2 channels listed in packets, 4 omitted channels
     telemetry packets TestPackets {
       packet First id 1 group 1 {
         rateGroup.MaxCycleTime
@@ -16,6 +16,7 @@ module TestDictionaryCheck {
       }
     } omit {
       rateGroup.CycleCount
+      rateGroup.CycleSlips
       rateGroup.PortCycleTime
       rateGroup.PortCycleTimeHWM
     }

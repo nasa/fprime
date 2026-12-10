@@ -151,6 +151,15 @@ TEST_F(PassiveRateGroupTestFixture, RandomRulesSparselyConnected) {
     tester.runRandomRules(2000, 3);
 }
 
+TEST_F(PassiveRateGroupTestFixture, CycleSlips) {
+    Svc::PassiveRateGroup impl("PassiveRateGroup");
+    Svc::PassiveRateGroupTester tester(impl);
+
+    configureAndConnect(impl, tester, 0, Os::RAWTIME_DEFAULT, true);
+
+    tester.runCycleSlipTest();
+}
+
 int main(int argc, char* argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
