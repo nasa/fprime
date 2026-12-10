@@ -72,11 +72,12 @@ void DpDemo ::run_handler(FwIndexType portNum, U32 context) {
                                                                 Fw::String("2 - String array element 1")}))}));
         this->dpContainer.serializeRecord_EnumArrayRecord(
             DpDemo_EnumArray({DpDemo_ColorEnum::RED, DpDemo_ColorEnum::GREEN, DpDemo_ColorEnum::BLUE}));
+        const DpDemo_U32Array u32ArrayLow({1, 2, 3, 4, 5});
+        const DpDemo_U32Array u32ArrayHigh({6, 7, 8, 9, 10});
+        const DpDemo_F32Array f32Array({4.4f, 5.5f, 6.6f});
         this->dpContainer.serializeRecord_StructWithEverythingRecord(DpDemo_StructWithEverything(
-            -1, 2.5, Fw::String("String Member"), false, this->selectedColor,
-            {DpDemo_U32Array({1, 2, 3, 4, 5}), DpDemo_U32Array({6, 7, 8, 9, 10})}, DpDemo_F32Array({4.4f, 5.5f, 6.6f}),
-            DpDemo_U32Array({6, 7, 8, 9, 10}),
-            DpDemo_EnumArray({DpDemo_ColorEnum::RED, DpDemo_ColorEnum::GREEN, DpDemo_ColorEnum::BLUE}),
+            -1, 2.5, Fw::String("String Member"), false, this->selectedColor, {u32ArrayLow, u32ArrayHigh}, f32Array,
+            u32ArrayHigh, DpDemo_EnumArray({DpDemo_ColorEnum::RED, DpDemo_ColorEnum::GREEN, DpDemo_ColorEnum::BLUE}),
             DpDemo_StringArray({Fw::String("String array element 0"), Fw::String("String array element 1")}),
             DpDemo_BooleanArray({true, false}),
             DpDemo_StructWithStringMembers(
