@@ -648,6 +648,8 @@ Fw::CmdResponse TlmPacketizer::toCmdResponse(PacketStatus status) {
 }
 
 Svc::TlmSendConfig TlmPacketizer::effectiveConfig(FwIndexType section, FwChanIdType pkt) const {
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
     const FwSizeType sectionIndex = static_cast<FwSizeType>(section);
     // Start from the group policy, then copy in the fields the packet overrides
     Svc::TlmSendConfig effective = this->m_groupConfigs[sectionIndex][this->m_fillBuffers[pkt].level];

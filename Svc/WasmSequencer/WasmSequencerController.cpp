@@ -208,6 +208,8 @@ struct WasmFileReader {
     explicit WasmFileReader(Os::File& loadFile) : m_loadFile(loadFile) {}
 
     spacewasm_read_result_t readChunk(const U8** outBuf, std::size_t* outLen) {
+        FW_ASSERT(outBuf != nullptr);
+        FW_ASSERT(outLen != nullptr);
         FwSizeType size = sizeof(this->m_readBuf);
         const Os::File::Status status = this->m_loadFile.read(this->m_readBuf, size);
 
