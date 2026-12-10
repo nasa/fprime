@@ -9,26 +9,38 @@
 #include "STest/Random/Random.hpp"
 
 TEST(Nominal, Logging) {
+    REQUIREMENT("ISF-ATL-001");
+    REQUIREMENT("ISF-ATL-002");
+    REQUIREMENT("ISF-ATL-003");
+    REQUIREMENT("ISF-ATL-005");
     Svc::ActiveTextLoggerTester tester;
     tester.runNominalTest();
 }
 
 TEST(Nominal, WorkstationTime) {
+    REQUIREMENT("ISF-ATL-001");
     Svc::ActiveTextLoggerTester tester;
     tester.testWorkstationTimestamp();
 }
 
 TEST(OffNominal, FileHandling) {
+    REQUIREMENT("ISF-ATL-002");
+    REQUIREMENT("ISF-ATL-004");
+    REQUIREMENT("ISF-ATL-005");
+    REQUIREMENT("ISF-ATL-006");
     Svc::ActiveTextLoggerTester tester;
     tester.runOffNominalTest();
 }
 
 TEST(Filtering, SeverityFilter) {
+    REQUIREMENT("ISF-ATL-007");
+    REQUIREMENT("ISF-ATL-008");
     Svc::ActiveTextLoggerTester tester;
     tester.testSeverityFilter();
 }
 
 TEST(Filtering, DiagnosticDisabled) {
+    REQUIREMENT("ISF-ATL-007");
     Svc::ActiveTextLoggerTester tester;
     tester.testSeverityFilterDiagnosticDisabled();
 }

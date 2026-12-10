@@ -6,18 +6,23 @@
 
 #include "AbstractState.hpp"
 #include "DpCompressProcTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
 #include "STest/STest/Random/Random.hpp"
 #include "Svc/DpCompressProc/test/ut/Rules/Testers.hpp"
 
 TEST(OffNominal, BufferSmallerThanMinPacketSize) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     Svc::Testers::procRequest.testState.test_undersized_buffer();
 }
 
 TEST(OffNominal, BufferTooLargeForRecordSize) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     Svc::Testers::procRequest.testState.test_oversized_buffer();
 }
 
 TEST(Nominal, Compressible) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {Svc::AbstractState::Chunk(Svc::AbstractState::COMPRESSED, 0xA5),
                                                      Svc::AbstractState::Chunk(Svc::AbstractState::COMPRESSED, 0x55),
@@ -29,6 +34,7 @@ TEST(Nominal, Compressible) {
 }
 
 TEST(Nominal, Disabled) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {Svc::AbstractState::Chunk(Svc::AbstractState::COMPRESSED, 0xA5),
                                                      Svc::AbstractState::Chunk(Svc::AbstractState::COMPRESSED, 0x55),
@@ -40,6 +46,8 @@ TEST(Nominal, Disabled) {
 }
 
 TEST(Nominal, MinimalCompressible) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {
         Svc::AbstractState::Chunk(Svc::AbstractState::MINIMAL_COMPRESSED, 0xA5),
@@ -52,6 +60,8 @@ TEST(Nominal, MinimalCompressible) {
 }
 
 TEST(Nominal, MinimalCompressibleMixed) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {
         Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0xA5),
@@ -65,6 +75,8 @@ TEST(Nominal, MinimalCompressibleMixed) {
 }
 
 TEST(Nominal, MaximalCompressible) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {
         Svc::AbstractState::Chunk(Svc::AbstractState::MAXIMAL_COMPRESSED, 0xA5),
@@ -76,6 +88,7 @@ TEST(Nominal, MaximalCompressible) {
 }
 
 TEST(Nominal, Uncompressible) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0xA5),
                                                      Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0x55),
@@ -87,6 +100,8 @@ TEST(Nominal, Uncompressible) {
 }
 
 TEST(Nominal, MixedFirstCompressible) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {Svc::AbstractState::Chunk(Svc::AbstractState::COMPRESSED, 0xA5),
                                                      Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0x55),
@@ -97,6 +112,8 @@ TEST(Nominal, MixedFirstCompressible) {
 }
 
 TEST(Nominal, MixedFirstUncompressible) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const FwSizeType chunk_size = 4096;
     std::vector<Svc::AbstractState::Chunk> chunks = {Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0xA5),
                                                      Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0xA4),
@@ -109,6 +126,7 @@ TEST(Nominal, MixedFirstUncompressible) {
 }
 
 TEST(Nominal, FailureHelper) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     const char* chunk_str = "MUUMMMUMMUMMCUUXUUUXXCCCCCCCCCXCMCMMUCUMMXXXUXMCUCCCUUXCXXXUXC";
     // const char* chunk_str = "MUUMMMUMMUMM";
     // const char* chunk_str = "MUUM";
@@ -127,6 +145,8 @@ TEST(Nominal, FailureHelper) {
 }
 
 TEST(Nominal, Random) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
     const int iterations = 10000;
 
     // Max FwSizeStoreType is U16 so the total container size

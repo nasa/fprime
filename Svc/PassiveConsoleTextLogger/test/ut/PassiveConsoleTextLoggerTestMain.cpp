@@ -3,16 +3,21 @@
 #include "STest/Random/Random.hpp"
 
 TEST(Filtering, SeverityFilter) {
+    REQUIREMENT("ISF-PTL-001");
+    REQUIREMENT("ISF-PTL-002");
     Svc::PassiveConsoleTextLoggerTester tester;
     tester.testSeverityFilter();
 }
 
 TEST(Filtering, FatalNeverFiltered) {
+    REQUIREMENT("ISF-PTL-003");
     Svc::PassiveConsoleTextLoggerTester tester;
     tester.testSeverityFilterFatalNeverFiltered();
 }
 
 TEST(Filtering, DisableAll) {
+    REQUIREMENT("ISF-PTL-002");
+    REQUIREMENT("ISF-PTL-003");
     Svc::PassiveConsoleTextLoggerTester tester;
     tester.testSeverityFilterDisableAll();
 }

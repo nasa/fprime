@@ -9,16 +9,19 @@
 #include "STest/Random/Random.hpp"
 
 TEST(Nominal, testReadFile) {
+    REQUIREMENT("FileWorker-001");
     Svc::FileWorkerTester tester;
     tester.testReadFile();
 }
 
 TEST(Nominal, testCancel) {
+    REQUIREMENT("FileWorker-004");
     Svc::FileWorkerTester tester;
     tester.testCancel();
 }
 
 TEST(Nominal, testFileError) {
+    REQUIREMENT("FileWorker-001");
     Svc::FileWorkerTester tester;
     tester.testFileError();
 }
@@ -29,46 +32,57 @@ TEST(Nominal, testVerify) {
 }
 
 TEST(Nominal, testTransfer) {
+    REQUIREMENT("FileWorker-001");
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testTransfer();
 }
 
 TEST(Nominal, testWriting) {
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testWriting();
 }
 
 TEST(Nominal, testWritingOffset) {
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testWritingOffset();
 }
 
 TEST(Nominal, testWriteZeroLength) {
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testWriteZeroLength();
 }
 
 TEST(Nominal, testAppending) {
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testAppending();
 }
 
 TEST(Nominal, testWriteReadRoundTrip) {
+    REQUIREMENT("FileWorker-001");
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testWriteReadRoundTrip();
 }
 
 TEST(Nominal, testWriteTruncatesExisting) {
+    REQUIREMENT("FileWorker-002");
     Svc::FileWorkerTester tester;
     tester.testWriteTruncatesExisting();
 }
 
 TEST(Nominal, testTimeout) {
+    REQUIREMENT("FileWorker-001");
     Svc::FileWorkerTester tester;
     tester.testTimeout();
 }
 
 TEST(Nominal, testPathTooLong) {
+    REQUIREMENT("FileWorker-005");
     Svc::FileWorkerTester tester;
     tester.testPathTooLong();
 }

@@ -101,6 +101,7 @@ TEST(ParameterDbTest, NominalFileLoadTest) {
 }
 
 TEST(ParameterDbTest, PrmMissingExtraParamsTest) {
+    REQUIREMENT("PRMDB-002");
     TEST_CASE(105.2.1, "Missing and too many parameters test");
     COMMENT("Attempt to read a nonexistent parameter and write too many parameters");
 
@@ -122,6 +123,7 @@ TEST(ParameterDbTest, PrmMissingExtraParamsTest) {
 }
 
 TEST(ParameterDbTest, PrmFileReadError) {
+    REQUIREMENT("PRMDB-001");
     TEST_CASE(105.2.2, "File read errors");
     COMMENT("Induce errors at various stages of reading the file");
 
@@ -143,6 +145,7 @@ TEST(ParameterDbTest, PrmFileReadError) {
 }
 
 TEST(ParameterDbTest, PrmFileWriteError) {
+    REQUIREMENT("PRMDB-004");
     TEST_CASE(105.2.3, "File write errors");
     COMMENT("Induce errors at various stages of writing the file");
 
@@ -215,6 +218,7 @@ TEST(ParameterDbTest, PrmDbCommitTest) {
 }
 
 TEST(ParameterDbTest, PrmDbFileLoadNominal) {
+    REQUIREMENT("PRMDB-001");
     Svc::PrmDbImpl impl("PrmDbImpl");
 
     impl.init(10, 0);
@@ -232,6 +236,7 @@ TEST(ParameterDbTest, PrmDbFileLoadNominal) {
 }
 
 TEST(ParameterDbTest, PrmDbFileLoadWithErrors) {
+    REQUIREMENT("PRMDB-001");
     Svc::PrmDbImpl impl("PrmDbImpl");
 
     impl.init(10, 0);
@@ -249,6 +254,7 @@ TEST(ParameterDbTest, PrmDbFileLoadWithErrors) {
 }
 
 TEST(ParameterDbTest, PrmFileLoadIllegalActions) {
+    REQUIREMENT("PRMDB-001");
     Svc::PrmDbImpl impl("PrmDbImpl");
 
     impl.init(10, 0);
@@ -266,6 +272,7 @@ TEST(ParameterDbTest, PrmFileLoadIllegalActions) {
 }
 
 TEST(ParameterDbTest, PrmFileLoadEmptyFileName) {
+    REQUIREMENT("PRMDB-005");
     Svc::PrmDbImpl impl("PrmDbImpl");
 
     impl.init(10, 0);
@@ -283,6 +290,7 @@ TEST(ParameterDbTest, PrmFileLoadEmptyFileName) {
 }
 
 TEST(ParameterDbTest, PrmFileLoadSandboxViolation) {
+    REQUIREMENT("PRMDB-001");
     Svc::PrmDbImpl impl("PrmDbImpl");
 
     impl.init(10, 0);
@@ -299,6 +307,7 @@ TEST(ParameterDbTest, PrmFileLoadSandboxViolation) {
 }
 
 TEST(ParameterDbTest, PrmShorterSaveDoesNotCorrupt) {
+    REQUIREMENT("PRMDB-004");
     Svc::PrmDbImpl impl("PrmDbImpl");
 
     impl.init(10, 0);

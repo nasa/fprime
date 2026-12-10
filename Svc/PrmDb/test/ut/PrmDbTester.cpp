@@ -36,7 +36,7 @@ void PrmDbTester::runNominalPopulate() {
     // send it to the database
     static bool pdb003 = false;
     if (not pdb003) {
-        REQUIREMENT("PDB-003");
+        REQUIREMENT("PRMDB-003");
         pdb003 = true;
     }
 
@@ -53,7 +53,7 @@ void PrmDbTester::runNominalPopulate() {
 
     static bool pdb002 = false;
     if (not pdb002) {
-        REQUIREMENT("PDB-002");
+        REQUIREMENT("PRMDB-002");
         pdb002 = true;
     }
 
@@ -122,7 +122,7 @@ void PrmDbTester::runNominalSaveFile() {
 
     static bool pdb004 = false;
     if (not pdb004) {
-        REQUIREMENT("PDB-004");
+        REQUIREMENT("PRMDB-004");
         pdb004 = true;
     }
 
@@ -148,7 +148,7 @@ void PrmDbTester::runNominalLoadFile() {
 
     static bool pdb001 = false;
     if (not pdb001) {
-        REQUIREMENT("PDB-001");
+        REQUIREMENT("PRMDB-001");
         pdb001 = true;
     }
 

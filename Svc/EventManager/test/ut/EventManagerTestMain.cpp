@@ -58,6 +58,7 @@ TEST(EventManagerTest, NominalEventSend) {
 }
 
 TEST(EventManagerTest, FilteredEventSend) {
+    REQUIREMENT("AL-002");
     TEST_CASE(100.1.2, "Nominal Event Filtering");
 
     Svc::EventManager impl("EventManager");
@@ -92,6 +93,7 @@ TEST(EventManagerTest, FilterIdTest) {
 }
 
 TEST(EventManagerTest, FilterDumpTest) {
+    REQUIREMENT("AL-003");
     TEST_CASE(100.1.3, "Dump filter values");
 
     Svc::EventManager impl("EventManager");
@@ -109,6 +111,8 @@ TEST(EventManagerTest, FilterDumpTest) {
 }
 
 TEST(EventManagerTest, InvalidCommands) {
+    REQUIREMENT("AL-002");
+    REQUIREMENT("AL-003");
     TEST_CASE(100.2.1, "Off-Nominal Invalid Commands");
 
     Svc::EventManager impl("EventManager");

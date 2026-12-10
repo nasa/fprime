@@ -3,8 +3,10 @@
 // ----------------------------------------------------------------------
 
 #include "FileDownlinkTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
 
 TEST(FileDownlink, Downlink) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.downlink();
 }
@@ -15,6 +17,7 @@ TEST(FileDownlink, FileOpenError) {
 }
 
 TEST(FileDownlink, CancelDownlink) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.cancelDownlink();
 }
@@ -25,21 +28,27 @@ TEST(FileDownlink, CancelInIdleMode) {
 }
 
 TEST(FileDownlink, DownlinkPartial) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.downlinkPartial();
 }
 
 TEST(FileDownlink, DownlinkPartialOffsetLengthOverflow) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.downlinkPartialOffsetLengthOverflow();
 }
 
 TEST(FileDownlink, SendDataPacketRejectsExhaustedRange) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.sendDataPacketRejectsExhaustedRange();
 }
 
 TEST(FileDownlink, SendFilePort) {
+    REQUIREMENT("FD-001");
+    REQUIREMENT("FD-002");
+    REQUIREMENT("FD-003");
     Svc::FileDownlinkTester tester;
     tester.sendFilePort();
 }

@@ -6,6 +6,7 @@
 #include <atomic>
 #include <thread>
 #include "Fw/FPrimeBasicTypes.hpp"
+#include "Fw/Test/UnitTest.hpp"
 #include "Fw/Types/String.hpp"
 #include "Os/Generic/LocklessPriorityQueue.hpp"
 #include "Os/Queue.hpp"
@@ -107,6 +108,7 @@ void consumer_worker(ConcurrentTestState* state) {
 //! reorder messages in a way that violates priority ordering. This test relies on real OS
 //! threads to exercise the lockless state machine.
 TEST(LocklessConcurrent, MultiProducerMultiConsumer) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     ConcurrentTestState state;
     Fw::String name("concurrent-test");
     ASSERT_EQ(state.queue.create(0, name, CONCURRENT_DEPTH, CONCURRENT_MESSAGE_SIZE),
@@ -145,6 +147,7 @@ TEST(LocklessConcurrent, MultiProducerMultiConsumer) {
 //! before the READY publish; this test asserts the invariant `available <= depth` holds
 //! throughout the run (a wrapped value of ~0u would trivially violate it).
 TEST(LocklessConcurrent, AvailableNeverWraps) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr FwSizeType WRAP_DEPTH = 8;
     constexpr U32 WRAP_PRODUCERS = 4;
     constexpr U32 WRAP_CONSUMERS = 4;
@@ -233,6 +236,7 @@ TEST(LocklessConcurrent, AvailableNeverWraps) {
 //! must drain in non-increasing priority order. (Concurrent-drain and FIFO-tiebreak coverage
 //! live in the TSan adversarial suite.)
 TEST(LocklessConcurrent, PriorityOrderSingleProducer) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
     constexpr FwSizeType DEPTH = 32;
     constexpr FwSizeType MESSAGE_SIZE = sizeof(U32);
     constexpr U32 BATCHES = 200;
@@ -272,6 +276,7 @@ TEST(LocklessConcurrent, PriorityOrderSingleProducer) {
 //! touch any memory). This guards against the static-destruction-order fault described in
 //! the SDD §12.1.
 TEST(LocklessLifetime, DestructWithoutCreate) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     {
         QueueUnderTest queue;
         // No create(), no teardown(): the queue object simply leaves scope. The destructor
@@ -286,6 +291,7 @@ TEST(LocklessLifetime, DestructWithoutCreate) {
 //! the destructor performs no further work. Tests run under ASan/UBSan/LSan; if the
 //! destructor were to free resources it would double-free the slot pool.
 TEST(LocklessLifetime, CreateTeardownDestruct) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     {
         QueueUnderTest queue;
         Fw::String name("lifetime-test");
@@ -299,6 +305,7 @@ TEST(LocklessLifetime, CreateTeardownDestruct) {
 //! Validate that `teardown()` is idempotent: calling it twice on the same queue must not
 //! double-free or otherwise misbehave.
 TEST(LocklessLifetime, TeardownIsIdempotent) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     QueueUnderTest queue;
     Fw::String name("idempotent-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -310,6 +317,7 @@ TEST(LocklessLifetime, TeardownIsIdempotent) {
 
 //! Validate that an oversized send is rejected with SIZE_MISMATCH and leaves the queue empty.
 TEST(LocklessLifetime, OversizedSendRejected) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     QueueUnderTest queue;
     Fw::String name("oversize-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -323,6 +331,7 @@ TEST(LocklessLifetime, OversizedSendRejected) {
 //! Validate the delegate-level oversized-send check directly (the Os::Queue wrapper performs
 //! its own size check before delegating, so this path is otherwise unreachable).
 TEST(LocklessLifetime, OversizedSendRejectedAtDelegate) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("oversize-delegate-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -335,6 +344,7 @@ TEST(LocklessLifetime, OversizedSendRejectedAtDelegate) {
 
 //! Validate that a zero-size message round-trips: no payload copy, size 0 and priority intact.
 TEST(LocklessLifetime, ZeroSizeMessage) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("zero-size-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -354,6 +364,7 @@ TEST(LocklessLifetime, ZeroSizeMessage) {
 //! Validate the getMessagesAvailable() receivable-count contract: counts track
 //! sends/receives exactly, and the high-water mark reflects peak occupancy.
 TEST(LocklessLifetime, MessagesAvailableTracksReceivableCount) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("available-count-test");
     ASSERT_EQ(queue.create(0, name, 4, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -387,6 +398,7 @@ int main(int argc, char** argv) {
 
 //! Validate that an undersized receive buffer returns SIZE_MISMATCH and leaves the message queued.
 TEST(LocklessLifetime, ReceiveTooSmallReportsSizeMismatch) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     Os::Generic::LocklessPriorityQueue queue;
     Fw::String name("receive-too-small");
     const U8 message[sizeof(U32)] = {1, 2, 3, 4};

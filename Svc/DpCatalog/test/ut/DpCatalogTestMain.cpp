@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <list>
 #include "DpCatalogTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
 #include "STest/Random/Random.hpp"
 
 TEST(NominalManual, initTest) {
@@ -16,26 +17,41 @@ TEST(NominalManual, initTest) {
 }
 
 TEST(NominalManual, TreeTestManual1) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_TreeTestManual1();
 }
 
 TEST(NominalManual, TreeTestManual2) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_TreeTestManual2();
 }
 
 TEST(NominalManual, TreeTestManual3) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_TreeTestManual3();
 }
 
 TEST(NominalManual, TreeTestManual5) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_TreeTestManual5();
 }
 
 TEST(NominalManual, TreeTestRandom) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_TreeTestRandomPriority();
     tester.test_TreeTestRandomTime();
@@ -44,11 +60,18 @@ TEST(NominalManual, TreeTestRandom) {
 }
 
 TEST(NominalManual, TreeTestRandomTransmitted) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_TreeTestRandomTransmitted();
 }
 
 TEST(NominalManual, OneDp) {
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-005");
+    REQUIREMENT("SVC-DPCAT-006");
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     Fw::FileNameString dir;
     dir = "./DpTest_OneDp";
@@ -66,11 +89,17 @@ TEST(NominalManual, OneDp) {
 }
 
 TEST(NominalManual, StateFileSkipsTransmitted) {
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.stateFileSkipsTransmitted();
 }
 
 TEST(NominalManual, FiveDp) {
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-005");
+    REQUIREMENT("SVC-DPCAT-006");
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     Fw::FileNameString dirs[2];
     dirs[0] = "./DpTest_FiveDp_1";
@@ -118,6 +147,9 @@ TEST(NominalManual, FiveDp) {
 }
 
 TEST(NominalManual, TwoDp_OneNotify) {
+    REQUIREMENT("SVC-DPCAT-009");
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     Fw::FileNameString dir;
     dir = "./DpTest_TwoDp";
@@ -143,6 +175,9 @@ TEST(NominalManual, TwoDp_OneNotify) {
 }
 
 TEST(NominalManual, SixDp_ThreeNotify) {
+    REQUIREMENT("SVC-DPCAT-009");
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     Fw::FileNameString dirs[2];
     dirs[0] = "./DpTest_SixDp_1";
@@ -197,6 +232,7 @@ TEST(NominalManual, SixDp_ThreeNotify) {
 }
 
 TEST(NominalManual, SixDp_ThreeStop) {
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     Fw::FileNameString dirs[2];
     dirs[0] = "./DpTest_SixDp_1";
@@ -251,6 +287,7 @@ TEST(NominalManual, SixDp_ThreeStop) {
 }
 
 TEST(NominalManual, TwoDp_OneStop) {
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     Fw::FileNameString dir;
     dir = "./DpTest_TwoDp";
@@ -276,21 +313,32 @@ TEST(NominalManual, TwoDp_OneStop) {
 }
 
 TEST(NominalManual, RandomDp) {
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
+    REQUIREMENT("SVC-DPCAT-006");
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     tester.test_RandomDp();
 }
 
 TEST(NominalManual, XmitBeforeInit) {
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     tester.test_XmitBeforeInit();
 }
 
 TEST(NominalManual, StopWarn) {
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     tester.test_StopWarn();
 }
 
 TEST(NominalManual, CompareEntries) {
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
     Svc::DpCatalogTester tester;
     tester.test_CompareEntries();
 }
@@ -301,201 +349,252 @@ TEST(NominalManual, PingIn) {
 }
 
 TEST(NominalManual, BadFileDone) {
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.test_BadFileDone();
 }
 
 TEST(NominalManual, StaleFileDoneAfterStopBuild) {
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.test_StaleFileDoneAfterStopBuild();
 }
 
 TEST(NominalManual, StaleFileDoneAfterClear) {
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.test_StaleFileDoneAfterClear();
 }
 
 TEST(NominalManual, LateFileDoneNotAppliedToNewSend) {
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.test_LateFileDoneNotAppliedToNewSend();
 }
 
 TEST(NominalManual, StopRecordsInFlightCompletion) {
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.test_StopRecordsInFlightCompletion();
 }
 
 TEST(NominalManual, StartAfterStopResumesInFlight) {
+    REQUIREMENT("SVC-DPCAT-005");
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     tester.test_StartAfterStopResumesInFlight();
 }
 
 TEST(NominalManual, StopThenErrorCompletion) {
+    REQUIREMENT("SVC-DPCAT-005");
     Svc::DpCatalogTester tester;
     tester.test_StopThenErrorCompletion();
 }
 
 TEST(OffNominal, ProcessFileInvalidDir) {
+    REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
     tester.test_ProcessFileInvalidDir();
 }
 
 TEST(OffNominal, TruncatedDpRejected) {
+    REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
     tester.test_TruncatedDpRejected();
 }
 
 TEST(OffNominal, NonCanonicalDpRejected) {
+    REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
     tester.test_NonCanonicalDpRejected();
 }
 
 TEST(OffNominal, BadHeaderHashRejected) {
+    REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
     tester.test_BadHeaderHashRejected();
 }
 
 TEST(NominalManual, NonDpFilesDoNotConsumeSlots) {
+    REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
     tester.test_NonDpFilesDoNotConsumeSlots();
 }
 
 TEST(NominalManual, XmitPriorityRangeAll) {
+    REQUIREMENT("SVC-DPCAT-014");
+    REQUIREMENT("SVC-DPCAT-016");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeAll();
 }
 
 TEST(NominalManual, XmitPriorityRangeSubset) {
+    REQUIREMENT("SVC-DPCAT-014");
+    REQUIREMENT("SVC-DPCAT-016");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeSubset();
 }
 
 TEST(NominalManual, XmitPriorityRangeBoundary) {
+    REQUIREMENT("SVC-DPCAT-014");
+    REQUIREMENT("SVC-DPCAT-016");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeBoundary();
 }
 
 TEST(OffNominal, XmitPriorityRangeInverted) {
+    REQUIREMENT("SVC-DPCAT-015");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeInverted();
 }
 
 TEST(NominalManual, XmitPriorityRangeRuntimeAdd) {
+    REQUIREMENT("SVC-DPCAT-009");
+    REQUIREMENT("SVC-DPCAT-014");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeRuntimeAdd();
 }
 
 TEST(NominalManual, XmitPriorityRangeStopThenRuntimeAdd) {
+    REQUIREMENT("SVC-DPCAT-009");
+    REQUIREMENT("SVC-DPCAT-014");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeStopThenRuntimeAdd();
 }
 
 TEST(NominalManual, XmitPriorityRangeStartAfterStopAppliesRangeToNextFile) {
+    REQUIREMENT("SVC-DPCAT-014");
     Svc::DpCatalogTester tester;
     tester.test_XmitPriorityRangeStartAfterStopAppliesRangeToNextFile();
 }
 
 TEST(NominalManual, XmitLegacyCommandSendsFullRange) {
+    REQUIREMENT("SVC-DPCAT-007");
     Svc::DpCatalogTester tester;
     tester.test_XmitLegacyCommandSendsFullRange();
 }
 
 TEST(OffNominal, MalformedFile) {
+    REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
     tester.test_MalformedFile();
 }
 
 TEST(NominalManual, InsertIntoEmptyBuiltCatalog) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertIntoEmptyBuiltCatalog();
 }
 
 TEST(NominalManual, InsertDuringTransmitInPriorityOrder) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertDuringTransmitInPriorityOrder();
 }
 
 TEST(OffNominal, InsertWhenFull) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertWhenFull();
 }
 
 TEST(OffNominal, InsertBeforeBuild) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertBeforeBuild();
 }
 
 TEST(OffNominal, InsertDuplicate) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertDuplicate();
 }
 
 TEST(NominalManual, InsertPreservesTransmittedState) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertPreservesTransmittedState();
 }
 
 TEST(NominalManual, InsertAlreadyTransmitted) {
+    REQUIREMENT("SVC-DPCAT-009");
     Svc::DpCatalogTester tester;
     tester.test_InsertAlreadyTransmitted();
 }
 
 TEST(SetPriority, Raise) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityRaise();
 }
 
 TEST(SetPriority, Lower) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityLower();
 }
 
 TEST(SetPriority, NotFound) {
+    REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityNotFound();
 }
 
 TEST(SetPriority, SameNoOp) {
+    REQUIREMENT("SVC-DPCAT-020");
     Svc::DpCatalogTester tester;
     tester.test_SetPrioritySameNoOp();
 }
 
 TEST(SetPriority, DuringXmit) {
+    REQUIREMENT("SVC-DPCAT-019");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityDuringXmit();
 }
 
 TEST(SetPriority, Persisted) {
+    REQUIREMENT("SVC-DPCAT-021");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityPersisted();
 }
 
 TEST(SetPriority, RuntimeAdd) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityRuntimeAdd();
 }
 
 TEST(SetPriority, StateFileOpenError) {
+    REQUIREMENT("SVC-DPCAT-022");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityStateFileOpenError();
 }
 
 TEST(SetPriority, StateFileFull) {
+    REQUIREMENT("SVC-DPCAT-022");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityStateFileFull();
 }
 
 TEST(SetPriority, NoStateFileTableFull) {
+    REQUIREMENT("SVC-DPCAT-022");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityNoStateFileTableFull();
 }
 
 TEST(SetPriority, NamesakeDirs) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityNamesakeDirs();
 }
 
 TEST(SetPriority, NamesakeDirsSamePriority) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_NamesakeDirsSamePriority();
 }
@@ -506,136 +605,176 @@ TEST(StateFile, SlotExhausted) {
 }
 
 TEST(StateFile, DirectoryInvalid) {
+    REQUIREMENT("SVC-DPCAT-028");
     Svc::DpCatalogTester tester;
     tester.test_LoadStateFileDirectoryInvalid();
 }
 
 TEST(SetPriority, NotInit) {
+    REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityNotInit();
 }
 
 TEST(SetPriority, SameIdByTime) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_SetPrioritySameIdByTime();
 }
 
 TEST(SetPriority, WithXmitRange) {
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-017");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityWithXmitRange();
 }
 
 TEST(DeleteDp, Nominal) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDp();
 }
 
 TEST(DeleteDp, NotFound) {
+    REQUIREMENT("SVC-DPCAT-024");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpNotFound();
 }
 
 TEST(DeleteDp, InFlight) {
+    REQUIREMENT("SVC-DPCAT-024");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpInFlight();
 }
 
 TEST(DeleteDp, StateFileReload) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpStateFileReload();
 }
 
 TEST(DeleteDp, StaleDirectory) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpStaleDirectory();
 }
 
 TEST(DeleteDp, PendingWithStateFile) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpPendingWithStateFile();
 }
 
 TEST(DeleteDp, NamesakeDirs) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpNamesakeDirs();
 }
 
 TEST(DeleteDp, RemoveError) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpRemoveError();
 }
 
 TEST(DeleteDp, StateFileWriteError) {
+    REQUIREMENT("SVC-DPCAT-011");
+    REQUIREMENT("SVC-DPCAT-023");
     Svc::DpCatalogTester tester;
     tester.test_DeleteDpStateFileWriteError();
 }
 
 TEST(NominalManual, RetransmitAfterRebuild) {
+    REQUIREMENT("SVC-DPCAT-025");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitAfterRebuild();
 }
 
 TEST(NominalManual, RetransmitPersistsAcrossRebuild) {
+    REQUIREMENT("SVC-DPCAT-025");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitPersistsAcrossRebuild();
 }
 
 TEST(NominalManual, RetransmitSameSession) {
+    REQUIREMENT("SVC-DPCAT-025");
+    REQUIREMENT("SVC-DPCAT-027");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitSameSession();
 }
 
 TEST(NominalManual, RetransmitDuringTransmit) {
+    REQUIREMENT("SVC-DPCAT-025");
+    REQUIREMENT("SVC-DPCAT-027");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitDuringTransmit();
 }
 
 TEST(NominalManual, RetransmitRemainActiveResumes) {
+    REQUIREMENT("SVC-DPCAT-025");
+    REQUIREMENT("SVC-DPCAT-027");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitRemainActiveResumes();
 }
 
 TEST(OffNominal, RetransmitRejected) {
+    REQUIREMENT("SVC-DPCAT-026");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitRejected();
 }
 
 TEST(OffNominal, RetransmitFileError) {
+    REQUIREMENT("SVC-DPCAT-026");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitFileError();
 }
 
 TEST(OffNominal, RetransmitNameError) {
+    REQUIREMENT("SVC-DPCAT-026");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitNameError();
 }
 
 TEST(OffNominal, RetransmitNoStateFileDir) {
+    REQUIREMENT("SVC-DPCAT-026");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitNoStateFileDir();
 }
 
 TEST(NominalManual, RetransmitAfterStop) {
+    REQUIREMENT("SVC-DPCAT-025");
+    REQUIREMENT("SVC-DPCAT-027");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitAfterStop();
 }
 
 TEST(NominalManual, RetransmitSecondDirectory) {
+    REQUIREMENT("SVC-DPCAT-025");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitSecondDirectory();
 }
 
 TEST(NominalManual, RetransmitFullStateFile) {
+    REQUIREMENT("SVC-DPCAT-025");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitFullStateFile();
 }
 
 TEST(NominalManual, RetransmitHeaderPriority) {
+    REQUIREMENT("SVC-DPCAT-025");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitHeaderPriority();
 }
 
 TEST(NominalManual, RetransmitWithoutRecord) {
+    REQUIREMENT("SVC-DPCAT-025");
     Svc::DpCatalogTester tester;
     tester.test_RetransmitWithoutRecord();
 }

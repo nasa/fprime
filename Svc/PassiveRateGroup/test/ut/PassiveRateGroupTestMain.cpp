@@ -18,6 +18,7 @@
 #include <Svc/PassiveRateGroup/test/ut/PassiveRateGroupTester.hpp>
 
 #include <gtest/gtest.h>
+#include "Fw/Test/UnitTest.hpp"
 
 // Test fixture for common setup/teardown
 class PassiveRateGroupTestFixture : public ::testing::Test {
@@ -98,6 +99,7 @@ TEST_F(PassiveRateGroupTestFixture, ClearStatistics) {
 }
 
 TEST_F(PassiveRateGroupTestFixture, RawTimeSourceConfiguration) {
+    REQUIREMENT("FPRIME-PRG-003");
     Svc::PassiveRateGroup impl("PassiveRateGroup");
     Svc::PassiveRateGroupTester tester(impl);
 
@@ -108,6 +110,7 @@ TEST_F(PassiveRateGroupTestFixture, RawTimeSourceConfiguration) {
 }
 
 TEST_F(PassiveRateGroupTestFixture, InitialTelemetry) {
+    REQUIREMENT("FPRIME-PRG-003");
     Svc::PassiveRateGroup impl("PassiveRateGroup");
     Svc::PassiveRateGroupTester tester(impl);
 
