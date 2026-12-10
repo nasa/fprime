@@ -18,6 +18,8 @@
 #include "Os/Mutex.hpp"
 #include "UdpGTestBase.hpp"
 
+#include <vector>
+
 #define SEND_DATA_BUFFER_SIZE 1024
 
 namespace Drv {
@@ -77,7 +79,30 @@ class UdpTester : public UdpGTestBase {
     //! Test buffer deallocation
     void test_buffer_deallocation();
 
+    //! Test the send timeout microseconds at the limit (999999) and one past the limit (1000000)
+    void test_send_timeout_boundary();
+
+    //! Test received datagrams at the receive buffer size and one byte past the receive buffer size
+    void test_receive_size_boundary();
+
+    //! Test sent datagrams at the maximum UDP payload size and one byte past it
+    void test_send_size_boundary();
+
+    //! Test receiving on an ephemeral port and replying to the sender of the last datagram
+    void test_ephemeral_receive_and_reply();
+
+    //! Test the send status when the socket was never opened
+    void test_send_unopened();
+
+    //! Test the mapping of socket receive status to the status sent on the recv port
+    void test_receive_status();
+
     // Helpers
+    //! Send a datagram to the component and check the size and contents of the buffer received by the component
+    void send_and_check_received(Drv::UdpSocket& sender,
+                                 Drv::SocketDescriptor& sender_fd,
+                                 FwSizeType datagram_size,
+                                 FwSizeType expected_size);
     void test_with_loop(U32 iterations, bool recv_thread = false, bool send_only = false);
 
     bool wait_on_change(Drv::IpSocket& socket, bool open, U32 iterations);
@@ -125,6 +150,12 @@ class UdpTester : public UdpGTestBase {
     Fw::Buffer m_data_buffer2;
     U8 m_data_storage[SEND_DATA_BUFFER_SIZE];
     std::atomic<bool> m_spinner;
+    //! When set, from_recv_handler records received buffers instead of validating against m_data_buffer
+    std::atomic<bool> m_capture;
+    //! Bytes received while capturing, protected by m_buffer_lock
+    std::vector<U8> m_captured_data;
+    //! Size of each buffer received while capturing, protected by m_buffer_lock
+    std::vector<FwSizeType> m_captured_sizes;
 };
 
 }  // end namespace Drv
