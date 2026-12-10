@@ -2924,6 +2924,34 @@ void TlmPacketizerTester ::groupSendCommandTest() {
     ASSERT_EVENTS_SIZE(0);
     ASSERT_TLM_SIZE(0);
     ASSERT_EQ(Svc::TlmSendState::SEND_ALWAYS, this->component.m_groupConfigs[0][1].get_sendState());
+    this->clearHistory();
+
+    // Invalid enumeration values: rejected, nothing changes. The command deserializer and the enumeration
+    // constructors reject these, so set the raw value and call the handlers directly. The value 3 is not an
+    // enumerator of either type, and is within the range of both raw enumerations.
+    Svc::TelemetrySection badSection;
+    badSection.e = static_cast<Svc::TelemetrySection::T>(3);
+    Svc::RateLogic badRateLogic;
+    badRateLogic.e = static_cast<Svc::RateLogic::T>(3);
+    const Svc::TelemetrySection section(Svc::TelemetrySection::REALTIME);
+    ASSERT_FALSE(badSection.isValid());
+    ASSERT_FALSE(badRateLogic.isValid());
+    this->component.ENABLE_SECTION_cmdHandler(TlmPacketizer::OPCODE_ENABLE_SECTION, 12, badSection,
+                                              Fw::Enabled::ENABLED);
+    this->component.CONFIGURE_GROUP_SEND_cmdHandler(TlmPacketizer::OPCODE_CONFIGURE_GROUP_SEND, 13, badSection, 1,
+                                                    Svc::TlmSendState::SEND_NEVER);
+    this->component.CONFIGURE_GROUP_RATES_cmdHandler(TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 14, badSection, 1,
+                                                     Svc::RateLogic::EVERY_MAX, 0, 0);
+    this->component.CONFIGURE_GROUP_RATES_cmdHandler(TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 15, section, 1,
+                                                     badRateLogic, 0, 0);
+    ASSERT_CMD_RESPONSE_SIZE(4);
+    ASSERT_CMD_RESPONSE(0, TlmPacketizer::OPCODE_ENABLE_SECTION, 12, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(1, TlmPacketizer::OPCODE_CONFIGURE_GROUP_SEND, 13, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(2, TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 14, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(3, TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 15, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_TLM_SIZE(0);
+    ASSERT_EQ(Svc::TlmSendState::SEND_ALWAYS, this->component.m_groupConfigs[0][1].get_sendState());
 }
 
 void TlmPacketizerTester ::connectPorts() {
