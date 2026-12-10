@@ -31,6 +31,7 @@ class PassiveRateGroupTester : public PassiveRateGroupGTestBase {
     void runClearStatisticsTest();
     void runRawTimeSourceTest();
     void runInitialTlmTest();
+    void runCycleSlipTest();
 
     // ----------------------------------------------------------------------
     // Rules (group: Group)
@@ -97,6 +98,8 @@ class PassiveRateGroupTester : public PassiveRateGroupGTestBase {
     U32 m_rulesPortHwm[RULES_NUM_PORTS] = {};           //!< Expected per-port high water marks since the last clear
     PassiveRateGroup_CycleTime m_rulesPortHwmReported;  //!< Last PortCycleTimeHWM written to telemetry
     U32 m_rulesNextCmdSeq = 0;                          //!< Command sequence number generator
+
+    bool m_reenterCycle;  //!< when set, the next member port call re-invokes CycleIn once
 };
 
 } /* namespace Svc */
