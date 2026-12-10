@@ -31,6 +31,20 @@ TEST(OffNominal, FatalMemoryResponse) {
     tester.testFailure(Svc::BufferRepeater::FATAL_ON_OUT_OF_MEMORY);
 }
 
+TEST(Boundary, UndersizedAllocation) {
+    COMMENT("An allocation one byte smaller than the incoming buffer is rejected, reported and returned.");
+    REQUIREMENT("BUFFER_REPEATER_04");
+    Svc::BufferRepeaterTester tester;
+    tester.testUndersizedAllocation();
+}
+
+TEST(Boundary, EmptyBuffer) {
+    COMMENT("A zero-size buffer is repeated to every output port, first through last.");
+    REQUIREMENT("BUFFER_REPEATER_01");
+    Svc::BufferRepeaterTester tester;
+    tester.testEmptyBuffer();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

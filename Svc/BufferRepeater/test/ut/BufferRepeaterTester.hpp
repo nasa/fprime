@@ -45,6 +45,14 @@ class BufferRepeaterTester : public BufferRepeaterGTestBase {
     //!
     void testFailure(BufferRepeater::BufferRepeaterFailureOption failure_option);
 
+    //! Test that allocations one byte smaller than the incoming buffer are rejected and returned
+    //!
+    void testUndersizedAllocation();
+
+    //! Test that a zero-size buffer is repeated to every output port
+    //!
+    void testEmptyBuffer();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for serial from ports
@@ -89,6 +97,8 @@ class BufferRepeaterTester : public BufferRepeaterGTestBase {
     History<U64> m_port_index_history;
     Fw::Buffer m_initial_buffer;
     bool m_failure;
+    //! Bytes by which each allocation falls short of the request
+    FwSizeType m_allocation_shortfall;
 };
 
 }  // end namespace Svc
