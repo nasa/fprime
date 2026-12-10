@@ -89,11 +89,9 @@ void FpySequencer ::RUN_ARGS_cmdHandler(FwOpcodeType opCode,               //!< 
         return;
     }
 
-    if (block == BlockState::BLOCK) {
-        // save the opCode and cmdSeq so we can respond later
-        this->m_savedOpCode = opCode;
-        this->m_savedCmdSeq = cmdSeq;
-    }
+    // save the opCode and cmdSeq so we can respond later if blocking
+    this->m_savedOpCode = opCode;
+    this->m_savedCmdSeq = cmdSeq;
 
     // Store args for pushArgsToStack action
     this->sequencer_sendSignal_cmd_RUN(FpySequencer_SequenceExecutionArgs(fileName, block, args));
@@ -149,11 +147,9 @@ void FpySequencer::RUN_VALIDATED_cmdHandler(FwOpcodeType opCode,     //!< The op
         return;
     }
 
-    if (block == BlockState::BLOCK) {
-        // save the opCode and cmdSeq so we can respond later
-        this->m_savedOpCode = opCode;
-        this->m_savedCmdSeq = cmdSeq;
-    }
+    // save the opCode and cmdSeq so we can respond later if blocking
+    this->m_savedOpCode = opCode;
+    this->m_savedCmdSeq = cmdSeq;
 
     this->sequencer_sendSignal_cmd_RUN_VALIDATED(
         FpySequencer_SequenceExecutionArgs(this->m_sequenceFilePath, block, this->m_sequenceArgs));
