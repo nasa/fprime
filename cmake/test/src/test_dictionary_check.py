@@ -247,7 +247,7 @@ def dictionary_check_build(name, **options):
     )
 
 
-# The deployment's packet set has 3 memberships, 2 channels listed in packets and 3 omitted channels
+# The deployment's packet set has 3 memberships, 2 channels listed in packets and 4 omitted channels
 FITS_BUILD_RESULT = dictionary_check_build("DICTIONARY_CHECK_FITS")
 OVER_MEMBERSHIPS_BUILD_RESULT = dictionary_check_build(
     "DICTIONARY_CHECK_OVER_MEMBERSHIPS", TEST_MAX_PACKETIZER_MEMBERSHIPS="2"
@@ -283,7 +283,7 @@ def test_stage_generates_and_compiles(DICTIONARY_CHECK_FITS):
     assert generated.exists(), f"Failed to locate {GENERATED} in build output"
     text = generated.read_text()
     assert "static constexpr FwSizeType MEMBERSHIPS = 3;" in text
-    assert "static constexpr FwSizeType CHANNELS = 5;" in text
+    assert "static constexpr FwSizeType CHANNELS = 6;" in text
     _, output = build_output(DICTIONARY_CHECK_FITS)
     assert f"{GENERATED}.o" in output
 
@@ -299,8 +299,8 @@ def test_stage_over_channels_fails(DICTIONARY_CHECK_OVER_CHANNELS):
     """With the omit list variable ON, omitted channels count toward MAX_PACKETIZER_CHANNELS"""
     return_code, output = build_output(DICTIONARY_CHECK_OVER_CHANNELS)
     assert return_code != 0
-    assert "Packet set TestPackets needs MAX_PACKETIZER_CHANNELS >= 5" in output
-    assert f"2 listed in packets + 3 omitted; {OMIT_LIST} is ON" in output
+    assert "Packet set TestPackets needs MAX_PACKETIZER_CHANNELS >= 6" in output
+    assert f"2 listed in packets + 4 omitted; {OMIT_LIST} is ON" in output
 
 
 def test_stage_omit_list_off_builds(DICTIONARY_CHECK_OMIT_LIST_OFF):
