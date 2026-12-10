@@ -343,7 +343,7 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
     this->doDispatch();
     // Check events
     if (this->abstractState.m_bufferTooSmallForDataEventCount <
-        Svc::DpWriterTester::getBufferTooSmallForDataThrottleThrottle()) {
+        Svc::DpWriterTester::getBufferTooSmallForDataEventThrottle()) {
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), static_cast<U32>(container.getPacketSize()));
         this->abstractState.m_bufferTooSmallForDataEventCount++;
@@ -394,7 +394,7 @@ void TestState ::action__BufferSendIn__BufferTooSmallForDataOverflow() {
     this->doDispatch();
     // Check events
     if (this->abstractState.m_bufferTooSmallForDataEventCount <
-        Svc::DpWriterTester::getBufferTooSmallForDataThrottleThrottle()) {
+        Svc::DpWriterTester::getBufferTooSmallForDataEventThrottle()) {
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(),

@@ -138,7 +138,7 @@ class DpWriterTester : public DpWriterGTestBase {
     static FwSizeType getInvalidHeaderThrottle() { return DpWriterComponentBase::EVENTID_INVALIDHEADER_THROTTLE; }
 
     //! Get the BufferTooSmallForData event throttle
-    static FwSizeType getBufferTooSmallForDataThrottleThrottle() {
+    static FwSizeType getBufferTooSmallForDataEventThrottle() {
         return DpWriterComponentBase::EVENTID_BUFFERTOOSMALLFORDATA_THROTTLE;
     }
 

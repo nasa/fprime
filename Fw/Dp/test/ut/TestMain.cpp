@@ -197,7 +197,7 @@ TEST(DpContainer, PacketSizeDoesNotOverflow) {
 
 TEST(DpContainer, DataHashOffsetDoesNotOverflow) {
     COMMENT("Compute the data hash offset for a data size that cannot fit in a packet.");
-    U8 packetBacking[DpContainer::MIN_PACKET_SIZE];
+    U8 packetBacking[DpContainer::MIN_PACKET_SIZE] = {};
     Fw::Buffer buffer(packetBacking, sizeof packetBacking);
     DpContainer container;
     container.setBuffer(buffer);
