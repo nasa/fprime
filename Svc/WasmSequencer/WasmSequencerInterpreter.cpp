@@ -38,7 +38,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_signalEnte
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_spin(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
-    FW_ASSERT(this->m_wasm);
+    FW_ASSERT(this->m_wasm != nullptr);
 
     Fw::ParamValid prmValid;
     const auto fuelParam = this->paramGet_INSTRUCTION_FUEL(prmValid);
@@ -273,9 +273,10 @@ void WasmSequencer ::dispatchCommand() {
     FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
 
     // Copy the com buffer from the guest memory into our memory
-    if (this->readGuestMemory(Svc::WasmSequencer_HostFunction::COMMAND, this->m_pendingHostFunction.u.command.ptr,
-                              cmd.getBuffAddr() + sizeof(FwPacketDescriptorType),
-                              this->m_pendingHostFunction.u.command.len) != Fw::Success::SUCCESS) {
+    const Fw::Success readStatus = this->readGuestMemory(
+        Svc::WasmSequencer_HostFunction::COMMAND, this->m_pendingHostFunction.u.command.ptr,
+        cmd.getBuffAddr() + sizeof(FwPacketDescriptorType), this->m_pendingHostFunction.u.command.len);
+    if (readStatus != Fw::Success::SUCCESS) {
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
@@ -366,8 +367,10 @@ void WasmSequencer ::dispatchEvent() {
               static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.event.msgLen), FW_LOG_STRING_MAX_SIZE);
     const Fw::ExternalString msg(reinterpret_cast<char*>(stringStorage), FW_LOG_STRING_MAX_SIZE + 1);
 
-    if (this->readGuestMemory(Svc::WasmSequencer_HostFunction::EVENT, this->m_pendingHostFunction.u.event.msgPtr,
-                              stringStorage, this->m_pendingHostFunction.u.event.msgLen) != Fw::Success::SUCCESS) {
+    const Fw::Success readStatus =
+        this->readGuestMemory(Svc::WasmSequencer_HostFunction::EVENT, this->m_pendingHostFunction.u.event.msgPtr,
+                              stringStorage, this->m_pendingHostFunction.u.event.msgLen);
+    if (readStatus != Fw::Success::SUCCESS) {
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
@@ -461,9 +464,10 @@ void WasmSequencer ::dispatchSerialOut() {
     const FwIndexType portNum = static_cast<FwIndexType>(this->m_pendingHostFunction.u.serialOut.index);
 
     // Copy the payload out of guest memory into our own buffer
-    if (this->readGuestMemory(Svc::WasmSequencer_HostFunction::SERIAL_OUT, this->m_pendingHostFunction.u.serialOut.ptr,
-                              this->m_serialOutBuffer.getBuffAddr(),
-                              this->m_pendingHostFunction.u.serialOut.len) != Fw::Success::SUCCESS) {
+    const Fw::Success readStatus =
+        this->readGuestMemory(Svc::WasmSequencer_HostFunction::SERIAL_OUT, this->m_pendingHostFunction.u.serialOut.ptr,
+                              this->m_serialOutBuffer.getBuffAddr(), this->m_pendingHostFunction.u.serialOut.len);
+    if (readStatus != Fw::Success::SUCCESS) {
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }

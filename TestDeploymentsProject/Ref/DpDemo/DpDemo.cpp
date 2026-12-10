@@ -115,7 +115,8 @@ void DpDemo ::Dp_cmdHandler(FwOpcodeType opCode,
         return;
     }
 
-    this->numRecords = 14;  // 14 records in current demo
+    const U32 demoRecordCount = 14;  // 14 records in current demo
+    this->numRecords = demoRecordCount;
 
     // Element counts for the variable length array records serialized below
     const FwSizeType stringArrayElements = 3;
