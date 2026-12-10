@@ -169,17 +169,18 @@ TEST_F(SandboxedFileTest, SeekAbsoluteBeyondSignedRange) {
 TEST_F(SandboxedFileTest, SeekAbsoluteAtReportedOffset) {
     constexpr FwSizeType offset = 0x80000000ULL;
 
-    Os::SandboxedFile file;
-    file.configure("/tmp/sandbox_test/");
-    auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
-    ASSERT_EQ(Os::File::OP_OK, status);
-
     // A host whose off_t cannot represent the offset reports an error status rather than
-    // asserting; this test covers the hosts where the position is representable.
+    // asserting; this test covers the hosts where the position is representable. The condition
+    // is compile-time limits only, so it is decided before any file work.
     if (static_cast<FwSizeType>(std::numeric_limits<FwSignedSizeType>::max()) < offset ||
         static_cast<FwSizeType>(std::numeric_limits<off_t>::max()) < offset) {
         GTEST_SKIP() << "off_t or FwSignedSizeType cannot represent the offset on this host";
     }
+
+    Os::SandboxedFile file;
+    file.configure("/tmp/sandbox_test/");
+    auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
+    ASSERT_EQ(Os::File::OP_OK, status);
 
     status = file.seek_absolute(offset);
 
