@@ -41,13 +41,13 @@ Tutorials walk through the essentials of F Prime development, starting with the 
 
     [View Cross-Compilation Setup Tutorial](cross-compilation.md){ .md-button .md-button--primary }
 
--   <span class="card-title">__Arduino LED Blinker__</span>
+-   <span class="card-title">__Community Hardware Tutorials__</span>
 
     ---
 
-    This project is an implementation of the F´ LED Blinker ARM Linux Tutorial which will allow you to test on Arduino-based microcontrollers using the `fprime-arduino` toolchain instead of `fprime-arm-linux`.
+    Explore community-contributed walkthroughs for building and running F Prime projects on Arduino and STM32 microcontrollers.
 
-    [View Arduino LED Blinker Tutorial](../../tutorials-arduino-led-blinker/docs/arduino-led-blinker.md){ .md-button .md-button--primary }
+    [View Community Hardware Tutorials](community-hardware/index.md){ .md-button .md-button--primary }
 
 
 </div>
