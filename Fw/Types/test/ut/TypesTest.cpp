@@ -1450,6 +1450,48 @@ TEST(TypesTest, StringTest) {
     ASSERT_EQ(es2, "ExternalString");
 }
 
+TEST(TypesTest, StringSerializeEndiannessTest) {
+    const Fw::String str("abc");
+    const FwSizeType fullLength = str.length();
+    const FwSizeType truncLength = fullLength - 1;
+    U8 expected[sizeof(FwSizeStoreType) + 3];
+    U8 actual[sizeof(FwSizeStoreType) + 3];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        // Length token in the low-order byte position for the requested byte order
+        const FwSizeType lengthLsbIndex = (mode == Fw::Endianness::LITTLE) ? 0 : sizeof(FwSizeStoreType) - 1;
+
+        // Full string: length token in the requested byte order, then the characters
+        Fw::ExternalSerializeBuffer expectedBuff(expected, sizeof(expected));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, expectedBuff.serializeFrom(static_cast<FwSizeStoreType>(fullLength), mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, expectedBuff.serializeFrom(reinterpret_cast<const U8*>(str.toChar()), fullLength,
+                                                                  Fw::Serialization::OMIT_LENGTH));
+        Fw::ExternalSerializeBuffer actualBuff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, actualBuff.serializeFrom(str, mode));
+        ASSERT_EQ(expectedBuff.getSize(), actualBuff.getSize());
+        ASSERT_EQ(0, memcmp(expected, actual, static_cast<size_t>(actualBuff.getSize())));
+        ASSERT_EQ(fullLength, actual[lengthLsbIndex]);
+
+        Fw::String roundTrip;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, actualBuff.deserializeTo(roundTrip, mode));
+        ASSERT_EQ(str, roundTrip);
+
+        // Truncated string: length token in the requested byte order, then the truncated characters
+        expectedBuff.resetSer();
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, expectedBuff.serializeFrom(static_cast<FwSizeStoreType>(truncLength), mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, expectedBuff.serializeFrom(reinterpret_cast<const U8*>(str.toChar()),
+                                                                  truncLength, Fw::Serialization::OMIT_LENGTH));
+        actualBuff.resetSer();
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, str.serializeTo(actualBuff, truncLength, mode));
+        ASSERT_EQ(expectedBuff.getSize(), actualBuff.getSize());
+        ASSERT_EQ(0, memcmp(expected, actual, static_cast<size_t>(actualBuff.getSize())));
+        ASSERT_EQ(truncLength, actual[lengthLsbIndex]);
+
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, actualBuff.deserializeTo(roundTrip, mode));
+        ASSERT_EQ(Fw::String("ab"), roundTrip);
+    }
+}
+
 TEST(TypesTest, ObjectNameTest) {
     Fw::ObjectName str;
     str = "foo";
