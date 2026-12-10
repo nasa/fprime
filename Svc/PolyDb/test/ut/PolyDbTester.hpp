@@ -43,6 +43,9 @@ class PolyDbTester : public PolyDbGTestBase {
     //! Do nominal testing
     void runNominalReadWrite();
 
+    //! Read and write the first and last entries, and the entry one past the last
+    void runEntryIndexLimits();
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions
