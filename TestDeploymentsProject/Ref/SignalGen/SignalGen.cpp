@@ -55,9 +55,11 @@ F32 SignalGen::generateSample(U32 ticks) {
     if (this->skipOne) {
         return val;
     }
+    // The command handler rejects a zero signal frequency
+    FW_ASSERT(this->signalFrequency != 0);
     // Samples per period
     F32 samplesPerPeriod = static_cast<F32>(this->sampleFrequency) / static_cast<F32>(this->signalFrequency);
-    U32 halfSamplesPerPeriod = samplesPerPeriod / 2;
+    U32 halfSamplesPerPeriod = static_cast<U32>(samplesPerPeriod / 2);
     // Guard against divide/modulo-by-zero for degenerate frequency settings
     if (halfSamplesPerPeriod == 0) {
         return val;
@@ -71,8 +73,9 @@ F32 SignalGen::generateSample(U32 ticks) {
         }
         case SignalType::SINE: {
             F32 normalizedFrequency = 1.0f / samplesPerPeriod;
-            val = this->signalAmplitude * std::sin((2.0 * M_PI * normalizedFrequency * static_cast<F32>(ticks)) +
-                                                   (this->signalPhase * 2.0 * M_PI));
+            val = static_cast<F32>(this->signalAmplitude *
+                                   std::sin((2.0 * M_PI * normalizedFrequency * static_cast<F32>(ticks)) +
+                                            (this->signalPhase * 2.0 * M_PI)));
             break;
         }
         case SignalType::SQUARE: {
@@ -81,7 +84,7 @@ F32 SignalGen::generateSample(U32 ticks) {
             break;
         }
         case SignalType::NOISE: {
-            val = this->signalAmplitude * (std::rand() / static_cast<double>(RAND_MAX));
+            val = static_cast<F32>(this->signalAmplitude * (std::rand() / static_cast<double>(RAND_MAX)));
             break;
         }
         default:
