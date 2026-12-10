@@ -128,6 +128,9 @@ class VersionTester : public VersionGTestBase {
     //! Set every custom slot, then request every version type
     void runAllSlots();
 
+    //! Set and get the last custom slot, then the slot one past it
+    void runSlotLimit();
+
   private:
     // Command opcodes as declared in Version.fpp (the component's own constants are not public)
     static constexpr FwOpcodeType OPCODE_ENABLE = 0;
