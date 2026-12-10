@@ -38,6 +38,7 @@ module Svc {
       CRC_SIZE
       CRC_BUFFER
       SEEK_ZERO
+      RECORD_COUNT
     }
 
     @ Parameter write error

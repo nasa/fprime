@@ -906,10 +906,10 @@ DirectiveError FpySequencer::op_sub() {
     I64 rhs = this->m_runtime.stack.pop<I64>();
     I64 lhs = this->m_runtime.stack.pop<I64>();
     // Check for overflow and underflow and return the appropriate error code
-    // Overflow can only occur when the left operand is positive and the right operand is negative. It occurs when the
-    // left (positive) operand is greater than the maximum value plus the other (negative) operand. If the right
-    // operand is positive or zero, overflow cannot occur.
-    if ((rhs < 0) && (lhs > 0) && ((std::numeric_limits<I64>::max() + rhs) < lhs)) {
+    // Overflow can only occur when the left operand is non-negative and the right operand is negative. It occurs when
+    // the left (non-negative) operand is greater than the maximum value plus the other (negative) operand. If the
+    // right operand is positive or zero, overflow cannot occur.
+    if ((rhs < 0) && (lhs >= 0) && ((std::numeric_limits<I64>::max() + rhs) < lhs)) {
         return DirectiveError::ARITHMETIC_OVERFLOW;
     }
     // Underflow can only occur when the left operand is negative and the right operand is positive. It occurs when the

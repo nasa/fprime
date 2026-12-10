@@ -223,6 +223,14 @@ class PrmDbImpl final : public PrmDbComponentBase {
     //!  \param cmdSeq The sequence number of the command
     void PRM_COMMIT_STAGED_cmdHandler(FwOpcodeType opCode, U32 cmdSeq);
 
+    //!  \brief PrmDb CLEAR_EVENT_THROTTLE command handler
+    //!
+    //!  This function clears the throttle of the PrmIdNotFound event and emits PrmDbEventThrottleCleared.
+    //!
+    //!  \param opCode The opcode of this commands
+    //!  \param cmdSeq The sequence number of the command
+    void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq);
+
     //! ----------------------------------------------------------------------
     //! Helpers for database management
     //! ----------------------------------------------------------------------

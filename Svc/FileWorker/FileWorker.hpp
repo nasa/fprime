@@ -42,7 +42,7 @@ class FileWorker : public FileWorkerComponentBase {
 
   private:
     static constexpr U64 BLOCK_SIZE_BYTES = 4096;
-    static constexpr U32 TIMEOUT_MS = 1000000;
+    static constexpr U32 TIMEOUT_US = 1000000;
     static constexpr U32 MAX_LOOP_ITERATIONS = 32;
 
     Svc::FileWorkerState m_state;

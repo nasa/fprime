@@ -293,7 +293,7 @@ Svc ::FileWorkerReadStatus FileWorker ::readFile(Fw::Buffer& buffer,
             if (size % this->m_chunkSize > 0) {
                 numChunks += 1;
             }
-            timeout = numChunks * TIMEOUT_MS;
+            timeout = numChunks * TIMEOUT_US;
             this->log_WARNING_HI_ReadTimeout(bytesRead, size, fileNameStr, timeout);
             break;
 
@@ -324,7 +324,7 @@ Svc ::FileWorkerReadStatus FileWorker ::readFileBytes(Fw::Buffer& buffer,
     if (size % this->m_chunkSize > 0) {
         numChunks += 1;
     }
-    U64 timeout = numChunks * TIMEOUT_MS;
+    U64 timeout = numChunks * TIMEOUT_US;
 
     // Read loop
     bytesRead = 0;
@@ -548,7 +548,7 @@ FwSizeType FileWorker ::writeToFile(const U8* data, FwSizeType size, Os::File& f
     if (size % this->m_chunkSize > 0) {
         numChunks += 1;
     }
-    U64 timeout = numChunks * TIMEOUT_MS;
+    U64 timeout = numChunks * TIMEOUT_US;
 
     // Write loop: legal short writes make progress but consume an iteration, so
     // allow extra iterations beyond the chunk count before giving up
