@@ -3,7 +3,7 @@ hide:
   - toc
 ---
 
-# Community Hardware Tutorials
+# Hardware Tutorials
 
 Explore F Prime on microcontrollers with these community-contributed walkthroughs.
 

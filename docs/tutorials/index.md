@@ -41,13 +41,13 @@ Tutorials walk through the essentials of F Prime development, starting with the 
 
     [View Cross-Compilation Setup Tutorial](cross-compilation.md){ .md-button .md-button--primary }
 
--   <span class="card-title">__Community Hardware Tutorials__</span>
+-   <span class="card-title">__Hardware Tutorials__</span>
 
     ---
 
     Explore community-contributed walkthroughs for building and running F Prime projects on Arduino and STM32 microcontrollers.
 
-    [View Community Hardware Tutorials](community-hardware/index.md){ .md-button .md-button--primary }
+    [View Hardware Tutorials](hardware/index.md){ .md-button .md-button--primary }
 
 
 </div>

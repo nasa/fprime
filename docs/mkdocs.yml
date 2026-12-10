@@ -160,7 +160,7 @@ nav:
     - 'LED Blinker': tutorials-led-blinker/docs/led-blinker.md
     - 'MathComponent': tutorials-math-component/docs/math-component.md
     - 'Cross-Compilation Setup': docs/tutorials/cross-compilation.md
-    - 'Community Hardware Tutorials':
-      - docs/tutorials/community-hardware/index.md
+    - 'Hardware Tutorials':
+      - docs/tutorials/hardware/index.md
       - 'Arduino LED Blinker': tutorials-arduino-led-blinker/docs/arduino-led-blinker.md
       - 'STM32 Project': tutorials-stm32-project/docs/fprime-tutorial-stm32-project.md
