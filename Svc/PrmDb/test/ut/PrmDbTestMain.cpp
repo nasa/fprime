@@ -12,6 +12,7 @@
 #include <gtest/gtest.h>
 
 #include <Fw/Test/UnitTest.hpp>
+#include "STest/Random/Random.hpp"
 
 #if FW_OBJECT_REGISTRATION == 1
 static Fw::SimpleObjRegistry simpleReg;
@@ -30,6 +31,10 @@ void connectPorts(Svc::PrmDbImpl& impl, Svc::PrmDbTester& tester) {
     // parameter ports
     tester.connect_to_getPrm(0, impl.get_getPrm_InputPort(0));
     tester.connect_to_setPrm(0, impl.get_setPrm_InputPort(0));
+
+    // ping ports
+    tester.connect_to_pingIn(0, impl.get_pingIn_InputPort(0));
+    impl.set_pingOut_OutputPort(0, tester.get_from_pingOut(0));
 
 #if FW_PORT_TRACING
     // Fw::PortBase::setTrace(true);
@@ -358,6 +363,30 @@ TEST(ParameterDbTest, PrmIdNotFoundThrottleClear) {
     connectPorts(impl, tester);
 
     tester.runPrmIdNotFoundThrottleClear();
+}
+
+TEST(ParameterDbRules, Random) {
+    COMMENT("Random dispatch of the Prm rules against a shadow model of the databases and of the file");
+    REQUIREMENT("PRMDB-001");
+    REQUIREMENT("PRMDB-002");
+    REQUIREMENT("PRMDB-003");
+    REQUIREMENT("PRMDB-004");
+    REQUIREMENT("PRMDB-005");
+    STest::Random::seed();
+    Svc::PrmDbImpl impl("PrmDbImpl");
+
+    impl.init(10, 0);
+    impl.configure("/prm/TestFile.prm");
+    impl.configureSandbox("/prm");
+
+    Svc::PrmDbTester tester(impl);
+
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char** argv) {

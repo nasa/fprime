@@ -51,6 +51,9 @@ class FileWorkerTester final : public FileWorkerGTestBase {
     // ----------------------------------------------------------------------
 
     void testReadFile();
+    //! White-box: a read request that the component handles while it is not idle. The state
+    //! is idle whenever a handler starts, so the test sets the state member to reach this.
+    void testReadNotIdle();
     void testClientDoneInvalid();
     void testCancel();
     void testFileError();

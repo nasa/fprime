@@ -5,6 +5,7 @@
 
 #include <gtest/gtest.h>
 #include <Fw/Test/UnitTest.hpp>
+#include "STest/Random/Random.hpp"
 #include "TlmPacketizerTester.hpp"
 
 TEST(TestNominal, Initialization) {
@@ -319,6 +320,20 @@ TEST(TestOffNominal, PortsBeforeSetPacketListAssertTest) {
     TEST_CASE(100.2.9, "TlmRecv, TlmGet and Run assert before setPacketList");
     Svc::TlmPacketizerTester tester;
     tester.portsBeforeSetPacketListAssertTest();
+}
+
+TEST(TlmPacketizerRules, Random) {
+    COMMENT("Random dispatch of the Packets rules against a shadow model, with only the first PktSend port connected");
+    REQUIREMENT("TPK-001");
+    REQUIREMENT("TPK-002");
+    REQUIREMENT("TPK-003");
+    REQUIREMENT("TPK-004");
+    REQUIREMENT("TPK-008");
+    REQUIREMENT("TPK-009");
+    REQUIREMENT("TPK-012");
+    STest::Random::seed();
+    Svc::TlmPacketizerTester tester(false);
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char* argv[]) {

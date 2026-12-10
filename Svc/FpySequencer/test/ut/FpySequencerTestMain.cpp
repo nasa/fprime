@@ -9,6 +9,7 @@
 #include "Fw/Time/TimePortAc.hpp"
 #include "Fw/Types/MallocAllocator.hpp"
 #include "Os/FileSystem.hpp"
+#include "STest/Random/Random.hpp"
 #include "Svc/FpySequencer/FppConstantsAc.hpp"
 #include "config/SerialPortIndexEnumAc.hpp"
 
@@ -6809,6 +6810,68 @@ TEST_F(FpySequencerTester, popSerializable_differentPorts) {
     ASSERT_EQ(err, DirectiveError::NO_ERROR);
     ASSERT_EQ(m_serialOutHistory.size(), 1);
     ASSERT_EQ(m_serialOutHistory[0].portNum, 4);
+}
+
+TEST_F(FpySequencerTester, RulesRandom) {
+    COMMENT("Random dispatch of the Sequencer rules against a shadow model of the state and of the stack");
+    REQUIREMENT("FPY-SEQ-002");
+    REQUIREMENT("FPY-SEQ-012");
+    REQUIREMENT("FPY-SEQ-015");
+    REQUIREMENT("FPY-SEQ-018");
+    REQUIREMENT("FPY-SEQ-021");
+    STest::Random::seed();
+    this->runRandomRules(20000);
+}
+
+TEST_F(FpySequencerTester, RulesDirectiveArguments) {
+    REQUIREMENT("FPY-SEQ-021");
+    this->rulesSetUp();
+    this->rulesTestDirectiveArguments();
+}
+
+TEST_F(FpySequencerTester, RulesUnknownDirectives) {
+    COMMENT("Statements with a directive that the sequencer does not know fail the sequence");
+    this->rulesSetUp();
+    this->rulesTestUnknownDirectives();
+}
+
+TEST_F(FpySequencerTester, RulesDebugTelemetry) {
+    COMMENT("The telemetry of a paused sequence names the next statement");
+    this->rulesSetUp();
+    this->rulesTestDebugTelemetry();
+}
+
+TEST_F(FpySequencerTester, RulesCommandResponses) {
+    REQUIREMENT("FPY-SEQ-010");
+    REQUIREMENT("FPY-SEQ-013");
+    this->rulesSetUp();
+    this->rulesTestCommandResponses();
+}
+
+TEST_F(FpySequencerTester, RulesTimeouts) {
+    REQUIREMENT("FPY-SEQ-007");
+    REQUIREMENT("FPY-SEQ-008");
+    this->rulesSetUp();
+    this->rulesTestTimeouts();
+}
+
+TEST_F(FpySequencerTester, RulesTelemetryWithFullQueue) {
+    COMMENT("A request for telemetry when the queue is full is dropped");
+    this->rulesSetUp();
+    this->rulesTestTelemetryWithFullQueue();
+}
+
+TEST_F(FpySequencerTester, RulesStackFileErrors) {
+    COMMENT("Stack files that the sequencer cannot write");
+    this->rulesSetUp();
+    this->rulesTestStackFileErrors();
+}
+
+TEST_F(FpySequencerTester, RulesSequenceFileErrors) {
+    REQUIREMENT("FPY-SEQ-011");
+    REQUIREMENT("FPY-SEQ-012");
+    this->rulesSetUp();
+    this->rulesTestSequenceFileErrors();
 }
 
 }  // namespace Svc

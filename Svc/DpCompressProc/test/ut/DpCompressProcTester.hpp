@@ -48,6 +48,13 @@ class DpCompressProcTester : public DpCompressProcGTestBase {
     //! Drive procRequest with a buffer too large for a record size field
     void test_oversized_buffer();
 
+    //! Process a container that sits between guard bytes, and check that the component
+    //! works only in the memory of the container: every chunk that it hands to the
+    //! compressor lies inside the container, it asks no port for memory, and the guard
+    //! bytes are unchanged. Allocations on the heap are not visible through the ports;
+    //! the source has none (inspection).
+    void test_in_place(const FwSizeStoreType chunk_size, std::vector<AbstractState::Chunk> chunks);
+
   public:
     // ----------------------------------------------------------------------
     // Tests

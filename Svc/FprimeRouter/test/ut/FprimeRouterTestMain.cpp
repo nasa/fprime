@@ -24,6 +24,13 @@ TEST(FprimeRouter, TestFileInterface) {
     Svc::FprimeRouterTester tester;
     tester.testRouteFileInterface();
 }
+TEST(FprimeRouter, TestCommandSerializationError) {
+    REQUIREMENT("SVC-ROUTER-005");
+    REQUIREMENT("SVC-ROUTER-007");
+    Svc::FprimeRouterTester tester;
+    tester.testCommandSerializationError();
+}
+
 TEST(FprimeRouter, TestUnknownInterface) {
     REQUIREMENT("SVC-ROUTER-001");
     REQUIREMENT("SVC-ROUTER-004");

@@ -58,6 +58,10 @@ class SpacePacketDeframerTester final : public SpacePacketDeframerGTestBase {
     void testSequenceFlagsAccepted();
     void testSeqCountValidationUnconnected();
 
+    //! Each valid packet makes one sequence count validation request with the APID and
+    //! sequence count of that packet, and an invalid packet makes none
+    void testSeqCountValidationEachPacket();
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions

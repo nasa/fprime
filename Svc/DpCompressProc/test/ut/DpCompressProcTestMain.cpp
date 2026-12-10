@@ -144,6 +144,26 @@ TEST(Nominal, FailureHelper) {
     Svc::Testers::procRequest.CompressTest();
 }
 
+TEST(Nominal, InPlace) {
+    COMMENT("The component works only in the memory of the container that it is given.");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-002");
+    const FwSizeStoreType chunk_size = 512;
+    for (U32 i = 0; i < 200; i++) {
+        const U32 num_chunks = STest::Random::lowerUpper(1, 100);
+        std::vector<Svc::AbstractState::Chunk> chunks;
+        for (U32 c = 0; c < num_chunks; c++) {
+            const U32 c_idx = STest::Random::lowerUpper(0, 3);
+            const Svc::AbstractState::Compressible compressible = c_idx == 0   ? Svc::AbstractState::COMPRESSED
+                                                                  : c_idx == 1 ? Svc::AbstractState::MINIMAL_COMPRESSED
+                                                                  : c_idx == 2 ? Svc::AbstractState::MAXIMAL_COMPRESSED
+                                                                               : Svc::AbstractState::UNCOMPRESSED;
+            chunks.push_back(Svc::AbstractState::Chunk(compressible, static_cast<U8>(c | 0x80)));
+        }
+        Svc::Testers::procRequest.testState.test_in_place(chunk_size, chunks);
+        ASSERT_FALSE(::testing::Test::HasFatalFailure());
+    }
+}
+
 TEST(Nominal, Random) {
     REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     REQUIREMENT("SVC-DPCOMPRESSPROC-003");

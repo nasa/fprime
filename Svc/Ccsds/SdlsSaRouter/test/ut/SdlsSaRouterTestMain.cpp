@@ -93,6 +93,14 @@ TEST(SdlsSaRouter, SynchronousCryptoLoopback) {
     tester.testSynchronousCryptoLoopback();
 }
 
+// Verify configure() replaces the compile-time SA-to-port map.
+TEST(SdlsSaRouter, ReplacementMap) {
+    COMMENT("Replace the SA-to-port map through configure() and route by the replacement map.");
+    REQUIREMENT("SVC-CCSDS-SDLS-SA-ROUTER-009");
+    SdlsSaRouterTester tester;
+    tester.testReplacementMap();
+}
+
 // Randomized test: apply rules in a random sequence for a large number of iterations
 TEST(SdlsSaRouter, RandomizedTesting) {
     COMMENT("Apply all rules in a randomized order to exercise interleaved routing and data flow.");

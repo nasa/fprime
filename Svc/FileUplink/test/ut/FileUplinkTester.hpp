@@ -13,8 +13,13 @@
 #ifndef TESTER_HPP
 #define TESTER_HPP
 
+#include <CFDP/Checksum/Checksum.hpp>
 #include <Svc/FileUplink/FileUplink.hpp>
+#include <map>
+#include <string>
+#include <vector>
 #include "FileUplinkGTestBase.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 
 #define PACKET_SIZE 5
 
@@ -172,6 +177,102 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //! The current sequence index
     //!
     U32 sequenceIndex;
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules (group: Uplink)
+    // ----------------------------------------------------------------------
+
+    //! Send a START packet: a file is opened, unless its path is unusable
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, Start);
+
+    //! Send a DATA packet: in order, duplicated, out of order or out of bounds
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, Data);
+
+    //! Send an END packet with a right or a wrong checksum
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, End);
+
+    //! Send a CANCEL packet
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, Cancel);
+
+    //! Send a buffer too short to hold a packet type
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, ShortBuffer);
+
+    //! Send a packet that is not a file packet
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, WrongType);
+
+    //! Send a file packet that cannot be decoded
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, Undecodable);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(FileUplinkTester, Uplink, Ping);
+
+  public:
+    //! Apply the Uplink rules in a random order
+    void runRandomRules(U32 steps);
+
+  private:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: events, telemetry, returned buffers and the files written.
+    // ----------------------------------------------------------------------
+
+    //! Restrict the component to a directory of this process
+    void rulesSetUp();
+
+    //! Remove what the rules left in the file system
+    void rulesTearDown();
+
+    //! Start a frame holding a packet type, and return the space for the rest
+    Fw::Buffer rulesStartFrame(FwPacketDescriptorType descriptor);
+
+    //! Send the first bytes of the frame and run the component task once
+    void rulesSendFrame(U32 size);
+
+    //! Send a file packet in a frame
+    template <typename Packet>
+    void rulesSendPacket(const Packet& packet);
+
+    //! Model a warning. Return whether its event is emitted.
+    bool rulesWarn(U32* throttleCount = nullptr, U32 throttle = 0);
+
+    //! Model the receipt of a sequence index in DATA mode
+    void rulesCheckSequenceIndex(U32 seqIndex);
+
+    //! Model the receipt of a packet that START mode does not accept
+    void rulesInvalidInStartMode(Fw::FilePacket::Type type);
+
+    //! Model the return to START mode
+    void rulesGoToStartMode();
+
+    //! Check the totals that every rule leaves behind
+    void rulesCheckTotals();
+
+    //! Pick the sequence index of the next packet: usually the expected one
+    U32 rulesPickSequenceIndex() const;
+
+  private:
+    U8 m_rulesFrame[512];          //!< The frame being sent
+    std::string m_rulesDirectory;  //!< The directory that the uplinked files go to; empty unless the rules ran
+
+    // Model
+    bool m_rulesDataMode = false;                            //!< Whether a file is being received
+    U32 m_rulesLastSequenceIndex = 0;                        //!< Sequence index of the last packet
+    bool m_rulesLastWriteOk = false;                         //!< Whether the last data packet was written
+    std::string m_rulesName;                                 //!< Path of the file being received
+    U32 m_rulesFileSize = 0;                                 //!< Announced size of the file being received
+    CFDP::Checksum m_rulesChecksum;                          //!< Checksum of the data written so far
+    std::map<std::string, std::vector<U8>> m_rulesContents;  //!< Contents of each file written
+    U32 m_rulesPackets = 0;                                  //!< File packets received
+    U32 m_rulesWarnings = 0;                                 //!< Warnings raised
+    U32 m_rulesFilesReceived = 0;                            //!< Files received
+    U32 m_rulesFilesFailed = 0;                              //!< Files that failed their checksum
+    U32 m_rulesInvalidModeCount = 0;                         //!< Throttle count of InvalidReceiveMode
+    U32 m_rulesOutOfBoundsCount = 0;                         //!< Throttle count of PacketOutOfBounds
+    U32 m_rulesOutOfOrderCount = 0;                          //!< Throttle count of PacketOutOfOrder
+    U32 m_rulesDuplicateCount = 0;                           //!< Throttle count of PacketDuplicate
+    U32 m_rulesEvents = 0;                                   //!< Events expected from the current rule
+    U32 m_rulesWarningsBefore = 0;                           //!< Warnings before the current rule
 };
 
 }  // namespace Svc

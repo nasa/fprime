@@ -4,12 +4,22 @@
 // \brief  cpp file for DpCatalog component test main function
 // ======================================================================
 
+#include <sys/stat.h>
+#include <unistd.h>
 #include <Svc/DpCatalog/DpCatalog.hpp>
 #include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
 #include <list>
+#include <string>
+#include <vector>
 #include "DpCatalogTester.hpp"
+#include "Fw/Dp/DpContainer.hpp"
 #include "Fw/Test/UnitTest.hpp"
+#include "Fw/Types/MallocAllocator.hpp"
 #include "STest/Random/Random.hpp"
+#include "config/DpCfg.hpp"
 
 TEST(NominalManual, initTest) {
     Svc::DpCatalogTester tester;
@@ -795,6 +805,293 @@ TEST(NominalManual, ClearEventThrottle) {
     Svc::DpCatalogTester tester;
     tester.test_ClearEventThrottle();
 }
+
+namespace Svc {
+
+namespace {
+
+//! An allocator that gives room for a fixed number of records, whatever the request
+class LimitedAllocator : public Fw::MemAllocator {
+  public:
+    explicit LimitedAllocator(FwSizeType slots) : m_slots(slots) {}
+    void* allocate(const FwEnumStoreType identifier,
+                   FwSizeType& size,
+                   bool& recoverable,
+                   FwSizeType alignment) override {
+        // The component asks for DP_MAX_FILES records
+        void* const memory = (this->m_slots > 0) ? ::malloc(size) : nullptr;
+        size = (size / DP_MAX_FILES) * this->m_slots;
+        recoverable = false;
+        return memory;
+    }
+    void deallocate(const FwEnumStoreType identifier, void* ptr) override { ::free(ptr); }
+
+  private:
+    FwSizeType m_slots;  //!< The number of records
+};
+
+//! Write a file of the size of a data product with no data, whose bytes the caller chooses
+void writeBytes(const std::string& name, const std::vector<U8>& bytes) {
+    std::ofstream stream(name, std::ios::binary | std::ios::trunc);
+    stream.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+    ASSERT_TRUE(stream.good());
+}
+
+}  // namespace
+
+// The allocator gives no memory: the component refuses to work
+TEST(DpCatalogRules, NoMemory) {
+    LimitedAllocator allocator(0);
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    tester.rulesCheckBuild(Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertNoMemory(1);
+    tester.rulesCheckStart(Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertNoMemory(1);
+    tester.rulesAddFile(tester.rulesProductName(0));
+    tester.rulesAssertNoMemory(1);
+}
+
+// The older form of the configuration call gives a component that works
+TEST(DpCatalogRules, PlainArrayConfiguration) {
+    REQUIREMENT("SVC-DPCAT-001");
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigureWithPlainArray(allocator);
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    tester.rulesWriteFile(1, 1, 10, false, false);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertAdded(2);
+}
+
+// The allocator gives room for two records: the catalog holds two products
+TEST(DpCatalogRules, LimitedMemory) {
+    LimitedAllocator allocator(2);
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    // Products 0, 2 and 4 are in the first directory
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    tester.rulesWriteFile(2, 1, 10, false, false);
+    tester.rulesWriteFile(4, 1, 10, false, false);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertAdded(2);
+    tester.rulesAssertCatalogFull(1);
+    // There is no room for one more
+    tester.rulesWriteFile(1, 1, 10, false, false);
+    tester.rulesAddFile(tester.rulesProductName(1));
+    tester.rulesAssertAdded(0);
+    tester.rulesAssertDpCatalogFull(1);
+}
+
+// The record of a product whose file is gone gives its place to another product
+TEST(DpCatalogRules, StateFileSlotReuse) {
+    REQUIREMENT("SVC-DPCAT-005");
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesCheckStart(Fw::CmdResponse::OK);
+    tester.rulesFinishFile();
+    // The file of the product goes away, and the file of another product comes
+    ASSERT_EQ(0, unlink(tester.rulesProductName(0).c_str()));
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesWriteFile(1, 1, 10, false, false);
+    tester.rulesAddFile(tester.rulesProductName(1));
+    tester.rulesAssertAdded(1);
+    tester.rulesCheckStart(Fw::CmdResponse::OK);
+    tester.rulesFinishFile();
+    tester.rulesAssertCompleted(1);
+    // The new record is in the state file: the product is not sent again
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertAdded(0);
+    tester.rulesAssertSkipped(1);
+}
+
+// The state file cannot be opened: the build fails
+TEST(DpCatalogRules, StateFileOpenError) {
+    if (geteuid() == 0) {
+        GTEST_SKIP() << "File permissions do not stop the root user\n";
+    }
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    writeBytes(tester.rulesStateFile(), std::vector<U8>(4));
+    ASSERT_EQ(0, chmod(tester.rulesStateFile().c_str(), 0));
+    tester.rulesCheckBuild(Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertStateFileOpenError(1);
+    // The catalog is not built
+    tester.rulesCheckStart(Fw::CmdResponse::EXECUTION_ERROR);
+}
+
+// The state file is a directory, which cannot be read: the build fails
+TEST(DpCatalogRules, StateFileReadError) {
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    ASSERT_EQ(0, mkdir(tester.rulesStateFile().c_str(), 0777));
+    tester.rulesCheckBuild(Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertStateFileReadError(1);
+}
+
+// The state file holds a record that is not one: the build fails
+TEST(DpCatalogRules, StateFileCorrupted) {
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    // A record for the first directory, whose fields all hold the largest value: the state of the product is not
+    // one of the states
+    std::vector<U8> record(sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE, 0xFF);
+    memset(record.data(), 0, sizeof(FwIndexType));
+    writeBytes(tester.rulesStateFile(), record);
+    tester.rulesCheckBuild(Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertFileCorruptedDataError(1);
+}
+
+// The state file cannot be written: the component says so, and goes on
+TEST(DpCatalogRules, StateFileWriteError) {
+    // Only some platforms have a device that is always full
+    if (access("/dev/full", W_OK) != 0) {
+        GTEST_SKIP() << "/dev/full not available on this platform";
+    }
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    tester.rulesWriteFile(1, 2, 10, false, false);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    // From now on the state file is a device that is always full
+    (void)unlink(tester.rulesStateFile().c_str());
+    ASSERT_EQ(0, symlink("/dev/full", tester.rulesStateFile().c_str()));
+    // The record of a transmitted product is not written
+    tester.rulesCheckStart(Fw::CmdResponse::OK);
+    tester.rulesFinishFile();
+    tester.rulesAssertCompleted(1);
+    tester.rulesAssertStateFileWriteError(1);
+    // The record of a new priority is not written
+    tester.rulesCheckSetPriority(1, 3, Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertStateFileWriteError(1);
+}
+
+// A directory of data products is gone: the build fails
+TEST(DpCatalogRules, DirectoryOpenError) {
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    ASSERT_EQ(0, rmdir(tester.rulesDir(1).c_str()));
+    tester.rulesCheckBuild(Fw::CmdResponse::EXECUTION_ERROR);
+    tester.rulesAssertDirectoryOpenError(1);
+    // The catalog is not built
+    tester.rulesCheckStart(Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EQ(0, mkdir(tester.rulesDir(1).c_str(), 0777));
+}
+
+// The names of the files in a directory with a long name do not fit
+TEST(DpCatalogRules, LongNames) {
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    // The directory name fits, by ten characters. The paths of the files are kept away from the lengths between
+    // the size of a file name and the size of a string, which the file system layer refuses with an assertion
+    const std::string start = tester.rulesRoot() + "/";
+    const std::string directory = start + std::string(Fw::FileNameString::STRING_SIZE - 10 - start.size(), 'd');
+    ASSERT_EQ(0, mkdir(directory.c_str(), 0777));
+    tester.rulesConfigureWithDirectory(directory, allocator);
+    // With a short file name, the name that the component expects for the product does not fit
+    tester.rulesWriteFile(0, 1, 10, false, false, directory + "/s" DP_EXT);
+    // With a long file name, the path does not fit
+    tester.rulesWriteFile(1, 1, 10, false, false, directory + "/" + std::string(40, 'f') + DP_EXT);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertAdded(0);
+    tester.rulesAssertFileNameFormatError(2);
+}
+
+// Files that the component is told of, and that are not good data products
+TEST(DpCatalogRules, BadFiles) {
+    if (geteuid() == 0) {
+        GTEST_SKIP() << "File permissions do not stop the root user\n";
+    }
+    REQUIREMENT("SVC-DPCAT-009");
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+
+    // A name with no directory
+    tester.rulesAddFile("product" DP_EXT);
+    tester.rulesAssertDirectoryNotManaged(1);
+    // A directory that the component does not manage
+    tester.rulesAddFile(tester.rulesRoot() + "/product" DP_EXT);
+    tester.rulesAssertDirectoryNotManaged(1);
+    // A file that does not exist
+    tester.rulesAddFile(tester.rulesProductName(0));
+    tester.rulesAssertFileSizeError(1);
+    // A file that cannot be opened. The component finds this when it asks for the size of the file,
+    // so the check that comes after, when it opens the file, never fails on a real file system
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    ASSERT_EQ(0, chmod(tester.rulesProductName(0).c_str(), 0));
+    tester.rulesAddFile(tester.rulesProductName(0));
+    tester.rulesAssertFileSizeError(1);
+    tester.rulesAssertFileOpenError(0);
+    // A directory, which cannot be read
+    ASSERT_EQ(0, mkdir(tester.rulesProductName(1).c_str(), 0777));
+    tester.rulesAddFile(tester.rulesProductName(1));
+    tester.rulesAssertFileReadError(1);
+    // A file with more data than its header says
+    tester.rulesWriteFile(2, 1, 10, false, false, "", 3);
+    tester.rulesAddFile(tester.rulesProductName(2));
+    tester.rulesAssertFileReadError(1);
+    // A header with a good checksum, that is not the header of a data product
+    {
+        std::vector<U8> packet(Fw::DpContainer::MIN_PACKET_SIZE);
+        Fw::Buffer buffer(packet.data(), static_cast<Fw::Buffer::SizeType>(packet.size()));
+        Fw::DpContainer container(1, buffer);
+        container.setDataSize(0);
+        container.serializeHeader();
+        packet[Fw::DpContainer::Header::PACKET_DESCRIPTOR_OFFSET] ^= 0xFF;
+        container.updateHeaderHash();
+        container.updateDataHash();
+        writeBytes(tester.rulesProductName(3), packet);
+    }
+    tester.rulesAddFile(tester.rulesProductName(3));
+    tester.rulesAssertFileHdrDesError(1);
+    tester.rulesAssertAdded(0);
+}
+
+TEST(DpCatalogRules, Random) {
+    COMMENT("Random dispatch of the Catalog rules against a shadow model of the products, state file and catalog");
+    REQUIREMENT("SVC-DPCAT-001");
+    REQUIREMENT("SVC-DPCAT-002");
+    REQUIREMENT("SVC-DPCAT-003");
+    REQUIREMENT("SVC-DPCAT-004");
+    REQUIREMENT("SVC-DPCAT-005");
+    REQUIREMENT("SVC-DPCAT-006");
+    REQUIREMENT("SVC-DPCAT-007");
+    REQUIREMENT("SVC-DPCAT-008");
+    REQUIREMENT("SVC-DPCAT-009");
+    REQUIREMENT("SVC-DPCAT-010");
+    REQUIREMENT("SVC-DPCAT-011");
+    STest::Random::seed();
+    // The allocator outlives the tester, which gives the memory back
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    tester.runRandomRules(20000);
+}
+
+}  // namespace Svc
 
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);

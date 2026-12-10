@@ -22,8 +22,10 @@ namespace Svc {
 // Construction and destruction
 // ----------------------------------------------------------------------
 
-TlmPacketizerTester ::TlmPacketizerTester()
-    : TlmPacketizerGTestBase("Tester", MAX_HISTORY_SIZE), component("TlmPacketizer") {
+TlmPacketizerTester ::TlmPacketizerTester(bool connectAllPktSend)
+    : TlmPacketizerGTestBase("Tester", MAX_HISTORY_SIZE),
+      component("TlmPacketizer"),
+      m_connectAllPktSend(connectAllPktSend) {
     this->initComponents();
     this->connectPorts();
     this->component.loadParameters();
@@ -2969,7 +2971,9 @@ void TlmPacketizerTester ::connectPorts() {
     // TlmGet
     this->connect_to_TlmGet(0, this->component.get_TlmGet_InputPort(0));
 
-    for (FwIndexType index = 0; index < Svc::TELEMETRY_SEND_PORTS; index++) {
+    // Without all the ports, only the packets of the first port can be sent
+    const FwIndexType pktSendPorts = this->m_connectAllPktSend ? Svc::TELEMETRY_SEND_PORTS : 1;
+    for (FwIndexType index = 0; index < pktSendPorts; index++) {
         this->component.set_PktSend_OutputPort(index, this->get_from_PktSend(index));
     }
 

@@ -49,6 +49,9 @@ DpCatalogTester ::DpCatalogTester()
 }
 
 DpCatalogTester ::~DpCatalogTester() {
+    if (!this->m_rulesRoot.empty()) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
     std::system("rm -rf ./DpTest*");
 }
@@ -422,6 +425,11 @@ Svc::SendFileResponse DpCatalogTester ::from_fileOut_handler(FwIndexType portNum
                                                              U32 length) {
     // Accept the send with a distinct context per call, as FileDownlink does, so fileDone can be matched
     this->pushFromPortEntry_fileOut(sourceFileName, destFileName, offset, length);
+    // The rules may have one request refused
+    if (this->m_rulesRefuseNextSend) {
+        this->m_rulesRefuseNextSend = false;
+        return Svc::SendFileResponse(Svc::SendFileStatus::STATUS_BUSY, 0);
+    }
     this->m_lastContext = this->m_nextContext++;
     const Svc::SendFileResponse resp(Svc::SendFileStatus::STATUS_OK, this->m_lastContext);
     if (this->m_autoFileDone) {

@@ -4,6 +4,7 @@
 
 #include "FileDownlinkTester.hpp"
 #include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 TEST(FileDownlink, Downlink) {
     REQUIREMENT("FD-002");
@@ -56,6 +57,23 @@ TEST(FileDownlink, SendFilePort) {
 TEST(FileDownlink, SourceOutOfSandbox) {
     Svc::FileDownlinkTester tester;
     tester.sourceOutOfSandbox();
+}
+
+TEST(FileDownlink, ZeroSizeFile) {
+    REQUIREMENT("FD-004");
+    Svc::FileDownlinkTester tester;
+    tester.zeroSizeFile();
+}
+
+TEST(FileDownlinkRules, Random) {
+    COMMENT("Random dispatch of the Downlink rules against a shadow model");
+    REQUIREMENT("FD-001");
+    REQUIREMENT("FD-002");
+    REQUIREMENT("FD-003");
+    REQUIREMENT("FD-004");
+    STest::Random::seed();
+    Svc::FileDownlinkTester tester;
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char** argv) {

@@ -39,6 +39,18 @@ TEST(Async, Fail) {
     tester.test_fail();
 }
 
+TEST(Sync, Recovery) {
+    REQUIREMENT("SVC-COMSTUB-007");
+    Svc::ComStubTester tester(Svc::ComStubTester::TestMode::SYNC);
+    tester.test_recovery();
+}
+
+TEST(Async, Recovery) {
+    REQUIREMENT("SVC-COMSTUB-007");
+    Svc::ComStubTester tester(Svc::ComStubTester::TestMode::ASYNC);
+    tester.test_recovery();
+}
+
 TEST(Nominal, BufferReturn) {
     Svc::ComStubTester tester(Svc::ComStubTester::TestMode::UNSPECIFIED);
     tester.test_buffer_return();

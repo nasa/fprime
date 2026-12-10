@@ -4,6 +4,7 @@
 
 #include "FileUplinkTester.hpp"
 #include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 TEST(FileUplink, SendFile) {
     REQUIREMENT("FPRIME-FU-001");
@@ -100,6 +101,15 @@ TEST(FileUplink, TruncatedBodyPacket) {
     REQUIREMENT("FPRIME-FU-001");
     Svc::FileUplinkTester tester;
     tester.truncatedBodyPacket();
+}
+
+TEST(FileUplinkRules, Random) {
+    COMMENT("Random dispatch of the Uplink rules against a shadow model of the receive mode and of the file");
+    REQUIREMENT("FPRIME-FU-001");
+    REQUIREMENT("FPRIME-FU-002");
+    STest::Random::seed();
+    Svc::FileUplinkTester tester;
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char** argv) {

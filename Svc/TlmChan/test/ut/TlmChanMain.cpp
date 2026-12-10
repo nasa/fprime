@@ -9,6 +9,7 @@
 #include <gtest/gtest.h>
 #include <Fw/Test/UnitTest.hpp>
 #include <Svc/TlmChan/TlmChan.hpp>
+#include "STest/Random/Random.hpp"
 #include "TlmChanTester.hpp"
 
 // ============================================================================
@@ -225,4 +226,54 @@ TEST(TlmChanHashTest, HashDistribution) {
 
     Svc::TlmChanTester tester;
     tester.runHashDistribution();
+}
+
+// ============================================================================
+// Rules-based tests (random dispatch against a shadow model)
+// ============================================================================
+
+TEST(TlmChanRules, RandomConnected) {
+    COMMENT("Random dispatch of the Chan rules against a shadow model, PktSend connected");
+    REQUIREMENT("TLC-001");
+    REQUIREMENT("TLC-002");
+    REQUIREMENT("TLC-003");
+    REQUIREMENT("TLC-004");
+    REQUIREMENT("TLC-005");
+    REQUIREMENT("TLC-006");
+    STest::Random::seed();
+    Svc::TlmChanTester tester;
+    tester.runRandomRules(5000);
+}
+
+TEST(TlmChanRules, RandomPktSendDisconnected) {
+    COMMENT("Random dispatch of the Chan rules with PktSend unconnected: Run must not downlink or lose values");
+    REQUIREMENT("TLC-001");
+    REQUIREMENT("TLC-002");
+    STest::Random::seed();
+    Svc::TlmChanTester tester(false);
+    tester.runRandomRules(5000);
+}
+
+// ----------------------------------------------------------------------
+// WHITE-BOX tests
+// ----------------------------------------------------------------------
+
+TEST(TlmChanWhiteBox, NarrowHashWidths) {
+    COMMENT("WHITE-BOX: doHash() branches for 16-bit and narrower channel IDs (not selectable through ports)");
+    Svc::TlmChanTester tester;
+    tester.runWhiteBoxNarrowHashWidths();
+}
+
+TEST(TlmChanWhiteBox, EmptySlotExhaustion) {
+    COMMENT("WHITE-BOX: bucket pool exhausted while the new channel's hash slot is empty (needs the private hash)");
+    REQUIREMENT("TLC-001");
+    Svc::TlmChanTester tester;
+    tester.runWhiteBoxEmptySlotExhaustion();
+}
+
+TEST(TlmChanWhiteBox, IncomparableInactiveUpdated) {
+    COMMENT("WHITE-BOX: TlmGet with a pending inactive copy and incomparable time tags (needs a deferred entry)");
+    REQUIREMENT("TLC-002");
+    Svc::TlmChanTester tester;
+    tester.runWhiteBoxIncomparableInactiveUpdated();
 }

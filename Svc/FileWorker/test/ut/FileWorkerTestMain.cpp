@@ -14,6 +14,13 @@ TEST(Nominal, testReadFile) {
     tester.testReadFile();
 }
 
+TEST(WhiteBox, testReadNotIdle) {
+    COMMENT("White-box: sets the state member, since the component is idle whenever a handler starts.");
+    REQUIREMENT("FileWorker-003");
+    Svc::FileWorkerTester tester;
+    tester.testReadNotIdle();
+}
+
 TEST(Nominal, testCancel) {
     REQUIREMENT("FileWorker-004");
     Svc::FileWorkerTester tester;

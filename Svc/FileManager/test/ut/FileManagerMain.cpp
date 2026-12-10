@@ -3,6 +3,8 @@
 // ----------------------------------------------------------------------
 
 #include "FileManagerTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 TEST(Test, createDirectorySucceed) {
     Svc::FileManagerTester tester;
@@ -162,6 +164,13 @@ TEST(Sandbox, resolvesPaths) {
 TEST(Sandbox, openRootIsUnrestricted) {
     Svc::FileManagerTester tester;
     tester.sandboxOpenRootIsUnrestricted();
+}
+
+TEST(FileManagerRules, Random) {
+    COMMENT("Random dispatch of the Files rules against a shadow model of the file system");
+    STest::Random::seed();
+    Svc::FileManagerTester tester;
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char** argv) {

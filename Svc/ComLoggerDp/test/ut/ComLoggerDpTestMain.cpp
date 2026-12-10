@@ -14,19 +14,19 @@ TEST(Nominal, ComLogging) {
 }
 
 TEST(Nominal, StartComDp) {
-    REQUIREMENT("SVC-COMLOGGER-002");
+    REQUIREMENT("SVC-COMLOGGERDP-002");
     Svc::ComLoggerDpTester tester;
     tester.testStartComDp();
 }
 
 TEST(Nominal, StopComDp) {
-    REQUIREMENT("SVC-COMLOGGER-003");
+    REQUIREMENT("SVC-COMLOGGERDP-003");
     Svc::ComLoggerDpTester tester;
     tester.testStopComDp();
 }
 
 TEST(Nominal, UpdatePriority) {
-    REQUIREMENT("SVC-COMLOGGER-004");
+    REQUIREMENT("SVC-COMLOGGERDP-004");
     Svc::ComLoggerDpTester tester;
     tester.testUpdatePriority();
 }
@@ -51,7 +51,7 @@ TEST(OffNominal, AllocationFailure) {
 
 // Test validation failure via port
 TEST(OffNominal, PortValidationFailure) {
-    REQUIREMENT("SVC-COMLOGGER-002");
+    REQUIREMENT("SVC-COMLOGGERDP-002");
     Svc::ComLoggerDpTester tester;
     tester.testPortValidationFailure();
 }
@@ -64,22 +64,22 @@ TEST(Nominal, Telemetry) {
 
 // Test priority is preserved when starting from disabled state
 TEST(Nominal, PriorityPreserved) {
-    REQUIREMENT("SVC-COMLOGGER-002");
-    REQUIREMENT("SVC-COMLOGGER-004");
+    REQUIREMENT("SVC-COMLOGGERDP-002");
+    REQUIREMENT("SVC-COMLOGGERDP-004");
     Svc::ComLoggerDpTester tester;
     tester.testPriorityPreserved();
 }
 
 // Test starting recording via port
 TEST(Nominal, StartRecordingPort) {
-    REQUIREMENT("SVC-COMLOGGER-002");
+    REQUIREMENT("SVC-COMLOGGERDP-002");
     Svc::ComLoggerDpTester tester;
     tester.testStartRecordingPort();
 }
 
 // Test stopping recording via port
 TEST(Nominal, StopRecordingPort) {
-    REQUIREMENT("SVC-COMLOGGER-003");
+    REQUIREMENT("SVC-COMLOGGERDP-003");
     Svc::ComLoggerDpTester tester;
     tester.testStopRecordingPort();
 }
@@ -104,14 +104,14 @@ TEST(OffNominal, DpBufferErrorThrottling) {
 
 // Test UpdatePriority when not recording
 TEST(EdgeCases, UpdatePriorityNotRecording) {
-    REQUIREMENT("SVC-COMLOGGER-004");
+    REQUIREMENT("SVC-COMLOGGERDP-004");
     Svc::ComLoggerDpTester tester;
     tester.testUpdatePriorityNotRecording();
 }
 
 // Test UpdatePriority when no container allocated
 TEST(EdgeCases, UpdatePriorityNoContainer) {
-    REQUIREMENT("SVC-COMLOGGER-004");
+    REQUIREMENT("SVC-COMLOGGERDP-004");
     Svc::ComLoggerDpTester tester;
     tester.testUpdatePriorityNoContainer();
 }
@@ -125,14 +125,14 @@ TEST(Nominal, DataProductFormat) {
 
 // Test configure() with enabled=true
 TEST(Nominal, ConfigureEnabled) {
-    REQUIREMENT("SVC-COMLOGGER-005");
+    REQUIREMENT("SVC-COMLOGGERDP-005");
     Svc::ComLoggerDpTester tester;
     tester.testConfigureEnabled();
 }
 
 // Test reconfiguring while already recording with partial container
 TEST(Nominal, ReconfigureWithPartialContainer) {
-    REQUIREMENT("SVC-COMLOGGER-005");
+    REQUIREMENT("SVC-COMLOGGERDP-005");
     Svc::ComLoggerDpTester tester;
     tester.testReconfigureWithPartialContainer();
 }
@@ -176,21 +176,21 @@ TEST(Nominal, AutoFlushDisabled) {
 
 // Test packetsPerContainer validation rejects excessive values
 TEST(OffNominal, PacketsPerContainerTooLarge) {
-    REQUIREMENT("SVC-COMLOGGER-002");
+    REQUIREMENT("SVC-COMLOGGERDP-002");
     Svc::ComLoggerDpTester tester;
     tester.testPacketsPerContainerTooLarge();
 }
 
 // Test stopping when already stopped is idempotent
 TEST(EdgeCases, StopWhenAlreadyStopped) {
-    REQUIREMENT("SVC-COMLOGGER-003");
+    REQUIREMENT("SVC-COMLOGGERDP-003");
     Svc::ComLoggerDpTester tester;
     tester.testStopWhenAlreadyStopped();
 }
 
 // Test sending ComBuffer when logging is disabled
 TEST(EdgeCases, ComBufferWhenDisabled) {
-    REQUIREMENT("SVC-COMLOGGER-005");
+    REQUIREMENT("SVC-COMLOGGERDP-005");
     Svc::ComLoggerDpTester tester;
     tester.testComBufferWhenDisabled();
 }

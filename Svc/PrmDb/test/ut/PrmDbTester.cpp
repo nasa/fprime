@@ -11,6 +11,7 @@
 #include <Fw/Test/UnitTest.hpp>
 #include <Svc/PrmDb/test/ut/PrmDbTester.hpp>
 #include <cstdio>
+#include "Svc/PrmDb/test/ut/Rules/PrmDbRulesFile.hpp"
 #include "Utils/Hash/Hash.hpp"
 
 namespace Svc {
@@ -1663,9 +1664,12 @@ void PrmDbTester::PrmDbTestFile::setWriteResult(U8* buffer, FwSizeType size) {
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::open(Os::FileInterface& /*real*/,
-                                                  const char* /*path*/,
-                                                  Mode /*mode*/,
-                                                  OverwriteType /*overwrite*/) {
+                                                  const char* path,
+                                                  Mode mode,
+                                                  OverwriteType overwrite) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().open(path, mode, overwrite);
+    }
     this->pointer = 0;
     return this->m_nextStatus;
 }
@@ -1673,29 +1677,44 @@ Os::File::Status PrmDbTester::PrmDbTestFile::open(Os::FileInterface& /*real*/,
 void PrmDbTester::PrmDbTestFile::close(Os::FileInterface& /*real*/) {}
 
 Os::File::Status PrmDbTester::PrmDbTestFile::size(Os::FileInterface& /*real*/, FwSizeType& size_result) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().size(size_result);
+    }
     size_result = this->m_readResultSize;
     return this->m_nextStatus;
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::position(Os::FileInterface& /*real*/, FwSizeType& position_result) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().position(position_result);
+    }
     position_result = this->pointer;
     return this->m_nextStatus;
 }
 
-Os::File::Status PrmDbTester::PrmDbTestFile::preallocate(Os::FileInterface& /*real*/,
-                                                         FwSizeType /*offset*/,
-                                                         FwSizeType /*length*/) {
+Os::File::Status PrmDbTester::PrmDbTestFile::preallocate(Os::FileInterface& real,
+                                                         FwSizeType offset,
+                                                         FwSizeType length) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().preallocate(offset, length);
+    }
     return this->m_nextStatus;
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::seek(Os::FileInterface& /*real*/,
                                                   FwSignedSizeType offset,
-                                                  SeekType /*seekType*/) {
+                                                  SeekType seekType) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().seek(offset, seekType);
+    }
     this->pointer = static_cast<FwSizeType>(offset);
     return this->m_nextStatus;
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::flush(Os::FileInterface& /*real*/) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().flush();
+    }
     return this->m_nextStatus;
 }
 
@@ -1726,6 +1745,9 @@ Os::File::Status PrmDbTester::PrmDbTestFile::read(Os::FileInterface& real,
                                                   U8* buffer,
                                                   FwSizeType& size,
                                                   Os::File::WaitType wait) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().read(buffer, size, wait);
+    }
     EXPECT_NE(s_tester, nullptr);
     Os::File::Status status = this->fakeRead(buffer, size);
     if (s_tester->m_waits == 0) {
@@ -1754,6 +1776,9 @@ Os::File::Status PrmDbTester::PrmDbTestFile::write(Os::FileInterface& real,
                                                    const U8* buffer,
                                                    FwSizeType& size,
                                                    Os::File::WaitType wait) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().write(buffer, size, wait);
+    }
     EXPECT_NE(s_tester, nullptr);
     Os::File::Status status = this->fakeWrite(buffer, size);
     if (s_tester->m_waits == 0) {

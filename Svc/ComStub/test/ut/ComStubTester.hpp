@@ -54,6 +54,10 @@ class ComStubTester : public ComStubGTestBase {
     //!
     void test_fail();
 
+    //! Tests that a driver reconnection after a failed send emits exactly one SUCCESS
+    //!
+    void test_recovery();
+
     //! Tests the basic failure retry component
     void test_retry_async();
     void test_retry_sync();

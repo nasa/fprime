@@ -10,8 +10,8 @@ The requirements for `Ref::SignalGen` are as follows:
 
 Requirement | Description | Verification Method
 ----------- | ----------- | -------------------
-REF-SGN-001 | The `Ref::SignalGen` component shall generate telemetry with tunable waveforms | System test
-REF-SGN-002 | The `Ref::SignalGen` component shall store waveform data using data products | System test
+REF-SGN-001 | The `Ref::SignalGen` component shall generate telemetry with tunable waveforms | Unit Test, System test
+REF-SGN-002 | The `Ref::SignalGen` component shall store waveform data using data products | Unit Test, System test
 
 ## 3. Design
 

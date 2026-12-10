@@ -49,6 +49,9 @@ FileUplinkTester ::FileUplinkTester()
 
 FileUplinkTester ::~FileUplinkTester() {
     this->component.m_file.osFile.close();
+    if (!this->m_rulesDirectory.empty()) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
 }
 

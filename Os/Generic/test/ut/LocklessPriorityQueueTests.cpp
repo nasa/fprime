@@ -414,3 +414,52 @@ TEST(LocklessLifetime, ReceiveTooSmallReportsSizeMismatch) {
     EXPECT_EQ(queue.getMessagesAvailable(), 1u);
     queue.teardown();
 }
+
+//! Validate that every non-blocking call returns at each fill level of the queue, for random
+//! depths: a send on a full queue reports FULL and a receive on an empty queue reports EMPTY
+//! instead of waiting or searching without end. The test checks termination and the result
+//! of each call; the bound on the number of steps is shown by inspection (SDD).
+TEST(LocklessLifetime, NonBlockingPathsTerminateAtEveryFillLevel) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-002");
+    const Os::QueueInterface::BlockingType nonblocking = Os::QueueInterface::BlockingType::NONBLOCKING;
+    for (U32 iteration = 0; iteration < 20; iteration++) {
+        const FwSizeType depth = STest::Random::lowerUpper(1, 200);
+        QueueUnderTest queue;
+        Fw::String name("bounded-test");
+        ASSERT_EQ(queue.create(0, name, depth, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
+        U8 buffer[sizeof(U32)] = {0};
+        FwSizeType actualSize = 0;
+        FwQueuePriorityType priority = 0;
+        // Two rounds, so the second runs on slots that were used and freed
+        for (U32 round = 0; round < 2; round++) {
+            // Empty queue: receive returns EMPTY
+            ASSERT_EQ(queue.receive(buffer, sizeof buffer, nonblocking, actualSize, priority),
+                      Os::QueueInterface::Status::EMPTY);
+            // Fill the queue with random priorities
+            for (FwSizeType index = 0; index < depth; index++) {
+                pack_value(static_cast<U32>(index), buffer);
+                const FwQueuePriorityType sendPriority =
+                    static_cast<FwQueuePriorityType>(STest::Random::lowerUpper(0, 1000));
+                ASSERT_EQ(queue.send(buffer, sizeof buffer, sendPriority, nonblocking),
+                          Os::QueueInterface::Status::OP_OK);
+                ASSERT_EQ(queue.getMessagesAvailable(), index + 1);
+            }
+            // Full queue: send returns FULL, again and again, and stores nothing
+            for (U32 attempt = 0; attempt < 3; attempt++) {
+                ASSERT_EQ(queue.send(buffer, sizeof buffer, 0, nonblocking), Os::QueueInterface::Status::FULL);
+                ASSERT_EQ(queue.getMessagesAvailable(), depth);
+            }
+            ASSERT_EQ(queue.getMessageHighWaterMark(), depth);
+            // Drain the queue
+            for (FwSizeType index = 0; index < depth; index++) {
+                ASSERT_EQ(queue.receive(buffer, sizeof buffer, nonblocking, actualSize, priority),
+                          Os::QueueInterface::Status::OP_OK);
+                ASSERT_EQ(actualSize, sizeof buffer);
+                ASSERT_EQ(queue.getMessagesAvailable(), depth - index - 1);
+            }
+            ASSERT_EQ(queue.receive(buffer, sizeof buffer, nonblocking, actualSize, priority),
+                      Os::QueueInterface::Status::EMPTY);
+        }
+        queue.teardown();
+    }
+}

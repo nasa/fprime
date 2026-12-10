@@ -28,6 +28,7 @@ TEST(TmFramer, testNominalFraming) {
     REQUIREMENT("SVC-Ccsds-TM-FRAMER-010");
     REQUIREMENT("SVC-Ccsds-TM-FRAMER-012");
     REQUIREMENT("SVC-Ccsds-TM-FRAMER-013");
+    REQUIREMENT("SVC-Ccsds-TM-FRAMER-017");
     Svc::Ccsds::TmFramerTester tester;
     tester.testNominalFraming();
 }
@@ -69,6 +70,14 @@ TEST(TmFramer, testVirtualChannelIdFromContext) {
     REQUIREMENT("SVC-Ccsds-TM-FRAMER-011");
     Svc::Ccsds::TmFramerTester tester;
     tester.testVirtualChannelIdFromContext();
+}
+
+TEST(TmFramer, testSingleVirtualChannel) {
+    COMMENT("\"Exactly one Virtual Channel\" is read as one Virtual Channel Frame Count shared by every VCID");
+    REQUIREMENT("SVC-Ccsds-TM-FRAMER-008");
+    REQUIREMENT("SVC-Ccsds-TM-FRAMER-012");
+    Svc::Ccsds::TmFramerTester tester;
+    tester.testSingleVirtualChannel();
 }
 
 TEST(TmFramer, testVirtualChannelIdMaskedWithoutAssert) {

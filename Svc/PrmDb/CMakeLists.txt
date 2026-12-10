@@ -21,6 +21,9 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/PrmDbTestMain.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/PrmDbTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Prm.cpp"
+  DEPENDS
+    STest
 )
 
 set (UT_TARGET_NAME "${FPRIME_CURRENT_MODULE}_ut_exe")

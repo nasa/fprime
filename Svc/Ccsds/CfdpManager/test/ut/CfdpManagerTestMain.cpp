@@ -6,6 +6,7 @@
 
 #include "CfdpManagerTester.hpp"
 #include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 TEST(Pdu, MetaDataPdu) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
@@ -1215,6 +1216,147 @@ TEST(Coverage, PrioritySearchCallback) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testPrioritySearchCallback();
 }
+
+namespace Svc {
+namespace Ccsds {
+namespace Cfdp {
+
+TEST(CfdpManagerRules, Playback) {
+    REQUIREMENT("CFDP-006");
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestPlayback();
+}
+
+TEST(CfdpManagerRules, Poll) {
+    REQUIREMENT("CFDP-007");
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestPoll();
+}
+
+TEST(CfdpManagerRules, Flow) {
+    REQUIREMENT("CFDP-012");
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestFlow();
+}
+
+TEST(CfdpManagerRules, TransactionCommands) {
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestTransactionCommands();
+}
+
+TEST(CfdpManagerRules, FileInQueue) {
+    REQUIREMENT("CFDP-011");
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestFileInQueue();
+}
+
+TEST(CfdpManagerRules, ManyTransactions) {
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestManyTransactions();
+}
+
+TEST(CfdpManagerRules, ManyGaps) {
+    REQUIREMENT("CFDP-003");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestManyGaps();
+}
+
+TEST(CfdpManagerRules, RxInactivity) {
+    REQUIREMENT("CFDP-009");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestRxInactivity(Class::CLASS_1);
+    tester.rulesTestRxInactivity(Class::CLASS_2);
+}
+
+TEST(CfdpManagerRules, RxCancel) {
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestRxCancel(Class::CLASS_1, false);
+    tester.rulesTestRxCancel(Class::CLASS_2, false);
+    tester.rulesTestRxCancel(Class::CLASS_1, true);
+    tester.rulesTestRxCancel(Class::CLASS_2, true);
+}
+
+TEST(CfdpManagerRules, RxBadEof) {
+    REQUIREMENT("CFDP-004");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    for (U32 what = 0; what < 5; what++) {
+        tester.rulesTestRxBadEof(Class::CLASS_1, what);
+        tester.rulesTestRxBadEof(Class::CLASS_2, what);
+    }
+}
+
+TEST(CfdpManagerRules, RxLateMetadata) {
+    REQUIREMENT("CFDP-003");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestRxLateMetadata();
+}
+
+TEST(CfdpManagerRules, TxSilentPeer) {
+    REQUIREMENT("CFDP-008");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestTxSilentPeer();
+}
+
+TEST(CfdpManagerRules, TxUnexpected) {
+    REQUIREMENT("CFDP-013");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestTxUnexpected(Class::CLASS_1);
+    tester.rulesTestTxUnexpected(Class::CLASS_2);
+}
+
+TEST(CfdpManagerRules, Truncated) {
+    REQUIREMENT("CFDP-013");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestTruncated();
+}
+
+TEST(CfdpManagerRules, NoBuffers) {
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.rulesSetUp();
+    tester.rulesTestNoBuffers();
+}
+
+TEST(CfdpManagerRules, Random) {
+    COMMENT("Random dispatch of the Cfdp rules, with the test as the peer entity");
+    REQUIREMENT("CFDP-001");
+    REQUIREMENT("CFDP-002");
+    REQUIREMENT("CFDP-003");
+    REQUIREMENT("CFDP-004");
+    REQUIREMENT("CFDP-005");
+    REQUIREMENT("CFDP-011");
+    REQUIREMENT("CFDP-013");
+    STest::Random::seed();
+    CfdpManagerTester tester;
+    tester.runRandomRules(2000);
+}
+
+}  // namespace Cfdp
+}  // namespace Ccsds
+}  // namespace Svc
 
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);

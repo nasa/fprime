@@ -24,5 +24,8 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileManagerTester.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileManagerMain.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Files.cpp"
+  DEPENDS
+    STest
   UT_AUTO_HELPERS
 )

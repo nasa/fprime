@@ -8,7 +8,10 @@
 #define TESTER_HPP
 
 #include <Os/CountingSemaphore.hpp>
+#include <map>
+#include <vector>
 #include "Svc/TlmChan/TlmChan.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 #include "TlmChanGTestBase.hpp"
 
 namespace Svc {
@@ -20,8 +23,8 @@ class TlmChanTester : public TlmChanGTestBase {
 
   public:
     //! Construct object TlmChanTester
-    //!
-    TlmChanTester();
+    //! \param connectPktSend: when false the PktSend output port is left unconnected
+    explicit TlmChanTester(bool connectPktSend = true);
 
     //! Destroy object TlmChanTester
     //!
@@ -107,6 +110,51 @@ class TlmChanTester : public TlmChanGTestBase {
     //! resistance and degrade lookup performance.
     void runHashDistribution();
 
+    // ----------------------------------------------------------------------
+    // Rules (group: Chan)
+    // ----------------------------------------------------------------------
+
+    //! Write a channel that has never been written
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, RecvNew);
+
+    //! Write a channel that has been written before
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, RecvExisting);
+
+    //! Read back a channel that has been written before
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, GetKnown);
+
+    //! Read back a channel that has never been stored
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, GetUnknown);
+
+    //! Invoke Run and check the downlinked packets
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, Run);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, Ping);
+
+    //! Fill the active store to capacity so the next new channel is dropped
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, FillStore);
+
+    //! Apply the Chan rules in a random order
+    void runRandomRules(U32 steps);
+
+    // ----------------------------------------------------------------------
+    // Dedicated WHITE-BOX coverage tests (see TlmChanWhiteBoxTester.cpp)
+    //
+    // These tests read or write TlmChan private state because the code they
+    // cover cannot be reached through the component's ports. They are kept
+    // apart from the black-box rules-based tests (Rules/).
+    // ----------------------------------------------------------------------
+
+    //! WHITE-BOX: exercise the 16-bit and sub-16-bit doHash() branches by overriding m_chanIdSize
+    void runWhiteBoxNarrowHashWidths();
+
+    //! WHITE-BOX: exhaust the bucket pool, then write a channel whose hash slot is still empty
+    void runWhiteBoxEmptySlotExhaustion();
+
+    //! WHITE-BOX: read a channel whose inactive copy is still flagged updated and has an incomparable time tag
+    void runWhiteBoxIncomparableInactiveUpdated();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports
@@ -173,6 +221,50 @@ class TlmChanTester : public TlmChanGTestBase {
     Os::CountingSemaphore m_packetSendEntered;
     Os::CountingSemaphore m_packetSendReleased;
     Os::CountingSemaphore m_runComplete;
+
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: TlmGet results, packets, events and ping responses.
+    // ----------------------------------------------------------------------
+
+    //! One stored channel value
+    struct RulesValue {
+        Fw::Time time;
+        std::vector<U8> data;
+        bool updated;
+    };
+
+    //! One of the two telemetry stores
+    struct RulesStore {
+        std::map<FwChanIdType, RulesValue> values;  //!< Stored channels
+        std::vector<FwChanIdType> order;            //!< Channel IDs in order of first write
+    };
+
+    // ----------------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------------
+
+    //! Pick a time tag from a small space so equal, older, newer and incomparable tags all occur
+    static Fw::Time rulesPickTime();
+
+    //! Pick a channel ID that has never been written to either store
+    FwChanIdType rulesPickUnknownId() const;
+
+    //! Send a random value for a channel through TlmRecv and check the result against the model
+    void rulesRecv(FwChanIdType id);
+
+    //! Read a channel through TlmGet and check the result against the model
+    void rulesGet(FwChanIdType id);
+
+    //! Check the packets captured from PktSend against the expected channel sequence
+    void rulesCheckPackets(const std::vector<FwChanIdType>& expectedIds, const RulesStore& source);
+
+    const bool m_pktSendConnected;           //!< Whether PktSend is connected
+    RulesStore m_rulesStores[2];             //!< Shadow stores
+    U8 m_rulesActive = 0;                    //!< Index of the shadow store receiving writes
+    std::vector<FwChanIdType> m_rulesKnown;  //!< Every channel ID stored so far
+    U32 m_rulesCapCount = 0;                 //!< Expected number of capped Run invocations
+    U32 m_rulesDropCount = 0;                //!< Number of channels dropped because the store was full
 };
 
 }  // end namespace Svc

@@ -34,7 +34,7 @@ namespace Svc {
 // Construction and destruction
 // ----------------------------------------------------------------------
 
-TlmChanTester ::TlmChanTester()
+TlmChanTester ::TlmChanTester(bool connectPktSend)
     : TlmChanGTestBase("Tester", MAX_HISTORY_SIZE),
       component("TlmChan"),
       m_numBuffs(0),
@@ -42,7 +42,8 @@ TlmChanTester ::TlmChanTester()
       m_packetSendGateArmed(0),
       m_packetSendEntered(0),
       m_packetSendReleased(0),
-      m_runComplete(0) {
+      m_runComplete(0),
+      m_pktSendConnected(connectPktSend) {
     this->initComponents();
     this->connectPorts();
 }
@@ -536,7 +537,9 @@ void TlmChanTester ::connectPorts() {
     this->connect_to_pingIn(0, this->component.get_pingIn_InputPort(0));
 
     // PktSend
-    this->component.set_PktSend_OutputPort(0, this->get_from_PktSend(0));
+    if (this->m_pktSendConnected) {
+        this->component.set_PktSend_OutputPort(0, this->get_from_PktSend(0));
+    }
 
     // pingOut
     this->component.set_pingOut_OutputPort(0, this->get_from_pingOut(0));

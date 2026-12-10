@@ -246,6 +246,37 @@ void SpacePacketDeframerTester ::testSeqCountValidationUnconnected() {
     ASSERT_EQ(this->fromPortHistory_dataOut->at(0).context.get_sequenceCount(), seqCount);
 }
 
+void SpacePacketDeframerTester ::testSeqCountValidationEachPacket() {
+    const U32 numPackets = 50;
+    U8 payload[2] = {0xAA, 0xBB};
+    ComCfg::FrameContext nullContext;
+    for (U32 i = 0; i < numPackets; i++) {
+        this->clearHistory();
+        const U16 apid = static_cast<U16>(STest::Random::lowerUpper(0, 0x7FF));
+        const U16 seqCount = static_cast<U16>(STest::Random::lowerUpper(0, 0x3FFF));
+        const bool valid = (STest::Random::lowerUpper(0, 3) != 0);
+        // An invalid packet claims more data than the buffer holds
+        const U16 lengthToken = static_cast<U16>(valid ? (sizeof(payload) - 1) : sizeof(payload));
+        Fw::Buffer buffer = this->assemblePacket(apid, seqCount, lengthToken, payload, sizeof(payload));
+
+        this->invoke_to_dataIn(0, buffer, nullContext);
+
+        if (valid) {
+            // The request carries the APID as the context of the packet reports it
+            ASSERT_from_dataOut_SIZE(1);
+            ASSERT_from_validateApidSeqCount_SIZE(1);
+            ASSERT_from_validateApidSeqCount(0, this->fromPortHistory_dataOut->at(0).context.get_apid(), seqCount);
+            if (ComCfg::Apid::isValid(apid)) {
+                ASSERT_EQ(static_cast<U16>(this->fromPortHistory_validateApidSeqCount->at(0).apid.e), apid);
+            }
+        } else {
+            ASSERT_from_dataOut_SIZE(0);
+            ASSERT_from_dataReturnOut_SIZE(1);
+            ASSERT_from_validateApidSeqCount_SIZE(0);
+        }
+    }
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------
