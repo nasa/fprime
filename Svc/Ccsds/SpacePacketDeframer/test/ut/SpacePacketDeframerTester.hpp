@@ -56,6 +56,7 @@ class SpacePacketDeframerTester final : public SpacePacketDeframerGTestBase {
     void testCommandPacketTypeAccepted();
     void testSecondaryHeaderFlagAccepted();
     void testSequenceFlagsAccepted();
+    void testSeqCountValidationUnconnected();
 
   private:
     // ----------------------------------------------------------------------

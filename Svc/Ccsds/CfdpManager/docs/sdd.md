@@ -599,7 +599,7 @@ A Class 2 TX transaction whose inactivity timer expires while it is still waitin
 
 | Event Name | Severity | Description |
 |------------|----------|-------------|
-| BuffersExhausted | warning low | Unable to allocate a PDU buffer |
+| BuffersExhausted | warning low | Unable to allocate a PDU buffer. Throttled to 10; the throttle is cleared by the next successful PDU buffer allocation |
 | FailKeepFileMove | warning low | Failed to move source file to move directory |
 | FailPollFileMove | warning low | Failed to move source file to fail directory |
 | FileDataSegmentMetadata | warning low | File data PDU with unsupported segment metadata received |
