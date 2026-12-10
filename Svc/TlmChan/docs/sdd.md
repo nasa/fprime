@@ -18,7 +18,7 @@ TLC-002 | The `Svc::TlmChan` component shall provide an interface to read teleme
 TLC-003 | The `Svc::TlmChan` component shall provide an interface to run periodically to write telemetry | Unit Test
 TLC-004 | The `Svc::TlmChan` component shall write changed telemetry channels when invoked by the run port | Unit Test
 TLC-005 | The `Svc::TlmChan` component shall limit the number of telemetry entries processed per `Run` invocation to `TLMCHAN_MAX_ENTRIES_PER_RUN` | Unit Test
-TLC-006 | The `Svc::TlmChan` component shall emit a `WARNING_HI` event when the per-run processing cap is reached | Unit Test
+TLC-006 | The `Svc::TlmChan` component shall emit a `WARNING_HI` event when the per-run processing cap is reached, throttled after 5 events until cleared by the `CLEAR_EVENT_THROTTLE` command | Unit Test
 
 ## 3. Design
 
