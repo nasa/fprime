@@ -193,7 +193,10 @@ def build_crc() -> bool:
     first = no_header[WASM_PREAMBLE_SIZE:first_end]
     invalid = write(
         "crc_multichunk_invalid.wasm",
-        no_header[:first_end] + first + no_header[first_end:] + custom_section(b"pad", pad),
+        no_header[:first_end]
+        + first
+        + no_header[first_end:]
+        + custom_section(b"pad", pad),
     )
     if not add_header([invalid]):
         return False
