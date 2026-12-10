@@ -28,7 +28,26 @@ permissions:
 
 jobs:
   CMake:
+    name: "CMake [${{ matrix.name }}]"
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each test file must run in exactly one shard: "other" runs every file the named shards do not
+        include:
+          - name: unit-tests
+            select: src/test_unittests.py
+          - name: symlink
+            select: src/test_symlink.py
+          - name: projects
+            select: src/test_implementation.py src/test_project_build.py src/test_target_triple.py
+          - name: other
+            select: >-
+              --ignore=src/test_unittests.py
+              --ignore=src/test_symlink.py
+              --ignore=src/test_implementation.py
+              --ignore=src/test_project_build.py
+              --ignore=src/test_target_triple.py
     steps:
       - name: "Checkout F´ Repository"
         uses: actions/checkout@v4
@@ -40,11 +59,18 @@ jobs:
         uses: nasa/fprime-actions/setup@devel
         with:
           location: ${{ github.workspace }}
+          ccache-key-suffix: -${{ matrix.name }}
       - name: CMake Tests
         working-directory: ./cmake/test
         shell: bash
+        env:
+          PYTEST_SELECT: ${{ matrix.select }}
         run: |
           export CMAKE_INSTALL_DIRECTORY="${GITHUB_WORKSPACE}/tools-override"
           export PATH="${CMAKE_INSTALL_DIRECTORY}/bin:${PATH}"
           cmake --version
-          pytest -s
+          pytest -s ${PYTEST_SELECT}
+      - name: "ccache statistics"
+        if: always()
+        shell: bash
+        run: ccache -s
