@@ -421,7 +421,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmRsleep(spacewasm_caller_t* caller
 
     // The seconds part of the duration must fit the U32 fields of Fw::Time; a
     // guest value large enough to overflow it would silently truncate. Reject it.
-    if ((us / 1000000u) > static_cast<U64>(std::numeric_limits<U32>::max())) {
+    if ((us / USECONDS_PER_SECOND) > static_cast<U64>(std::numeric_limits<U32>::max())) {
         this->log_WARNING_HI_SleepDurationTooLarge(WasmSequencer_HostFunction::RSLEEP, us);
         return SPACEWASM_TRAP;
     }
@@ -446,7 +446,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmAsleep(spacewasm_caller_t* caller
 
     // The seconds part of the duration must fit the U32 fields of Fw::Time; a
     // guest value large enough to overflow it would silently truncate. Reject it.
-    if ((us / 1000000u) > static_cast<U64>(std::numeric_limits<U32>::max())) {
+    if ((us / USECONDS_PER_SECOND) > static_cast<U64>(std::numeric_limits<U32>::max())) {
         this->log_WARNING_HI_SleepDurationTooLarge(WasmSequencer_HostFunction::ASLEEP, us);
         return SPACEWASM_TRAP;
     }

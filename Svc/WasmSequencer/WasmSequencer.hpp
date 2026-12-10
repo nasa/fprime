@@ -62,6 +62,15 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     //! SpaceWasm has a hard-coded memory alignment requirement
     constexpr static FwSizeType SPACEWASM_MEMORY_ALIGNMENT = 8;
 
+    //! Microseconds in one second
+    constexpr static U32 USECONDS_PER_SECOND = 1000000;
+
+    //! Layout of the command UID: sequence index in the upper 16 bits,
+    //! command index in the lower 16 bits
+    constexpr static U32 CMD_UID_INDEX_MASK = 0xFFFF;
+    constexpr static U32 CMD_UID_SEQUENCE_INDEX_SHIFT = 16;
+    constexpr static U32 CMD_UID_SEQUENCE_INDEX_MASK = 0xFFFF0000;
+
     //! Heap pages must be able to hold IR pages (512 bytes) minimum
     //! type IrWord = U16
     //! type IrPage = [256] IrWord => sizeof(IrPage) == 512

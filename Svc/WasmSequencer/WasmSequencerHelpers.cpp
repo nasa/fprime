@@ -237,7 +237,8 @@ U32 WasmSequencer ::makeCmdUid() const {
     // cmdResponseIn this lets us check A) that the response is from the current
     // sequence (modulo 2^16) and B) that it is this exact command instance and not
     // another dispatch of the same opcode.
-    return static_cast<U32>(((this->m_sequencesStarted & 0xFFFF) << 16) | (this->m_tlm.commandsDispatched & 0xFFFF));
+    return static_cast<U32>(((this->m_sequencesStarted & CMD_UID_INDEX_MASK) << CMD_UID_SEQUENCE_INDEX_SHIFT) |
+                            (this->m_tlm.commandsDispatched & CMD_UID_INDEX_MASK));
 }
 
 void WasmSequencer ::respondToRequest(const Svc::WasmSequencer_RequestContext& value, const Fw::CmdResponse& response) {
