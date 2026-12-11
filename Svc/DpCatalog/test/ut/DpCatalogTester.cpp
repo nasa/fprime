@@ -1582,7 +1582,7 @@ void DpCatalogTester::test_ClearEventThrottleRearmsFileEvents() {
     Fw::FileNameString dir("./DpTest_ClearEventThrottle");
     Fw::FileNameString stateFile("");
     this->makeDpDir(dir.toChar());
-    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 5 <= DP_MAX_FILES, "test needs throttle + 5 catalog slots");
+    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 4 <= DP_MAX_FILES, "test needs throttle + 4 catalog slots");
     const FwSizeType throttle = static_cast<FwSizeType>(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE);
     // pending files 1..numPending and already transmitted files numPending+1..2*numPending
     const FwDpIdType numPending = static_cast<FwDpIdType>(throttle + 3);
@@ -1616,6 +1616,7 @@ void DpCatalogTester::test_ClearEventThrottleRearmsFileEvents() {
     this->invoke_to_addToCat(0, added, 10, 0);
     this->component.doDispatch();
     ASSERT_EVENTS_ProcessingFile_SIZE(1);
+    ASSERT_EVENTS_ProcessingFile(0, added.toChar());
     ASSERT_EVENTS_DpFileAdded_SIZE(1);
     ASSERT_EVENTS_DpFileAdded(0, added.toChar());
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numPending + 1));
@@ -1626,6 +1627,7 @@ void DpCatalogTester::test_ClearEventThrottleRearmsFileEvents() {
     this->invoke_to_addToCat(0, skipped, 10, 0);
     this->component.doDispatch();
     ASSERT_EVENTS_ProcessingFile_SIZE(2);
+    ASSERT_EVENTS_ProcessingFile(1, skipped.toChar());
     ASSERT_EVENTS_DpFileSkipped_SIZE(1);
     ASSERT_EVENTS_DpFileSkipped(0, skipped.toChar());
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numPending + 1));
