@@ -69,6 +69,7 @@ Svc::ConvertTimeStatus TimeConverter ::convertTime_handler(FwIndexType portNum,
     }
 
     // Offsets are range-checked when stored, so this addition cannot overflow
+    // NOLINTNEXTLINE(fprime-signed-overflow): U32 seconds * 1e6 + U32 microseconds < 4.3e15, below the I64 maximum
     const I64 in_time_us = static_cast<I64>(in_time.getSeconds()) * US_PER_SECOND + in_time.getUSeconds();
     const I64 out_time_us = in_time_us + offset_us;
     if ((out_time_us < 0) || (out_time_us > MAX_TIME_US)) {

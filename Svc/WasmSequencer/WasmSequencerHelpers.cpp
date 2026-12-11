@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include <cstddef>
+#include <cstdint>
 #include "Fw/Types/Assert.hpp"
 #include "Fw/Types/StringBase.hpp"
 #include "Os/Console.hpp"
@@ -94,17 +95,17 @@ U8* WasmSequencer ::guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize
     // 3. You buy me a donut.
 
     // The pointer is supplied on behalf of the guest module: reject one that is not inside the guest pool
-    if ((ptr == nullptr) || (this->m_guestPool == nullptr) || (ptr < this->m_guestPool) ||
-        (ptr >= (this->m_guestPool + this->m_config.guestMemorySize))) {
+    // Addresses are compared as integers: relational comparison of pointers into different arrays is unspecified
+    const std::uintptr_t ptrAddress = reinterpret_cast<std::uintptr_t>(ptr);
+    const std::uintptr_t poolAddress = reinterpret_cast<std::uintptr_t>(this->m_guestPool);
+    if ((ptr == nullptr) || (this->m_guestPool == nullptr) || (ptrAddress < poolAddress) ||
+        (ptrAddress >= (poolAddress + this->m_config.guestMemorySize))) {
         this->log_WARNING_LO_MemoryGrowRejected(WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION,
                                                 static_cast<U64>(newSize));
         return nullptr;
     }
-    std::ptrdiff_t moduleMemOffset = ptr - this->m_guestPool;
-
-    // The pointer must lie within our guest pool.
-    FW_ASSERT(moduleMemOffset >= 0, static_cast<FwAssertArgType>(moduleMemOffset));
-    const FwSizeType offset = static_cast<FwSizeType>(moduleMemOffset);
+    // The pointer lies within the guest pool, so the difference is its offset into the pool
+    const FwSizeType offset = static_cast<FwSizeType>(ptrAddress - poolAddress);
 
     // Check 1. i.e. the pointer is what we expect given old_size and current guest offset
     if (offset + oldSize == this->m_guestPoolOffset) {
