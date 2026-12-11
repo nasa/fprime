@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-10 21:16:30</td>
+      <td>2026-12-11 21:22:16</td>
     </tr>
   </table>
 </div>
@@ -70,11 +70,11 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l10">Svc::ConsoleTextLoggerImpl::ConsoleTextLoggerImpl(char const*) (line 10)</a></td><td>called 4 times</td><td>67.0%</td></tr>
-    <tr><td><a href="#l38">Svc::ConsoleTextLoggerImpl::TextLogger_handler(short, unsigned int, Fw::Time&amp;, Fw::LogSeverity const&amp;, Fw::StringTemplate&lt;256ul&gt;&amp;) (line 38)</a></td><td>called 3786 times</td><td>84.0%</td></tr>
-    <tr><td><a href="#l23">Svc::ConsoleTextLoggerImpl::configure(unsigned int const*, unsigned long) (line 23)</a></td><td>called 1225 times</td><td>90.0%</td></tr>
-    <tr><td><a href="#l34">Svc::ConsoleTextLoggerImpl::setSeverityFilter(Fw::LogSeverity, bool) (line 34)</a></td><td>called 1275 times</td><td>73.0%</td></tr>
-    <tr><td><a href="#l21">Svc::ConsoleTextLoggerImpl::~ConsoleTextLoggerImpl() (line 21)</a></td><td>called 4 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l10">Svc::ConsoleTextLoggerImpl::ConsoleTextLoggerImpl(char const*) (line 10)</a></td><td>called 5 times</td><td>68.0%</td></tr>
+    <tr><td><a href="#l38">Svc::ConsoleTextLoggerImpl::TextLogger_handler(short, unsigned int, Fw::Time&amp;, Fw::LogSeverity const&amp;, Fw::StringTemplate&lt;256ul&gt;&amp;) (line 38)</a></td><td>called 3698 times</td><td>84.0%</td></tr>
+    <tr><td><a href="#l23">Svc::ConsoleTextLoggerImpl::configure(unsigned int const*, unsigned long) (line 23)</a></td><td>called 1316 times</td><td>90.0%</td></tr>
+    <tr><td><a href="#l34">Svc::ConsoleTextLoggerImpl::setSeverityFilter(Fw::LogSeverity, bool) (line 34)</a></td><td>called 1315 times</td><td>73.0%</td></tr>
+    <tr><td><a href="#l21">Svc::ConsoleTextLoggerImpl::~ConsoleTextLoggerImpl() (line 21)</a></td><td>called 5 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -155,7 +155,7 @@
       <td class="lineno"><a id="l10" href="#l10">10</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="n">ConsoleTextLoggerImpl</span><span class="o">::</span><span class="n">ConsoleTextLoggerImpl</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">compName</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -164,11 +164,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 14 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 18 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">PassiveTextLoggerComponentBase</span><span class="p">(</span><span class="n">compName</span><span class="p">),</span><span class="w"> </span><span class="n">m_numFilteredIDs</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">m_severityFilter</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -184,12 +184,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="o">::</span><span class="n">WARNING_HI</span><span class="p">,</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_FILTER_WARNING_HI_DEFAULT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -198,12 +198,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="o">::</span><span class="n">WARNING_LO</span><span class="p">,</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_FILTER_WARNING_LO_DEFAULT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -212,12 +212,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="o">::</span><span class="n">COMMAND</span><span class="p">,</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_FILTER_COMMAND_DEFAULT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -226,12 +226,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="o">::</span><span class="n">ACTIVITY_HI</span><span class="p">,</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_FILTER_ACTIVITY_HI_DEFAULT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -240,12 +240,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="o">::</span><span class="n">ACTIVITY_LO</span><span class="p">,</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_FILTER_ACTIVITY_LO_DEFAULT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -254,19 +254,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 4 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 5 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="o">::</span><span class="n">DIAGNOSTIC</span><span class="p">,</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_FILTER_DIAGNOSTIC_DEFAULT</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">5</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -280,7 +280,7 @@
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="n">ConsoleTextLoggerImpl</span><span class="o">::~</span><span class="n">ConsoleTextLoggerImpl</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -294,21 +294,21 @@
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1225</td>
+      <td class="linecount coveredLine">1316</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConsoleTextLoggerImpl</span><span class="o">::</span><span class="n">configure</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">FwEventIdType</span><span class="o">*</span><span class="w"> </span><span class="n">filteredIds</span><span class="p">,</span><span class="w"> </span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">count</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l24" href="#l24">24</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1225</td>
+      <td class="linecount coveredLine">1316</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">filteredIds</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">count</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l25" href="#l25">25</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1225</td>
+      <td class="linecount coveredLine">1316</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">count</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">count</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
@@ -329,7 +329,7 @@
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1225</td>
+      <td class="linecount coveredLine">1316</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_numFilteredIDs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">count</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -338,19 +338,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 15408 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 1225 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 16376 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 1316 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">16633</td>
+      <td class="linecount coveredLine">17692</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">count</span><span class="p">;</span><span class="w"> </span><span class="n">entry</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">15408</td>
+      <td class="linecount coveredLine">16376</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_filteredIDs</span><span class="p">[</span><span class="n">entry</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">filteredIds</span><span class="p">[</span><span class="n">entry</span><span class="p">];</span></td>
     </tr>
     <tr class="source-line">
@@ -364,7 +364,7 @@
       <td class="lineno"><a id="l32" href="#l32">32</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1225</td>
+      <td class="linecount coveredLine">1316</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -378,7 +378,7 @@
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1275</td>
+      <td class="linecount coveredLine">1315</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConsoleTextLoggerImpl</span><span class="o">::</span><span class="n">setSeverityFilter</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LogSeverity</span><span class="w"> </span><span class="n">severity</span><span class="p">,</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="n">enabled</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -387,19 +387,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 1275 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 1275 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 1315 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 1315 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1275</td>
+      <td class="linecount coveredLine">1315</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">setFilter</span><span class="p">(</span><span class="n">severity</span><span class="p">,</span><span class="w"> </span><span class="n">enabled</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1275</td>
+      <td class="linecount coveredLine">1315</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -413,7 +413,7 @@
       <td class="lineno"><a id="l38" href="#l38">38</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3786</td>
+      <td class="linecount coveredLine">3698</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConsoleTextLoggerImpl</span><span class="o">::</span><span class="n">TextLogger_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -457,21 +457,21 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">4/4</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 3786 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 3786 times.</div>
-            <div class="takenBranch">&check; Branch 13 taken 1432 times.</div>
-            <div class="takenBranch">&check; Branch 14 taken 2354 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 3698 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 3698 times.</div>
+            <div class="takenBranch">&check; Branch 13 taken 1698 times.</div>
+            <div class="takenBranch">&check; Branch 14 taken 2000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">3786</td>
+      <td class="linecount coveredLine">3698</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_severityFilter</span><span class="p">.</span><span class="n">isFiltered</span><span class="p">(</span><span class="n">severity</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1432</td>
+      <td class="linecount coveredLine">1698</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -501,12 +501,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 4 taken 21104 times.</div>
-            <div class="takenBranch">&check; Branch 5 taken 1259 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 18788 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 1098 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">22363</td>
+      <td class="linecount coveredLine">19886</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_numFilteredIDs</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -515,19 +515,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 1095 times.</div>
-            <div class="takenBranch">&check; Branch 6 taken 20009 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 902 times.</div>
+            <div class="takenBranch">&check; Branch 6 taken 17886 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">21104</td>
+      <td class="linecount coveredLine">18788</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_filteredIDs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">id</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1095</td>
+      <td class="linecount coveredLine">902</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -555,7 +555,7 @@
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1259</td>
+      <td class="linecount coveredLine">1098</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -565,166 +565,166 @@
           <summary class="linebranchSummary">8/10</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 3 not taken.</div>
-            <div class="takenBranch">&check; Branch 4 taken 1259 times.</div>
-            <div class="takenBranch">&check; Branch 5 taken 306 times.</div>
-            <div class="takenBranch">&check; Branch 6 taken 181 times.</div>
-            <div class="takenBranch">&check; Branch 7 taken 159 times.</div>
-            <div class="takenBranch">&check; Branch 8 taken 136 times.</div>
-            <div class="takenBranch">&check; Branch 9 taken 156 times.</div>
-            <div class="takenBranch">&check; Branch 10 taken 155 times.</div>
-            <div class="takenBranch">&check; Branch 11 taken 166 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 1098 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 302 times.</div>
+            <div class="takenBranch">&check; Branch 6 taken 132 times.</div>
+            <div class="takenBranch">&check; Branch 7 taken 145 times.</div>
+            <div class="takenBranch">&check; Branch 8 taken 145 times.</div>
+            <div class="takenBranch">&check; Branch 9 taken 124 times.</div>
+            <div class="takenBranch">&check; Branch 10 taken 115 times.</div>
+            <div class="takenBranch">&check; Branch 11 taken 135 times.</div>
             <div class="notTakenBranch">&cross; Branch 12 not taken.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">1259</td>
+      <td class="linecount partialCoveredLine">1098</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">severity</span><span class="p">.</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">306</td>
+      <td class="linecount coveredLine">302</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">FATAL</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l58" href="#l58">58</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">306</td>
+      <td class="linecount coveredLine">302</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;FATAL&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">306</td>
+      <td class="linecount coveredLine">302</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">181</td>
+      <td class="linecount coveredLine">132</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">WARNING_HI</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">181</td>
+      <td class="linecount coveredLine">132</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;WARNING_HI&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">181</td>
+      <td class="linecount coveredLine">132</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">159</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">WARNING_LO</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">159</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;WARNING_LO&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">159</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">136</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">COMMAND</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l67" href="#l67">67</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">136</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;COMMAND&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l68" href="#l68">68</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">136</td>
+      <td class="linecount coveredLine">145</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l69" href="#l69">69</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">156</td>
+      <td class="linecount coveredLine">124</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">ACTIVITY_HI</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l70" href="#l70">70</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">156</td>
+      <td class="linecount coveredLine">124</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;ACTIVITY_HI&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l71" href="#l71">71</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">156</td>
+      <td class="linecount coveredLine">124</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">155</td>
+      <td class="linecount coveredLine">115</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">ACTIVITY_LO</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l73" href="#l73">73</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">155</td>
+      <td class="linecount coveredLine">115</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;ACTIVITY_LO&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l74" href="#l74">74</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">155</td>
+      <td class="linecount coveredLine">115</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l75" href="#l75">75</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">166</td>
+      <td class="linecount coveredLine">135</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">LogSeverity</span><span class="o">::</span><span class="no">DIAGNOSTIC</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l76" href="#l76">76</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">166</td>
+      <td class="linecount coveredLine">135</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">severityString</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;DIAGNOSTIC&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">166</td>
+      <td class="linecount coveredLine">135</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -759,7 +759,7 @@
       <td class="lineno"><a id="l82" href="#l82">82</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1259</td>
+      <td class="linecount coveredLine">1098</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">severityString</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -768,11 +768,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 4 taken 1259 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 1098 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">5036</td>
+      <td class="linecount coveredLine">4392</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Fw</span><span class="o">::</span><span class="n">Logger</span><span class="o">::</span><span class="n">log</span><span class="p">(</span><span class="s">&quot;EVENT: (%&quot;</span><span class="w"> </span><span class="n">PRI_FwEventIdType</span><span class="w"> </span><span class="s">&quot;) (%&quot;</span><span class="w"> </span><span class="n">PRI_FwTimeBaseStoreType</span><span class="w"> </span><span class="s">&quot;:%&quot;</span><span class="w"> </span><span class="n">PRIu32</span><span class="w"> </span><span class="s">&quot;,%&quot;</span><span class="w"> </span><span class="n">PRIu32</span><span class="w"> </span><span class="s">&quot;) %s: %s</span><span class="se">\n</span><span class="s">&quot;</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -781,18 +781,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 1259 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 1098 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">3777</td>
+      <td class="linecount coveredLine">3294</td>
       <td class="src coveredLine"><span class="w">                    </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwTimeBaseStoreType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">timeTag</span><span class="p">.</span><span class="n">getTimeBase</span><span class="p">()),</span><span class="w"> </span><span class="n">timeTag</span><span class="p">.</span><span class="n">getSeconds</span><span class="p">(),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l85" href="#l85">85</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2518</td>
+      <td class="linecount coveredLine">2196</td>
       <td class="src coveredLine"><span class="w">                    </span><span class="n">timeTag</span><span class="p">.</span><span class="n">getUSeconds</span><span class="p">(),</span><span class="w"> </span><span class="n">severityString</span><span class="p">,</span><span class="w"> </span><span class="n">text</span><span class="p">.</span><span class="n">toChar</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">

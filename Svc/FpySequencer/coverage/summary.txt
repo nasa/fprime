@@ -4,17 +4,17 @@ Directory: ../..
 ------------------------------------------------------------------------------
 File                                       Lines    Exec  Cover   Missing
 ------------------------------------------------------------------------------
-Svc/FpySequencer/FpySequencer.cpp            290     284    97%   381-384,571-572
+Svc/FpySequencer/FpySequencer.cpp            290     284    97%   383-386,573-574
 Svc/FpySequencer/FpySequencer.hpp              2       2   100%
 Svc/FpySequencer/FpySequencerDirectives.cpp
-                                            1230    1207    98%   29-30,51,55,59,522-523,546-547,613,1397-1399,1571-1572,1577,1701-1702,1830-1831,1892-1893,1895
+                                            1231    1208    98%   29-30,51,55,59,523-524,547-548,614,1398-1400,1572-1573,1578,1702-1703,1831-1832,1893-1894,1896
 Svc/FpySequencer/FpySequencerRunState.cpp
                                              435     418    96%   169,171-172,180-182,303,305-306,314-316,502,504-505,688,741
-Svc/FpySequencer/FpySequencerStack.cpp        87      87   100%
+Svc/FpySequencer/FpySequencerStack.cpp        88      88   100%
 Svc/FpySequencer/FpySequencerStateMachine.cpp
                                              160     154    96%   136-137,255-256,282-283
 Svc/FpySequencer/FpySequencerValidationState.cpp
                                              141     134    95%   97-98,104-105,114-116
 ------------------------------------------------------------------------------
-TOTAL                                       2345    2286    97%
+TOTAL                                       2347    2288    97%
 ------------------------------------------------------------------------------
