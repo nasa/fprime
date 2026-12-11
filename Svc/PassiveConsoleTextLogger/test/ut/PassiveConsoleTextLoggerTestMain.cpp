@@ -35,3 +35,11 @@ TEST(PassiveConsoleTextLoggerRules, Random) {
     tester.rulesSetUp();
     tester.runRandomScenario(5000);
 }
+
+TEST(PassiveConsoleTextLoggerRules, LineLimit) {
+    REQUIREMENT("ISF-PTL-001");
+    COMMENT("Texts that fill the formatted line exactly, exceed it by one character, and fill the text argument");
+    Svc::PassiveConsoleTextLoggerTester tester;
+    tester.rulesSetUp();
+    tester.runLineLimit();
+}

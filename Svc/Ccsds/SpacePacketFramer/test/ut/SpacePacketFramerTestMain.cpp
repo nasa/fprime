@@ -51,6 +51,20 @@ TEST(SpacePacketFramer, UndersizedAllocationEmitsComStatus) {
     tester.testUndersizedAllocationEmitsComStatus();
 }
 
+TEST(SpacePacketFramer, DataSizeLimits) {
+    COMMENT("Frame payloads of 1 byte and of 65535 bytes, the smallest and largest packet data fields.");
+    REQUIREMENT("SPF-004");
+    REQUIREMENT("SPF-010");
+    Svc::Ccsds::SpacePacketFramerTester tester;
+    tester.testDataSizeLimits();
+}
+
+TEST(SpacePacketFramer, DataSizePastLimits) {
+    COMMENT("Framing a payload of 0 bytes or of 65536 bytes asserts.");
+    Svc::Ccsds::SpacePacketFramerTester tester;
+    tester.testDataSizePastLimits();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     STest::Random::seed();

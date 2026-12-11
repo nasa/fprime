@@ -120,6 +120,22 @@ class ActivePhaserTester final : public ActivePhaserGTestBase {
     //!
     void test_rollover();
 
+    //! \brief A child whose length equals the cycle is accepted and runs every cycle
+    //!
+    void test_length_at_cycle();
+
+    //! \brief A child whose length is one tick past the cycle is rejected
+    //!
+    void test_length_past_cycle();
+
+    //! \brief Children on the first and last output ports are both called
+    //!
+    void test_port_at_limit();
+
+    //! \brief A port index one past the last output port is rejected
+    //!
+    void test_port_past_limit();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports

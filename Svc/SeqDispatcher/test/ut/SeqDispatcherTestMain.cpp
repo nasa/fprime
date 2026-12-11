@@ -26,6 +26,11 @@ TEST(RunArgs, testRunArgsWithMaxSizedArguments) {
     tester.testRunArgsWithMaxSizedArguments();
 }
 
+TEST(RunArgs, testRunArgsOnePastMaxSize) {
+    Svc::SeqDispatcherTester tester;
+    tester.testRunArgsOnePastMaxSize();
+}
+
 TEST(RunArgs, testRunArgsNoSequencersAvailable) {
     Svc::SeqDispatcherTester tester;
     tester.testRunArgsNoSequencersAvailable();

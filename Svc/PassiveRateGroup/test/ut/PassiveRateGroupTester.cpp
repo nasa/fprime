@@ -16,6 +16,7 @@
 #include <Fw/Test/UnitTest.hpp>
 #include <Svc/PassiveRateGroup/test/ut/PassiveRateGroupTester.hpp>
 #include <config/PassiveRateGroupCfg.hpp>
+#include <limits>
 
 #include <unistd.h>
 #include <cstdio>
@@ -402,6 +403,27 @@ void PassiveRateGroupTester::runCycleSlipTest() {
     this->invoke_to_CycleIn(0, timestamp);
     ASSERT_TLM_CycleSlips_SIZE(1);
     ASSERT_TLM_CycleSlips(0, 2U);
+}
+
+void PassiveRateGroupTester::runContextCountLimitTest() {
+    constexpr FwIndexType LIMIT = PassiveRateGroup::CONNECTION_COUNT_MAX;
+    // One element more than the component accepts, so that every count used below is backed by storage
+    U32 contexts[LIMIT + 1];
+    for (FwIndexType entry = 0; entry <= LIMIT; entry++) {
+        contexts[entry] = std::numeric_limits<U32>::max() - static_cast<U32>(entry);
+    }
+
+// The pointer interface is deprecated but still part of the public interface, so it is still tested
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    // One past the limit, and one short of it: the table must have one context per member port
+    ASSERT_DEATH_IF_SUPPORTED(this->m_impl.configure(contexts, LIMIT + 1), "PassiveRateGroup.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(this->m_impl.configure(contexts, LIMIT - 1), "PassiveRateGroup.cpp");
+
+    // At the limit: every member port, including the last, receives its own context
+    this->m_impl.configure(contexts, LIMIT);
+#pragma GCC diagnostic pop
+    this->runNominal(contexts, LIMIT, 0);
 }
 
 }  // namespace Svc

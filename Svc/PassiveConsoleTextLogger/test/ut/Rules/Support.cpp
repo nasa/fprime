@@ -8,6 +8,7 @@
 #include <Fw/Test/UnitTest.hpp>
 #include <algorithm>
 #include <config/PassiveTextLoggerCfg.hpp>
+#include <string>
 #include "STest/Pick/Pick.hpp"
 #include "STest/Random/Random.hpp"
 #include "STest/Scenario/BoundedScenario.hpp"
@@ -94,6 +95,51 @@ void PassiveConsoleTextLoggerTester::sendAndCheck(FwEventIdType id,
                     id, static_cast<FwTimeBaseStoreType>(timeTag.getTimeBase()), timeTag.getSeconds(),
                     timeTag.getUSeconds(), severityName, text.toChar());
     ASSERT_STREQ(expected.toChar(), this->m_logger.m_messages[0].c_str());
+}
+
+void PassiveConsoleTextLoggerTester::sendTextAndCheckLine(FwSizeType textLength, FwSizeType lineLength) {
+    const FwEventIdType id = 1;
+    Fw::Time timeTag(TimeBase::TB_NONE, 2, 3);
+    std::string content;
+    for (FwSizeType i = 0; i < textLength; i++) {
+        content.push_back(static_cast<char>('a' + (i % 26)));
+    }
+    Fw::TextLogString text(content.c_str());
+    ASSERT_EQ(text.length(), textLength);
+
+    this->m_logger.m_messages.clear();
+    this->invoke_to_TextLogger(0, id, timeTag, Fw::LogSeverity::FATAL, text);
+
+    Fw::String prefix;
+    prefix.format("EVENT: (%" PRI_FwEventIdType ") (%" PRI_FwTimeBaseStoreType ":%" PRIu32 ",%" PRIu32 ") FATAL: ", id,
+                  static_cast<FwTimeBaseStoreType>(timeTag.getTimeBase()), timeTag.getSeconds(), timeTag.getUSeconds());
+    // The line holds the prefix, the text and the newline, cut where the line capacity ends
+    const std::string expected = (std::string(prefix.toChar()) + content + "\n").substr(0, lineLength);
+    ASSERT_EQ(1U, this->m_logger.m_messages.size());
+    ASSERT_EQ(expected, this->m_logger.m_messages[0]);
+}
+
+void PassiveConsoleTextLoggerTester::runLineLimit() {
+    const Fw::String line;
+    const Fw::TextLogString text;
+    const FwSizeType lineMax = line.maxLength();
+    const FwSizeType textMax = text.maxLength();
+    // Characters of the line taken by everything but the text: the prefix sendTextAndCheckLine sends, and the newline
+    const FwSizeType overhead = std::string("EVENT: (1) (0:2,3) FATAL: \n").size();
+    ASSERT_GT(lineMax, overhead);
+    const FwSizeType fill = lineMax - overhead;
+    ASSERT_LT(fill, textMax) << "The text argument cannot overflow the formatted line in this configuration";
+
+    // At the limit: the line is written whole, newline included
+    this->sendTextAndCheckLine(fill, lineMax);
+    ASSERT_EQ('\n', this->m_logger.m_messages[0].back());
+
+    // One past the limit: the line is cut at its capacity, which drops the newline
+    this->sendTextAndCheckLine(fill + 1, lineMax);
+    ASSERT_NE('\n', this->m_logger.m_messages[0].back());
+
+    // Longest text the port can carry
+    this->sendTextAndCheckLine(textMax, lineMax);
 }
 
 void PassiveConsoleTextLoggerTester::runRandomScenario(U32 steps) {

@@ -246,4 +246,24 @@ void VersionTester::runAllSlots() {
     this->requestVersion(Svc::VersionType::PROJECT);
 }
 
+void VersionTester::runSlotLimit() {
+    // At the limit: the last configured slot is stored, reported and read back
+    const U32 last = NUM_SLOTS - 1;
+    this->setCustom(last);
+    const Svc::VersionCfg::VersionEnum lastId(static_cast<Svc::VersionCfg::VersionEnum::T>(last));
+    Fw::String value;
+    Svc::VersionStatus status;
+    this->invoke_to_getVersion(0, lastId, value, status);
+    ASSERT_STREQ(this->m_slots[last].value.c_str(), value.toChar());
+    ASSERT_EQ(this->m_slots[last].status, status);
+    this->requestVersion(Svc::VersionType::CUSTOM);
+
+    // One past the limit: there is no such slot to set or get
+    // The enumeration type rejects the value itself, so it is stored directly to reach the component
+    Svc::VersionCfg::VersionEnum onePast;
+    onePast.e = static_cast<Svc::VersionCfg::VersionEnum::T>(NUM_SLOTS);
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_setVersion(0, onePast, value, status), "Version.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_getVersion(0, onePast, value, status), "Version.cpp");
+}
+
 }  // namespace Svc

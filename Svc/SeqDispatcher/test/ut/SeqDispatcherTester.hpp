@@ -45,6 +45,7 @@ class SeqDispatcherTester : public SeqDispatcherGTestBase {
     void testLogStatus();
     void testRunArgsWithValidArguments();
     void testRunArgsWithMaxSizedArguments();
+    void testRunArgsOnePastMaxSize();
     void testRunArgsNoSequencersAvailable();
     void testRunArgsBlockingVsNonBlocking();
     void testCancelName();

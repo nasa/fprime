@@ -57,6 +57,9 @@ class PassiveConsoleTextLoggerTester : public PassiveTextLoggerGTestBase {
     //! Apply the Log rules in a random order
     void runRandomScenario(U32 steps);
 
+    //! Log texts that fill the formatted line exactly, exceed it by one character, and fill the text argument
+    void runLineLimit();
+
   private:
     //! Logger that captures the text written by the component
     class CaptureLogger : public Fw::Logger {
@@ -76,6 +79,9 @@ class PassiveConsoleTextLoggerTester : public PassiveTextLoggerGTestBase {
 
     //! Send an event and check whether and how it was written
     void sendAndCheck(FwEventIdType id, Fw::LogSeverity severity, const char* severityName);
+
+    //! Send a FATAL event carrying textLength characters and check the line written against the line capacity
+    void sendTextAndCheckLine(FwSizeType textLength, FwSizeType lineLength);
 
   private:
     CaptureLogger m_logger;                    //!< Captures the component's output

@@ -20,6 +20,11 @@ TEST(Nominal, Forwarding) {
     tester.test_response_forwarding();
 }
 
+TEST(Boundary, BaseOpcode) {
+    Svc::CmdSplitterTester tester;
+    tester.test_base_boundary_routing();
+}
+
 TEST(Error, BadCommands) {
     Svc::CmdSplitterTester tester;
     tester.test_error_routing();

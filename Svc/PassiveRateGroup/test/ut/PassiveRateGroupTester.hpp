@@ -32,6 +32,7 @@ class PassiveRateGroupTester : public PassiveRateGroupGTestBase {
     void runRawTimeSourceTest();
     void runInitialTlmTest();
     void runCycleSlipTest();
+    void runContextCountLimitTest();
 
     // ----------------------------------------------------------------------
     // Rules (group: Group)

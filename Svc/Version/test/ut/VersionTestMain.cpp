@@ -134,6 +134,15 @@ TEST(VersionRules, AllCustomSlots) {
     tester.runAllSlots();
 }
 
+TEST(VersionRules, CustomSlotLimit) {
+    COMMENT("Set and get the last configured custom slot, then the slot one past it");
+    REQUIREMENT("SVC-VERSION-014");
+    REQUIREMENT("SVC-VERSION-015");
+    Svc::VersionTester tester;
+    tester.rulesSetUp(true);
+    tester.runSlotLimit();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

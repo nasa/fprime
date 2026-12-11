@@ -21,6 +21,12 @@ TEST(Nominal, DispatchMaxLengthNameTest) {
     tester.dispatchMaxLengthNameTest();
 }
 
+TEST(Nominal, DispatchPastMaxLengthNameTest) {
+    REQUIREMENT("FPRIME-FDISP-001");
+    Svc::FileDispatcherTester tester;
+    tester.dispatchPastMaxLengthNameTest();
+}
+
 TEST(Nominal, DispatchAllDisabledTest) {
     REQUIREMENT("FPRIME-FDISP-002");
     REQUIREMENT("FPRIME-FDISP-003");

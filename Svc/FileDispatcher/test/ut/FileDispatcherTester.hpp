@@ -49,6 +49,9 @@ class FileDispatcherTester final : public FileDispatcherGTestBase {
     //! Dispatch a maximum-length (FileNameStringSize) file name without truncation
     void dispatchMaxLengthNameTest();
 
+    //! Dispatch on the first FileNameStringSize characters of a name one character too long
+    void dispatchPastMaxLengthNameTest();
+
     //! Dispatch disabled test
     void dispatchAllDisabledTest();
 
