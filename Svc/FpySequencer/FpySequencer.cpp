@@ -76,6 +76,7 @@ void FpySequencer::RUN_cmdHandler(FwOpcodeType opCode,               //!< The op
     this->RUN_ARGS_cmdHandler(opCode, cmdSeq, fileName, block, Svc::SeqArgs{0, 0});
 }
 
+// NOLINTNEXTLINE(fprime-command-response): responds if NO_BLOCK, else saves opCode/cmdSeq to respond at run end
 void FpySequencer ::RUN_ARGS_cmdHandler(FwOpcodeType opCode,               //!< The opcode
                                         U32 cmdSeq,                        //!< The command sequence number
                                         const Fw::CmdStringArg& fileName,  //!< The name of the sequence file
@@ -138,6 +139,7 @@ void FpySequencer ::VALIDATE_ARGS_cmdHandler(FwOpcodeType opCode,
     this->sequencer_sendSignal_cmd_VALIDATE(FpySequencer_SequenceExecutionArgs(fileName, BlockState::BLOCK, buffer));
 }
 
+// NOLINTNEXTLINE(fprime-command-response): responds if NO_BLOCK, else saves opCode/cmdSeq to respond at run end
 void FpySequencer::RUN_VALIDATED_cmdHandler(FwOpcodeType opCode,     //!< The opcode
                                             U32 cmdSeq,              //!< The command sequence number
                                             const BlockState& block  //!< Return command status when complete or not
