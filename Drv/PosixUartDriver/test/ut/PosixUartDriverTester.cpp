@@ -92,7 +92,22 @@ void PosixUartDriverTester ::testInvalidBaudRate(I32 baud) {
 
 void PosixUartDriverTester ::testParity(PosixUartDriver::UartParity parity) {
     this->createPseudoTerminal();
-    this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW, parity);
+    if (parity == PosixUartDriver::PARITY_NONE) {
+        this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW, parity);
+    } else {
+        // A pseudo-terminal has no parity. Some C libraries report the dropped parity enable as a failed
+        // configuration; the driver must then refuse the port with ConfigError.
+        this->clearHistory();
+        const bool opened = this->component.open(this->m_device, PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW,
+                                                 parity, DEFAULT_ALLOCATION_SIZE);
+        ASSERT_EVENTS_SIZE(1);
+        if (not opened) {
+            ASSERT_EVENTS_ConfigError_SIZE(1);
+            ASSERT_from_ready_SIZE(0);
+            return;
+        }
+        ASSERT_EVENTS_PortOpened_SIZE(1);
+    }
 
     struct termios settings;
     this->readDeviceSettings(settings);
