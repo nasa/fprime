@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "AosDeframerTester.hpp"
+#include <limits>
 #include "STest/Random/Random.hpp"
 #include "Svc/Ccsds/Types/AOSHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/AOSTrailerSerializableAc.hpp"
@@ -1197,6 +1198,58 @@ void AosDeframerTester::testEppSizeOverflowHeaderSpansFrame() {
 
     // In the overflow case, the allocation should report failure
     ASSERT_EVENTS_SpanningPacketAllocFailed_SIZE(1);
+}
+
+// ----------------------------------------------------------------------
+// Tests - Regression (data zone byte count and the U16 extraction bound)
+// ----------------------------------------------------------------------
+
+void AosDeframerTester::testLargeFrameIterationBound() {
+    // The packet extraction loop in extractPackets is bounded by a count of data zone bytes held
+    // in a U16. A narrower signed bound would be negative for a data zone above INT16_MAX, so
+    // the loop would not run and the packet at the First Header Pointer would be dropped.
+    //
+    // CCSDS 131.0-B-6 permits AOS transfer frames up to 65536 octets. The default configuration
+    // caps frames at ComCfg::AosMaxFrameFixedSize = 1536, so this test is only meaningful when a
+    // configuration raises that cap; a compile-time assertion in AosDeframer.hpp guarantees it
+    // can never exceed the range of the U16 bound.
+
+    constexpr FwSizeType frameOverhead =
+        AOSHeader::SERIALIZED_SIZE + M_PDUHeader::SERIALIZED_SIZE + AOSTrailer::SERIALIZED_SIZE;
+    // One octet past the largest data zone a signed 16-bit type could represent
+    constexpr FwSizeType requiredFrameSize =
+        static_cast<FwSizeType>(std::numeric_limits<I16>::max()) + frameOverhead + 1;
+
+    if (ComCfg::AosMaxFrameFixedSize < requiredFrameSize) {
+        GTEST_SKIP() << "requires ComCfg::AosMaxFrameFixedSize >= " << requiredFrameSize << ", configured "
+                     << ComCfg::AosMaxFrameFixedSize;
+    }
+
+    // Smallest frame whose data zone exceeds what a signed 16-bit bound can hold
+    const U32 frameSize = static_cast<U32>(requiredFrameSize);
+    this->component.configure(frameSize, true, ComCfg::SpacecraftId, 0, PvnBitfield::SPP_MASK | PvnBitfield::EPP_MASK);
+
+    // One SPP packet at the First Header Pointer. assembleFrameBuffer fills the remainder of
+    // the data zone with an EPP idle packet, which ends extraction after that one packet.
+    U8 payload[64] = {};
+    const FwSizeType packetSize = this->createSppPacket(payload, 0x108, 8);
+
+    Fw::Buffer buffer =
+        this->assembleFrameBuffer(payload, packetSize, 0, ComCfg::SpacecraftId, 0, 0, 1, true, frameSize);
+    ComCfg::FrameContext context;
+
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // The packet at the First Header Pointer must be extracted from a data zone that is wider
+    // than a signed 16-bit type could bound
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    this->assertDataOutVcId(0);
+
+    // The extracted packet is the one that was assembled: same length, same protocol
+    Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+    ASSERT_EQ(outBuffer.getSize(), packetSize);
+    ASSERT_EQ(this->fromPortHistory_dataOut->at(0).context.get_pvn(), ComCfg::Pvn::SPACE_PACKET_PROTOCOL);
 }
 
 }  // namespace Ccsds

@@ -446,12 +446,15 @@ void AosDeframer::extractPackets(AosDeframerVc& vc, Fw::Buffer& data) {
     // Move to first packet header
     FwSizeType currentOffset = firstHeaderPointer;
 
-    // Max Bound is a sequence of 1 byte EPP Idle Packets
-    const FwIndexType maxIters = static_cast<FwIndexType>(dataZoneSize - firstHeaderPointer);
+    // Bound the iteration count: every pass consumes at least one octet, so the number of
+    // remaining octets is a safe upper bound. The static_assert in AosDeframer.hpp caps
+    // ComCfg::AosMaxFrameFixedSize so that the data zone fits a U16, which keeps this cast
+    // lossless.
+    const U16 maxIters = static_cast<U16>(dataZoneSize - firstHeaderPointer);
 
     // Extract packets starting at First Header Pointer
     // (All fresh packets from here on out)
-    for (FwIndexType iter = 0; iter < maxIters && currentOffset < dataZoneSize; iter++) {
+    for (U16 iter = 0; iter < maxIters && currentOffset < dataZoneSize; iter++) {
         // Clear out any prior packet data
         this->abandonSpanningPacket(vc);
 

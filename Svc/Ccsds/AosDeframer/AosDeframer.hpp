@@ -13,6 +13,7 @@
 #ifndef Svc_Ccsds_AosDeframer_HPP
 #define Svc_Ccsds_AosDeframer_HPP
 
+#include <limits>
 #include "Svc/Ccsds/AosDeframer/AosDeframerComponentAc.hpp"
 #include "Svc/Ccsds/AosDeframer/FppConstantsAc.hpp"
 #include "Svc/Ccsds/Types/AOSHeaderSerializableAc.hpp"
@@ -27,6 +28,14 @@ namespace Svc {
 namespace Ccsds {
 
 class AosDeframer : public AosDeframerComponentBase {
+    // extractPackets() holds its packet extraction bound in a U16. The data zone is the frame
+    // minus the AOS header and the M_PDU header, and without FECF that is the largest it gets,
+    // so the frame size is capped at the two headers plus the U16 range.
+    static_assert(ComCfg::AosMaxFrameFixedSize <= static_cast<FwSizeType>(std::numeric_limits<U16>::max()) +
+                                                      AOSHeader::SERIALIZED_SIZE + M_PDUHeader::SERIALIZED_SIZE,
+                  "ComCfg.AosMaxFrameFixedSize must leave a data zone that fits the U16 packet extraction "
+                  "bound");
+
   public:
     // ----------------------------------------------------------------------
     // Component construction and destruction
