@@ -27,6 +27,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileWorkerTestMain.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileWorkerTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Support.cpp"
   DEPENDS
     STest
   UT_AUTO_HELPERS

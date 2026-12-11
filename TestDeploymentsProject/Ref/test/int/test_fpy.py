@@ -3,8 +3,9 @@
 Integration test for Fpy, the F Prime sequencing language, on the Ref deployment.
 
 The test compiles test_fpy.fpy (next to this file) to WebAssembly with fprime-fpyc
-against the running deployment's dictionary, uplinks the module into the flight
-software's working directory, runs it on Ref.wasmSeq (a Svc.WasmSequencer) and
+against the running deployment's dictionary, gives the module the `fp1` CRC32 header
+the sequencer requires with `fprime-wasm transform --only header`, uplinks it into the
+flight software's working directory, runs it on Ref.wasmSeq (a Svc.WasmSequencer) and
 asserts that it runs to completion. The sequence checks itself with Fpy asserts, so
 the language coverage lives in the .fpy file; this file only drives it.
 
@@ -13,11 +14,20 @@ little of the dictionary as possible: the sequencer instance itself, the command
 dispatcher, and framework types that every F Prime dictionary carries.
 """
 
+import shutil
 import subprocess
 import tempfile
 from pathlib import Path
 
+import pytest
+
 from fprime_gds.common.testing_fw import predicates
+
+# fprime-fpyc emits no `fp1` header, and Ref.wasmSeq refuses a module without one
+# (REQUIRE_CRC defaults to true), so fprime-wasm adds it
+pytestmark = pytest.mark.skipif(
+    shutil.which("fprime-wasm") is None, reason="fprime-wasm is not installed"
+)
 
 SEQUENCER = "Ref.wasmSeq"
 SEQUENCE_SOURCE = Path(__file__).parent / "test_fpy.fpy"
@@ -48,6 +58,14 @@ def compile_sequence(fprime_test_api, source):
     assert (
         result.returncode == 0
     ), f"fprime-fpyc failed on {source.name}:\n{result.stdout}\n{result.stderr}"
+    result = subprocess.run(
+        ["fprime-wasm", "transform", "--only", "header", str(module)],
+        capture_output=True,
+        text=True,
+    )
+    assert (
+        result.returncode == 0
+    ), f"fprime-wasm transform failed on {module.name}:\n{result.stdout}\n{result.stderr}"
     return module
 
 

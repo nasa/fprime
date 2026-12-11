@@ -96,7 +96,7 @@ TEST(OffNominal, OutputBufferBusy) {
 }
 
 TEST(Nominal, SynchronousReturn) {
-    REQUIREMENT("SVC-CCSDS-AES-ENCRYPTOR-009");
+    REQUIREMENT("SVC-CCSDS-AES-ENCRYPTOR-007");
     COMMENT("Back-to-back frames succeed when the buffer returns inside the emit call");
     Svc::Ccsds::AesGcmEncryptorTester tester;
     tester.testSynchronousReturn();

@@ -7,8 +7,12 @@
 #ifndef FPYSEQUENCER_TESTER_HPP
 #define FPYSEQUENCER_TESTER_HPP
 
+#include <cstring>
+#include <vector>
 #include "FpySequencerGTestBase.hpp"
+#include "Fw/Types/MallocAllocator.hpp"
 #include "Svc/FpySequencer/FpySequencer.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 
 namespace Svc {
 
@@ -19,7 +23,7 @@ class FpySequencerTester : public FpySequencerGTestBase, public ::testing::Test 
 
   public:
     // Maximum size of histories storing events, telemetry, and port outputs
-    static const FwSizeType MAX_HISTORY_SIZE = 10;
+    static const FwSizeType MAX_HISTORY_SIZE = 100;
     // Instance ID supplied to the component instance under test
     static const FwSizeType TEST_INSTANCE_ID = 0;
     // Queue depth supplied to component instance under test
@@ -411,6 +415,248 @@ class FpySequencerTester : public FpySequencerGTestBase, public ::testing::Test 
 
     //! Get the OPCODE_DUMP_STACK_TO_FILE value
     static FwOpcodeType get_OPCODE_DUMP_STACK_TO_FILE() { return FpySequencerComponentBase::OPCODE_DUMP_STACK_TO_FILE; }
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules (group: Sequencer)
+    // ----------------------------------------------------------------------
+
+    //! Run a program of stack operations up to a breakpoint on its last statement
+    FW_RBT_DEFINE_RULE(FpySequencerTester, Sequencer, RunProgram);
+
+    //! Write the stack of a paused sequence to a file
+    FW_RBT_DEFINE_RULE(FpySequencerTester, Sequencer, DumpStack);
+
+    //! Let a paused sequence run to its end
+    FW_RBT_DEFINE_RULE(FpySequencerTester, Sequencer, Continue);
+
+    //! Cancel a sequence, by command or by port
+    FW_RBT_DEFINE_RULE(FpySequencerTester, Sequencer, Cancel);
+
+    //! Send a command that the state does not take
+    FW_RBT_DEFINE_RULE(FpySequencerTester, Sequencer, InvalidCommand);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(FpySequencerTester, Sequencer, Ping);
+
+  public:
+    //! Apply the Sequencer rules in a random order
+    void runRandomRules(U32 steps);
+
+    // ----------------------------------------------------------------------
+    // Tests with a fixed order
+    // ----------------------------------------------------------------------
+    //! Give the component the memory of a sequence, and a time
+    void rulesSetUp();
+
+    //! Give the memory back and remove the files of the rules
+    void rulesTearDown();
+
+    //! Statements with arguments that are cut short, or that do not make sense
+    void rulesTestDirectiveArguments();
+
+    //! Statements with a directive that the sequencer does not know
+    void rulesTestUnknownDirectives();
+
+    //! The telemetry of a paused sequence says what the next statement is
+    void rulesTestDebugTelemetry();
+
+    //! Run a sequence of two commands, up to the first command
+    //! \return The context of the command, to send with the response
+    void rulesRunCommands(FwOpcodeType command, U32& context);
+
+    //! Check that the sequencer sent one command
+    void rulesCheckCommand(FwOpcodeType command, U32& context);
+
+    //! Check the ports after a file that the sequencer does not take
+    void rulesCheckRejected();
+
+    //! Check that the sequence failed, with one event
+    void rulesCheckFailed();
+
+    //! The responses of the commands of a sequence
+    void rulesTestCommandResponses();
+
+    //! Set the time that a statement may take
+    void rulesSetTimeout(F32 seconds);
+
+    //! Call the timer port, and run the component
+    void rulesCheckTimers();
+
+    //! The time that a statement may take
+    void rulesTestTimeouts();
+
+    //! A request for telemetry when the queue is full
+    void rulesTestTelemetryWithFullQueue();
+
+    //! Files that the sequencer cannot write
+    void rulesTestStackFileErrors();
+
+    //! Sequence files that the sequencer cannot take
+    void rulesTestSequenceFileErrors();
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: command responses, events, telemetry, commands and files.
+    // ----------------------------------------------------------------------
+
+    //! What the test makes wrong in a sequence file
+    enum RulesDamage : U32 {
+        DAMAGE_NONE,    //!< Nothing
+        DAMAGE_COUNT,   //!< The header has one statement more than the file
+        DAMAGE_CRC,     //!< The footer has another checksum
+        DAMAGE_SCHEMA,  //!< The header has another version of the format
+        DAMAGE_SHORT,   //!< The file has one byte less
+        DAMAGE_EXTRA,   //!< The file has one byte more
+        DAMAGE_OPCODE   //!< The first statement has a directive that is not one
+    };
+
+    //! The stack of the model: bytes, with the most significant byte of each value first
+    class RulesStack {
+      public:
+        std::vector<U8> bytes;
+
+        void pushBytes(const U8* data, FwSizeType size) { this->bytes.insert(this->bytes.end(), data, data + size); }
+
+        void pushInt(U64 value, U32 size) {
+            for (U32 i = 0; i < size; i++) {
+                this->bytes.push_back(static_cast<U8>(value >> (8 * (size - 1 - i))));
+            }
+        }
+
+        U64 popInt(U32 size) {
+            U64 value = 0;
+            const FwSizeType start = this->bytes.size() - size;
+            for (U32 i = 0; i < size; i++) {
+                value = (value << 8) | this->bytes[start + i];
+            }
+            this->bytes.resize(start);
+            return value;
+        }
+
+        void pushBool(bool value) {
+            this->pushInt(
+                value ? static_cast<U64>(FW_SERIALIZE_TRUE_VALUE) : static_cast<U64>(FW_SERIALIZE_FALSE_VALUE), 1);
+        }
+        void pushU64(U64 value) { this->pushInt(value, 8); }
+        void pushI64(I64 value) { this->pushInt(static_cast<U64>(value), 8); }
+        void pushF64(F64 value) {
+            U64 bits = 0;
+            (void)memcpy(&bits, &value, sizeof(bits));
+            this->pushInt(bits, 8);
+        }
+        void pushF32(F32 value) {
+            U32 bits = 0;
+            (void)memcpy(&bits, &value, sizeof(bits));
+            this->pushInt(bits, 4);
+        }
+        U64 popU64() { return this->popInt(8); }
+        I64 popI64() { return static_cast<I64>(this->popInt(8)); }
+        F64 popF64() {
+            const U64 bits = this->popInt(8);
+            F64 value = 0.0;
+            (void)memcpy(&value, &bits, sizeof(value));
+            return value;
+        }
+        F32 popF32() {
+            const U32 bits = static_cast<U32>(this->popInt(4));
+            F32 value = 0.0F;
+            (void)memcpy(&value, &bits, sizeof(value));
+            return value;
+        }
+    };
+
+  private:
+    bool m_rulesSetUp = false;  //!< Whether the rules took memory for the component
+
+    //! Where the sequencer is, when its queue is empty
+    enum class RulesState {
+        IDLE,   //!< No sequence
+        PAUSED  //!< A sequence, paused before its last statement
+    };
+
+    // ----------------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------------
+    //! Run the component task until its queue is empty
+    void rulesDrain();
+
+    //! Add a statement to the program
+    void rulesAddStatement(Fpy::DirectiveId::T id, const U8* args, FwSizeType size);
+
+    //! Add a statement that sends a command with no arguments
+    void rulesAddCommand(FwOpcodeType opcode);
+
+    //! Add a statement that pushes the top of the model stack, from a given size on
+    void rulesAddPush(FwSizeType from);
+
+    //! Pick 64 bits of integer: often a value at an end of a range
+    U64 rulesPickInteger() const;
+
+    //! Pick a finite double: often a whole number
+    F64 rulesPickFinite() const;
+
+    //! Pick any double
+    F64 rulesPickDouble() const;
+
+    //! Add an operation to the program, with statements that push its operands, and run it in the model
+    //! \return The error of the operation in the model
+    Fpy::DirectiveErrorCode::T rulesAddOp(Fpy::DirectiveId::T id);
+
+    //! Write the program to the sequence file
+    //! \param damage What to make wrong in the file
+    void rulesWriteSequence(U32 damage = DAMAGE_NONE);
+
+    //! Check a channel that the component sends when its value changes
+    template <typename HistoryT, typename T>
+    void rulesCheckChannel(const HistoryT& history, const T& expected, bool& known, T& last, bool check = true);
+
+    //! Ask for the telemetry, and check it with the model
+    void rulesCheckTelemetry();
+
+    //! Check that the last command gave one response
+    void rulesCheckResponse(FwOpcodeType opcode, U32 seqNum, Fw::CmdResponse response);
+
+  private:
+    Fw::MallocAllocator m_rulesAllocator;           //!< The memory of the sequence
+    std::vector<Fpy::Statement> m_rulesStatements;  //!< The program that the test writes
+
+    Fpy::StackSizeType m_rulesArgumentSize = 0;  //!< The size of the argument that the sequence file takes
+
+    // The model
+    RulesState m_rulesState = RulesState::IDLE;  //!< Where the sequencer is
+    RulesStack m_rulesStack;                     //!< The stack of the program
+    U32 m_rulesSeq = 0;                          //!< The sequence number of the last command
+    bool m_rulesBlocked = false;                 //!< Whether the command that ran the sequence waits for its end
+    U32 m_rulesRunSeq = 0;                       //!< The sequence number of the command that ran the sequence
+    bool m_rulesRan = false;                     //!< Whether a statement has run
+    U32 m_rulesLast = 0;                         //!< The index of the last statement of the sequence
+    bool m_rulesAtEnd = false;                   //!< Whether the paused sequence is after its last statement
+    U64 m_rulesSucceeded = 0;                    //!< The sequences that came to their end
+    U64 m_rulesFailed = 0;                       //!< The sequences that failed
+    U64 m_rulesCancelled = 0;                    //!< The sequences that were cancelled
+    Fpy::DirectiveErrorCode::T m_rulesError = Fpy::DirectiveErrorCode::NO_ERROR;  //!< The error of the last failure
+    U64 m_rulesErrorIndex = 0;                                                    //!< The statement of the last failure
+    Fpy::DirectiveId::T m_rulesErrorId = Fpy::DirectiveId::NO_OP;                 //!< The directive of the last failure
+
+    //! The last value that each channel sent: a channel sends when its value changes
+    struct RulesLastTelemetry {
+        bool stackKnown = false;
+        Fpy::StackSizeType stack = 0;
+        bool succeededKnown = false;
+        U64 succeeded = 0;
+        bool failedKnown = false;
+        U64 failed = 0;
+        bool cancelledKnown = false;
+        U64 cancelled = 0;
+        bool errorKnown = false;
+        Fpy::DirectiveErrorCode error;
+        bool errorIndexKnown = false;
+        U64 errorIndex = 0;
+        bool errorIdKnown = false;
+        Fpy::DirectiveId errorId;
+    } m_tlm;
 };
 
 class FpySequencer_SequencerStateMachineTester {

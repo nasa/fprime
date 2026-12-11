@@ -102,6 +102,49 @@ void FileDispatcherTester ::dispatchMaxLengthNameTest() {
     ASSERT_EVENTS_FileDispatched_SIZE(1);
 }
 
+void FileDispatcherTester ::dispatchPastMaxLengthNameTest() {
+    Svc::FileDispatcherTable table;
+    this->populateTable(table, true);
+
+    const char ext[] = ".file0";
+    const FwSizeType extLen = sizeof(ext) - 1;
+    const FwSizeType maxLen = static_cast<FwSizeType>(FileNameStringSize);
+    char nameBuf[FileNameStringSize + 2];
+
+    // The extension ends one character past what the port carries, so the port cuts it short
+    (void)::memset(nameBuf, 'a', maxLen + 1 - extLen);
+    (void)::memcpy(nameBuf + maxLen + 1 - extLen, ext, extLen);
+    nameBuf[maxLen + 1] = '\0';
+    Fw::String cutExtensionName(nameBuf);
+    ASSERT_EQ(cutExtensionName.length(), maxLen + 1);
+
+    this->clearHistory();
+    this->invoke_to_fileAnnounceRecv(0, cutExtensionName);
+    this->component.doDispatch();
+
+    ASSERT_from_fileDispatch_SIZE(0);
+    ASSERT_EVENTS_SIZE(0);
+
+    // The extension ends at the last character the port carries, followed by one more character
+    (void)::memset(nameBuf, 'a', maxLen - extLen);
+    (void)::memcpy(nameBuf + maxLen - extLen, ext, extLen);
+    nameBuf[maxLen] = 'x';
+    nameBuf[maxLen + 1] = '\0';
+    Fw::String trailingCharName(nameBuf);
+    ASSERT_EQ(trailingCharName.length(), maxLen + 1);
+    nameBuf[maxLen] = '\0';
+    const Fw::String truncatedName(nameBuf);
+
+    this->clearHistory();
+    this->invoke_to_fileAnnounceRecv(0, trailingCharName);
+    this->component.doDispatch();
+
+    // The name is dispatched as the port delivered it: the first FileNameStringSize characters
+    ASSERT_from_fileDispatch_SIZE(1);
+    ASSERT_from_fileDispatch(0, truncatedName);
+    ASSERT_EVENTS_FileDispatched_SIZE(1);
+}
+
 void FileDispatcherTester ::dispatchAllDisabledTest() {
     Svc::FileDispatcherTable table;
     this->populateTable(table, false);

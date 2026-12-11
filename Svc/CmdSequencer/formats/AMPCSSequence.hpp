@@ -167,7 +167,7 @@ class AMPCSSequence : public CmdSequencerComponentImpl::Sequence {
 
   private:
     //! The sequence header
-    SequenceHeader::t m_sequenceHeader;
+    SequenceHeader::t m_sequenceHeader = {};
 
     //! The CRC values
     CmdSequencerComponentImpl::FPrimeSequence::CRC m_crc;

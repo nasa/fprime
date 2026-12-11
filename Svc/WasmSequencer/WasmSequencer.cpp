@@ -57,6 +57,7 @@ WasmSequencer ::WasmSequencer(const char* const compName)
       m_decoderControlFrames(nullptr),
       m_decoderOperands(nullptr),
       m_wasm(nullptr),
+      m_guest_allocator(nullptr),
       m_hasExecutingContext(false),
       m_pendingTimer(),
       m_hasPendingTimer(false),
@@ -234,10 +235,11 @@ void WasmSequencer ::cmdResponseIn_handler(FwIndexType portNum,
     // The CmdDisp echoes back the context we sent, not a real cmdSeq. We packed
     // our cmdUid into that context (see makeCmdUid); rename for clarity.
     const U32 cmdUid = cmdSeq;
-    const U16 sequenceIndex = static_cast<U16>((cmdUid & 0xFFFF0000) >> 16);
-    const U16 cmdIndex = static_cast<U16>(cmdUid & 0xFFFF);
-    const U16 currentSequenceIndex = static_cast<U16>(this->m_sequencesStarted & 0xFFFF);
-    const U16 currentCmdIndex = static_cast<U16>(this->m_tlm.commandsDispatched & 0xFFFF);
+    const U16 sequenceIndex =
+        static_cast<U16>((cmdUid & SeqCmdUid::SEQUENCE_INDEX_MASK) >> SeqCmdUid::SEQUENCE_INDEX_SHIFT);
+    const U16 cmdIndex = static_cast<U16>(cmdUid & SeqCmdUid::INDEX_MASK);
+    const U16 currentSequenceIndex = static_cast<U16>(this->m_sequencesStarted & SeqCmdUid::INDEX_MASK);
+    const U16 currentCmdIndex = static_cast<U16>(this->m_tlm.commandsDispatched & SeqCmdUid::INDEX_MASK);
 
     // If the response is from a previous execution window, treat it as a nominal
     // late reply (e.g. a command that returned after a CANCEL) and just report it
@@ -362,14 +364,16 @@ void WasmSequencer ::serialIn_handler(FwIndexType portNum, Fw::LinearBufferBase&
 
     // Total framed size; <= capacity by the assertions above, so it cannot overflow.
     const FwSizeType frameSize = headerSize + payloadSize;
+    const FwSizeType maxDrops = capacity / headerSize;
 
     // Check if we _can_ push the data to the queue
     if (frameSize > queue.get_free_size()) {
         // The queue is full and cannot push this data
         switch (fullFullBehavior) {
             case SerialInQueueFullBehavior::DROP_OLDEST:
-                // Drop oldest messages until this one fits.
-                while (frameSize > queue.get_free_size()) {
+                // Drop oldest messages until this one fits. Each drop frees at least a header,
+                // so the queue is empty after at most capacity / headerSize drops.
+                for (FwSizeType drops = 0; (drops < maxDrops) && (frameSize > queue.get_free_size()); drops++) {
                     U32 nextMsgSize;
                     auto status = queue.peek(nextMsgSize);
                     FW_ASSERT(status == Fw::FW_SERIALIZE_OK, portNum, status);
@@ -383,6 +387,8 @@ void WasmSequencer ::serialIn_handler(FwIndexType portNum, Fw::LinearBufferBase&
 
                     FW_ASSERT(status == Fw::FW_SERIALIZE_OK, portNum, status);
                 }
+                FW_ASSERT(frameSize <= queue.get_free_size(), portNum, static_cast<FwAssertArgType>(frameSize),
+                          static_cast<FwAssertArgType>(queue.get_free_size()));
 
                 // Now it fits, fall through to push the data to the queue
                 break;

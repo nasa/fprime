@@ -38,9 +38,9 @@ checksum = "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
 
 [[package]]
 name = "fprime_build"
-version = "0.2.0-rc.5"
+version = "0.2.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "805fca056f6bfebeb00cc12452638d0a7d1d5e1a452a6327357cf7b47aaf4d14"
+checksum = "d829f9179089852a892b17081bcdd9123a7298c2beb4bba7c1161b5b20374fe5"
 dependencies = [
  "fprime_dictionary",
  "prettyplease 0.2.37",
@@ -52,18 +52,18 @@ dependencies = [
 
 [[package]]
 name = "fprime_core"
-version = "0.2.0-rc.5"
+version = "0.2.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0b0a9af048f52ddd630fdc96743b12e191b6c62efa31f1e662fa8a9dd931d99"
+checksum = "4ce10d21cc208df0ea618af25b77397858453d1bd3a5984b4598f2cacd96f0a0"
 dependencies = [
  "fprime_macros",
 ]
 
 [[package]]
 name = "fprime_dictionary"
-version = "0.2.0-rc.5"
+version = "0.2.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5248ffa046ae9702bb3769c911574a75d816c8a873433d8e3fbba14b4e8e9d26"
+checksum = "4d485dc3c592328355f350f0f1e0d6d0d50f3c2f7bd7f3ecd2fbe554647fc5d3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -73,9 +73,9 @@ dependencies = [
 
 [[package]]
 name = "fprime_macros"
-version = "0.2.0-rc.5"
+version = "0.2.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a47474513b4cfa9829dc788227fffadadb220602e259d4e984894ebe8fc91461"
+checksum = "cdb8f1d02c7306778a3ad70025f24a24da0a3f950c751a62ad2dbc9b9dd036aa"
 dependencies = [
  "fprime_dictionary",
  "proc-macro2",
@@ -87,9 +87,9 @@ dependencies = [
 
 [[package]]
 name = "fprime_test"
-version = "0.2.0-rc.5"
+version = "0.2.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b0e21dd0a55ec9ead91597e777cfd7296217e0666525eec7d170a5473e865b4"
+checksum = "305893408c7dbb56b317d2eb547b07ea67458179729c4e374f7c6bad412f914f"
 dependencies = [
  "anyhow",
  "fprime_core",

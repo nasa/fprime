@@ -31,6 +31,12 @@ class Tester {
     //! BufferInvalid
     void BufferInvalid();
 
+    //! Request the largest size that fits in a U32
+    void SizeLimit();
+
+    //! Request a size one past the largest that fits in a U32
+    void SizePastLimit();
+
   public:
     // ----------------------------------------------------------------------
     // Rules

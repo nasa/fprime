@@ -50,4 +50,4 @@ The `Svc::Ccsds::SpacePacketDeframer` extracts the following fields from the CCS
 | SVC-CCSDS-SPD-006 | The SpacePacketDeframer shall manage buffer ownership using the `dataReturnIn` and `dataReturnOut` ports. | Unit Test, Inspection |
 | SVC-CCSDS-SPD-007 | The SpacePacketDeframer shall delegate sequence count validation to another component through the `validateApidSeqCount` port, when that port is connected. | Unit Test |
 | SVC-CCSDS-SPD-008 | The SpacePacketDeframer shall request sequence count validation via `validateApidSeqCount` for each valid packet when that port is connected. | Unit Test |
-| SVC-CCSDS-SPD-009 | The SpacePacketDeframer shall emit notifications on its `errorNotify` port when deframing errors occur. | Unit Test |
+| SVC-CCSDS-SPD-011 | The SpacePacketDeframer shall emit notifications on its `errorNotify` port when deframing errors occur. | Unit Test |

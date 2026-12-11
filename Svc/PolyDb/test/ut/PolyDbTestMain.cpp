@@ -19,6 +19,14 @@ TEST(CmdDispTestNominal, NominalReadWrite) {
     tester.runNominalReadWrite();
 }
 
+TEST(Limits, EntryIndex) {
+    COMMENT("Read and write the first and last database entries, and the entry one past the last.");
+
+    Svc::PolyDbTester tester;
+
+    tester.runEntryIndexLimits();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

@@ -518,9 +518,7 @@ void TlmPacketizer ::ENABLE_SECTION_cmdHandler(FwOpcodeType opCode,
                                                U32 cmdSeq,
                                                const Svc::TelemetrySection& section,
                                                const Fw::Enabled& enable) {
-    FW_ASSERT(section.isValid());
-    FW_ASSERT(enable.isValid());
-    if (section < 0 or section >= TelemetrySection::NUM_SECTIONS) {
+    if (not section.isValid() or not enable.isValid() or section < 0 or section >= TelemetrySection::NUM_SECTIONS) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -534,8 +532,8 @@ void TlmPacketizer ::CONFIGURE_GROUP_SEND_cmdHandler(FwOpcodeType opCode,
                                                      const Svc::TelemetrySection& section,
                                                      FwChanIdType tlmGroup,
                                                      const Svc::TlmSendState& sendState) {
-    FW_ASSERT(section.isValid());
-    if (section < 0 or section >= TelemetrySection::NUM_SECTIONS or tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
+    if (not section.isValid() or section < 0 or section >= TelemetrySection::NUM_SECTIONS or
+        tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -552,9 +550,8 @@ void TlmPacketizer ::CONFIGURE_GROUP_RATES_cmdHandler(FwOpcodeType opCode,
                                                       const Svc::RateLogic& rateLogic,
                                                       U32 minDelta,
                                                       U32 maxDelta) {
-    FW_ASSERT(section.isValid());
-    FW_ASSERT(rateLogic.isValid());
-    if (section < 0 or section >= TelemetrySection::NUM_SECTIONS or tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
+    if (not section.isValid() or not rateLogic.isValid() or section < 0 or section >= TelemetrySection::NUM_SECTIONS or
+        tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -651,6 +648,8 @@ Fw::CmdResponse TlmPacketizer::toCmdResponse(PacketStatus status) {
 }
 
 Svc::TlmSendConfig TlmPacketizer::effectiveConfig(FwIndexType section, FwChanIdType pkt) const {
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
     const FwSizeType sectionIndex = static_cast<FwSizeType>(section);
     // Start from the group policy, then copy in the fields the packet overrides
     Svc::TlmSendConfig effective = this->m_groupConfigs[sectionIndex][this->m_fillBuffers[pkt].level];
@@ -826,6 +825,8 @@ void TlmPacketizer ::packetOverrideReturnIn_handler(FwIndexType portNum, Fw::Buf
 }
 
 Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, FwChanIdType pkt) {
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
     // persistent storage component should mirror this state; skip if not wired
     if (not this->isConnected_packetOverrideOut_OutputPort(0)) {
         return Fw::Success::SUCCESS;

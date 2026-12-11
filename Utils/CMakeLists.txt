@@ -28,6 +28,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/main.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/CRCCheckerTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/FileChecksumRulesTester.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/RateLimiterTester.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/TokenBucketTester.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/AlgorithmsTester.cpp"

@@ -55,6 +55,9 @@ class FprimeRouterTester : public FprimeRouterGTestBase {
     //! Route a file packet
     void testRouteFileInterface();
 
+    //! Route a command packet that does not fit in a com buffer: a warning event, no command
+    void testCommandSerializationError();
+
     //! Route a packet of unknown type
     void testRouteUnknownPacket();
 

@@ -551,6 +551,39 @@ void CfdpManagerTester::testBuffersExhaustedEvent() {
     this->setFailBufferAllocation(false);
 }
 
+void CfdpManagerTester::testBuffersExhaustedThrottle() {
+    // BuffersExhausted stops at its throttle while allocation keeps failing, and a successful
+    // allocation clears the throttle (nasa/fprime#6501)
+    // White-box, as testBuffersExhaustedEvent is: it calls getPduBuffer on the component directly
+    const U32 throttle = CfdpManagerComponentBase::EVENTID_BUFFERSEXHAUSTED_THROTTLE;
+
+    // Setup a minimal transaction to get a valid channel reference
+    (void)setupTestTransaction(TxnState::TXN_STATE_S1, TEST_CHANNEL_ID_0, "/test/source.txt", "/test/dest.txt", 1024, 1,
+                               TEST_GROUND_EID);
+    Channel* chan = component.m_engine->m_channels[TEST_CHANNEL_ID_0];
+    FW_ASSERT(chan != nullptr);
+
+    for (U32 pass = 0; pass < 2; pass++) {
+        // Failed allocations report the warning up to the throttle only
+        this->clearHistory();
+        this->setFailBufferAllocation(true);
+        for (U32 attempt = 0; attempt < throttle + 3; attempt++) {
+            Fw::Buffer buffer;
+            ASSERT_EQ(Status::SEND_PDU_NO_BUF_AVAIL_ERROR, component.getPduBuffer(buffer, *chan, 100));
+        }
+        ASSERT_EVENTS_SIZE(throttle);
+        ASSERT_EVENTS_BuffersExhausted_SIZE(throttle);
+
+        // A successful allocation clears the throttle for the next pass
+        this->clearHistory();
+        this->setFailBufferAllocation(false);
+        Fw::Buffer buffer;
+        ASSERT_EQ(Status::SUCCESS, component.getPduBuffer(buffer, *chan, 100));
+        ASSERT_EVENTS_SIZE(0);
+        component.returnPduBuffer(*chan, buffer);
+    }
+}
+
 // ----------------------------------------------------------------------
 // PDU Deserialization Failure Events
 // ----------------------------------------------------------------------

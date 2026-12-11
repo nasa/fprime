@@ -33,6 +33,21 @@ TEST(SdlsFileKeyManager, ShortFile) {
     tester.testShortFile();
 }
 
+TEST(SdlsFileKeyManager, KeySizeLimits) {
+    COMMENT("Read keys of 1 byte and of MAX_SDLS_KEY_SIZE bytes, returning SUCCESS.");
+    REQUIREMENT("SVC-CCSDS-SDLS-FILE-KEY-MANAGER-001");
+    REQUIREMENT("SVC-CCSDS-SDLS-FILE-KEY-MANAGER-002");
+    SdlsFileKeyManagerTester tester;
+    tester.testKeySizeLimits();
+}
+
+TEST(SdlsFileKeyManager, KeySizePastLimits) {
+    COMMENT("Configuring a key size of 0 or MAX_SDLS_KEY_SIZE + 1 asserts.");
+    REQUIREMENT("SVC-CCSDS-SDLS-FILE-KEY-MANAGER-004");
+    SdlsFileKeyManagerTester tester;
+    tester.testKeySizePastLimits();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);

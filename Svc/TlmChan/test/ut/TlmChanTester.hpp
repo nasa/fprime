@@ -8,7 +8,10 @@
 #define TESTER_HPP
 
 #include <Os/CountingSemaphore.hpp>
+#include <map>
+#include <vector>
 #include "Svc/TlmChan/TlmChan.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 #include "TlmChanGTestBase.hpp"
 
 namespace Svc {
@@ -20,8 +23,8 @@ class TlmChanTester : public TlmChanGTestBase {
 
   public:
     //! Construct object TlmChanTester
-    //!
-    TlmChanTester();
+    //! \param connectPktSend: when false the PktSend output port is left unconnected
+    explicit TlmChanTester(bool connectPktSend = true);
 
     //! Destroy object TlmChanTester
     //!
@@ -41,13 +44,18 @@ class TlmChanTester : public TlmChanGTestBase {
     //! number of updated telemetry entries exceeds TLMCHAN_MAX_ENTRIES_PER_RUN.
     //! Checks that deferred entries are counted, that a TlmChanEpochProcessingCapReached
     //! WARNING_HI event is emitted with the deferred count (and that no extra
-    //! guard packet is injected into the downlink stream), and that
-    //! m_procCapCount increments cumulatively across successive capped invocations.
+    //! guard packet is injected into the downlink stream), that
+    //! m_procCapCount increments cumulatively across successive capped invocations,
+    //! and that the event stops at its throttle until CLEAR_EVENT_THROTTLE.
     void runProcGuard();
 
     //! Verify that exhausting the hash-bucket pool drops the new channel with a
     //! TlmChanBucketPoolExhausted WARNING_HI event instead of asserting.
     void runBucketPoolExhaustion();
+
+    //! Verify that the TlmChanBucketPoolExhausted warning stops at its throttle and that
+    //! CLEAR_EVENT_THROTTLE lets it be emitted again.
+    void runBucketPoolExhaustionThrottleClear();
 
     // ----------------------------------------------------------------------
     // doHash() cyber-security tests
@@ -102,6 +110,51 @@ class TlmChanTester : public TlmChanGTestBase {
     //! band around the expected value.  Hot-spot slots weaken collision
     //! resistance and degrade lookup performance.
     void runHashDistribution();
+
+    // ----------------------------------------------------------------------
+    // Rules (group: Chan)
+    // ----------------------------------------------------------------------
+
+    //! Write a channel that has never been written
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, RecvNew);
+
+    //! Write a channel that has been written before
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, RecvExisting);
+
+    //! Read back a channel that has been written before
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, GetKnown);
+
+    //! Read back a channel that has never been stored
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, GetUnknown);
+
+    //! Invoke Run and check the downlinked packets
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, Run);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, Ping);
+
+    //! Fill the active store to capacity so the next new channel is dropped
+    FW_RBT_DEFINE_RULE(TlmChanTester, Chan, FillStore);
+
+    //! Apply the Chan rules in a random order
+    void runRandomRules(U32 steps);
+
+    // ----------------------------------------------------------------------
+    // Dedicated WHITE-BOX coverage tests (see TlmChanWhiteBoxTester.cpp)
+    //
+    // These tests read or write TlmChan private state because the code they
+    // cover cannot be reached through the component's ports. They are kept
+    // apart from the black-box rules-based tests (Rules/).
+    // ----------------------------------------------------------------------
+
+    //! WHITE-BOX: exercise the 16-bit and sub-16-bit doHash() branches by overriding m_chanIdSize
+    void runWhiteBoxNarrowHashWidths();
+
+    //! WHITE-BOX: exhaust the bucket pool, then write a channel whose hash slot is still empty
+    void runWhiteBoxEmptySlotExhaustion();
+
+    //! WHITE-BOX: read a channel whose inactive copy is still flagged updated and has an incomparable time tag
+    void runWhiteBoxIncomparableInactiveUpdated();
 
   private:
     // ----------------------------------------------------------------------
@@ -169,6 +222,50 @@ class TlmChanTester : public TlmChanGTestBase {
     Os::CountingSemaphore m_packetSendEntered;
     Os::CountingSemaphore m_packetSendReleased;
     Os::CountingSemaphore m_runComplete;
+
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: TlmGet results, packets, events and ping responses.
+    // ----------------------------------------------------------------------
+
+    //! One stored channel value
+    struct RulesValue {
+        Fw::Time time;
+        std::vector<U8> data;
+        bool updated;
+    };
+
+    //! One of the two telemetry stores
+    struct RulesStore {
+        std::map<FwChanIdType, RulesValue> values;  //!< Stored channels
+        std::vector<FwChanIdType> order;            //!< Channel IDs in order of first write
+    };
+
+    // ----------------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------------
+
+    //! Pick a time tag from a small space so equal, older, newer and incomparable tags all occur
+    static Fw::Time rulesPickTime();
+
+    //! Pick a channel ID that has never been written to either store
+    FwChanIdType rulesPickUnknownId() const;
+
+    //! Send a random value for a channel through TlmRecv and check the result against the model
+    void rulesRecv(FwChanIdType id);
+
+    //! Read a channel through TlmGet and check the result against the model
+    void rulesGet(FwChanIdType id);
+
+    //! Check the packets captured from PktSend against the expected channel sequence
+    void rulesCheckPackets(const std::vector<FwChanIdType>& expectedIds, const RulesStore& source);
+
+    const bool m_pktSendConnected;           //!< Whether PktSend is connected
+    RulesStore m_rulesStores[2];             //!< Shadow stores
+    U8 m_rulesActive = 0;                    //!< Index of the shadow store receiving writes
+    std::vector<FwChanIdType> m_rulesKnown;  //!< Every channel ID stored so far
+    U32 m_rulesCapCount = 0;                 //!< Expected number of capped Run invocations
+    U32 m_rulesDropCount = 0;                //!< Number of channels dropped because the store was full
 };
 
 }  // end namespace Svc

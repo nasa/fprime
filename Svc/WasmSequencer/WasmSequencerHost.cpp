@@ -94,7 +94,8 @@ static spacewasm_hostcall_result_t hostFunctionTrampoline(struct spacewasm_calle
 void WasmSequencer ::hostFprimeV1(spacewasm_host_t* host) {
     spacewasm_status_t status;
     U32 module_idx;
-    status = spacewasm_add_host_module(host, "fprime_v1", 12, 0, &module_idx);
+    constexpr U32 HOST_FUNCTION_COUNT = 12;
+    status = spacewasm_add_host_module(host, "fprime_v1", HOST_FUNCTION_COUNT, 0, &module_idx);
     FW_ASSERT(status == SPACEWASM_OK, status);
 
     status = spacewasm_add_host_function(host, module_idx, "exit", "i", "",
@@ -420,7 +421,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmRsleep(spacewasm_caller_t* caller
 
     // The seconds part of the duration must fit the U32 fields of Fw::Time; a
     // guest value large enough to overflow it would silently truncate. Reject it.
-    if ((us / 1000000u) > static_cast<U64>(std::numeric_limits<U32>::max())) {
+    if ((us / Fw::TimeConstants::USECONDS_PER_SECOND) > static_cast<U64>(std::numeric_limits<U32>::max())) {
         this->log_WARNING_HI_SleepDurationTooLarge(WasmSequencer_HostFunction::RSLEEP, us);
         return SPACEWASM_TRAP;
     }
@@ -445,7 +446,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmAsleep(spacewasm_caller_t* caller
 
     // The seconds part of the duration must fit the U32 fields of Fw::Time; a
     // guest value large enough to overflow it would silently truncate. Reject it.
-    if ((us / 1000000u) > static_cast<U64>(std::numeric_limits<U32>::max())) {
+    if ((us / Fw::TimeConstants::USECONDS_PER_SECOND) > static_cast<U64>(std::numeric_limits<U32>::max())) {
         this->log_WARNING_HI_SleepDurationTooLarge(WasmSequencer_HostFunction::ASLEEP, us);
         return SPACEWASM_TRAP;
     }

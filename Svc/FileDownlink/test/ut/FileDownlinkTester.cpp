@@ -51,6 +51,9 @@ FileDownlinkTester ::~FileDownlinkTester() {
     for (U32 i = 0; i < buffers_index; i++) {
         delete[] buffers[i];
     }
+    if (this->m_rulesHoldBuffers) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
 }
 
@@ -136,6 +139,27 @@ void FileDownlinkTester ::sourceOutOfSandbox() {
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_SourceOutOfSandbox_SIZE(1);
     ASSERT_EVENTS_SourceOutOfSandbox(0, sourceFileName);
+}
+
+void FileDownlinkTester ::zeroSizeFile() {
+    const char* const sourceFileName = "empty.bin";
+    const char* const destFileName = "dest.bin";
+    const U8 noData[1] = {0};
+    FileBuffer emptyFile(noData, 0);
+    emptyFile.write(sourceFileName);
+
+    this->sendFile(sourceFileName, destFileName,
+                   (FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? Fw::CmdResponse::OK : Fw::CmdResponse::EXECUTION_ERROR);
+
+    // One warning, and no packet for the file
+    ASSERT_TLM_SIZE(1);
+    ASSERT_TLM_Warnings(0, 1);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_DownlinkZeroSizeFile_SIZE(1);
+    ASSERT_EVENTS_DownlinkZeroSizeFile(0, sourceFileName);
+    ASSERT_from_bufferSendOut_SIZE(0);
+
+    this->removeFile(sourceFileName);
 }
 
 void FileDownlinkTester ::cancelDownlink() {
@@ -384,6 +408,12 @@ void FileDownlinkTester ::sendFilePort() {
 // ----------------------------------------------------------------------
 
 void FileDownlinkTester ::from_bufferSendOut_handler(const FwIndexType portNum, Fw::Buffer& buffer) {
+    if (this->m_rulesHoldBuffers) {
+        // The rules return the buffer themselves: keep the bytes of the packet, and the buffer to return
+        this->m_rulesPackets.push_back(std::vector<U8>(buffer.getData(), buffer.getData() + buffer.getSize()));
+        this->m_rulesLastBuffer = buffer;
+        return;
+    }
     ASSERT_LT(buffers_index, FW_NUM_ARRAY_ELEMENTS(this->buffers));
     // Copy buffer before recycling
     U8* data = new U8[buffer.getSize()];
@@ -444,6 +474,10 @@ void FileDownlinkTester ::connectPorts() {
 
     // FileComplete
     this->component.set_FileComplete_OutputPort(0, this->get_from_FileComplete(0));
+
+    // ping
+    this->connect_to_pingIn(0, this->component.get_pingIn_InputPort(0));
+    this->component.set_pingOut_OutputPort(0, this->get_from_pingOut(0));
 }
 
 void FileDownlinkTester ::initComponents() {

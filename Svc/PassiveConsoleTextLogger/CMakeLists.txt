@@ -27,4 +27,8 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/PassiveConsoleTextLoggerTester.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/PassiveConsoleTextLoggerTestMain.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Support.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Log.cpp"
+  DEPENDS
+    STest
 )

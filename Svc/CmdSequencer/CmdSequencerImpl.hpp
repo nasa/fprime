@@ -164,15 +164,19 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
 
           public:
             //! The file size
+            // NOLINTNEXTLINE(fprime-public-data-member): Header is a plain data struct with no invariant
             U32 m_fileSize;
 
             //! The number of records in the sequence
+            // NOLINTNEXTLINE(fprime-public-data-member): Header is a plain data struct with no invariant
             U32 m_numRecords;
 
             //! The time base of the sequence
+            // NOLINTNEXTLINE(fprime-public-data-member): Header is a plain data struct with no invariant
             TimeBase m_timeBase;
 
             //! The context of the sequence
+            // NOLINTNEXTLINE(fprime-public-data-member): Header is a plain data struct with no invariant
             FwTimeContextStoreType m_timeContext;
         };
 

@@ -97,7 +97,8 @@ TlmChan::TlmChan(const char* name)
     // Substituting a known non-zero constant keeps every branch keyed and the
     // seed uniform to reason about across platforms.
     if (seed == 0) {
-        seed = 0xDEADBEEFU;
+        constexpr U32 NONZERO_FALLBACK_SEED = 0xDEADBEEFU;
+        seed = NONZERO_FALLBACK_SEED;
     }
 
     this->m_hashSeed = seed;
@@ -120,11 +121,11 @@ FwChanIdType TlmChan::doHash(FwChanIdType id) const {
         U32 h = static_cast<U32>(id) ^ static_cast<U32>(this->m_hashSeed);
 
         // Murmur3 32-bit
-        h ^= (h >> 16);
+        h ^= (h >> MURMUR3_SHIFT1);
         h *= MURMUR3_C1;
-        h ^= (h >> 13);
+        h ^= (h >> MURMUR3_SHIFT2);
         h *= MURMUR3_C2;
-        h ^= (h >> 16);
+        h ^= (h >> MURMUR3_SHIFT1);
 
         result = static_cast<FwChanIdType>(h % TLMCHAN_NUM_TLM_HASH_SLOTS);
     } else if (this->m_chanIdSize == 2) {
@@ -134,11 +135,11 @@ FwChanIdType TlmChan::doHash(FwChanIdType id) const {
         U16 h = (static_cast<U16>(id)) ^ (static_cast<U16>(this->m_hashSeed) & static_cast<U16>(0xFFFFU));
 
         // Wang 16-bit
-        h = static_cast<U16>(h ^ (h >> 7));
+        h = static_cast<U16>(h ^ (h >> WANG16_SHIFT1));
         h = static_cast<U16>(h * WANG16_C1);
-        h = static_cast<U16>(h ^ (h >> 5));
-        h = static_cast<U16>(h * WANG16_C2);
-        h = static_cast<U16>(h ^ (h >> 3));
+        h = static_cast<U16>(h ^ (h >> WANG16_SHIFT2));
+        h = static_cast<U16>(static_cast<U32>(h) * WANG16_C2);
+        h = static_cast<U16>(h ^ (h >> WANG16_SHIFT3));
 
         result = static_cast<FwChanIdType>(h % TLMCHAN_NUM_TLM_HASH_SLOTS);
     } else {
@@ -161,6 +162,7 @@ void TlmChan::pingIn_handler(const FwIndexType portNum, U32 key) {
 
 void TlmChan::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->log_WARNING_HI_TlmChanBucketPoolExhausted_ThrottleClear();
+    this->log_WARNING_HI_TlmChanEpochProcessingCapReached_ThrottleClear();
     this->log_ACTIVITY_HI_TlmChanEventThrottleCleared();
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }

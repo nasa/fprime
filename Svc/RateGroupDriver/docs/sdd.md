@@ -13,7 +13,7 @@ The requirements for RateGroupDriver are as follows:
 Requirement | Description | Verification Method
 ----------- | ----------- | -------------------
 RGD-001 | The 'Svc::RateGroupDriver' component shall divide a primary system tick into the needed rate groups | Unit Test
-RCD-002 | The 'Svc::RateGroupDriver' component shall be able to run in ISR context | Inspection
+RGD-002 | The 'Svc::RateGroupDriver' component shall be able to run in ISR context | Inspection
 
 ## 3. Design
 

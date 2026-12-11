@@ -9,6 +9,7 @@
 
 #include <atomic>
 #include <random>
+#include "Fw/Time/TimeConstants.hpp"
 #include "Fw/Types/FileNameString.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "Fw/Types/StringBase.hpp"
@@ -25,6 +26,7 @@
 #include "Svc/FpySequencer/SequenceSerializableAc.hpp"
 #include "Svc/FpySequencer/StatementSerializableAc.hpp"
 #include "Svc/Seq/BlockStateEnumAc.hpp"
+#include "Svc/Seq/SeqCmdUid.hpp"
 #include "Utils/Hash/Hash.hpp"
 #include "config/FppConstantsAc.hpp"
 
@@ -89,11 +91,14 @@ class FpySequencer : public FpySequencerComponentBase {
     class Stack {
       public:
         // the byte array of the program stack, storing lvars, operands and function calls
+        // NOLINTNEXTLINE(fprime-public-data-member): Stack is a plain data struct with no invariant
         U8 bytes[Fpy::MAX_STACK_SIZE] = {0};
         // how many bytes high the stack is
+        // NOLINTNEXTLINE(fprime-public-data-member): Stack is a plain data struct with no invariant
         Fpy::StackSizeType size = 0;
         // the byte offset from the start of the stack where the current function's local variables begin.
         // analogous to a 'frame pointer'.
+        // NOLINTNEXTLINE(fprime-public-data-member): Stack is a plain data struct with no invariant
         Fpy::StackSizeType currentFrameStart = 0;
 
         // pops a value off of the top of the stack

@@ -412,7 +412,9 @@ bool Engine::validateRxDestPath(U8 chan_num, Fw::String& path, RxDestPathRejectR
     // Canonicalize the receive directory (relative rx_dir resolves against CWD) into the
     // trailing-'/' form that checkContainment requires; shared with Os::SandboxedFile
     char root[Os::FilePathUtils::MAX_PATH_LENGTH];
-    if (Os::FilePathUtils::resolveDirectoryFromCwd(rxDir.toChar(), root, sizeof(root)) != Os::FilePathUtils::VALID) {
+    const Os::FilePathUtils::Status rootStatus =
+        Os::FilePathUtils::resolveDirectoryFromCwd(rxDir.toChar(), root, sizeof(root));
+    if (rootStatus != Os::FilePathUtils::VALID) {
         reason = RxDestPathRejectReason::RX_DIR_UNRESOLVABLE;
         return false;
     }
@@ -420,7 +422,9 @@ bool Engine::validateRxDestPath(U8 chan_num, Fw::String& path, RxDestPathRejectR
     // Resolve the received path: relative paths land inside the receive directory, `..` segments
     // are collapsed textually (symlinks are not followed; see Os::SandboxedFile threat model)
     char resolved[Os::FilePathUtils::MAX_PATH_LENGTH];
-    if (Os::FilePathUtils::resolvePath(path.toChar(), root, resolved, sizeof(resolved)) != Os::FilePathUtils::VALID) {
+    const Os::FilePathUtils::Status resolveStatus =
+        Os::FilePathUtils::resolvePath(path.toChar(), root, resolved, sizeof(resolved));
+    if (resolveStatus != Os::FilePathUtils::VALID) {
         reason = RxDestPathRejectReason::PATH_UNRESOLVABLE;
         return false;
     }

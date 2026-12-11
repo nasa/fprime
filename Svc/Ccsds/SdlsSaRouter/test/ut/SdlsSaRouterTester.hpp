@@ -114,6 +114,10 @@ class SdlsSaRouterTester : public SdlsSaRouterGTestBase {
     //! downstream inputs regress to guarded)
     void testSynchronousCryptoLoopback();
 
+    //! Replace the SA-to-port map through configure(), then verify that routing follows the
+    //! replacement map and no longer follows the compile-time map
+    void testReplacementMap();
+
   public:
     // ----------------------------------------------------------------------
     // Member variables

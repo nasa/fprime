@@ -11,6 +11,7 @@
 #include <Fw/Test/UnitTest.hpp>
 #include <Svc/PrmDb/test/ut/PrmDbTester.hpp>
 #include <cstdio>
+#include "Svc/PrmDb/test/ut/Rules/PrmDbRulesFile.hpp"
 #include "Utils/Hash/Hash.hpp"
 
 namespace Svc {
@@ -36,7 +37,7 @@ void PrmDbTester::runNominalPopulate() {
     // send it to the database
     static bool pdb003 = false;
     if (not pdb003) {
-        REQUIREMENT("PDB-003");
+        REQUIREMENT("PRMDB-003");
         pdb003 = true;
     }
 
@@ -53,7 +54,7 @@ void PrmDbTester::runNominalPopulate() {
 
     static bool pdb002 = false;
     if (not pdb002) {
-        REQUIREMENT("PDB-002");
+        REQUIREMENT("PRMDB-002");
         pdb002 = true;
     }
 
@@ -122,7 +123,7 @@ void PrmDbTester::runNominalSaveFile() {
 
     static bool pdb004 = false;
     if (not pdb004) {
-        REQUIREMENT("PDB-004");
+        REQUIREMENT("PRMDB-004");
         pdb004 = true;
     }
 
@@ -148,14 +149,18 @@ void PrmDbTester::runNominalLoadFile() {
 
     static bool pdb001 = false;
     if (not pdb001) {
-        REQUIREMENT("PDB-001");
+        REQUIREMENT("PRMDB-001");
         pdb001 = true;
     }
 
+    this->clearTlm();
     this->m_impl.readParamFile();
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_PrmFileLoadComplete_SIZE(1);
     ASSERT_EVENTS_PrmFileLoadComplete(0, "ACTIVE", 2, 2, 0);
+    ASSERT_TLM_SIZE(2);
+    ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::LOADED);
+    ASSERT_TLM_PrmFileLoadRecords(0, 2);
 
     // verify values (populated by runNominalPopulate())
 
@@ -352,9 +357,13 @@ void PrmDbTester::runFileReadError() {
     FwSizeType za = 0;
     for (FwSizeType i = 0; i < 5; i++) {
         clearEvents();
+        clearTlm();
         this->m_waits = i + za;
         this->m_impl.readParamFile();
         ASSERT_EVENTS_SIZE(1);
+        ASSERT_TLM_SIZE(2);
+        ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::FAILED);
+        ASSERT_TLM_PrmFileLoadRecords(0, 0);
         switch (i) {
             case 0:
                 ASSERT_EVENTS_PrmFileReadError_SIZE(1);
@@ -434,6 +443,17 @@ void PrmDbTester::runFileReadError() {
             }
         }
     }
+
+    // A read failure after the first record leaves that record in the active database
+    clearEvents();
+    clearTlm();
+    this->m_waits = 6;
+    this->m_impl.readParamFile();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmFileReadError(0, PrmReadError::DELIMITER, 1, this->m_status);
+    ASSERT_TLM_SIZE(2);
+    ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::PARTIAL);
+    ASSERT_TLM_PrmFileLoadRecords(0, 1);
 
     FwSizeType xa = 0;
     this->m_errorType = FILE_DATA_ERROR;
@@ -940,6 +960,9 @@ void PrmDbTester::runPrmFileLoadNominal() {
     EXPECT_EQ(this->m_impl.m_state, PrmDbFileLoadState::FILE_UPDATES_STAGED);
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 10, Fw::CmdResponse::OK);
+    ASSERT_TLM_SIZE(2);
+    ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::LOADED);
+    ASSERT_TLM_PrmFileLoadRecords(0, 2);
 
     // Verify that parameters in staging database have expected values
     {
@@ -1085,6 +1108,9 @@ void PrmDbTester::runPrmFileLoadWithErrors() {
     //  Verify state and command response after PRM_LOAD_FILE
     EXPECT_EQ(this->m_impl.m_state, PrmDbFileLoadState::IDLE);
     ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 10, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_TLM_SIZE(2);
+    ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::FAILED);
+    ASSERT_TLM_PrmFileLoadRecords(0, 0);
 
     // Verify the database pointers have NOT been swapped
     EXPECT_EQ(this->m_impl.m_activeDb, preSwapActiveDb);
@@ -1117,6 +1143,9 @@ void PrmDbTester::runPrmFileLoadEmptyFileName() {
 
         ASSERT_CMD_RESPONSE_SIZE(1);
         ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 10, Fw::CmdResponse::VALIDATION_ERROR);
+        ASSERT_TLM_SIZE(2);
+        ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::FAILED);
+        ASSERT_TLM_PrmFileLoadRecords(0, 0);
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_PrmDbFileLoadFailed_SIZE(1);
         ASSERT_EVENTS_PrmFileReadError_SIZE(0);
@@ -1187,6 +1216,9 @@ void PrmDbTester::runPrmFileLoadSandboxViolation() {
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 10, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_TLM_SIZE(2);
+    ASSERT_TLM_PrmFileLoadStatus(0, PrmDb_PrmFileLoadStatus::FAILED);
+    ASSERT_TLM_PrmFileLoadRecords(0, 0);
     ASSERT_EVENTS_PrmFileReadError_SIZE(1);
     ASSERT_EVENTS_PrmFileReadError(0, PrmDb_PrmReadError::OPEN, 0, Os::File::OUTSIDE_SANDBOX);
     ASSERT_EVENTS_PrmDbFileLoadFailed_SIZE(1);
@@ -1537,6 +1569,115 @@ void PrmDbTester::runShorterSaveDoesNotCorrupt() {
     EXPECT_EQ(Fw::ParamValid::INVALID, this->invoke_to_getPrm(0, ID_C, pBuff).e);
 }
 
+void PrmDbTester::runPrmFileLoadTooManyRecords() {
+    const Fw::String file("/prm/TestFile.prm");
+    const FwPrmIdType firstId = 0x200;
+    // One record: delimiter, record size, parameter ID and a one-byte value
+    const FwSizeType recordSize = sizeof(U8) + sizeof(U32) + sizeof(FwPrmIdType) + sizeof(U8);
+    U8 fileData[sizeof(U32) + (PRMDB_NUM_DB_ENTRIES + 1) * recordSize];
+    (void)::memset(fileData, 0, sizeof fileData);
+
+    // Fill the database to its limit and save it: the file holds as many records as the database
+    for (FwPrmIdType entry = 0; entry < PRMDB_NUM_DB_ENTRIES; entry++) {
+        Fw::ParamBuffer pBuff;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(static_cast<U8>(entry)));
+        this->invoke_to_setPrm(0, firstId + entry, pBuff);
+        ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    }
+    m_fileInterceptor.setWriteResult(fileData, sizeof fileData);
+    m_fileInterceptor.setNextStatus(Os::File::OP_OK);
+    this->clearHistory();
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_PrmFileSaveComplete(0, PRMDB_NUM_DB_ENTRIES);
+    const FwSizeType fullSize = m_fileInterceptor.pointer;
+    ASSERT_EQ(sizeof fileData - recordSize, fullSize);
+
+    // A file at the limit loads
+    m_fileInterceptor.setReadResult(fileData, fullSize);
+    this->clearHistory();
+    this->sendCmd_PRM_LOAD_FILE(0, 13, file, PrmDb_Merge::RESET);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 13, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_PrmFileReadError_SIZE(0);
+    ASSERT_EVENTS_PrmFileLoadComplete_SIZE(1);
+    ASSERT_EVENTS_PrmFileLoadComplete(0, "STAGING", PRMDB_NUM_DB_ENTRIES, PRMDB_NUM_DB_ENTRIES, 0);
+    this->clearHistory();
+    this->sendCmd_PRM_COMMIT_STAGED(0, 14);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_COMMIT_STAGED, 14, Fw::CmdResponse::OK);
+
+    // Append one more valid record and recompute the file checksum
+    Fw::ExternalSerializeBuffer extra(fileData + fullSize, static_cast<Fw::Serializable::SizeType>(recordSize));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<U8>(PRMDB_ENTRY_DELIMITER)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<U32>(sizeof(FwPrmIdType) + sizeof(U8))));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<FwPrmIdType>(firstId + PRMDB_NUM_DB_ENTRIES)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, extra.serializeFrom(static_cast<U8>(0x5A)));
+    Utils::Hash hash;
+    hash.update(fileData + sizeof(U32), sizeof fileData - sizeof(U32));
+    U32 checksum = 0;
+    hash.finalize(checksum);
+    Fw::ExternalSerializeBuffer header(fileData, sizeof(U32));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, header.serializeFrom(static_cast<U32>(~checksum)));
+
+    // A file with a record beyond the limit is rejected (nasa/fprime#6501), not loaded short
+    m_fileInterceptor.setReadResult(fileData, sizeof fileData);
+    this->clearHistory();
+    this->sendCmd_PRM_LOAD_FILE(0, 15, file, PrmDb_Merge::RESET);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_LOAD_FILE, 15, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_PrmFileBadCrc_SIZE(0);
+    ASSERT_EVENTS_PrmFileLoadComplete_SIZE(0);
+    ASSERT_EVENTS_PrmFileReadError_SIZE(1);
+    ASSERT_EVENTS_PrmFileReadError(0, PrmDb_PrmReadError::RECORD_COUNT, PRMDB_NUM_DB_ENTRIES, Os::File::OP_OK);
+    ASSERT_EVENTS_PrmDbFileLoadFailed_SIZE(1);
+
+    // Nothing is staged after the rejected load
+    this->clearHistory();
+    this->sendCmd_PRM_COMMIT_STAGED(0, 16);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_COMMIT_STAGED, 16, Fw::CmdResponse::VALIDATION_ERROR);
+}
+
+void PrmDbTester::runPrmIdNotFoundThrottleClear() {
+    const U32 throttle = PrmDbImpl::EVENTID_PRMIDNOTFOUND_THROTTLE;
+    const FwPrmIdType missingId = 0x1000;
+    Fw::ParamBuffer pBuff;
+
+    // The warning for a missing ID stops at its throttle
+    this->clearHistory();
+    for (U32 request = 0; request < throttle + 3; request++) {
+        ASSERT_EQ(Fw::ParamValid::INVALID, this->invoke_to_getPrm(0, missingId, pBuff).e);
+    }
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_PrmIdNotFound_SIZE(throttle);
+
+    // The command clears the throttle and reports it
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 21);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_CLEAR_EVENT_THROTTLE, 21, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmDbEventThrottleCleared_SIZE(1);
+
+    // The warning is reported again, up to the throttle
+    this->clearHistory();
+    for (U32 request = 0; request < throttle + 3; request++) {
+        ASSERT_EQ(Fw::ParamValid::INVALID, this->invoke_to_getPrm(0, missingId, pBuff).e);
+    }
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_PrmIdNotFound_SIZE(throttle);
+    ASSERT_EVENTS_PrmIdNotFound(throttle - 1, missingId);
+}
+
 PrmDbTester* PrmDbTester::PrmDbTestFile::s_tester = nullptr;
 
 void PrmDbTester::PrmDbTestFile::setNextStatus(Os::File::Status status) {
@@ -1554,9 +1695,12 @@ void PrmDbTester::PrmDbTestFile::setWriteResult(U8* buffer, FwSizeType size) {
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::open(Os::FileInterface& /*real*/,
-                                                  const char* /*path*/,
-                                                  Mode /*mode*/,
-                                                  OverwriteType /*overwrite*/) {
+                                                  const char* path,
+                                                  Mode mode,
+                                                  OverwriteType overwrite) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().open(path, mode, overwrite);
+    }
     this->pointer = 0;
     return this->m_nextStatus;
 }
@@ -1564,29 +1708,44 @@ Os::File::Status PrmDbTester::PrmDbTestFile::open(Os::FileInterface& /*real*/,
 void PrmDbTester::PrmDbTestFile::close(Os::FileInterface& /*real*/) {}
 
 Os::File::Status PrmDbTester::PrmDbTestFile::size(Os::FileInterface& /*real*/, FwSizeType& size_result) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().size(size_result);
+    }
     size_result = this->m_readResultSize;
     return this->m_nextStatus;
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::position(Os::FileInterface& /*real*/, FwSizeType& position_result) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().position(position_result);
+    }
     position_result = this->pointer;
     return this->m_nextStatus;
 }
 
-Os::File::Status PrmDbTester::PrmDbTestFile::preallocate(Os::FileInterface& /*real*/,
-                                                         FwSizeType /*offset*/,
-                                                         FwSizeType /*length*/) {
+Os::File::Status PrmDbTester::PrmDbTestFile::preallocate(Os::FileInterface& real,
+                                                         FwSizeType offset,
+                                                         FwSizeType length) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().preallocate(offset, length);
+    }
     return this->m_nextStatus;
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::seek(Os::FileInterface& /*real*/,
                                                   FwSignedSizeType offset,
-                                                  SeekType /*seekType*/) {
+                                                  SeekType seekType) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().seek(offset, seekType);
+    }
     this->pointer = static_cast<FwSizeType>(offset);
     return this->m_nextStatus;
 }
 
 Os::File::Status PrmDbTester::PrmDbTestFile::flush(Os::FileInterface& /*real*/) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().flush();
+    }
     return this->m_nextStatus;
 }
 
@@ -1617,6 +1776,9 @@ Os::File::Status PrmDbTester::PrmDbTestFile::read(Os::FileInterface& real,
                                                   U8* buffer,
                                                   FwSizeType& size,
                                                   Os::File::WaitType wait) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().read(buffer, size, wait);
+    }
     EXPECT_NE(s_tester, nullptr);
     Os::File::Status status = this->fakeRead(buffer, size);
     if (s_tester->m_waits == 0) {
@@ -1645,6 +1807,9 @@ Os::File::Status PrmDbTester::PrmDbTestFile::write(Os::FileInterface& real,
                                                    const U8* buffer,
                                                    FwSizeType& size,
                                                    Os::File::WaitType wait) {
+    if ((s_tester != nullptr) && s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().write(buffer, size, wait);
+    }
     EXPECT_NE(s_tester, nullptr);
     Os::File::Status status = this->fakeWrite(buffer, size);
     if (s_tester->m_waits == 0) {

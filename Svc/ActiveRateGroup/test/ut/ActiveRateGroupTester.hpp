@@ -20,6 +20,8 @@
 #include <Os/Task.hpp>
 #include <Svc/ActiveRateGroup/ActiveRateGroup.hpp>
 #include <atomic>
+#include <deque>
+#include "TestUtils/RuleBasedTesting.hpp"
 
 namespace Svc {
 
@@ -32,6 +34,39 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     void runCycleOverrun(U32 contexts[], FwIndexType numContexts, FwEnumStoreType instance);
     void runPingTest();
     void runConcurrentCycleSlip();
+
+    // ----------------------------------------------------------------------
+    // Rules (group: Group)
+    // ----------------------------------------------------------------------
+
+    //! Queue a cycle
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, QueueCycle);
+
+    //! Queue a ping
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, QueuePing);
+
+    //! Dispatch the next queued message; a cycle completes on time
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, Dispatch);
+
+    //! Dispatch a cycle during which the next cycle arrives (cycle slip)
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, DispatchSlip);
+
+    //! Fill the queue until messages are dropped
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, Overflow);
+
+    //! Configure new contexts with the array interface
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, Configure);
+
+    //! Configure new contexts with the deprecated pointer interface
+    FW_RBT_DEFINE_RULE(ActiveRateGroupTester, Group, ConfigureDeprecated);
+
+    //! Queue depth the rules expect the component to be initialized with
+    static constexpr FwSizeType RULES_QUEUE_DEPTH = 10;
+
+    //! Configure the component with random contexts and apply the Group rules in a random order
+    //! \param steps: number of rules to apply
+    //! \param connectEvery: the test connected every Nth member port (1: all of them)
+    void runRandomRules(U32 steps, FwIndexType connectEvery);
 
   private:
     void from_RateGroupMemberOut_handler(FwIndexType portNum, U32 context);
@@ -58,6 +93,45 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     std::atomic<bool> m_tickRequested;  //!< handler asks the caller task for a tick
     std::atomic<bool> m_tickDelivered;  //!< caller task delivered the tick
     bool m_concurrent;                  //!< hand off to the caller task on port 0
+
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: member port calls, events, telemetry and ping responses.
+    // ----------------------------------------------------------------------
+
+    //! Number of member ports
+    static constexpr FwIndexType RULES_NUM_PORTS = ActiveRateGroup::CONNECTION_COUNT_MAX;
+
+    //! One message expected in the component queue
+    struct RulesMessage {
+        bool isCycle;  //!< Cycle (true) or ping (false)
+        U32 key;       //!< Ping key
+    };
+
+    //! Whether member port is connected
+    bool rulesIsConnected(FwIndexType port) const;
+
+    //! Pick new random contexts into the shadow model
+    void rulesPickContexts();
+
+    //! Send a cycle to the component and update the shadow queue
+    void rulesSendCycle();
+
+    //! Send a ping to the component and update the shadow queue
+    void rulesSendPing();
+
+    //! Dispatch the message at the head of the queue and check its outputs
+    //! \param slip: for a cycle, deliver the next cycle while the members run
+    void rulesDispatchHead(bool slip);
+
+    FwIndexType m_rulesConnectEvery = 1;    //!< Every Nth member port is connected
+    U32 m_rulesContexts[RULES_NUM_PORTS];   //!< Shadow contexts
+    std::deque<RulesMessage> m_rulesQueue;  //!< Shadow of the component queue
+    U32 m_rulesCycles = 0;                  //!< Cycles completed
+    U32 m_rulesSlips = 0;                   //!< Expected cycle slips
+    U32 m_rulesThrottle = 0;                //!< Expected slip-event throttle count
+    U32 m_rulesMax = 0;                     //!< Expected maximum cycle time
+    bool m_rulesMaxWritten = false;         //!< RgMaxTime has been written at least once
 };
 
 } /* namespace Svc */

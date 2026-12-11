@@ -94,6 +94,7 @@ void ComQueue::configure(const QueueConfigurationTable& queueConfig,
                 // Set up the queue metadata object in order to track priority, depth, index into the queue list of the
                 // backing queue object, and message size. Both index and message size are calculated where priority and
                 // depth are copied from the configuration object.
+                FW_ASSERT(currentPriorityIndex < TOTAL_PORT_COUNT, static_cast<FwAssertArgType>(currentPriorityIndex));
                 QueueMetadata& entry = this->m_prioritizedList[currentPriorityIndex];
                 entry.priority = queueConfig.entries[entryIndex].priority;
                 entry.depth = queueConfig.entries[entryIndex].depth;
@@ -376,12 +377,12 @@ void ComQueue::comPacketQueueIn_overflowHook(FwIndexType portNum, Fw::ComBuffer&
     FW_ASSERT(portNum >= 0 && portNum < COM_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
     (void)data;
     (void)context;
-    this->m_comIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
+    (void)this->m_comIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
 }
 
 void ComQueue::bufferQueueIn_overflowHook(FwIndexType portNum, Fw::Buffer& fwBuffer) {
     FW_ASSERT(portNum >= 0 && portNum < BUFFER_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
-    this->m_buffIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
+    (void)this->m_buffIngressDrops[portNum].fetch_add(1, std::memory_order_relaxed);
     this->bufferReturnOut_out(portNum, fwBuffer);
 }
 
@@ -442,6 +443,7 @@ bool ComQueue::handleEnqueueStatus(const FwIndexType queueNum,
                                    const FwIndexType portNum,
                                    const bool preEmptiveOverflow,
                                    const Fw::SerializeStatus status) {
+    FW_ASSERT((queueNum >= 0) && (queueNum < TOTAL_PORT_COUNT), static_cast<FwAssertArgType>(queueNum));
     if (preEmptiveOverflow || status == Fw::FW_SERIALIZE_NO_ROOM_LEFT ||
         status == Fw::FW_SERIALIZE_DISCARDED_EXISTING) {
         ++this->m_managedDrops[queueNum];
@@ -532,6 +534,7 @@ void ComQueue::processQueue() {
     // is done within this loop.
     for (priorityIndex = 0; priorityIndex < TOTAL_PORT_COUNT; priorityIndex++) {
         QueueMetadata& entry = this->m_prioritizedList[priorityIndex];
+        FW_ASSERT((entry.index >= 0) && (entry.index < TOTAL_PORT_COUNT), static_cast<FwAssertArgType>(entry.index));
         Types::Queue& queue = this->m_queues[entry.index];
 
         // Continue onto next prioritized queue if the current queue is disabled (depth 0) or holds no items

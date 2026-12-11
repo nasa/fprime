@@ -819,6 +819,8 @@ void DpCatalog::sendNextEntry() {
     this->m_hasCurrentXmit = true;
 
     // Build file name based on the found entry
+    FW_ASSERT((entry.dir >= 0) && (entry.dir < static_cast<FwIndexType>(this->m_numDirectories)),
+              static_cast<FwAssertArgType>(entry.dir), static_cast<FwAssertArgType>(this->m_numDirectories));
     Fw::FormatStatus formatStatus =
         this->m_currXmitFileName.format(DP_FILENAME_FORMAT, this->m_directories[entry.dir].toChar(),
                                         entry.record.get_id(), entry.record.get_tSec(), entry.record.get_tSub());

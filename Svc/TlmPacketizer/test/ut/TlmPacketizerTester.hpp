@@ -11,7 +11,9 @@
 #ifndef TESTER_HPP
 #define TESTER_HPP
 
+#include <set>
 #include "Svc/TlmPacketizer/TlmPacketizer.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 #include "TlmPacketizerGTestBase.hpp"
 
 namespace Svc {
@@ -24,7 +26,8 @@ class TlmPacketizerTester : public TlmPacketizerGTestBase {
   public:
     //! Construct object TlmPacketizerTester
     //!
-    TlmPacketizerTester(void);
+    //! \param connectAllPktSend Whether every PktSend port is connected, or only the first
+    explicit TlmPacketizerTester(bool connectAllPktSend = true);
 
     //! Destroy object TlmPacketizerTester
     //!
@@ -303,6 +306,148 @@ class TlmPacketizerTester : public TlmPacketizerGTestBase {
     Fw::Buffer m_configBuf;
     bool m_allocFail{false};  //!< When set, allocate returns an invalid buffer (pool exhausted)
     U8 m_reloadSlot[4 * Svc::PacketConfigEntry::SERIALIZED_SIZE]{};  //!< Backing storage for reload buffers
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules (group: Packets)
+    // ----------------------------------------------------------------------
+
+    //! Write a channel: of a packet, ignored, or not known
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, Write);
+
+    //! Write a channel with more bytes than it has
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, WriteTooLarge);
+
+    //! Read a channel: of a packet, ignored, or not known
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, Read);
+
+    //! Run a cycle: the packets that changed and may be sent are sent
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, Run);
+
+    //! Ask for a packet to be sent
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, SendPacket);
+
+    //! Set the level: the groups above it send no more
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, SetLevel);
+
+    //! Enable or disable a section, by command or by port
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, EnableSection);
+
+    //! Say when a group may send
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, GroupSend);
+
+    //! Set the rates of a group, by command or by port, to the same rates
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, GroupRates);
+
+    //! Say when a packet may send, whatever its group
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, OverrideSend);
+
+    //! Give a packet its own rates, the same as the rates of its group
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, OverrideRates);
+
+    //! Give a packet back to its group
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, ClearOverride);
+
+    //! Ask for the configuration of a packet
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, GetConfig);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(TlmPacketizerTester, Packets, Ping);
+
+  public:
+    //! Apply the Packets rules in a random order
+    void runRandomRules(U32 steps);
+
+  public:
+    // Sizes of the rules model
+    static constexpr U32 RULES_NUM_SECTIONS = TelemetrySection::NUM_SECTIONS;
+    static constexpr U32 RULES_NUM_GROUPS = NUM_CONFIGURABLE_TLMPACKETIZER_GROUPS;
+    static constexpr U32 RULES_NUM_PACKETS = 3;
+    static constexpr U32 RULES_NUM_CHANNELS = 5;
+    static constexpr U32 RULES_MAX_CHANNEL_SIZE = 8;
+
+  private:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: packets, channel values, events and command responses.
+    // ----------------------------------------------------------------------
+
+    //! What the component knows of a packet in a section
+    enum class RulesFlag {
+        NEVER,     //!< No channel of the packet was ever written
+        NEW,       //!< A channel was written since the packet was sent
+        PAST,      //!< The packet was sent, and no channel was written since
+        REQUESTED  //!< A command asked for the packet
+    };
+
+    // ----------------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------------
+    //! Run the component task once
+    void rulesDispatch();
+
+    //! Give the component the packets of the rules and a known state
+    void rulesSetUp();
+
+    //! Check that the last command gave one response
+    void rulesCheckResponse(FwOpcodeType opcode, U32 seq, Fw::CmdResponse response);
+
+    //! Pick a section: one of the sections, or sometimes the count of the sections, which is no section
+    U32 rulesPickSection() const;
+
+    //! Pick a group: one of the groups, or sometimes the number after the last
+    U32 rulesPickGroup() const;
+
+    //! Pick a packet
+    //! \return The index of the packet, or the number of the packets for a packet that does not exist
+    U32 rulesPickPacket() const;
+
+    //! The identifier of a packet picked
+    U32 rulesPacketId(U32 packet) const;
+
+    //! Pick when to send
+    TlmSendState rulesPickState() const;
+
+    //! Whether the model lets a packet send in a section
+    bool rulesAllowed(U32 section, U32 packet) const;
+
+    //! Check a command that names a section and a packet, when one of the two is wrong
+    //! \return Whether the section and the packet are good
+    bool rulesCheckPacketCommand(FwOpcodeType opcode, U32 seq, U32 section, U32 packet);
+
+    //! Check a packet that the component sent against the model
+    void rulesCheckPacket(U32 index, U32 packet);
+
+    //! The index of a channel in the model
+    U32 rulesChannelIndex(FwChanIdType id) const;
+
+    //! Whether a packet holds a channel
+    bool rulesHolds(U32 packet, FwChanIdType id) const;
+
+    //! Check the event of a channel that the component does not know: one, the first time
+    void rulesCheckUnknownChannel(FwChanIdType id);
+
+    //! Pick a time for a channel
+    Fw::Time rulesPickTime() const;
+
+  private:
+    // The model
+    bool m_connectAllPktSend;                                              //!< Whether every PktSend port is connected
+    bool m_rulesEnabled[RULES_NUM_SECTIONS];                               //!< Whether each section is enabled
+    TlmSendState m_rulesGroupState[RULES_NUM_SECTIONS][RULES_NUM_GROUPS];  //!< When each group may send
+    bool m_rulesOverrideSend[RULES_NUM_SECTIONS]
+                            [RULES_NUM_PACKETS];  //!< Whether each packet says itself when it may send
+    bool m_rulesOverrideRates[RULES_NUM_SECTIONS][RULES_NUM_PACKETS];  //!< Whether each packet has its own rates
+    TlmSendState m_rulesOverrideState[RULES_NUM_SECTIONS]
+                                     [RULES_NUM_PACKETS];          //!< When each packet may send, if it says so itself
+    RulesFlag m_rulesFlag[RULES_NUM_SECTIONS][RULES_NUM_PACKETS];  //!< What the component knows of each packet
+    bool m_rulesUpdated[RULES_NUM_PACKETS];                        //!< Whether each packet changed since the last cycle
+    Fw::Time m_rulesTime[RULES_NUM_PACKETS];                       //!< The time of each packet
+    bool m_rulesHasValue[RULES_NUM_CHANNELS];                      //!< Whether each channel was written
+    U8 m_rulesValue[RULES_NUM_CHANNELS][RULES_MAX_CHANNEL_SIZE];   //!< The bytes of each channel
+    std::set<FwChanIdType> m_rulesReported;                        //!< The channels not known that were reported
+    Fw::Time m_rulesNow = Fw::Time(TimeBase::TB_WORKSTATION_TIME, 7, 7);  //!< The time of the test clock
+    U32 m_rulesSeq = 0;                                                   //!< The sequence number of the last command
 };
 
 }  // end namespace Svc
