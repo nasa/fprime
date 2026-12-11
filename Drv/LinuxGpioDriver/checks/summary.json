@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-10T21:10:21Z",
+  "generated_at": "2026-12-11T21:11:34Z",
   "ref": "devel",
-  "commit": "9be2aac8506d6f4595da6616d333768392729378",
-  "passed": 0,
+  "commit": "7e366d27d6125e1e18ba3b2a0bdb9345cd669e4f",
+  "passed": 1,
   "failed": 2,
-  "skipped": 14,
+  "skipped": 13,
   "checks": [
     {
       "id": "D1",
@@ -154,9 +154,9 @@
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no unit-test sources found"
+      "detail": "0 dependency module(s) checked"
     }
   ]
 }

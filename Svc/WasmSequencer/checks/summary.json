@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-10T21:10:21Z",
+  "generated_at": "2026-12-11T21:11:34Z",
   "ref": "devel",
-  "commit": "9be2aac8506d6f4595da6616d333768392729378",
+  "commit": "7e366d27d6125e1e18ba3b2a0bdb9345cd669e4f",
   "passed": 2,
   "failed": 8,
   "skipped": 6,
@@ -113,10 +113,13 @@
       "failures": [
         "dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
         "dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
+        "dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
         "dependency 'Fw/Types' (from #include \"Fw/Types/Assert.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)",
-        "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
+        "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
+        "dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
       ],
-      "detail": "5 dependency module(s) checked"
+      "detail": "8 dependency module(s) checked"
     },
     {
       "id": "I3",
@@ -156,9 +159,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 46 event(s)"
+        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 47 event(s)"
       ],
-      "detail": "46 event(s) traced against 0 requirement(s)"
+      "detail": "47 event(s) traced against 0 requirement(s)"
     },
     {
       "id": "R4",
@@ -167,9 +170,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 4 parameter(s)"
+        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 5 parameter(s)"
       ],
-      "detail": "4 parameter(s) traced against 0 requirement(s)"
+      "detail": "5 parameter(s) traced against 0 requirement(s)"
     },
     {
       "id": "R5",

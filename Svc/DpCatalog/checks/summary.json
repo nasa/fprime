@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-10T21:10:21Z",
+  "generated_at": "2026-12-11T21:11:34Z",
   "ref": "devel",
-  "commit": "9be2aac8506d6f4595da6616d333768392729378",
+  "commit": "7e366d27d6125e1e18ba3b2a0bdb9345cd669e4f",
   "passed": 3,
   "failed": 8,
   "skipped": 5,
@@ -59,18 +59,16 @@
         "requirement 'SVC-DPCAT-007' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:36) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'SVC-DPCAT-008' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:37) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'SVC-DPCAT-009' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:38) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-012' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:41) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-013' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:42) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-014' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:43) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-015' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:44) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-016' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:45) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-018' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:47) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-019' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:48) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-020' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:49) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-022' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:51) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPCAT-026' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:55) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
+        "requirement 'SVC-DPCAT-014' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:41) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-015' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:42) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-016' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:43) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-018' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:45) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-019' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:46) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-020' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:47) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-022' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:49) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPCAT-026' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:53) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
-      "detail": "28 requirement(s) checked"
+      "detail": "26 requirement(s) checked"
     },
     {
       "id": "I1",
@@ -111,7 +109,7 @@
         "command 'RETRANSMIT_DP' has no requirement referencing it (add a requirement mentioning 'RETRANSMIT_DP')",
         "command 'CLEAR_EVENT_THROTTLE' has no requirement referencing it (add a requirement mentioning 'CLEAR_EVENT_THROTTLE')"
       ],
-      "detail": "9 command(s) traced against 28 requirement(s)"
+      "detail": "9 command(s) traced against 26 requirement(s)"
     },
     {
       "id": "R2",
@@ -123,7 +121,7 @@
         "telemetry channel 'CatalogDps' has no requirement referencing it (add a requirement mentioning 'CatalogDps')",
         "telemetry channel 'DpsSent' has no requirement referencing it (add a requirement mentioning 'DpsSent')"
       ],
-      "detail": "2 telemetry channel(s) traced against 28 requirement(s)"
+      "detail": "2 telemetry channel(s) traced against 26 requirement(s)"
     },
     {
       "id": "R3",
@@ -181,7 +179,7 @@
         "event 'StateFileDirectoryInvalid' has no requirement referencing it (add a requirement mentioning 'StateFileDirectoryInvalid')",
         "event 'FilePathTooLong' has no requirement referencing it (add a requirement mentioning 'FilePathTooLong')"
       ],
-      "detail": "48 event(s) traced against 28 requirement(s)"
+      "detail": "48 event(s) traced against 26 requirement(s)"
     },
     {
       "id": "R4",
@@ -214,7 +212,7 @@
         "port 'pingOut' has no requirement referencing it (add a requirement mentioning 'pingOut')",
         "port 'fileOut' has no requirement referencing it (add a requirement mentioning 'fileOut')"
       ],
-      "detail": "5 port(s) traced against 28 requirement(s)"
+      "detail": "5 port(s) traced against 26 requirement(s)"
     },
     {
       "id": "R7",
@@ -234,25 +232,23 @@
         "requirement 'SVC-DPCAT-009' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:38) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-DPCAT-010' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-DPCAT-011' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-012' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-013' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-014' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-015' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:44) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-016' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:45) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-017' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:46) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-018' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:47) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-019' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:48) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-020' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:49) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-021' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:50) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-022' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:51) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-023' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:52) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-024' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:53) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-025' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:54) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-026' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:55) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-027' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:56) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPCAT-028' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:57) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'SVC-DPCAT-014' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-015' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-016' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-017' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:44) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-018' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:45) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-019' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:46) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-020' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:47) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-021' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:48) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-022' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:49) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-023' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:50) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-024' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:51) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-025' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:52) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-026' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:53) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-027' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:54) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPCAT-028' (/home/runner/work/fprime/fprime/Svc/DpCatalog/docs/sdd.md:55) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "28 requirement(s) checked"
+      "detail": "26 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -261,7 +257,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/DpCatalog",
       "status": "pass",
       "failures": [],
-      "detail": "28 requirement(s) checked"
+      "detail": "26 requirement(s) checked"
     },
     {
       "id": "U3",
