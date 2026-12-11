@@ -413,17 +413,19 @@ void WasmSequencer ::dispatchEvent() {
 }
 
 void WasmSequencer ::dispatchRelativeSleep() {
-    const U32 seconds = static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us / USECONDS_PER_SECOND);
-    const U32 useconds = static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us % USECONDS_PER_SECOND);
+    const U32 seconds =
+        static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us / Fw::TimeConstants::USECONDS_PER_SECOND);
+    const U32 useconds =
+        static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us % Fw::TimeConstants::USECONDS_PER_SECOND);
 
     const Fw::Time now = this->getTime();
-    const U64 deadlineSeconds = static_cast<U64>(now.getSeconds()) + seconds +
-                                (static_cast<U64>(now.getUSeconds()) + useconds) / USECONDS_PER_SECOND;
+    const U64 deadlineSeconds =
+        static_cast<U64>(now.getSeconds()) + seconds +
+        (static_cast<U64>(now.getUSeconds()) + useconds) / Fw::TimeConstants::USECONDS_PER_SECOND;
 
     Fw::Time timer = now;
     if (deadlineSeconds > static_cast<U64>(std::numeric_limits<U32>::max())) {
-        constexpr U32 MAX_USECONDS = 999999u;
-        timer.set(std::numeric_limits<U32>::max(), MAX_USECONDS);
+        timer.set(std::numeric_limits<U32>::max(), Fw::TimeConstants::MAX_USECONDS);
     } else {
         timer.add(seconds, useconds);
     }
@@ -433,8 +435,8 @@ void WasmSequencer ::dispatchRelativeSleep() {
 }
 
 void WasmSequencer ::dispatchAbsoluteSleep() {
-    U32 seconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us / USECONDS_PER_SECOND);
-    U32 useconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us % USECONDS_PER_SECOND);
+    U32 seconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us / Fw::TimeConstants::USECONDS_PER_SECOND);
+    U32 useconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us % Fw::TimeConstants::USECONDS_PER_SECOND);
 
     // Absolute is relative to epoch, we still need to get the time for base/context
     Fw::Time timer = this->getTime();
@@ -623,14 +625,15 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkTimeo
     // is never reported early.
     U32 seconds = static_cast<U32>(timeoutSecs);
     constexpr F32 ROUND_TO_NEAREST = 0.5f;
-    U32 useconds = static_cast<U32>((timeoutSecs - static_cast<F32>(seconds)) * static_cast<F32>(USECONDS_PER_SECOND) +
+    U32 useconds = static_cast<U32>((timeoutSecs - static_cast<F32>(seconds)) *
+                                        static_cast<F32>(Fw::TimeConstants::USECONDS_PER_SECOND) +
                                     ROUND_TO_NEAREST);
 
     // Rounding up can push the microsecond field to 1000000; carry it into
     // seconds so Fw::Time::add() always receives a normalized (< 1e6) value.
-    if (useconds >= USECONDS_PER_SECOND) {
-        seconds += useconds / USECONDS_PER_SECOND;
-        useconds %= USECONDS_PER_SECOND;
+    if (useconds >= Fw::TimeConstants::USECONDS_PER_SECOND) {
+        seconds += useconds / Fw::TimeConstants::USECONDS_PER_SECOND;
+        useconds %= Fw::TimeConstants::USECONDS_PER_SECOND;
     }
 
     Fw::Time deadline = this->m_hostFunctionStart;

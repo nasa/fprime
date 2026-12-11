@@ -235,10 +235,11 @@ void WasmSequencer ::cmdResponseIn_handler(FwIndexType portNum,
     // The CmdDisp echoes back the context we sent, not a real cmdSeq. We packed
     // our cmdUid into that context (see makeCmdUid); rename for clarity.
     const U32 cmdUid = cmdSeq;
-    const U16 sequenceIndex = static_cast<U16>((cmdUid & CMD_UID_SEQUENCE_INDEX_MASK) >> CMD_UID_SEQUENCE_INDEX_SHIFT);
-    const U16 cmdIndex = static_cast<U16>(cmdUid & CMD_UID_INDEX_MASK);
-    const U16 currentSequenceIndex = static_cast<U16>(this->m_sequencesStarted & CMD_UID_INDEX_MASK);
-    const U16 currentCmdIndex = static_cast<U16>(this->m_tlm.commandsDispatched & CMD_UID_INDEX_MASK);
+    const U16 sequenceIndex =
+        static_cast<U16>((cmdUid & SeqCmdUid::SEQUENCE_INDEX_MASK) >> SeqCmdUid::SEQUENCE_INDEX_SHIFT);
+    const U16 cmdIndex = static_cast<U16>(cmdUid & SeqCmdUid::INDEX_MASK);
+    const U16 currentSequenceIndex = static_cast<U16>(this->m_sequencesStarted & SeqCmdUid::INDEX_MASK);
+    const U16 currentCmdIndex = static_cast<U16>(this->m_tlm.commandsDispatched & SeqCmdUid::INDEX_MASK);
 
     // If the response is from a previous execution window, treat it as a nominal
     // late reply (e.g. a command that returned after a CANCEL) and just report it

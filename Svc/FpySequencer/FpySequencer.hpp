@@ -9,6 +9,7 @@
 
 #include <atomic>
 #include <random>
+#include "Fw/Time/TimeConstants.hpp"
 #include "Fw/Types/FileNameString.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "Fw/Types/StringBase.hpp"
@@ -25,6 +26,7 @@
 #include "Svc/FpySequencer/SequenceSerializableAc.hpp"
 #include "Svc/FpySequencer/StatementSerializableAc.hpp"
 #include "Svc/Seq/BlockStateEnumAc.hpp"
+#include "Svc/Seq/SeqCmdUid.hpp"
 #include "Utils/Hash/Hash.hpp"
 #include "config/FppConstantsAc.hpp"
 
@@ -695,13 +697,6 @@ class FpySequencer : public FpySequencerComponentBase {
 
   private:
     static constexpr U32 CRC_INITIAL_VALUE = 0xFFFFFFFFU;
-
-    static constexpr U32 USECONDS_PER_SECOND = 1000000;
-
-    // layout of the command UID: sequence index in the upper 16 bits, command index in the lower 16 bits
-    static constexpr U32 CMD_UID_INDEX_MASK = 0xFFFF;
-    static constexpr U32 CMD_UID_SEQUENCE_INDEX_SHIFT = 16;
-    static constexpr U32 CMD_UID_SEQUENCE_INDEX_MASK = 0xFFFF0000;
 
     //! Check a file name against the configured sandbox directory, if any.
     //! Emits FileOutsideSandbox on rejection.
