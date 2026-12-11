@@ -76,10 +76,13 @@ class SignalGen final : public SignalGenComponentBase {
     // DP cleanup helper
     void cleanupAndSendDp();
 
+    //! Sample frequency assumed by the waveform computation: one sample is produced per schedIn call
     static constexpr U32 DEFAULT_SAMPLE_FREQUENCY_HZ = 25;
 
     // Member variables
-    U32 sampleFrequencyHz;
+    U32 sampleFrequencyHz;  //!< Assumed schedIn rate in Hz
+    //! Signal frequency in Hz when schedIn runs at sampleFrequencyHz; otherwise the produced frequency is
+    //! signalFrequencyHz x schedIn rate / sampleFrequencyHz
     U32 signalFrequencyHz;
     F32 signalAmplitude;
     F32 signalPhase;

@@ -36,6 +36,7 @@ When the spacecraft ID is set at runtime, the `Svc::FrameDetectors::CcsdsTcFrame
 
 | Name | Severity | Description |
 |---|---|---|
+| InvalidPacket | `warning low` | Invalid packet received that will be dropped |
 | InvalidSpacecraftId | `warning low` | Deframing received an invalid SCID |
 | InvalidFrameLength | `warning high` | Deframing received an invalid frame length |
 | InvalidVcId | `activity low` | Deframing received an invalid VCID |

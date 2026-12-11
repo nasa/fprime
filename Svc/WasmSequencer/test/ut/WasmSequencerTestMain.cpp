@@ -4681,6 +4681,24 @@ TEST_F(WasmSequencerTester, GuestReallocRejectsNonLastAllocation) {
     ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION, static_cast<U64>(120));
 }
 
+TEST_F(WasmSequencerTester, GuestReallocRejectsPointerOutsidePool) {
+    REQUIREMENT("WASM-SEQ-022");
+    // A null pointer or one outside the guest pool must fail (null) and leave the bump offset untouched.
+    U8* a = this->wbGuestAlloc(100, 1);
+    ASSERT_NE(a, nullptr);
+    const FwSizeType offsetBefore = this->getGuestOffset();
+    U8 outside[4] = {0, 0, 0, 0};
+    U8* const candidates[] = {nullptr, outside, a + this->guestPoolSize()};
+
+    for (U32 i = 0; i < FW_NUM_ARRAY_ELEMENTS(candidates); i++) {
+        ASSERT_EQ(this->wbGuestRealloc(candidates[i], 100, 120, 1), nullptr);
+        ASSERT_EQ(this->getGuestOffset(), offsetBefore);
+        ASSERT_EVENTS_MemoryGrowRejected_SIZE(i + 1);
+        ASSERT_EVENTS_MemoryGrowRejected(i, WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION,
+                                         static_cast<U64>(120));
+    }
+}
+
 TEST_F(WasmSequencerTester, GuestReallocRejectsGrowBeyondPool) {
     REQUIREMENT("WASM-SEQ-022");
     // Growing the last allocation past the end of the pool must fail (null) without moving the offset.

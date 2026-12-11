@@ -112,7 +112,7 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
                 U32 currentHWM =
                     this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].load(std::memory_order_relaxed);
                 for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTimeUsec > currentHWM); attempt++) {
-                    if (this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].compare_exchange_weak(
+                    if (this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].compare_exchange_strong(
                             currentHWM, cycleTimeUsec, std::memory_order_relaxed)) {
                         break;
                     }
@@ -133,7 +133,7 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
     // Update max time atomically (lock-free, ISR-safe)
     U32 currentMax = this->m_maxTimeUsec.load(std::memory_order_relaxed);
     for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTimeUsec > currentMax); attempt++) {
-        if (this->m_maxTimeUsec.compare_exchange_weak(currentMax, cycleTimeUsec, std::memory_order_relaxed)) {
+        if (this->m_maxTimeUsec.compare_exchange_strong(currentMax, cycleTimeUsec, std::memory_order_relaxed)) {
             break;
         }
     }

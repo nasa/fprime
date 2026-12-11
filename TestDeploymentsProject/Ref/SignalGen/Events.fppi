@@ -1,6 +1,6 @@
 @ Signal Generator Settings Changed
 event SettingsChanged(
-                                 Frequency: U32 @< Signal frequency in Hz
+                                 Frequency: U32 @< Signal frequency in Hz when schedIn runs at the 25 Hz sample frequency; the produced frequency is Frequency x schedIn rate / 25
                                  Amplitude: F32
                                  Phase: F32 @< Phase offset as a fraction of a cycle (1.0 is one full period)
                                  SignalType: Ref.SignalType

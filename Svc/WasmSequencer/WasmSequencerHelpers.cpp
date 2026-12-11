@@ -93,7 +93,13 @@ U8* WasmSequencer ::guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize
     // 2. We have enough space free to actually do this request
     // 3. You buy me a donut.
 
-    FW_ASSERT(ptr != nullptr);
+    // The pointer is supplied on behalf of the guest module: reject one that is not inside the guest pool
+    if ((ptr == nullptr) || (this->m_guestPool == nullptr) || (ptr < this->m_guestPool) ||
+        (ptr >= (this->m_guestPool + this->m_config.guestMemorySize))) {
+        this->log_WARNING_LO_MemoryGrowRejected(WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION,
+                                                static_cast<U64>(newSize));
+        return nullptr;
+    }
     std::ptrdiff_t moduleMemOffset = ptr - this->m_guestPool;
 
     // The pointer must lie within our guest pool.

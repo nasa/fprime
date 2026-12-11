@@ -345,7 +345,7 @@ void ActivePhaserTester ::test_children_at_limit() {
         component.register_phased(0, 1);
     }
     ASSERT_EQ(component.m_state.used, maxChildren);
-    ASSERT_EQ(component.m_state.entries[maxChildren - 1].start, maxChildren - 1);
+    ASSERT_EQ(component.m_state.entries[maxChildren - 1].start_ticks, maxChildren - 1);
 }
 
 void ActivePhaserTester ::test_children_past_limit() {
@@ -367,7 +367,7 @@ void ActivePhaserTester ::test_start_at_limit() {
     // The latest accepted start leaves exactly the length before the end of the cycle
     component.register_phased(0, length, m_cycle - length);
     ASSERT_EQ(component.m_state.used, 1U);
-    ASSERT_EQ(component.m_state.entries[0].start, m_cycle - length);
+    ASSERT_EQ(component.m_state.entries[0].start_ticks, m_cycle - length);
 }
 
 void ActivePhaserTester ::test_start_past_limit() {

@@ -23,7 +23,15 @@ The `Ref::SignalGen` component has the following component diagram:
 
 ![`Ref::SignalGen` Diagram](img/SignalGenBDD.jpg "Ref::SignalGen")
 
-#### 3.1.2 Data Products
+#### 3.1.2 Signal Frequency
+
+The component produces one sample per `schedIn` call and computes the waveform for a fixed sample
+frequency of 25 Hz. The `Frequency` argument of the `Settings` command, also reported by the
+`SettingsChanged` event, is therefore the signal frequency in Hz only when `schedIn` is scheduled at
+25 Hz. At any other schedule rate the produced frequency is `Frequency` x schedule rate / 25; for
+example, an instance scheduled at 1 Hz with `Frequency` set to 5 produces a 0.2 Hz signal.
+
+#### 3.1.3 Data Products
 
 The `Ref::SignalGen` component will generate data products using the `Dp` command.
 It will demonstrate the two different ways to request data product buffers and will generate
