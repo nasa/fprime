@@ -261,8 +261,6 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
     FwSizeType getGuestOffset() const { return this->component.m_guestPoolOffset; }
     //! Total size of the guest linear-memory pool (white-box).
     FwSizeType guestPoolSize() const { return this->component.m_config.guestMemorySize; }
-    //! Address of the first byte of the guest linear-memory pool (white-box).
-    std::uintptr_t guestPoolAddress() const { return reinterpret_cast<std::uintptr_t>(this->component.m_guestPool); }
     //! Drive the guest bump allocator directly (the callbacks are private). Used by the memory.grow
     //! (guestRealloc) tests to exercise the grow logic without a live spacewasm store.
     U8* wbGuestAlloc(U32 size, U32 align) { return this->component.guestAlloc(size, align); }

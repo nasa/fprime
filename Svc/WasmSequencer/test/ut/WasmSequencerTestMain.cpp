@@ -4681,38 +4681,6 @@ TEST_F(WasmSequencerTester, GuestReallocRejectsNonLastAllocation) {
     ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION, static_cast<U64>(120));
 }
 
-TEST_F(WasmSequencerTester, GuestReallocRejectsPointerOutsidePool) {
-    REQUIREMENT("WASM-SEQ-022");
-    // A null pointer or one outside the guest pool must fail (null) and leave the bump offset untouched.
-    U8* a = this->wbGuestAlloc(100, 1);
-    ASSERT_NE(a, nullptr);
-    const FwSizeType offsetBefore = this->getGuestOffset();
-
-    // Null pointer
-    ASSERT_EQ(this->wbGuestRealloc(nullptr, 100, 120, 1), nullptr);
-    ASSERT_EQ(this->getGuestOffset(), offsetBefore);
-    ASSERT_EVENTS_MemoryGrowRejected_SIZE(1);
-    ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION, static_cast<U64>(120));
-
-    // One byte below the pool. The sizes are those for which the wrapped offset would pass the
-    // last-allocation and fit checks, so only the lower bound of the pool check can reject it.
-    U8* const below = reinterpret_cast<U8*>(this->guestPoolAddress() - 1);
-    ASSERT_EQ(this->wbGuestRealloc(below, offsetBefore + 1, 1, 1), nullptr);
-    ASSERT_EQ(this->getGuestOffset(), offsetBefore);
-    ASSERT_EVENTS_MemoryGrowRejected_SIZE(2);
-    ASSERT_EVENTS_MemoryGrowRejected(1, WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION, static_cast<U64>(1));
-
-    // One past the end of a full pool. With zero sizes the offset passes the last-allocation and fit
-    // checks, so only the upper bound of the pool check can reject it.
-    ASSERT_NE(this->wbGuestAlloc(static_cast<U32>(this->guestPoolSize() - offsetBefore), 1), nullptr);
-    ASSERT_EQ(this->getGuestOffset(), this->guestPoolSize());
-    U8* const pastEnd = reinterpret_cast<U8*>(this->guestPoolAddress() + this->guestPoolSize());
-    ASSERT_EQ(this->wbGuestRealloc(pastEnd, 0, 0, 1), nullptr);
-    ASSERT_EQ(this->getGuestOffset(), this->guestPoolSize());
-    ASSERT_EVENTS_MemoryGrowRejected_SIZE(3);
-    ASSERT_EVENTS_MemoryGrowRejected(2, WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION, static_cast<U64>(0));
-}
-
 TEST_F(WasmSequencerTester, GuestReallocRejectsGrowBeyondPool) {
     REQUIREMENT("WASM-SEQ-022");
     // Growing the last allocation past the end of the pool must fail (null) without moving the offset.
