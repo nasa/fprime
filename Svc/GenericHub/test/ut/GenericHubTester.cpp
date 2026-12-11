@@ -33,7 +33,8 @@ GenericHubTester ::GenericHubTester()
       m_buffer_out(0),
       m_current_port(0),
       m_cmdDispOutPort(0),
-      m_cmdRespOutPort(0) {
+      m_cmdRespOutPort(0),
+      m_allocationMode(AllocationMode::NOMINAL) {
     this->initComponents();
     this->connectPorts();
 }
@@ -314,6 +315,58 @@ void GenericHubTester ::test_invalid_deserialization_paths() {
     clearFromPortHistory();
 }
 
+void GenericHubTester ::assert_send_dropped(AllocationMode mode) {
+    ASSERT_from_toBufferDriver_SIZE(0);
+    this->assert_no_outputs_sent();
+    if (mode == AllocationMode::UNDERSIZED) {
+        ASSERT_from_deallocate_SIZE(1);
+        ASSERT_EQ(fromPortHistory_deallocate->at(0).fwBuffer.getData(), m_data_for_allocation);
+    } else {
+        ASSERT_from_deallocate_SIZE(0);
+    }
+    clearFromPortHistory();
+}
+
+void GenericHubTester ::test_allocation_failure(AllocationMode mode) {
+    m_allocationMode = mode;
+    clearFromPortHistory();
+    Fw::Time time(100, 200);
+
+    random_fill(m_comm, FW_COM_BUFFER_MAX_SIZE);
+    invoke_to_serialIn(0, m_comm);
+    this->assert_send_dropped(mode);
+
+    Fw::LogBuffer eventArgs;
+    random_fill(eventArgs, FW_LOG_BUFFER_MAX_SIZE);
+    invoke_to_eventIn(0, 123, time, Fw::LogSeverity::WARNING_HI, eventArgs);
+    this->assert_send_dropped(mode);
+
+    Fw::TlmBuffer tlmValue;
+    random_fill(tlmValue, FW_TLM_BUFFER_MAX_SIZE);
+    invoke_to_tlmIn(0, 123, time, tlmValue);
+    this->assert_send_dropped(mode);
+
+    invoke_to_cmdRespIn(0, 0x3A56BF8C, 825, Fw::CmdResponse::OK);
+    this->assert_send_dropped(mode);
+
+    // The incoming buffer is still returned to its sender
+    m_buffer.set(m_data_store, 100);
+    invoke_to_bufferIn(0, m_buffer);
+    ASSERT_from_bufferInReturn_SIZE(1);
+    ASSERT_from_bufferInReturn(0, m_buffer);
+    fromPortHistory_bufferInReturn->clear();
+    this->assert_send_dropped(mode);
+
+    Fw::ComBuffer command;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, command.serializeFrom(static_cast<U32>(0x3A56BF8C)));
+    invoke_to_cmdDispIn(1, command, 279);
+    this->assert_send_dropped(mode);
+
+    // The hub recovers once the allocator can serve requests again
+    m_allocationMode = AllocationMode::NOMINAL;
+    this->test_events();
+}
+
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------
@@ -390,6 +443,12 @@ void GenericHubTester ::from_serialOut_handler(FwIndexType portNum,         /*!<
 Fw::Buffer GenericHubTester ::from_allocate_handler(const FwIndexType portNum, const FwSizeType size) {
     EXPECT_EQ(m_allocate.getData(), nullptr) << "Allocation buffer is still in use";
     EXPECT_LE(size, sizeof(m_data_for_allocation)) << "Allocation buffer size mismatch";
+    if (m_allocationMode == AllocationMode::EMPTY) {
+        return Fw::Buffer();
+    }
+    if (m_allocationMode == AllocationMode::UNDERSIZED) {
+        return Fw::Buffer(m_data_for_allocation, size - 1);
+    }
     m_allocate.set(m_data_for_allocation, size);
     return m_allocate;
 }

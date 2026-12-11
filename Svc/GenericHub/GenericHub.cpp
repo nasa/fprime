@@ -31,8 +31,18 @@ GenericHub::~GenericHub() {}
 void GenericHub::send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size) {
     FW_ASSERT(data != nullptr);
     Fw::SerializeStatus status;
+    // Need to serialize: payload data + U32 type + U32 port + payload data length token
+    const FwSizeType needed = size + sizeof(U32) + sizeof(U32) + sizeof(FwBuffSizeType);
     // Buffer to send and a buffer used to write to it
-    Fw::Buffer outgoing = allocate_out(0, static_cast<U32>(size + sizeof(U32) + sizeof(U32) + sizeof(FwBuffSizeType)));
+    Fw::Buffer outgoing = allocate_out(0, needed);
+    // Allocation can fail at runtime (e.g. pool exhausted): drop the message
+    if (!outgoing.isValid()) {
+        return;
+    }
+    if (outgoing.getSize() < needed) {
+        deallocate_out(0, outgoing);
+        return;
+    }
     auto serialize = outgoing.getSerializer();
     // Write data to our buffer
     status = serialize.serializeFrom(static_cast<U32>(type));

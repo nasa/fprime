@@ -121,6 +121,7 @@ class GenericHub final : public GenericHubComponentBase {
                           ) override;
 
     // Helpers and members
+    //! Frame and send a message; the message is dropped when no transport buffer is available
     void send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size);
 };
 

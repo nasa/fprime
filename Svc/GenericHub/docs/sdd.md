@@ -291,12 +291,24 @@ that handling around or within the component. Received messages with an
 invalid type, size, or port index, or for an unconnected output port, are
 dropped without an event or telemetry.
 
-GenericHub does not check the buffer returned by `allocate`. If the allocator
-returns an invalid buffer (for example, `Svc::BufferManager` with no free
-buffer of sufficient size), serialization fails a `FW_ASSERT`. Size the pool for
-the worst case: the capacity of every queue downstream of `toBufferDriver`,
-plus buffers held by the driver, plus one per thread that can call the hub's
-input ports concurrently.
+### Allocation failure
+
+If `allocate` returns an invalid buffer (for example, `Svc::BufferManager` with
+no free buffer of sufficient size) or a buffer smaller than requested, the hub
+drops the message. It emits no event or telemetry of its own; with
+`Svc::BufferManager` the drop is visible through the `NoBuffsAvailable` event
+and the `NoBuffs` channel. A buffer that is valid but too small is returned
+through `deallocate`. A `bufferIn` buffer is still returned through
+`bufferInReturn`. A dropped `cmdDispIn` command produces no command response.
+
+Size the pool for the worst case: the capacity of every queue downstream of
+`toBufferDriver`, plus buffers held by the driver, plus one per thread that can
+call the hub's input ports concurrently.
+
+When the hub is the event or telemetry sink of the `Svc::BufferManager` on its
+`allocate` port, the message is not dropped: the buffer manager reports through
+the hub from its guarded ports, the hub calls back into `allocate` on the same
+thread, and the buffer manager's mutex fails a `FW_ASSERT`.
 
 The hub is not itself an event source or telemetry database. Its `eventOut`
 and `tlmOut` ports still need to be wired to the deployment's event manager and
@@ -311,6 +323,8 @@ telemetry database, respectively.
 | GENHUB-003 | The GenericHub shall deserialize incoming transport buffers to output port and buffer calls. | Unit test |
 | GENHUB-004 | The GenericHub shall work with another GenericHub to send port and buffer calls. | Unit test |
 | GENHUB-005 | The GenericHub shall forward command dispatches and command responses between deployments. | Unit test |
+| GENHUB-006 | The GenericHub shall drop a message, without asserting, when `allocate` returns a buffer that is invalid or too small for it. | Unit test |
+| GENHUB-007 | The GenericHub shall return a valid but too-small buffer through `deallocate`, and shall return a `bufferIn` buffer through `bufferInReturn` when its message is dropped. | Unit test |
 
 ## Example formations
 
@@ -333,3 +347,4 @@ The following diagrams show progressively more detail:
 | 2023-06-09 | Added telemetry and event helpers |
 | 2026-07-09 | Documented command routing, current configuration constants, buffer-driver interfaces, framing, and buffer lifecycle |
 | 2026-09-29 | Documented threading, command index pairing, cross-deployment type agreement, silent receive drops, and allocation failure |
+| 2026-12-07 | Allocation failure drops the message instead of asserting |
