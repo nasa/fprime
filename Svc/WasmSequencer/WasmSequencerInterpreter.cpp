@@ -708,10 +708,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dequeueSer
     FW_ASSERT(msgSize <= queue.get_capacity(), static_cast<FwAssertArgType>(msgSize),
               static_cast<FwAssertArgType>(queue.get_capacity()));
     const U32 fullChunks = msgSize / CHUNK_SIZE;
+    // The queue capacity is set at configure(); the largest chunk count a U32 message size allows caps the loop
+    constexpr U32 MAX_CHUNKS = std::numeric_limits<U32>::max() / CHUNK_SIZE;
 
     // Pull all the full chunks off the queue
     U32 queueOffset = queuePayloadStart;
-    for (U32 chunk = 0; chunk < fullChunks; chunk++) {
+    for (U32 chunk = 0; (chunk < MAX_CHUNKS) && (chunk < fullChunks); chunk++) {
         status = queue.peek(scratch, CHUNK_SIZE, queueOffset);
         FW_ASSERT(status == Fw::FW_SERIALIZE_OK, status);
 
