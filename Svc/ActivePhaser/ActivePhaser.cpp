@@ -41,38 +41,39 @@ void ActivePhaser ::configure(U32 cycle_ticks) {
     m_cycle = cycle_ticks;
 }
 
-void ActivePhaser ::register_phased(FwIndexType port, U32 length, U32 start, U32 userContext) {
+void ActivePhaser ::register_phased(FwIndexType port, U32 length_ticks, U32 start_ticks, U32 userContext) {
     FW_ASSERT(m_cycle != 0);
     FW_ASSERT(m_state.used < MAX_CHILDREN, static_cast<FwAssertArgType>(m_state.used),
               static_cast<FwAssertArgType>(MAX_CHILDREN));
     // Additional checks when there are previous entries
     if (m_state.used > 0) {
         const PhaserStateEntry& previous = m_state.entries[m_state.used - 1];
-        FW_ASSERT((previous.start + previous.length) <= start, static_cast<FwAssertArgType>(m_state.used),
-                  static_cast<FwAssertArgType>(previous.start),
-                  static_cast<FwAssertArgType>(start));  // Must start after previous entry
-        FW_ASSERT(previous.start < start, static_cast<FwAssertArgType>(m_state.used),
-                  static_cast<FwAssertArgType>(previous.start),
-                  static_cast<FwAssertArgType>(start));  // Must start after previous entry
+        FW_ASSERT((previous.start_ticks + previous.length_ticks) <= start_ticks,
+                  static_cast<FwAssertArgType>(m_state.used), static_cast<FwAssertArgType>(previous.start_ticks),
+                  static_cast<FwAssertArgType>(start_ticks));  // Must start after previous entry
+        FW_ASSERT(previous.start_ticks < start_ticks, static_cast<FwAssertArgType>(m_state.used),
+                  static_cast<FwAssertArgType>(previous.start_ticks),
+                  static_cast<FwAssertArgType>(start_ticks));  // Must start after previous entry
         // Calculate the next start position when DONT_CARE is specified.
-        start = (start == DONT_CARE) ? previous.start + previous.length : start;
+        start_ticks = (start_ticks == DONT_CARE) ? previous.start_ticks + previous.length_ticks : start_ticks;
     }
-    // If start is DONT_CARE and does not inherit from the end of the previous task,
-    // which happens when registering the first task, set start to 0.
-    start = (start == DONT_CARE) ? 0 : start;
+    // If start_ticks is DONT_CARE and does not inherit from the end of the previous task,
+    // which happens when registering the first task, set start_ticks to 0.
+    start_ticks = (start_ticks == DONT_CARE) ? 0 : start_ticks;
     PhaserStateEntry& entry = m_state.entries[m_state.used];
 
     // Check assertions on the ports
     FW_ASSERT(port < getNum_PhaserMemberOut_OutputPorts(), static_cast<FwAssertArgType>(port));
     FW_ASSERT(isConnected_PhaserMemberOut_OutputPort(port), static_cast<FwAssertArgType>(port));
-    FW_ASSERT(length <= m_cycle, static_cast<FwAssertArgType>(length), static_cast<FwAssertArgType>(m_cycle));
-    FW_ASSERT(start <= m_cycle - length, static_cast<FwAssertArgType>(start), static_cast<FwAssertArgType>(length),
+    FW_ASSERT(length_ticks <= m_cycle, static_cast<FwAssertArgType>(length_ticks),
               static_cast<FwAssertArgType>(m_cycle));
+    FW_ASSERT(start_ticks <= m_cycle - length_ticks, static_cast<FwAssertArgType>(start_ticks),
+              static_cast<FwAssertArgType>(length_ticks), static_cast<FwAssertArgType>(m_cycle));
     FW_ASSERT(userContext > m_cycle, static_cast<FwAssertArgType>(userContext), static_cast<FwAssertArgType>(m_cycle));
 
     entry.port = port;
-    entry.start = start;
-    entry.length = length;
+    entry.start_ticks = start_ticks;
+    entry.length_ticks = length_ticks;
     // By default, userContext is DONT_CARE, which means the context type is SEQUENTIAL
     // and a port's context value by default increments every time it is registered.
     // If a value is given to userContext, the context type becomes COUNT, and
@@ -141,7 +142,7 @@ ActivePhaser::FinishStatus ActivePhaser ::finishChild(U32 full_ticks) {
     // can be launched.
     PhaserStateEntry& entry = m_state.entries[(m_state.current % m_state.used)];
     const U32 execution_time = full_ticks - m_last_start_ticks;
-    const U32 expected_time = entry.length;
+    const U32 expected_time = entry.length_ticks;
 
     // Mark entry as done
     entry.started = false;
@@ -149,7 +150,8 @@ ActivePhaser::FinishStatus ActivePhaser ::finishChild(U32 full_ticks) {
     m_state.current = (m_state.current == m_state.used) ? m_state.used : (m_state.current + 1);
     // Check for overrun in timing. If a deadline violation is detected report this child as LATE
     if (execution_time > expected_time) {
-        this->log_WARNING_HI_MissedDeadline(entry.port, entry.start, entry.length, (execution_time - expected_time));
+        this->log_WARNING_HI_MissedDeadline(entry.port, entry.start_ticks, entry.length_ticks,
+                                            (execution_time - expected_time));
         return ActivePhaser::FinishStatus::LATE;
     }
     // If no overrun, proceed with the next child task.
@@ -159,7 +161,7 @@ ActivePhaser::FinishStatus ActivePhaser ::finishChild(U32 full_ticks) {
 void ActivePhaser ::startChild(U32 full_ticks) {
     // Guard against starting improperly
     if ((m_state.current >= m_state.used)  // Invalid. Current index surpasses the indices of registered tasks.
-        || (m_state.entries[m_state.current].start >
+        || (m_state.entries[m_state.current].start_ticks >
             timeInCycle(full_ticks))                  // Current time has not reached the intended start time.
         || m_state.entries[m_state.current].started)  // The current child task has already started.
     {

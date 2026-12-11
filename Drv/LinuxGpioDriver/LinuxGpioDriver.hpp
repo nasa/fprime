@@ -22,7 +22,8 @@ namespace Drv {
 
 class LinuxGpioDriver final : public LinuxGpioDriverComponentBase {
   public:
-    static constexpr FwSizeType GPIO_POLL_TIMEOUT = 500;  // Timeout looking for interrupts to check for shutdown
+    static constexpr FwSizeType GPIO_POLL_TIMEOUT_MS =
+        500;  // Timeout (milliseconds) looking for interrupts to check for shutdown
     // ----------------------------------------------------------------------
     // Construction, initialization, and destruction
     // ----------------------------------------------------------------------

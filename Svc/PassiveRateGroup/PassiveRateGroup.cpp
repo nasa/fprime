@@ -22,7 +22,7 @@ namespace Svc {
 PassiveRateGroup::PassiveRateGroup(const char* compName)
     : PassiveRateGroupComponentBase(compName),
       m_cycles(0),
-      m_maxTime(0),
+      m_maxTimeUsec(0),
       m_cycleRunning(0),
       m_cycleSlips(0),
       m_portCycleTimeHWMUsec{},  // Zero-initialize atomic array
@@ -61,7 +61,7 @@ void PassiveRateGroup::configure(const ContextArray& contexts, const Os::RawTime
         this->tlmWrite_PortCycleTime(portCycleTime);
         this->tlmWrite_PortCycleTimeHWM(portCycleTimeHWM);
     }
-    this->tlmWrite_MaxCycleTime(this->m_maxTime.load(std::memory_order_relaxed));
+    this->tlmWrite_MaxCycleTime(this->m_maxTimeUsec.load(std::memory_order_relaxed));
     this->tlmWrite_CycleTime(0);
     this->tlmWrite_CycleCount(this->m_cycles);
     this->tlmWrite_CycleSlips(this->m_cycleSlips.load(std::memory_order_relaxed));
@@ -105,15 +105,15 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
 
             if (Svc::PassiveRateGroupCfg::PortCycleTime) {
                 (void)portEnd.now();
-                U32 cycleTime = 0;
-                (void)portEnd.getDiffUsec(portStart, cycleTime);
-                portTimes[static_cast<FwSizeType>(port)] = cycleTime;
+                U32 cycleTimeUsec = 0;
+                (void)portEnd.getDiffUsec(portStart, cycleTimeUsec);
+                portTimes[static_cast<FwSizeType>(port)] = cycleTimeUsec;
                 // Update high water mark if current cycle time exceeds it (lock-free atomic)
                 U32 currentHWM =
                     this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].load(std::memory_order_relaxed);
-                for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTime > currentHWM); attempt++) {
+                for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTimeUsec > currentHWM); attempt++) {
                     if (this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].compare_exchange_weak(
-                            currentHWM, cycleTime, std::memory_order_relaxed)) {
+                            currentHWM, cycleTimeUsec, std::memory_order_relaxed)) {
                         break;
                     }
                 }
@@ -125,20 +125,20 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
     (void)endTime.now();
 
     // get rate group execution time
-    U32 cycleTime = 0;
+    U32 cycleTimeUsec = 0;
     // Cast to void: overflow is capped to U32 max by getDiffUsec, and a mismatched
-    // RawTimeSource (see sdd.md) leaves cycleTime at zero
-    (void)endTime.getDiffUsec(cycleStart, cycleTime);
+    // RawTimeSource (see sdd.md) leaves cycleTimeUsec at zero
+    (void)endTime.getDiffUsec(cycleStart, cycleTimeUsec);
 
     // Update max time atomically (lock-free, ISR-safe)
-    U32 currentMax = this->m_maxTime.load(std::memory_order_relaxed);
-    for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTime > currentMax); attempt++) {
-        if (this->m_maxTime.compare_exchange_weak(currentMax, cycleTime, std::memory_order_relaxed)) {
+    U32 currentMax = this->m_maxTimeUsec.load(std::memory_order_relaxed);
+    for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTimeUsec > currentMax); attempt++) {
+        if (this->m_maxTimeUsec.compare_exchange_weak(currentMax, cycleTimeUsec, std::memory_order_relaxed)) {
             break;
         }
     }
 
-    U32 maxTime = this->m_maxTime.load(std::memory_order_relaxed);
+    U32 maxTimeUsec = this->m_maxTimeUsec.load(std::memory_order_relaxed);
     U32 cycles = ++this->m_cycles;
 
     if (Svc::PassiveRateGroupCfg::PortCycleTime) {
@@ -152,8 +152,8 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
         this->tlmWrite_PortCycleTimeHWM(portCycleTimeHWM);
     }
 
-    this->tlmWrite_MaxCycleTime(maxTime);
-    this->tlmWrite_CycleTime(cycleTime);
+    this->tlmWrite_MaxCycleTime(maxTimeUsec);
+    this->tlmWrite_CycleTime(cycleTimeUsec);
     this->tlmWrite_CycleCount(cycles);
     this->tlmWrite_CycleSlips(this->m_cycleSlips.load(std::memory_order_relaxed));
 
@@ -165,7 +165,7 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
 
 void PassiveRateGroup::CLEAR_STATISTICS_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     // Clear max cycle time (lock-free atomic)
-    this->m_maxTime.store(0, std::memory_order_relaxed);
+    this->m_maxTimeUsec.store(0, std::memory_order_relaxed);
     // Note: m_cycles is intentionally NOT cleared - it's a running total
 
     // Clear all port cycle time high water marks (lock-free atomic)

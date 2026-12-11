@@ -112,8 +112,8 @@ class PassiveRateGroup final : public PassiveRateGroupComponentBase {
     //!  \return RawTime object configured with m_rawTimeSource
     Os::RawTime createRawTime() const;
 
-    U32 m_cycles;                //!< cycles executed (no protection needed - single writer)
-    std::atomic<U32> m_maxTime;  //!< maximum execution time in microseconds (atomic for ISR safety)
+    U32 m_cycles;                    //!< cycles executed (no protection needed - single writer)
+    std::atomic<U32> m_maxTimeUsec;  //!< maximum execution time in microseconds (atomic for ISR safety)
     std::atomic<U32>
         m_cycleRunning;  //!< 1 while a cycle is executing, used to detect cycle slips (U32: no 8-bit atomics)
     std::atomic<U32> m_cycleSlips;  //!< cycles started while the previous cycle was still executing

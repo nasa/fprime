@@ -946,7 +946,7 @@ void ComLoggerDpTester::testAutoFlushDisabled() {
     this->clearHistory();
 
     // Call schedIn five times with auto-flush disabled
-    // With flushTimeout=0, auto-flush should be completely disabled
+    // With flushTimeoutTicks=0, auto-flush should be completely disabled
     for (int i = 0; i < 5; i++) {
         this->invoke_to_schedIn(0, 0);
         this->component.doDispatch();

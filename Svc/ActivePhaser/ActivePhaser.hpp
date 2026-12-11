@@ -42,8 +42,8 @@ class ActivePhaser final : public ActivePhaserComponentBase {
      */
     struct PhaserStateEntry {
         FwIndexType port;
-        U32 start;
-        U32 length;
+        U32 start_ticks;   //!< Start of the execution window in ticks from the start of the cycle
+        U32 length_ticks;  //!< Length of the execution window in ticks
         U32 context;
         PhaserContextType contextType;
         bool started;
@@ -75,7 +75,7 @@ class ActivePhaser final : public ActivePhaserComponentBase {
 
     //! Register a phased port call
     //!
-    void register_phased(FwIndexType port, U32 length, U32 start = DONT_CARE, U32 userContext = DONT_CARE);
+    void register_phased(FwIndexType port, U32 length_ticks, U32 start_ticks = DONT_CARE, U32 userContext = DONT_CARE);
 
     //! Destroy ActivePhaser object
     ~ActivePhaser();

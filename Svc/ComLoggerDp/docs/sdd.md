@@ -28,7 +28,7 @@ The component uses a stateful design that:
 2. Serializes incoming Com buffers as records into the container
 3. Sends the container when it reaches the configured packet count
 4. Flushes any partial container when recording is stopped
-5. Flushes any partial container after `flushTimeout` consecutive `schedIn` calls with no packet received (`flushTimeout` is the last argument of `configure()`, 0 disables auto-flush; with the 1 Hz rate group of §5.3, `flushTimeout = 10` is a 10 s inactivity flush). A continuous stream never idles, so its containers close only at `packetsPerContainer`; a sparse stream with gaps longer than the timeout produces one data product per burst regardless of `packetsPerContainer`, each occupying a full `ComLoggerDpBuffSize(packetsPerContainer)` buffer and one `DpCatalog` file slot.
+5. Flushes any partial container after `flushTimeoutTicks` consecutive `schedIn` calls with no packet received (`flushTimeoutTicks` is the last argument of `configure()`, 0 disables auto-flush; with the 1 Hz rate group of §5.3, `flushTimeoutTicks = 10` is a 10 s inactivity flush). A continuous stream never idles, so its containers close only at `packetsPerContainer`; a sparse stream with gaps longer than the timeout produces one data product per burst regardless of `packetsPerContainer`, each occupying a full `ComLoggerDpBuffSize(packetsPerContainer)` buffer and one `DpCatalog` file slot.
 
 ### 3.2 Port Description
 
@@ -70,7 +70,7 @@ The component uses a stateful design that:
 | `m_priority` | `FwDpPriorityType` | `5` | Priority for data product containers |
 | `m_recordBuffer` | `U8[MAX_RECORD_DATA_SIZE]` | - | Buffer for building records with sentry value followed by ComBuffer data |
 | `m_schedCallsSinceLastPacket` | `U32` | `0` | Counter for schedIn calls since last packet received (used for auto-flush) |
-| `m_flushTimeout` | `U32` | `0` | Number of schedIn calls without packets before auto-flush (0 = disabled) |
+| `m_flushTimeoutTicks` | `U32` | `0` | Number of schedIn calls without packets before auto-flush (0 = disabled) |
 
 ### 3.4 Configuration
 
@@ -87,14 +87,14 @@ These constants can be overridden in deployment-specific configuration files to 
 
 ### 3.5 Initialization
 
-The component requires calling `configure(bool enabled, FwSizeType packetsPerContainer, FwDpPriorityType priority, U32 flushTimeout)` during initialization to set the initial state:
+The component requires calling `configure(bool enabled, FwSizeType packetsPerContainer, FwDpPriorityType priority, U32 flushTimeoutTicks)` during initialization to set the initial state:
 
 - `enabled`: Whether to enable logging immediately
 - `packetsPerContainer`: Number of packets per container (validated > 0 if enabled)
 - `priority`: Data product priority
-- `flushTimeout`: Number of schedIn calls without packets before auto-flushing partial container (0 = disabled)
+- `flushTimeoutTicks`: Number of schedIn calls without packets before auto-flushing partial container (0 = disabled)
 
-If `enabled` is `true`, the function validates `packetsPerContainer` exactly as `StartComDp` does (`> 0` and the resulting container size fits in a `U32`) and enables logging with the specified configuration; an invalid value is a programming error and triggers `FW_ASSERT` (no `StartRecordingFailed` event is emitted). If `enabled` is `false`, the `packetsPerContainer` and `priority` parameters are ignored but `flushTimeout` is still stored. Typically `enabled` is set to `false`, and logging is started later via command or port.
+If `enabled` is `true`, the function validates `packetsPerContainer` exactly as `StartComDp` does (`> 0` and the resulting container size fits in a `U32`) and enables logging with the specified configuration; an invalid value is a programming error and triggers `FW_ASSERT` (no `StartRecordingFailed` event is emitted). If `enabled` is `false`, the `packetsPerContainer` and `priority` parameters are ignored but `flushTimeoutTicks` is still stored. Typically `enabled` is set to `false`, and logging is started later via command or port.
 
 ### 3.5 Commands
 
@@ -127,7 +127,7 @@ If `enabled` is `true`, the function validates `packetsPerContainer` exactly as 
 
 Telemetry is written periodically when the `schedIn` port is invoked (typically connected to a rate group).
 
-**Note on Auto-Flush**: If `flushTimeout` is configured > 0, the `schedIn` handler also checks for auto-flush conditions. When logging is enabled with a partial container and no packets have arrived for `flushTimeout` consecutive schedIn calls, the partial container is automatically flushed. This prevents stale data from sitting indefinitely in memory.
+**Note on Auto-Flush**: If `flushTimeoutTicks` is configured > 0, the `schedIn` handler also checks for auto-flush conditions. When logging is enabled with a partial container and no packets have arrived for `flushTimeoutTicks` consecutive schedIn calls, the partial container is automatically flushed. This prevents stale data from sitting indefinitely in memory.
 
 ### 3.8 Data Products
 
@@ -190,20 +190,20 @@ This design allows both command-based and port-based control to use the same imp
 
 #### 3.10.3 Auto-Flush on Inactivity
 
-If `flushTimeout` is configured > 0 during `configure()`:
+If `flushTimeoutTicks` is configured > 0 during `configure()`:
 
 1. `schedIn` port is invoked periodically (typically 1 Hz)
 2. Check auto-flush conditions:
    - Logging must be enabled (`m_enabled == true`)
    - Partial container must exist (`m_currentPacketCount > 0`)
-   - Timeout must be configured (`m_flushTimeout > 0`)
+   - Timeout must be configured (`m_flushTimeoutTicks > 0`)
 3. If all conditions met, increment `m_schedCallsSinceLastPacket`
-4. If `m_schedCallsSinceLastPacket >= m_flushTimeout`:
+4. If `m_schedCallsSinceLastPacket >= m_flushTimeoutTicks`:
    - Call `finalizeContainer()` to send the partial container
    - Reset `m_schedCallsSinceLastPacket = 0`
 5. Write telemetry channels
 
-**Important**: The `m_flushTimeout > 0` check is critical. Without it, setting `flushTimeout = 0` would cause immediate flush on every schedIn call (since `0 >= 0` is true). With the check, `flushTimeout = 0` completely disables auto-flush.
+**Important**: The `m_flushTimeoutTicks > 0` check is critical. Without it, setting `flushTimeoutTicks = 0` would cause immediate flush on every schedIn call (since `0 >= 0` is true). With the check, `flushTimeoutTicks = 0` completely disables auto-flush.
 
 **Counter Resets**: The `m_schedCallsSinceLastPacket` counter is reset to 0 when:
 - A packet arrives via `comIn` (activity detected)
@@ -211,7 +211,7 @@ If `flushTimeout` is configured > 0 during `configure()`:
 - `stopRecordingInternal()` is called (recording stops)
 - Auto-flush triggers and sends a container
 
-**Example**: With `flushTimeout = 10` and schedIn connected to a 1 Hz rate group:
+**Example**: With `flushTimeoutTicks = 10` and schedIn connected to a 1 Hz rate group:
 - Packets arrive and fill container to 3 of 10 capacity
 - No more packets arrive for 10 seconds
 - On the 10th schedIn call, the partial container with 3 packets is automatically flushed
@@ -244,15 +244,15 @@ Svc::ComLoggerDp comLogger("comLogger");
 comLogger.init(QUEUE_DEPTH, INSTANCE_ID);
 
 // Configure initial state (typically disabled)
-// Parameters: enabled, packetsPerContainer, priority, flushTimeout
-// flushTimeout: Number of schedIn calls without packets before auto-flush (0 = disabled)
+// Parameters: enabled, packetsPerContainer, priority, flushTimeoutTicks
+// flushTimeoutTicks: Number of schedIn calls without packets before auto-flush (0 = disabled)
 comLogger.configure(false, 0, 0, 10);  // Auto-flush after 10 idle schedIn calls
 
 // Alternative: Configure with logging initially enabled
 // comLogger.configure(true, 100, 5, 10);  // 100 packets per container at priority 5, auto-flush after 10 idle cycles
 
 // Alternative: Disable auto-flush
-// comLogger.configure(false, 0, 0, 0);  // flushTimeout=0 disables auto-flush
+// comLogger.configure(false, 0, 0, 0);  // flushTimeoutTicks=0 disables auto-flush
 ```
 
 Use the public helper function `ComLoggerDpBuffSize` to get the size

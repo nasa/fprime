@@ -1,8 +1,8 @@
 @ Signal Generator Settings Changed
 event SettingsChanged(
-                                 Frequency: U32
+                                 Frequency: U32 @< Signal frequency in Hz
                                  Amplitude: F32
-                                 Phase: F32
+                                 Phase: F32 @< Phase offset as a fraction of a cycle (1.0 is one full period)
                                  SignalType: Ref.SignalType
                                ) \
   severity activity low \

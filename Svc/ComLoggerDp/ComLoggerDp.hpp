@@ -80,8 +80,8 @@ class ComLoggerDp final : public ComLoggerDpComponentBase {
     //! \param enabled: whether data product logging is initially enabled
     //! \param packetsPerContainer: number of packets per container (must be > 0 if enabled is true, ignored otherwise)
     //! \param priority: data product priority (ignored if enabled is false)
-    //! \param flushTimeout: number of schedIn calls without packets before auto-flush (0 = disable auto-flush)
-    void configure(bool enabled, FwSizeType packetsPerContainer, FwDpPriorityType priority, U32 flushTimeout);
+    //! \param flushTimeoutTicks: number of schedIn calls without packets before auto-flush (0 = disable auto-flush)
+    void configure(bool enabled, FwSizeType packetsPerContainer, FwDpPriorityType priority, U32 flushTimeoutTicks);
 
   private:
     // ----------------------------------------------------------------------
@@ -227,7 +227,7 @@ class ComLoggerDp final : public ComLoggerDpComponentBase {
     U32 m_schedCallsSinceLastPacket{0};
 
     //! Number of schedIn calls without packets before auto-flush (0 = disabled)
-    U32 m_flushTimeout{0};
+    U32 m_flushTimeoutTicks{0};
 
     //! True while a schedInInternal message is on the queue
     std::atomic<bool> m_schedInQueued{false};

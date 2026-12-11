@@ -291,8 +291,8 @@ void ActivePhaserTester ::test_length_at_cycle() {
     // A window as long as the whole cycle is the largest accepted length
     create_child(0, m_cycle);
     ASSERT_EQ(component.m_state.used, 1U);
-    ASSERT_EQ(component.m_state.entries[0].length, m_cycle);
-    ASSERT_EQ(component.m_state.entries[0].start, 0U);
+    ASSERT_EQ(component.m_state.entries[0].length_ticks, m_cycle);
+    ASSERT_EQ(component.m_state.entries[0].start_ticks, 0U);
 
     for (U64 i = 0; i < MAX_CYCLES; i++) {
         while (!this->new_cycle(i)) {

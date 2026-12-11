@@ -79,8 +79,8 @@ class SignalGen final : public SignalGenComponentBase {
     static constexpr U32 DEFAULT_SAMPLE_FREQUENCY_HZ = 25;
 
     // Member variables
-    U32 sampleFrequency;
-    U32 signalFrequency;
+    U32 sampleFrequencyHz;
+    U32 signalFrequencyHz;
     F32 signalAmplitude;
     F32 signalPhase;
     U32 ticks;
