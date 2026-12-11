@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "7e366d27d6125e1e18ba3b2a0bdb9345cd669e4f",
-  "generated_at": "2026-12-11T21:11:37Z",
+  "generated_at": "2026-12-11T21:16:32Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -11408,6 +11408,7 @@
           "worst": null,
           "tier": "platinum",
           "dismissed": 0,
+          "label": "Static Analysis (Security) [CodeQL]",
           "report": "Svc/Seq/codeql/index.html"
         },
         "codeql-jpl": null
