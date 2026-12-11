@@ -7,7 +7,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Svc/LinuxTimer/LinuxTimerCommon.cpp
                                                7       7   100%
 /home/runner/work/fprime/fprime/Svc/LinuxTimer/LinuxTimerFd.cpp
-                                              36      29    80%   31-32,45,53-54,73-74
+                                              38      30    78%   31-32,45,53-54,74,79-80
 ------------------------------------------------------------------------------
-TOTAL                                         43      36    83%
+TOTAL                                         45      37    82%
 ------------------------------------------------------------------------------

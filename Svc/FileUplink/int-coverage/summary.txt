@@ -7,11 +7,11 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Svc/FileUplink/File.cpp
                                               25      21    84%   25,41,48,53
 /home/runner/work/fprime/fprime/Svc/FileUplink/FileUplink.cpp
-                                             135     102    75%   47-49,59-61,70,83-88,111-112,134,141-142,147,161,167,175-179,183,188,190-192,195,205
+                                             136     103    75%   48-50,60-62,71,84-89,113-114,136,143-144,149,163,169,177-181,185,190,192-194,197,207
 /home/runner/work/fprime/fprime/Svc/FileUplink/FileUplink.hpp
-                                              21      17    81%   97-100
+                                              21      17    81%   100-103
 /home/runner/work/fprime/fprime/Svc/FileUplink/Warnings.cpp
                                               29       9    31%   28-31,33-36,38-41,43-46,48-51
 ------------------------------------------------------------------------------
-TOTAL                                        210     149    71%
+TOTAL                                        211     150    71%
 ------------------------------------------------------------------------------

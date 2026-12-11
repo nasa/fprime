@@ -9,7 +9,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/Comp/PassiveComponentBase.cpp
                                               24      14    58%   12-13,16-20,27-28,30
 /home/runner/work/fprime/fprime/Fw/Comp/QueuedComponentBase.cpp
-                                              28      15    53%   23-24,43-45,47-53,56
+                                              35      20    57%   23,25-28,31-32,57-63,66
 ------------------------------------------------------------------------------
-TOTAL                                        112      79    70%
+TOTAL                                        119      84    70%
 ------------------------------------------------------------------------------

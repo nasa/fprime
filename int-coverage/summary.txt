@@ -6,10 +6,6 @@ File                                       Lines    Exec  Cover   Missing
 ------------------------------------------------------------------------------
 /home/runner/work/fprime/fprime/CFDP/Checksum/Checksum.cpp
                                               52      47    90%   26-28,41-42
-/home/runner/work/fprime/fprime/Drv/AsyncByteStreamBufferAdapter/AsyncByteStreamBufferAdapter.cpp
-                                              26       0     0%   15-16,18,24-26,30-31,33,35-37,39,42-43,47-48,50,52-54,56,59-60,62-63
-/home/runner/work/fprime/fprime/Drv/ByteStreamBufferAdapter/ByteStreamBufferAdapter.cpp
-                                              24       0     0%   15-16,18,24-28,30-31,34-35,37-39,41,44-45,49-50,52,54-56
 /home/runner/work/fprime/fprime/Drv/Ip/IpSocket.cpp
                                              107      82    76%   50-51,65,105,122,142,154,158,162,166,173,204,206-208,210-213,216-217,222-223,240,244
 /home/runner/work/fprime/fprime/Drv/Ip/IpSocket.hpp
@@ -22,26 +18,8 @@ File                                       Lines    Exec  Cover   Missing
                                               59       0     0%   21,23-25,28,31-33,36-37,44-47,50-52,56-58,61-65,69-71,73-77,80-83,85,87-89,92-93,97-99,102-104,107-109,112-114,117,121,124,129
 /home/runner/work/fprime/fprime/Drv/Ip/UdpSocket.cpp
                                              121       0     0%   24-27,29,31,39-40,43,47-50,53-56,60-62,65-67,70-71,74-75,78-80,87-88,91-94,98,100,103-105,108,112,114-115,118-120,126-129,133,135-136,144-148,151-153,157,161-162,164-166,172-174,177-183,186-188,191,194-195,199-201,205-206,209,212-214,218,220,222,225-228,230,233,235,238-242,244-245,248-252,254,259,263,266,269
-/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver/LinuxGpioDriver.cpp
-                                             273       0     0%   28-51,53,58-59,61,64-72,74,80-81,83-84,86-91,93,97-101,103,107-127,129,133-147,149,152-154,156,162,167,169,172-174,176-178,180-184,187-192,194,201,206,209-211,213-216,218-223,225,228,232,235-237,239-247,249,252,256-259,263-266,269,271-276,279-283,285,288,291-296,298,301,303-308,315-319,321,323,325-326,328,331-335,339-341,343-346,348-349,351-353,355,357-361,363-364,366,370-373,375-376,379-380,382-384,386,388-393,395,397,401-405,407,410-411,413,431,433-435,437,439,446,448-449,452-458,460-461,464,468-469,472
-/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver/LinuxGpioDriverCommon.cpp
-                                              34       0     0%   22,24,28-31,33-37,39-42,44-46,48-51,53-55,57-61,63-66
-/home/runner/work/fprime/fprime/Drv/LinuxI2cDriver/LinuxI2cDriver.cpp
-                                              56       0     0%   31,33-35,37,39-42,51,53-54,58-60,63-64,66-68,70,73,75-76,80-82,85,87-90,92,95,100-101,103,106-107,109-111,116-119,122-125,128-129,132,134,136,139
-/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/LinuxSpiDriverComponentImpl.cpp
-                                              98       0     0%   36,39-43,45,48-51,53-54,59-63,74,76-78,80-81,83,86-88,90-91,96,98-99,101-104,113-126,128-129,132-136,139-144,147-148,154-159,162-167,170-171,177-181,185-189,192-193,198,200-201,203-205
-/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/LinuxSpiDriverComponentImplCommon.cpp
-                                               2       0     0%   22-23
-/home/runner/work/fprime/fprime/Drv/Ports/DataTypes/DataBuffer.cpp
-                                              18       2    11%   6-9,17-20,22-24,27-29,32-33
-/home/runner/work/fprime/fprime/Drv/PosixUartDriver/PosixUartDriver.cpp
-                                             234       0     0%   30,32-37,39,44-47,49,57,59-64,69-76,93-94,96-103,106,109-116,119,121-128,131-150,152-154,157-159,162-164,167-169,172-174,177-179,182-184,187-189,192-194,197-199,201-203,208-215,232,234-246,250-265,268,271,273,276,279-286,289-293,295,298-300,302,308-311,313-316,318-320,322,324-329,332-333,335-337,339-342,344-345,348-352,354-356,358,362,364-365,367,372-379,381,384-386,388,391-395,397-399,401-402
 /home/runner/work/fprime/fprime/Drv/TcpClient/TcpClientComponentImpl.cpp
                                               41      33    80%   56,77-79,83-85,88
-/home/runner/work/fprime/fprime/Drv/TcpServer/TcpServerComponentImpl.cpp
-                                              74       0     0%   25,27,32-34,37,43-44,47-48,51-52,55,57-62,64,66-67,69-71,73,75-78,80-82,84-85,87-88,90-95,97-98,102-106,108,110,113,115,118-119,125-137,139-140,142-144
-/home/runner/work/fprime/fprime/Drv/Udp/UdpComponentImpl.cpp
-                                              48       0     0%   25,27,31,34-36,39,41-42,49-50,53-54,57,59-64,66,68-69,71-73,75,81-96,98-99,101-103
 /home/runner/work/fprime/fprime/Fw/Buffer/Buffer.cpp
                                              143     109    76%   73-75,86-87,94-95,98-99,110,125-129,140-142,161,172,180,184,188,192,196,206,212,216,220,224,234,236-238
 /home/runner/work/fprime/fprime/Fw/Cmd/CmdPacket.cpp
@@ -53,21 +31,21 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/Comp/PassiveComponentBase.cpp
                                               24      14    58%   12-13,16-20,27-28,30
 /home/runner/work/fprime/fprime/Fw/Comp/QueuedComponentBase.cpp
-                                              28      15    53%   23-24,43-45,47-53,56
+                                              35      20    57%   23,25-28,31-32,57-63,66
 /home/runner/work/fprime/fprime/Fw/DataStructures/Array.hpp
-                                              15      11    73%   41,77,79-80
+                                              14      11    78%   77,79-80
 /home/runner/work/fprime/fprime/Fw/DataStructures/ArrayMap.hpp
-                                              16      12    75%   63-65,89
+                                              16      11    68%   63-65,89,93
 /home/runner/work/fprime/fprime/Fw/DataStructures/ArraySet.hpp
                                               13       4    30%   70,73,77,88,92,96,98,103,105
 /home/runner/work/fprime/fprime/Fw/DataStructures/ArraySetOrMapImpl.hpp
-                                              77      67    87%   66,80-82,84,88-90,92,170
+                                              77      66    85%   66,80-82,84,88-90,92,170,195
 /home/runner/work/fprime/fprime/Fw/DataStructures/CircularIndex.hpp
                                               24       9    37%   34,45-48,50,55-57,82,84-85,88-90
 /home/runner/work/fprime/fprime/Fw/DataStructures/ExternalArray.hpp
-                                              29      24    82%   100,119,183-184,186
+                                              28      24    85%   119,183-184,186
 /home/runner/work/fprime/fprime/Fw/DataStructures/ExternalArrayMap.hpp
-                                              19      18    94%   103
+                                              19      17    89%   103,107
 /home/runner/work/fprime/fprime/Fw/DataStructures/ExternalArraySet.hpp
                                               19      10    52%   85,88,92,104,108,112,114,119,122
 /home/runner/work/fprime/fprime/Fw/DataStructures/ExternalFifoQueue.hpp
@@ -93,7 +71,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/DataStructures/RedBlackTreeSet.hpp
                                               13      10    76%   87,89,94
 /home/runner/work/fprime/fprime/Fw/DataStructures/RedBlackTreeSetOrMapImpl.hpp
-                                             332     254    76%   176,321,347-348,378,783,787,789-790,817,844-846,871-873,912,946-951,986,1028,1062-1064,1106,1148,1182-1183,1185-1186,1228-1229,1231,1265,1290-1292,1326,1359,1384-1388,1422-1423,1457-1460,1494-1495,1497-1498,1549,1551,1555,1560-1567,1570,1575-1579,1609,1630-1631
+                                             332     253    76%   176,321,347-348,378,783,787,789-790,817,844-846,871-873,912,946-951,986,1028,1062-1064,1106,1148,1182-1183,1185-1186,1228-1229,1231,1265,1290-1292,1326,1359,1384-1388,1422-1423,1457-1460,1494-1495,1497-1498,1549,1551,1555,1560-1567,1570,1575-1579,1603,1609,1630-1631
 /home/runner/work/fprime/fprime/Fw/DataStructures/SetBase.hpp
                                                2       2   100%
 /home/runner/work/fprime/fprime/Fw/DataStructures/SetConstIterator.hpp
@@ -150,12 +128,6 @@ File                                       Lines    Exec  Cover   Missing
                                                7       0     0%   11,13,15-17,20-21
 /home/runner/work/fprime/fprime/Fw/Port/PortBase.cpp
                                               48       0     0%   9-11,21,23,26-27,30,32,34-36,38-39,44,46-47,49-51,53-54,57,59,64,66-68,70-73,78-79,82-84,86,90,95,98,100,104,106-109,111
-/home/runner/work/fprime/fprime/Fw/SerializableFile/SerializableFile.cpp
-                                              50       0     0%   19-23,25,27-28,30-32,34-35,37-39,42-46,48,50,52-56,59-60,62-65,67,69-71,74-78,81,83-84,86-89
-/home/runner/work/fprime/fprime/Fw/Test/String.hpp
-                                              10       0     0%   25,29,31-33,41-43,46,48
-/home/runner/work/fprime/fprime/Fw/Test/UnitTestAssert.cpp
-                                              47       0     0%   22-32,34-35,37,39-40,42-43,47,49,51,63,65-73,75,84-93,95-96,99-101
 /home/runner/work/fprime/fprime/Fw/Time/Time.cpp
                                              162      69    42%   16-18,20-22,28-30,32-34,42-44,46-48,50-52,54-55,64-66,69-71,78-79,82-83,86-87,95-98,100-103,106-107,118,122,144-146,164,168,174-175,179-184,188-190,193-194,197,200,204,206,208-210,212,216-218,221,224,226-227,230,232-234,236-237,245-246,251-253,255-256
 /home/runner/work/fprime/fprime/Fw/Time/Time.hpp
@@ -167,7 +139,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/Tlm/TlmPacket.cpp
                                               71      26    36%   33-34,39-41,44-45,48,59-61,75,81,87,97,101-103,107-109,113-115,119-121,124,127,129-131,134,137,139-141,144-146,148-149,151-152,154
 /home/runner/work/fprime/fprime/Fw/Types/Assert.cpp
-                                             142       4     2%   17,19-21,23,34-42,44-46,49-51,55-57,61-63,67-69,71,73-75,77,86-87,90-91,93-94,104-106,108-109,113,122-123,125,127-128,130-131,136,138-140,142-144,146-148,150-152,154,160-161,163,170-171,173,181-182,214-216,218,220-221,223-224,226,229-231,233,235-236,238-239,241,244-246,248,250-251,253-254,256,259-261,263,265-266,268-269,271,274,280-281,283,285-286,288-289,291,294,301-302,304,306-307,309-310,312,315,323-324,326,328-329,331-332,334
+                                              71       4     5%   10-12,14,23-24,27-28,30-32,41-43,45-46,50,59-60,62,64-65,67-68,73,75-77,79-81,83-85,87-89,91,97-98,100,107-108,110,118-119,151-153,156-158,161-163,166-168,171,177-178,181,188-189,192,200-201
 /home/runner/work/fprime/fprime/Fw/Types/Assert.hpp
                                                2       2   100%
 /home/runner/work/fprime/fprime/Fw/Types/BasicTypes.hpp
@@ -178,8 +150,10 @@ File                                       Lines    Exec  Cover   Missing
                                               45      37    82%   65,77-78,91,94,105-107
 /home/runner/work/fprime/fprime/Fw/Types/ExternalString.hpp
                                               26      26   100%
+/home/runner/work/fprime/fprime/Fw/Types/fputs_assert_hook.cpp
+                                              34       0     0%   17-18,21,23-25,27,39-47,49-51,54-56,60-62,66-68,72-75,77,79
 /home/runner/work/fprime/fprime/Fw/Types/LinearBufferTemplate.hpp
-                                              12      11    91%   48
+                                              12       7    58%   39-42,48
 /home/runner/work/fprime/fprime/Fw/Types/MallocAllocator.cpp
                                               10       9    90%   26
 /home/runner/work/fprime/fprime/Fw/Types/MallocAllocator.hpp
@@ -187,11 +161,11 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/Types/MemAllocator.cpp
                                               32      31    96%   62
 /home/runner/work/fprime/fprime/Fw/Types/PolyType.cpp
-                                             436       0     0%   9-11,13-16,18-20,23-26,28-29,32-35,40-43,45-47,50-53,55-56,59-62,69-72,74-76,79-82,84-85,88-91,96-99,101-103,106-109,111-112,115-118,127-130,132-134,137-140,142-143,146-149,154-157,159-161,164-167,169-170,173-176,184-187,189-191,194-197,199-200,203-206,211-214,216-218,221-224,226-227,230-233,238-241,243-245,248-251,253-254,257-260,263-266,268-270,273-276,278-279,282-285,288-291,293-295,298-301,303-304,307-310,313-316,318-320,323-326,328-329,332-335,338-339,341,343-346,349-350,353,355-356,359-366,368-373,376-381,384-389,391-397,400-404,406,410,412-413,416-423,425-430,433-438,441-446,448-457,459-463,465,469-470,473-474,477-478,481,483-485,489-495,497-502,505-510,513-518,520-534,537,540,543,545-546,548,550-554,556-559,562-565,568-571,573-582,589-591,593,595-602,604-609,612-617,620-625,627-641,644,646-647,649,651
+                                             438       0     0%   9-11,13-16,18-20,23-26,28-29,32-35,40-43,45-47,50-53,55-56,59-62,69-72,74-76,79-82,84-85,88-91,96-99,101-103,106-109,111-112,115-118,127-130,132-134,137-140,142-143,146-149,154-157,159-161,164-167,169-170,173-176,184-187,189-191,194-197,199-200,203-206,211-214,216-218,221-224,226-227,230-233,238-241,243-245,248-251,253-254,257-260,263-266,268-270,273-276,278-279,282-285,288-291,293-295,298-301,303-304,307-310,313-316,318-320,323-326,328-329,332-335,338-339,341,343-346,349-350,353,355-356,359-366,368-373,376-381,384-389,391-397,400-404,406,410,412-413,416-423,425-430,433-438,441-446,448-457,459-463,465,469-470,473-474,477-478,481,483-485,489-495,497-502,505-510,513-518,520-534,537,540,543,545-546,549-550,552,554-558,560-563,566-569,572-575,577-586,593-595,597,599-606,608-613,616-621,624-629,631-645,648,650-651,653,655
 /home/runner/work/fprime/fprime/Fw/Types/SerialBuffer.cpp
                                               11       9    81%   20-21
 /home/runner/work/fprime/fprime/Fw/Types/Serializable.cpp
-                                             549     312    56%   21-23,48-54,56,58-59,63-65,72,83-84,90,100,102-107,121,133,135-142,157,173,175-186,193-194,222,224,242,249,276,282,300,314,316,326,328-332,335-339,347,349,359,361-365,385,387,400,402-409,430,432,449,451-462,468,470-472,474,478,481-483,486,488,495,503-504,509,511-514,516,524,531,534-537,553,558,571,598,604,614,649,658,660,686,700,714-715,717,724,728,742,745-748,751-752,756-759,761,842-843,846-847,850-851,853-854,857-858,860-861,865-866,868-869,873-874,876-877,880-881,883-884,886-887,889-890,894,897-898,901-902,904,907,909-910,912-913,916-917,919-920,923-924,926-927,931-932,934-935,939-940,942-943,946-947,949-950,952-953,955-956,960,963-964,967-968,971,974,977-978,980-981,984-985
+                                             554     316    57%   21-23,51-57,59,61-62,66-68,75,86-87,93,103,105-110,124,136,138-145,160,176,178-189,196-197,225,227,248,252,259,286,292,310,324,326,336,338-342,345-349,357,359,369,371-375,395,397,410,412-419,440,442,459,461-472,478,480-482,484,488,491-493,496,498,505,513-514,519,521-524,526,534,541,544-547,563,568,581,608,614,624,659,670,672,698,712,726-727,729,736,740,754,757-760,763-764,768-771,773,854-855,858-859,862-863,865-866,869-870,872-873,877-878,880-881,885-886,888-889,892-893,895-896,898-899,901-902,906,909-910,913-914,916,919,921-922,924-925,928-929,931-932,935-936,938-939,943-944,946-947,951-952,954-955,958-959,961-962,964-965,967-968,972,975-976,979-980,983,986,989-990,992-993,996-997
 /home/runner/work/fprime/fprime/Fw/Types/Serializable.hpp
                                               25      25   100%
 /home/runner/work/fprime/fprime/Fw/Types/snprintf_format.cpp
@@ -201,91 +175,77 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/Types/StringBase.cpp
                                               52      48    92%   77-79,134
 /home/runner/work/fprime/fprime/Fw/Types/StringTemplate.hpp
-                                              16      15    93%   26
+                                              15      15   100%
 /home/runner/work/fprime/fprime/Fw/Types/StringToNumber.cpp
-                                              65      27    41%   9,13,18,31,35-36,70-71,74-75,92,97,101,106,109,114,118,123,125,130,133,138,140,145,147,151-154,156-157,160,164-167,169-170
+                                              66      28    42%   9,13,18,31,36-37,71-72,75-76,93,98,102,107,110,115,119,124,126,131,134,139,141,146,148,152-155,157-158,161,165-168,170-171
 /home/runner/work/fprime/fprime/Fw/Types/StringUtils.cpp
                                               60      48    80%   10,24-26,29,52,57,73,82,96,101,106
-/home/runner/work/fprime/fprime/Os/ConditionVariableInterface.hpp
-                                               6       6   100%
-/home/runner/work/fprime/fprime/Os/Console.cpp
-                                              42      24    57%   20-23,25-28,30,43-45,48-50,52-54
+/home/runner/work/fprime/fprime/Os/Condition.hpp
+                                              14      13    92%   104
 /home/runner/work/fprime/fprime/Os/Console.hpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/CountingSemaphore.cpp
-                                              20       0     0%   5-6,8-10,12-14,17-19,22-24,27-29,32-34
+                                              21      18    85%   145-147
 /home/runner/work/fprime/fprime/Os/CountingSemaphore.hpp
-                                               2       0     0%   26,29
-/home/runner/work/fprime/fprime/Os/Cpu.cpp
-                                              23      20    87%   35-37
+                                               8       0     0%   60,63,66-67,76-77,81-82
 /home/runner/work/fprime/fprime/Os/Cpu.hpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/Delegate.hpp
-                                              20      19    95%   100
-/home/runner/work/fprime/fprime/Os/DelegateConditionVariable.cpp
-                                              22      14    63%   19,28-31,33-35
-/home/runner/work/fprime/fprime/Os/DelegateMutex.cpp
                                               16      16   100%
-/home/runner/work/fprime/fprime/Os/DelegateRawTime.cpp
-                                              66      34    51%   15-18,27-31,33-36,38,51-53,71-73,76-77,90,97-98,102-103,110-112,116-117
-/home/runner/work/fprime/fprime/Os/Directory.cpp
-                                              91      54    59%   26-28,42-44,49,57,69,86,90,103,109,114-118,121-122,125-126,128,130-135,138,140-141,144,147,150-152
 /home/runner/work/fprime/fprime/Os/Directory.hpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/File.cpp
-                                             211     131    62%   25-32,34-35,38-39,41-45,47,59-60,76,88-90,93-94,115,125,130-132,134-137,139,150,169-173,175-176,182-184,186-189,191,204-205,207-208,223-224,226-227,232-234,259,261,290-291,293-294,299-301,312-314,318-319,337-339
+                                              51      44    86%   195,203,215,233,237,250,256
 /home/runner/work/fprime/fprime/Os/File.hpp
-                                               1       1   100%
+                                             168     118    70%   484,528,538,544-545,547-550,552,563,583-587,589-590,597-598,600-603,605,619-620,622-623,639-640,642-643,677,679,709-710,712-713,718-720,731-733,737-738,756-758
 /home/runner/work/fprime/fprime/Os/FilePathUtils.cpp
-                                             118      90    76%   29,33,36,40,44,57,60,83,114-116,119,139,144,149,153,155-157,168,181,185,190,209,212,215,222,230
-/home/runner/work/fprime/fprime/Os/FileSystem.cpp
-                                             201      51    25%   20-22,25-28,37-41,44-47,57-60,83-84,91-92,99-100,121,126-133,135-136,138-139,141-143,145,148-149,152-159,161-163,166-169,172,174-175,177-179,182-184,187-189,191-193,196,198-201,204,206-207,209-210,213,216-219,221,224,231,235,244-245,247-258,260,263-264,266-280,282,285,290-291,295,298-299,303-307,310-311,313-316,319-320,322,326-327,330
+                                             166      90    54%   29,33,36,40,44,57,60,83,114-116,119,139,144,149,153,155-157,168,181,185,190,209,212,215,222,230,235-236,239-242,245-247,249-250,253-255,257-259,261-263,266-268,271-276,278-280,283-285,288-290,293-297,299-303
 /home/runner/work/fprime/fprime/Os/FileSystem.hpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/Generic/DefaultLocklessPriorityQueue.cpp
-                                               3       0     0%   10-12
-/home/runner/work/fprime/fprime/Os/Generic/DefaultPriorityMemQueue.cpp
-                                               3       0     0%   16-18
-/home/runner/work/fprime/fprime/Os/Generic/DefaultPriorityQueue.cpp
-                                               3       3   100%
-/home/runner/work/fprime/fprime/Os/Generic/LocklessPriorityQueue.cpp
-                                             200       0     0%   23-24,28-29,33-34,39,43-46,49-51,53,56-57,59,61-70,72,77,79,87-88,94-101,104-106,111,113,116-119,123-131,133-137,142-154,156,161-171,173,176-178,180-183,185-193,195,197,203-205,208-209,212-213,216-221,223-224,226-228,230-232,239-240,242,247-249,251,254,258-259,262,265,271-273,276-277,280-281,284,286-288,290,292-295,297-301,303-304,307-309,311-316,320-322,324,327-328,333-338,340,342-343,348-350,353-354,357,360-361,364-365,368-369
-/home/runner/work/fprime/fprime/Os/Generic/LocklessPriorityQueue.hpp
-                                               1       0     0%   196
-/home/runner/work/fprime/fprime/Os/Generic/PriorityMemQueue.cpp
-                                             349       0     0%   54-55,58-59,64-66,71-73,78-80,85-86,88-89,92-93,95-99,104,107-111,114-116,120-124,127-128,130,133,136-137,140,142-143,145,147-148,150-151,155-156,159-162,164-165,167,171-172,174-175,179-180,182,184-185,190-192,196-197,213,219-220,223-224,228-230,232,235-236,238,241,243-244,246,248,250-252,258-260,263,269-271,276-277,279-280,283,285,287,291-293,298,300,305,308,310,313,316-317,320,323-327,329-330,337-340,342-351,354-357,359,361,363,365,367,370-372,376-377,382-386,388-390,392,396-397,400,403,406,409,411-413,415,419,423-424,428,431-435,437,440,442,445,450-453,455-457,460,465,469,472-473,476-478,481-482,484-485,489,492,496,502-504,506,510,515-517,520-521,524,527,530-532,536,538,541-543,545-546,549-551,556-561,565,568-569,572-573,575-579,583,591,596,599-601,603-605,609,611-613,621,625-626,628-631,633,635,640,645-646,649-650,654-655,660,663-664,669-670,672,675-676,680-683,687-689,691,694,700,703-704,708,721,724-725,727-730,733-739,741-742,745-746,748-749,754-757,759,761,766-767,770-771,773-774,776-779,784,787,790-792,794-797,801,804-805
-/home/runner/work/fprime/fprime/Os/Generic/PriorityMemQueue.hpp
-                                               7       0     0%   63,65-66,68,98,100-101
+                                             172      43    25%   329-331,341-344,348-350,391-392,401-402,437,456-457,459-461,463,467-468,472-479,481-483,486-489,492,494-495,498,501-502,505-507,510-512,514-516,519,521-524,527,529-530,533-534,537,540-543,545,548,556,560,570-571,573-584,586,590-591,593-607,609,613,620-621,624-625,628-629,633-637,640-641,643-646,649-650,652,656-657,660
 /home/runner/work/fprime/fprime/Os/Generic/PriorityQueue.cpp
-                                             163     129    79%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193,199,204,226,256,258-260,262-263
+                                             163     130    79%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193,204,226,256,258-260,262-263
 /home/runner/work/fprime/fprime/Os/Generic/PriorityQueue.hpp
                                                1       1   100%
 /home/runner/work/fprime/fprime/Os/Generic/Types/AtomicQueue.cpp
-                                             169       0     0%   21-26,28,31-41,43-45,47,51-52,54-57,60-61,64,66-69,72,74-77,80-81,84-86,90,96-98,101-102,104-106,108,110-111,114,117-118,122-124,127-128,130,134-136,140-141,144-150,152-156,159-160,166,169-172,175-176,179,181,183,186-188,191-192,194,196,201,204-205,215-216,219,222-224,227-228,233-234,237-238,242-243,248-249,253,256-259,261-262,268-270,273,275,277,282-284,287-288,291,296-298,302,304,306,311,314,317-318,320,323-324,327,329-330,333,335-337,342-343,345-346,348,351,353,356,358
+                                             169       0     0%   21-26,28,31-41,43-45,47,51-52,54-57,60-61,64,66-69,72,74-77,80-81,84-86,90,96-98,101-102,104-106,108,110-111,116,119-120,124-126,129-130,132,136-138,142-143,146-152,154-158,161-162,168,171-174,177-178,181,183,185,188-190,193-194,196,198,203,206-207,217-218,221,224-226,229-230,235-236,239-240,244-245,250-251,255,258-261,263-264,270-272,275,277,279,284-286,289-290,293,298-300,304,306,308,313,316,319-320,322,325-326,329,331-332,335,337-339,344-345,347-348,350,353,355,358,360
 /home/runner/work/fprime/fprime/Os/Generic/Types/AtomicQueue.hpp
-                                               4       0     0%   160,187-189
+                                               3       0     0%   187-189
 /home/runner/work/fprime/fprime/Os/Generic/Types/MaxHeap.cpp
                                              107     100    93%   68,95-96,117,244-245,248
+/home/runner/work/fprime/fprime/Os/Interfaces/ConditionVariableInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/ConsoleInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/CountingSemaphoreInterface.hpp
+                                               2       0     0%   15,18
+/home/runner/work/fprime/fprime/Os/Interfaces/CpuInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/DirectoryInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/FileInterface.hpp
+                                               1       1   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/FileSystemInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/MemoryInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/MutexInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/QueueInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/RawTimeInterface.hpp
+                                              19      14    73%   57,62-63,67-68
+/home/runner/work/fprime/fprime/Os/Interfaces/TaskInterface.hpp
+                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/Interfaces/TaskUserInterface.hpp
+                                              10      10   100%
 /home/runner/work/fprime/fprime/Os/IntervalTimer.cpp
                                               15       0     0%   11,13-15,17-19,21-24,26,28,31-32
 /home/runner/work/fprime/fprime/Os/Linux/Cpu.cpp
                                               47      36    76%   35,45,50,62,67,79-80,87,89,99-100
 /home/runner/work/fprime/fprime/Os/Linux/Cpu.hpp
                                                2       2   100%
-/home/runner/work/fprime/fprime/Os/Linux/DefaultCpu.cpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/Linux/DefaultMemory.cpp
-                                               2       2   100%
 /home/runner/work/fprime/fprime/Os/Linux/Memory.cpp
                                               14       9    64%   22-24,32-33
 /home/runner/work/fprime/fprime/Os/Linux/Memory.hpp
                                                2       2   100%
-/home/runner/work/fprime/fprime/Os/Memory.cpp
-                                              18      15    83%   34-36
 /home/runner/work/fprime/fprime/Os/Memory.hpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/MutexInterface.hpp
-                                              13      13   100%
+                                              12      12   100%
+/home/runner/work/fprime/fprime/Os/Mutex.hpp
+                                              21      21   100%
 /home/runner/work/fprime/fprime/Os/Os.cpp
                                                7       7   100%
 /home/runner/work/fprime/fprime/Os/Posix/ConditionVariable.cpp
@@ -293,21 +253,9 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Os/Posix/Console.cpp
                                               20       6    30%   25-26,29-39,41
 /home/runner/work/fprime/fprime/Os/Posix/Console.hpp
-                                               3       2    66%   39
+                                               2       2   100%
 /home/runner/work/fprime/fprime/Os/Posix/CountingSemaphore.cpp
                                               37       0     0%   15,17-19,21-23,25-26,29-32,35-38,40-41,43-45,48,51-54,57-60,63-66,69-70
-/home/runner/work/fprime/fprime/Os/Posix/DefaultConsole.cpp
-                                               2       2   100%
-/home/runner/work/fprime/fprime/Os/Posix/DefaultCountingSemaphore.cpp
-                                               4       0     0%   10,18-20
-/home/runner/work/fprime/fprime/Os/Posix/DefaultFile.cpp
-                                               6       6   100%
-/home/runner/work/fprime/fprime/Os/Posix/DefaultMutex.cpp
-                                               4       4   100%
-/home/runner/work/fprime/fprime/Os/Posix/DefaultRawTime.cpp
-                                               3       3   100%
-/home/runner/work/fprime/fprime/Os/Posix/DefaultTask.cpp
-                                               2       2   100%
 /home/runner/work/fprime/fprime/Os/Posix/Directory.cpp
                                               41      33    80%   20-21,30,34-35,37,45,83
 /home/runner/work/fprime/fprime/Os/Posix/Directory.hpp
@@ -315,7 +263,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Os/Posix/error.cpp
                                              176      31    17%   14-16,18,20-21,26,28-35,37,39-46,51-56,58-61,64-69,71-85,87-89,91-101,103,106-126,128,131-142,144,153-155,159-164,175-183,194-199,204-210,212-219,221
 /home/runner/work/fprime/fprime/Os/Posix/File.cpp
-                                             172     105    61%   57,59-60,62-64,66,113-115,125,154-155,169-170,177-178,180-182,191-192,196,198-200,202-203,205-207,210-213,215-216,218-219,224,226,232,238,244,246,252-256,258,271,280,282-283,285-286,312,322,324-325,327-328,337-338,344-345
+                                             172     103    59%   57,59-60,62-64,66,113-115,123-125,154-155,169-170,177-178,180-182,191-192,196,198-200,202-203,205-207,210-213,215-216,218-219,224,226,232,238,244,246,252-256,258,271,280,282-283,285-286,312,322,324-325,327-328,337-338,344-345
 /home/runner/work/fprime/fprime/Os/Posix/File.hpp
                                                2       2   100%
 /home/runner/work/fprime/fprime/Os/Posix/FileSystem.cpp
@@ -325,217 +273,61 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Os/Posix/Mutex.cpp
                                               22      22   100%
 /home/runner/work/fprime/fprime/Os/Posix/RawTime.cpp
-                                              44      35    79%   22,34,41-42,49-50,64,76,80
+                                              44      32    72%   15-17,22,35,42-43,50-51,65,77,81
 /home/runner/work/fprime/fprime/Os/Posix/RawTime.hpp
-                                               1       1   100%
+                                               2       2   100%
 /home/runner/work/fprime/fprime/Os/Posix/Task.cpp
-                                             150      98    65%   56-57,60-61,63-64,69,71-72,87-89,93-95,115,118-121,123-124,126,128-130,132,135-136,141,143,145-146,149-150,155,189,196,243,251,265-267,269-271,290-292,296-297,299
+                                             152     100    65%   56-57,60-61,63-64,69,71-72,87-89,93-95,115,118-121,123-124,126,128-130,132,135-136,141,143,145-146,149-150,155,189,196,243,251,269-271,273-275,294-296,300-301,303
 /home/runner/work/fprime/fprime/Os/Posix/Task.hpp
                                                2       2   100%
-/home/runner/work/fprime/fprime/Os/Queue.cpp
-                                              77      49    63%   31,42,62,66,80,84,89-91,94-96,99-101,121,127-128,135-136,139-142,150-153
 /home/runner/work/fprime/fprime/Os/Queue.hpp
-                                               2       2   100%
+                                              57      43    75%   243,254,274,278,292,296,302-303,335,342-343,370-372
 /home/runner/work/fprime/fprime/Os/QueueString.hpp
                                               11      11   100%
-/home/runner/work/fprime/fprime/Os/RawTimeInterface.hpp
-                                               2       2   100%
+/home/runner/work/fprime/fprime/Os/RawTime.hpp
+                                              12      10    83%   141,143
 /home/runner/work/fprime/fprime/Os/SandboxedFile.cpp
                                               52      38    73%   35-36,45,52,66-67,78-79,86-87,102-103,110-111
-/home/runner/work/fprime/fprime/Os/Stub/ConditionVariable.cpp
-                                               8       0     0%   12,15,17,20-21,24,26-27
-/home/runner/work/fprime/fprime/Os/Stub/ConditionVariable.hpp
-                                               2       0     0%   23,27
-/home/runner/work/fprime/fprime/Os/Stub/Console.cpp
-                                               3       0     0%   11,13-14
-/home/runner/work/fprime/fprime/Os/Stub/Console.hpp
-                                               3       0     0%   26,29,36
-/home/runner/work/fprime/fprime/Os/Stub/CountingSemaphore.cpp
-                                              12       0     0%   12,14,16-17,20,22,25-26,29-30,33-34
-/home/runner/work/fprime/fprime/Os/Stub/CountingSemaphore.hpp
-                                               1       0     0%   19
-/home/runner/work/fprime/fprime/Os/Stub/Cpu.cpp
-                                               9       0     0%   11-13,16-19,22-23
-/home/runner/work/fprime/fprime/Os/Stub/Cpu.hpp
-                                               2       0     0%   26,36
-/home/runner/work/fprime/fprime/Os/Stub/DefaultConsole.cpp
-                                               2       0     0%   10,12
-/home/runner/work/fprime/fprime/Os/Stub/DefaultCountingSemaphore.cpp
-                                               4       0     0%   10,18-20
-/home/runner/work/fprime/fprime/Os/Stub/DefaultCpu.cpp
-                                               2       0     0%   10-11
-/home/runner/work/fprime/fprime/Os/Stub/DefaultFile.cpp
-                                               8       0     0%   15,17,24-26,32-34
-/home/runner/work/fprime/fprime/Os/Stub/DefaultMemory.cpp
-                                               2       0     0%   10-11
-/home/runner/work/fprime/fprime/Os/Stub/DefaultMutex.cpp
-                                               4       0     0%   14-15,21,24
-/home/runner/work/fprime/fprime/Os/Stub/DefaultQueue.cpp
-                                               2       0     0%   10-11
-/home/runner/work/fprime/fprime/Os/Stub/DefaultRawTime.cpp
-                                               3       0     0%   16,20-21
-/home/runner/work/fprime/fprime/Os/Stub/DefaultTask.cpp
-                                               2       0     0%   12-13
-/home/runner/work/fprime/fprime/Os/Stub/Directory.cpp
-                                              10       0     0%   11-12,15-16,19-20,23,25,27-28
-/home/runner/work/fprime/fprime/Os/Stub/Directory.hpp
-                                               2       0     0%   22,25
-/home/runner/work/fprime/fprime/Os/Stub/File.cpp
-                                              27       0     0%   11-13,16,18-20,23-25,28-30,33-35,38-40,43-45,48-50,53-54
-/home/runner/work/fprime/fprime/Os/Stub/File.hpp
-                                               2       0     0%   23,27
-/home/runner/work/fprime/fprime/Os/Stub/FileSystem.cpp
-                                              16       0     0%   11-12,15-16,19-20,23-24,27-28,31-32,35-36,39-40
-/home/runner/work/fprime/fprime/Os/Stub/FileSystem.hpp
-                                               2       0     0%   23,26
-/home/runner/work/fprime/fprime/Os/Stub/Memory.cpp
-                                               6       0     0%   11-14,17-18
-/home/runner/work/fprime/fprime/Os/Stub/Memory.hpp
-                                               2       0     0%   26,36
-/home/runner/work/fprime/fprime/Os/Stub/Mutex.cpp
-                                              10       0     0%   11,13,16,20,23,25,27,31,34-35
-/home/runner/work/fprime/fprime/Os/Stub/Mutex.hpp
-                                               2       0     0%   33,37
-/home/runner/work/fprime/fprime/Os/Stub/Queue.cpp
-                                              13       0     0%   11,15,18,20,24,27,32,35-36,39-40,43-44
-/home/runner/work/fprime/fprime/Os/Stub/Queue.hpp
-                                               2       0     0%   19,22
-/home/runner/work/fprime/fprime/Os/Stub/RawTime.cpp
-                                              11       0     0%   11-12,15-16,19-21,24-25,28-29
-/home/runner/work/fprime/fprime/Os/Stub/RawTime.hpp
-                                               2       0     0%   24,28
-/home/runner/work/fprime/fprime/Os/Stub/Task.cpp
-                                              14       0     0%   10,12-13,16,18,20-21,24-25,28-29,32-34
-/home/runner/work/fprime/fprime/Os/Stub/Task.hpp
-                                               2       0     0%   20,23
-/home/runner/work/fprime/fprime/Os/Task.cpp
-                                             137      97    70%   50-52,67,72-74,84,91-93,125-126,137-139,151,158-162,164-165,167-170,182-185,192-196,218-220
 /home/runner/work/fprime/fprime/Os/Task.hpp
-                                               2       2   100%
+                                              93      80    86%   330,393,398-400,402,427,501-503,512-514
 /home/runner/work/fprime/fprime/Os/TaskString.hpp
                                               16      16   100%
 /home/runner/work/fprime/fprime/Os/ValidatedFile.cpp
                                               21       0     0%   19-20,22-23,25,27-28,31-34,37-38,40-41,44-45,48-49,52-53
 /home/runner/work/fprime/fprime/Os/ValidateFileCommon.cpp
                                              137       0     0%   8,12-15,20-23,25,28-29,31-33,35-38,41-42,45-46,48,52-53,57-59,61-62,64,68-71,76-79,81-82,84,87-88,90-91,93,95,97-99,103-106,108-109,111,113-114,119-137,140,143-159,162,165-166,169,172-175,177,183-186,190-193,197-198,201,203-204,206,212-214,217-219,222,225-228,230,233-235,238
-/home/runner/work/fprime/fprime/Svc/ActivePhaser/ActivePhaser.cpp
-                                              97       0     0%   22,24-31,33-34,36-37,39-42,44-46,49-51,54,58,62-63,66-69,71,73-75,82,84,86-87,90-93,95,101-106,112-113,115-117,120-121,123-125,128-129,131,133,135-136,142-144,147,149,151-153,156,159,161-164,166,168,172-175,177-179,182-183,187-189,192,195-196
 /home/runner/work/fprime/fprime/Svc/ActiveRateGroup/ActiveRateGroup.cpp
-                                              54      39    72%   47-49,52-54,56-57,85,105-108,111,114
-/home/runner/work/fprime/fprime/Svc/ActiveTextLogger/ActiveTextLogger.cpp
-                                              64       0     0%   19-20,22-28,30,32-34,37-39,41,43-45,51,57-58,62-64,70-95,97,99-100,102,107,114,116,119-120,126-127,129
-/home/runner/work/fprime/fprime/Svc/ActiveTextLogger/LogFile.cpp
-                                              51       0     0%   21,23,25-26,28,34-35,37,40,44-49,53-54,57,60,62,66,69-70,73-75,77-78,81-82,87-89,91-93,96-99,105-106,111,114-115,118-121,123-124
+                                              55      40    72%   47-49,52-54,56-57,85,105-108,111,114
 /home/runner/work/fprime/fprime/Svc/AssertFatalAdapter/AssertFatalAdapterComponentImpl.cpp
-                                              58      12    20%   56,65-66,69-70,72,82,84,86,100,105,107,110-111,113,116,119,123-124,128-136,138-140,142-144,146-148,151-153,156-159,162-163
+                                              58      12    20%   42,51-52,55-56,58,68,70,72,86,91,93,96-97,99,102,105,109-110,114-122,124-126,128-130,132-134,137-139,142-145,148-149
 /home/runner/work/fprime/fprime/Svc/BufferAccumulator/ArrayFIFOBuffer.cpp
                                               36      31    86%   45,57,65,89-90
 /home/runner/work/fprime/fprime/Svc/BufferAccumulator/BufferAccumulator.cpp
                                              118      60    50%   75,79-80,82,84,97,112,116,118-119,121,124-128,131,133-134,136,140-144,147-150,153-156,159-162,164-165,167-169,175-178,183-185,197,206-207,216,218,220-223
-/home/runner/work/fprime/fprime/Svc/BufferLogger/BufferLogger.cpp
-                                              43       0     0%   22-23,30,34-35,41-45,47-48,50-54,56,58-60,62,64,71-74,76-79,81-84,86-87,89-92,94,96
-/home/runner/work/fprime/fprime/Svc/BufferLogger/BufferLoggerFile.cpp
-                                             116       0     0%   23-32,34-36,42,47,49-52,54-56,58-60,62-65,67-68,70-73,77-78,81-82,84,86-92,98-99,102-105,109,111,113,116-118,122-124,126,128,130,132-134,137-140,142,145-146,148-150,152-153,155-158,160-161,164-166,168-171,173,175,177-179,182,184-185,188-194,196,198,201-202,204,206,208,210
 /home/runner/work/fprime/fprime/Svc/BufferManager/BufferManagerComponentImpl.cpp
                                              111     103    92%   42,75-77,122-124,187
-/home/runner/work/fprime/fprime/Svc/BufferRepeater/BufferRepeater.cpp
-                                              39       0     0%   23,25,27,29-31,33,36-37,40-42,44-53,56,63,66-71,73-77,79,81,83-84
-/home/runner/work/fprime/fprime/Svc/Ccsds/AesGcmDecryptor/AesGcmDecryptor.cpp
-                                              61       0     0%   30,32-45,47-50,56,60,64,66-67,70-72,74-75,78-81,86-90,93-94,96,99-101,103,105-108,110,113-115,117,120-123,125,128-129
-/home/runner/work/fprime/fprime/Svc/Ccsds/AesGcmEncryptor/AesGcmEncryptor.cpp
-                                              80       0     0%   32,34-44,46-50,52-55,61,65,71-74,78-81,84-88,91-92,95-97,100-101,103-107,114-117,120-123,125-126,128-129,132-134,137-138,142,145-147,149,153-154,157-158,160,167,169,172-174
-/home/runner/work/fprime/fprime/Svc/Ccsds/AosDeframer/AosDeframer.cpp
-                                             284       0     0%   28,30-33,35-36,38,40,42,44,48,50,54,57,60-61,64-65,67-69,72,75-76,79-82,85,87,93,96,98-102,107-111,116,119-122,127-128,132,135,138-139,141,143-144,150-152,154,156-158,161,163-166,168-171,175,178,180-181,183,187-192,199,201-202,204-207,211-212,214,216-218,223-224,227,230-231,233,235,239-243,245,250-251,254,256-257,259,263-264,267-272,274-279,282-283,285-287,290,293,295,297-299,302,304,307-308,311-313,318-320,325-326,328,330-333,338-340,343-344,347-349,351,356,362,365,370,372-374,377-379,383-386,389,391,394,397,399-404,406,409-412,415,417-418,421,423-424,427,431-433,435-436,440-441,443,447,450,454,456,458-459,461,463,465,468,470,472-474,477,479,482-484,487-488,491-493,495-496,498,500-501,503,505-507,509-510,512-513,521,524,530,533-534,537-538,540,543-544,547-548,550,553-554,558,561-562,565,568-569,573-574,576,580,583-584,588-590,594-596,599,602,605
-/home/runner/work/fprime/fprime/Svc/Ccsds/AosFramer/AosFramer.cpp
-                                             189       0     0%   19,21-22,24,26,32,35,40,43,48,51-52,55-56,59-61,63,65,71,73-75,79,84,86-87,90,94-95,97,101,103,105,107,110-112,114-116,118,121,123,125,127,131,134-135,138-139,141,143,146-147,150-152,155,157,162,165-167,170,174,177-178,181,183-184,187,196,198-199,201-203,205,207,209-210,212,216,219-221,223-225,227-228,231-232,235-236,239,241,243,246,250-251,255-256,259-260,263-264,266-269,271,273,276,280,282-283,286,288,290,295-296,298,300,303,305-307,315-317,319,321,324,326,329,332-333,336-337,340,343,346,348-350,354-355,357,359,361,364,366-368,370,372-373,376-378,380,382,384,386-387,389,392,395-397,401,403-404,407,411,416,420,423,426-427,431-432,436-437,439,442,444
 /home/runner/work/fprime/fprime/Svc/Ccsds/ApidManager/ApidManager.cpp
                                               20      16    80%   28,31-33
 /home/runner/work/fprime/fprime/Svc/Ccsds/ApidManager/ApidManager.hpp
                                                1       1   100%
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/CfdpManager.cpp
-                                             396       0     0%   23,25,27,30-31,33,35,37-41,44-45,48-49,53,55,57-58,60-63,65,67,69,71-72,74,80,82,85,87,90-91,93-94,97-100,102,106,111-113,116-119,122-123,125-126,128-129,131-132,136,141-143,145-146,148,151-153,155,157-158,162,164-165,169-171,173-174,181-183,186-187,190-191,193,198,200,204-207,214,217-221,224-226,229,232,234-235,237,240-241,243,245-246,255-256,260,263-265,267,269-271,273-274,277,280,284,287-288,290,294,300,303-305,308-309,311-314,316-317,323,332,335-336,338-340,342,346-347,349,358,360,362,364-367,370,374-375,377,387,389,391-393,395-396,399-402,405,409-410,412-413,415,417-419,422-423,429-430,432-433,435,437-440,443-444,446,452,454,456,458-462,464,467-468,472-473,475,480,482,484,486-489,491-492,496-497,499,504,506,508,510-513,515-516,520-521,523,525-527,529,532-534,537-539,543,545,552-555,557,561-564,566,570,573-575,577,585,588-592,594-596,598-600,602-604,606-608,610-612,614-616,618-620,622-624,626-628,630-631,635-636,642-643,646-647,649-650,652-653,656-657,659-662,665-666,668-669,671-672,675-676,678-679,681-682,684,688-689,692-693,695-696,698,702-703,706-707,709-710,712,715-716,718-719,721-722,724,728-729,732-733,735-736,738,742-743,746-747,749-750,752,756-757,760-761,763-764,766,770-771,774-775,777-778,780,784-785,788-789,791-792,794,798-799,802-803,805-806,808,812-813,816-817
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/CfdpManager.hpp
-                                              99       0     0%   116-119,122-125,128-131,134-137,140-142,144,147-150,153-156,159-161,163,166-169,172-175,178-181,184-187,190-193,196-199,202-205,208-210,212,215-218,221-224,227-230,233-236,239-242,245-248,251-254,257-260,263-265
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Channel.cpp
-                                             430       0     0%   51,55-69,72-73,77-78,82-88,92-97,106,110-113,116-118,122-124,126,128-129,131-133,135-137,140-141,143,146,149-150,153-156,161-164,166,168,171,173,175,177-178,180-181,184,186-187,189-190,193,195-196,198-199,202-204,206,212,216-218,224,233,236,239,243,247-249,251,254,258-260,264,266,268-269,271,273,275,277-278,282,286-287,293,295,297,313-314,317,320-321,325-326,330-331,333,335,337,339-340,342-343,348-350,352,355,357-358,360-361,363-364,369-370,373-374,377,381,387-389,395,400-402,404,407-408,411-412,415,417,421-426,432,442,444-445,448,450,453,456,461-463,465-469,473,476-477,484,486-487,490,493-496,502-504,507-509,511-513,515-517,519-521,523-525,527-529,532-534,536,538-540,543-545,547-549,551-553,555-557,559-561,563-565,568-570,574-592,595-597,599,601,603,606-607,616-617,619,626-628,631,634-637,639-641,645,647,649,651-652,658-659,661-662,664,669,671,673-676,678,682-683,685-686,692-695,697,699-700,702,704-706,712,715-716,718,721,724-725,729,732,734-737,741,748,750,755-758,760-762,764,766,768-770,773,778-784,787-788,791-793,796-797,801,805-807,809-811,813,815-816,818,822,825,827,829-830,832,834-835,837-838,841,843-846,848-849,851,856-857,860,863,866-867,869-871,873-875,881-883,887,890-892,895-897,904,909-910,913,918-919,922,928-932
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Channel.hpp
-                                              23       0     0%   178,185,190,195,202,207,236,243,251-253,262-264,520-522,524-526,528-530
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Chunk.cpp
-                                             140       0     0%   51-56,58-61,63,68-69,72-73,78,80,83-84,87-88,90-91,93,95-96,98,100,102,107-108,114-115,118,121-125,127,130-134,136,139-141,143-144,146-148,150-151,153,155,159,162-164,166-167,169,171-172,174-176,179-181,183,185,187-189,191,193-194,196,199-205,207,211,214-217,220,224,226-227,232,234,237-238,241-242,245,248,252,254,257-260,263,265,267,269,272,275,278,281-284,287-290,292-296,301,303,305,307-309,313
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Chunk.hpp
-                                               6       0     0%   61-63,65,178,184
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Clist.cpp
-                                              95       0     0%   43-46,48,51-54,56-57,59-60,62-63,66-67,69,72-75,77-78,80,82-85,87,89,92,94-96,99,102-105,107,109-111,113-114,116,118-119,122-123,125,127-130,133-137,139-140,142,145,149,151,153-155,157-158,164-165,167,169,171,173-175,177,180,184-185,188,190-192,195-196,203-204,206,208,211
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Clist.hpp
-                                               5       0     0%   59-60,79,81-82
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Engine.cpp
-                                             568       0     0%   61-63,65,67-68,70-71,73,76,79-80,83,89,91-92,95-98,101,103,105-108,110-111,114,116,125,128-129,131,134-136,139-161,163,167-168,170,182-183,185-186,188,191,195,198,200,202-204,206-207,212-213,215-218,220,223,225,228-229,232-235,238,240-242,249-252,255-256,258,264,271-273,275-276,280,283-284,287,298-299,301,303,306,308,310-312,319-322,325-326,328,330-331,333,336,338,341-343,346-347,349,351-353,355,357,359-360,363-365,367,369-370,372,386-387,398-399,401-403,405,411-413,419-421,423-425,429-431,434-436,438,443-449,452-453,457,460-461,463-466,468-469,472,475,477-480,483,486,490-493,500,503,507-510,517,520,522,525-526,528,530,532,549,552,554-556,558-559,561-562,566-567,569,571,575-576,579,581-584,587,591-592,595-596,598-599,601,606,608,612-615,617,619-621,623-625,628-632,639,642,644-645,649,651,654,656-657,659-661,663,665-666,671-672,675,677,679,681-683,686,688,695-702,704,707,709,712-714,717,721,723,729,731,733-736,738,742,744,746-747,749-751,754,757-758,760,762-763,765-767,770,773-774,776,778-779,783-785,788,791,797,800,803-805,807-808,810,819,821-822,824,826-827,829,832-834,838-840,842-843,846,849,852,855-856,859-860,871,873,875-876,878-879,882,885,893,897-901,903-908,911-912,916,919,931-934,938-940,942,945,948,956-957,959-960,963-964,966-971,974-975,978-979,982,985-987,989-990,993-994,996-1001,1004-1005,1008-1009,1012,1015,1018-1020,1022,1024,1030,1033,1035-1036,1039,1041-1044,1050-1051,1055,1064-1066,1069-1070,1072-1073,1077,1079-1089,1093-1102,1107-1108,1112,1115-1116,1118,1122,1125,1128,1130-1131,1134,1137-1138,1141-1143,1145,1147-1148,1150-1151,1153-1155,1158-1159,1162,1164-1166,1171-1176,1180-1181,1184-1188,1192-1193,1195-1198,1201-1202,1204-1208,1214-1217,1222,1224-1225,1227-1229,1235-1238,1246-1248,1251,1253-1254
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Timer.cpp
-                                              19       0     0%   17,19,25-28,30-33,35-36,39-40,43-44,47-48,51
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Transaction.hpp
-                                               5       0     0%   226,232,238,244,250
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/TransactionRx.cpp
-                                             539       0     0%   60-81,84-86,88,90,92-100,103-104,107-108,113-114,124,130,153-154,156,194-195,197-198,201,203,206-207,210-212,214,217-222,225-226,228,233,235,240,248-250,252-253,258-259,262-263,270,273-274,276-277,280-282,285-286,289-291,293-295,299,308-312,314,317,323,328,330,332,334-336,338,340,342,344-345,347-349,355-356,358,360-362,365,368-375,377,380,382,384-387,389-391,393-398,401,403,405-406,413-418,421,424,426-428,432,434-435,438,440,442-443,445,449,451,454-459,461-462,464,468-469,473,477,479,485-486,490,492-493,495-497,499,508-510,514-521,529-530,534-542,548-553,555-557,559-560,564-565,567-568,571,573-574,576-578,580,583,589,591,595-598,600-601,605,607,609,611,613-614,617,619-620,626-627,629,631,633-634,636-637,639,641-642,645-647,649,651,653,655,663-664,666,669,671,673-674,676-677,679,681-682,685,688-689,692-693,696-697,700,702,705-707,711-712,715,718,721,725,727-728,730-731,733,735-736,740-742,745,747,750,752,754,759,762,766,768-769,771-772,774,776-778,782-784,787,789,791-792,795-796,799,802,804,806-807,810-811,814-815,817,822-824,826-827,830-831,833,835,837-839,845-847,853,855,858,860-861,864-867,873,875-877,883,885,888-889,891,897-898,900,902,905-907,911-912,915-918,921,927-928,930-932,934-935,937,940,942-945,948-949,953-958,960-962,964,966-968,971,978-979,981,983,986-987,989,992,995,999,1002,1004,1006,1008-1009,1013-1015,1018,1020-1021,1026,1029,1031,1033-1034,1036-1037,1039,1041-1042,1047-1048,1050-1051,1054,1057,1062,1065,1067-1068,1070-1071,1073,1075,1081,1084-1085,1089,1091-1093,1095-1097,1101,1103,1105-1112,1115-1122,1126-1130,1133-1134,1136-1140,1146,1149,1153,1156,1159,1161-1162,1167-1168,1171,1174-1175,1177,1179-1181,1184-1187,1191,1196-1197,1199,1201
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/TransactionTx.cpp
-                                             351       0     0%   59-61,63-65,67,76,79-80,82,84,87,90,99-100,102-109,111,119-120,122,130-131,133-134,137,139,142-144,146-151,154-155,158,163-164,167,172-173,177,181,184,188-190,192-193,198-202,204,212-218,220-226,229,247-251,253,256,258,264,269,271,273-274,278-281,284,286-287,289,291,297,300,305,307,310,312,318-319,321,323,326,329-330,333-334,336-338,340,346-347,350,353-356,358-359,363-368,374-377,382,386,388,390-392,398,402-403,406-407,410,413-414,416-418,426,429-430,432-436,438,443,445,448-449,451-452,455,457-460,462-463,467,471-474,476-479,484,487,489,491-496,499-500,506,509,511-518,521,523-530,532-536,541-543,545-548,550,552-555,561-563,567,569,571-574,577,579-581,583,586-587,589,591,593-594,596-597,599,601,604,606,610-613,616,621,624,626,630,633,635-636,638-639,641,643-644,648-650,652,654,656-658,662-664,668,672-675,678-680,682,684-687,689,691,693-694,696-697,699,701,706-709,714-715,718,724,728,732,735,737-739,743-744,747,750-751,753,755-757,760-762,766,774-775,777,779,782-784,786,788,791,794-796,798
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/AckPdu.cpp
-                                              69       0     0%   14,24,26-30,32-33,38,40,43-44,47,49-51,55-56,61-63,65-66,70,73,76-77,80,83-84,87-89,93-96,102-105,107-109,116-118,120-122,125,128-129,135-137,143-144,146-147,151-153,160-161,163-164,166
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/AckPdu.hpp
-                                               6       0     0%   34-38,66
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/EofPdu.cpp
-                                              69       0     0%   14,23,25-27,30-31,33-34,40,43,45,48-49,52,54-56,60-61,66-68,70-71,75,78,81-82,85,88-89,92-94,98-101,106-109,113-115,119-121,125-127,130,133-134,141-143,146,149-151,155-157,161-163,166
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/EofPdu.hpp
-                                               6       0     0%   35,62,65,68,75,78
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/FileDataPdu.cpp
-                                              84       0     0%   15,24,26-29,31-32,35-36,38,41-42,45-46,49-50,52,55,58-62,64-65,67,69-70,73-75,79-80,84,87-88,90-91,94,97-98,101-103,107,109-110,113-114,116-117,121-124,128,131-132,137-139,141,144,147-148,151,154,157-158,163-166,170,173,175-176,179,181,184-186,190
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/FileDataPdu.hpp
-                                               5       0     0%   32,62,65,68,71
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/FinPdu.cpp
-                                              65       0     0%   14,23,25-27,30-31,33-34,38,41,43,46-47,50,52-54,58-59,64-66,68-69,73,76,79-80,83,86-87,90-92,96-99,107-110,112-114,118-120,123,126-127,133-135,143-145,147-149,152-154,157
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/FinPdu.hpp
-                                               7       0     0%   35-38,65,78,81
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp
-                                             108       0     0%   16,26,28,31-33,36-38,40-42,44-45,50,53,56,58,61-62,65,67-69,73-74,79-81,83-84,88,91,94-95,98,101-102,105-107,111-114,122-125,127-129,133-135,139-142,146,148-149,153-156,160,162-163,166,169-170,176-178,181-183,186-188,193-195,199-200,204-205,210-213,216-217,221-223,227-228,232-233,238-241,244-245,247
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/MetadataPdu.hpp
-                                               9       0     0%   39-44,73,76,79
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/NakPdu.cpp
-                                              84       0     0%   14,22,24-27,29-31,33-36,39-41,43-44,50-51,53,56-57,60,62-64,68-69,74-76,78-79,83,86,89-90,93,96-97,100-102,106-109,113-115,119-121,125,127-129,133-135,139,142-143,148-150,154-156,161-163,167-168,170,173,175-177,181-183,187
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/NakPdu.hpp
-                                               4       0     0%   40,66,72,75
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/PduBase.hpp
-                                               3       0     0%   31,34,56
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/PduHeader.cpp
-                                             147       0     0%   16,22-35,38,40,42-43,46,50,52-57,60,64-65,68,70-72,74,77,80,82,85-86,88-90,92,95,99-100,109-115,117-119,123-125,133-137,139-141,145-147,150-152,155-157,160,163,168-170,173-178,181-183,188-190,193-196,199-200,203-205,208-210,213-215,220-221,224,227,230-231,234-236,240-241,243-244,248-250,253,256,258,261-278,283
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/PduHeader.hpp
-                                               8       0     0%   115,121,124,127,130,133,136,142
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/Tlv.cpp
-                                             116       0     0%   19,21-22,24-25,28-29,31,33,35-37,39-40,43-44,47-48,55,57,59-62,64-67,69-70,73-74,77,79,82,86-88,92-95,99,101-104,108-112,117,120,125-127,129,133-135,139,143-144,149,151-154,159-161,164,168-171,174,177,184,186,188-190,193-195,198-200,202-203,206-208,211-214,216,219,223-226,230,233,237,240-242,245-246,249,252,255
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Types/Types.hpp
-                                               1       0     0%   270
-/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/Utils.cpp
-                                              50       0     0%   43,49-50,52-53,57-58,60,62-63,65-67,70,74-77,79-82,85,89-91,93,97-98,101,105-106,109-110,113,117,120,123,127,129,133,147-148,156,159-160,162,165-166,170
 /home/runner/work/fprime/fprime/Svc/Ccsds/SpacePacketDeframer/SpacePacketDeframer.cpp
-                                              59      38    64%   55-57,59-60,67-69,71-72,76-78,80-81,89-92,94-95
+                                              60      39    65%   55-57,59-60,67-69,71-72,76-78,80-81,89-92,94-95
 /home/runner/work/fprime/fprime/Svc/Ccsds/SpacePacketFramer/SpacePacketFramer.cpp
                                               51      42    82%   41-43,45,47-51
 /home/runner/work/fprime/fprime/Svc/Ccsds/TcDeframer/TcDeframer.cpp
                                               61      32    52%   26-30,55-57,69-72,78-82,85-88,107-110,129-131,133
 /home/runner/work/fprime/fprime/Svc/Ccsds/TmFramer/TmFramer.cpp
-                                              44      44   100%
+                                              45      45   100%
 /home/runner/work/fprime/fprime/Svc/Ccsds/Utils/CRC16.hpp
                                               10      10   100%
 /home/runner/work/fprime/fprime/Svc/Ccsds/Utils/IdlePacket.cpp
                                               13      13   100%
-/home/runner/work/fprime/fprime/Svc/Ccsds/Utils/SdlsAuthMask.hpp
-                                              12       0     0%   37-42,63-68
-/home/runner/work/fprime/fprime/Svc/ChronoTime/ChronoTime.cpp
-                                               8       0     0%   17,19,25-28,30-31
 /home/runner/work/fprime/fprime/Svc/CmdDispatcher/CommandDispatcherImpl.cpp
                                              148      86    58%   34-36,40,49,52-54,56,69-70,116-119,121-122,142-144,157-158,161-162,164-165,168,179-181,204-207,209,211-212,215-217,219-222,225,227-233,240-241,243-246,248,250,252-253
 /home/runner/work/fprime/fprime/Svc/CmdSequencer/CmdSequencerImpl.cpp
                                              341     119    34%   44-46,48-50,52-53,55-58,66-72,74,83-86,88,105,107,109-110,115-117,128-132,144-146,151,155,158-161,165-167,171,173,175,179-180,182-184,186-188,193-197,199,201-204,207,210-213,216-219,222,225-227,229,231,235-236,238-240,242-247,249,251,253-258,260,262-263,265,267-271,275-276,278-282,308,313-316,318-324,326-327,330,332-333,336-337,345,350-351,364-367,382,384,388-389,391-393,395-397,400-405,407-410,413-416,418-420,422,425-426,428-431,434-436,438,440-441,443,445,449-453,455,457,459-463,465,467,477-478,482-483,485-486,497-500,504-508,522,566-569
 /home/runner/work/fprime/fprime/Svc/CmdSequencer/CmdSequencerImpl.hpp
-                                              15      12    80%   448,452,461
+                                              15      12    80%   452,456,465
 /home/runner/work/fprime/fprime/Svc/CmdSequencer/Events.cpp
                                               60       1     1%   18-23,25,27-31,33-38,40-45,47-52,54-59,61-64,66,68,70-74,76,78-82,84-89
 /home/runner/work/fprime/fprime/Svc/CmdSequencer/formats/AMPCSSequence.cpp
@@ -544,24 +336,14 @@ File                                       Lines    Exec  Cover   Missing
                                              205     163    79%   40-41,67-69,82-84,86-87,121-122,126-127,145-146,149-150,155-156,162-163,169-170,184-185,189-190,207-208,231,253,257,275,288,292,314-315,322-323,329-330
 /home/runner/work/fprime/fprime/Svc/CmdSequencer/Sequence.cpp
                                               46      40    87%   30-31,36-37,74-75
-/home/runner/work/fprime/fprime/Svc/CmdSplitter/CmdSplitter.cpp
-                                              20       0     0%   21-22,24,26-28,34-36,38-39,41,44-45,47,50,52,56,58-59
 /home/runner/work/fprime/fprime/Svc/ComAggregator/ComAggregator.cpp
                                              200     161    80%   52-53,151-154,178-179,206-207,209-210,212-214,219-221,223,225-226,282,312,325,327-335,340-344,346
-/home/runner/work/fprime/fprime/Svc/ComLogger/ComLogger.cpp
-                                             115       0     0%   21,23-31,33,35-44,46-51,54-57,59,66,68,71,74,76,82-83,86,89-90,93-96,98-99,104-105,109-110,112,114-117,119,121-122,124-125,127-129,133-134,136-137,139-140,142-144,146,148,151,154,157,159,161-162,164,167,170,173,175,177-178,180-182,184-186,188,190,193-195,199-203,205,207-208,211-212,215,217-219,221
-/home/runner/work/fprime/fprime/Svc/ComLoggerDp/ComLoggerDp.cpp
-                                             132       0     0%   16,18,24,29,32,34-36,38,40,46,52-53,57,60-61,65-66,69,72-73,76-77,81,83-84,86,90-92,94,96-98,100-101,106-107,109,111-112,117-121,123,130,133-134,136,138,143-144,150,153,155,157-159,163,166-167,170,173,176,178,181,183,186,189,192,194-195,197-200,202,206,209,212-214,218-220,222,225-226,229-231,234-235,238-240,242,245-246,248-249,251,254,256-257,263,268,271-272,275-276,278,280,282,285-286,290,292-293,295,297,300-301,303,305,308,311,314,317-318
 /home/runner/work/fprime/fprime/Svc/ComQueue/ComQueue.cpp
-                                             309     216    69%   159,164,167-169,171,173-174,177-179,181-182,184,190,193-195,199-201,205,207,210-212,218-220,222-224,230,233,254,269,274-276,287-289,375-376,379-380,382-386,397-398,411-412,423,427-433,447-450,499-500,502-503,505,508-511,513-515,518-521,573-575,579,581-583,585,596-597
-/home/runner/work/fprime/fprime/Svc/ComRetry/ComRetry.cpp
-                                              50       0     0%   16,18-21,23,25-27,33-34,37-39,42-47,50-55,58-59,62-63,67-70,73,75-82,84-90
-/home/runner/work/fprime/fprime/Svc/ComSplitter/ComSplitter.cpp
-                                              12       0     0%   16,18,24-25,27-28,30-31,33-35,37
+                                             312     219    70%   160,165,168-170,172,174-175,178-180,182-183,185,191,194-196,200-202,206,208,211-213,219-221,223-225,231,234,255,270,275-277,288-290,376-377,380-381,383-387,398-399,412-413,424,428-434,449-452,501-502,504-505,507,510-513,515-517,520-523,576-578,582,584-586,588,599-600
 /home/runner/work/fprime/fprime/Svc/ComStub/ComStub.cpp
                                               69      34    49%   31-32,34,59,63-64,66,69-71,74-77,99,101-102,105,113-116,118-120,122-123,127-134
 /home/runner/work/fprime/fprime/Svc/DpCatalog/DpCatalog.cpp
-                                             619     410    66%   62,77,82-85,114-115,132-133,139-141,155-157,169,171-172,189-191,195-197,204-205,250-251,258-259,262,288-289,314-316,340-341,360-362,372,377-378,383-384,394-395,405-407,437-438,445-446,454,457-458,474,481,483,488,505-506,527,545,564-565,569-570,575-576,584-586,591-593,607,609,615-616,622-623,631,633,636-637,664-665,671-672,679-680,701,708,715,717,722,724,730,732,753-754,757-758,779,801,805-806,812,815-816,850-851,853-854,877-878,883-885,930,935-936,955-956,966-969,971,990,994-995,1031-1034,1036,1045,1050-1051,1056-1057,1062-1063,1080-1082,1084,1086,1089,1092,1095,1097,1103,1123-1127,1129,1135-1137,1140-1144,1147-1149,1151,1153-1160,1167-1169,1172-1173,1176-1177,1179,1184-1186,1188-1189,1191-1194,1209,1212-1216,1218-1219
+                                             786     468    59%   62,77,82-85,114-115,132-133,139-141,156-158,170,172-173,190-192,196-198,204-206,213-214,256-257,269-270,277-278,281,307-308,333-335,359-360,379-381,391,396-397,402-403,413-414,424-426,456-457,464-465,473,476-477,493,500,502,507,524-525,546,564,581-582,589-590,594-595,600-601,609-611,616-618,632,634,640-641,647-648,656,658,661-662,689-690,696-697,704-705,726,740,742,747,749,755,757,778-779,782-783,804,828,832-833,839,842-843,877-878,880-881,904-905,910-912,958,963-964,983-984,1004-1007,1009,1021,1025-1026,1068-1072,1074,1083,1088-1089,1094-1095,1100-1101,1118-1120,1122,1124,1127,1130,1133,1135,1141,1161-1165,1167,1173-1175,1178-1182,1185-1187,1189,1191-1198,1205-1207,1210-1211,1214-1215,1217,1222-1224,1226-1227,1229-1232,1240,1244-1245,1257,1274-1275,1282-1283,1295-1298,1305-1307,1309,1313-1315,1317,1319-1340,1342-1344,1347-1349,1352-1354,1356-1359,1364-1368,1370-1371,1373,1375,1377-1380,1382-1385,1389-1393,1398-1408,1410-1415,1417-1418,1423-1426,1434-1439,1441,1443-1445
 /home/runner/work/fprime/fprime/Svc/DpCatalog/DpCatalog.hpp
                                                1       1   100%
 /home/runner/work/fprime/fprime/Svc/DpManager/DpManager.cpp
@@ -569,13 +351,11 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Svc/DpWriter/DpWriter.cpp
                                              134      95    70%   40-41,47,50,61,73-74,89-90,112,126-128,144,149-155,157-158,169-170,184-185,192-193,197,202-203,206,222-223,242-244,251
 /home/runner/work/fprime/fprime/Svc/EventManager/EventManager.cpp
-                                             102      49    48%   39-40,54,62-63,82,84,107-108,114,119-125,128-129,131-137,140-141,143-144,146,150-156,161-170,173-174,183-185
+                                             104      49    47%   39-40,54,62-65,84,86,109-110,116,121-127,130-131,133-139,142-143,145-146,148,152-158,163-172,175-176,185-187
 /home/runner/work/fprime/fprime/Svc/FatalHandler/FatalHandlerComponentCommonImpl.cpp
                                                3       3   100%
 /home/runner/work/fprime/fprime/Svc/FatalHandler/FatalHandlerComponentLinuxImpl.cpp
                                                6       0     0%   26,28-32
-/home/runner/work/fprime/fprime/Svc/FileDispatcher/FileDispatcher.cpp
-                                              41       0     0%   16,18-19,21-22,24,26,28-30,32,35-37,40-41,47,49,53-55,58,62-64,67-69,71,75,81,85,87-89,92-94,96,98-99
 /home/runner/work/fprime/fprime/Svc/FileDownlink/File.cpp
                                               32      24    75%   36,43-44,48-49,59,66,70
 /home/runner/work/fprime/fprime/Svc/FileDownlink/FileDownlink.cpp
@@ -589,39 +369,19 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Svc/FileUplink/File.cpp
                                               25      21    84%   25,41,48,53
 /home/runner/work/fprime/fprime/Svc/FileUplink/FileUplink.cpp
-                                             135     102    75%   47-49,59-61,70,83-88,111-112,134,141-142,147,161,167,175-179,183,188,190-192,195,205
+                                             136     103    75%   48-50,60-62,71,84-89,113-114,136,143-144,149,163,169,177-181,185,190,192-194,197,207
 /home/runner/work/fprime/fprime/Svc/FileUplink/FileUplink.hpp
-                                              21      17    81%   97-100
+                                              21      17    81%   100-103
 /home/runner/work/fprime/fprime/Svc/FileUplink/Warnings.cpp
                                               29       9    31%   28-31,33-36,38-41,43-46,48-51
-/home/runner/work/fprime/fprime/Svc/FileWorker/FileWorker.cpp
-                                             340       0     0%   15,17-19,21-24,26,32-34,36,38-41,45-48,50-53,56-57,59-62,66,68,71-78,82-83,85-88,92,95-96,99,101-104,108-111,114-116,118-120,122-124,127-129,133-136,139,142,148-151,155-158,160-163,165-168,174-177,180,183,188-189,191-194,197-198,201-203,209,213-216,223,225,228-230,232-233,236-239,243,246-247,249-250,253-255,257,261-263,265-267,269-270,273,275-276,278-279,281-282,284,286-287,289,291-294,296-298,300,303-304,306-308,311,314,318-319,322-325,327,330-331,333-336,338,343-344,347-348,350,353,355-359,361,363-364,366,370-371,373,378-380,383-384,387,389-391,393-402,404-405,408-411,413-414,416-418,420,423-427,431-433,436-437,439-440,443-444,446,449-451,455-456,459-460,463-465,467-469,472-473,475-477,479-480,482,485-488,491-492,498-499,502-503,505-507,510-512,517-523,526,529-534,536-537,539-543,546-549,551,555-560,562-566,568-569,571-574,576,578-580,582-587,589,592-593
-/home/runner/work/fprime/fprime/Svc/FprimeDeframer/FprimeDeframer.cpp
-                                              54       0     0%   20,22,28-29,31-33,37-38,42-44,46-50,53-54,56-59,62-63,66,70-72,74-75,77,83-86,88-91,93-94,96,98-101,106,108,110-111,113,116-117
-/home/runner/work/fprime/fprime/Svc/FprimeFramer/FprimeFramer.cpp
-                                              41       0     0%   18,20,26-28,32-33,35,38,40-43,45,47-51,53,58-60,63-64,67-71,73,76,78-79,81-83,85,87,91-92
 /home/runner/work/fprime/fprime/Svc/FprimeRouter/FprimeRouter.cpp
-                                              57      44    77%   48,63,68,72,78-80,82,85,87,105,125,138
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencer.cpp
-                                             288       0     0%   18,20-40,42,44-45,47-50,52-54,58-62,64,70,76-77,79,86-89,92,94-95,99,102-103,110,114-115,120,125-128,133-134,138,141,146-149,152,154-155,158-159,162-163,170,174-177,180,183,192,197,199-200,207,210,212-214,216,218,225,228-231,234,236,243,246-247,249-250,257,260-263,266-267,273,277-280,282-284,286-287,289-292,295-300,302-304,306,310-312,314,317-321,323,327-328,331,337,341,343,353,358-359,362-363,365,371,373-375,378-379,381-384,388,391,393-394,402,404-405,407,409,411-412,423,427,430,432-434,436,440,442-444,449,453,457-459,461,464-466,469-481,483-486,488-495,497,499-500,502-508,511,513-515,517-524,527,529-535,538-545,547-552,555-558,560-565,567-569,571-572,576-577,579,583-584
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencer.hpp
-                                               2       0     0%   85-86
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencerDirectives.cpp
-                                            1231       0     0%   11-15,17-19,21-23,25-27,29-30,33,36-40,42,44-45,47,50-51,53-55,57-59,69-70,72,74-75,82-85,87-89,91,95,97-98,100-103,106,108-109,111-114,117,119-120,122-125,128,130-131,133-136,139,141-142,144-147,150,152-153,155-158,161,164-165,167-170,173,175-176,178-181,184,186-187,189-192,195,197-198,200-203,206,208-209,211-214,217,219-220,222-225,228,231-232,234-237,240,242-243,245-248,251,253-254,256-259,262,264-265,267-270,273,275-276,278-281,284,286-287,289-292,295,297-298,300-303,306,308-309,311-314,317,319-320,322-325,328,330-331,333-336,339,341-342,344-347,350,352-353,355-358,361,363-364,366-369,372,374-375,377-380,383,385-386,388-391,394,396-397,399-402,405,408-409,411-414,417,419-420,422-425,428,431-432,434-437,440-443,446,448-449,451-453,456-459,462-465,468-471,473-475,478-479,483,485-487,489-490,494-497,500-502,505,507,511-512,515-516,519,521-523,525-527,529,531-532,535-537,539-541,543,545-547,550-552,554,556-557,560-562,565,568-570,574,576-578,580-583,586-587,589,591-592,595-597,600-602,604,607-609,611,613,617,621-623,625-626,628-630,632-633,635-637,639,642,644-646,648,651,653-655,657-659,661,663-665,667-669,671,673-675,677-679,681,683-685,687-689,691,693-695,697-699,701,703-705,707-709,711,713-715,717-719,721,723-725,727-729,731,733-735,737-738,740,742,744-746,748-749,751,753,755-757,759-761,763,765-767,769-771,773,775-777,779-781,783,785-787,789-791,794,796-798,800,803,805,807-808,811-812,814-815,817,819-820,822-823,825-827,829,834,836-841,843,845-846,848-850,852-853,855-857,859,863,865-868,870,872-873,875-877,879-880,882-884,886-887,891-892,896-897,899-900,902-904,906-907,912-913,918-919,921-922,924-926,928-929,934-935,938-939,944-945,948-949,951-952,954-956,958-959,961-962,964-965,967-969,972-973,975-976,980-981,986-988,990-991,993-995,997-999,1001-1003,1005-1007,1009-1011,1013,1016-1018,1020,1025-1026,1028-1029,1031-1033,1035-1038,1040-1042,1044-1047,1049-1051,1053-1056,1058-1060,1062-1065,1067-1069,1071-1074,1076-1078,1080-1082,1084-1085,1087-1089,1091-1092,1095,1099-1101,1104,1106-1107,1109-1111,1114-1115,1117-1119,1121-1123,1126-1127,1129-1131,1133-1135,1138-1139,1141-1143,1145-1147,1150-1151,1153-1155,1157-1159,1162-1163,1165-1167,1169-1171,1174-1175,1177-1179,1181-1183,1185-1187,1189-1191,1193-1195,1197-1199,1201-1203,1205-1207,1209,1212-1213,1215-1217,1219,1221-1222,1224-1225,1227-1229,1231,1234-1235,1237,1239,1243-1399,1401-1402,1404,1407-1410,1412,1414,1416-1417,1421-1423,1426-1429,1431-1432,1436-1439,1442,1445-1447,1450-1452,1456-1459,1463-1465,1468-1470,1473,1475-1478,1480,1483-1487,1489,1492-1495,1498-1500,1503-1506,1509-1510,1513,1517-1519,1522-1524,1528-1529,1534,1537-1539,1541,1543,1546,1549-1552,1558-1559,1562,1565,1570-1572,1575,1577,1581,1587-1590,1593,1595-1597,1600,1603-1605,1607-1610,1613-1616,1619-1622,1625-1631,1633-1635,1638,1641-1643,1646-1648,1651,1655,1659-1660,1666,1669,1671-1672,1675,1677-1679,1682-1683,1686,1689-1690,1692,1694-1695,1699,1701-1702,1705-1707,1710,1714-1717,1721,1723-1726,1728,1731,1733-1735,1739,1742-1744,1748-1750,1754,1757,1760,1763,1766,1768,1771-1773,1776-1778,1783,1786-1788,1790,1793-1795,1799,1802,1805-1807,1809,1812-1814,1818,1821-1823,1826,1829-1831,1833,1836-1837,1840,1843-1844,1847-1848,1852-1855,1859,1861,1864,1866,1869,1871-1873,1875,1877,1880-1882,1886,1888,1891-1893,1895,1897-1898,1901,1904,1907-1931,1934-1935,1937,1943-1944,1947-1949,1953-1955,1959-1961,1965-1966,1969-1970,1974-1977,1981,1983-1984
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencerRunState.cpp
-                                             394       0     0%   10-11,13,15,18,21,23-24,27-30,32-33,35,37-38,41,43,46-47,49,51,53-54,59,62-64,66-67,69,71-72,75,77,79-80,82-83,86,88,90-94,96,98,100-104,106,108,110-111,113-114,117,119,121-125,127,129,131-135,137,139,141-145,147,149,151-152,156-158,160,163,165,168-169,172,176,179-180,182,186,190-191,194,245-247,250,252-253,255-258,261,263,265-269,271,273,275-279,281,283,285-289,291,293,295-296,299,302-303,306,311,313-314,316,320,324-325,327-331,333,335,337-341,343,345,347-351,353,355,357-360,363,365,367-370,373,375,377-380,383,385,387-391,393,395,397-400,403,405,407-411,413,415,417-420,423,425,427-431,433,435,437-441,443,445,447-451,453,455,457-461,463,465,467-468,470-471,474,476,478-482,484,486,488,490,494,496-497,500-502,504-505,507-509,511-513,515-517,519-521,523-525,527-529,531-532,534,536-538,540-542,545,596-597,599-601,603-605,607-608,610,612-614,616-618,620-622,624-626,628-630,632-634,636-638,640-642,644-646,648-650,652-654,656-658,660-662,664-666,668-670,672-673,675,677-679,681-682,684,688,691-692,694,696,698,703,705,709-710,713-716,718,721,723,725-727,732,735,738-739,741,744-746,748,750,752,756-757,759,762,766-767
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencerStack.cpp
-                                              83       0     0%   6,8,11,13-14,18-21,23-24,26,28,42-43,45-46,50-51,53-54,58,60,63,66,68-75,77-80,82-83,85,87-89,101,103-105,108,110-112,116-121,126-128,130-132,135-136,138-140,142-143,149,152,154,158,160-161,163,168,171,173,175-176,178
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencerStateMachine.cpp
-                                             160       0     0%   12,16-17,25,30-32,38-39,44-46,54-56,62,67-68,74,78-79,85,89-92,94,96,102,106-108,110,112,118,122-126,128-130,132-134,136-137,140,146,150-151,157,161-162,168,172-173,179,183,185,187,193,197,199,201,207,212-214,221,225-229,231-232,237,241-245,247-249,251-253,255-256,259,264,268-272,274-276,278-280,282-283,286,291,295-296,301,305,308-309,314,320,324-325,330,333-334,339,343-347,352,356-357,362,367-371,376,380-381,386,390-391,396,400-401,403,405,410,414,417,419,428,432,439,445-447,453,457
-/home/runner/work/fprime/fprime/Svc/FpySequencer/FpySequencerValidationState.cpp
-                                             134       0     0%   7,11-15,17-19,21-24,28-31,34-35,40,42-43,45-47,51,53-54,57,59-60,64,66-67,70,72-73,77,79-80,83,85-86,95-98,102-105,108-110,113-116,121-124,127-128,132,134-136,139,143-146,149-150,152,155-156,158,160,165,168-169,173-177,180,183,187-189,193-194,196,200-201,203-205,208,211,216-219,222,226-227,229-231,234,239,243,245,247,251-253,256,258-260,263-265,269,273-274,276-277,280
+                                              62      47    75%   48,64,69,73,79-82,84-85,87,89,108,128,141
 /home/runner/work/fprime/fprime/Svc/FrameAccumulator/FrameAccumulator.cpp
                                               89      78    87%   123,125-126,129,153,157,159-161,164,166
 /home/runner/work/fprime/fprime/Svc/FrameAccumulator/FrameDetector.hpp
                                                1       1   100%
 /home/runner/work/fprime/fprime/Svc/FrameAccumulator/FrameDetector/CcsdsTcFrameDetector.cpp
-                                              44      38    86%   30,50-51,57,78,90
+                                              48      38    79%   19-22,35,55-56,62,83,95
 /home/runner/work/fprime/fprime/Svc/FrameAccumulator/FrameDetector/FprimeFrameDetector.cpp
                                               53       0     0%   12,14,16-17,29-30,35-37,39-41,43-45,48-50,59,66,68,74,76-77,80-82,87-91,93-94,96-98,101-102,110,113-119,121,124,128,131-133
 /home/runner/work/fprime/fprime/Svc/Health/HealthComponentImpl.cpp
@@ -629,75 +389,52 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Svc/LinuxTimer/LinuxTimerCommon.cpp
                                                7       7   100%
 /home/runner/work/fprime/fprime/Svc/LinuxTimer/LinuxTimerFd.cpp
-                                              36      29    80%   31-32,45,53-54,73-74
-/home/runner/work/fprime/fprime/Svc/OsTime/OsTime.cpp
-                                              50       0     0%   18,20-23,25,27-32,34-40,42-47,53-55,60-64,66-68,71-74,77-80,83-85,87-89
+                                              38      30    78%   31-32,45,53-54,74,79-80
 /home/runner/work/fprime/fprime/Svc/PassiveConsoleTextLogger/ConsoleTextLoggerImplCommon.cpp
                                               55      34    61%   23-25,28-30,32,34-36,50-51,57-59,75-80
-/home/runner/work/fprime/fprime/Svc/PassiveRateGroup/PassiveRateGroup.cpp
-                                              67       0     0%   22,24-28,30,32-33,36,40,42-43,46-47,49-51,54-56,58-59,61-63,66-68,71-72,74,77,80-83,86-88,90,98,101,104,107-110,114-115,119-122,124-126,128-131,133,135,139-140,143-144
-/home/runner/work/fprime/fprime/Svc/PassThroughRouter/PassThroughRouter.cpp
-                                               9       0     0%   15,17,23-26,28,32-33
-/home/runner/work/fprime/fprime/Svc/PolyDb/PolyDb.cpp
-                                              17       0     0%   13,15-16,18,20,25-29,31,36-40,42
 /home/runner/work/fprime/fprime/Svc/PosixTime/PosixTime.cpp
-                                              13       8    61%   18-20,28-29
+                                              14       9    64%   18-20,29-30
 /home/runner/work/fprime/fprime/Svc/PrmDb/PrmDbImpl.cpp
-                                             327     172    52%   94-98,105-106,114,116,130-132,143-145,158-160,174,176,180,183-184,186,189,191,195,199,201,204,206,210,213,216,226-228,234-236,249-251,257-259,266,275-281,283-287,289-290,292,301-303,308-310,319,345-347,394-395,399-400,415-416,420-421,427-428,450-452,455-456,458,461-462,464,467,470,472-475,477-478,480,483,485,487,489-490,494-495,497,501-502,504-507,509-510,512,516,518,520,522-523,526-530,532-533,535,537-538,540,544-548,551-553,555-556,560,576-578,583,585,588-589,604-607
+                                             354     169    47%   101-105,109,111-113,117,120-123,125,137-139,150-152,165-167,181,183,187,190-191,193,196,198,202,206,208,211,213,217,220,223,233-235,241-243,256-258,264-266,273,282-288,290-294,296-297,299,308-310,315-318,327,356-358,378-382,419-420,424-425,440-441,445-446,452-453,476-478,481-482,484,487-488,490,493,496,498-501,503-504,506,509,511,513,515-516,520-521,523,527-528,530-533,535-536,538,542,544,546,548-549,552-556,558-559,561,563-564,566,570-574,577-579,581-582,587-592,598,605-606,608,610,612-619,621,623,625-627,630-631,642-645
 /home/runner/work/fprime/fprime/Svc/RateGroupDriver/RateGroupDriver.cpp
                                               22      22   100%
-/home/runner/work/fprime/fprime/Svc/SeqDispatcher/SeqDispatcher.cpp
-                                             106       0     0%   15,17,19-23,26,29,35,37-38,41-42,44,47-49,51-54,56,61-63,65,69-71,78,81-84,86,88,93-95,104,106-108,111,114,116,118-119,126-129,133-134,136-138,141,148,153-155,158,163,165-168,171,173,175,179-180,184,186-188,190-191,193,197-198,200-203,205-208,213-214,216-217,219,224,226-229,231-233,236-237
-/home/runner/work/fprime/fprime/Svc/StaticMemory/StaticMemoryComponentImpl.cpp
-                                              20       0     0%   23-24,29-30,32,34,40-42,45-46,49-50,52-54,56,58-60
 /home/runner/work/fprime/fprime/Svc/SystemResources/SystemResources.cpp
                                               79      72    91%   37,78,81-83,107-108
-/home/runner/work/fprime/fprime/Svc/TimeConverter/TimeConverter.cpp
-                                             114       0     0%   16-17,21-22,26-28,36,38,44,46-47,49,52-53,55-56,60-62,65-68,72-76,79-82,88,93-97,99-104,106-107,109-111,113-121,123-126,129-132,135-139,142-143,146-148,150-155,161-164,166,168,171-173,175-177,180-182,185-186,189-191,193,196,198-201,203-205,207-208
 /home/runner/work/fprime/fprime/Svc/TlmChan/TlmChan.cpp
-                                             182     116    63%   100,130,132,134,137-141,143,146,150-151,162,164,169-173,175,178,182-186,188,191,195-204,206-209,211-213,216-223,225,227,252-253,268-269,290,339-340,356,375-376
-/home/runner/work/fprime/fprime/Svc/TlmPacketizer/TlmPacketizer.cpp
-                                             468       0     0%   40-41,43,45-47,51-52,57,59,61,68-69,72-74,78-79,81,84,87-91,93-98,100-102,106,111-113,116-117,119,122,125,127,129-131,133-134,136,138,140-141,145,150-153,155-159,161-163,165,168-170,174,177-178,184,188-189,192,194-195,198,201-202,208-210,214,216,218-221,223,225-226,230,236-237,240,246-247,250,252-254,256,260-262,265,267-268,272,278,280,282-285,288-291,296,298-299,302-303,305,307-308,311-312,314-318,320-321,323,326-327,338-339,342-343,345-346,348-349,354-355,363-366,373-375,378-379,381,384,386-387,389-392,396-399,401-404,406,408-409,412,414,416,421-422,424,426,428,430-431,437-441,443-445,449-451,454,458-461,465-468,470,472-473,476,480-484,486-488,491,496-499,501-504,507,514-518,520-521,524,528-533,535-536,538,544-547,549,558-561,563,567-570,572,579-580,582-583,585-587,589,591-592,594,597-598,601-608,612-613,615-621,623-624,626-627,629-630,632-637,639,641-644,648-652,655,658,661-663,665-667,669,672,674-675,678,681,684,686,688-701,703-704,706-709,711-713,715-716,718,721-724,726-728,730-731,733-734,736,739,741-750,752-753,755-758,760,762,764-765,767-770,772-775,777-778,780,783-785,787,789-790,794-803,806-813,815,817,819-825,830,834-835,838-842,844-845,847-853,855-856,858-861,864,867,870-876,878
+                                             189     116    61%   100-101,131,133,135,138-142,144,147,151-152,163-168,170,172,177-181,183,186,190-194,196,199,203-212,214-217,219-221,224-231,233,235,260-261,276-277,298,347-348,364,383-384
 /home/runner/work/fprime/fprime/Svc/Types/EventSeverityFilter/EventSeverityFilter.cpp
                                               46      37    80%   23,28-30,32,34,41,67-68
 /home/runner/work/fprime/fprime/Svc/Version/Version.cpp
-                                             172      35    20%   46,50-51,54-57,59,63-64,67,69-71,73-77,80-85,91-92,94-95,98-99,101-104,106-108,110-112,114-116,118-126,129-130,156,158-159,163-194,197,202,206-207,209,211,214-215,218-220,223,225-256,258-259,263
+                                             239      35    14%   46,50-51,54-57,59,63-64,67,69-71,73-77,80-85,91-92,94-95,98-101,104-107,109-111,113-115,117-119,121-129,132,159,161-162,166-197,200,205,209-210,212,214,217-218,221-223,226,228-325,327-328,332
 /home/runner/work/fprime/fprime/Svc/WasmSequencer/WasmSequencer.cpp
-                                             305      96    31%   34,117-119,127,129-130,162-163,169-170,197,201,205-209,214-215,217,222-226,231-232,234-235,238,241-242,245,255-257,276-277,279,281,283,287,289-292,298-302,305-307,311,314-315,317,321,324,326-327,329,331-332,334-336,339,341,345-346,348,350-351,353,359-361,363-364,366-367,370-371,377,381,383-384,386-387,390,392-393,395-396,399-405,407,409,411,415,417,419-420,423,425,429,431-433,436,438-441,443-447,450-451,454-455,457-458,462-473,475,477,482,485-486,488-490,492-493,495,497,502,505-506,508-510,512-513,515,517,522,525-526,528-530,532-533,535,537,542,545-546,548-550,552-553,555,557,561,564-580,583,585-586,588
+                                             338     116    34%   33,117-119,127-129,154-156,186,192,229,233,237-242,247-248,250,255-259,264-265,267-268,275-278,280,282-283,286-287,290-291,300-302,321-322,324,326,328,332,334-337,343-347,350-352,356,359-360,362,366-367,370,372-373,376,378-379,381-383,386,388,390,394-395,397,399-400,402-404,410-412,414-415,417-418,421-422,428,432,434-435,437-438,441,443-444,446-447,450-456,458,460,462,466,468,470-471,474,476,480,482-484,487,489-492,494-498,501-502,505-506,508-509,513-524,526,528,533,536-537,539-541,543-544,546,548,553,556-557,559-561,563-564,566,568,573,576-577,579-581,583-584,586,588,593,596-597,599-601,603-604,606,608,612,615-631,634,636-637,639
 /home/runner/work/fprime/fprime/Svc/WasmSequencer/WasmSequencer.hpp
-                                               7       4    57%   954,1061-1062
+                                               7       4    57%   1011,1126-1127
 /home/runner/work/fprime/fprime/Svc/WasmSequencer/WasmSequencerController.cpp
-                                             217       7     3%   24,29-30,32,34-36,38-42,44,49,51,53,55,59,62,65-66,68,71-72,74,77-78,86,90-92,95-96,98,102-104,106,110-112,114,118-119,122-123,125,130,132,136,139-140,142,147,149,153,156-157,159,161-162,164-166,173-175,184-185,187-191,194-195,199,201-203,206-208,211-212,214-215,217,221,224-226,237,241-242,245-248,252,254-259,262,264,266-267,269,272,275,277,279,281-282,284-285,287,289,297-298,300-301,303,308-309,312,314-317,322-324,326,330-331,333,337-338,340,344-348,351,364-365,369,373-374,376,380-382,384,390-391,393,398-399,401,403-416,420-423,429-432,434,440,446,449-454,456-457,461,465,468,472,475,482-483,485-487,491,494
+                                             302       7     2%   32,37-38,40,42-44,49-50,52,55-59,61,66,68,70,72,76,79,82-83,85,88-89,91,94-95,103,107-109,112-113,115,119-121,123,127-129,131,135-136,139-140,142,147,149,153,156-157,159,164,166,170,173-174,176,178-179,181-183,190-192,201-202,204-208,211-212,216,255-263,266-268,272,275-277,281-283,286-288,292-294,297-300,303-305,330-332,336-339,343-344,346,348-349,351-352,354-355,358-360,362,365,367,373-377,380-382,384,387,395,399-400,403-406,410,412-417,420,422,424-425,427-429,431,433-437,440,443,445,448-449,451-457,459-460,462,464-471,477-478,482-483,485-486,488,490,492-493,495,497,505-506,508-509,511,516-517,520,522-525,530-532,534,538-539,541,545-546,548,552-556,559,572-573,577,581-582,584,588-590,592,598-599,601,606-607,609,611-624,628-631,637-640,642,648,654,657-662,664-665,669,673,676,680,683,690-691,693-695,699,702
 /home/runner/work/fprime/fprime/Svc/WasmSequencer/WasmSequencerHelpers.cpp
-                                             236      63    26%   38,44,66-68,72-73,77-78,82-83,85-86,89,96,99-100,103,105,108,112,116,118,122,124,127,132,134-136,139-140,143-144,147-148,150-151,214-215,218,220,225-227,231,234,240,243-245,249-251,254-257,259,261,263-265,267,269,273-275,277-278,282,284-285,287,289,292-295,299-301,304,307,310-313,317-319,322,325,327-359,363,365-367,371-372,375-376,380-386,389-390,395-397,399-400,403-404,406-409,412-413,416-418,421-426,428,431,457,462-463,466,469-470
+                                             265      63    23%   38,44,66-68,72-73,77-78,82-83,85-86,89,96,99-100,103,105,108,112,116,118,122,124,127,132,134-136,139-140,143-144,147-148,150-151,214-215,218,220,225-227,231,234,240-241,244-246,250-252,255-258,260,262,265-268,270,272,274,278-280,282-283,287,289-290,292,294,297-300,304-306,309,312,315-318,322-324,327,330-333,335-336,338,341,343-344,346-347,350-353,355-358,360,362-365,367,369,371-403,407,409-411,415-416,419-420,424-430,433-434,439-441,443-444,447-448,450-453,456-457,460-462,465-470,472,475,501,506-507,510,513-514
 /home/runner/work/fprime/fprime/Svc/WasmSequencer/WasmSequencerHost.cpp
-                                             252      28    11%   85,90-91,149,153-155,157,159-160,162,165,169-171,173,175-176,178,181,185-187,189-191,194-195,197,200,204-208,210-211,214,216-218,220-221,223-226,229,232,235,239,241-242,245-249,251-255,259-261,265,267,269-270,272,274-275,278-279,281-287,290,293,296,300,302-303,306-308,310-312,316-318,321,325-326,329-333,336,339,343,345-348,350-351,355-357,360,362-364,366-369,372,375,378,382,384-388,394-397,401-405,407,410,414-417,419,423-425,428-430,432,435,439-442,444,448-450,453-455,457,460,464,466-470,472-474,479-482,485-489,492-496,499,502,506,508-514,516-520,522-523,525,528-531,534-540,543
+                                             253      29    11%   85,90-91,150,154-156,158,160-161,163,166,170-172,174,176-177,179,182,186-188,190-192,195-196,198,201,205-209,211-212,215,217-219,221-222,224-227,230,233,236,240,242-243,246-250,252-256,260-262,266,268,270-271,273,275-276,279-280,282-288,291,294,297,301,303-304,307-309,311-313,317-319,322,326-327,330-334,337,340,344,346-349,351-352,356-358,361,363-365,367-370,373,376,379,383,385-389,395-398,402-406,408,411,415-418,420,424-426,429-431,433,436,440-443,445,449-451,454-456,458,461,465,467-471,473-475,480-483,486-490,493-497,500,503,507,509-515,517-521,523-524,526,529-532,535-541,544
 /home/runner/work/fprime/fprime/Svc/WasmSequencer/WasmSequencerInterpreter.cpp
-                                             409       7     1%   25,29-30,32,35-36,38,41,43-44,46,48-49,51-52,54-55,57,59-61,64,66,69-71,73,75-84,86,92-93,99,102-106,108,111-112,114,117-118,120,122,125-126,128,131-132,134,137-138,140,143-144,146,149-150,152,156-157,159,163-164,166,169-170,172,175-176,178,181-182,184,187-188,190,193-194,196-224,226,228-232,234,238,242-245,247,255-256,259-260,263-267,271-272,277,281-282,284-285,287-289,291,294,296,298-299,302-306,309-310,312-314,318-322,325-326,328-330,332-333,335-337,341-344,347-348,350,352,354,356-359,361,369-386,389-390,393-394,396-398,400,402,404-406,408,411-413,415-417,420-421,423-425,427-428,430,432,434-435,438-441,444-445,447-448,451,453-455,458-459,462-464,466-467,471,474-478,481,483,486-487,490-493,496-498,501,503,506-510,512,516-518,522-523,531,534-537,539,543,545-546,548-550,552,556,558-560,562-563,566-567,569,571-572,574,576,582-583,586-587,590-591,596-597,601-603,606-607,609-611,613-614,617-619,621-622,624,626,630-633,635,639-640,642-643,647-649,653-654,657-659,661-664,668,672-675,678-681,686-688,691-692,695-698,703-704,706,709,711-712,714-716,722,725,728,731,734,737-738,741,745-746,749,752
-build-fprime-automatic-native/CMakeFiles/3.26.0/CompilerIdC/CMakeCCompilerId.c
-                                               9       0     0%   839,842-845,847,861-862,864
-build-fprime-automatic-native/CMakeFiles/3.26.0/CompilerIdCXX/CMakeCXXCompilerId.cpp
-                                               9       0     0%   830,832-835,837,851-852,854
+                                             435       7     1%   25,29-30,32,35-36,38,41,43-44,46,48-49,51-52,54-55,57,59-61,64,66,69-70,75-77,79,81-90,92,98-99,105,108-113,115,118-119,121,124-125,127,129,132-134,136,139-141,143,146-148,150,153-155,157,160-161,163,167-168,170,174-175,177,180-181,183,186-187,189,192-193,195,198-199,201,204-205,207-240,242,244-248,250,254,258-261,263,271-272,275-276,281-284,288-289,294,298-299,301-302,304-306,308,311,313,315-316,319-323,326-327,329-331,335-339,342-343,345-347,349-350,352-354,358-361,364-365,367,369,371,375-378,380,388-405,408-409,412-413,415-419,421,423-424,426-428,430,433-435,437-439,442-443,445-447,449-450,452,454,456-457,460-463,466-467,469-470,475-478,481-482,485-487,489-490,494-495,497-501,504,506,509-510,513-516,519-521,523-525,528,530,533-537,539,543-545,549-550,558,561-564,566,570,572-573,575-577,579,583,585-587,589-590,593-594,596,598-602,604,606,612-613,616-617,620-621,626-629,634-636,639-640,642-644,646-647,650-652,654-658,660,662,666-669,671,675-676,678-679,683-685,689-690,693-695,697-700,704,708-711,714-717,722-724,727-728,731-734,739-740,742,745,747-748,750-752,758,761,764,767,770,773-774,777,781-782,785,788
+build-fprime-automatic-native/CMakeFiles/3.28.4/CompilerIdC/CMakeCCompilerId.c
+                                               9       0     0%   853,856-859,861,875-876,878
+build-fprime-automatic-native/CMakeFiles/3.28.4/CompilerIdCXX/CMakeCXXCompilerId.cpp
+                                               9       0     0%   844,846-849,851,865-866,868
 build-fprime-automatic-native/F-Prime/default/config/CommandDispatcherImplCfg.hpp
                                                2       2   100%
 build-fprime-automatic-native/F-Prime/default/config/IpCfg.hpp
                                                6       6   100%
 build-fprime-automatic-native/Ref/Top/RefTopologyAc.cpp
-                                            7159    3264    45%   2534-2543,2545-2550,2562-2563,2568-2574,2576,2579-2580,2585-2591,2593,2607-2608,2613-2614,2619-2625,2627,2647-2649,2652,2670-2672,2686-2688,2710-2712,2720-2721,2726-2732,2734,2737-2738,2743-2744,2746,2748,2751-2752,2757-2763,2765,2779-2780,2796-2797,2802,2806,2811-2813,2817-2820,2822,2824,2828,2833,2835-2836,2838,2856-2858,2878-2880,2904-2906,2925-2926,2942-2943,2959-2960,2978-2979,2986-2987,2992-2998,3000,3003-3004,3009-3015,3017,3031-3032,3048-3049,3054-3055,3060-3066,3068,3082-3083,3088-3089,3094-3100,3102,3121-3123,3147-3149,3175-3177,3205-3207,3234-3236,3239,3241,3246,3251-3253,3258-3261,3263,3283-3285,3305-3307,3326-3327,3332-3333,3338-3344,3346,3349-3350,3355-3361,3363,3368-3369,3374-3380,3382,3387-3388,3393-3399,3401,3415-3416,3432-3433,3454-3456,3460,3466,3471-3473,3479-3482,3484,3486,3493,3498-3500,3507-3510,3512,3516,3523,3528-3530,3537-3540,3542,3562-3564,3584-3586,3610-3612,3631-3632,3648-3649,3665-3666,3684-3685,3703-3704,3720-3721,3737-3738,3754-3755,3776-3778,3802-3804,3830-3832,3860-3862,3887-3889,3892,3912-3914,3934-3936,3960-3962,3981-3982,3998-3999,4004-4005,4010-4016,4018,4032-4033,4051-4052,4070-4071,4087-4088,4104-4105,4121-4122,4143-4145,4169-4171,4175,4179,4184-4186,4190-4193,4195,4219-4221,4249-4251,4276-4278,4281,4301-4303,4323-4325,4349-4351,4368,4370-4371,4380-4381,4389-4390,4398-4399,4407-4408,4416-4417,4433,4435-4436,4440-4446,4448-4455,4457-4464,4466,4472-4473,4476-4482,4484,4498,4500-4501,4505-4511,4513-4520,4522-4529,4531,4537-4538,4541-4547,4549,4565,4567-4568,4572-4578,4580-4587,4589-4596,4598,4604-4605,4608-4614,4616,4623-4624,4629-4632,4634-4635,4639-4645,4647-4649,4651,4653-4655,4657,4659-4661,4663,4665-4667,4669,4671,4673,4676-4677,4682-4685,4687-4688,4692-4698,4700-4702,4704,4706-4708,4710,4712-4714,4716,4718-4720,4722,4724,4726,4729-4730,4735-4738,4740-4741,4745-4751,4753-4755,4757,4759-4761,4763,4765-4767,4769,4771-4773,4775,4777,4779,4791,4793-4794,4798-4804,4806-4813,4815-4822,4824,4830-4831,4834-4840,4842,4856,4858-4859,4863-4869,4871-4878,4880-4887,4889,4895-4896,4899-4905,4907,4923,4925-4926,4938-4940,4951-4953,4964-4966,4977-4979,4990-4992,5011,5013-5014,5018-5021,5027-5030,5032-5036,5042-5045,5047-5051,5057-5060,5062,5073-5075,5078-5081,5087-5090,5092,5110,5112-5113,5117-5120,5127-5130,5132-5136,5143-5146,5148-5152,5159-5162,5164,5176-5178,5181-5184,5191-5194,5196,5216,5218-5219,5223-5226,5233-5236,5238-5242,5249-5252,5254-5258,5265-5268,5270,5282-5284,5287-5290,5297-5300,5302,5308,5314,5319-5322,5324-5325,5329-5332,5337-5341,5343-5345,5347-5348,5350-5352,5354-5355,5357-5359,5361-5362,5364-5366,5368-5369,5371,5373-5374,5376,5381,5386-5388,5390-5391,5395-5398,5403-5406,5408-5410,5412-5413,5415-5417,5419-5420,5422-5424,5426-5427,5429-5431,5433-5434,5436,5438,5440,5445,5450-5452,5454-5455,5459-5462,5467-5470,5472-5474,5476-5477,5479-5481,5483-5484,5486-5488,5490-5491,5493-5495,5497-5498,5500,5502,5515,5517-5518,5522-5525,5529-5532,5534-5538,5542-5545,5547-5551,5555-5558,5560,5569-5571,5574-5577,5581-5584,5586,5603,5605-5606,5610-5613,5619-5622,5624-5628,5634-5637,5639-5643,5649-5652,5654,5665-5667,5670-5673,5679-5682,5684,5703-5704,5720-5721,5737-5738,5756-5757,5775-5776,5781-5782,5787-5793,5795,5809-5810,5826-5827,5848-5850,5874-5876,5902-5904,5932-5934,5959-5961,5964,5966,5971,5976-5978,5983-5986,5988,6006-6008,6032-6034,6051,6053-6054,6063-6064,6072-6073,6081-6082,6100,6102-6103,6112-6113,6121-6122,6130-6131,6140-6141,6146-6149,6151-6152,6156-6162,6164-6171,6173-6180,6182,6184,6196,6198-6199,6306,6308-6309,6318-6319,6327-6328,6336-6337,6353,6355-6356,6365-6366,6374-6375,6383-6384,6405,6407-6408,6423-6425,6439-6441,6455-6457,6479,6481-6482,6497-6499,6513-6515,6529-6531,6550,6552-6553,6565-6567,6578-6580,6591-6593,6610,6612-6613,6667-6669,6722-6724,6777-6779,6796,6798-6799,6811-6813,6824-6826,6837-6839,6858,6860-6861,6875-6877,6890-6892,6905-6907,6917-6918,6923-6929,6931,6936-6937,6942-6948,6950,6955-6956,6961-6967,6969,6972,6979,6984-6986,6993-6996,6998,7002,7009,7014-7016,7023-7026,7028,7032,7036,7041-7043,7047-7050,7052,7058-7059,7064-7070,7072,7075-7076,7081-7087,7089,7103-7104,7109-7110,7115-7121,7123,7126-7127,7132-7138,7140,7145-7146,7151-7157,7159,7164-7165,7170-7176,7178,7192-7193,7209-7210,7231-7233,7253-7255,7275-7277,7281,7287,7292-7294,7300-7303,7305,7307,7314,7319-7321,7328-7331,7333,7337,7344,7349-7351,7358-7361,7363,7383-7385,7405-7407,7431-7433,7441-7442,7447-7450,7452-7453,7457-7463,7465-7472,7474,7476,7481-7482,7487-7490,7492-7493,7497-7503,7505-7512,7514,7516,7530,7532-7533,7542-7543,7551-7552,7568,7570-7571,7580-7581,7589-7590,7597,7604,7609-7611,7613-7614,7618-7621,7628-7631,7633-7637,7644-7647,7649,7651,7655,7662,7667-7669,7671-7672,7676-7679,7686-7689,7691-7695,7702-7705,7707,7709,7724,7726-7727,7739-7741,7752-7754,7773,7775-7776,7790-7792,7805-7807,7818-7819,7824-7830,7832,7837-7838,7843-7849,7851,7856-7857,7862-7868,7870,7873,7880,7885-7887,7894-7897,7899,7903,7910,7915-7917,7924-7927,7929,7933,7937,7942-7944,7948-7951,7953,7961-7962,7967-7973,7975,7978-7979,7984-7990,7992,7995-7996,8001-8002,8004,8006,8009-8010,8015-8021,8023,8028-8029,8034-8040,8042,8047-8048,8053-8059,8061,8064-8065,8070-8076,8078,8081-8082,8087-8093,8095,8098-8099,8104-8110,8112,8115-8116,8121-8127,8129,8150-8152,8174-8176,8180,8184,8189,8191-8192,8194,8196,8203,8208-8210,8217-8220,8222,8226,8233,8238-8240,8247-8250,8252,8256,8260,8265-8267,8271-8274,8276,8297-8299,8310-8311,8316-8322,8324,8327-8328,8333-8339,8341,8355-8356,8361-8362,8367-8373,8375,8378-8379,8384-8390,8392,8395-8396,8401-8407,8409,8412-8413,8418-8424,8426,8431-8432,8437-8443,8445,8450-8451,8456-8462,8464,8467-8468,8473-8479,8481,8484-8485,8490-8496,8498,8501-8502,8507-8513,8515,8535-8537,8540,8558-8560,8580-8582,8604-8606,8628-8630,8653-8655,8660,8667,8672-8674,8681-8684,8686,8690,8697,8702-8704,8711-8714,8716,8720,8724,8729-8731,8735-8738,8740,8748-8749,8754-8760,8762,8765-8766,8771-8777,8779,8782-8783,8788-8789,8791,8793,8796-8797,8802-8808,8810,8815-8816,8821-8827,8829,8834-8835,8840-8846,8848,8851-8852,8857-8863,8865,8868-8869,8874-8880,8882,8885-8886,8891-8897,8899,8920-8922,8944-8946,8950,8954,8959,8961-8962,8964,8966,8973,8978-8980,8987-8990,8992,8996,9003,9008-9010,9017-9020,9022,9026,9030,9035-9037,9041-9044,9046,9065-9066,9071-9072,9077-9083,9085,9088-9089,9094-9100,9102,9105-9106,9111-9117,9119,9124-9125,9130-9136,9138,9143-9144,9149-9155,9157,9160-9161,9166-9172,9174,9177-9178,9183-9189,9191,9194-9195,9200-9206,9208,9227-9229,9251-9253,9275-9277,9281,9285,9290-9292,9296-9299,9301,9321-9322,9340-9341,9357-9358,9363-9364,9369-9375,9377,9391-9392,9397-9398,9403-9409,9411,9453-9454,9470-9471,9500-9502,9524-9526,9550-9552,9574-9576,9602-9604,9624-9626,9630,9636,9641,9643-9644,9646,9648,9653,9658,9660-9661,9663,9681-9683,9707-9709,9717-9718,9723-9729,9731,9734-9735,9740-9746,9748,9751-9752,9757-9763,9765,9784-9786,9808-9810,9832-9834,9853-9854,9859-9860,9865-9871,9873,9876-9877,9882-9888,9890,9895-9896,9901-9907,9909,9925-9926,9942-9943,9959-9960,9965-9966,9971-9977,9979,9998-10000,10004,10010,10015-10017,10023-10026,10028,10030,10037,10042-10044,10051-10054,10056,10060,10067,10072-10074,10081-10084,10086,10106-10108,10132-10134,10154-10156,10178-10180,10199-10200,10205-10206,10211-10217,10219,10222-10223,10228-10234,10236,10239-10240,10245-10246,10248,10250,10253-10254,10259-10265,10267,10281-10282,10303-10305,10327-10329,10351-10353,10357,10361,10366,10368-10369,10371,10389-10391,10412-10414,10417,10434-10435,10451-10452,10468-10469,10487-10488,10506-10507,10523-10524,10543-10554,10558-10566,10573-10581,10585-10587,10594-10596,10603-10605,10609-10613,10618-10619,10624-10630,10632,10649-10653,10674-10676,10700-10702,10728-10730,10758-10760,10782-10784,10808-10810,10842-10843,10849-10851,10857-10859,10865-10867,10873,10882-10883,10889-10891,10897-10899,10905,10922-10923,10929-10931,10937-10939,10945,10954-10955,10961,10978-10979,10985,11002-11003,11009,11018-11019,11025-11028,11048-11050,11082-11083,11089-11092,11111-11112,11128-11129,11145-11146,11164-11165,11183-11184,11189-11190,11195-11201,11203,11206-11207,11212-11218,11220,11223-11224,11229-11235,11237,11256-11258,11282-11284,11310-11312,11340-11342,11364-11366,11370,11376,11381-11383,11389-11392,11394,11419-11421,11424,11442-11444,11452-11453,11458-11464,11466,11480-11481,11486-11487,11492-11498,11500,11503-11504,11509-11515,11517,11520-11521,11526-11535,11537,11540-11541,11546-11552,11554,11559-11560,11565-11571,11573,11589-11590,11606-11607,11629-11631,11634,11652-11654,11658,11664,11669-11671,11677-11680,11682,11684,11691,11696-11698,11705-11708,11710,11712,11718,11723-11725,11731-11733,11739-11742,11744,11762-11764,11770,11777,11782-11784,11791-11794,11796,11816-11818,11842-11844,11863-11864,11869-11870,11875-11881,11883,11886-11887,11892-11898,11900,11914-11915,11931-11932,11937-11938,11943-11944,11946,11948,11964-11965,11983-11984,12000-12001,12022-12024,12028,12034,12039-12041,12047-12050,12052,12070-12072,12096-12098,12124-12126,12130,12134,12139,12141-12142,12144,12170-12172,12194-12196,12220-12222,12241-12242,12258-12259,12264-12265,12270-12276,12278,12281-12282,12287-12293,12295,12300-12301,12306-12312,12314,12330-12331,12347-12348,12364-12365,12370-12371,12376-12382,12384,12403-12405,12429-12431,12435,12439,12444-12446,12450-12453,12455,12457,12464,12469-12471,12478-12481,12483,12487,12494,12499-12501,12508-12511,12513,12535-12537,12557-12559,12583-12585,12605-12607,12626-12627,12632-12633,12638-12644,12646,12660-12661,12666-12667,12672-12678,12680,12694-12695,12700-12701,12706-12712,12714,12730-12731,12749-12750,12766-12767,12788-12790,12810-12812,12832-12834,12838,12844,12849-12851,12857-12860,12862,12886-12888,12908-12910,12938-12940,12962-12964,12988-12990,13011-13012,13030-13031,13047-13048,13064-13065,13070-13071,13076-13082,13084,13087-13088,13093-13094,13096,13098,13101-13102,13107-13108,13110,13112,13126-13127,13143-13144,13173-13175,13197-13199,13223-13225,13251-13253,13273-13275,13279,13285,13290-13291,13293-13294,13296-13297,13299,13304,13309,13311-13312,13314,13332-13334,13358-13360,13381-13382,13389-13390,13395-13401,13403,13417-13418,13437-13438,13443-13449,13451,13465-13466,13482-13483,13512-13514,13536-13538,13564-13566,13570,13574,13579,13581-13582,13584,13602-13604,13624-13626,13650-13652,13660-13661,13666-13672,13674,13677-13678,13683-13689,13691,13705-13706,13711-13712,13717-13723,13725,13730-13731,13736-13742,13744,13749-13750,13755-13761,13763,13766-13767,13772-13773,13775,13777,13798-13800,13822-13824,13844-13846,13850,13857,13862-13864,13871-13874,13876,13880,13887,13892-13894,13901-13904,13906,13910,13914,13919-13921,13925-13928,13930,13932,13937,13942,13944-13945,13947,13953-13954,13959-13965,13967,13970-13971,13976-13982,13984,13987-13988,13993-13999,14001,14004-14005,14010-14016,14018,14021-14022,14027-14033,14035,14040-14041,14046-14052,14054,14059-14060,14065-14071,14073,14093-14095,14098,14116-14118,14140-14142,14164-14166,14170,14177,14182-14184,14191-14194,14196,14200,14207,14212-14214,14221-14224,14226,14230,14234,14239-14241,14245-14248,14250,14267-14268,14273-14274,14279-14285,14287,14290-14291,14296-14302,14304,14309-14310,14315-14321,14323,14328-14329,14334-14382,14384,14387-14388,14393-14399,14401,14404-14405,14410-14416,14418,14451-14453,14457,14463,14468-14470,14476-14479,14481,14483,14490,14495-14497,14504-14507,14509,14513,14520,14525-14527,14534-14537,14539,14643-14645,14649,14653,14658-14660,14664-14667,14669,14671,14677,14682-14684,14690-14693,14695,14697,14701,14706,14708-14709,14711,14717-14718,14723-14729,14731,14750-14752,14771-14772,14788-14789,14805-14806,14824-14825,14843-14844,14849-14850,14855-14861,14863,14882-14884,14908-14910,14936-14938,14966-14968,14990-14992,15012-15014,15039-15040,15073-15075,15094-15095,15100-15101,15106-15112,15114,15117-15118,15123-15129,15131,15136-15137,15142-15148,15150,15166-15167,15183-15184,15205-15207,15211,15217,15222-15224,15230-15233,15235,15253-15255,15279-15281,15300-15301,15306-15307,15312-15318,15320,15325-15326,15331-15337,15339,15344-15345,15350-15356,15358,15361-15362,15367-15373,15375,15396-15398,15402,15409,15414-15416,15423-15426,15428,15432,15439,15444-15446,15453-15456,15458,15478-15480,15484,15488,15493-15495,15499-15502,15504,15521-15522,15527-15528,15533-15539,15541,15555-15556,15574-15575,15593-15594,15610-15611,15632-15634,15638,15644,15649-15651,15657-15660,15662,15686-15688,15716-15718,15740-15742,15766-15768,15776-15777,15782-15788,15790,15804-15805,15810-15811,15816-15822,15824,15827-15828,15833-15839,15841,15844-15845,15850-15856,15858,15872-15873,15891-15892,15910-15911,15916-15917,15922-15928,15930,15933-15934,15939-15940,15942,15944,15947-15948,15953-15954,15956,15958,15961-15962,15967-15968,15970,15972,15986-15987,16003-16004,16009,16014,16019-16021,16026-16029,16031,16049-16051,16055,16061,16066-16068,16074-16077,16079,16081,16086,16091-16094,16098-16102,16104-16105,16107,16113,16118-16121,16126-16130,16132-16133,16157-16159,16187-16189,16214-16216,16219,16221,16226,16231-16233,16238-16241,16243,16245,16251,16256,16258-16259,16261,16263,16268,16273,16275-16276,16278,16280,16284,16289-16290,16292-16293,16295,16314-16316,16340-16342
-build-fprime-automatic-native/sub-build-info-cache/CMakeFiles/3.26.0/CompilerIdC/CMakeCCompilerId.c
-                                               9       0     0%   839,842-845,847,861-862,864
-build-fprime-automatic-native/sub-build-info-cache/CMakeFiles/3.26.0/CompilerIdCXX/CMakeCXXCompilerId.cpp
-                                               9       0     0%   830,832-835,837,851-852,854
-Ref/BlockDriver/BlockDriver.cpp               21      15    71%   12,14-15,24-26
-Ref/DpDemo/DpDemo.cpp                        118      90    76%   100-104,113-115,143-144,158-160,163,171,173-175,177-178,180-182,184,186-188,190
+                                            6595    2917    44%   2344-2353,2355-2360,2372-2373,2378-2384,2386,2389-2390,2395-2401,2403,2417-2418,2423-2424,2429-2435,2437,2457-2459,2462,2480-2482,2496-2498,2520-2522,2541-2542,2558-2559,2575-2576,2594-2595,2602-2603,2608-2614,2616,2619-2620,2625-2631,2633,2647-2648,2664-2665,2670-2671,2676-2682,2684,2698-2699,2704-2705,2710-2716,2718,2737-2739,2763-2765,2791-2793,2821-2823,2850-2852,2855,2857,2862,2867-2869,2874-2877,2879,2899-2901,2921-2923,2940,2942-2943,2952-2953,2961-2962,2970-2971,2979-2980,2988-2989,3005,3007-3008,3012-3018,3020-3027,3029-3036,3038,3044-3045,3048-3054,3056,3070,3072-3073,3077-3083,3085-3092,3094-3101,3103,3109-3110,3113-3119,3121,3137,3139-3140,3144-3150,3152-3159,3161-3168,3170,3176-3177,3180-3186,3188,3195-3196,3201-3204,3206-3207,3211-3217,3219-3221,3223,3225-3227,3229,3231-3233,3235,3237-3239,3241,3243,3245,3248-3249,3254-3257,3259-3260,3264-3270,3272-3274,3276,3278-3280,3282,3284-3286,3288,3290-3292,3294,3296,3298,3301-3302,3307-3310,3312-3313,3317-3323,3325-3327,3329,3331-3333,3335,3337-3339,3341,3343-3345,3347,3349,3351,3363,3365-3366,3370-3376,3378-3385,3387-3394,3396,3402-3403,3406-3412,3414,3428,3430-3431,3435-3441,3443-3450,3452-3459,3461,3467-3468,3471-3477,3479,3495,3497-3498,3510-3512,3523-3525,3536-3538,3549-3551,3562-3564,3583,3585-3586,3590-3593,3599-3602,3604-3608,3614-3617,3619-3623,3629-3632,3634,3645-3647,3650-3653,3659-3662,3664,3682,3684-3685,3689-3692,3699-3702,3704-3708,3715-3718,3720-3724,3731-3734,3736,3748-3750,3753-3756,3763-3766,3768,3788,3790-3791,3795-3798,3805-3808,3810-3814,3821-3824,3826-3830,3837-3840,3842,3854-3856,3859-3862,3869-3872,3874,3880,3886,3891-3894,3896-3897,3901-3904,3909-3913,3915-3917,3919-3920,3922-3924,3926-3927,3929-3931,3933-3934,3936-3938,3940-3941,3943,3945-3946,3948,3953,3958-3960,3962-3963,3967-3970,3975-3978,3980-3982,3984-3985,3987-3989,3991-3992,3994-3996,3998-3999,4001-4003,4005-4006,4008,4010,4012,4017,4022-4024,4026-4027,4031-4034,4039-4042,4044-4046,4048-4049,4051-4053,4055-4056,4058-4060,4062-4063,4065-4067,4069-4070,4072,4074,4087,4089-4090,4094-4097,4101-4104,4106-4110,4114-4117,4119-4123,4127-4130,4132,4141-4143,4146-4149,4153-4156,4158,4175,4177-4178,4182-4185,4191-4194,4196-4200,4206-4209,4211-4215,4221-4224,4226,4237-4239,4242-4245,4251-4254,4256,4275-4276,4292-4293,4309-4310,4328-4329,4347-4348,4353-4354,4359-4365,4367,4381-4382,4398-4399,4420-4422,4446-4448,4474-4476,4504-4506,4531-4533,4536,4538,4543,4548-4550,4555-4558,4560,4578-4580,4604-4606,4623,4625-4626,4635-4636,4644-4645,4653-4654,4672,4674-4675,4684-4685,4693-4694,4702-4703,4712-4713,4718-4721,4723-4724,4728-4734,4736-4743,4745-4752,4754,4756,4768,4770-4771,4872,4874-4875,4884-4885,4893-4894,4902-4903,4919,4921-4922,4931-4932,4940-4941,4949-4950,4971,4973-4974,4989-4991,5005-5007,5021-5023,5045,5047-5048,5063-5065,5079-5081,5095-5097,5116,5118-5119,5131-5133,5144-5146,5157-5159,5176,5178-5179,5233-5235,5282-5284,5331-5333,5350,5352-5353,5365-5367,5378-5380,5391-5393,5412,5414-5415,5429-5431,5444-5446,5459-5461,5471-5472,5477-5483,5485,5490-5491,5496-5502,5504,5509-5510,5515-5521,5523,5526,5533,5538-5540,5547-5550,5552,5556,5563,5568-5570,5577-5580,5582,5586,5590,5595-5597,5601-5604,5606,5612-5613,5618-5624,5626,5629-5630,5635-5641,5643,5657-5658,5663-5664,5669-5675,5677,5680-5681,5686-5692,5694,5699-5700,5705-5711,5713,5718-5719,5724-5730,5732,5746-5747,5763-5764,5785-5787,5807-5809,5829-5831,5835,5841,5846-5848,5854-5857,5859,5861,5868,5873-5875,5882-5885,5887,5891,5898,5903-5905,5912-5915,5917,5937-5939,5959-5961,5985-5987,5995-5996,6001-6004,6006-6007,6011-6017,6019-6026,6028,6030,6035-6036,6041-6044,6046-6047,6051-6057,6059-6066,6068,6070,6084,6086-6087,6096-6097,6105-6106,6122,6124-6125,6134-6135,6143-6144,6151,6158,6163-6165,6167-6168,6172-6175,6182-6185,6187-6191,6198-6201,6203,6205,6209,6216,6221-6223,6225-6226,6230-6233,6240-6243,6245-6249,6256-6259,6261,6263,6278,6280-6281,6293-6295,6306-6308,6327,6329-6330,6344-6346,6359-6361,6372-6373,6378-6384,6386,6391-6392,6397-6403,6405,6410-6411,6416-6422,6424,6427,6434,6439-6441,6448-6451,6453,6457,6464,6469-6471,6478-6481,6483,6487,6491,6496-6498,6502-6505,6507,6515-6516,6521-6527,6529,6532-6533,6538-6544,6546,6549-6550,6555-6556,6558,6560,6563-6564,6569-6575,6577,6582-6583,6588-6594,6596,6601-6602,6607-6613,6615,6618-6619,6624-6630,6632,6635-6636,6641-6647,6649,6652-6653,6658-6664,6666,6680-6681,6704-6706,6728-6730,6734,6738,6743,6745-6746,6748,6750,6757,6762-6764,6771-6774,6776,6780,6787,6792-6794,6801-6804,6806,6810,6814,6819-6821,6825-6828,6830,6851-6853,6864-6865,6870-6876,6878,6881-6882,6887-6893,6895,6909-6910,6915-6916,6921-6927,6929,6932-6933,6938-6944,6946,6949-6950,6955-6961,6963,6966-6967,6972-6978,6980,6985-6986,6991-6997,6999,7004-7005,7010-7016,7018,7021-7022,7027-7033,7035,7038-7039,7044-7050,7052,7055-7056,7061-7067,7069,7089-7091,7094,7112-7114,7134-7136,7158-7160,7182-7184,7207-7209,7214,7221,7226-7228,7235-7238,7240,7244,7251,7256-7258,7265-7268,7270,7274,7278,7283-7285,7289-7292,7294,7302-7303,7308-7314,7316,7319-7320,7325-7331,7333,7336-7337,7342-7343,7345,7347,7350-7351,7356-7362,7364,7369-7370,7375-7381,7383,7388-7389,7394-7400,7402,7405-7406,7411-7417,7419,7422-7423,7428-7434,7436,7439-7440,7445-7451,7453,7474-7476,7498-7500,7504,7508,7513,7515-7516,7518,7520,7527,7532-7534,7541-7544,7546,7550,7557,7562-7564,7571-7574,7576,7580,7584,7589-7591,7595-7598,7600,7619-7620,7625-7626,7631-7637,7639,7642-7643,7648-7654,7656,7659-7660,7665-7671,7673,7678-7679,7684-7690,7692,7697-7698,7703-7709,7711,7714-7715,7720-7726,7728,7731-7732,7737-7743,7745,7748-7749,7754-7760,7762,7781-7783,7805-7807,7829-7831,7835,7839,7844-7846,7850-7853,7855,7875-7876,7894-7895,7911-7912,7917-7918,7923-7929,7931,7945-7946,7951-7952,7957-7963,7965,8007-8008,8024-8025,8054-8056,8078-8080,8104-8106,8128-8130,8156-8158,8178-8180,8184,8190,8195,8197-8198,8200,8202,8207,8212,8214-8215,8217,8235-8237,8261-8263,8271-8272,8277-8283,8285,8288-8289,8294-8300,8302,8305-8306,8311-8317,8319,8338-8340,8362-8364,8386-8388,8407-8408,8413-8414,8419-8425,8427,8430-8431,8436-8442,8444,8449-8450,8455-8461,8463,8479-8480,8496-8497,8513-8514,8519-8520,8525-8531,8533,8552-8554,8558,8564,8569-8571,8577-8580,8582,8584,8591,8596-8598,8605-8608,8610,8614,8621,8626-8628,8635-8638,8640,8660-8662,8686-8688,8708-8710,8732-8734,8753-8754,8759-8760,8765-8771,8773,8776-8777,8782-8788,8790,8793-8794,8799-8800,8802,8804,8807-8808,8813-8819,8821,8835-8836,8857-8859,8881-8883,8905-8907,8911,8915,8920,8922-8923,8925,8943-8945,8966-8968,8971,8988-8989,9005-9006,9022-9023,9041-9042,9060-9061,9077-9078,9097-9111,9115-9123,9130-9138,9142-9144,9151-9153,9157-9161,9166-9167,9172-9178,9180,9197-9201,9222-9224,9248-9250,9276-9278,9306-9308,9330-9332,9356-9358,9390-9391,9397-9399,9405-9407,9413-9415,9421-9423,9429,9438-9439,9445-9447,9453-9455,9461,9478-9479,9485-9487,9493-9495,9501,9510-9511,9517,9534-9535,9541,9550-9551,9557-9560,9580-9582,9614-9615,9621-9624,9643-9644,9660-9661,9677-9678,9696-9697,9715-9716,9721-9722,9727-9733,9735,9738-9739,9744-9750,9752,9755-9756,9761-9767,9769,9788-9790,9814-9816,9842-9844,9872-9874,9896-9898,9902,9908,9913-9915,9921-9924,9926,9951-9953,9956,9974-9976,9984-9985,9990-9996,9998,10012-10013,10018-10019,10024-10030,10032,10035-10036,10041-10047,10049,10052-10053,10058-10067,10069,10072-10073,10078-10084,10086,10091-10092,10097-10103,10105,10121-10122,10138-10139,10161-10163,10166,10184-10186,10190,10196,10201-10203,10209-10212,10214,10216,10223,10228-10230,10237-10240,10242,10244,10250,10255-10257,10263-10265,10271-10274,10276,10294-10296,10302,10309,10314-10316,10323-10326,10328,10348-10350,10374-10376,10395-10396,10401-10402,10407-10413,10415,10418-10419,10424-10430,10432,10446-10447,10463-10464,10469-10470,10475-10476,10478,10480,10496-10497,10515-10516,10532-10533,10554-10556,10560,10566,10571-10573,10579-10582,10584,10602-10604,10628-10630,10656-10658,10662,10666,10671,10673-10674,10676,10702-10704,10726-10728,10752-10754,10773-10774,10790-10791,10796-10797,10802-10808,10810,10813-10814,10819-10820,10822,10824,10827-10828,10833-10839,10841,10846-10847,10852-10858,10860,10876-10877,10893-10894,10910-10911,10916-10917,10922-10928,10930,10949-10951,10975-10977,10981,10985,10990-10992,10996-10999,11001,11003,11008,11013,11015-11016,11018,11020,11027,11032-11034,11041-11044,11046,11050,11057,11062-11064,11071-11074,11076,11098-11100,11120-11122,11146-11148,11168-11170,11189-11190,11195-11196,11201-11207,11209,11223-11224,11229-11230,11235-11241,11243,11257-11258,11263-11264,11269-11275,11277,11293-11294,11312-11313,11329-11330,11351-11353,11373-11375,11395-11397,11401,11407,11412-11414,11420-11423,11425,11449-11451,11471-11473,11501-11503,11525-11527,11551-11553,11574-11575,11593-11594,11610-11611,11627-11628,11633-11634,11639-11645,11647,11650-11651,11656-11657,11659,11661,11664-11665,11670-11671,11673,11675,11689-11690,11706-11707,11736-11738,11760-11762,11786-11788,11814-11816,11836-11838,11842,11848,11853-11854,11856-11857,11859-11860,11862,11867,11872,11874-11875,11877,11895-11897,11921-11923,11944-11945,11952-11953,11958-11964,11966,11980-11981,12000-12001,12006-12012,12014,12028-12029,12045-12046,12075-12077,12099-12101,12127-12129,12133,12137,12142,12144-12145,12147,12165-12167,12187-12189,12213-12215,12223-12224,12229-12235,12237,12240-12241,12246-12252,12254,12268-12269,12274-12275,12280-12286,12288,12293-12294,12299-12305,12307,12312-12313,12318-12324,12326,12329-12330,12335-12336,12338,12340,12361-12363,12385-12387,12407-12409,12413,12420,12425-12427,12434-12437,12439,12443,12450,12455-12457,12464-12467,12469,12473,12477,12482-12484,12488-12491,12493,12495,12500,12505,12507-12508,12510,12516-12517,12522-12528,12530,12533-12534,12539-12545,12547,12550-12551,12556-12562,12564,12567-12568,12573-12579,12581,12584-12585,12590-12596,12598,12603-12604,12609-12615,12617,12622-12623,12628-12634,12636,12656-12658,12661,12679-12681,12703-12705,12727-12729,12733,12740,12745-12747,12754-12757,12759,12763,12770,12775-12777,12784-12787,12789,12793,12797,12802-12804,12808-12811,12813,12830-12831,12836-12837,12842-12848,12850,12853-12854,12859-12865,12867,12872-12873,12878-12884,12886,12891-12892,12897-12939,12941,12944-12945,12950-12956,12958,12961-12962,12967-12973,12975,13008-13010,13014,13020,13025-13027,13033-13036,13038,13040,13047,13052-13054,13061-13064,13066,13070,13077,13082-13084,13091-13094,13096,13188-13190,13194,13198,13203-13205,13209-13212,13214,13216,13222,13227-13229,13235-13238,13240,13242,13246,13251,13253-13254,13256,13262-13263,13268-13274,13276,13295-13297,13316-13317,13333-13334,13350-13351,13369-13370,13388-13389,13405-13406,13411-13412,13417-13423,13425,13444-13446,13470-13472,13498-13500,13528-13530,13552-13554,13578-13580,13600-13602,13627-13628,13661-13663,13682-13683,13688-13689,13694-13700,13702,13705-13706,13711-13717,13719,13724-13725,13730-13736,13738,13754-13755,13771-13772,13793-13795,13799,13805,13810-13812,13818-13821,13823,13841-13843,13867-13869,13888-13889,13905-13906,13911-13912,13917-13923,13925,13928-13929,13934-13940,13942,13947-13948,13953-13959,13961,13966-13967,13972-13978,13980,13983-13984,13989-13995,13997,14018-14020,14040-14042,14046,14052,14057-14059,14065-14068,14070,14072,14079,14084-14086,14093-14096,14098,14102,14109,14114-14116,14123-14126,14128,14148-14150,14154,14158,14163-14165,14169-14172,14174,14191-14192,14197-14198,14203-14209,14211,14225-14226,14244-14245,14263-14264,14280-14281,14302-14304,14308,14314,14319-14321,14327-14330,14332,14356-14358,14386-14388,14410-14412,14436-14438,14446-14447,14452-14458,14460,14474-14475,14480-14481,14486-14492,14494,14497-14498,14503-14509,14511,14514-14515,14520-14526,14528,14542-14543,14561-14562,14580-14581,14586-14587,14592-14598,14600,14603-14604,14609-14610,14612,14614,14617-14618,14623-14624,14626,14628,14631-14632,14637-14638,14640,14642,14656-14657,14673-14674,14679,14684,14689-14691,14696-14699,14701,14719-14721,14725,14731,14736-14738,14744-14747,14749,14751,14756,14761-14764,14768-14772,14774-14775,14777,14783,14788-14791,14796-14800,14802-14803,14827-14829,14857-14859,14884-14886,14889,14891,14896,14901-14903,14908-14911,14913,14915,14921,14926,14928-14929,14931,14933,14938,14943,14945-14946,14948,14950,14954,14959-14960,14962-14963,14965,14984-14986,15010-15012
+build-fprime-automatic-native/sub-build-info-cache/CMakeFiles/3.28.4/CompilerIdC/CMakeCCompilerId.c
+                                               9       0     0%   853,856-859,861,875-876,878
+build-fprime-automatic-native/sub-build-info-cache/CMakeFiles/3.28.4/CompilerIdCXX/CMakeCXXCompilerId.cpp
+                                               9       0     0%   844,846-849,851,865-866,868
+Ref/DpDemo/DpDemo.cpp                        128      98    76%   68,100,110-114,123-125,154-155,169-171,174,182,184-186,188-189,191-193,195,197-199,201
 Ref/Main.cpp                                  32      26    81%   31-33,75,80-81
-Ref/PingReceiver/PingReceiverComponentImpl.cpp
-                                              12       8    66%   39,42-44
-Ref/RecvBuffApp/RecvBuffComponentImpl.cpp
-                                              57      24    42%   25-26,28,30-32,34-37,39-41,43-46,50-52,55,57,59,61,64-65,67-70,86-88
-Ref/SendBuffApp/SendBuffComponentImpl.cpp
-                                              79      34    43%   39-42,45,47-48,50-51,53,56-57,59-61,64-68,71-72,74-75,77,85-89,91-94,96,102-104,108,117-119,135-137
-Ref/SignalGen/SignalGen.cpp                  154      71    46%   56,63,67-70,72-76,83-85,87-88,106,109,112,135-137,139-144,147-148,165-166,195,198-200,202,208-211,215-218,223-229,231-233,235-238,240,242-244,247,251-257,263,265-267,269-270,272,274-277,279
+Ref/SignalGen/SignalGen.cpp                  159      78    49%   59,68,72-75,77-82,89-91,93-94,141-143,145-150,153-154,171-172,201,204-206,208,214-217,221-224,229-235,237-239,241-244,246,248-250,253,257-263,269,271-273,275-276,278,280-283,285
 Ref/Top/RefTopology.cpp                       42      42   100%
 Ref/TypeDemo/TypeDemo.cpp                     91      16    17%   23-27,35,40-41,43-45,47,50-53,55,60-61,63-65,73,78-79,81-83,93,98-99,101-103,105-106,108-109,111-112,114-115,117-118,120-121,123-124,126-137,139,142-155
 Ref/TypeDemo/TypeDemo.hpp                      1       1   100%
@@ -724,5 +461,5 @@ Ref/TypeDemo/TypeDemo.hpp                      1       1   100%
 /home/runner/work/fprime/fprime/Utils/Types/Queue.cpp
                                              104      39    37%   36-38,40-41,44,46-48,52-54,57,61,72-74,78-80,83,98-100,102,105,107-109,111,114-116,118-121,123,136,141-143,145-148,150,162-165,167-169,171,175-176,178-180,182,185-186,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      32508   10843    33%
+TOTAL                                      21704   10394    47%
 ------------------------------------------------------------------------------

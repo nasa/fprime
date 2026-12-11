@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "7e366d27d6125e1e18ba3b2a0bdb9345cd669e4f",
-  "generated_at": "2026-12-11T21:22:59Z",
+  "generated_at": "2026-12-11T22:10:54Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -23,15 +23,15 @@
     "tier": "gold"
   },
   "overall_int": {
-    "line_pct": 33.35,
-    "line_covered": 10843,
-    "line_total": 32508,
-    "function_pct": 41.95,
-    "function_covered": 1847,
-    "function_total": 4403,
-    "branch_pct": 22.14,
-    "branch_covered": 3821,
-    "branch_total": 17255,
+    "line_pct": 47.89,
+    "line_covered": 10394,
+    "line_total": 21704,
+    "function_pct": 58.45,
+    "function_covered": 1763,
+    "function_total": 3016,
+    "branch_pct": 37.23,
+    "branch_covered": 3782,
+    "branch_total": 10159,
     "report": "int-coverage/coverage-all.html",
     "tier": "bronze"
   },
@@ -251,19 +251,7 @@
         "report": "Drv/AsyncByteStreamBufferAdapter/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 26,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 7,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 6,
-        "report": "Drv/AsyncByteStreamBufferAdapter/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -319,7 +307,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "silver"
@@ -342,19 +330,7 @@
         "report": "Drv/ByteStreamBufferAdapter/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 24,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 6,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 8,
-        "report": "Drv/ByteStreamBufferAdapter/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -410,7 +386,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "silver"
@@ -524,19 +500,7 @@
         "report": "Drv/LinuxGpioDriver/coverage/index.html",
         "tier": "bronze"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 307,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 19,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 179,
-        "report": "Drv/LinuxGpioDriver/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 9,
         "by_severity": {
@@ -592,7 +556,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "bronze",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "platinum"
@@ -615,19 +579,7 @@
         "report": "Drv/LinuxI2cDriver/coverage/index.html",
         "tier": "bronze"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 56,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 6,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 50,
-        "report": "Drv/LinuxI2cDriver/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -683,7 +635,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "bronze",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "platinum"
@@ -706,19 +658,7 @@
         "report": "Drv/LinuxSpiDriver/coverage/index.html",
         "tier": "bronze"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 100,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 5,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 67,
-        "report": "Drv/LinuxSpiDriver/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 1,
         "by_severity": {
@@ -774,7 +714,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "bronze",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "platinum"
@@ -785,19 +725,7 @@
       "has_ut": false,
       "has_coverage": false,
       "ut": null,
-      "int": {
-        "line_pct": 11.11,
-        "line_covered": 2,
-        "line_total": 18,
-        "function_pct": 33.33,
-        "function_covered": 2,
-        "function_total": 6,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 5,
-        "report": "Drv/Ports/DataTypes/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -853,7 +781,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "bronze",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -876,19 +804,7 @@
         "report": "Drv/PosixUartDriver/coverage/index.html",
         "tier": "bronze"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 234,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 10,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 158,
-        "report": "Drv/PosixUartDriver/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 11,
         "by_severity": {
@@ -944,7 +860,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "bronze",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "gold"
@@ -1058,19 +974,7 @@
         "report": "Drv/TcpServer/coverage/index.html",
         "tier": "silver"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 74,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 14,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 43,
-        "report": "Drv/TcpServer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -1126,7 +1030,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "silver",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -1149,19 +1053,7 @@
         "report": "Drv/Udp/coverage/index.html",
         "tier": "gold"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 48,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 11,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 21,
-        "report": "Drv/Udp/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -1217,7 +1109,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "gold",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -3378,15 +3270,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 70.54,
-        "line_covered": 79,
-        "line_total": 112,
-        "function_pct": 78.12,
-        "function_covered": 25,
-        "function_total": 32,
-        "branch_pct": 60.98,
-        "branch_covered": 25,
-        "branch_total": 41,
+        "line_pct": 70.59,
+        "line_covered": 84,
+        "line_total": 119,
+        "function_pct": 78.79,
+        "function_covered": 26,
+        "function_total": 33,
+        "branch_pct": 62.79,
+        "branch_covered": 27,
+        "branch_total": 43,
         "report": "Fw/Comp/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -4294,19 +4186,7 @@
         "report": "Fw/SerializableFile/coverage/index.html",
         "tier": "gold"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 50,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 5,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 31,
-        "report": "Fw/SerializableFile/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -4362,7 +4242,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "gold",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "platinum",
         "sdd": "bronze"
@@ -4440,19 +4320,7 @@
       "has_ut": false,
       "has_coverage": false,
       "ut": null,
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 57,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 13,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 4,
-        "report": "Fw/Test/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 5,
         "by_severity": {
@@ -4508,7 +4376,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "bronze",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "platinum",
         "sdd": "bronze"
@@ -4714,15 +4582,15 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 36.72,
-        "line_covered": 539,
-        "line_total": 1468,
-        "function_pct": 34.95,
+        "line_pct": 37.8,
+        "line_covered": 544,
+        "line_total": 1439,
+        "function_pct": 34.83,
         "function_covered": 101,
-        "function_total": 289,
-        "branch_pct": 33.33,
-        "branch_covered": 150,
-        "branch_total": 450,
+        "function_total": 290,
+        "branch_pct": 35.47,
+        "branch_covered": 155,
+        "branch_total": 437,
         "report": "Fw/Types/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -4872,15 +4740,15 @@
         "tier": "bronze"
       },
       "int": {
-        "line_pct": 40.69,
-        "line_covered": 1383,
-        "line_total": 3399,
-        "function_pct": 44.85,
-        "function_covered": 261,
-        "function_total": 582,
-        "branch_pct": 30.41,
-        "branch_covered": 447,
-        "branch_total": 1470,
+        "line_pct": 41.66,
+        "line_covered": 847,
+        "line_total": 2033,
+        "function_pct": 38.1,
+        "function_covered": 112,
+        "function_total": 294,
+        "branch_pct": 32.36,
+        "branch_covered": 300,
+        "branch_total": 927,
         "report": "Os/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -5030,15 +4898,15 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 23.07,
-        "line_covered": 233,
-        "line_total": 1010,
-        "function_pct": 27.17,
-        "function_covered": 25,
-        "function_total": 92,
-        "branch_pct": 15.35,
-        "branch_covered": 74,
-        "branch_total": 482,
+        "line_pct": 52.04,
+        "line_covered": 230,
+        "line_total": 442,
+        "function_pct": 57.5,
+        "function_covered": 23,
+        "function_total": 40,
+        "branch_pct": 41.08,
+        "branch_covered": 76,
+        "branch_total": 185,
         "report": "Os/Generic/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -5279,15 +5147,15 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 51.23,
-        "line_covered": 395,
-        "line_total": 771,
-        "function_pct": 66.67,
-        "function_covered": 64,
-        "function_total": 96,
-        "branch_pct": 35.71,
-        "branch_covered": 120,
-        "branch_total": 336,
+        "line_pct": 48.86,
+        "line_covered": 365,
+        "line_total": 747,
+        "function_pct": 55.42,
+        "function_covered": 46,
+        "function_total": 83,
+        "branch_pct": 35.74,
+        "branch_covered": 119,
+        "branch_total": 333,
         "report": "Os/Posix/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -5369,19 +5237,7 @@
         "report": "Svc/ActivePhaser/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 97,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 11,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 43,
-        "report": "Svc/ActivePhaser/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -5437,7 +5293,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -5461,9 +5317,9 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 72.22,
-        "line_covered": 39,
-        "line_total": 54,
+        "line_pct": 72.73,
+        "line_covered": 40,
+        "line_total": 55,
         "function_pct": 87.5,
         "function_covered": 7,
         "function_total": 8,
@@ -5551,19 +5407,7 @@
         "report": "Svc/ActiveTextLogger/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 115,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 11,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 82,
-        "report": "Svc/ActiveTextLogger/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -5619,7 +5463,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "platinum"
@@ -5824,19 +5668,7 @@
         "report": "Svc/BufferLogger/coverage/index.html",
         "tier": "gold"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 159,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 23,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 89,
-        "report": "Svc/BufferLogger/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 2,
         "by_severity": {
@@ -5892,7 +5724,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "gold",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "platinum"
@@ -6006,19 +5838,7 @@
         "report": "Svc/BufferRepeater/coverage/index.html",
         "tier": "gold"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 39,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 5,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 34,
-        "report": "Svc/BufferRepeater/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -6074,7 +5894,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "gold",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "gold"
@@ -6097,19 +5917,7 @@
         "report": "Svc/Ccsds/AesGcmDecryptor/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 61,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 4,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 57,
-        "report": "Svc/Ccsds/AesGcmDecryptor/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 1,
         "by_severity": {
@@ -6165,7 +5973,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "platinum"
@@ -6188,19 +5996,7 @@
         "report": "Svc/Ccsds/AesGcmEncryptor/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 80,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 5,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 67,
-        "report": "Svc/Ccsds/AesGcmEncryptor/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 2,
         "by_severity": {
@@ -6256,7 +6052,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "gold"
@@ -6279,19 +6075,7 @@
         "report": "Svc/Ccsds/AosDeframer/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 284,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 16,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 204,
-        "report": "Svc/Ccsds/AosDeframer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 8,
         "by_severity": {
@@ -6347,7 +6131,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "silver"
@@ -6370,19 +6154,7 @@
         "report": "Svc/Ccsds/AosFramer/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 189,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 17,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 116,
-        "report": "Svc/Ccsds/AosFramer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 6,
         "by_severity": {
@@ -6438,7 +6210,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "silver"
@@ -6789,19 +6561,7 @@
         "report": "Svc/Ccsds/CfdpManager/coverage/index.html",
         "tier": "gold"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 3517,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 363,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 2182,
-        "report": "Svc/Ccsds/CfdpManager/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 228,
         "by_severity": {
@@ -6857,7 +6617,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "gold",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "gold"
@@ -6880,19 +6640,7 @@
         "report": "Svc/Ccsds/CfdpManager/Types/coverage/index.html",
         "tier": "silver"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 745,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 74,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 387,
-        "report": "Svc/Ccsds/CfdpManager/Types/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 35,
         "by_severity": {
@@ -6948,7 +6696,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "silver",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "bronze"
@@ -7288,15 +7036,15 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 64.41,
-        "line_covered": 38,
-        "line_total": 59,
+        "line_pct": 65.0,
+        "line_covered": 39,
+        "line_total": 60,
         "function_pct": 100.0,
         "function_covered": 5,
         "function_total": 5,
-        "branch_pct": 40.0,
-        "branch_covered": 24,
-        "branch_total": 60,
+        "branch_pct": 41.27,
+        "branch_covered": 26,
+        "branch_total": 63,
         "report": "Svc/Ccsds/SpacePacketDeframer/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -7641,8 +7389,8 @@
       },
       "int": {
         "line_pct": 100.0,
-        "line_covered": 44,
-        "line_total": 44,
+        "line_covered": 45,
+        "line_total": 45,
         "function_pct": 100.0,
         "function_covered": 5,
         "function_total": 5,
@@ -7876,19 +7624,7 @@
         "report": "Svc/ChronoTime/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 8,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 3,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 4,
-        "report": "Svc/ChronoTime/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -7944,7 +7680,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "platinum",
         "sdd": "bronze"
@@ -8149,19 +7885,7 @@
         "report": "Svc/CmdSplitter/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 20,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 5,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 10,
-        "report": "Svc/CmdSplitter/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -8217,7 +7941,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "gold"
@@ -8247,8 +7971,8 @@
         "function_pct": 92.86,
         "function_covered": 26,
         "function_total": 28,
-        "branch_pct": 54.32,
-        "branch_covered": 44,
+        "branch_pct": 55.56,
+        "branch_covered": 45,
         "branch_total": 81,
         "report": "Svc/ComAggregator/int-coverage/index.html",
         "tier": "silver"
@@ -8331,19 +8055,7 @@
         "report": "Svc/ComLogger/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 115,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 12,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 64,
-        "report": "Svc/ComLogger/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -8399,7 +8111,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "platinum"
@@ -8422,19 +8134,7 @@
         "report": "Svc/ComLoggerDp/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 132,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 21,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 88,
-        "report": "Svc/ComLoggerDp/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 2,
         "by_severity": {
@@ -8490,7 +8190,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "platinum"
@@ -8514,9 +8214,9 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 69.9,
-        "line_covered": 216,
-        "line_total": 309,
+        "line_pct": 70.19,
+        "line_covered": 219,
+        "line_total": 312,
         "function_pct": 69.23,
         "function_covered": 18,
         "function_total": 26,
@@ -8604,19 +8304,7 @@
         "report": "Svc/ComRetry/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 50,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 6,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 22,
-        "report": "Svc/ComRetry/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -8672,7 +8360,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -8695,19 +8383,7 @@
         "report": "Svc/ComSplitter/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 12,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 3,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 6,
-        "report": "Svc/ComSplitter/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -8763,7 +8439,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "silver"
@@ -8878,15 +8554,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 66.13,
-        "line_covered": 410,
-        "line_total": 620,
-        "function_pct": 77.27,
-        "function_covered": 34,
-        "function_total": 44,
-        "branch_pct": 53.63,
-        "branch_covered": 310,
-        "branch_total": 578,
+        "line_pct": 59.47,
+        "line_covered": 468,
+        "line_total": 787,
+        "function_pct": 76.47,
+        "function_covered": 39,
+        "function_total": 51,
+        "branch_pct": 48.58,
+        "branch_covered": 360,
+        "branch_total": 741,
         "report": "Svc/DpCatalog/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -9309,15 +8985,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 48.04,
+        "line_pct": 47.12,
         "line_covered": 49,
-        "line_total": 102,
+        "line_total": 104,
         "function_pct": 72.73,
         "function_covered": 8,
         "function_total": 11,
-        "branch_pct": 41.12,
+        "branch_pct": 39.64,
         "branch_covered": 44,
-        "branch_total": 107,
+        "branch_total": 111,
         "report": "Svc/EventManager/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -9490,19 +9166,7 @@
         "report": "Svc/FileDispatcher/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 41,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 6,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 23,
-        "report": "Svc/FileDispatcher/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -9558,7 +9222,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -9764,9 +9428,9 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 70.95,
-        "line_covered": 149,
-        "line_total": 210,
+        "line_pct": 71.09,
+        "line_covered": 150,
+        "line_total": 211,
         "function_pct": 75.0,
         "function_covered": 24,
         "function_total": 32,
@@ -9854,19 +9518,7 @@
         "report": "Svc/FileWorker/coverage/index.html",
         "tier": "gold"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 340,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 15,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 272,
-        "report": "Svc/FileWorker/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 3,
         "by_severity": {
@@ -9922,7 +9574,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "gold",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "bronze"
@@ -10012,19 +9664,7 @@
         "report": "Svc/FprimeDeframer/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 54,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 4,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 49,
-        "report": "Svc/FprimeDeframer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 1,
         "by_severity": {
@@ -10080,7 +9720,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "gold"
@@ -10103,19 +9743,7 @@
         "report": "Svc/FprimeFramer/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 41,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 5,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 41,
-        "report": "Svc/FprimeFramer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -10171,7 +9799,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "silver"
@@ -10195,15 +9823,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 77.19,
-        "line_covered": 44,
-        "line_total": 57,
+        "line_pct": 75.81,
+        "line_covered": 47,
+        "line_total": 62,
         "function_pct": 100.0,
         "function_covered": 7,
         "function_total": 7,
-        "branch_pct": 55.36,
-        "branch_covered": 31,
-        "branch_total": 56,
+        "branch_pct": 58.33,
+        "branch_covered": 35,
+        "branch_total": 60,
         "report": "Svc/FprimeRouter/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -10285,19 +9913,7 @@
         "report": "Svc/FpySequencer/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 2292,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 219,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 2076,
-        "report": "Svc/FpySequencer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 17,
         "by_severity": {
@@ -10353,7 +9969,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "bronze"
@@ -10377,12 +9993,12 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 62.03,
+        "line_pct": 60.73,
         "line_covered": 116,
-        "line_total": 187,
-        "function_pct": 81.82,
+        "line_total": 191,
+        "function_pct": 75.0,
         "function_covered": 9,
-        "function_total": 11,
+        "function_total": 12,
         "branch_pct": 49.21,
         "branch_covered": 62,
         "branch_total": 126,
@@ -10638,15 +10254,15 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 83.72,
-        "line_covered": 36,
-        "line_total": 43,
+        "line_pct": 82.22,
+        "line_covered": 37,
+        "line_total": 45,
         "function_pct": 100.0,
         "function_covered": 4,
         "function_total": 4,
-        "branch_pct": 56.67,
-        "branch_covered": 17,
-        "branch_total": 30,
+        "branch_pct": 56.25,
+        "branch_covered": 18,
+        "branch_total": 32,
         "report": "Svc/LinuxTimer/int-coverage/index.html",
         "tier": "silver"
       },
@@ -10728,19 +10344,7 @@
         "report": "Svc/OsTime/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 50,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 6,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 39,
-        "report": "Svc/OsTime/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -10796,7 +10400,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "silver"
@@ -10819,19 +10423,7 @@
         "report": "Svc/PassThroughRouter/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 9,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 4,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 2,
-        "report": "Svc/PassThroughRouter/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -10887,7 +10479,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -11001,19 +10593,7 @@
         "report": "Svc/PassiveRateGroup/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 67,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 7,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 48,
-        "report": "Svc/PassiveRateGroup/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 4,
         "by_severity": {
@@ -11069,7 +10649,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "silver"
@@ -11092,19 +10672,7 @@
         "report": "Svc/PolyDb/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 17,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 4,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 16,
-        "report": "Svc/PolyDb/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 6,
         "by_severity": {
@@ -11160,7 +10728,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "silver"
@@ -11184,9 +10752,9 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 61.54,
-        "line_covered": 8,
-        "line_total": 13,
+        "line_pct": 64.29,
+        "line_covered": 9,
+        "line_total": 14,
         "function_pct": 75.0,
         "function_covered": 3,
         "function_total": 4,
@@ -11275,15 +10843,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 52.6,
-        "line_covered": 172,
-        "line_total": 327,
-        "function_pct": 90.0,
-        "function_covered": 18,
-        "function_total": 20,
-        "branch_pct": 37.27,
-        "branch_covered": 120,
-        "branch_total": 322,
+        "line_pct": 47.74,
+        "line_covered": 169,
+        "line_total": 354,
+        "function_pct": 77.27,
+        "function_covered": 17,
+        "function_total": 22,
+        "branch_pct": 36.41,
+        "branch_covered": 130,
+        "branch_total": 357,
         "report": "Svc/PrmDb/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -11523,19 +11091,7 @@
         "report": "Svc/SeqDispatcher/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 106,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 12,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 109,
-        "report": "Svc/SeqDispatcher/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 1,
         "by_severity": {
@@ -11591,7 +11147,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "silver",
         "checks": "bronze",
         "sdd": "bronze"
@@ -11614,19 +11170,7 @@
         "report": "Svc/StaticMemory/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 20,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 4,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 2,
-        "report": "Svc/StaticMemory/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 0,
         "by_severity": {
@@ -11682,7 +11226,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "platinum",
         "checks": "bronze",
         "sdd": "bronze"
@@ -12466,19 +12010,7 @@
         "report": "Svc/TimeConverter/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 114,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 14,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 120,
-        "report": "Svc/TimeConverter/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 3,
         "by_severity": {
@@ -12534,7 +12066,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "platinum"
@@ -12558,15 +12090,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 63.74,
+        "line_pct": 61.38,
         "line_covered": 116,
-        "line_total": 182,
-        "function_pct": 85.71,
+        "line_total": 189,
+        "function_pct": 75.0,
         "function_covered": 6,
-        "function_total": 7,
-        "branch_pct": 49.58,
-        "branch_covered": 59,
-        "branch_total": 119,
+        "function_total": 8,
+        "branch_pct": 49.59,
+        "branch_covered": 60,
+        "branch_total": 121,
         "report": "Svc/TlmChan/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -12648,19 +12180,7 @@
         "report": "Svc/TlmPacketizer/coverage/index.html",
         "tier": "platinum"
       },
-      "int": {
-        "line_pct": 0.0,
-        "line_covered": 0,
-        "line_total": 468,
-        "function_pct": 0.0,
-        "function_covered": 0,
-        "function_total": 34,
-        "branch_pct": 0.0,
-        "branch_covered": 0,
-        "branch_total": 462,
-        "report": "Svc/TlmPacketizer/int-coverage/index.html",
-        "tier": "bronze"
-      },
+      "int": null,
       "codeql": {
         "findings": 12,
         "by_severity": {
@@ -12716,7 +12236,7 @@
       "tiers": {
         "overall": "bronze",
         "ut": "platinum",
-        "int": "bronze",
+        "int": null,
         "codeql": "bronze",
         "checks": "bronze",
         "sdd": "gold"
@@ -12831,15 +12351,15 @@
         "tier": "bronze"
       },
       "int": {
-        "line_pct": 20.35,
+        "line_pct": 14.64,
         "line_covered": 35,
-        "line_total": 172,
+        "line_total": 239,
         "function_pct": 50.0,
         "function_covered": 7,
         "function_total": 14,
-        "branch_pct": 16.9,
+        "branch_pct": 11.32,
         "branch_covered": 24,
-        "branch_total": 142,
+        "branch_total": 212,
         "report": "Svc/Version/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -12922,15 +12442,15 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 14.31,
-        "line_covered": 204,
-        "line_total": 1426,
-        "function_pct": 14.38,
-        "function_covered": 23,
-        "function_total": 160,
-        "branch_pct": 10.62,
-        "branch_covered": 88,
-        "branch_total": 829,
+        "line_pct": 14.06,
+        "line_covered": 225,
+        "line_total": 1600,
+        "function_pct": 14.29,
+        "function_covered": 24,
+        "function_total": 168,
+        "branch_pct": 9.86,
+        "branch_covered": 94,
+        "branch_total": 953,
         "report": "Svc/WasmSequencer/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -13001,15 +12521,15 @@
       "has_coverage": false,
       "ut": null,
       "int": {
-        "line_pct": 76.27,
-        "line_covered": 90,
-        "line_total": 118,
+        "line_pct": 76.56,
+        "line_covered": 98,
+        "line_total": 128,
         "function_pct": 71.43,
         "function_covered": 5,
         "function_total": 7,
-        "branch_pct": 59.31,
-        "branch_covered": 86,
-        "branch_total": 145,
+        "branch_pct": 59.86,
+        "branch_covered": 88,
+        "branch_total": 147,
         "report": "TestDeploymentsProject/Ref/DpDemo/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -13080,14 +12600,14 @@
       "has_coverage": false,
       "ut": null,
       "int": {
-        "line_pct": 46.1,
-        "line_covered": 71,
-        "line_total": 154,
+        "line_pct": 49.06,
+        "line_covered": 78,
+        "line_total": 159,
         "function_pct": 60.0,
         "function_covered": 6,
         "function_total": 10,
-        "branch_pct": 43.12,
-        "branch_covered": 47,
+        "branch_pct": 45.87,
+        "branch_covered": 50,
         "branch_total": 109,
         "report": "TestDeploymentsProject/Ref/SignalGen/int-coverage/index.html",
         "tier": "bronze"
@@ -13159,15 +12679,15 @@
       "has_coverage": false,
       "ut": null,
       "int": {
-        "line_pct": 45.91,
-        "line_covered": 3306,
-        "line_total": 7201,
-        "function_pct": 59.54,
-        "function_covered": 337,
-        "function_total": 566,
-        "branch_pct": 34.3,
-        "branch_covered": 531,
-        "branch_total": 1548,
+        "line_pct": 44.58,
+        "line_covered": 2959,
+        "line_total": 6637,
+        "function_pct": 57.75,
+        "function_covered": 298,
+        "function_total": 516,
+        "branch_pct": 33.38,
+        "branch_covered": 478,
+        "branch_total": 1432,
         "report": "TestDeploymentsProject/Ref/Top/int-coverage/index.html",
         "tier": "bronze"
       },
@@ -13590,15 +13110,15 @@
       "has_coverage": false,
       "ut": null,
       "int": {
-        "line_pct": 46.08,
-        "line_covered": 3599,
-        "line_total": 7810,
-        "function_pct": 59.14,
-        "function_covered": 372,
-        "function_total": 629,
-        "branch_pct": 35.68,
-        "branch_covered": 726,
-        "branch_total": 2035,
+        "line_pct": 44.92,
+        "line_covered": 3186,
+        "line_total": 7092,
+        "function_pct": 57.19,
+        "function_covered": 318,
+        "function_total": 556,
+        "branch_pct": 34.96,
+        "branch_covered": 639,
+        "branch_total": 1828,
         "report": "cmake/test/data/TestConfigDeployment/int-coverage/index.html",
         "tier": "bronze"
       },

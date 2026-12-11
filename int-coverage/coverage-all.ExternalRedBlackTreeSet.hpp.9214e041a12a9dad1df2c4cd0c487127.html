@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-11-03 22:10:14</td>
+      <td>2026-12-11 22:09:33</td>
     </tr>
   </table>
 </div>
@@ -71,14 +71,14 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l51">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::ExternalRedBlackTreeSet(Fw::RedBlackTreeSetOrMapImpl&lt;Svc::DpCatalog::DpStateEntry, Fw::Nil&gt;::Node*, unsigned long*, unsigned long) (line 51)</a></td><td>called 1 time</td><td>62.0%</td></tr>
-    <tr><td><a href="#l90">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::begin() const (line 90)</a></td><td>called 19 times</td><td>75.0%</td></tr>
-    <tr><td><a href="#l93">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::clear() (line 93)</a></td><td>called 4 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l97">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::end() const (line 97)</a></td><td>called 26 times</td><td>75.0%</td></tr>
+    <tr><td><a href="#l90">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::begin() const (line 90)</a></td><td>called 27 times</td><td>75.0%</td></tr>
+    <tr><td><a href="#l93">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::clear() (line 93)</a></td><td>called 8 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l97">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::end() const (line 97)</a></td><td>called 44 times</td><td>75.0%</td></tr>
     <tr><td><a href="#l101">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::find(Svc::DpCatalog::DpStateEntry const&amp;) const (line 101)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l109">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::getCapacity() const (line 109)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l113">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::getSize() const (line 113)</a></td><td>called 14 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l117">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::insert(Svc::DpCatalog::DpStateEntry const&amp;) (line 117)</a></td><td>called 5 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l124">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::remove(Svc::DpCatalog::DpStateEntry const&amp;) (line 124)</a></td><td>called 5 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l113">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::getSize() const (line 113)</a></td><td>called 19 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l117">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::insert(Svc::DpCatalog::DpStateEntry const&amp;) (line 117)</a></td><td>called 10 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l124">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::remove(Svc::DpCatalog::DpStateEntry const&amp;) (line 124)</a></td><td>called 6 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l133">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::setStorage(Fw::RedBlackTreeSetOrMapImpl&lt;Svc::DpCatalog::DpStateEntry, Fw::Nil&gt;::Node*, unsigned long*, unsigned long) (line 133)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l73">Fw::ExternalRedBlackTreeSet&lt;Svc::DpCatalog::DpStateEntry&gt;::~ExternalRedBlackTreeSet() (line 73)</a></td><td>called 1 time</td><td>100.0%</td></tr>
   </table>
@@ -735,12 +735,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 19 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 19 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 27 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 27 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">19</td>
+      <td class="linecount coveredLine">27</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">ConstIterator</span><span class="w"> </span><span class="n">begin</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ConstIterator</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_impl</span><span class="p">.</span><span class="n">begin</span><span class="p">());</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -761,7 +761,7 @@
       <td class="lineno"><a id="l93" href="#l93">93</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">8</td>
       <td class="src coveredLine"><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">clear</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_impl</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -791,12 +791,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 26 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 26 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 44 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 44 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">26</td>
+      <td class="linecount coveredLine">44</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">ConstIterator</span><span class="w"> </span><span class="n">end</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="n">ConstIterator</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_impl</span><span class="p">.</span><span class="n">end</span><span class="p">());</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -908,7 +908,7 @@
       <td class="lineno"><a id="l113" href="#l113">113</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14</td>
+      <td class="linecount coveredLine">19</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">getSize</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_impl</span><span class="p">.</span><span class="n">getSize</span><span class="p">();</span><span class="w"> </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -936,7 +936,7 @@
       <td class="lineno"><a id="l117" href="#l117">117</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Success</span><span class="w"> </span><span class="n">insert</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">T</span><span class="o">&amp;</span><span class="w"> </span><span class="n">element</span><span class="w">  </span><span class="c1">//!&lt; The element</span></td>
     </tr>
     <tr class="source-line">
@@ -952,11 +952,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 10 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">10</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_impl</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="n">Nil</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
@@ -991,7 +991,7 @@
       <td class="lineno"><a id="l124" href="#l124">124</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5</td>
+      <td class="linecount coveredLine">6</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Success</span><span class="w"> </span><span class="n">remove</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">T</span><span class="o">&amp;</span><span class="w"> </span><span class="n">element</span><span class="w">  </span><span class="c1">//!&lt; The element</span></td>
     </tr>
     <tr class="source-line">
@@ -1014,11 +1014,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 6 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">10</td>
+      <td class="linecount coveredLine">12</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_impl</span><span class="p">.</span><span class="n">remove</span><span class="p">(</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="n">nil</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
