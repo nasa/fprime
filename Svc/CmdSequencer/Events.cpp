@@ -62,7 +62,6 @@ void CmdSequencerComponentImpl::Sequence::Events ::recordMismatch(const U32 numR
     Fw::LogStringArg& logFileName = this->m_sequence.getLogFileName();
     CmdSequencerComponentImpl& component = this->m_sequence.m_component;
     component.log_WARNING_HI_CS_RecordMismatch(logFileName, numRecords, extraBytes);
-    // TODO: Should this be an error?
 }
 
 void CmdSequencerComponentImpl::Sequence::Events ::timeBaseMismatch(const TimeBase currTimeBase,

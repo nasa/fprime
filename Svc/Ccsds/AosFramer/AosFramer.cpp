@@ -280,7 +280,6 @@ void AosFramer ::pack_pad_send(Fw::Buffer& data, const ComCfg::FrameContext& con
     AosVc& currentVc = this->get_vc_struct(context);
 
     // Pack with idle packets if sendNow and not full already
-    // TODO: Add configurable time elapsed & buffer remaining based idle packing
     if (context.get_sendNow()) {
         // Compute some sizes to check if we've got space left to pad
         const FwSizeType min_size = get_min_size();
@@ -417,7 +416,7 @@ void AosFramer ::fill_with_idle_packet(AosVc& vc, const ComCfg::FrameContext& co
 
     // EPP-only idle fill is not yet supported; configure() requires the SPP bit
     if (vc.idle_packet_types & PvnBitfield::EPP_MASK) {
-        // TODO: Serialize an EPP of the right size once EPP idle is supported
+        // No EPP idle packet is written (nasa/fprime#5881)
     }
     // While we are using only SPP, we have to comply w/ the min SPP packet size
     // We'll stripe this packet onto the next frame of this VC if we have to
