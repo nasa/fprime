@@ -328,6 +328,39 @@ void TlmChanTester::runProcGuard() {
 // Handlers for typed from ports
 // ----------------------------------------------------------------------
 
+void TlmChanTester::runProcCapLimits() {
+    // Like runProcGuard, this needs a per-run cap below the bucket count: the capped test executable
+    if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
+        printf("SKIP: TLMCHAN_MAX_ENTRIES_PER_RUN (%u) >= TLMCHAN_HASH_BUCKETS (%u); run by the capped test\n",
+               static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN), static_cast<unsigned>(TLMCHAN_HASH_BUCKETS));
+        return;
+    }
+    const U32 cap = TLMCHAN_MAX_ENTRIES_PER_RUN;
+    const FwChanIdType appPackets = static_cast<FwChanIdType>(INTEGER_DIVISION_ROUNDED_UP(cap, CHANS_PER_COMBUFFER));
+
+    // Exactly the cap: every entry is sent and the guard does not fire
+    this->clearBuffs();
+    for (U32 n = 0; n < cap; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    ASSERT_EQ(0u, this->component.m_procCapCount);
+    ASSERT_EQ(appPackets, this->m_numBuffs);
+    ASSERT_EVENTS_SIZE(0);
+
+    // One past the cap: one entry is deferred and the guard fires once
+    this->clearBuffs();
+    for (U32 n = 0; n < cap + 1; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n + 1);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    ASSERT_EQ(1u, this->component.m_procCapCount);
+    ASSERT_EQ(appPackets, this->m_numBuffs);
+    this->checkGuardEvent(1u, 1u);
+}
+
 void TlmChanTester::runBucketPoolExhaustion() {
     Fw::TlmBuffer buff;
     Fw::Time timeTag;

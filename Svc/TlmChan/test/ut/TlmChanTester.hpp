@@ -48,6 +48,7 @@ class TlmChanTester : public TlmChanGTestBase {
     //! m_procCapCount increments cumulatively across successive capped invocations,
     //! and that the event stops at its throttle until CLEAR_EVENT_THROTTLE.
     void runProcGuard();
+    void runProcCapLimits();
 
     //! Verify that exhausting the hash-bucket pool drops the new channel with a
     //! TlmChanBucketPoolExhausted WARNING_HI event instead of asserting.

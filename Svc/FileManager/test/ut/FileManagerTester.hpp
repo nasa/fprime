@@ -132,6 +132,18 @@ class FileManagerTester : public FileManagerGTestBase {
     //! Reject a data product request with an invalid offset range
     void generateDpInvalidRange();
 
+    //! A chunk size of GENERATE_DP_MAX_CHUNK_SIZE is used as given and one past it is clamped
+    void generateDpChunkSizeLimits();
+
+    //! A begin offset equal to the end offset is rejected and one byte below it is accepted
+    void generateDpBeginAtEnd();
+
+    //! Each schedIn call emits exactly CHUNKS_PER_RATE_TICK chunks
+    void generateDpChunksPerTick();
+
+    //! Each schedIn call lists exactly FILES_PER_RATE_TICK directory entries
+    void listDirectoryFilesPerTick();
+
     //! Report a data product container allocation failure without failing the command
     void generateDpBufferFailure();
 
@@ -249,7 +261,8 @@ class FileManagerTester : public FileManagerGTestBase {
     void resetDpState();
 
     //! Backing store for the data product container handed to the component
-    U8 m_dpContainerData[FW_COM_BUFFER_MAX_SIZE] = {};
+    //! Sized to hold a chunk of GENERATE_DP_MAX_CHUNK_SIZE bytes with its records and header
+    U8 m_dpContainerData[FileManagerConfig::GENERATE_DP_MAX_CHUNK_SIZE + FW_COM_BUFFER_MAX_SIZE] = {};
 
     //! Buffer wrapping m_dpContainerData
     Fw::Buffer m_dpContainerBuffer;

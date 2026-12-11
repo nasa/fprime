@@ -133,6 +133,17 @@ void BufferRepeaterTester ::testUndersizedAllocation() {
     m_initial_buffer.set(nullptr, 0);
 }
 
+void BufferRepeaterTester ::testResponsePastLimit() {
+    // One past the last valid response: the configuration is rejected when the first buffer arrives
+    this->component.configure(BufferRepeater::NUM_BUFFER_REPEATER_FAILURE_OPTIONS);
+    U8 data[1] = {0};
+    m_initial_buffer.set(data, sizeof(data));
+
+    ASSERT_DEATH_IF_SUPPORTED(invoke_to_portIn(0, m_initial_buffer), "BufferRepeater.cpp");
+    ASSERT_from_portOut_SIZE(0);
+    ASSERT_from_allocate_SIZE(0);
+}
+
 void BufferRepeaterTester ::testEmptyBuffer() {
     const FwIndexType numPorts = this->component.getNum_portOut_OutputPorts();
     this->component.configure(BufferRepeater::FATAL_ON_OUT_OF_MEMORY);

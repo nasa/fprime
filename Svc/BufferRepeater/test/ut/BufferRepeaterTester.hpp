@@ -53,6 +53,10 @@ class BufferRepeaterTester : public BufferRepeaterGTestBase {
     //!
     void testEmptyBuffer();
 
+    //! Test a failure response one past the last valid option
+    //!
+    void testResponsePastLimit();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for serial from ports

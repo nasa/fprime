@@ -90,6 +90,13 @@ void PosixUartDriverTester ::testInvalidBaudRate(I32 baud) {
         "Assert: .*PosixUartDriver");
 }
 
+void PosixUartDriverTester ::testParity(PosixUartDriver::UartParity parity) {
+    this->createPseudoTerminal();
+    // The open succeeds. The resulting parity bits are not checked: a pseudo-terminal forces 8 data
+    // bits without parity whatever is requested.
+    this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW, parity);
+}
+
 void PosixUartDriverTester ::testInvalidParity() {
     this->createPseudoTerminal();
     ASSERT_DEATH_IF_SUPPORTED(
@@ -191,7 +198,17 @@ void PosixUartDriverTester ::testOpenNotATerminal() {
     const int fd = ::open(device, O_RDWR | O_CREAT | O_TRUNC, 0600);
     ASSERT_NE(fd, -1) << strerror(errno);
     (void)::close(fd);
-    this->checkOpenError(device, ENOTTY);
+    // The device opens but refuses the terminal configuration
+    this->clearHistory();
+    ASSERT_FALSE(this->component.open(device, PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW,
+                                      PosixUartDriver::PARITY_NONE, DEFAULT_ALLOCATION_SIZE));
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_ConfigError_SIZE(1);
+    ASSERT_EVENTS_ConfigError(0, device, ENOTTY);
+    ASSERT_from_ready_SIZE(0);
+    // The driver stays closed: sends are refused
+    U8 data[] = {1};
+    this->sendData(data, sizeof(data), ByteStreamStatus::OTHER_ERROR);
     ASSERT_EQ(::remove(device), 0) << strerror(errno);
 }
 

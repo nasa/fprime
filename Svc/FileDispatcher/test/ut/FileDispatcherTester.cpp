@@ -14,11 +14,18 @@ namespace Svc {
 // Construction and destruction
 // ----------------------------------------------------------------------
 
-FileDispatcherTester ::FileDispatcherTester()
+FileDispatcherTester ::FileDispatcherTester(bool connectDispatchPorts)
     : FileDispatcherGTestBase("FileDispatcherTester", FileDispatcherTester::MAX_HISTORY_SIZE),
       component("FileDispatcher") {
     this->initComponents();
-    this->connectPorts();
+    if (connectDispatchPorts) {
+        this->connectPorts();
+    } else {
+        // Everything the announce path needs except the fileDispatch output ports
+        this->component.set_logOut_OutputPort(0, this->get_from_logOut(0));
+        this->component.set_timeCaller_OutputPort(0, this->get_from_timeCaller(0));
+        this->connect_to_fileAnnounceRecv(0, this->component.get_fileAnnounceRecv_InputPort(0));
+    }
 }
 
 FileDispatcherTester ::~FileDispatcherTester() {
@@ -230,6 +237,71 @@ void FileDispatcherTester ::dispatchAllCmdEnabledTest() {
         ASSERT_from_fileDispatch_SIZE(1);
         ASSERT_from_fileDispatch(0, testFileName);
     }
+}
+
+void FileDispatcherTester ::configureEntriesPastLimitTest() {
+    Svc::FileDispatcherTable table;
+    this->populateTable(table, true);
+    // The full table was accepted; one entry more is rejected
+    table.numEntries = Svc::FileDispatcherCfg::FILE_DISPATCHER_MAX_TABLE_SIZE + 1;
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher.cpp");
+}
+
+void FileDispatcherTester ::configurePortLimitsTest() {
+    Svc::FileDispatcherTable table;
+    table.numEntries = 1;
+    table.entries[0].enabled = true;
+    table.entries[0].fileExt = ".last";
+    // Last valid port
+    const FwIndexType lastPort = Svc::FileDispatcherCfg::FileDispatchPort::MAX_FILE_DISPATCH_PORTS - 1;
+    table.entries[0].port = static_cast<Svc::FileDispatcherCfg::FileDispatchPort::T>(lastPort);
+    this->component.configure(table);
+    Fw::String testFileName("afile.last");
+    this->invoke_to_fileAnnounceRecv(0, testFileName);
+    this->component.doDispatch();
+    ASSERT_from_fileDispatch_SIZE(1);
+    ASSERT_from_fileDispatch(0, testFileName);
+    ASSERT_EVENTS_FileDispatched_SIZE(1);
+    ASSERT_EVENTS_FileDispatched(0, testFileName.toChar(), table.entries[0].port);
+    // One past: the sentinel is not a port
+    table.entries[0].port = Svc::FileDispatcherCfg::FileDispatchPort::MAX_FILE_DISPATCH_PORTS;
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher.cpp");
+}
+
+void FileDispatcherTester ::configureExtensionLimitsTest() {
+    Svc::FileDispatcherTable table;
+    table.numEntries = 1;
+    table.entries[0].enabled = true;
+    table.entries[0].port = Svc::FileDispatcherCfg::FileDispatchPort::SEQUENCE_FILE_PORT;
+    // Shortest valid extension: one character
+    table.entries[0].fileExt = "x";
+    this->component.configure(table);
+    Fw::String testFileName("afile.x");
+    this->invoke_to_fileAnnounceRecv(0, testFileName);
+    this->component.doDispatch();
+    ASSERT_from_fileDispatch_SIZE(1);
+    ASSERT_from_fileDispatch(0, testFileName);
+    // One below: an empty extension
+    table.entries[0].fileExt = "";
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher.cpp");
+}
+
+void FileDispatcherTester ::notConnectedThrottleTest() {
+    static const U32 THROTTLE = 5;
+    Svc::FileDispatcherTable table;
+    this->populateTable(table, true);
+    Fw::String testFileName("afile.file0");
+
+    // The event is emitted up to the throttle and not once more
+    for (U32 i = 1; i <= THROTTLE + 1; i++) {
+        this->invoke_to_fileAnnounceRecv(0, testFileName);
+        this->component.doDispatch();
+        ASSERT_EVENTS_FileDispatchPortNotConnected_SIZE(FW_MIN(i, THROTTLE));
+    }
+    ASSERT_EVENTS_FileDispatchPortNotConnected(THROTTLE - 1, testFileName.toChar(),
+                                               Svc::FileDispatcherCfg::FileDispatchPort::SEQUENCE_FILE_PORT);
+    ASSERT_EVENTS_SIZE(THROTTLE);
+    ASSERT_from_fileDispatch_SIZE(0);
 }
 
 void FileDispatcherTester::dispatchPingTest() {

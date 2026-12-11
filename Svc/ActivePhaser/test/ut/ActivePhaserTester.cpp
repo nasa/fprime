@@ -336,6 +336,64 @@ void ActivePhaserTester ::test_port_past_limit() {
     ASSERT_EQ(component.m_state.used, 0U);
 }
 
+void ActivePhaserTester ::test_children_at_limit() {
+    const U32 maxChildren = ActivePhaser::MAX_CHILDREN;
+    m_cycle = maxChildren;
+    component.configure(m_cycle);
+    // MAX_CHILDREN one-tick children fill the table and the cycle
+    for (U32 i = 0; i < maxChildren; i++) {
+        component.register_phased(0, 1);
+    }
+    ASSERT_EQ(component.m_state.used, maxChildren);
+    ASSERT_EQ(component.m_state.entries[maxChildren - 1].start, maxChildren - 1);
+}
+
+void ActivePhaserTester ::test_children_past_limit() {
+    const U32 maxChildren = ActivePhaser::MAX_CHILDREN;
+    // Twice the table size, so that only the table limit can reject the registration
+    m_cycle = 2 * maxChildren;
+    component.configure(m_cycle);
+    for (U32 i = 0; i < maxChildren; i++) {
+        component.register_phased(0, 1);
+    }
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, 1), "ActivePhaser.cpp");
+    ASSERT_EQ(component.m_state.used, maxChildren);
+}
+
+void ActivePhaserTester ::test_start_at_limit() {
+    const U32 length = 10;
+    m_cycle = 100;
+    component.configure(m_cycle);
+    // The latest accepted start leaves exactly the length before the end of the cycle
+    component.register_phased(0, length, m_cycle - length);
+    ASSERT_EQ(component.m_state.used, 1U);
+    ASSERT_EQ(component.m_state.entries[0].start, m_cycle - length);
+}
+
+void ActivePhaserTester ::test_start_past_limit() {
+    const U32 length = 10;
+    m_cycle = 100;
+    component.configure(m_cycle);
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, length, m_cycle - length + 1), "ActivePhaser.cpp");
+    ASSERT_EQ(component.m_state.used, 0U);
+}
+
+void ActivePhaserTester ::test_context_at_limit() {
+    m_cycle = 100;
+    component.configure(m_cycle);
+    // The smallest accepted user context is one more than the cycle
+    component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle + 1);
+    ASSERT_EQ(component.m_state.used, 1U);
+    ASSERT_EQ(component.m_state.entries[0].context, 1U);
+}
+
+void ActivePhaserTester ::test_context_past_limit() {
+    m_cycle = 100;
+    component.configure(m_cycle);
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle), "ActivePhaser.cpp");
+    ASSERT_EQ(component.m_state.used, 0U);
+}
+
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------

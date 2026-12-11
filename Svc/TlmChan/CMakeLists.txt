@@ -29,3 +29,22 @@ register_fprime_ut(
   DEPENDS
     STest
 )
+
+# The same tests against a per-run cap below the bucket count, which the default configuration
+# cannot reach. The component is compiled into the test so that it sees the test configuration.
+register_fprime_ut(Svc_TlmChan_capped_ut_exe
+  AUTOCODER_INPUTS
+    "${CMAKE_CURRENT_LIST_DIR}/TlmChan.fpp"
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/TlmChan.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/TlmChanMain.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/TlmChanTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/TlmChanHashTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/TlmChanWhiteBoxTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Chan.cpp"
+  DEPENDS
+    STest
+)
+if (TARGET Svc_TlmChan_capped_ut_exe)
+    target_include_directories(Svc_TlmChan_capped_ut_exe BEFORE PRIVATE "${CMAKE_CURRENT_LIST_DIR}/test/ut/capped")
+endif()

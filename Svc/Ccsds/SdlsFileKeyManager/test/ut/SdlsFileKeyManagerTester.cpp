@@ -121,6 +121,32 @@ void SdlsFileKeyManagerTester ::testKeySizePastLimits() {
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_keyGet(0, TEST_SA_INDEX, key), "SdlsFileKeyManager.cpp");
 }
 
+void SdlsFileKeyManagerTester ::testPathLengthLimits() {
+    this->clearHistory();
+    const FwSizeType capacity = Fw::FileNameString::STRING_SIZE + 1;
+    const FwSizeType keySize = 1;
+    // One character more than the longest path the component can store, plus the terminator
+    char path[Fw::FileNameString::STRING_SIZE + 2];
+    (void)::memset(path, 'k', sizeof(path));
+
+    // Longest path that is stored without truncation: the key is read back through it
+    path[capacity - 1] = '\0';
+    this->writeKeyFile(path, keySize);
+    this->component.configure(path, keySize);
+    SdlsKeyBuffer key;
+    const SdlsStatus status = this->invoke_to_keyGet(0, TEST_SA_INDEX, key);
+    (void)Os::FileSystem::removeFile(path);
+    ASSERT_EQ(status, SdlsStatus::SUCCESS);
+    ASSERT_EQ(key.getSize(), keySize);
+    ASSERT_EQ(key.getBuffAddr()[0], this->m_keyData[0]);
+    ASSERT_EVENTS_SIZE(0);
+
+    // One character more would be truncated
+    path[capacity - 1] = 'k';
+    path[capacity] = '\0';
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(path, keySize), "SdlsFileKeyManager.cpp");
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------

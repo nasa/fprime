@@ -17,6 +17,8 @@ namespace Ccsds {
 
 //! Largest packet data field, in bytes
 static const FwSizeType MAX_PACKET_DATA_SIZE = std::numeric_limits<U16>::max();
+//! Largest APID that fits the 11-bit APID field
+static const U16 MAX_APID = SpacePacketSubfields::ApidMask;
 //! Payload one byte past the largest packet data field
 static U8 s_largePayload[MAX_PACKET_DATA_SIZE + 1];
 //! Frame storage for the large payload
@@ -240,6 +242,28 @@ void SpacePacketFramerTester ::testDataSizePastLimits() {
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, empty, context), "SpacePacketFramer.cpp");
     Fw::Buffer tooLarge(s_largePayload, MAX_PACKET_DATA_SIZE + 1);
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, tooLarge, context), "SpacePacketFramer.cpp");
+    ASSERT_from_dataOut_SIZE(0);
+}
+
+void SpacePacketFramerTester ::testApidLimits() {
+    U8 payload[] = {0xAB};
+    Fw::Buffer data(payload, sizeof(payload));
+    ComCfg::FrameContext context;
+    this->m_nextSeqCount = 0;
+
+    // Largest APID that fits the 11-bit field
+    context.set_apid(static_cast<ComCfg::Apid::T>(MAX_APID));
+    this->invoke_to_dataIn(0, data, context);
+    ASSERT_from_dataOut_SIZE(1);
+    Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+    SpacePacketHeader header;
+    ASSERT_EQ(outBuffer.getDeserializer().deserializeTo(header), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(header.get_packetIdentification() & MAX_APID, MAX_APID);
+
+    // One past the field
+    this->clearHistory();
+    context.set_apid(static_cast<ComCfg::Apid::T>(MAX_APID + 1));
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, data, context), "SpacePacketFramer.cpp");
     ASSERT_from_dataOut_SIZE(0);
 }
 
