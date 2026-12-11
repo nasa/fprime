@@ -96,7 +96,10 @@ void Version ::ENABLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, const Svc::Ver
 
 // Command handler to event versions
 void Version ::VERSION_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, const Svc::VersionType& version_type) {
-    FW_ASSERT(version_type.isValid(), version_type.e);
+    if (!version_type.isValid()) {
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
+        return;
+    }
 
     switch (version_type) {
         case (Svc::VersionType::PROJECT):

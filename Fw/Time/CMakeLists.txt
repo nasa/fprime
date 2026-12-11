@@ -13,6 +13,7 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/TimeInterval.cpp"
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/Time.hpp"
+    "${CMAKE_CURRENT_LIST_DIR}/TimeConstants.hpp"
     "${CMAKE_CURRENT_LIST_DIR}/TimeInterval.hpp"
 )
 ### UTs ###

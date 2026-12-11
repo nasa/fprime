@@ -67,7 +67,8 @@ Fw::Success FpySequencer::sendCmd(FwOpcodeType opcode, const U8* argBuf, FwSizeT
     // somewhere else in the file.
     // if we put this uid in the context we send to the cmdDisp, we will get it back when the cmd returns
     U32 cmdUid =
-        static_cast<U32>(((this->m_sequencesStarted & 0xFFFF) << 16) | (this->m_statementsDispatched & 0xFFFF));
+        static_cast<U32>(((this->m_sequencesStarted & SeqCmdUid::INDEX_MASK) << SeqCmdUid::SEQUENCE_INDEX_SHIFT) |
+                         (this->m_statementsDispatched & SeqCmdUid::INDEX_MASK));
 
     this->cmdOut_out(0, cmdBuf, cmdUid);
 
@@ -448,7 +449,7 @@ Signal FpySequencer::waitRel_directiveHandler(const FpySequencer_WaitRelDirectiv
     U32 uSeconds = this->m_runtime.stack.pop<U32>();
     U32 seconds = this->m_runtime.stack.pop<U32>();
 
-    if (uSeconds >= 1000000) {
+    if (uSeconds >= Fw::TimeConstants::USECONDS_PER_SECOND) {
         error = DirectiveError::INVALID_ARG;
         return Signal::stmtResponse_failure;
     }
@@ -470,7 +471,7 @@ Signal FpySequencer::waitAbs_directiveHandler(const FpySequencer_WaitAbsDirectiv
     FwTimeContextStoreType ctx = this->m_runtime.stack.pop<FwTimeContextStoreType>();
     FwTimeBaseStoreType base = this->m_runtime.stack.pop<FwTimeBaseStoreType>();
 
-    if (uSeconds >= 1000000) {
+    if (uSeconds >= Fw::TimeConstants::USECONDS_PER_SECOND) {
         error = DirectiveError::INVALID_ARG;
         return Signal::stmtResponse_failure;
     }

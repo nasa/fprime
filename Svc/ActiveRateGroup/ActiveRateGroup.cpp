@@ -86,7 +86,7 @@ void ActiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSta
     }
 
     // get rate group execution time
-    U32 cycleTime;
+    U32 cycleTime = 0;
     // Cast to void as the only possible error is overflow, which we can't handle other
     // than capping cycleTime to max value of U32 (which is done in getDiffUsec anyways)
     (void)endTime.getDiffUsec(cycleStart, cycleTime);

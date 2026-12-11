@@ -76,6 +76,8 @@ class SignalGen final : public SignalGenComponentBase {
     // DP cleanup helper
     void cleanupAndSendDp();
 
+    static constexpr U32 DEFAULT_SAMPLE_FREQUENCY_HZ = 25;
+
     // Member variables
     U32 sampleFrequency;
     U32 signalFrequency;

@@ -139,6 +139,7 @@ void GenericHub::fromBufferDriver_handler(const FwIndexType portNum, Fw::Buffer&
             // Confirm that the port is valid and connected before calling out
             if (port < this->getNum_serialOut_OutputPorts() &&
                 this->isConnected_serialOut_OutputPort(static_cast<FwIndexType>(port))) {
+                // NOLINTNEXTLINE(fprime-checking-return-values): asynchronous hub cannot return a status to the sender
                 serialOut_out(static_cast<FwIndexType>(port), wrapper);
             }
             // Deallocate the existing buffer

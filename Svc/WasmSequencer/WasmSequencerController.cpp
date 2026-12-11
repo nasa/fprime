@@ -253,6 +253,8 @@ struct WasmFileReader {
 
     //! Supply the decoder with the next chunk of the file
     spacewasm_read_result_t readChunk(const U8** outBuf, std::size_t* outLen) {
+        FW_ASSERT(outBuf != nullptr);
+        FW_ASSERT(outLen != nullptr);
         FwSizeType size = 0;
         switch (this->m_state) {
             case State::START:

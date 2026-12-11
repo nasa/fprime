@@ -351,7 +351,8 @@ void PosixUartDriver ::serialReadTaskEntry(void* ptr) {
             status = ByteStreamStatus::OTHER_ERROR;
             comp->recv_out(0, buff, status);
             // to avoid spinning, wait 50 ms
-            (void)Os::Task::delay(Fw::TimeInterval(0, 50000));  // best-effort delay
+            constexpr U32 NO_BUFFER_DELAY_USEC = 50000;
+            (void)Os::Task::delay(Fw::TimeInterval(0, NO_BUFFER_DELAY_USEC));  // best-effort delay
             continue;
         }
 
