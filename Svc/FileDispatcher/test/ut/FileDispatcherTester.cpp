@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "FileDispatcherTester.hpp"
+#include <string>
 
 #include <cstring>
 
@@ -244,7 +245,8 @@ void FileDispatcherTester ::configureEntriesPastLimitTest() {
     this->populateTable(table, true);
     // The full table was accepted; one entry more is rejected
     table.numEntries = Svc::FileDispatcherCfg::FILE_DISPATCHER_MAX_TABLE_SIZE + 1;
-    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher.cpp");
+    // Only the table-size check asserts without arguments: the entry checks report the rejected value
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher\\.cpp:[0-9]+\"\n");
 }
 
 void FileDispatcherTester ::configurePortLimitsTest() {
@@ -265,7 +267,11 @@ void FileDispatcherTester ::configurePortLimitsTest() {
     ASSERT_EVENTS_FileDispatched(0, testFileName.toChar(), table.entries[0].port);
     // One past: the sentinel is not a port
     table.entries[0].port = Svc::FileDispatcherCfg::FileDispatchPort::MAX_FILE_DISPATCH_PORTS;
-    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher.cpp");
+    // The port check reports the rejected port
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table),
+                              "FileDispatcher\\.cpp:[0-9]+\" " +
+                                  std::to_string(Svc::FileDispatcherCfg::FileDispatchPort::MAX_FILE_DISPATCH_PORTS) +
+                                  "\n");
 }
 
 void FileDispatcherTester ::configureExtensionLimitsTest() {
@@ -283,7 +289,8 @@ void FileDispatcherTester ::configureExtensionLimitsTest() {
     ASSERT_from_fileDispatch(0, testFileName);
     // One below: an empty extension
     table.entries[0].fileExt = "";
-    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher.cpp");
+    // The extension check reports the rejected length
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(table), "FileDispatcher\\.cpp:[0-9]+\" 0\n");
 }
 
 void FileDispatcherTester ::notConnectedThrottleTest() {

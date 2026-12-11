@@ -7,7 +7,7 @@
 
 #include <Fw/Test/UnitTest.hpp>
 #include <algorithm>
-#include <cstring>
+#include <string>
 #include "STest/Random/Random.hpp"
 #include "STest/Scenario/BoundedScenario.hpp"
 #include "STest/Scenario/RandomScenario.hpp"
@@ -262,12 +262,11 @@ void VersionTester::runSlotLimit() {
     // One past the limit: there is no such slot to set or get
     // The enumeration type rejects the value itself, so it is stored directly to reach the component
     Svc::VersionCfg::VersionEnum onePast;
-    // Copied in as bytes: with every slot configured the value has no enumerator to convert from
-    const Svc::VersionCfg::VersionEnum::SerialType onePastValue = NUM_SLOTS;
-    static_assert(sizeof(onePast.e) == sizeof(onePastValue), "Enumeration is stored in its serial type");
-    (void)::memcpy(&onePast.e, &onePastValue, sizeof(onePast.e));
-    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_setVersion(0, onePast, value, status), "Version.cpp");
-    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_getVersion(0, onePast, value, status), "Version.cpp");
+    onePast.e = static_cast<Svc::VersionCfg::VersionEnum::T>(NUM_SLOTS);
+    // Only the slot check reports the rejected identifier as the assert argument
+    const std::string slotAssert = "Version\\.cpp:[0-9]+\" " + std::to_string(NUM_SLOTS) + "\n";
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_setVersion(0, onePast, value, status), slotAssert);
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_getVersion(0, onePast, value, status), slotAssert);
 }
 
 }  // namespace Svc

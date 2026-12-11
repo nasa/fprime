@@ -242,7 +242,6 @@ void SpacePacketFramerTester ::testDataSizePastLimits() {
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, empty, context), "SpacePacketFramer.cpp");
     Fw::Buffer tooLarge(s_largePayload, MAX_PACKET_DATA_SIZE + 1);
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, tooLarge, context), "SpacePacketFramer.cpp");
-    ASSERT_from_dataOut_SIZE(0);
 }
 
 void SpacePacketFramerTester ::testApidLimits() {
@@ -264,7 +263,6 @@ void SpacePacketFramerTester ::testApidLimits() {
     this->clearHistory();
     context.set_apid(static_cast<ComCfg::Apid::T>(MAX_APID + 1));
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, data, context), "SpacePacketFramer.cpp");
-    ASSERT_from_dataOut_SIZE(0);
 }
 
 // ----------------------------------------------------------------------

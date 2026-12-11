@@ -2,23 +2,21 @@
 // \title  TlmChanImplCfg.hpp
 // \brief  Unit-test configuration of TlmChan with a per-run cap below the bucket count
 //
-// The default configuration sets TLMCHAN_MAX_ENTRIES_PER_RUN to TLMCHAN_HASH_BUCKETS, which
-// makes the per-run cap unreachable. This header replaces only that value, for the capped
-// unit-test executable, and takes every other value from the default configuration.
+// A complete configuration for the capped unit-test executable only. The default configuration
+// sets TLMCHAN_MAX_ENTRIES_PER_RUN to TLMCHAN_HASH_BUCKETS, which makes the per-run cap
+// unreachable; here the cap is half the bucket count.
 // ======================================================================
 #ifndef TLMCHAN_CAPPED_IMPL_CFG_HPP_
 #define TLMCHAN_CAPPED_IMPL_CFG_HPP_
 
-// Rename the default cap while the default configuration is read
-#define TLMCHAN_MAX_ENTRIES_PER_RUN TLMCHAN_DEFAULT_MAX_ENTRIES_PER_RUN
-#include <Fw/FPrimeBasicTypes.hpp>
-#include <default/config/TlmChanImplCfg.hpp>
-#undef TLMCHAN_MAX_ENTRIES_PER_RUN
-
 namespace {
 
-//! Per-run cap for the capped unit-test executable
-constexpr U32 TLMCHAN_MAX_ENTRIES_PER_RUN = TLMCHAN_HASH_BUCKETS / 2;
+enum {
+    TLMCHAN_NUM_TLM_HASH_SLOTS = 15,                         //!< Number of slots in the hash table
+    TLMCHAN_HASH_MOD_VALUE = 99,                             //!< The modulo value of the hashing function
+    TLMCHAN_HASH_BUCKETS = 500,                              //!< Buckets assignable to a hash slot
+    TLMCHAN_MAX_ENTRIES_PER_RUN = TLMCHAN_HASH_BUCKETS / 2,  //!< Entries sent per run
+};
 
 }  // namespace
 

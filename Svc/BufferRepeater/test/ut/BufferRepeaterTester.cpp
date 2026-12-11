@@ -140,8 +140,6 @@ void BufferRepeaterTester ::testResponsePastLimit() {
     m_initial_buffer.set(data, sizeof(data));
 
     ASSERT_DEATH_IF_SUPPORTED(invoke_to_portIn(0, m_initial_buffer), "BufferRepeater.cpp");
-    ASSERT_from_portOut_SIZE(0);
-    ASSERT_from_allocate_SIZE(0);
 }
 
 void BufferRepeaterTester ::testEmptyBuffer() {

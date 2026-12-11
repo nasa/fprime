@@ -23,13 +23,6 @@ register_fprime_module(
     version
 )
 
-# The default configuration has 10 version entries, which leaves 22 custom version channels out of
-# reach. The unit-test build of the framework itself uses a configuration with all 32; flight builds
-# and the unit-test builds of projects are unaffected.
-if (BUILD_TESTING AND FPRIME_PROJECT_ROOT STREQUAL FPRIME_FRAMEWORK_PATH)
-    add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/test/ut/config")
-endif()
-
 register_fprime_ut(
   AUTOCODER_INPUTS
     "${CMAKE_CURRENT_LIST_DIR}/Version.fpp"

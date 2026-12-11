@@ -168,13 +168,13 @@ The receive thread can be configured with:
 
 The component generates the following events:
 
-- **OpenError**: UART device open failures
-- **ConfigError**: UART configuration failures
+- **OpenError**: the device could not be opened
+- **ConfigError**: the device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device and the `errno` of the failed call; the device is closed again and `open` returns `false`.
 - **WriteError**: Data transmission errors
 - **ReadError**: Data reception errors
 - **PortOpened**: Successful device configuration
 - **NoBuffers**: Buffer allocation failures
-- **BufferTooSmall**: Insufficient buffer size
+- **BufferTooSmall**: declared in the model but never emitted. The driver reads at most the size of the buffer it allocated, so no buffer can be too small. The event is kept so that the dictionary does not change.
 
 The component reports the following telemetry:
 

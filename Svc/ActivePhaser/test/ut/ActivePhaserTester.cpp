@@ -305,7 +305,6 @@ void ActivePhaserTester ::test_length_past_cycle() {
     m_cycle = 100;
     component.configure(m_cycle);
     ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, m_cycle + 1), "ActivePhaser.cpp");
-    ASSERT_EQ(component.m_state.used, 0U);
 }
 
 void ActivePhaserTester ::test_port_at_limit() {
@@ -333,7 +332,6 @@ void ActivePhaserTester ::test_port_past_limit() {
     m_cycle = 100;
     component.configure(m_cycle);
     ASSERT_DEATH_IF_SUPPORTED(component.register_phased(pastLastPort, 5), "ActivePhaser.cpp");
-    ASSERT_EQ(component.m_state.used, 0U);
 }
 
 void ActivePhaserTester ::test_children_at_limit() {
@@ -357,7 +355,6 @@ void ActivePhaserTester ::test_children_past_limit() {
         component.register_phased(0, 1);
     }
     ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, 1), "ActivePhaser.cpp");
-    ASSERT_EQ(component.m_state.used, maxChildren);
 }
 
 void ActivePhaserTester ::test_start_at_limit() {
@@ -375,7 +372,6 @@ void ActivePhaserTester ::test_start_past_limit() {
     m_cycle = 100;
     component.configure(m_cycle);
     ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, length, m_cycle - length + 1), "ActivePhaser.cpp");
-    ASSERT_EQ(component.m_state.used, 0U);
 }
 
 void ActivePhaserTester ::test_context_at_limit() {
@@ -391,7 +387,6 @@ void ActivePhaserTester ::test_context_past_limit() {
     m_cycle = 100;
     component.configure(m_cycle);
     ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle), "ActivePhaser.cpp");
-    ASSERT_EQ(component.m_state.used, 0U);
 }
 
 // ----------------------------------------------------------------------

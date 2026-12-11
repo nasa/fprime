@@ -2106,7 +2106,10 @@ void TlmPacketizerTester::channelsPastLimitTest() {
     ASSERT_EQ(this->component.m_numChannels, MAX_PACKETIZER_CHANNELS);
     // One distinct channel more has no slot
     fillSizedPacketList(sized, pastChannels, pastChannels);
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1), "Assert");
+    // The channel storage rejects the index one past its last slot. It has the capacity of the channel
+    // map, so it asserts before the map insertion can fail.
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+                              "Array\\.hpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_CHANNELS) + "\n");
 }
 
 void TlmPacketizerTester::omittedChannelsUseNoPoolEntryTest() {

@@ -92,9 +92,14 @@ void PosixUartDriverTester ::testInvalidBaudRate(I32 baud) {
 
 void PosixUartDriverTester ::testParity(PosixUartDriver::UartParity parity) {
     this->createPseudoTerminal();
-    // The open succeeds. The resulting parity bits are not checked: a pseudo-terminal forces 8 data
-    // bits without parity whatever is requested.
     this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW, parity);
+
+    struct termios settings;
+    this->readDeviceSettings(settings);
+    // Odd parity is selected for PARITY_ODD only. Parity enable (PARENB) is not checked: a pseudo-terminal
+    // clears it whatever is requested, so PARITY_EVEN and PARITY_NONE read back alike.
+    const bool oddSelected = (settings.c_cflag & static_cast<tcflag_t>(PARODD)) != 0U;
+    ASSERT_EQ(oddSelected, parity == PosixUartDriver::PARITY_ODD);
 }
 
 void PosixUartDriverTester ::testInvalidParity() {

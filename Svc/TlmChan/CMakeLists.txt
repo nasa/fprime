@@ -47,4 +47,9 @@ register_fprime_ut(Svc_TlmChan_capped_ut_exe
 )
 if (TARGET Svc_TlmChan_capped_ut_exe)
     target_include_directories(Svc_TlmChan_capped_ut_exe BEFORE PRIVATE "${CMAKE_CURRENT_LIST_DIR}/test/ut/capped")
+    # This executable compiles the component and its autocode itself. It must not also link the
+    # component library, which is built with the default configuration.
+    get_target_property(CAPPED_UT_LIBRARIES Svc_TlmChan_capped_ut_exe LINK_LIBRARIES)
+    list(REMOVE_ITEM CAPPED_UT_LIBRARIES Svc_TlmChan)
+    set_property(TARGET Svc_TlmChan_capped_ut_exe PROPERTY LINK_LIBRARIES "${CAPPED_UT_LIBRARIES}")
 endif()
