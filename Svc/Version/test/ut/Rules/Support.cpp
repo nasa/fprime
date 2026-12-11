@@ -260,10 +260,12 @@ void VersionTester::runSlotLimit() {
     this->requestVersion(Svc::VersionType::CUSTOM);
 
     // One past the limit: there is no such slot to set or get
-    // The enumeration type rejects the value itself, so it is stored directly to reach the component
+    // The enumeration type rejects the value itself, so it is stored directly to reach the component.
+    // The cast is in the range of the enumeration for the default slot count only.
     Svc::VersionCfg::VersionEnum onePast;
     onePast.e = static_cast<Svc::VersionCfg::VersionEnum::T>(NUM_SLOTS);
-    // Only the slot check reports the rejected identifier as the assert argument
+    // The component guards the slot with a validity assert followed by a range assert. Both report the
+    // rejected identifier, and the validity assert fires first: the test covers the pair, not each one.
     const std::string slotAssert = "Version\\.cpp:[0-9]+\" " + std::to_string(NUM_SLOTS) + "\n";
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_setVersion(0, onePast, value, status), slotAssert);
     ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_getVersion(0, onePast, value, status), slotAssert);
