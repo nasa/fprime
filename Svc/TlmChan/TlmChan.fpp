@@ -10,7 +10,8 @@ module Svc {
         numDeferred: U32 @< Entries skipped (dropped) this invocation
         numTimesDeferredCountReached: U32 @< Cumulative invocations where cap was reached
     ) severity warning high \
-    format "TlmChan epoch processing cap reached: {} entries deferred (cumulative: {})"
+    format "TlmChan epoch processing cap reached: {} entries deferred (cumulative: {})" \
+    throttle 5
 
     @ Hash bucket pool is exhausted; the new telemetry channel was dropped
     event TlmChanBucketPoolExhausted(

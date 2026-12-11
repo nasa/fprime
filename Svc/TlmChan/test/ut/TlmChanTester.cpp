@@ -280,6 +280,48 @@ void TlmChanTester::runProcGuard() {
 
     // deferred count same each cycle; cumulative count is now 2
     this->checkGuardEvent(expectedDeferred, 2u);
+
+    // -----------------------------------------------------------------------
+    // Further capped runs: the event stops at its throttle, the count does not
+    // -----------------------------------------------------------------------
+    const U32 throttle = TlmChanComponentBase::EVENTID_TLMCHANEPOCHPROCESSINGCAPREACHED_THROTTLE;
+    U32 capCount = 2;
+    while (capCount < throttle + 2) {
+        this->clearBuffs();
+        for (U32 n = 0; n < numToSend; n++) {
+            this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n + capCount);
+        }
+        this->clearHistory();
+        this->doRun(true);
+        capCount++;
+        ASSERT_EQ(capCount, this->component.m_procCapCount);
+        if (capCount <= throttle) {
+            this->checkGuardEvent(expectedDeferred, capCount);
+        } else {
+            ASSERT_EVENTS_SIZE(0);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // CLEAR_EVENT_THROTTLE lets the event be emitted again
+    // -----------------------------------------------------------------------
+    // The existing port connections leave the command ports out: connect them for this test
+    this->connect_to_cmdIn(0, this->component.get_cmdIn_InputPort(0));
+    this->component.set_cmdResponseOut_OutputPort(0, this->get_from_cmdResponseOut(0));
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 0);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmChanComponentBase::OPCODE_CLEAR_EVENT_THROTTLE, 0, Fw::CmdResponse::OK);
+
+    this->clearBuffs();
+    for (U32 n = 0; n < numToSend; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n + capCount);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    capCount++;
+    this->checkGuardEvent(expectedDeferred, capCount);
 }
 
 // ----------------------------------------------------------------------

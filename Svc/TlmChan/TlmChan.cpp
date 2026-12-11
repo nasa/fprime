@@ -161,6 +161,7 @@ void TlmChan::pingIn_handler(const FwIndexType portNum, U32 key) {
 
 void TlmChan::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->log_WARNING_HI_TlmChanBucketPoolExhausted_ThrottleClear();
+    this->log_WARNING_HI_TlmChanEpochProcessingCapReached_ThrottleClear();
     this->log_ACTIVITY_HI_TlmChanEventThrottleCleared();
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
