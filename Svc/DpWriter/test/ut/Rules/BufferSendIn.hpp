@@ -46,6 +46,9 @@ class Tester {
     //! Buffer too small for data
     void BufferTooSmallForData();
 
+    //! Data size that overflows the packet size arithmetic
+    void BufferTooSmallForDataOverflow();
+
     //! File name format error
     void FileNameFormatError();
 
@@ -83,6 +86,9 @@ class Tester {
 
     //! Rule BufferSendIn::BufferTooSmallForData
     Rules::BufferSendIn::BufferTooSmallForData ruleBufferTooSmallForData;
+
+    //! Rule BufferSendIn::BufferTooSmallForDataOverflow
+    Rules::BufferSendIn::BufferTooSmallForDataOverflow ruleBufferTooSmallForDataOverflow;
 
     //! Rule BufferSendIn::FileOpenError
     Rules::BufferSendIn::FileOpenError ruleFileOpenError;

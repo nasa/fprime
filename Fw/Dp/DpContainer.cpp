@@ -12,6 +12,11 @@
 
 namespace Fw {
 
+// Out-of-line definitions for the static constexpr members, which the unit tests ODR-use.
+constexpr FwSizeType DpContainer::MIN_PACKET_SIZE;
+constexpr FwSizeType DpContainer::DATA_OFFSET;
+constexpr FwSizeType DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE;
+
 // ----------------------------------------------------------------------
 // Constructor
 // ----------------------------------------------------------------------
@@ -196,13 +201,20 @@ Success::T DpContainer::checkHeaderHash(Utils::HashBuffer& storedHash, Utils::Ha
     return (storedHash == computedHash) ? Success::SUCCESS : Success::FAILURE;
 }
 
+FwSizeType DpContainer::getDataHashOffset() const {
+    // Data hash goes after the header, the header hash, and the data
+    return getPacketSizeForDataSize(this->m_dataSize) - HASH_DIGEST_LENGTH;
+}
+
 Utils::HashBuffer DpContainer::getDataHash() const {
     const U8* const buffAddr = this->m_buffer.getData();
     const FwSizeType dataHashOffset = this->getDataHashOffset();
     const FwSizeType bufferSize = this->m_buffer.getSize();
-    FW_ASSERT(dataHashOffset + HASH_DIGEST_LENGTH <= bufferSize,
-              static_cast<FwAssertArgType>(dataHashOffset + HASH_DIGEST_LENGTH),
+    // Remaining capacity, so the bound cannot wrap
+    FW_ASSERT(dataHashOffset <= bufferSize, static_cast<FwAssertArgType>(dataHashOffset),
               static_cast<FwAssertArgType>(bufferSize));
+    FW_ASSERT(HASH_DIGEST_LENGTH <= bufferSize - dataHashOffset, static_cast<FwAssertArgType>(HASH_DIGEST_LENGTH),
+              static_cast<FwAssertArgType>(bufferSize - dataHashOffset));
     const U8* const dataHashAddr = &buffAddr[dataHashOffset];
     return Utils::HashBuffer(dataHashAddr, HASH_DIGEST_LENGTH);
 }
@@ -212,8 +224,12 @@ Utils::HashBuffer DpContainer::computeDataHash() const {
     const U8* const dataAddr = &buffAddr[DATA_OFFSET];
     const FwSizeType dataSize = this->getDataSize();
     const FwSizeType bufferSize = this->m_buffer.getSize();
-    FW_ASSERT(DATA_OFFSET + dataSize <= bufferSize, static_cast<FwAssertArgType>(DATA_OFFSET + dataSize),
+    // Compare against the remaining capacity rather than computing DATA_OFFSET + dataSize,
+    // which can wrap for a data size near the top of FwSizeType
+    FW_ASSERT(DATA_OFFSET <= bufferSize, static_cast<FwAssertArgType>(DATA_OFFSET),
               static_cast<FwAssertArgType>(bufferSize));
+    FW_ASSERT(dataSize <= bufferSize - DATA_OFFSET, static_cast<FwAssertArgType>(dataSize),
+              static_cast<FwAssertArgType>(bufferSize - DATA_OFFSET));
     Utils::HashBuffer computedHash;
     Utils::Hash::hash(dataAddr, dataSize, computedHash);
     return computedHash;
@@ -224,9 +240,11 @@ void DpContainer::setDataHash(Utils::HashBuffer hash) {
     const FwSizeType bufferSize = this->m_buffer.getSize();
     const FwSizeType dataHashOffset = this->getDataHashOffset();
     U8* const dataHashAddr = &buffAddr[dataHashOffset];
-    FW_ASSERT(dataHashOffset + HASH_DIGEST_LENGTH <= bufferSize,
-              static_cast<FwAssertArgType>(dataHashOffset + HASH_DIGEST_LENGTH),
+    // Remaining capacity, so the bound cannot wrap
+    FW_ASSERT(dataHashOffset <= bufferSize, static_cast<FwAssertArgType>(dataHashOffset),
               static_cast<FwAssertArgType>(bufferSize));
+    FW_ASSERT(HASH_DIGEST_LENGTH <= bufferSize - dataHashOffset, static_cast<FwAssertArgType>(HASH_DIGEST_LENGTH),
+              static_cast<FwAssertArgType>(bufferSize - dataHashOffset));
     ExternalSerializeBuffer serialBuffer(dataHashAddr, HASH_DIGEST_LENGTH);
     hash.resetDeser();
     const Fw::SerializeStatus status = hash.copyRaw(serialBuffer, HASH_DIGEST_LENGTH);

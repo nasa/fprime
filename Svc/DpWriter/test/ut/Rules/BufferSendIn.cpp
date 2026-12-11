@@ -341,7 +341,8 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
     this->invoke_to_bufferSendIn(0, buffer);
     this->doDispatch();
     // Check events
-    if (this->abstractState.m_bufferTooSmallForDataEventCount < Svc::DpWriterTester::getInvalidHeaderThrottle()) {
+    if (this->abstractState.m_bufferTooSmallForDataEventCount <
+        Svc::DpWriterTester::getBufferTooSmallForDataEventThrottle()) {
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), static_cast<U32>(container.getPacketSize()));
         this->abstractState.m_bufferTooSmallForDataEventCount++;
@@ -351,6 +352,59 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
     // Verify no file output
     ASSERT_EQ(fileData.pointer, 0);
     // Verify port output
+    ASSERT_from_procBufferSendOut_SIZE(0);
+    ASSERT_from_dpWrittenOut_SIZE(0);
+    ASSERT_from_deallocBufferSendOut_SIZE(1);
+    ASSERT_from_deallocBufferSendOut(0, buffer);
+    // Increment m_NumErrors
+    this->abstractState.m_NumErrors.value++;
+}
+
+bool TestState ::precondition__BufferSendIn__BufferTooSmallForDataOverflow() const {
+    bool result = true;
+    return result;
+}
+
+void TestState ::action__BufferSendIn__BufferTooSmallForDataOverflow() {
+    // Clear the history
+    this->clearHistory();
+    // Reset the file pointer in the stub file implementation
+    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    fileData.pointer = 0;
+    // Update m_NumBuffersReceived
+    this->abstractState.m_NumBuffersReceived.value++;
+    // Construct a valid buffer
+    Fw::Buffer buffer = this->abstractState.getDpBuffer();
+    // Set up the container
+    Fw::DpContainer container;
+    container.setBuffer(buffer);
+    // Take the data size from the header
+    Fw::SerializeStatus serialStatus = container.deserializeHeader();
+    ASSERT_EQ(serialStatus, Fw::FW_SERIALIZE_OK);
+    // Declare the largest data size the header field can carry. When FwSizeStoreType is as wide
+    // as FwSizeType that is above DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE, so the packet size
+    // saturates; with a narrower store type it does not, so the expectation is derived.
+    const FwSizeType storedSize = std::numeric_limits<FwSizeStoreType>::max();
+    container.setDataSize(storedSize);
+    container.updateHeaderHash();
+    container.serializeHeader();
+    // Send the buffer
+    this->invoke_to_bufferSendIn(0, buffer);
+    this->doDispatch();
+    // Check events
+    if (this->abstractState.m_bufferTooSmallForDataEventCount <
+        Svc::DpWriterTester::getBufferTooSmallForDataEventThrottle()) {
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_BufferTooSmallForData_SIZE(1);
+        ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(),
+                                            static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(storedSize)));
+        this->abstractState.m_bufferTooSmallForDataEventCount++;
+    } else {
+        ASSERT_EVENTS_SIZE(0);
+    }
+    // Verify no file output
+    ASSERT_EQ(fileData.pointer, 0);
+    // Verify the buffer came back
     ASSERT_from_procBufferSendOut_SIZE(0);
     ASSERT_from_dpWrittenOut_SIZE(0);
     ASSERT_from_deallocBufferSendOut_SIZE(1);
@@ -522,6 +576,11 @@ namespace BufferSendIn {
 
 void Tester::BufferTooSmallForData() {
     this->ruleBufferTooSmallForData.apply(this->testState);
+    this->testState.printEvents();
+}
+
+void Tester::BufferTooSmallForDataOverflow() {
+    this->ruleBufferTooSmallForDataOverflow.apply(this->testState);
     this->testState.printEvents();
 }
 

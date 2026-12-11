@@ -37,6 +37,7 @@ namespace Svc {
 namespace Rules {
 
 RULES_DEF_RULE(BufferSendIn, BufferTooSmallForData)
+RULES_DEF_RULE(BufferSendIn, BufferTooSmallForDataOverflow)
 RULES_DEF_RULE(BufferSendIn, BufferTooSmallForPacket)
 RULES_DEF_RULE(BufferSendIn, FileOpenError)
 RULES_DEF_RULE(BufferSendIn, FileWriteError)

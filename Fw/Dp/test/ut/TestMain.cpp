@@ -180,6 +180,39 @@ TEST(Header, BadPacketDescriptor) {
     ASSERT_EQ(serialStatus, Fw::FW_SERIALIZE_FORMAT_ERROR);
 }
 
+TEST(DpContainer, PacketSizeDoesNotOverflow) {
+    COMMENT("Compute the packet size for a data size that cannot fit alongside the header and hashes.");
+    const FwSizeType maxDataSize = std::numeric_limits<FwSizeType>::max() - DpContainer::MIN_PACKET_SIZE;
+    ASSERT_EQ(DpContainer::MAX_NON_OVERFLOWING_DATA_SIZE, maxDataSize);
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(maxDataSize), std::numeric_limits<FwSizeType>::max());
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(maxDataSize + 1), std::numeric_limits<FwSizeType>::max());
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(std::numeric_limits<FwSizeType>::max()),
+              std::numeric_limits<FwSizeType>::max());
+    // A saturated result does not wrap below the minimum packet size
+    ASSERT_GE(DpContainer::getPacketSizeForDataSize(std::numeric_limits<FwSizeType>::max()),
+              DpContainer::MIN_PACKET_SIZE);
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(0), DpContainer::MIN_PACKET_SIZE);
+    ASSERT_EQ(DpContainer::getPacketSizeForDataSize(100), DpContainer::MIN_PACKET_SIZE + 100);
+}
+
+TEST(DpContainer, DataHashOffsetDoesNotOverflow) {
+    COMMENT("Compute the data hash offset for a data size that cannot fit in a packet.");
+    U8 packetBacking[DpContainer::MIN_PACKET_SIZE] = {};
+    Fw::Buffer buffer(packetBacking, sizeof packetBacking);
+    DpContainer container;
+    container.setBuffer(buffer);
+    // A data size in the top range of FwSizeType must not wrap the offset below DATA_OFFSET
+    container.setDataSize(std::numeric_limits<FwSizeType>::max());
+    ASSERT_GE(container.getDataHashOffset(), DpContainer::DATA_OFFSET);
+    // A saturated offset leaves no room for the data hash
+    ASSERT_GT(container.getDataHashOffset(), buffer.getSize());
+    // Ordinary sizes are unchanged
+    container.setDataSize(0);
+    ASSERT_EQ(container.getDataHashOffset(), DpContainer::DATA_OFFSET);
+    container.setDataSize(100);
+    ASSERT_EQ(container.getDataHashOffset(), DpContainer::DATA_OFFSET + 100);
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     STest::Random::seed();

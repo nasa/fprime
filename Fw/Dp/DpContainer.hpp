@@ -7,6 +7,7 @@
 #ifndef Fw_DpContainer_HPP
 #define Fw_DpContainer_HPP
 
+#include <limits>
 #include "Fw/Buffer/Buffer.hpp"
 #include "Fw/Dp/DpStateEnumAc.hpp"
 #include "Fw/Time/Time.hpp"
@@ -64,6 +65,14 @@ class DpContainer {
     //! This is also the number of non-data bytes in the packet
     static constexpr FwSizeType MIN_PACKET_SIZE = Header::SIZE + 2 * HASH_DIGEST_LENGTH;
 
+    //! The largest data size for which computing a packet size does not overflow FwSizeType
+    //! This is an arithmetic bound, not a payload limit: it sits far above any real buffer.
+    //! When FwSizeStoreType is as wide as FwSizeType, which is the default configuration, the
+    //! data size field of a header can still hold a larger value. Use this bound only to keep
+    //! size arithmetic in range, never as a validity check on incoming data.
+    static constexpr FwSizeType MAX_NON_OVERFLOWING_DATA_SIZE =
+        std::numeric_limits<FwSizeType>::max() - MIN_PACKET_SIZE;
+
   public:
     // ----------------------------------------------------------------------
     // Constructors and destructors
@@ -109,6 +118,7 @@ class DpContainer {
     Fw::Buffer getBuffer() const { return this->m_buffer; }
 
     //! Get the packet size corresponding to the data size
+    //! Saturates as described in getPacketSizeForDataSize().
     FwSizeType getPacketSize() const { return getPacketSizeForDataSize(this->m_dataSize); }
 
     //! Get the priority
@@ -212,10 +222,9 @@ class DpContainer {
     ) const;
 
     //! Get the data hash offset
-    FwSizeType getDataHashOffset() const {
-        // Data hash goes after the header, the header hash, and the data
-        return Header::SIZE + HASH_DIGEST_LENGTH + this->m_dataSize;
-    }
+    //! Saturates like getPacketSizeForDataSize(), so the result is always an offset within a
+    //! packet rather than a wrapped value below DATA_OFFSET.
+    FwSizeType getDataHashOffset() const;
 
     //! Get the stored data hash
     //! \return The hash
@@ -243,9 +252,15 @@ class DpContainer {
     // ----------------------------------------------------------------------
 
     //! Get the packet size for a given data size
+    //!
+    //! Saturates: a data size larger than MAX_NON_OVERFLOWING_DATA_SIZE yields the maximum
+    //! FwSizeType value.
+    //! The result is always at least MIN_PACKET_SIZE, so a caller comparing it against a
+    //! buffer size never sees a wrapped, too-small packet size.
     static constexpr FwSizeType getPacketSizeForDataSize(FwSizeType dataSize  //!< The data size
     ) {
-        return Header::SIZE + dataSize + 2 * HASH_DIGEST_LENGTH;
+        return (dataSize <= MAX_NON_OVERFLOWING_DATA_SIZE) ? (MIN_PACKET_SIZE + dataSize)
+                                                           : std::numeric_limits<FwSizeType>::max();
     }
 
   private:

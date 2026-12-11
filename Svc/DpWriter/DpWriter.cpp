@@ -66,10 +66,15 @@ void DpWriter::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& buffe
     if (status == Fw::Success::SUCCESS) {
         status = this->deserializePacketHeader(buffer, container);
     }
-    // Check that the packet size fits in the buffer
+    // Check that the declared data size fits the buffer
+    //
+    // bufferSize is at least MIN_PACKET_SIZE here, so the capacity subtraction cannot
+    // underflow and comparing against it cannot overflow.
     if (status == Fw::Success::SUCCESS) {
-        const FwSizeType packetSize = container.getPacketSize();
-        if (bufferSize < packetSize) {
+        const FwSizeType dataSize = container.getDataSize();
+        const FwSizeType dataCapacity = bufferSize - Fw::DpContainer::MIN_PACKET_SIZE;
+        if (dataSize > dataCapacity) {
+            const FwSizeType packetSize = Fw::DpContainer::getPacketSizeForDataSize(dataSize);
             this->log_WARNING_HI_BufferTooSmallForData(static_cast<U32>(bufferSize), static_cast<U32>(packetSize));
             status = Fw::Success::FAILURE;
         }

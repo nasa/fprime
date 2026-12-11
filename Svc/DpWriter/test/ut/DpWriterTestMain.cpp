@@ -18,6 +18,13 @@ TEST(BufferSendIn, BufferTooSmallForData) {
     tester.BufferTooSmallForData();
 }
 
+TEST(BufferSendIn, BufferTooSmallForDataOverflow) {
+    COMMENT("Invoke bufferSendIn with a header data size whose packet size arithmetic overflows.");
+    REQUIREMENT("SVC-DPMANAGER-001");
+    BufferSendIn::Tester tester;
+    tester.BufferTooSmallForDataOverflow();
+}
+
 TEST(BufferSendIn, BufferTooSmallForPacket) {
     COMMENT("Invoke bufferSendIn with a buffer that is too small to hold a data product packet.");
     REQUIREMENT("SVC-DPWRITER-001");

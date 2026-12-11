@@ -162,6 +162,11 @@ class DpWriterTester : public DpWriterGTestBase {
     //! Get the EVENTID_INVALIDHEADER_THROTTLE value
     static FwSizeType getInvalidHeaderThrottle() { return DpWriterComponentBase::EVENTID_INVALIDHEADER_THROTTLE; }
 
+    //! Get the BufferTooSmallForData event throttle
+    static FwSizeType getBufferTooSmallForDataEventThrottle() {
+        return DpWriterComponentBase::EVENTID_BUFFERTOOSMALLFORDATA_THROTTLE;
+    }
+
     //! Get the EVENTID_FILENAMEFORMATERROR_THROTTLE value
     static FwSizeType getFileNameFormatErrorThrottle() {
         return DpWriterComponentBase::EVENTID_FILENAMEFORMATERROR_THROTTLE;
