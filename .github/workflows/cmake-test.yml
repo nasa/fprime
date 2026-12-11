@@ -27,6 +27,8 @@ concurrency:
 
 permissions:
   contents: read
+  # Lets the ccache action delete the cache copies its own save supersedes
+  actions: write
 
 jobs:
   CMake:

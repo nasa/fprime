@@ -26,6 +26,8 @@ on:
 
 permissions:
   contents: write
+  # Lets the ccache action delete the cache copies its own save supersedes
+  actions: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
