@@ -4559,6 +4559,27 @@ TEST_F(WasmSequencerConfigTester, DefaultDecoderLimitsLoadDeepModules) {
     ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 514, Fw::CmdResponse::OK);
 }
 
+TEST_F(WasmSequencerConfigTester, LoadStandardPageModule) {
+    REQUIREMENT("WASM-SEQ-001");
+    // std_page.wasm declares one standard 64 KiB page (Wasm 1.0, no custom page size). spacewasm
+    // requests such memories with a stricter alignment than 1-byte pages; the guest allocator must
+    // accept it. A pool of exactly one page loads and runs it, and the page fills the pool.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.guestMemorySize = 65536;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "std_page.wasm");
+    this->sendCmd_RUN(0, 519, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 519, Fw::CmdResponse::OK);
+    ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(65536));
+}
+
 // Requirement: none (harness / non-requirement robustness check)
 TEST_F(WasmSequencerConfigTester, ConfigureTwiceAsserts) {
     // configure() is one-shot: a second call (which would leak the first pools and rebind a live
