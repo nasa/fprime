@@ -102,10 +102,36 @@ event SequenceFilePathNotContained(
     severity warning high \
     format "Sequence file {} is not contained within base dir {} (path traversal rejected)"
 
+enum ChecksumStatus : U8 {
+    @ The checksum exists in the module and matches against the computed checksum
+    CHECKSUM_MATCH
+
+    @ The fp1 section is missing entirely or it is not the first section
+    CHECKSUM_MISSING
+
+    @ The fp1 section is missing, which REQUIRE_CRC == false allows: the checksum is not checked
+    CHECKSUM_MISSING_IGNORED
+
+    @ The checksum exists in the wasm file but it does not match the computed checksum
+    CHECKSUM_MISMATCH
+
+    @ The checksum was not compared: the file could not be read to its end, or its
+    @ leading bytes could not be read to look for the fp1 section
+    CHECKSUM_NOT_EVALUATED
+}
+
 @ A module failed to decode/validate while loading
-event ModuleLoadFailed(status: Status) \
+event ModuleLoadFailed(status: Status, checksumStatus: ChecksumStatus) \
     severity warning high \
-    format "Module load failed: {}"
+    format "Module load failed: {}, {}"
+
+event ModuleMissingChecksumIgnored \
+    severity warning low \
+    format "Module does not contain an fp1 checksum section. Continuing as REQUIRE_CRC == false"
+
+event ModuleChecksumMismatch(storedChecksum: U32, computedChecksum: U32) \
+    severity warning high \
+    format "Module's stored and computed checksum do not match. Stored 0x{x}, Computed 0x{x}"
 
 @ Failed to invoke a module's main entrypoint
 event ModuleMainInvokeFailed(status: Status) \
@@ -176,7 +202,7 @@ event HostFunctionInvalidSeverity(
 @ A sequence is starting after the main entrypoint was invoked
 event SequenceStarting(
     index: ModuleIdx
-    name: string size FileNameStringSize @< As reported by SeqName: the module name, or the file name without .wasm
+    name: string size FileNameStringSize  @< As reported by SeqName: the module name, or the file name without .wasm
 ) \
     severity activity high \
     format "Sequence at index {} ({}) starting"
@@ -248,10 +274,7 @@ event SequenceHostFailure(
 
 @ A command sent by the sequence completed successfully. `pcs` is the guest call
 @ stack at the command, innermost first, padded with zeros past the outermost frame.
-event CommandComplete(
-    $opcode: FwOpcodeType
-    pcs: PcBacktrace
-) \
+event CommandComplete($opcode: FwOpcodeType, pcs: PcBacktrace) \
     severity activity low \
     format "Command (opcode {}) complete at {}"
 

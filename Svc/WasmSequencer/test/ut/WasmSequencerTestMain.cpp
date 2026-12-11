@@ -12,6 +12,7 @@
 
 #include "Fw/Port/InputPortBase.hpp"
 #include "Fw/Test/UnitTestAssert.hpp"
+#include "Os/FileSystem.hpp"
 #include "WasmSequencer_ControllerStateMachine_StateEnumAc.hpp"
 #include "config/FwPacketDescriptorTypeAliasAc.h"
 #include "spacewasm.h"
@@ -292,15 +293,22 @@ TEST_F(WasmSequencerTester, LoadFileNotFound) {
 
 TEST_F(WasmSequencerTester, LoadMalformedMagic) {
     REQUIREMENT("WASM-SEQ-001");
+    // A file that is not a Wasm module has no fp1 header either. Let it past the
+    // header check so the decoder sees it.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
     StagedAsset file_asset(*this, "malformed.wasm");
     const Fw::String& file = file_asset.file();
     this->sendCmd_LOAD(0, 13, file, Fw::CmdStringArg(""));
     this->dispatchAll();
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // A bad wasm magic number decodes to ERR_MALFORMED_MAGIC.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_MALFORMED_MAGIC);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_MALFORMED_MAGIC,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_IGNORED);
     ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 13, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
@@ -314,8 +322,9 @@ TEST_F(WasmSequencerTester, LoadTruncated) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
-    // A module that ends mid-stream fails to decode with ERR_EOF.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_EOF);
+    // A module that ends mid-stream fails to decode with ERR_EOF. Its fp1 header
+    // covers the bytes it has, so the checksum matches.
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_EOF, WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -331,7 +340,8 @@ TEST_F(WasmSequencerTester, LoadBigMemFailsAllocator) {
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // The oversized guest memory request fails the allocator with
     // ERR_GUEST_MEMORY_ALLOC_FAILED.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_GUEST_MEMORY_ALLOC_FAILED);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_GUEST_MEMORY_ALLOC_FAILED,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     // A failed load must return the guest allocator to empty (no fragmentation).
     ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
@@ -347,7 +357,8 @@ TEST_F(WasmSequencerTester, LoadBadImportNameFails) {
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // Importing fprime_v1.does_not_exist fails link with ERR_FUNCTION_IMPORT_NOT_FOUND.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -362,7 +373,8 @@ TEST_F(WasmSequencerTester, LoadBadImportModuleFails) {
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // Importing from module "fprime" (host is "fprime_v1") fails link with
     // ERR_FUNCTION_IMPORT_NOT_FOUND.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -377,8 +389,240 @@ TEST_F(WasmSequencerTester, LoadBadImportSigFails) {
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // Importing fprime_v1.event with the wrong signature fails link with
     // ERR_FUNCTION_IMPORT_TYPE_MISMATCH.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_TYPE_MISMATCH);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_TYPE_MISMATCH,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+// ----------------------------------------------------------------------
+// fp1 checksum section (REQUIRE_CRC)
+//
+// The crc_*.wasm fixtures are derived from empty.wasm by build_wasm.py.
+// The stored/computed CRC32 values asserted below are those of the
+// committed fixtures; regenerating them leaves the values unchanged.
+// ----------------------------------------------------------------------
+
+//! CRC32 that empty.wasm's (and crc_not_first.wasm's) fp1 header carries, and that
+//! is computed over the module after that header.
+static const U32 EMPTY_MODULE_CRC = 0x3297D774;
+
+//! CRC32 that crc_multichunk_invalid.wasm's (and crc_multichunk_invalid_corrupt.wasm's)
+//! fp1 header carries
+static const U32 MULTICHUNK_INVALID_STORED_CRC = 0xE9AAE04Eu;
+
+static_assert(Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE < 1500,
+              "crc_multichunk*.wasm must span several read chunks");
+
+TEST_F(WasmSequencerTester, LoadMultiChunkChecksumMatchLoads) {
+    REQUIREMENT("WASM-SEQ-027");
+    // crc_multichunk.wasm is several LOAD_READ_CHUNK_SIZE chunks long, so the CRC is
+    // accumulated across chunks rather than computed over a single read. A load whose
+    // checksum matches reports no checksum events at all.
+    StagedAsset file_asset(*this, "crc_multichunk.wasm");
+    this->sendCmd_LOAD(0, 601, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 601, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, LoadChecksumMismatchFails) {
+    REQUIREMENT("WASM-SEQ-027");
+    // The stored CRC is wrong but the module itself is intact and decodes: the
+    // checksum alone fails the load.
+    StagedAsset file_asset(*this, "crc_bad_stored.wasm");
+    this->sendCmd_LOAD(0, 602, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 602, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch(0, ~EMPTY_MODULE_CRC, EMPTY_MODULE_CRC);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::OK, WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+    // The module decoded into the store before the checksum was compared; the
+    // failed load must still release it.
+    ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
+
+    this->flushTelemetry();
+    ASSERT_TLM_SequencesFailed(0, static_cast<U64>(1));
+}
+
+TEST_F(WasmSequencerTester, LoadDecodeFailureEarlyInFileChecksumMatch) {
+    REQUIREMENT("WASM-SEQ-027");
+    // The decoder refuses crc_multichunk_invalid.wasm (a repeated type section) in its
+    // first read chunk, far short of the end of the file. The rest of the file is still
+    // hashed, so an intact file is not reported as corrupted.
+    StagedAsset file_asset(*this, "crc_multichunk_invalid.wasm");
+    this->sendCmd_LOAD(0, 614, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 614, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_DUPLICATE_SECTION,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
+}
+
+TEST_F(WasmSequencerTester, LoadDecodeFailureEarlyInFileChecksumMismatch) {
+    REQUIREMENT("WASM-SEQ-027");
+    // As above, with the last byte of the file (which the decoder never reads) flipped:
+    // the corruption is still found.
+    StagedAsset file_asset(*this, "crc_multichunk_invalid_corrupt.wasm");
+    this->sendCmd_LOAD(0, 615, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 615, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch(0, MULTICHUNK_INVALID_STORED_CRC, 0xC4A80FC3u);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_DUPLICATE_SECTION,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH);
+}
+
+TEST_F(WasmSequencerTester, LoadReadErrorChecksumNotEvaluated) {
+    REQUIREMENT("WASM-SEQ-027");
+    // A directory opens for reading but fails the first read. The fp1 section was never
+    // looked for, so the checksum is reported as not evaluated rather than missing.
+    static const char* const DIR_NAME = "crc_read_error_dir.wasm";
+    (void)Os::FileSystem::removeDirectory(DIR_NAME);
+    ASSERT_EQ(Os::FileSystem::createDirectory(DIR_NAME), Os::FileSystem::Status::OP_OK);
+
+    this->sendCmd_LOAD(0, 616, Fw::CmdStringArg(DIR_NAME), Fw::CmdStringArg(""));
+    this->dispatchAll();
+    (void)Os::FileSystem::removeDirectory(DIR_NAME);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 616, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_FileOpenError_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_NOT_EVALUATED);
+}
+
+TEST_F(WasmSequencerTester, LoadChecksumMismatchFailsWhenNotRequired) {
+    REQUIREMENT("WASM-SEQ-027");
+    // REQUIRE_CRC only excuses a missing fp1 section; one that is present is still
+    // checked.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    StagedAsset file_asset(*this, "crc_bad_stored.wasm");
+    this->sendCmd_LOAD(0, 604, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 604, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch(0, ~EMPTY_MODULE_CRC, EMPTY_MODULE_CRC);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::OK, WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, LoadMissingChecksumFailsByDefault) {
+    REQUIREMENT("WASM-SEQ-027");
+    // REQUIRE_CRC defaults to true: a module without an fp1 section is refused at the
+    // header, before the decoder runs.
+    StagedAsset file_asset(*this, "crc_missing.wasm");
+    this->sendCmd_LOAD(0, 606, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 606, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    // The header check fails the read, which the loader reports as a reader error
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, MissingChecksumAllowedWhenNotRequired) {
+    REQUIREMENT("WASM-SEQ-027");
+    // With REQUIRE_CRC clear, a module without an fp1 section loads with a warning. The
+    // leading bytes read while looking for the section are still handed to the decoder,
+    // so the module runs exactly as it would with the header.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    StagedAsset file_asset(*this, "crc_missing.wasm");
+    this->sendCmd_RUN(0, 608, file_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 608, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+}
+
+TEST_F(WasmSequencerTester, LoadChecksumNotFirstSectionIsMissing) {
+    REQUIREMENT("WASM-SEQ-027");
+    // A correct fp1 section that is not the module's first section is not looked for.
+    StagedAsset file_asset(*this, "crc_not_first.wasm");
+    this->sendCmd_LOAD(0, 609, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 609, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING);
+
+    // Without REQUIRE_CRC it loads as a module with no checksum: the misplaced fp1 is
+    // an ordinary custom section to the decoder.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+    this->sendCmd_LOAD(0, 610, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 610, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, LoadTruncatedChecksumHeaderFails) {
+    REQUIREMENT("WASM-SEQ-027");
+    // The file ends one byte into the fp1 header's CRC. A section cut short is no fp1
+    // section, so the load is refused for a missing one: no assert, and no CRC taken
+    // from the bytes past the end of the file.
+    StagedAsset file_asset(*this, "crc_short_header.wasm");
+    this->sendCmd_LOAD(0, 613, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 613, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+
+    // Without REQUIRE_CRC the decoder is handed exactly the bytes read, and runs out of
+    // them
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+    this->sendCmd_LOAD(0, 617, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 617, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(2);
+    ASSERT_EVENTS_ModuleLoadFailed(1, WasmSequencer_Status::ERR_EOF,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_IGNORED);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
 }
 
 // ----------------------------------------------------------------------
@@ -4212,7 +4456,8 @@ TEST_F(WasmSequencerConfigTester, DecoderControlFramesBoundBlockNesting) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_OUT_OF_MEMORY);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_OUT_OF_MEMORY,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 510, Fw::CmdResponse::EXECUTION_ERROR);
 
     StagedAsset empty_asset(*this, "empty.wasm");
@@ -4254,7 +4499,8 @@ TEST_F(WasmSequencerConfigTester, DecoderOperandsBoundOperandStack) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_OUT_OF_MEMORY);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_OUT_OF_MEMORY,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 512, Fw::CmdResponse::EXECUTION_ERROR);
 }
 

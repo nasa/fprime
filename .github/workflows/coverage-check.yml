@@ -58,6 +58,9 @@ jobs:
         uses: nasa/fprime-actions/setup@devel
         with:
           location: ${{ github.workspace }}
+          # This workflow runs on pull requests only, which never save a cache: restore the one
+          # the nightly "Coverage Update" workflow saves for the same build
+          ccache-name: "Coverage Update-coverage-update"
       - name: "Generate + Build UTs"
         uses: nasa/fprime-actions/run-unit-tests@devel
         with:
@@ -68,6 +71,10 @@ jobs:
         uses: nasa/fprime-actions/coverage-common@devel
         with:
           working-directory: ${{ github.workspace }}
+      - name: "ccache statistics"
+        if: always()
+        shell: bash
+        run: ccache -s
       - name: "Coverage check"
         uses: nasa/fprime-actions/coverage-check@devel
         with:

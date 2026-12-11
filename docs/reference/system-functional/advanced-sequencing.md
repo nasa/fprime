@@ -29,10 +29,11 @@ Each sequencing engine reserves its memory up front at deployment configuration 
 
 Sequence validation is performed on board when the module is loaded and is composed of the following checks:
 
-1. Confirm that the file decodes as a well-formed Wasm module.
-2. Confirm that the module is valid per the Wasm specification (structural and type validation).
-3. Confirm that every external function and value the module requires is provided by the system interface or by an already-loaded module.
-4. Confirm that the module's memory and compiled program fit within the configured limits of the engine.
+1. Confirm that the file is intact using an embedded checksum.
+2. Confirm that the file decodes as a well-formed Wasm module.
+3. Confirm that the module is valid per the Wasm specification (structural and type validation).
+4. Confirm that every external function and value the module requires is provided by the system interface or by an already-loaded module.
+5. Confirm that the module's memory and compiled program fit within the configured limits of the engine.
 
 If any of these validation checks fail, the sequence will not load, an error will be reported, and the engine returns to an idle state with no sequence resident.
 
