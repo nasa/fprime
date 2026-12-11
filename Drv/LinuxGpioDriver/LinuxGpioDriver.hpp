@@ -148,6 +148,7 @@ class LinuxGpioDriver final : public LinuxGpioDriverComponentBase {
     ApiVersion m_apiVersion = ApiVersion::API_VERSION_UNSET;
 
     //! File descriptor for GPIO
+    // NOLINTNEXTLINE(fprime-basic-int-types): API compliance, POSIX defines file descriptors as int
     int m_fd = -1;
 
     //! Determine if the interrupt polling thread is running

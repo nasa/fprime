@@ -100,7 +100,9 @@ void AosFramer::compute_and_inject_fecf(AosVc& currentVc) {
     // -------------------------------------------------
     AOSTrailer trailer;
 
-    const FwSizeType fecfStart = currentVc.frame.buffer.getSize() - AOSTrailer::SERIALIZED_SIZE;
+    const FwSizeType frameSize = currentVc.frame.buffer.getSize();
+    FW_ASSERT(frameSize >= AOSTrailer::SERIALIZED_SIZE, static_cast<FwAssertArgType>(frameSize));
+    const FwSizeType fecfStart = frameSize - AOSTrailer::SERIALIZED_SIZE;
     // Compute CRC over the entire frame buffer minus the FECF trailer (Standard 4.1.6)
     U16 crc = Ccsds::Utils::CRC16::compute(currentVc.frame.buffer.getData(), static_cast<U32>(fecfStart));
     // Set the Frame Error Control Field (FECF)
@@ -304,10 +306,14 @@ void AosFramer ::pack_packet(Fw::Buffer& data, const ComCfg::FrameContext& conte
     // Get the VC Struct for this buffer
     AosVc& currentVc = this->get_vc_struct(context);
 
-    const FwSizeType maxPayload = currentVc.frame.buffer.getSize() - min_size;
+    const FwSizeType frameSize = currentVc.frame.buffer.getSize();
+    FW_ASSERT(frameSize >= min_size, static_cast<FwAssertArgType>(frameSize), static_cast<FwAssertArgType>(min_size));
+    const FwSizeType maxPayload = frameSize - min_size;
+    FW_ASSERT(currentVc.current_payload_offset <= maxPayload,
+              static_cast<FwAssertArgType>(currentVc.current_payload_offset), static_cast<FwAssertArgType>(maxPayload));
     const FwSizeType bytesAvailable = maxPayload - currentVc.current_payload_offset;
-    FW_ASSERT(bytesAvailable < currentVc.frame.buffer.getSize(),
-              static_cast<FwAssertArgType>(min_size + currentVc.current_payload_offset));
+    FW_ASSERT(bytesAvailable < frameSize, static_cast<FwAssertArgType>(bytesAvailable),
+              static_cast<FwAssertArgType>(frameSize));
 
     // -------------------------------------------------
     // Payload Packet

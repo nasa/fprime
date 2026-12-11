@@ -111,7 +111,7 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
                 // Update high water mark if current cycle time exceeds it (lock-free atomic)
                 U32 currentHWM =
                     this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].load(std::memory_order_relaxed);
-                while (cycleTime > currentHWM) {
+                for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTime > currentHWM); attempt++) {
                     if (this->m_portCycleTimeHWMUsec[static_cast<FwSizeType>(port)].compare_exchange_weak(
                             currentHWM, cycleTime, std::memory_order_relaxed)) {
                         break;
@@ -132,7 +132,7 @@ void PassiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSt
 
     // Update max time atomically (lock-free, ISR-safe)
     U32 currentMax = this->m_maxTime.load(std::memory_order_relaxed);
-    while (cycleTime > currentMax) {
+    for (U32 attempt = 0; (attempt < MAX_UPDATE_ATTEMPTS) && (cycleTime > currentMax); attempt++) {
         if (this->m_maxTime.compare_exchange_weak(currentMax, cycleTime, std::memory_order_relaxed)) {
             break;
         }

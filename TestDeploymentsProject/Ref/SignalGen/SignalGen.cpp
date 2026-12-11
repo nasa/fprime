@@ -75,6 +75,8 @@ F32 SignalGen::generateSample(U32 ticks) {
             break;
         }
         case SignalType::SINE: {
+            // halfSamplesPerPeriod is nonzero here, so there are at least two samples per period
+            FW_ASSERT(samplesPerPeriod > 0.0f);
             F32 normalizedFrequency = 1.0f / samplesPerPeriod;
             val = static_cast<F32>(
                 this->signalAmplitude *

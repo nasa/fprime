@@ -37,6 +37,11 @@ class PassiveRateGroup final : public PassiveRateGroupComponentBase {
   public:
     static constexpr FwIndexType CONNECTION_COUNT_MAX = NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS;
 
+    //! Maximum compare-exchange attempts when raising a maximum-time value. An attempt fails only when
+    //! another context changed the value or the exchange failed spuriously; when the attempts run out the
+    //! value is left as is and the next longer cycle raises it.
+    static constexpr U32 MAX_UPDATE_ATTEMPTS = 8;
+
     //! Array of context values for rate group members, indexed by output port number
     using ContextArray = Fw::Array<U32, CONNECTION_COUNT_MAX>;
 

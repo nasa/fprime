@@ -138,7 +138,9 @@ void DpCompressProc ::procRequest_handler(FwIndexType portNum, Fw::Buffer& fwBuf
     U8* uncompressed_head = nullptr;
     Fw::SerializeStatus ser_stat = Fw::FW_SERIALIZE_OK;
 
-    while (data_deser.getDeserializeSizeLeft() > 0) {
+    // Each pass consumes at least one byte of the data, so the number of passes cannot exceed the data size
+    const FwSizeType max_chunks = data_buffer.getSize();
+    for (FwSizeType chunk = 0; (chunk < max_chunks) && (data_deser.getDeserializeSizeLeft() > 0); chunk++) {
         // Chunk size for this iteration
         const FwSizeType chunk_size_tmp = (data_deser.getDeserializeSizeLeft() < max_chunk_size)
                                               ? static_cast<FwSizeType>(data_deser.getDeserializeSizeLeft())

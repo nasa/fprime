@@ -170,11 +170,14 @@ void TlmChan::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
 Fw::TlmValid TlmChan::TlmGet_handler(FwIndexType portNum, FwChanIdType id, Fw::Time& timeTag, Fw::TlmBuffer& val) {
     static_assert(NUM_TLMGET_INPUT_PORTS == 1, "TlmGet_handler expects exactly one input port");
     FwChanIdType index = this->doHash(id);
+    FW_ASSERT(index < TLMCHAN_NUM_TLM_HASH_SLOTS, static_cast<FwAssertArgType>(index));
+    const U8 activeBuffer = static_cast<U8>(this->m_activeBuffer);
+    FW_ASSERT(activeBuffer < FW_NUM_ARRAY_ELEMENTS(this->m_tlmEntries), activeBuffer);
 
     // Search to see if channel has been stored
     // check both buffers
     // don't need to lock because this port is guarded
-    TlmEntry* activeEntry = this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].slots[index];
+    TlmEntry* activeEntry = this->m_tlmEntries[activeBuffer].slots[index];
     for (FwChanIdType bucket = 0; bucket < TLMCHAN_HASH_BUCKETS; bucket++) {
         if (activeEntry) {
             if (activeEntry->id == id) {
@@ -187,7 +190,7 @@ Fw::TlmValid TlmChan::TlmGet_handler(FwIndexType portNum, FwChanIdType id, Fw::T
         }
     }
 
-    TlmEntry* inactiveEntry = this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)].slots[index];
+    TlmEntry* inactiveEntry = this->m_tlmEntries[1 - activeBuffer].slots[index];
     for (FwChanIdType bucket = 0; bucket < TLMCHAN_HASH_BUCKETS; bucket++) {
         if (inactiveEntry) {
             if (inactiveEntry->id == id) {

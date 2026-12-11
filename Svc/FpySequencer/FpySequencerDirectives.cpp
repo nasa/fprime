@@ -738,6 +738,7 @@ DirectiveError FpySequencer::op_feq() {
     F64 rhs = this->m_runtime.stack.pop<F64>();
     F64 lhs = this->m_runtime.stack.pop<F64>();
     // eq is true if they are equal and neither is nan
+    // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's exact float == operator
     this->m_runtime.stack.push(static_cast<U8>((lhs == rhs) ? static_cast<U8>(FW_SERIALIZE_TRUE_VALUE)
                                                             : static_cast<U8>(FW_SERIALIZE_FALSE_VALUE)));
     return DirectiveError::NO_ERROR;
@@ -749,6 +750,7 @@ DirectiveError FpySequencer::op_fne() {
     F64 rhs = this->m_runtime.stack.pop<F64>();
     F64 lhs = this->m_runtime.stack.pop<F64>();
     // ne is true if they are not equal or either is nan
+    // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's exact float != operator
     this->m_runtime.stack.push(static_cast<U8>((lhs != rhs) ? static_cast<U8>(FW_SERIALIZE_TRUE_VALUE)
                                                             : static_cast<U8>(FW_SERIALIZE_FALSE_VALUE)));
     return DirectiveError::NO_ERROR;
@@ -1062,6 +1064,7 @@ DirectiveError FpySequencer::op_fdiv() {
     }
     F64 rhs = this->m_runtime.stack.pop<F64>();
     F64 lhs = this->m_runtime.stack.pop<F64>();
+    // NOLINTNEXTLINE(fprime-float-division-guard): implements the sequence language's IEEE 754 float / operator
     this->m_runtime.stack.push(static_cast<F64>(lhs / rhs));
     return DirectiveError::NO_ERROR;
 }
@@ -1099,6 +1102,7 @@ DirectiveError FpySequencer::op_fmod() {
     // and is the exact frem + fadd the VM model computes (at most one rounded add).
     if ((res > 0 && rhs < 0) || (res < 0 && rhs > 0)) {
         res += rhs;
+        // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's float % operator (exact zero)
     } else if (res == 0) {
         // Python normalizes an exact-multiple result so the zero carries the
         // divisor's sign (CPython float_rem); fmod leaves the dividend's.
@@ -1834,6 +1838,9 @@ Signal FpySequencer::return_directiveHandler(const FpySequencer_ReturnDirective&
     if (returnValSize > 0) {
         // Not Stack::move: the source region sits above the truncated stack size, which
         // Stack::move rejects. Both regions were bounds-checked above against MAX_STACK_SIZE.
+        // returnValSize <= the stack size before truncation (checked above), which is <= MAX_STACK_SIZE
+        FW_ASSERT(returnValOffset <= Fpy::MAX_STACK_SIZE - returnValSize, static_cast<FwAssertArgType>(returnValOffset),
+                  static_cast<FwAssertArgType>(returnValSize));
         (void)memmove(this->m_runtime.stack.top(), &this->m_runtime.stack.bytes[returnValOffset], returnValSize);
         this->m_runtime.stack.size += returnValSize;
     }

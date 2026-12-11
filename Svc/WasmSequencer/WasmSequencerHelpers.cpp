@@ -93,6 +93,7 @@ U8* WasmSequencer ::guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize
     // 2. We have enough space free to actually do this request
     // 3. You buy me a donut.
 
+    FW_ASSERT(ptr != nullptr);
     std::ptrdiff_t moduleMemOffset = ptr - this->m_guestPool;
 
     // The pointer must lie within our guest pool.

@@ -704,9 +704,14 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dequeueSer
     constexpr U32 CHUNK_SIZE = 32;
     U8 scratch[CHUNK_SIZE];
 
+    // serialIn_handler only enqueues frames that fit the queue, so the queue capacity bounds the copy
+    FW_ASSERT(msgSize <= queue.get_capacity(), static_cast<FwAssertArgType>(msgSize),
+              static_cast<FwAssertArgType>(queue.get_capacity()));
+    const U32 fullChunks = msgSize / CHUNK_SIZE;
+
     // Pull all the full chunks off the queue
     U32 queueOffset = queuePayloadStart;
-    for (; (queueOffset + CHUNK_SIZE) <= dataSize; queueOffset += CHUNK_SIZE) {
+    for (U32 chunk = 0; chunk < fullChunks; chunk++) {
         status = queue.peek(scratch, CHUNK_SIZE, queueOffset);
         FW_ASSERT(status == Fw::FW_SERIALIZE_OK, status);
 
@@ -716,6 +721,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dequeueSer
                                    scratch, CHUNK_SIZE) != Fw::Success::SUCCESS) {
             return;
         }
+        queueOffset += CHUNK_SIZE;
     }
 
     // Pull out the final partial chunk
