@@ -7,7 +7,7 @@ File                                       Lines    Exec  Cover   Missing
 Svc/FpySequencer/FpySequencer.cpp            290     284    97%   383-386,573-574
 Svc/FpySequencer/FpySequencer.hpp              2       2   100%
 Svc/FpySequencer/FpySequencerDirectives.cpp
-                                            1231    1208    98%   29-30,51,55,59,523-524,547-548,614,1398-1400,1572-1573,1578,1702-1703,1831-1832,1893-1894,1896
+                                            1233    1210    98%   29-30,51,55,59,523-524,547-548,614,1403-1405,1577-1578,1583,1707-1708,1836-1837,1901-1902,1904
 Svc/FpySequencer/FpySequencerRunState.cpp
                                              435     418    96%   169,171-172,180-182,303,305-306,314-316,502,504-505,688,741
 Svc/FpySequencer/FpySequencerStack.cpp        88      88   100%
@@ -16,5 +16,5 @@ Svc/FpySequencer/FpySequencerStateMachine.cpp
 Svc/FpySequencer/FpySequencerValidationState.cpp
                                              141     134    95%   97-98,104-105,114-116
 ------------------------------------------------------------------------------
-TOTAL                                       2347    2288    97%
+TOTAL                                       2349    2290    97%
 ------------------------------------------------------------------------------

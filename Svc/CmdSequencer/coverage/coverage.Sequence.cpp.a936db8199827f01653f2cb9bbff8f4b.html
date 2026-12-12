@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 21:20:23</td>
+      <td>2026-12-12 21:12:11</td>
     </tr>
   </table>
 </div>
@@ -76,10 +76,10 @@
     <tr><td><a href="#l45">Svc::CmdSequencerComponentImpl::Sequence::allocateBuffer(int, Fw::MemAllocator&amp;, unsigned long) (line 45)</a></td><td>called 97 times</td><td>85.0%</td></tr>
     <tr><td><a href="#l59">Svc::CmdSequencerComponentImpl::Sequence::deallocateBuffer(Fw::MemAllocator&amp;) (line 59)</a></td><td>called 97 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l74">Svc::CmdSequencerComponentImpl::Sequence::getFileName() (line 74)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l64">Svc::CmdSequencerComponentImpl::Sequence::getHeader() const (line 64)</a></td><td>called 3373 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l78">Svc::CmdSequencerComponentImpl::Sequence::getLogFileName() (line 78)</a></td><td>called 8668 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l82">Svc::CmdSequencerComponentImpl::Sequence::getStringFileName() (line 82)</a></td><td>called 3660 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l68">Svc::CmdSequencerComponentImpl::Sequence::setFileName(Fw::ConstStringBase const&amp;) (line 68)</a></td><td>called 2637 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l64">Svc::CmdSequencerComponentImpl::Sequence::getHeader() const (line 64)</a></td><td>called 3395 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l78">Svc::CmdSequencerComponentImpl::Sequence::getLogFileName() (line 78)</a></td><td>called 8720 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l82">Svc::CmdSequencerComponentImpl::Sequence::getStringFileName() (line 82)</a></td><td>called 3766 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l68">Svc::CmdSequencerComponentImpl::Sequence::setFileName(Fw::ConstStringBase const&amp;) (line 68)</a></td><td>called 2670 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l19">Svc::CmdSequencerComponentImpl::Sequence::~Sequence() (line 19)</a></td><td>called 196 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -618,14 +618,14 @@
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3373</td>
+      <td class="linecount coveredLine">3395</td>
       <td class="src coveredLine"><span class="k">const</span><span class="w"> </span><span class="n">CmdSequencerComponentImpl</span><span class="o">::</span><span class="n">Sequence</span><span class="o">::</span><span class="n">Header</span><span class="o">&amp;</span><span class="w"> </span><span class="n">CmdSequencerComponentImpl</span><span class="o">::</span><span class="n">Sequence</span><span class="w"> </span><span class="o">::</span><span class="n">getHeader</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3373</td>
+      <td class="linecount coveredLine">3395</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_header</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -646,35 +646,35 @@
       <td class="lineno"><a id="l68" href="#l68">68</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2637</td>
+      <td class="linecount coveredLine">2670</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">CmdSequencerComponentImpl</span><span class="o">::</span><span class="n">Sequence</span><span class="w"> </span><span class="o">::</span><span class="n">setFileName</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ConstStringBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">fileName</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l69" href="#l69">69</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2637</td>
+      <td class="linecount coveredLine">2670</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_fileName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fileName</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l70" href="#l70">70</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2637</td>
+      <td class="linecount coveredLine">2670</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_logFileName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fileName</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l71" href="#l71">71</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2637</td>
+      <td class="linecount coveredLine">2670</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_stringFileName</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">fileName</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l72" href="#l72">72</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">2637</td>
+      <td class="linecount coveredLine">2670</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -716,14 +716,14 @@
       <td class="lineno"><a id="l78" href="#l78">78</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8668</td>
+      <td class="linecount coveredLine">8720</td>
       <td class="src coveredLine"><span class="n">Fw</span><span class="o">::</span><span class="n">LogStringArg</span><span class="o">&amp;</span><span class="w"> </span><span class="n">CmdSequencerComponentImpl</span><span class="o">::</span><span class="n">Sequence</span><span class="w"> </span><span class="o">::</span><span class="n">getLogFileName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l79" href="#l79">79</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8668</td>
+      <td class="linecount coveredLine">8720</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_logFileName</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -744,14 +744,14 @@
       <td class="lineno"><a id="l82" href="#l82">82</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3660</td>
+      <td class="linecount coveredLine">3766</td>
       <td class="src coveredLine"><span class="n">Fw</span><span class="o">::</span><span class="n">String</span><span class="o">&amp;</span><span class="w"> </span><span class="n">CmdSequencerComponentImpl</span><span class="o">::</span><span class="n">Sequence</span><span class="w"> </span><span class="o">::</span><span class="n">getStringFileName</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l83" href="#l83">83</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3660</td>
+      <td class="linecount coveredLine">3766</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_stringFileName</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

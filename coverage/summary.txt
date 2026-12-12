@@ -28,7 +28,7 @@ Drv/LinuxSpiDriver/LinuxSpiDriverComponentImpl.cpp
 Drv/LinuxSpiDriver/LinuxSpiDriverComponentImplCommon.cpp
                                                2       2   100%
 Drv/Ports/DataTypes/DataBuffer.cpp            18      18   100%
-Drv/PosixUartDriver/PosixUartDriver.cpp      238     183    76%   98-103,111-116,123-128,201-203,210-215,235-240,244-246,252-257,260-265,281-286,333
+Drv/PosixUartDriver/PosixUartDriver.cpp      238     189    79%   98-103,111-116,123-128,201-203,210-215,244-246,252-257,260-265,281-286,333
 Drv/TcpClient/TcpClientComponentImpl.cpp      41      33    80%   56,77-79,83-85,88
 Drv/TcpServer/TcpServerComponentImpl.cpp      74      63    85%   62,104-106,129-131,135-137,140
 Drv/Udp/UdpComponentImpl.cpp                  48      44    91%   85-87,99
@@ -42,7 +42,7 @@ Fw/DataStructures/Array.hpp                   46      46   100%
 Fw/DataStructures/ArrayMap.hpp                17      17   100%
 Fw/DataStructures/ArraySet.hpp                17      17   100%
 Fw/DataStructures/ArraySetOrMapImpl.hpp       96      95    99%   170
-Fw/DataStructures/CircularIndex.hpp           38      38   100%
+Fw/DataStructures/CircularIndex.hpp           38      37    97%   101
 Fw/DataStructures/ExternalArray.hpp           57      57   100%
 Fw/DataStructures/ExternalArrayMap.hpp        32      32   100%
 Fw/DataStructures/ExternalArraySet.hpp        34      34   100%
@@ -151,7 +151,7 @@ Os/Condition.hpp                              19      19   100%
 Os/Console.hpp                                31      28    90%   130-132
 Os/CountingSemaphore.hpp                      12      12   100%
 Os/Cpu.hpp                                    16      16   100%
-Os/Directory.hpp                              76      68    89%   233,237,250,256,267,271,284,290
+Os/Directory.hpp                              76      67    88%   233,237,250,256,267,271,282,284,290
 Os/File.hpp                                  182     158    86%   528,550,583-587,589-590,709-710,712-713,718-720,731-733,737-738,756-758
 Os/FilePathUtils.cpp                         167     159    95%   33,36,40,83,168,185,209,215
 Os/FileSystem.hpp                            191     160    83%   450,479,483,489,507,516,524,541-543,545,560,574-576,594-599,603-607,637,641,646,650,657
@@ -161,7 +161,7 @@ Os/Generic/PriorityMemQueue.cpp              352     319    90%   79-80,110-111,
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
 Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
-Os/Generic/Types/AtomicQueue.cpp             169     155    91%   21-26,28,196,250-251,255,320,345,348
+Os/Generic/Types/AtomicQueue.cpp             169     156    92%   21-26,28,196,250-251,255,320,348
 Os/Generic/Types/AtomicQueue.hpp               4       4   100%
 Os/Generic/Types/MaxHeap.cpp                 107     107   100%
 Os/Interfaces/ConditionVariableInterface.hpp
@@ -195,14 +195,14 @@ Os/Posix/CountingSemaphore.cpp                37      35    94%   44-45
 Os/Posix/Directory.cpp                        41      40    97%   83
 Os/Posix/Directory.hpp                         1       1   100%
 Os/Posix/error.cpp                           176     173    98%   181-183
-Os/Posix/File.cpp                            172     140    81%   123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325
+Os/Posix/File.cpp                            172     137    79%   113-115,123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325
 Os/Posix/File.hpp                              2       2   100%
 Os/Posix/FileSystem.cpp                       57      52    91%   50,58,79,88,94
 Os/Posix/FileSystem.hpp                        2       2   100%
 Os/Posix/Mutex.cpp                            23      23   100%
 Os/Posix/RawTime.cpp                          44      41    93%   65,77,81
 Os/Posix/RawTime.hpp                           2       2   100%
-Os/Posix/Task.cpp                            158     107    67%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,294-296,300-301,303
+Os/Posix/Task.cpp                            158     108    68%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,295-296,300-301,303
 Os/Posix/Task.hpp                              2       2   100%
 Os/Queue.hpp                                  70      68    97%   296,335
 Os/QueueString.hpp                            11      11   100%
@@ -242,12 +242,12 @@ Svc/ActiveTextLogger/ActiveTextLogger.cpp
                                               65      62    95%   93-95
 Svc/ActiveTextLogger/LogFile.cpp              51      50    98%   115
 Svc/AssertFatalAdapter/AssertFatalAdapterComponentImpl.cpp
-                                              58      54    93%   55-56,109-110
+                                              58      54    93%   68-69,122-123
 Svc/BufferAccumulator/ArrayFIFOBuffer.cpp
                                               36      32    88%   45,65,89-90
 Svc/BufferAccumulator/BufferAccumulator.cpp
                                              118     112    94%   118-119,121,154-156
-Svc/BufferLogger/BufferLogger.cpp             41      40    97%   90
+Svc/BufferLogger/BufferLogger.cpp             41      40    97%   88
 Svc/BufferLogger/BufferLoggerFile.cpp        118     111    94%   60,117-118,149-150,152-153
 Svc/BufferManager/BufferManagerComponentImpl.cpp
                                              111     110    99%   42
@@ -256,8 +256,8 @@ Svc/Ccsds/AesGcmDecryptor/AesGcmDecryptor.cpp
                                               62      60    96%   107-108
 Svc/Ccsds/AesGcmEncryptor/AesGcmEncryptor.cpp
                                               81      77    95%   97-98,134-135
-Svc/Ccsds/AosDeframer/AosDeframer.cpp        286     283    99%   498,500-501
-Svc/Ccsds/AosFramer/AosFramer.cpp            192     192   100%
+Svc/Ccsds/AosDeframer/AosDeframer.cpp        286     283    99%   497,499-500
+Svc/Ccsds/AosFramer/AosFramer.cpp            198     198   100%
 Svc/Ccsds/ApidManager/ApidManager.cpp         20      20   100%
 Svc/Ccsds/ApidManager/ApidManager.hpp          1       1   100%
 Svc/Ccsds/AsmFramer/AsmFramer.cpp             42      42   100%
@@ -314,7 +314,7 @@ Svc/Ccsds/SpacePacketDeframer/SpacePacketDeframer.cpp
                                               60      55    91%   67-69,71-72
 Svc/Ccsds/SpacePacketFramer/SpacePacketFramer.cpp
                                               49      47    95%   67,74
-Svc/Ccsds/TcDeframer/TcDeframer.cpp           61      58    95%   55-57
+Svc/Ccsds/TcDeframer/TcDeframer.cpp           62      62   100%
 Svc/Ccsds/TestUtils/main.cpp                   2       2   100%
 Svc/Ccsds/TestUtils/TestUtils.cpp             15      15   100%
 Svc/Ccsds/TmFramer/TmFramer.cpp               45      45   100%
@@ -339,21 +339,21 @@ Svc/ComQueue/ComQueue.cpp                    313     308    98%   275-277,599-60
 Svc/ComRetry/ComRetry.cpp                     50      50   100%
 Svc/ComSplitter/ComSplitter.cpp               12      12   100%
 Svc/ComStub/ComStub.cpp                       70      69    98%   34
-Svc/DpCatalog/DpCatalog.cpp                  798     768    96%   139-141,190-192,396-397,464-465,473,476-477,507,600-601,616-618,704-705,828,832-833,963-964,1088-1089,1274-1275
+Svc/DpCatalog/DpCatalog.cpp                  798     768    96%   139-141,190-192,394-395,462-463,471,474-475,505,598-599,614-616,702-703,826,830-831,961-962,1086-1087,1272-1273
 Svc/DpCatalog/DpCatalog.hpp                    1       1   100%
-Svc/DpCompressProc/DpCompressProc.cpp        173     153    88%   54,67-68,79-81,88,95,207-209,213,317-319,355-357,399-400
+Svc/DpCompressProc/DpCompressProc.cpp        175     155    88%   54,67-68,79-81,88,95,212-214,218,322-324,360-362,404-405
 Svc/DpManager/DpManager.cpp                   49      45    91%   63-65,104
 Svc/DpWriter/DpWriter.cpp                    136     133    97%   126-128
 Svc/DpZLibCompressor/DpZLibCompressor.cpp
                                               79      74    93%   104-106,127-128
 Svc/DpZLibCompressor/DpZLibCompressor.hpp
                                                2       2   100%
-Svc/EventManager/EventManager.cpp            105     100    95%   39-41,109-110
+Svc/EventManager/EventManager.cpp            105     100    95%   39-41,110-111
 Svc/FatalHandler/FatalHandlerComponentCommonImpl.cpp
                                                3       3   100%
 Svc/FatalHandler/FatalHandlerComponentLinuxImpl.cpp
                                                6       6   100%
-Svc/FileDispatcher/FileDispatcher.cpp         43      42    97%   71
+Svc/FileDispatcher/FileDispatcher.cpp         43      43   100%
 Svc/FileDownlink/File.cpp                     33      27    81%   43-44,48-49,59,66
 Svc/FileDownlink/FileDownlink.cpp            303     283    93%   62-64,187-188,190-191,222-223,225-226,257-263,265,269
 Svc/FileDownlink/FileDownlink.hpp             33      33   100%
@@ -370,7 +370,7 @@ Svc/FprimeRouter/FprimeRouter.cpp             62      61    98%   69
 Svc/FpySequencer/FpySequencer.cpp            290     284    97%   383-386,573-574
 Svc/FpySequencer/FpySequencer.hpp              2       2   100%
 Svc/FpySequencer/FpySequencerDirectives.cpp
-                                            1231    1208    98%   29-30,51,55,59,523-524,547-548,614,1398-1400,1572-1573,1578,1702-1703,1831-1832,1893-1894,1896
+                                            1233    1210    98%   29-30,51,55,59,523-524,547-548,614,1403-1405,1577-1578,1583,1707-1708,1836-1837,1901-1902,1904
 Svc/FpySequencer/FpySequencerRunState.cpp
                                              435     418    96%   169,171-172,180-182,303,305-306,314-316,502,504-505,688,741
 Svc/FpySequencer/FpySequencerStack.cpp        88      88   100%
@@ -404,10 +404,10 @@ Svc/RateGroupDriver/RateGroupDriver.hpp        1       1   100%
 Svc/SeqDispatcher/SeqDispatcher.cpp          106     106   100%
 Svc/StaticMemory/StaticMemoryComponentImpl.cpp
                                               20      20   100%
-Svc/SystemResources/SystemResources.cpp       79      76    96%   37,107-108
-Svc/TimeConverter/TimeConverter.cpp          117     113    96%   105-107,211
-Svc/TlmChan/TlmChan.cpp                      189     182    96%   100-101,347-348,364,383-384
-Svc/TlmPacketizer/TlmPacketizer.cpp          503     485    96%   200,337,339-340,682-684,738-740,810,832,907-908,911,922-923,925
+Svc/SystemResources/SystemResources.cpp       80      77    96%   37,109-110
+Svc/TimeConverter/TimeConverter.cpp          117     113    96%   106-108,212
+Svc/TlmChan/TlmChan.cpp                      195     192    98%   100-101,370
+Svc/TlmPacketizer/TlmPacketizer.cpp          505     487    96%   200,340,342-343,685-687,741-743,813,835,910-911,914,925-926,928
 Svc/Types/EventSeverityFilter/EventSeverityFilter.cpp
                                               46      45    97%   41
 Svc/Version/Version.cpp                      239     165    69%   100-101,127-129,259-325,327-328
@@ -433,5 +433,5 @@ Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      27127   25035    92%
+TOTAL                                      27147   25066    92%
 ------------------------------------------------------------------------------
