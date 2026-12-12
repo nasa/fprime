@@ -103,6 +103,10 @@ void PosixUartDriverTester ::testParity(PosixUartDriver::UartParity parity) {
         ASSERT_EVENTS_SIZE(1);
         if (not opened) {
             ASSERT_EVENTS_ConfigError_SIZE(1);
+            const EventEntry_ConfigError& event = this->eventHistory_ConfigError->at(0);
+            ASSERT_STREQ(event.device.toChar(), this->m_device);
+            ASSERT_EQ(event.step, PosixUartDriver_ConfigStep::SET_LINE_SETTINGS);
+            ASSERT_NE(event.error, 0);
             ASSERT_from_ready_SIZE(0);
             return;
         }
@@ -224,7 +228,7 @@ void PosixUartDriverTester ::testOpenNotATerminal() {
                                       PosixUartDriver::PARITY_NONE, DEFAULT_ALLOCATION_SIZE));
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_ConfigError_SIZE(1);
-    ASSERT_EVENTS_ConfigError(0, device, ENOTTY);
+    ASSERT_EVENTS_ConfigError(0, device, PosixUartDriver_ConfigStep::GET_ATTRIBUTES, ENOTTY);
     ASSERT_from_ready_SIZE(0);
     // The driver stays closed: sends are refused
     U8 data[] = {1};

@@ -11,11 +11,12 @@ event OpenError(
 @ UART config error
 event ConfigError(
                       device: string size 40 @< The device
+                      step: ConfigStep @< The configuration step that failed
                       error: I32 @< The error code
                     ) \
   severity warning high \
   id 1 \
-  format "Error configuring UART device {}: {}"
+  format "Error configuring UART device {} at step {}: {}"
 
 @ UART write error
 event WriteError(

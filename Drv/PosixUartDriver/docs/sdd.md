@@ -169,7 +169,19 @@ The receive thread can be configured with:
 The component generates the following events:
 
 - **OpenError**: the device could not be opened
-- **ConfigError**: the device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device and the `errno` of the failed call; the device is closed again and `open` returns `false`.
+- **ConfigError**: the device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device, the step that failed (`ConfigStep`, below) and the `errno` of the failed call; the device is closed again and `open` returns `false`.
+
+  | `ConfigStep` | Failed call |
+  |---|---|
+  | `GET_ATTRIBUTES` | `tcgetattr` on the opened device |
+  | `SET_READ_TIMEOUT` | `tcsetattr` writing the read timeout |
+  | `GET_FLOW_CONTROL` | `tcgetattr` before enabling hardware flow control |
+  | `SET_FLOW_CONTROL` | `tcsetattr` writing hardware flow control |
+  | `GET_LINE_SETTINGS` | `tcgetattr` before setting data bits, parity and baud rate |
+  | `SET_INPUT_BAUD` | `cfsetispeed` |
+  | `SET_OUTPUT_BAUD` | `cfsetospeed` |
+  | `SET_LINE_SETTINGS` | `tcsetattr` writing data bits, parity and baud rate |
+
 - **WriteError**: Data transmission errors
 - **ReadError**: Data reception errors
 - **PortOpened**: Successful device configuration

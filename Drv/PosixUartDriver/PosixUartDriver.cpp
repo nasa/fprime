@@ -71,7 +71,7 @@ bool PosixUartDriver::open(const char* const device,
         const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        this->log_WARNING_HI_ConfigError(_arg, configErrno);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::GET_ATTRIBUTES, configErrno);
         return false;
     }
 
@@ -98,7 +98,7 @@ bool PosixUartDriver::open(const char* const device,
         const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        this->log_WARNING_HI_ConfigError(_arg, configErrno);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_READ_TIMEOUT, configErrno);
         return false;
     }
 
@@ -111,7 +111,7 @@ bool PosixUartDriver::open(const char* const device,
             const I32 configErrno = static_cast<I32>(errno);
             (void)close(fd);
             Fw::LogStringArg _arg = device;
-            this->log_WARNING_HI_ConfigError(_arg, configErrno);
+            this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::GET_FLOW_CONTROL, configErrno);
             return false;
         }
 
@@ -123,7 +123,7 @@ bool PosixUartDriver::open(const char* const device,
             const I32 configErrno = static_cast<I32>(errno);
             (void)close(fd);
             Fw::LogStringArg _arg = device;
-            this->log_WARNING_HI_ConfigError(_arg, configErrno);
+            this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_FLOW_CONTROL, configErrno);
             return false;
         }
     }
@@ -210,7 +210,7 @@ bool PosixUartDriver::open(const char* const device,
         const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        this->log_WARNING_HI_ConfigError(_arg, configErrno);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::GET_LINE_SETTINGS, configErrno);
         return false;
     }
 
@@ -252,7 +252,7 @@ bool PosixUartDriver::open(const char* const device,
         const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        this->log_WARNING_HI_ConfigError(_arg, configErrno);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_INPUT_BAUD, configErrno);
         return false;
     }
     stat = cfsetospeed(&newtio, static_cast<speed_t>(relayRate));
@@ -260,7 +260,7 @@ bool PosixUartDriver::open(const char* const device,
         const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        this->log_WARNING_HI_ConfigError(_arg, configErrno);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_OUTPUT_BAUD, configErrno);
         return false;
     }
 
@@ -281,7 +281,7 @@ bool PosixUartDriver::open(const char* const device,
         const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        this->log_WARNING_HI_ConfigError(_arg, configErrno);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_LINE_SETTINGS, configErrno);
         return false;
     }
 
