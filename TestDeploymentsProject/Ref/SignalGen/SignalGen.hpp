@@ -81,11 +81,12 @@ class SignalGen final : public SignalGenComponentBase {
 
     // Member variables
     U32 sampleFrequencyHz;  //!< Assumed schedIn rate in Hz
-    //! Signal frequency in Hz when schedIn runs at sampleFrequencyHz; otherwise the produced frequency is
-    //! signalFrequencyHz x schedIn rate / sampleFrequencyHz
+    //! SINE waveform frequency in Hz when schedIn runs at sampleFrequencyHz; otherwise the produced frequency is
+    //! signalFrequencyHz x schedIn rate / sampleFrequencyHz. Valid range 1 to sampleFrequencyHz / 2. TRIANGLE
+    //! repeats every half period, SQUARE uses a whole number of samples per period and NOISE does not use it
     U32 signalFrequencyHz;
     F32 signalAmplitude;
-    F32 signalPhase;
+    F32 signalPhase;  //!< Phase offset as a fraction of a cycle, applied to the SINE waveform only
     U32 ticks;
     SignalType sigType;
     SignalSet sigHistory;
