@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 22:09:33</td>
+      <td>2026-12-12 22:08:05</td>
     </tr>
   </table>
 </div>
@@ -73,14 +73,14 @@
     <tr><td><a href="#l229">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::QueueCommon() (line 229)</a></td><td>called 26 times</td><td>80.0%</td></tr>
     <tr><td><a href="#l235">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::create(int, Fw::ConstStringBase const&amp;, unsigned long, unsigned long) (line 235)</a></td><td>called 26 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l342">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::getDepth() const (line 342)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l347">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::getMessageSize() const (line 347)</a></td><td>called 14930 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l347">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::getMessageSize() const (line 347)</a></td><td>called 14755 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l302">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::getMessagesAvailable() const (line 302)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l363">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::getStaticMutex() (line 363)</a></td><td>called 26 times</td><td>82.0%</td></tr>
-    <tr><td><a href="#l324">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::receive(Fw::LinearBufferBase&amp;, Os::QueueUserInterface::BlockingType, unsigned char&amp;) (line 324)</a></td><td>called 7706 times</td><td>91.0%</td></tr>
-    <tr><td><a href="#l284">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::receive(unsigned char*, unsigned long, Os::QueueUserInterface::BlockingType, unsigned long&amp;, unsigned char&amp;) (line 284)</a></td><td>called 7905 times</td><td>73.0%</td></tr>
+    <tr><td><a href="#l324">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::receive(Fw::LinearBufferBase&amp;, Os::QueueUserInterface::BlockingType, unsigned char&amp;) (line 324)</a></td><td>called 7621 times</td><td>91.0%</td></tr>
+    <tr><td><a href="#l284">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::receive(unsigned char*, unsigned long, Os::QueueUserInterface::BlockingType, unsigned long&amp;, unsigned char&amp;) (line 284)</a></td><td>called 7806 times</td><td>73.0%</td></tr>
     <tr><td><a href="#l370">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::registerQueue(Os::QueueRegistry&amp;, Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;*) (line 370)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l317">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::send(Fw::LinearBufferBase const&amp;, unsigned char, Os::QueueUserInterface::BlockingType) (line 317)</a></td><td>called 7029 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l267">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::send(unsigned char const*, unsigned long, unsigned char, Os::QueueUserInterface::BlockingType) (line 267)</a></td><td>called 7034 times</td><td>73.0%</td></tr>
+    <tr><td><a href="#l317">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::send(Fw::LinearBufferBase const&amp;, unsigned char, Os::QueueUserInterface::BlockingType) (line 317)</a></td><td>called 6943 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l267">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::send(unsigned char const*, unsigned long, unsigned char, Os::QueueUserInterface::BlockingType) (line 267)</a></td><td>called 6949 times</td><td>73.0%</td></tr>
     <tr><td><a href="#l262">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::teardown() (line 262)</a></td><td>called 26 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l232">Os::QueueCommon&lt;Os::Generic::PriorityQueue&gt;::~QueueCommon() (line 232)</a></td><td>called 26 times</td><td>100.0%</td></tr>
   </table>
@@ -2004,7 +2004,7 @@
       <td class="lineno"><a id="l267" href="#l267">267</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7034</td>
+      <td class="linecount coveredLine">6949</td>
       <td class="src coveredLine"><span class="n">QueueUserInterface</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">QueueCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">send</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -2032,7 +2032,7 @@
       <td class="lineno"><a id="l271" href="#l271">271</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7034</td>
+      <td class="linecount coveredLine">6949</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">buffer</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2046,16 +2046,16 @@
       <td class="lineno"><a id="l273" href="#l273">273</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-          <summary class="linebranchSummary">3/4</summary>
+          <summary class="linebranchSummary">2/4</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 7036 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 6951 times.</div>
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-            <div class="takenBranch">&check; Branch 2 taken 1 times.</div>
-            <div class="takenBranch">&check; Branch 3 taken 7035 times.</div>
+            <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
+            <div class="takenBranch">&check; Branch 3 taken 6951 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">7035</td>
+      <td class="linecount partialCoveredLine">6951</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_depth</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2086,11 +2086,11 @@
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-            <div class="takenBranch">&check; Branch 2 taken 7036 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 6947 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">7035</td>
+      <td class="linecount partialCoveredLine">6951</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">size</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">getMessageSize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2111,7 +2111,7 @@
       <td class="lineno"><a id="l280" href="#l280">280</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7036</td>
+      <td class="linecount coveredLine">6947</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">send</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">,</span><span class="w"> </span><span class="n">priority</span><span class="p">,</span><span class="w"> </span><span class="n">blockType</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2139,7 +2139,7 @@
       <td class="lineno"><a id="l284" href="#l284">284</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7905</td>
+      <td class="linecount coveredLine">7806</td>
       <td class="src coveredLine"><span class="n">QueueUserInterface</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">QueueCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">receive</span><span class="p">(</span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">destination</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -2174,7 +2174,7 @@
       <td class="lineno"><a id="l289" href="#l289">289</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7905</td>
+      <td class="linecount coveredLine">7806</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">destination</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2188,16 +2188,16 @@
       <td class="lineno"><a id="l291" href="#l291">291</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-          <summary class="linebranchSummary">2/4</summary>
+          <summary class="linebranchSummary">3/4</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 7906 times.</div>
-            <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+            <div class="takenBranch">&check; Branch 0 taken 7812 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
             <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-            <div class="takenBranch">&check; Branch 3 taken 7906 times.</div>
+            <div class="takenBranch">&check; Branch 3 taken 7815 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">7906</td>
+      <td class="linecount partialCoveredLine">7815</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_depth</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2228,11 +2228,11 @@
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
-            <div class="takenBranch">&check; Branch 2 taken 7905 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 7815 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">7906</td>
+      <td class="linecount partialCoveredLine">7815</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">capacity</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">getMessageSize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2253,7 +2253,7 @@
       <td class="lineno"><a id="l298" href="#l298">298</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7905</td>
+      <td class="linecount coveredLine">7815</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">receive</span><span class="p">(</span><span class="n">destination</span><span class="p">,</span><span class="w"> </span><span class="n">capacity</span><span class="p">,</span><span class="w"> </span><span class="n">blockType</span><span class="p">,</span><span class="w"> </span><span class="n">actualSize</span><span class="p">,</span><span class="w"> </span><span class="n">priority</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2386,7 +2386,7 @@
       <td class="lineno"><a id="l317" href="#l317">317</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7029</td>
+      <td class="linecount coveredLine">6943</td>
       <td class="src coveredLine"><span class="n">QueueUserInterface</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">QueueCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">send</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">LinearBufferBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">message</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -2407,7 +2407,7 @@
       <td class="lineno"><a id="l320" href="#l320">320</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7029</td>
+      <td class="linecount coveredLine">6943</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">send</span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="n">getBuffAddr</span><span class="p">(),</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">getSize</span><span class="p">(),</span><span class="w"> </span><span class="n">priority</span><span class="p">,</span><span class="w"> </span><span class="n">blockType</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2435,7 +2435,7 @@
       <td class="lineno"><a id="l324" href="#l324">324</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7706</td>
+      <td class="linecount coveredLine">7621</td>
       <td class="src coveredLine"><span class="n">QueueUserInterface</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="n">QueueCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">receive</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">LinearBufferBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">destination</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -2456,7 +2456,7 @@
       <td class="lineno"><a id="l327" href="#l327">327</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7706</td>
+      <td class="linecount coveredLine">7621</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">actualSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -2465,11 +2465,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 7710 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 7622 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7706</td>
+      <td class="linecount coveredLine">7621</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">destination</span><span class="p">.</span><span class="n">resetSer</span><span class="p">();</span><span class="w">  </span><span class="c1">// Reset the buffer</span></td>
     </tr>
     <tr class="source-line">
@@ -2485,13 +2485,13 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">3/3</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 7710 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 7712 times.</div>
-            <div class="takenBranch">&check; Branch 7 taken 7699 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 7614 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 7618 times.</div>
+            <div class="takenBranch">&check; Branch 7 taken 7604 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7710</td>
+      <td class="linecount coveredLine">7622</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">receive</span><span class="p">(</span><span class="n">destination</span><span class="p">.</span><span class="n">getBuffAddrSer</span><span class="p">(),</span><span class="w"> </span><span class="n">destination</span><span class="p">.</span><span class="n">getCapacity</span><span class="p">(),</span><span class="w"> </span><span class="n">blockType</span><span class="p">,</span><span class="w"> </span><span class="n">actualSize</span><span class="p">,</span><span class="w"> </span><span class="n">priority</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2500,12 +2500,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 7023 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 676 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 6913 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 691 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7699</td>
+      <td class="linecount coveredLine">7604</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">QueueUserInterface</span><span class="o">::</span><span class="n">Status</span><span class="o">::</span><span class="n">OP_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2521,11 +2521,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 7017 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 6922 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7023</td>
+      <td class="linecount coveredLine">6913</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">destination</span><span class="p">.</span><span class="n">setBuffLen</span><span class="p">(</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">Fw</span><span class="o">::</span><span class="n">Serializable</span><span class="o">::</span><span class="n">SizeType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">actualSize</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -2535,11 +2535,11 @@
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-            <div class="takenBranch">&check; Branch 1 taken 7017 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 6922 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">7017</td>
+      <td class="linecount partialCoveredLine">6922</td>
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">serializeStatus</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2567,7 +2567,7 @@
       <td class="lineno"><a id="l338" href="#l338">338</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7693</td>
+      <td class="linecount coveredLine">7613</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -2630,14 +2630,14 @@
       <td class="lineno"><a id="l347" href="#l347">347</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14930</td>
+      <td class="linecount coveredLine">14755</td>
       <td class="src coveredLine"><span class="n">FwSizeType</span><span class="w"> </span><span class="n">QueueCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">getMessageSize</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l348" href="#l348">348</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">14930</td>
+      <td class="linecount coveredLine">14755</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_size</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

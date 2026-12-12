@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-11 22:10:23</td>
+      <td>2026-12-12 22:08:58</td>
     </tr>
   </table>
 </div>
@@ -80,7 +80,7 @@
     <tr><td><a href="#l128">Svc::FileDownlink::FilesSent::FilesSent(Svc::FileDownlink*) (line 128)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l132">Svc::FileDownlink::FilesSent::fileSent() (line 132)</a></td><td>called 5 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l44">Svc::FileDownlink::Mode::Mode() (line 44)</a></td><td>called 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l55">Svc::FileDownlink::Mode::get() const (line 55)</a></td><td>called 387 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l55">Svc::FileDownlink::Mode::get() const (line 55)</a></td><td>called 385 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l48">Svc::FileDownlink::Mode::set(Svc::FileDownlink::Mode::Type) (line 48)</a></td><td>called 65 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l151">Svc::FileDownlink::PacketsSent::PacketsSent(Svc::FileDownlink*) (line 151)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l155">Svc::FileDownlink::PacketsSent::packetSent() (line 155)</a></td><td>called 30 times</td><td>71.0%</td></tr>
@@ -481,35 +481,35 @@
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">387</td>
+      <td class="linecount coveredLine">385</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">Type</span><span class="w"> </span><span class="n">get</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l56" href="#l56">56</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">387</td>
+      <td class="linecount coveredLine">385</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_mutex</span><span class="p">.</span><span class="n">lock</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">387</td>
+      <td class="linecount coveredLine">385</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">const</span><span class="w"> </span><span class="n">Type</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_value</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l58" href="#l58">58</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">387</td>
+      <td class="linecount coveredLine">385</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_mutex</span><span class="p">.</span><span class="n">unLock</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">387</td>
+      <td class="linecount coveredLine">385</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">value</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -1764,14 +1764,14 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">configure</span><span class="p">(</span><span class="n">U32</span><span class="w"> </span><span class="n">cooldown</span><span class="p">,</span><span class="w">       </span><span class="c1">//!&lt; Cooldown (in ms) between finishing a downlink and starting the next file.</span></td>
+      <td class="src "><span class="w">    </span><span class="kt">void</span><span class="w"> </span><span class="n">configure</span><span class="p">(</span><span class="n">U32</span><span class="w"> </span><span class="n">cooldownMs</span><span class="p">,</span><span class="w">     </span><span class="c1">//!&lt; Cooldown (in ms) between finishing a downlink and starting the next file.</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l236" href="#l236">236</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                   </span><span class="n">U32</span><span class="w"> </span><span class="n">cycleTime</span><span class="p">,</span><span class="w">      </span><span class="c1">//!&lt; Rate at which we are running</span></td>
+      <td class="src "><span class="w">                   </span><span class="n">U32</span><span class="w"> </span><span class="n">cycleTimeMs</span><span class="p">,</span><span class="w">    </span><span class="c1">//!&lt; Period (in ms) at which Run is invoked</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l237" href="#l237">237</a></td>
@@ -2814,7 +2814,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_timeout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_timeoutMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l386" href="#l386">386</a></td>
@@ -2835,7 +2835,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_cooldown</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_cooldownMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l389" href="#l389">389</a></td>
@@ -2849,14 +2849,14 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="c1">//! current time residing in WAIT state</span></td>
+      <td class="src "><span class="w">    </span><span class="c1">//! current time (milliseconds) residing in WAIT or COOLDOWN state</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l391" href="#l391">391</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_curTimer</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_curTimerMs</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l392" href="#l392">392</a></td>
@@ -2877,7 +2877,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_cycleTime</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
+      <td class="src "><span class="w">    </span><span class="n">U32</span><span class="w"> </span><span class="n">m_cycleTimeMs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l395" href="#l395">395</a></td>
