@@ -712,8 +712,8 @@ Signal FpySequencer::checkShouldWake() {
 // checks whether the currently executing statement timed out
 Signal FpySequencer::checkStatementTimeout() {
     Fw::ParamValid valid;
-    F32 timeout = this->paramGet_STATEMENT_TIMEOUT_SECS(valid);
-    if (timeout <= 0 || timeout > static_cast<F32>(std::numeric_limits<U32>::max())) {
+    F32 timeoutSecs = this->paramGet_STATEMENT_TIMEOUT_SECS(valid);
+    if (timeoutSecs <= 0 || timeoutSecs > static_cast<F32>(std::numeric_limits<U32>::max())) {
         // no timeout
         return Signal::result_checkStatementTimeout_noTimeout;
     }
@@ -747,7 +747,7 @@ Signal FpySequencer::checkStatementTimeout() {
                                Fw::TimeConstants::USECONDS_PER_SECOND +
                            this->m_runtime.currentStatementDispatchTime.getUSeconds();
 
-    U64 timeoutUSeconds = static_cast<U64>(timeout * static_cast<F32>(Fw::TimeConstants::USECONDS_PER_SECOND));
+    U64 timeoutUSeconds = static_cast<U64>(timeoutSecs * static_cast<F32>(Fw::TimeConstants::USECONDS_PER_SECOND));
 
     if (currentUSeconds - dispatchUSeconds < timeoutUSeconds) {
         // not over timeout

@@ -146,6 +146,29 @@ void TcDeframerTester::testInvalidLengthToken() {
         static_cast<FwSizeType>(dataLength + TCHeader::SERIALIZED_SIZE + TCTrailer::SERIALIZED_SIZE));
 }
 
+void TcDeframerTester::testFrameTooShort() {
+    // A header and a trailer with no data field: the largest buffer that is too short to deframe
+    U8 data[TCHeader::SERIALIZED_SIZE + TCTrailer::SERIALIZED_SIZE] = {};
+    const FwSizeType sizes[] = {0, 1, sizeof(data) - 1, sizeof(data)};
+    ComCfg::FrameContext nullContext;
+    this->setComponentState();
+
+    for (FwSizeType i = 0; i < FW_NUM_ARRAY_ELEMENTS(sizes); i++) {
+        this->clearHistory();
+        Fw::Buffer buffer(data, sizes[i]);
+        this->invoke_to_dataIn(0, buffer, nullContext);
+
+        ASSERT_from_dataOut_SIZE(0);
+        ASSERT_from_dataReturnOut_SIZE(1);  // short buffer was returned
+        ASSERT_FROM_PORT_HISTORY_SIZE(2);   // two port calls, one for dataReturn, one for errorNotify
+        ASSERT_from_errorNotify(0, Svc::Ccsds::FrameError::TC_INVALID_LENGTH);
+        ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getData(), buffer.getData());
+        ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getSize(), sizes[i]);
+        ASSERT_EVENTS_SIZE(1);  // exactly 1 event emitted
+        ASSERT_EVENTS_InvalidPacket_SIZE(1);
+    }
+}
+
 void TcDeframerTester::testInvalidCrc() {
     U8 dataLength = static_cast<U8>(STest::Random::lowerUpper(1, 200));  // bytes of data, random length
     U8 data[dataLength];

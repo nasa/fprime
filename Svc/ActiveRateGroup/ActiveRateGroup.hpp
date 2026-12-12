@@ -117,8 +117,8 @@ class ActiveRateGroup final : public ActiveRateGroupComponentBase {
 
     void preamble();
 
-    U32 m_cycles;   //!< cycles executed
-    U32 m_maxTime;  //!< maximum execution time in microseconds
+    U32 m_cycles;       //!< cycles executed
+    U32 m_maxTimeUsec;  //!< maximum execution time in microseconds
     std::atomic<bool>
         m_cycleStarted;  //!< set on the cycle caller thread, cleared/checked on the component thread to detect overruns
     U32 m_contexts[CONNECTION_COUNT_MAX] = {};  //!< Must match number of output ports

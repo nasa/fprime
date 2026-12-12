@@ -147,10 +147,13 @@ component has none. Cite file:line for every finding.
   (warning).
 - **CL-3 Units in names (3.33).** Every variable, member, parameter, FPP
   telemetry channel, and command argument that carries a physical quantity
-  (time, distance, angle, rate, temperature, voltage, current, size in bytes
-  vs words) must encode the unit in its name (`timeoutMs`, `angleRad`,
-  `sizeBytes`) or in an FPP `@` annotation. Finding: `Missing unit in name`
-  (recommendation).
+  (time, distance, angle, rate, frequency, temperature, voltage, current)
+  must encode the unit in its name (`timeoutMs`, `angleRad`, `rateHz`) or in
+  an FPP `@` annotation. `ticks` is a unit for a value that counts scheduler
+  calls or cycles (`timeoutTicks`, or an annotation saying ticks). Sizes,
+  lengths, and offsets are assumed to be bytes and need no unit; only one
+  that is not in bytes (words, bits, records) must say so. Finding:
+  `Missing unit in name` (recommendation).
 - **CL-4 Implementation matches requirements and design (3.38).** For each
   requirement row, locate the handler(s) that satisfy it and confirm the
   behaviour, including each error path the SDD describes. Report any

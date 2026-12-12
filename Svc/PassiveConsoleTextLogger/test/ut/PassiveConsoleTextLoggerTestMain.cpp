@@ -22,6 +22,13 @@ TEST(Filtering, DisableAll) {
     tester.testSeverityFilterDisableAll();
 }
 
+TEST(Filtering, IdFilterLimits) {
+    COMMENT("A filter of PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE IDs is accepted and applied; one ID more asserts.");
+    REQUIREMENT("ISF-PTL-002");
+    Svc::PassiveConsoleTextLoggerTester tester;
+    tester.testIdFilterLimits();
+}
+
 // ----------------------------------------------------------------------
 // Tests
 // ----------------------------------------------------------------------

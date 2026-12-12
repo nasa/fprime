@@ -76,13 +76,17 @@ class SignalGen final : public SignalGenComponentBase {
     // DP cleanup helper
     void cleanupAndSendDp();
 
+    //! Sample frequency assumed by the waveform computation: one sample is produced per schedIn call
     static constexpr U32 DEFAULT_SAMPLE_FREQUENCY_HZ = 25;
 
     // Member variables
-    U32 sampleFrequency;
-    U32 signalFrequency;
+    U32 sampleFrequencyHz;  //!< Assumed schedIn rate in Hz
+    //! SINE waveform frequency in Hz when schedIn runs at sampleFrequencyHz; otherwise the produced frequency is
+    //! signalFrequencyHz x schedIn rate / sampleFrequencyHz. Valid range 1 to sampleFrequencyHz / 2. TRIANGLE
+    //! repeats every half period, SQUARE uses a whole number of samples per period and NOISE does not use it
+    U32 signalFrequencyHz;
     F32 signalAmplitude;
-    F32 signalPhase;
+    F32 signalPhase;  //!< Phase offset as a fraction of a cycle, applied to the SINE waveform only
     U32 ticks;
     SignalType sigType;
     SignalSet sigHistory;

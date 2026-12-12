@@ -123,7 +123,14 @@ TEST(Boundary, BaudRateHighest) {
 
 TEST(Boundary, Parity) {
     REQUIREMENT("POSIX-UART-COMP-004");
-    COMMENT("Parity one past the last valid setting (PARITY_EVEN)");
+    COMMENT("Parity at the first (PARITY_NONE) and last (PARITY_EVEN) valid settings, PARITY_ODD between them,");
+    COMMENT("and one past the last valid setting");
+    const Drv::PosixUartDriver::UartParity valid[] = {
+        Drv::PosixUartDriver::PARITY_NONE, Drv::PosixUartDriver::PARITY_ODD, Drv::PosixUartDriver::PARITY_EVEN};
+    for (const Drv::PosixUartDriver::UartParity parity : valid) {
+        Drv::PosixUartDriverTester tester;
+        tester.testParity(parity);
+    }
     Drv::PosixUartDriverTester tester;
     tester.testInvalidParity();
 }

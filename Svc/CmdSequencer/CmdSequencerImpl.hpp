@@ -726,7 +726,7 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
     U32 m_sequencesCompletedCount;
 
     //! timeout value
-    U32 m_timeout;
+    U32 m_timeoutSeconds;
 
     //! timeout timer
     Timer m_cmdTimeoutTimer;

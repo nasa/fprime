@@ -232,8 +232,8 @@ class FileDownlink final : public FileDownlinkComponentBase {
 
     //! Configure FileDownlink component
     //!
-    void configure(U32 cooldown,       //!< Cooldown (in ms) between finishing a downlink and starting the next file.
-                   U32 cycleTime,      //!< Rate at which we are running
+    void configure(U32 cooldownMs,     //!< Cooldown (in ms) between finishing a downlink and starting the next file.
+                   U32 cycleTimeMs,    //!< Period (in ms) at which Run is invoked
                    U32 fileQueueDepth  //!< Max number of items in file downlink queue
     );
 
@@ -382,16 +382,16 @@ class FileDownlink final : public FileDownlinkComponentBase {
     U32 m_sequenceIndex;
 
     //! Timeout threshold (milliseconds) while in WAIT state
-    U32 m_timeout = 0;
+    U32 m_timeoutMs = 0;
 
     //! Cooldown (in ms) between finishing a downlink and starting the next file.
-    U32 m_cooldown = 0;
+    U32 m_cooldownMs = 0;
 
-    //! current time residing in WAIT state
-    U32 m_curTimer;
+    //! current time (milliseconds) residing in WAIT or COOLDOWN state
+    U32 m_curTimerMs;
 
     //! rate (milliseconds) at which we are running
-    U32 m_cycleTime = 0;
+    U32 m_cycleTimeMs = 0;
 
     ////! Buffer for sending file data
     Fw::Buffer m_buffer;

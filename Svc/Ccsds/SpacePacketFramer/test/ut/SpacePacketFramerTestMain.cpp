@@ -65,6 +65,13 @@ TEST(SpacePacketFramer, DataSizePastLimits) {
     tester.testDataSizePastLimits();
 }
 
+TEST(SpacePacketFramer, ApidLimits) {
+    COMMENT("Frame with APID 0x7FF, the largest 11-bit APID; APID 0x800 asserts.");
+    REQUIREMENT("SPF-004");
+    Svc::Ccsds::SpacePacketFramerTester tester;
+    tester.testApidLimits();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     STest::Random::seed();

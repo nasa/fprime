@@ -9,10 +9,10 @@ module Svc {
     @ Scheduler output port to rate group members
     output port RateGroupMemberOut: [PassiveRateGroupOutputPorts] Sched
 
-    @ Max execution time of rate group cycle
+    @ Max execution time of rate group cycle in microseconds
     telemetry MaxCycleTime: U32 update on change format "{} us"
 
-    @ Execution time of current cycle
+    @ Execution time of current cycle in microseconds
     telemetry CycleTime: U32 format "{} us"
 
     @ Count of number of cycles
@@ -22,9 +22,10 @@ module Svc {
     telemetry CycleSlips: U32 update on change
 
     array CycleTime = [PassiveRateGroupOutputPorts] U32 default 0
+    @ Execution time of each output port call in the current cycle, in microseconds
     telemetry PortCycleTime: CycleTime
 
-    @ High water marks for port cycle times
+    @ High water marks for port cycle times in microseconds
     telemetry PortCycleTimeHWM: CycleTime update on change
 
     @ Clear max cycle time and port cycle time high water marks (cycle count is not cleared)

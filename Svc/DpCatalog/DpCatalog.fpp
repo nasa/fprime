@@ -18,7 +18,7 @@ module Svc {
   struct DpRecord {
     $id: FwDpIdType # The ID of the data product
     tSec: U32 # Generation time in seconds
-    tSub: U32 # Generation time in subseconds
+    tSub: U32 @< Generation time: microseconds part of the time tag
     $priority: U32 # Priority of the data product
     $size: U64 # Overall size of the data product
     blocks: U32 # Number of blocks transmitted

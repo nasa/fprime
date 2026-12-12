@@ -49,7 +49,7 @@ The **FileHandling subtopology** packages the core file-transfer services common
 > * `FileHandling::fileManager.configure(<directory>)` — restrict file-management command paths
 >   (create/remove/move/append/list/size/CRC/data-product generation).
 > * `FileHandling::fileDownlink.configure(<directory>)` — restrict downlink reads (this is the
->   `configure(directory)` overload; the `configure(cooldown, cycleTime, fileQueueDepth)`
+>   `configure(directory)` overload; the `configure(cooldownMs, cycleTimeMs, fileQueueDepth)`
 >   overload does **not** set a sandbox).
 > * `FileHandling::prmDb.configureSandbox(<directory>)` — restrict all `prmDb` file access
 >   (startup read, `PRM_SAVE_FILE`, `PRM_LOAD_FILE`); the directory must contain the store file
