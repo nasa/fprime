@@ -237,7 +237,10 @@ bool AosFramer::buffer_belongs(const Fw::Buffer& buffer, U8 const* start, FwSize
 }
 
 void AosFramer::check_and_send_vc(AosFramer::AosVc& currentVc) {
-    const FwSizeType maxPayload = currentVc.frame.buffer.getSize() - get_min_size();
+    const FwSizeType min_size = get_min_size();
+    FW_ASSERT(currentVc.frame.buffer.getSize() >= min_size,
+              static_cast<FwAssertArgType>(currentVc.frame.buffer.getSize()), static_cast<FwAssertArgType>(min_size));
+    const FwSizeType maxPayload = currentVc.frame.buffer.getSize() - min_size;
 
     // Check if we've filled up the M_PDU payload
     if (currentVc.current_payload_offset == maxPayload) {
