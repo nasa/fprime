@@ -247,7 +247,10 @@ void TlmPacketizer ::TlmRecv_handler(const FwIndexType portNum,
 
     // copy telemetry value into active buffers; hasValue written in-place via reference
     const FwSizeType first = entry.first;
-    for (FwSizeType index = first; index < first + entry.count; index++) {
+    const FwSizeType end = first + entry.count;
+    FW_ASSERT(end <= MAX_PACKETIZER_MEMBERSHIPS, static_cast<FwAssertArgType>(end),
+              static_cast<FwAssertArgType>(MAX_PACKETIZER_MEMBERSHIPS));
+    for (FwSizeType index = first; (index < end) && (index < MAX_PACKETIZER_MEMBERSHIPS); index++) {
         const Membership& membership = this->m_memberships[index];
         FW_ASSERT(membership.packet < this->m_numPackets, static_cast<FwAssertArgType>(membership.packet),
                   static_cast<FwAssertArgType>(this->m_numPackets));

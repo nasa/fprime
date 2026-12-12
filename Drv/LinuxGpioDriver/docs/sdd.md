@@ -82,7 +82,7 @@ Interrupt detection runs on a dedicated thread started by `start()`. The thread 
 
 The polling loop performs the following:
 
-1. Polls the line event descriptor for readable data, using a fixed `GPIO_POLL_TIMEOUT` of 500 milliseconds
+1. Polls the line event descriptor for readable data, using a fixed `GPIO_POLL_TIMEOUT_MS` of 500 milliseconds
 2. Reads the kernel event record when the descriptor becomes ready
 3. Captures a timestamp with `Os::RawTime`
 4. Invokes the `gpioInterrupt` output port with that timestamp

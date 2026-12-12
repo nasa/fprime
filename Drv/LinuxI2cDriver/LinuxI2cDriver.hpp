@@ -58,6 +58,7 @@ class LinuxI2cDriver final : public LinuxI2cDriverComponentBase {
 
 // Prevent unused field error when using stub
 #ifndef STUBBED_LINUX_I2C_DRIVER
+    // NOLINTNEXTLINE(fprime-basic-int-types): API compliance, POSIX defines file descriptors as int
     int m_fd;  //!< i2c file descriptor
 #endif
 };

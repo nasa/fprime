@@ -212,7 +212,6 @@ AosDeframer::AosDeframerVc* AosDeframer::parseAndValidateHeader(Fw::Buffer& data
     AosDeframerVc* vc = this->getVcStruct(vcId);
 
     if (vc == nullptr) {
-        // TODO: Multi VC | Handle logging all valid vcIds
         this->log_ACTIVITY_LO_InvalidVcId(vcId, m_vcs[0].virtualChannelId);
         this->notifyErrorIfConnected(Ccsds::FrameError::AOS_INVALID_VCID);
         return vc;
@@ -522,9 +521,6 @@ FwSizeType AosDeframer::sizeSppPacket(U8* payloadStart, FwSizeType payloadSize) 
     static_assert(MAX_LENGTH >= std::numeric_limits<U16>::max() + 1,
                   "FwSizeType must be wide enough to hold the maximum SPP packet size without overflow");
     FwSizeType totalPacketSize = SpacePacketHeader::SERIALIZED_SIZE + header.get_packetDataLength() + 1;
-
-    // TODO: Unify Deframers | bring the whole spp processing into this component
-    // since we're only missing seq count logic?
 
     // Check for idle packet (APID = 0x7FF per CCSDS 133.0-B-2)
     U16 apid = static_cast<U16>(header.get_packetIdentification() & SpacePacketSubfields::ApidMask);

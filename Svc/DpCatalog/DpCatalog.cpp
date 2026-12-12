@@ -348,8 +348,6 @@ void DpCatalog::appendFileState(const DpStateEntry& entry) {
               static_cast<FwAssertArgType>(this->m_numDirectories));
 
     // We will append state to the existing state file
-    // TODO: Have to handle case where state file has partially transmitted
-    // state already
 
     // open the state file
     Os::File stateFile;

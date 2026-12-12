@@ -1,8 +1,8 @@
 @ Signal Generator Settings Changed
 event SettingsChanged(
-                                 Frequency: U32
+                                 Frequency: U32 @< SINE waveform frequency in Hz when schedIn runs at the 25 Hz sample frequency (produced frequency is Frequency x schedIn rate / 25); other waveforms differ, see the SDD; valid range 1 to 12
                                  Amplitude: F32
-                                 Phase: F32
+                                 Phase: F32 @< Phase offset as a fraction of a cycle (1.0 is one full period); applied to the SINE waveform only
                                  SignalType: Ref.SignalType
                                ) \
   severity activity low \

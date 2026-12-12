@@ -27,7 +27,7 @@ static_assert(ATOMIC_BOOL_LOCK_FREE == 2, "std::atomic<bool> must be lock-free f
 ActiveRateGroup::ActiveRateGroup(const char* compName)
     : ActiveRateGroupComponentBase(compName),
       m_cycles(0),
-      m_maxTime(0),
+      m_maxTimeUsec(0),
       m_cycleStarted(false),
       m_numContexts(0),
       m_overrunThrottle(0),
@@ -86,18 +86,18 @@ void ActiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSta
     }
 
     // get rate group execution time
-    U32 cycleTime = 0;
+    U32 cycleTimeUsec = 0;
     // Cast to void as the only possible error is overflow, which we can't handle other
-    // than capping cycleTime to max value of U32 (which is done in getDiffUsec anyways)
-    (void)endTime.getDiffUsec(cycleStart, cycleTime);
+    // than capping cycleTimeUsec to max value of U32 (which is done in getDiffUsec anyways)
+    (void)endTime.getDiffUsec(cycleStart, cycleTimeUsec);
 
     // check to see if the time has exceeded the previous maximum
-    if (cycleTime > this->m_maxTime) {
-        this->m_maxTime = cycleTime;
+    if (cycleTimeUsec > this->m_maxTimeUsec) {
+        this->m_maxTimeUsec = cycleTimeUsec;
     }
 
     // update cycle telemetry
-    this->tlmWrite_RgMaxTime(this->m_maxTime);
+    this->tlmWrite_RgMaxTime(this->m_maxTimeUsec);
 
     // check for cycle slip. That will happen if new cycle message has been received
     // which will cause flag will be set again.

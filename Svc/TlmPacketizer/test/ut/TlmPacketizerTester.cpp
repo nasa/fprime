@@ -2080,6 +2080,38 @@ void TlmPacketizerTester::membershipOverflowTest() {
                                   std::to_string(MAX_PACKETIZER_MEMBERSHIPS));
 }
 
+void TlmPacketizerTester::packetsPastLimitTest() {
+    this->stockConfiguration();
+    SizedPacketList sized{};
+    // One single-channel packet per packet slot is accepted
+    fillSizedPacketList(sized, MAX_PACKETIZER_PACKETS, MAX_PACKETIZER_PACKETS);
+    ASSERT_EQ(sized.list.numEntries, MAX_PACKETIZER_PACKETS);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    // One packet more is rejected before the list is read
+    sized.list.numEntries = MAX_PACKETIZER_PACKETS + 1;
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+                              "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_PACKETS + 1));
+}
+
+void TlmPacketizerTester::channelsPastLimitTest() {
+    this->stockConfiguration();
+    // local copies: the comparison macros bind their arguments by reference
+    constexpr FwSizeType maxEntries = SizedPacketList::MAX_ENTRIES;
+    constexpr FwSizeType pastChannels = MAX_PACKETIZER_CHANNELS + 1;
+    ASSERT_LE(pastChannels, maxEntries);
+    SizedPacketList sized{};
+    // MAX_PACKETIZER_CHANNELS distinct channels fill every channel slot
+    fillSizedPacketList(sized, MAX_PACKETIZER_CHANNELS, MAX_PACKETIZER_CHANNELS);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    ASSERT_EQ(this->component.m_numChannels, MAX_PACKETIZER_CHANNELS);
+    // One distinct channel more has no slot
+    fillSizedPacketList(sized, pastChannels, pastChannels);
+    // The channel storage rejects the index one past its last slot. It has the capacity of the channel
+    // map, so it asserts before the map insertion can fail.
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+                              "Array\\.hpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_CHANNELS) + "\n");
+}
+
 void TlmPacketizerTester::omittedChannelsUseNoPoolEntryTest() {
     this->stockConfiguration();
     // The pool is filled completely by the packets, so an omitted channel taking an entry would assert

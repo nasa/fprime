@@ -170,11 +170,14 @@ void TlmChan::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
 Fw::TlmValid TlmChan::TlmGet_handler(FwIndexType portNum, FwChanIdType id, Fw::Time& timeTag, Fw::TlmBuffer& val) {
     static_assert(NUM_TLMGET_INPUT_PORTS == 1, "TlmGet_handler expects exactly one input port");
     FwChanIdType index = this->doHash(id);
+    FW_ASSERT(index < TLMCHAN_NUM_TLM_HASH_SLOTS, static_cast<FwAssertArgType>(index));
+    const U8 activeBuffer = static_cast<U8>(this->m_activeBuffer);
+    FW_ASSERT(activeBuffer < FW_NUM_ARRAY_ELEMENTS(this->m_tlmEntries), activeBuffer);
 
     // Search to see if channel has been stored
     // check both buffers
     // don't need to lock because this port is guarded
-    TlmEntry* activeEntry = this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].slots[index];
+    TlmEntry* activeEntry = this->m_tlmEntries[activeBuffer].slots[index];
     for (FwChanIdType bucket = 0; bucket < TLMCHAN_HASH_BUCKETS; bucket++) {
         if (activeEntry) {
             if (activeEntry->id == id) {
@@ -187,7 +190,7 @@ Fw::TlmValid TlmChan::TlmGet_handler(FwIndexType portNum, FwChanIdType id, Fw::T
         }
     }
 
-    TlmEntry* inactiveEntry = this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)].slots[index];
+    TlmEntry* inactiveEntry = this->m_tlmEntries[1 - activeBuffer].slots[index];
     for (FwChanIdType bucket = 0; bucket < TLMCHAN_HASH_BUCKETS; bucket++) {
         if (inactiveEntry) {
             if (inactiveEntry->id == id) {
@@ -238,12 +241,15 @@ Fw::TlmValid TlmChan::TlmGet_handler(FwIndexType portNum, FwChanIdType id, Fw::T
 void TlmChan::TlmRecv_handler(FwIndexType portNum, FwChanIdType id, Fw::Time& timeTag, Fw::TlmBuffer& val) {
     static_assert(NUM_TLMRECV_INPUT_PORTS == 1, "TlmRecv_handler expects exactly one input port");
     FwChanIdType index = this->doHash(id);
+    FW_ASSERT(index < TLMCHAN_NUM_TLM_HASH_SLOTS, static_cast<FwAssertArgType>(index));
+    const U8 activeBuffer = static_cast<U8>(this->m_activeBuffer);
+    FW_ASSERT(activeBuffer < FW_NUM_ARRAY_ELEMENTS(this->m_tlmEntries), activeBuffer);
     TlmEntry* entryToUse = nullptr;
     TlmEntry* prevEntry = nullptr;
 
     // Search to see if channel has already been stored or a bucket needs to be added
-    if (this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].slots[index]) {
-        entryToUse = this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].slots[index];
+    if (this->m_tlmEntries[activeBuffer].slots[index]) {
+        entryToUse = this->m_tlmEntries[activeBuffer].slots[index];
         // Loop one extra time so that we don't inadvertently fall through the end of the loop early.
         for (FwChanIdType bucket = 0; bucket < TLMCHAN_HASH_BUCKETS + 1; bucket++) {
             if (entryToUse) {
@@ -256,13 +262,12 @@ void TlmChan::TlmRecv_handler(FwIndexType portNum, FwChanIdType id, Fw::Time& ti
             } else {
                 // Out of buckets: drop the new channel rather than asserting, since
                 // telemetry IDs may arrive from external sources (e.g. a hub)
-                if (this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].free >= TLMCHAN_HASH_BUCKETS) {
+                if (this->m_tlmEntries[activeBuffer].free >= TLMCHAN_HASH_BUCKETS) {
                     this->log_WARNING_HI_TlmChanBucketPoolExhausted(id);
                     return;
                 }
                 // add new bucket from free list
-                entryToUse = &this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)]
-                                  .buckets[this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].free++];
+                entryToUse = &this->m_tlmEntries[activeBuffer].buckets[this->m_tlmEntries[activeBuffer].free++];
                 FW_ASSERT(prevEntry != nullptr);
                 prevEntry->next = entryToUse;
                 entryToUse->next = nullptr;
@@ -272,14 +277,13 @@ void TlmChan::TlmRecv_handler(FwIndexType portNum, FwChanIdType id, Fw::Time& ti
     } else {
         // Out of buckets: drop the new channel rather than asserting, since
         // telemetry IDs may arrive from external sources (e.g. a hub)
-        if (this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].free >= TLMCHAN_HASH_BUCKETS) {
+        if (this->m_tlmEntries[activeBuffer].free >= TLMCHAN_HASH_BUCKETS) {
             this->log_WARNING_HI_TlmChanBucketPoolExhausted(id);
             return;
         }
-        this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].slots[index] =
-            &this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)]
-                 .buckets[this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].free++];
-        entryToUse = this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].slots[index];
+        this->m_tlmEntries[activeBuffer].slots[index] =
+            &this->m_tlmEntries[activeBuffer].buckets[this->m_tlmEntries[activeBuffer].free++];
+        entryToUse = this->m_tlmEntries[activeBuffer].slots[index];
         entryToUse->next = nullptr;
     }
 
@@ -308,8 +312,10 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     // and still carry updated=true in this buffer are also cleared here.
     // This is intentional: deferred entries are dropped rather than re-queued,
     // which preserves Run_handler's bounded execution-time guarantee.
+    const U8 activeBuffer = static_cast<U8>(this->m_activeBuffer);
+    FW_ASSERT(activeBuffer < FW_NUM_ARRAY_ELEMENTS(this->m_tlmEntries), activeBuffer);
     for (U32 entry = 0; entry < TLMCHAN_HASH_BUCKETS; entry++) {
-        this->m_tlmEntries[static_cast<U8>(this->m_activeBuffer)].buckets[entry].updated = false;
+        this->m_tlmEntries[activeBuffer].buckets[entry].updated = false;
     }
     this->unLock();
 
@@ -331,7 +337,7 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
 
     for (U32 entry = 0; entry < TLMCHAN_HASH_BUCKETS; entry++) {
-        TlmEntry* p_entry = &this->m_tlmEntries[1 - static_cast<U8>(this->m_activeBuffer)].buckets[entry];
+        TlmEntry* p_entry = &this->m_tlmEntries[1 - activeBuffer].buckets[entry];
         if ((p_entry->updated) && (p_entry->used)) {
             // ------------------------------------------------------------------
             // CPU guard check: once the per-run cap is reached, count this entry

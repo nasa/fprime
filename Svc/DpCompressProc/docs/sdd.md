@@ -179,6 +179,14 @@ The first incompressible chunk found after Pre-Commit \(Case C\) will generate a
 
 This algorithm is non-trivial but allows data products, that can be fairly large, to be compressed in place.
 
+## Idiosyncrasies
+
+| Item | Behavior |
+|---|---|
+| `CHUNK_SIZE` larger than the data product | The chunk size is clamped to the data size of the product. |
+| `CHUNK_SIZE` of zero | The product is returned unmodified and no event is emitted. |
+| `FW_ASSERT` on the chunk size | After clamping, the handler asserts that the chunk size fits in `FwSizeStoreType`. Products of `FwSizeStoreType` maximum size or larger are rejected with `ContainerTooLarge` before the parameter is read, so no `CHUNK_SIZE` value can trip this assertion. |
+
 ## Change Log
 | Date | Description |
 |---|---|

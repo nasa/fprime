@@ -63,7 +63,7 @@ Drv::GpioStatus LinuxGpioDriver ::gpioWrite_handler(const FwIndexType portNum, c
 void LinuxGpioDriver ::pollLoop() {
     // Loop forever
     while (this->getRunning()) {
-        Os::Task::delay(Fw::TimeInterval(GPIO_POLL_TIMEOUT / 1000, (GPIO_POLL_TIMEOUT % 1000) * 1000));
+        Os::Task::delay(Fw::TimeInterval(GPIO_POLL_TIMEOUT_MS / 1000, (GPIO_POLL_TIMEOUT_MS % 1000) * 1000));
     }
 }
 

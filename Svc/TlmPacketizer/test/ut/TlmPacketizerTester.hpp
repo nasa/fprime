@@ -178,6 +178,12 @@ class TlmPacketizerTester : public TlmPacketizerGTestBase {
     //! One channel entry more than MAX_PACKETIZER_MEMBERSHIPS asserts, reporting the total needed
     void membershipOverflowTest(void);
 
+    //! MAX_PACKETIZER_PACKETS packets are accepted and one packet more asserts
+    void packetsPastLimitTest(void);
+
+    //! MAX_PACKETIZER_CHANNELS distinct channels are accepted and one channel more asserts
+    void channelsPastLimitTest(void);
+
     //! Omitted channels take a channel slot and no membership
     void omittedChannelsUseNoPoolEntryTest(void);
 

@@ -61,6 +61,10 @@ class PosixUartDriverTester final : public PosixUartDriverGTestBase {
     //! Open rejects a baud rate outside of the supported set
     void testInvalidBaudRate(I32 baud);
 
+    //! Open with a valid parity setting
+    void testParity(PosixUartDriver::UartParity parity  //!< The parity setting
+    );
+
     //! Open rejects a parity outside of the supported set
     void testInvalidParity();
 
