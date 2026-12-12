@@ -2,8 +2,8 @@
   "schema": 6,
   "ref": "devel",
   "ref_type": "branch",
-  "commit": "7e366d27d6125e1e18ba3b2a0bdb9345cd669e4f",
-  "generated_at": "2026-12-11T22:10:54Z",
+  "commit": "4558a6e30c85b8c7600483babd301c6a3a1ea26f",
+  "generated_at": "2026-12-12T21:08:02Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
