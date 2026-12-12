@@ -264,10 +264,13 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
     //! Drive the guest bump allocator directly (the callbacks are private). Used by the memory.grow
     //! (guestRealloc) tests to exercise the grow logic without a live spacewasm store.
     U8* wbGuestAlloc(U32 size, U32 align) { return this->component.guestAlloc(size, align); }
-    U8* wbGuestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize, U32 align) {
+    U8* wbGuestRealloc(U8* ptr, U64 oldSize, U64 newSize, U32 align) {
         return this->component.guestRealloc(ptr, oldSize, newSize, align);
     }
-    //! Drive the raw spacewasm realloc callback (with size_t sizes) to exercise the truncation guard.
+    //! Drive the raw spacewasm alloc/realloc callbacks (with size_t sizes) to exercise the truncation guard.
+    U8* wbGuestAllocCallback(size_t size, size_t align) {
+        return WasmSequencer::guestAllocCallback(&this->component, size, align);
+    }
     U8* wbGuestReallocCallback(U8* ptr, size_t oldSize, size_t newSize, size_t align) {
         return WasmSequencer::guestReallocCallback(&this->component, ptr, oldSize, newSize, align);
     }
