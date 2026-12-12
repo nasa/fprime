@@ -367,6 +367,7 @@ void FileManagerTester ::resetDpState() {
     this->m_dpGetShouldFail = false;
     this->m_dpGetUndersizedBuffer = false;
     this->m_dpLastPriority = 0;
+    this->m_dpLastDataByte = 0;
     // Construct the buffer over the backing store: setData adjusts an existing
     // allocation rather than establishing one, so it cannot initialize a
     // default-constructed buffer
@@ -455,9 +456,9 @@ void FileManagerTester ::generateDpSucceed() {
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 4);
     ASSERT_EQ(4u, this->m_dpSendCount);
 
-    // Every container carried a real header-plus-data payload (none empty), and
-    // the total payload is exactly three chunks of 32 bytes and one of 4 bytes
-    ASSERT_GT(this->m_dpMinPayloadBytes, 0u);
+    // The smallest container is the final 4-byte chunk, and the total payload
+    // is exactly three chunks of 32 bytes and one of 4 bytes
+    ASSERT_EQ(chunkPayloadSize(cmdStringFile, 4), this->m_dpMinPayloadBytes);
     ASSERT_EQ(3 * chunkPayloadSize(cmdStringFile, 32) + chunkPayloadSize(cmdStringFile, 4), this->m_dpPayloadBytes);
 
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
@@ -657,7 +658,7 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     const FwSizeType oneByteChunkSize = chunkPayloadSize(cmdStringFile, 1);
 
     // One byte below the end offset is the smallest range: one chunk of one byte
-    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 59, 60, 0, FileManager_GenerateDpMode::IMMEDIATE);
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 56, 57, 0, FileManager_GenerateDpMode::IMMEDIATE);
     this->component.doDispatch();
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
@@ -667,8 +668,8 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
     ASSERT_EQ(1u, this->m_dpSendCount);
     ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
-    // The file repeats "0123456789", so the byte at this offset is '9' and its neighbors are not
-    ASSERT_EQ('9', this->m_dpLastDataByte);
+    // The file repeats "0123456789", so the byte at offset 56 is '6' and its neighbors are not
+    ASSERT_EQ('6', this->m_dpLastDataByte);
 
     // A begin offset equal to the end offset has nothing to package
     this->clearHistory();
@@ -693,7 +694,7 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
     ASSERT_EQ(1u, this->m_dpSendCount);
     ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
-    // The file repeats "0123456789", so the byte at this offset is '9' and its neighbors are not
+    // The last byte of the file is '9'
     ASSERT_EQ('9', this->m_dpLastDataByte);
 
     this->clearHistory();
