@@ -260,6 +260,11 @@ class FileManagerTester : public FileManagerGTestBase {
     //! Reset the data product bookkeeping between tests
     void resetDpState();
 
+    //! Data size of a container holding one chunk: the header record, then the data record
+    static FwSizeType chunkPayloadSize(const Fw::StringBase& fileName,  //!< The source file name
+                                       FwSizeType chunkBytes            //!< The number of file bytes in the chunk
+    );
+
     //! Backing store for the data product container handed to the component
     //! Sized to hold a chunk of GENERATE_DP_MAX_CHUNK_SIZE bytes with its records and header
     U8 m_dpContainerData[FileManagerConfig::GENERATE_DP_MAX_CHUNK_SIZE + FW_COM_BUFFER_MAX_SIZE] = {};
@@ -289,6 +294,9 @@ class FileManagerTester : public FileManagerGTestBase {
     //! Smallest container data size seen, used to confirm every chunk carried
     //! a real (non-empty) header-plus-data payload
     FwSizeType m_dpMinPayloadBytes = 0;
+
+    //! Last file byte carried by the most recently sent container
+    U8 m_dpLastDataByte = 0;
 
     //! Handler for from_pingOut
     //!

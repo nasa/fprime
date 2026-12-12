@@ -373,6 +373,12 @@ void FileManagerTester ::resetDpState() {
     this->m_dpContainerBuffer = Fw::Buffer(this->m_dpContainerData, sizeof this->m_dpContainerData);
 }
 
+FwSizeType FileManagerTester ::chunkPayloadSize(const Fw::StringBase& fileName, FwSizeType chunkBytes) {
+    // The header record size depends on the file name only
+    const FileManager_FileChunkHeader header(fileName, 0, 0);
+    return sizeof(FwDpIdType) + header.serializedSize() + FileManager::SIZE_OF_FileChunkDataRecord_RECORD(chunkBytes);
+}
+
 Fw::Success::T FileManagerTester ::productGet_handler(FwDpIdType id, FwSizeType size, Fw::Buffer& buffer) {
     if (this->m_rulesActive) {
         // The rules ask for data products larger than a com buffer
@@ -410,6 +416,11 @@ void FileManagerTester ::productSend_handler(FwDpIdType id, const Fw::Buffer& bu
         if ((this->m_dpMinPayloadBytes == 0) || (dataSize < this->m_dpMinPayloadBytes)) {
             this->m_dpMinPayloadBytes = dataSize;
         }
+        // The data record is last, so the last data byte of the container is the last file byte of the chunk
+        const FwSizeType dataEnd = Fw::DpContainer::DATA_OFFSET + dataSize;
+        if ((dataSize > 0) && (dataEnd <= buffer.getSize())) {
+            this->m_dpLastDataByte = buffer.getData()[dataEnd - 1];
+        }
     }
 }
 
@@ -445,10 +456,9 @@ void FileManagerTester ::generateDpSucceed() {
     ASSERT_EQ(4u, this->m_dpSendCount);
 
     // Every container carried a real header-plus-data payload (none empty), and
-    // the total payload exceeds the 100 file bytes by the per-chunk record
-    // overhead, confirming the chunks hold actual content and not just headers
+    // the total payload is exactly three chunks of 32 bytes and one of 4 bytes
     ASSERT_GT(this->m_dpMinPayloadBytes, 0u);
-    ASSERT_GT(this->m_dpPayloadBytes, 100u);
+    ASSERT_EQ(3 * chunkPayloadSize(cmdStringFile, 32) + chunkPayloadSize(cmdStringFile, 4), this->m_dpPayloadBytes);
 
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
     this->system("rm -f dp_test_file");
@@ -623,7 +633,8 @@ void FileManagerTester ::generateDpChunkSizeLimits() {
         ASSERT_EVENTS_GenerateDpComplete_SIZE(1);
         ASSERT_EVENTS_GenerateDpComplete(0, fileName, 2);
         ASSERT_EQ(2u, this->m_dpSendCount);
-        ASSERT_GT(this->m_dpPayloadBytes, sizeof content);
+        ASSERT_EQ(chunkPayloadSize(cmdStringFile, MAX_CHUNK) + chunkPayloadSize(cmdStringFile, 1),
+                  this->m_dpPayloadBytes);
     }
 
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
@@ -643,10 +654,7 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     this->resetDpState();
     this->m_dpPayloadBytes = 0;
     Fw::CmdStringArg cmdStringFile(fileName);
-    // Data size of a container holding one chunk of one byte: the header record, then the data record
-    const FileManager_FileChunkHeader oneByteHeader(cmdStringFile, 0, 1);
-    const FwSizeType oneByteChunkSize =
-        sizeof(FwDpIdType) + oneByteHeader.serializedSize() + FileManager::SIZE_OF_FileChunkDataRecord_RECORD(1);
+    const FwSizeType oneByteChunkSize = chunkPayloadSize(cmdStringFile, 1);
 
     // One byte below the end offset is the smallest range: one chunk of one byte
     this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 59, 60, 0, FileManager_GenerateDpMode::IMMEDIATE);
@@ -659,6 +667,8 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
     ASSERT_EQ(1u, this->m_dpSendCount);
     ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
+    // The file repeats "0123456789", so the byte at this offset is '9' and its neighbors are not
+    ASSERT_EQ('9', this->m_dpLastDataByte);
 
     // A begin offset equal to the end offset has nothing to package
     this->clearHistory();
@@ -683,6 +693,8 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
     ASSERT_EQ(1u, this->m_dpSendCount);
     ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
+    // The file repeats "0123456789", so the byte at this offset is '9' and its neighbors are not
+    ASSERT_EQ('9', this->m_dpLastDataByte);
 
     this->clearHistory();
     this->resetDpState();
