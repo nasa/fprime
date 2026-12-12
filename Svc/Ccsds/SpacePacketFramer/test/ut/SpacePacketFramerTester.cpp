@@ -7,6 +7,7 @@
 #include "SpacePacketFramerTester.hpp"
 #include <cstring>
 #include <limits>
+#include <string>
 #include "STest/Random/Random.hpp"
 #include "Svc/Ccsds/TestUtils/TestUtils.hpp"
 #include "Svc/Ccsds/Types/FppConstantsAc.hpp"
@@ -262,7 +263,9 @@ void SpacePacketFramerTester ::testApidLimits() {
     // One past the field
     this->clearHistory();
     context.set_apid(static_cast<ComCfg::Apid::T>(MAX_APID + 1));
-    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, data, context), "SpacePacketFramer.cpp");
+    // The APID check reports the rejected APID
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, data, context),
+                              "SpacePacketFramer\\.cpp:[0-9]+\" " + std::to_string(MAX_APID + 1) + "\n");
 }
 
 // ----------------------------------------------------------------------

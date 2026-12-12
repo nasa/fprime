@@ -205,11 +205,8 @@ void TlmChanTester::runProcGuard() {
     // bucket count.  If TLMCHAN_MAX_ENTRIES_PER_RUN equals TLMCHAN_HASH_BUCKETS
     // the guard can never fire.
     if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
-        printf(
-            "SKIP: TLMCHAN_MAX_ENTRIES_PER_RUN (%u) >= TLMCHAN_HASH_BUCKETS (%u); "
-            "guard cannot fire with current config\n",
-            static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN), static_cast<unsigned>(TLMCHAN_HASH_BUCKETS));
-        return;
+        GTEST_SKIP() << "TLMCHAN_MAX_ENTRIES_PER_RUN (" << TLMCHAN_MAX_ENTRIES_PER_RUN << ") >= TLMCHAN_HASH_BUCKETS ("
+                     << TLMCHAN_HASH_BUCKETS << "); guard cannot fire with current config";
     }
 
     // Fill every bucket to guarantee the cap is exceeded regardless of its
@@ -331,9 +328,8 @@ void TlmChanTester::runProcGuard() {
 void TlmChanTester::runProcCapLimits() {
     // Like runProcGuard, this needs a per-run cap below the bucket count: the capped test executable
     if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
-        printf("SKIP: TLMCHAN_MAX_ENTRIES_PER_RUN (%u) >= TLMCHAN_HASH_BUCKETS (%u); run by the capped test\n",
-               static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN), static_cast<unsigned>(TLMCHAN_HASH_BUCKETS));
-        return;
+        GTEST_SKIP() << "TLMCHAN_MAX_ENTRIES_PER_RUN (" << TLMCHAN_MAX_ENTRIES_PER_RUN << ") >= TLMCHAN_HASH_BUCKETS ("
+                     << TLMCHAN_HASH_BUCKETS << "); run by the capped test";
     }
     const U32 cap = TLMCHAN_MAX_ENTRIES_PER_RUN;
     const FwChanIdType appPackets = static_cast<FwChanIdType>(INTEGER_DIVISION_ROUNDED_UP(cap, CHANS_PER_COMBUFFER));

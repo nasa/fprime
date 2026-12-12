@@ -1,6 +1,7 @@
 #include "PassiveConsoleTextLoggerTester.hpp"
 #include <Fw/Logger/Logger.hpp>
 #include <cstring>
+#include <string>
 
 #define INSTANCE 0
 #define MAX_HISTORY_SIZE 10
@@ -179,8 +180,11 @@ void PassiveConsoleTextLoggerTester::testIdFilterLimits() {
     Fw::Logger::registerLogger(nullptr);
 
     // One ID more than the filter holds is rejected
+    // The count check reports the rejected count, then the filter size
     ASSERT_DEATH_IF_SUPPORTED(this->component.configure(ids, PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE + 1),
-                              "ConsoleTextLoggerImplCommon.cpp");
+                              "ConsoleTextLoggerImplCommon\\.cpp:[0-9]+\" " +
+                                  std::to_string(PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE + 1) + " " +
+                                  std::to_string(PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE) + "\n");
 }
 
 void PassiveConsoleTextLoggerTester::connectPorts() {

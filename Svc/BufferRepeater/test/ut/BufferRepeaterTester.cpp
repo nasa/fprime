@@ -139,7 +139,8 @@ void BufferRepeaterTester ::testResponsePastLimit() {
     U8 data[1] = {0};
     m_initial_buffer.set(data, sizeof(data));
 
-    ASSERT_DEATH_IF_SUPPORTED(invoke_to_portIn(0, m_initial_buffer), "BufferRepeater.cpp");
+    // The response check asserts without arguments; the port index check reports the index
+    ASSERT_DEATH_IF_SUPPORTED(invoke_to_portIn(0, m_initial_buffer), "BufferRepeater\\.cpp:[0-9]+\"\n");
 }
 
 void BufferRepeaterTester ::testEmptyBuffer() {

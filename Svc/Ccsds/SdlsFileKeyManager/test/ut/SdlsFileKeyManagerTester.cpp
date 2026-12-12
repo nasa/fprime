@@ -144,7 +144,8 @@ void SdlsFileKeyManagerTester ::testPathLengthLimits() {
     // One character more would be truncated
     path[capacity - 1] = 'k';
     path[capacity] = '\0';
-    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(path, keySize), "SdlsFileKeyManager.cpp");
+    // The path length check asserts without arguments; the key size checks report the key size
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(path, keySize), "SdlsFileKeyManager\\.cpp:[0-9]+\"\n");
 }
 
 // ----------------------------------------------------------------------

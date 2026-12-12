@@ -641,16 +641,24 @@ void FileManagerTester ::generateDpBeginAtEnd() {
 #endif
 
     this->resetDpState();
+    this->m_dpPayloadBytes = 0;
     Fw::CmdStringArg cmdStringFile(fileName);
+    // Data size of a container holding one chunk of one byte: the header record, then the data record
+    const FileManager_FileChunkHeader oneByteHeader(cmdStringFile, 0, 1);
+    const FwSizeType oneByteChunkSize =
+        sizeof(FwDpIdType) + oneByteHeader.serializedSize() + FileManager::SIZE_OF_FileChunkDataRecord_RECORD(1);
 
     // One byte below the end offset is the smallest range: one chunk of one byte
     this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 59, 60, 0, FileManager_GenerateDpMode::IMMEDIATE);
     this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
     ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(0);
     ASSERT_EVENTS_GenerateDpStarted_SIZE(1);
     ASSERT_EVENTS_GenerateDpStarted(0, fileName, 1);
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
     ASSERT_EQ(1u, this->m_dpSendCount);
+    ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
 
     // A begin offset equal to the end offset has nothing to package
     this->clearHistory();
@@ -666,16 +674,22 @@ void FileManagerTester ::generateDpBeginAtEnd() {
     // The last byte of the file is accepted; the file size as begin offset is not
     this->clearHistory();
     this->resetDpState();
+    this->m_dpPayloadBytes = 0;
     this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 99, 0, 0, FileManager_GenerateDpMode::IMMEDIATE);
     this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
     ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(0);
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
     ASSERT_EQ(1u, this->m_dpSendCount);
+    ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
 
     this->clearHistory();
     this->resetDpState();
     this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 100, 0, 0, FileManager_GenerateDpMode::IMMEDIATE);
     this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
     ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(1);
     ASSERT_EVENTS_GenerateDpInvalidRange(0, fileName, 100, 0, 100);
     ASSERT_EQ(0u, this->m_dpSendCount);

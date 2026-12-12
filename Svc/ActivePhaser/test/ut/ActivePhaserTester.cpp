@@ -11,6 +11,7 @@
 // ======================================================================
 
 #include "ActivePhaserTester.hpp"
+#include <string>
 
 namespace Svc {
 
@@ -354,7 +355,10 @@ void ActivePhaserTester ::test_children_past_limit() {
     for (U32 i = 0; i < maxChildren; i++) {
         component.register_phased(0, 1);
     }
-    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, 1), "ActivePhaser.cpp");
+    // The table check reports the entries used, then the table size
+    ASSERT_DEATH_IF_SUPPORTED(
+        component.register_phased(0, 1),
+        "ActivePhaser\\.cpp:[0-9]+\" " + std::to_string(maxChildren) + " " + std::to_string(maxChildren) + "\n");
 }
 
 void ActivePhaserTester ::test_start_at_limit() {
@@ -371,7 +375,11 @@ void ActivePhaserTester ::test_start_past_limit() {
     const U32 length = 10;
     m_cycle = 100;
     component.configure(m_cycle);
-    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, length, m_cycle - length + 1), "ActivePhaser.cpp");
+    const U32 start = m_cycle - length + 1;
+    // The start check reports the start, the length, then the cycle
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, length, start),
+                              "ActivePhaser\\.cpp:[0-9]+\" " + std::to_string(start) + " " + std::to_string(length) +
+                                  " " + std::to_string(m_cycle) + "\n");
 }
 
 void ActivePhaserTester ::test_context_at_limit() {
@@ -386,7 +394,10 @@ void ActivePhaserTester ::test_context_at_limit() {
 void ActivePhaserTester ::test_context_past_limit() {
     m_cycle = 100;
     component.configure(m_cycle);
-    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle), "ActivePhaser.cpp");
+    // The context check reports the user context, then the cycle
+    ASSERT_DEATH_IF_SUPPORTED(
+        component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle),
+        "ActivePhaser\\.cpp:[0-9]+\" " + std::to_string(m_cycle) + " " + std::to_string(m_cycle) + "\n");
 }
 
 // ----------------------------------------------------------------------

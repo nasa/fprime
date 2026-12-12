@@ -294,7 +294,7 @@ void FileDispatcherTester ::configureExtensionLimitsTest() {
 }
 
 void FileDispatcherTester ::notConnectedThrottleTest() {
-    static const U32 THROTTLE = 5;
+    static const U32 THROTTLE = FileDispatcherComponentBase::EVENTID_FILEDISPATCHPORTNOTCONNECTED_THROTTLE;
     Svc::FileDispatcherTable table;
     this->populateTable(table, true);
     Fw::String testFileName("afile.file0");

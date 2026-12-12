@@ -76,7 +76,7 @@ TEST(Boundary, ConfigureExtensionLimitsTest) {
 }
 
 TEST(Boundary, NotConnectedThrottleTest) {
-    COMMENT("FileDispatchPortNotConnected is emitted 5 times, its throttle, and not a sixth.");
+    COMMENT("FileDispatchPortNotConnected is emitted up to its throttle and not once more.");
     Svc::FileDispatcherTester tester(false);
     tester.notConnectedThrottleTest();
 }
