@@ -314,8 +314,6 @@ void AosFramer ::pack_packet(Fw::Buffer& data, const ComCfg::FrameContext& conte
     FW_ASSERT(currentVc.current_payload_offset <= maxPayload,
               static_cast<FwAssertArgType>(currentVc.current_payload_offset), static_cast<FwAssertArgType>(maxPayload));
     const FwSizeType bytesAvailable = maxPayload - currentVc.current_payload_offset;
-    FW_ASSERT(bytesAvailable < frameSize, static_cast<FwAssertArgType>(bytesAvailable),
-              static_cast<FwAssertArgType>(frameSize));
 
     // -------------------------------------------------
     // Payload Packet

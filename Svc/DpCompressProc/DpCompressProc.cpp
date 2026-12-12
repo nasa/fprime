@@ -141,9 +141,9 @@ void DpCompressProc ::procRequest_handler(FwIndexType portNum, Fw::Buffer& fwBuf
     // Each pass consumes at least one byte of the data, so the number of passes cannot exceed the data size,
     // which the size check above keeps below the largest value FwSizeStoreType can hold
     constexpr FwSizeType MAX_CHUNKS = std::numeric_limits<FwSizeStoreType>::max();
-    const FwSizeType max_chunks = data_buffer.getSize();
-    for (FwSizeType chunk = 0;
-         (chunk < MAX_CHUNKS) && (chunk < max_chunks) && (data_deser.getDeserializeSizeLeft() > 0); chunk++) {
+    const FwSizeType data_size = data_buffer.getSize();
+    for (FwSizeType chunk = 0; (chunk < MAX_CHUNKS) && (chunk < data_size) && (data_deser.getDeserializeSizeLeft() > 0);
+         chunk++) {
         // Chunk size for this iteration
         const FwSizeType chunk_size_tmp = (data_deser.getDeserializeSizeLeft() < max_chunk_size)
                                               ? static_cast<FwSizeType>(data_deser.getDeserializeSizeLeft())

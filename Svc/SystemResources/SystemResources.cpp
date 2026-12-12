@@ -84,7 +84,7 @@ void SystemResources ::ENABLE_cmdHandler(const FwOpcodeType opCode,
 
 F32 SystemResources::compCpuUtil(Os::Cpu::Ticks current, Os::Cpu::Ticks previous) {
     // Utilization is reported as a percentage; full utilization is also the fallback value
-    const F32 FULL_UTILIZATION_PERCENT = 100.0f;
+    constexpr F32 FULL_UTILIZATION_PERCENT = 100.0f;
     F32 util = FULL_UTILIZATION_PERCENT;
     // Prevent divide by zero on fast-sample
     if ((current.total - previous.total) != 0) {

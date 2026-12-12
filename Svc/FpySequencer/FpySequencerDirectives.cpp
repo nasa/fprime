@@ -1100,10 +1100,11 @@ DirectiveError FpySequencer::op_fmod() {
     // Adjust to match Python's floored-modulo semantics: if the signs of the
     // remainder and divisor differ, add the divisor once. This mirrors op_smod
     // and is the exact frem + fadd the VM model computes (at most one rounded add).
+    // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's float % operator (exact zero)
+    const bool isExactZero = (res == 0);
     if ((res > 0 && rhs < 0) || (res < 0 && rhs > 0)) {
         res += rhs;
-        // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's float % operator (exact zero)
-    } else if (res == 0) {
+    } else if (isExactZero) {
         // Python normalizes an exact-multiple result so the zero carries the
         // divisor's sign (CPython float_rem); fmod leaves the dividend's.
         res = std::copysign(0.0, rhs);

@@ -30,7 +30,8 @@ frequency of 25 Hz. The `Frequency` argument of the `Settings` command, also rep
 `SettingsChanged` event, is therefore the frequency in Hz of the `SINE` waveform only when `schedIn`
 is scheduled at 25 Hz. At any other schedule rate the produced frequency is `Frequency` x schedule
 rate / 25; for example, an instance scheduled at 1 Hz with `Frequency` set to 5 produces a 0.2 Hz
-sine.
+sine. The `Ref` topology schedules its `SignalGen` instances at 1 Hz, 1/2 Hz and 1/4 Hz, so no
+instance there produces `Frequency` in Hz.
 
 `Frequency` is valid from 1 to 12: the `Settings` command is rejected with a validation error for 0
 and for any value that leaves fewer than two samples per period (13 and above).
