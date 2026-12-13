@@ -51,6 +51,14 @@ TEST(Lethargic, MultipleNonInitialChildren) {
     tester.test_lethargic_children(true);
 }
 
+TEST(Lethargic, BlockingChild) {
+    COMMENT("A child that blocks the thread while cycles arrive and are dropped still reports a missed deadline.");
+    REQUIREMENT("AP-001");
+    REQUIREMENT("AP-003");
+    Svc::ActivePhaserTester tester;
+    tester.test_blocking_child();
+}
+
 TEST(Stress, YiWan) {
     REQUIREMENT("AP-003");
     REQUIREMENT("AP-001");

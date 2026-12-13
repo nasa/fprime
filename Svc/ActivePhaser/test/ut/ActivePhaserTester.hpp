@@ -120,6 +120,10 @@ class ActivePhaserTester final : public ActivePhaserGTestBase {
     //!
     void test_rollover();
 
+    //! \brief A child that blocks the component thread while its cycles arrive reports a missed deadline
+    //!
+    void test_blocking_child();
+
     //! \brief A child whose length equals the cycle is accepted and runs every cycle
     //!
     void test_length_at_cycle();
@@ -176,6 +180,12 @@ class ActivePhaserTester final : public ActivePhaserGTestBase {
     bool new_cycle(U64 cycle_number);
     bool cycle();
 
+    //! Send one cycle through the CycleIn port queue
+    void send_cycle();
+
+    //! Dispatch the queued cycle and the Tick it posts
+    void dispatch_cycle();
+
     void start_active();
     bool stop_active();
 
@@ -207,6 +217,7 @@ class ActivePhaserTester final : public ActivePhaserGTestBase {
     U32 m_cycle;
     bool m_nominal;
     bool m_on_time;
+    U32 m_blocked_ticks;  // Cycles to send during the next child call, which models a child blocking its thread
 };
 
 }  // namespace Svc

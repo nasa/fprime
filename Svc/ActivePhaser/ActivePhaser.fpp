@@ -6,10 +6,10 @@ module Svc {
         # General Ports
         # ----------------------------------------------------------------------
 
-        @ The rate group cycle input. Cycles arriving while the queue is full are dropped
-        @ silently and by design: unlike ActiveRateGroup, ActivePhaser reports no cycle-slip
-        @ event or channel. A dropped cycle leaves the phase base permanently lagged, which is
-        @ the intended behavior, so operators should not expect a slip indication here.
+        @ The rate group cycle input. Every cycle is counted when it arrives. A cycle arriving
+        @ while the queue is full is dropped silently and by design: unlike ActiveRateGroup,
+        @ ActivePhaser reports no cycle-slip event or channel. A child that blocks the thread
+        @ across several cycles is reported by MissedDeadline once it returns.
         async input port CycleIn: Svc.Cycle drop
 
         @ Scheduler output port to rate group members

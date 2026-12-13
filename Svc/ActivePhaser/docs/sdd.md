@@ -64,10 +64,11 @@ Port Data Type | Name | Direction | Kind | Usage
 `CycleIn` and the internal `Tick` port are declared `drop`, so a cycle arriving while the queue is
 full is discarded. This is intended behavior and is reported by no event or telemetry channel:
 unlike [`Svc::ActiveRateGroup`](../../ActiveRateGroup/docs/sdd.md), which emits
-`RateGroupCycleSlip` and counts slips in `RgCycleSlips`, `ActivePhaser` is silent. A dropped cycle
-leaves the phase base permanently lagged by that cycle, and `MissedDeadline` does not observe it,
-since it measures overrun within a cycle that did execute. Operators should not read the absence of
-events from this component as evidence that no cycle was dropped.
+`RateGroupCycleSlip` and counts slips in `RgCycleSlips`, `ActivePhaser` is silent. Every `CycleIn`
+call is counted when it arrives, before the queue is checked, so a discarded cycle still advances
+the tick count. A child that blocks the component thread for several cycles therefore reports
+`MissedDeadline` once it returns, and the next child starts one tick later. Operators should not
+read the absence of events from this component as evidence that no cycle was dropped.
 
 ## Unit Tests
 

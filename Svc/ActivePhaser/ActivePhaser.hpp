@@ -90,6 +90,13 @@ class ActivePhaser final : public ActivePhaserComponentBase {
                          Os::RawTime& cycleStart  //!< Cycle start timestamp
                          ) override;
 
+    //! Pre-message hook for CycleIn
+    //!
+    //! Counts the cycle when it arrives, even when the queue drops it
+    void CycleIn_preMsgHook(FwIndexType portNum,     //!< The port number
+                            Os::RawTime& cycleStart  //!< Cycle start timestamp
+                            ) override;
+
     // ----------------------------------------------------------------------
     // Handler implementations for user-defined internal interfaces
     // ----------------------------------------------------------------------

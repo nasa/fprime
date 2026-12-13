@@ -100,10 +100,14 @@ ActivePhaser ::~ActivePhaser() {}
 // ----------------------------------------------------------------------
 
 void ActivePhaser ::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleStart) {
+    this->Tick_internalInterfaceInvoke();
+}
+
+void ActivePhaser ::CycleIn_preMsgHook(FwIndexType portNum, Os::RawTime& cycleStart) {
+    // Runs on the caller's thread before the queue drops a cycle, so every cycle is counted
     m_lock.lock();
     m_ticks += 1;
     m_lock.unLock();
-    this->Tick_internalInterfaceInvoke();
 }
 
 // ----------------------------------------------------------------------

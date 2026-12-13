@@ -75,7 +75,8 @@ ActivePhaserTester ::ActivePhaserTester()
       active(nullptr),
       m_start_counter(0),
       m_nominal(true),
-      m_on_time(true) {
+      m_on_time(true),
+      m_blocked_ticks(0) {
     this->initComponents();
     this->connectPorts();
 }
@@ -116,11 +117,8 @@ void ActivePhaserTester ::create_child(FwIndexType port, U32 length, U32 start, 
  * @returns True if the end of cycle (i.e., start of a new cycle) is reached, and False otherwise.
  */
 bool ActivePhaserTester ::new_cycle(U64 cycle_number) {
-    Os::RawTime nope;
     FauxPhaser::State response = mock.run(m_ticks, m_cycle);
-    // Calling the handler directly bypasses the need for doing dispatch.
-    // FIXME: update this to use invoke + doDispatch
-    component.CycleIn_handler(0, nope);
+    this->send_cycle();
 
     switch (response) {
         // End of cycle checks and resets ticks
@@ -131,7 +129,7 @@ bool ActivePhaserTester ::new_cycle(U64 cycle_number) {
         // Do dispatch of component
         case FauxPhaser::IDLE:
         case FauxPhaser::STARTING:
-            component.doDispatch();
+            this->dispatch_cycle();
         // Cascade intended, increment ticks as long as cycle is not finished
         // fall through
         case FauxPhaser::RUNNING:
@@ -140,6 +138,17 @@ bool ActivePhaserTester ::new_cycle(U64 cycle_number) {
             break;
     }
     return response == FauxPhaser::END_OF_CYCLE;  // This cycle not done
+}
+
+void ActivePhaserTester ::send_cycle() {
+    Os::RawTime cycleStart;
+    this->invoke_to_CycleIn(0, cycleStart);
+}
+
+void ActivePhaserTester ::dispatch_cycle() {
+    // The first message is the queued CycleIn, which posts a Tick. The second is that Tick.
+    component.doDispatch();
+    component.doDispatch();
 }
 
 void ActivePhaserTester ::check_cycle(U64 outer) {
@@ -286,6 +295,33 @@ void ActivePhaserTester ::test_rollover() {
     ASSERT_LT(component.m_ticks, cycle_start) << "Component rollover failed";
 }
 
+void ActivePhaserTester ::test_blocking_child() {
+    const U32 length = 2;
+    const U32 blocked_ticks = 5;
+    m_cycle = 10;
+    component.configure(m_cycle);
+    component.register_phased(0, length);
+    component.register_phased(1, 1);  // Starts right after the first child
+    // The first child call blocks the thread while more cycles arrive than the queue can hold
+    m_blocked_ticks = blocked_ticks;
+
+    this->send_cycle();
+    this->dispatch_cycle();
+    ASSERT_EQ(calls[0].size(), 1U);
+    ASSERT_EVENTS_MissedDeadline_SIZE(0);
+
+    // The blocked child returned, so the queued cycle and its Tick finish it
+    this->dispatch_cycle();
+    ASSERT_EVENTS_MissedDeadline_SIZE(1);
+    ASSERT_EVENTS_MissedDeadline(0, 0, 0, length, blocked_ticks - length);
+    ASSERT_TRUE(calls[1].empty()) << "A late child must delay the next child by one tick";
+
+    this->send_cycle();
+    this->dispatch_cycle();
+    ASSERT_EQ(calls[1].size(), 1U);
+    ASSERT_EVENTS_MissedDeadline_SIZE(1);
+}
+
 void ActivePhaserTester ::test_length_at_cycle() {
     m_cycle = 100, m_ticks = 0, m_nominal = true;
     component.configure(m_cycle);
@@ -408,6 +444,21 @@ void ActivePhaserTester ::test_context_past_limit() {
  * Invoked when the active phaser component writes to its output ports
  */
 void ActivePhaserTester ::from_PhaserMemberOut_handler(const FwIndexType portNum, U32 context) {
+    if (children.empty()) {
+        // The test registered its children with the component only, so there is no faux phaser to consult
+        CallContext direct_call;
+        direct_call.port = portNum;
+        direct_call.context = context;
+        direct_call.tick = 0;
+        calls[portNum].push_back(direct_call);
+        // Cycles keep arriving while this call holds the component thread
+        const U32 cycles = m_blocked_ticks;
+        m_blocked_ticks = 0;
+        for (U32 i = 0; i < cycles; i++) {
+            this->send_cycle();
+        }
+        return;
+    }
     active = mock.active();
     EXPECT_NE(active, nullptr) << "Component run when none should be active";
     if (!active) {
