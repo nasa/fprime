@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 22:09:02</td>
+      <td>2026-12-13 22:09:34</td>
     </tr>
   </table>
 </div>
@@ -71,7 +71,7 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l19">Svc::FrameDetectors::CcsdsTcFrameDetector::configure(unsigned short) (line 19)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l24">Svc::FrameDetectors::CcsdsTcFrameDetector::detect(Types::CircularBuffer const&amp;, unsigned long&amp;) const (line 24)</a></td><td>called 5339 times</td><td>70.0%</td></tr>
+    <tr><td><a href="#l24">Svc::FrameDetectors::CcsdsTcFrameDetector::detect(Types::CircularBuffer const&amp;, unsigned long&amp;) const (line 24)</a></td><td>called 5404 times</td><td>70.0%</td></tr>
   </table>
 </details>
 
@@ -250,7 +250,7 @@
       <td class="lineno"><a id="l24" href="#l24">24</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5339</td>
+      <td class="linecount coveredLine">5404</td>
       <td class="src coveredLine"><span class="n">FrameDetector</span><span class="o">::</span><span class="n">Status</span><span class="w"> </span><span class="nf">CcsdsTcFrameDetector::detect</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Types</span><span class="o">::</span><span class="n">CircularBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">FwSizeType</span><span class="o">&amp;</span><span class="w"> </span><span class="n">size_out</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -259,27 +259,27 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">3/3</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 5339 times.</div>
-            <div class="takenBranch">&check; Branch 3 taken 399 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5404 times.</div>
+            <div class="takenBranch">&check; Branch 3 taken 404 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">5339</td>
+      <td class="linecount coveredLine">5404</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">get_allocated_size</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCHeader</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCTrailer</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">399</td>
+      <td class="linecount coveredLine">404</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">size_out</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCHeader</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCTrailer</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l27" href="#l27">27</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">399</td>
+      <td class="linecount coveredLine">404</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Status</span><span class="o">::</span><span class="n">MORE_DATA_NEEDED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -323,11 +323,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Fw</span><span class="o">::</span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">peek</span><span class="p">(</span><span class="n">header_data</span><span class="p">,</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCHeader</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">,</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -337,11 +337,11 @@
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-            <div class="takenBranch">&check; Branch 1 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">4940</td>
+      <td class="linecount partialCoveredLine">5000</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -364,11 +364,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Fw</span><span class="o">::</span><span class="n">ExternalSerializeBuffer</span><span class="w"> </span><span class="n">header_ser_buffer</span><span class="p">(</span><span class="n">header_data</span><span class="p">,</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCHeader</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -377,18 +377,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">header_ser_buffer</span><span class="p">.</span><span class="n">setBuffLen</span><span class="p">(</span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCHeader</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">status</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -404,11 +404,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCHeader</span><span class="w"> </span><span class="n">header</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -417,18 +417,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4940 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5000 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">header</span><span class="p">.</span><span class="n">deserializeFrom</span><span class="p">(</span><span class="n">header_ser_buffer</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -444,12 +444,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4782 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 4842 times.</div>
             <div class="takenBranch">&check; Branch 2 taken 158 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">header</span><span class="p">.</span><span class="n">get_flagsAndScId</span><span class="p">()</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_expectedFlagsAndScIdToken</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -463,7 +463,7 @@
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4782</td>
+      <td class="linecount coveredLine">4842</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">Status</span><span class="o">::</span><span class="n">NO_FRAME_DETECTED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -912,7 +912,7 @@
       <td class="lineno"><a id="l100" href="#l100">100</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4940</td>
+      <td class="linecount coveredLine">5000</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

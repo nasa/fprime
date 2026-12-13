@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-12 22:08:48</td>
+      <td>2026-12-13 22:09:16</td>
     </tr>
   </table>
 </div>
@@ -71,9 +71,9 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l19">Svc::Ccsds::TmFramer::TmFramer(char const*) (line 19)</a></td><td>called 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l99">Svc::Ccsds::TmFramer::comStatusIn_handler(short, Fw::Success&amp;) (line 99)</a></td><td>called 212 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l28">Svc::Ccsds::TmFramer::dataIn_handler(short, Fw::Buffer&amp;, ComCfg::FrameContext const&amp;) (line 28)</a></td><td>called 211 times</td><td>67.0%</td></tr>
-    <tr><td><a href="#l105">Svc::Ccsds::TmFramer::dataReturnIn_handler(short, Fw::Buffer&amp;, ComCfg::FrameContext const&amp;) (line 105)</a></td><td>called 211 times</td><td>71.0%</td></tr>
+    <tr><td><a href="#l99">Svc::Ccsds::TmFramer::comStatusIn_handler(short, Fw::Success&amp;) (line 99)</a></td><td>called 218 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l28">Svc::Ccsds::TmFramer::dataIn_handler(short, Fw::Buffer&amp;, ComCfg::FrameContext const&amp;) (line 28)</a></td><td>called 217 times</td><td>67.0%</td></tr>
+    <tr><td><a href="#l105">Svc::Ccsds::TmFramer::dataReturnIn_handler(short, Fw::Buffer&amp;, ComCfg::FrameContext const&amp;) (line 105)</a></td><td>called 217 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l22">Svc::Ccsds::TmFramer::~TmFramer() (line 22)</a></td><td>called 1 time</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -281,7 +281,7 @@
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">TmFramer</span><span class="w"> </span><span class="o">::</span><span class="n">dataIn_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">Buffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">ComCfg</span><span class="o">::</span><span class="n">FrameContext</span><span class="o">&amp;</span><span class="w"> </span><span class="n">context</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -295,14 +295,14 @@
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">getSize</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">TmPayloadCapacity</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">getSize</span><span class="p">()));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">context</span><span class="p">.</span><span class="n">get_firstHeaderPointer</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">TMSubfields</span><span class="o">::</span><span class="n">fhpMask</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -323,14 +323,14 @@
       <td class="lineno"><a id="l34" href="#l34">34</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">context</span><span class="p">.</span><span class="n">get_vcId</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">TMSubfields</span><span class="o">::</span><span class="n">vcIdMask</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">context</span><span class="p">.</span><span class="n">get_vcId</span><span class="p">()));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l35" href="#l35">35</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_bufferState</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">BufferOwnershipState</span><span class="o">::</span><span class="n">OWNED</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_bufferState</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -367,11 +367,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">TMHeader</span><span class="w"> </span><span class="n">header</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -406,14 +406,14 @@
       <td class="lineno"><a id="l45" href="#l45">45</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U16</span><span class="o">&gt;</span><span class="p">((</span><span class="n">context</span><span class="p">.</span><span class="n">get_vcId</span><span class="p">()</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">TMSubfields</span><span class="o">::</span><span class="n">vcIdMask</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TMSubfields</span><span class="o">::</span><span class="n">virtualChannelIdOffset</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">globalVcId</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U16</span><span class="o">&gt;</span><span class="p">((</span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U16</span><span class="o">&gt;</span><span class="p">(</span><span class="n">ComCfg</span><span class="o">::</span><span class="n">SpacecraftId</span><span class="p">)</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">TMSubfields</span><span class="o">::</span><span class="n">spacecraftIdMask</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -427,7 +427,7 @@
       <td class="lineno"><a id="l48" href="#l48">48</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">globalVcId</span><span class="w"> </span><span class="o">|=</span><span class="w"> </span><span class="mh">0x0</span><span class="p">;</span><span class="w">  </span><span class="c1">// Operational Control Field: Flag set to 0 (Standard 4.1.2.4)</span></td>
     </tr>
     <tr class="source-line">
@@ -476,7 +476,7 @@
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U16</span><span class="o">&gt;</span><span class="p">((</span><span class="mh">0x3</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">TMSubfields</span><span class="o">::</span><span class="n">segLengthOffset</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">context</span><span class="p">.</span><span class="n">get_firstHeaderPointer</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
@@ -492,11 +492,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">header</span><span class="p">.</span><span class="n">set_globalVcId</span><span class="p">(</span><span class="n">globalVcId</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -505,11 +505,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">header</span><span class="p">.</span><span class="n">set_masterFrameCount</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_masterFrameCount</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -518,11 +518,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">header</span><span class="p">.</span><span class="n">set_virtualFrameCount</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_virtualFrameCount</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -531,11 +531,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">header</span><span class="p">.</span><span class="n">set_dataFieldStatus</span><span class="p">(</span><span class="n">dataFieldStatus</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -556,14 +556,14 @@
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_masterFrameCount</span><span class="o">++</span><span class="p">;</span><span class="w">   </span><span class="c1">// U8 intended to wrap around (modulo 256)</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l64" href="#l64">64</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_virtualFrameCount</span><span class="o">++</span><span class="p">;</span><span class="w">  </span><span class="c1">// U8 intended to wrap around (modulo 256)</span></td>
     </tr>
     <tr class="source-line">
@@ -621,11 +621,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Fw</span><span class="o">::</span><span class="n">Buffer</span><span class="w"> </span><span class="n">frameBuffer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">Buffer</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_frameBuffer</span><span class="p">,</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_frameBuffer</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -634,11 +634,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">frameSerializer</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frameBuffer</span><span class="p">.</span><span class="n">getSerializer</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -647,18 +647,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frameSerializer</span><span class="p">.</span><span class="n">serializeFrom</span><span class="p">(</span><span class="n">header</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l75" href="#l75">75</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -667,20 +667,20 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">3/3</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 211 times.</div>
-            <div class="takenBranch">&check; Branch 7 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 217 times.</div>
+            <div class="takenBranch">&check; Branch 7 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frameSerializer</span><span class="p">.</span><span class="n">serializeFrom</span><span class="p">(</span><span class="n">data</span><span class="p">.</span><span class="n">getData</span><span class="p">(),</span><span class="w"> </span><span class="n">data</span><span class="p">.</span><span class="n">getSize</span><span class="p">(),</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">Serialization</span><span class="o">::</span><span class="n">OMIT_LENGTH</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l77" href="#l77">77</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -717,11 +717,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">TMTrailer</span><span class="w"> </span><span class="n">trailer</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -744,12 +744,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
-            <div class="takenBranch">&check; Branch 4 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">Utils</span><span class="o">::</span><span class="n">CRC16</span><span class="o">::</span><span class="n">compute</span><span class="p">(</span><span class="n">frameBuffer</span><span class="p">.</span><span class="n">getData</span><span class="p">(),</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_frameBuffer</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">TMTrailer</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -765,11 +765,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">trailer</span><span class="p">.</span><span class="n">set_fecf</span><span class="p">(</span><span class="n">crc</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -785,18 +785,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frameSerializer</span><span class="p">.</span><span class="n">moveSerToOffset</span><span class="p">(</span><span class="n">ComCfg</span><span class="o">::</span><span class="n">TmFrameFixedSize</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">TMTrailer</span><span class="o">::</span><span class="n">SERIALIZED_SIZE</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l90" href="#l90">90</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -805,18 +805,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">frameSerializer</span><span class="p">.</span><span class="n">serializeFrom</span><span class="p">(</span><span class="n">trailer</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l92" href="#l92">92</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FW_SERIALIZE_OK</span><span class="p">,</span><span class="w"> </span><span class="n">status</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -830,7 +830,7 @@
       <td class="lineno"><a id="l94" href="#l94">94</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_bufferState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BufferOwnershipState</span><span class="o">::</span><span class="n">NOT_OWNED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -839,11 +839,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">dataOut_out</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">frameBuffer</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -852,18 +852,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 211 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 217 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">dataReturnOut_out</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">data</span><span class="p">,</span><span class="w"> </span><span class="n">context</span><span class="p">);</span><span class="w">  </span><span class="c1">// return ownership of the original data buffer</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l97" href="#l97">97</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -877,7 +877,7 @@
       <td class="lineno"><a id="l99" href="#l99">99</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">212</td>
+      <td class="linecount coveredLine">218</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">TmFramer</span><span class="w"> </span><span class="o">::</span><span class="n">comStatusIn_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">Success</span><span class="o">&amp;</span><span class="w"> </span><span class="n">condition</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -886,19 +886,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 212 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 218 times.</div>
             <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">212</td>
+      <td class="linecount partialCoveredLine">218</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">isConnected_comStatusOut_OutputPort</span><span class="p">(</span><span class="n">portNum</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l101" href="#l101">101</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">212</td>
+      <td class="linecount coveredLine">218</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">comStatusOut_out</span><span class="p">(</span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">condition</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -912,7 +912,7 @@
       <td class="lineno"><a id="l103" href="#l103">103</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">212</td>
+      <td class="linecount coveredLine">218</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -926,7 +926,7 @@
       <td class="lineno"><a id="l105" href="#l105">105</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">TmFramer</span><span class="w"> </span><span class="o">::</span><span class="n">dataReturnIn_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -954,28 +954,28 @@
       <td class="lineno"><a id="l109" href="#l109">109</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">frameBuffer</span><span class="p">.</span><span class="n">getData</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="o">&amp;</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_frameBuffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l110" href="#l110">110</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">frameBuffer</span><span class="p">.</span><span class="n">getData</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="o">&amp;</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_frameBuffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="k">sizeof</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_frameBuffer</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_bufferState</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">BufferOwnershipState</span><span class="o">::</span><span class="n">OWNED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l112" href="#l112">112</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">211</td>
+      <td class="linecount coveredLine">217</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
