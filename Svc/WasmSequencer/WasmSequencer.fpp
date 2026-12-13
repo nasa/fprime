@@ -24,6 +24,12 @@ module Svc {
         @ Port for getting parameter values (backs the guest `prm` host function)
         output port getParam: Fw.PrmGet
 
+        @ Port for reading from PolyDb (backs the guest `poly_read` host function)
+        output port readPolyValue: Svc.Poly
+
+        @ Port for write to PolyDb (backs the guest `poly_write` host function)
+        output port writePolyValue: Svc.Poly
+
         @ Port to periodically drive sleep-wake and host-function-timeout checks
         async input port checkTimers: Svc.Sched assert
 

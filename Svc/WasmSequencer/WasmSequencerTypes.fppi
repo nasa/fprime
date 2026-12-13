@@ -10,6 +10,8 @@ enum HostFunction : U8 {
     TIME
     SERIAL_OUT
     SERIAL_RECV
+    POLYDB_READ
+    POLYDB_WRITE
 }
 
 @ Which phase of a module's execution a sequence-completion event refers to

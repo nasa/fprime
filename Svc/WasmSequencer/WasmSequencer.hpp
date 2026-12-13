@@ -17,6 +17,7 @@
 #include "Fw/Types/Serializable.hpp"
 #include "Fw/Types/StringBase.hpp"
 #include "Fw/Types/SuccessEnumAc.hpp"
+#include "Svc/PolyIf/MeasurementStatusEnumAc.hpp"
 #include "Svc/Seq/SeqArgsSerializableAc.hpp"
 #include "Svc/Seq/SeqCmdUid.hpp"
 #include "Svc/WasmSequencer/WasmSequencerComponentAc.hpp"
@@ -29,6 +30,7 @@
 #include "config/FwChanIdTypeAliasAc.h"
 #include "config/FwPrmIdTypeAliasAc.h"
 #include "config/FwSizeTypeAliasAc.h"
+#include "config/PolyDbEntryEnumAc.hpp"
 #include "config/WasmSequencerConfig.hpp"
 
 namespace Svc {
@@ -1194,6 +1196,24 @@ class WasmSequencer final : public WasmSequencerComponentBase {
                 Svc::BlockState::T blockingType;
             } serialRecv;
 
+            // POLY_READ: Read a value from the PolyDb and write it into the time/value pointers
+            struct {
+                PolyDbCfg::PolyDbEntry::T entryId;
+                U32 timePtr;
+                U32 timeLen;
+                U32 valuePtr;
+                U32 valueLen;
+            } polydbRead;
+
+            struct {
+                PolyDbCfg::PolyDbEntry::T entryId;
+                Svc::MeasurementStatus::T measurementStatus;
+                U32 timePtr;
+                U32 timeLen;
+                U32 valuePtr;
+                U32 valueLen;
+            } polydbWrite;
+
             Args() : command{0, 0} {}
         } u;
     };
@@ -1301,6 +1321,16 @@ class WasmSequencer final : public WasmSequencerComponentBase {
                                                size_t n_params,
                                                struct spacewasm_value_t* out_result);
 
+    spacewasm_hostcall_result_t wasmPolyRead(struct spacewasm_caller_t* caller,
+                                             const struct spacewasm_value_t* params,
+                                             size_t n_params,
+                                             struct spacewasm_value_t* out_result);
+
+    spacewasm_hostcall_result_t wasmPolyWrite(struct spacewasm_caller_t* caller,
+                                              const struct spacewasm_value_t* params,
+                                              size_t n_params,
+                                              struct spacewasm_value_t* out_result);
+
     //! COMMAND: forward an encoded command from guest memory to the command dispatcher.
     void dispatchCommand();
 
@@ -1327,6 +1357,12 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     //! SERIAL_RECV: check the serial input queue and either resume or block awaiting a message.
     void dispatchSerialRecv();
+
+    //! POLY_READ: read an entry from polydb and write its value + time into guest memory.
+    void dispatchPolyRead();
+
+    //! POLY_WRITE: write an entry to polydb by reading its value + time from guest memory.
+    void dispatchPolyWrite();
 
     // A global static lock. This is needed to allow the global allocator in spacewasm
     // to not require to pass context to fine grained context to allocations.

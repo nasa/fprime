@@ -7,8 +7,10 @@
 #include "Fw/Com/ComPacket.hpp"
 #include "Fw/Types/Assert.hpp"
 #include "Fw/Types/LinearBufferTemplate.hpp"
+#include "Fw/Types/PolyType.hpp"
 #include "Fw/Types/Serializable.hpp"
 #include "Fw/Types/SuccessEnumAc.hpp"
+#include "Svc/PolyIf/MeasurementStatusEnumAc.hpp"
 #include "Svc/Seq/BlockStateEnumAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_HostFunctionEnumAc.hpp"
@@ -233,6 +235,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             this->dispatchSerialOut();
             break;
         case WasmSequencer_HostFunction::SERIAL_RECV:
+            this->dispatchSerialRecv();
+            break;
+        case WasmSequencer_HostFunction::POLYDB_READ:
+            this->dispatchSerialRecv();
+            break;
+        case WasmSequencer_HostFunction::POLYDB_WRITE:
             this->dispatchSerialRecv();
             break;
         default:
@@ -525,6 +533,93 @@ void WasmSequencer ::dispatchSerialRecv() {
                 break;
         }
     }
+}
+
+void WasmSequencer ::dispatchPolyRead() {
+    Svc::MeasurementStatus status;
+    Fw::Time time;
+    Fw::PolyType val;
+
+    // TODO(tumbar) Backtrace event
+    this->readPolyValue_out(0, Svc::PolyDbCfg::PolyDbEntry(this->m_pendingHostFunction.u.polydbRead.entryId), status,
+                            time, val);
+
+    Fw::LinearBufferTemplate<Fw::Time::SERIALIZED_SIZE> timeBuf;
+    auto serStatus = time.serializeTo(timeBuf);
+    FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+    Fw::LinearBufferTemplate<Fw::PolyType::SERIALIZED_SIZE> valueBuf;
+    serStatus = val.serializeTo(valueBuf);
+    FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
+
+    // Write the time
+    if (this->writeGuestMemory(Svc::WasmSequencer_HostFunction::POLYDB_READ,
+                               this->m_pendingHostFunction.u.polydbRead.timePtr, timeBuf.getBuffAddr(),
+                               this->m_pendingHostFunction.u.polydbRead.timeLen) != Fw::Success::SUCCESS) {
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    // Write the value
+    if (this->writeGuestMemory(Svc::WasmSequencer_HostFunction::POLYDB_READ,
+                               this->m_pendingHostFunction.u.polydbRead.valuePtr, valueBuf.getBuffAddr(),
+                               valueBuf.getSize()) != Fw::Success::SUCCESS) {
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    this->interpreter_sendSignal_hostResumeI32(status.e);
+}
+
+void WasmSequencer ::dispatchPolyWrite() {
+    Fw::LinearBufferTemplate<Fw::Time::SERIALIZED_SIZE> timeBuf;
+    Fw::LinearBufferTemplate<Fw::PolyType::SERIALIZED_SIZE> valueBuf;
+
+    // Read the time
+    auto readStatus = this->readGuestMemory(Svc::WasmSequencer_HostFunction::POLYDB_WRITE,
+                                            this->m_pendingHostFunction.u.polydbWrite.timePtr, timeBuf.getBuffAddr(),
+                                            this->m_pendingHostFunction.u.polydbWrite.timeLen);
+    if (readStatus != Fw::Success::SUCCESS) {
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    auto serStatus = timeBuf.setBuffLen(this->m_pendingHostFunction.u.polydbWrite.timeLen);
+    FW_ASSERT(serStatus == Fw::SerializeStatus::FW_SERIALIZE_OK, serStatus);
+
+    readStatus = this->readGuestMemory(Svc::WasmSequencer_HostFunction::POLYDB_WRITE,
+                                       this->m_pendingHostFunction.u.polydbWrite.valuePtr, valueBuf.getBuffAddr(),
+                                       this->m_pendingHostFunction.u.polydbWrite.valueLen);
+    if (readStatus != Fw::Success::SUCCESS) {
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    serStatus = valueBuf.setBuffLen(this->m_pendingHostFunction.u.polydbWrite.valueLen);
+    FW_ASSERT(serStatus == Fw::SerializeStatus::FW_SERIALIZE_OK, serStatus);
+
+    Fw::Time time;
+    Fw::PolyType value;
+
+    serStatus = timeBuf.deserializeTo(time);
+    if (serStatus != Fw::SerializeStatus::FW_SERIALIZE_OK) {
+        // TODO(tumbar) Event
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    serStatus = valueBuf.deserializeTo(value);
+    if (serStatus != Fw::SerializeStatus::FW_SERIALIZE_OK) {
+        // TODO(tumbar) Event
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    Svc::MeasurementStatus status(this->m_pendingHostFunction.u.polydbWrite.measurementStatus);
+    Svc::PolyDbCfg::PolyDbEntry entry(this->m_pendingHostFunction.u.polydbWrite.entryId);
+
+    // TODO(tumbar) Backtrace event
+    this->writePolyValue_out(0, entry, status, time, value);
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_clearPendingHostFunction(

@@ -11,6 +11,8 @@
 #include "Fw/Prm/ParamValidEnumAc.hpp"
 #include "Fw/Tlm/TlmValidEnumAc.hpp"
 #include "Fw/Types/Assert.hpp"
+#include "Fw/Types/PolyType.hpp"
+#include "Svc/PolyIf/MeasurementStatusEnumAc.hpp"
 #include "Svc/Seq/BlockStateEnumAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer.hpp"
 #include "Svc/WasmSequencer/WasmSequencerComponentAc.hpp"
@@ -19,6 +21,7 @@
 #include "config/FwChanIdTypeAliasAc.h"
 #include "config/FwPacketDescriptorTypeAliasAc.h"
 #include "config/FwPrmIdTypeAliasAc.h"
+#include "config/PolyDbEntryEnumAc.hpp"
 #include "fprime.h"
 #include "spacewasm.h"
 
@@ -144,6 +147,14 @@ void WasmSequencer ::hostFprimeV1(spacewasm_host_t* host) {
 
     status = spacewasm_add_host_function(host, module_idx, "serial_recv", "iiiii", "i",
                                          &hostFunctionTrampoline<&WasmSequencer::wasmSerialRecv>, this);
+    FW_ASSERT(status == SPACEWASM_OK, status);
+
+    status = spacewasm_add_host_function(host, module_idx, "poly_read", "Iiiii", "i",
+                                         &hostFunctionTrampoline<&WasmSequencer::wasmPolyRead>, this);
+    FW_ASSERT(status == SPACEWASM_OK, status);
+
+    status = spacewasm_add_host_function(host, module_idx, "poly_write", "Iiiiii", "",
+                                         &hostFunctionTrampoline<&WasmSequencer::wasmPolyWrite>, this);
     FW_ASSERT(status == SPACEWASM_OK, status);
 }
 
@@ -542,6 +553,125 @@ spacewasm_hostcall_result_t WasmSequencer::wasmSerialRecv(spacewasm_caller_t* ca
 
     // Always pause the interpreter to allow the state machine to process this request
     return SPACEWASM_PAUSE;
+}
+
+spacewasm_hostcall_result_t WasmSequencer::wasmPolyRead(spacewasm_caller_t* caller,
+                                                        const spacewasm_value_t* params,
+                                                        size_t n_params,
+                                                        spacewasm_value_t*) {
+    FW_ASSERT(!this->m_pendingHostFunction.isPending());
+    // These are automatically validated by spacewasm so it should be safe to assert them
+    FW_ASSERT(params != nullptr);
+    FW_ASSERT(n_params == 5, static_cast<FwAssertArgType>(n_params));
+    FW_ASSERT(params[0].tag == spacewasm_valtype_t::SPACEWASM_I64, params[0].tag);
+    FW_ASSERT(params[1].tag == spacewasm_valtype_t::SPACEWASM_I32, params[1].tag);
+    FW_ASSERT(params[2].tag == spacewasm_valtype_t::SPACEWASM_I32, params[2].tag);
+    FW_ASSERT(params[3].tag == spacewasm_valtype_t::SPACEWASM_I32, params[3].tag);
+    FW_ASSERT(params[4].tag == spacewasm_valtype_t::SPACEWASM_I32, params[4].tag);
+
+    const I64 entry_id = params[0].u.i64_;
+    const U32 time_ptr = static_cast<U32>(params[1].u.i32_);
+    const U32 time_size = static_cast<U32>(params[2].u.i32_);
+    const U32 value_ptr = static_cast<U32>(params[3].u.i32_);
+    const U32 value_size = static_cast<U32>(params[4].u.i32_);
+
+    spacewasm_hostcall_result_t return_status;
+    if (time_size < Fw::Time::SERIALIZED_SIZE) {
+        // We expect an exact match for serialized time
+        this->log_WARNING_HI_BufferTooSmall(WasmSequencer_HostFunction::POLYDB_READ, time_size,
+                                            Fw::Time::SERIALIZED_SIZE);
+        return_status = SPACEWASM_TRAP;
+    } else if (time_size > Fw::Time::SERIALIZED_SIZE) {
+        // We expect an exact match for serialized time
+        this->log_WARNING_HI_BufferTooLarge(WasmSequencer_HostFunction::POLYDB_READ, time_size,
+                                            Fw::Time::SERIALIZED_SIZE);
+        return_status = SPACEWASM_TRAP;
+    } else if (!PolyDbCfg::PolyDbEntry::isValid(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id))) {
+        this->log_WARNING_HI_HostFunctionInvalidId(WasmSequencer_HostFunction::POLYDB_READ, entry_id);
+        return_status = SPACEWASM_TRAP;
+    } else if (!this->isConnected_readPolyValue_OutputPort(0)) {
+        this->log_WARNING_HI_HostFunctionInvalidPort(WasmSequencer_HostFunction::POLYDB_READ, 0, 0);
+        return_status = SPACEWASM_TRAP;
+    } else {
+        this->m_pendingHostFunction.kind = WasmSequencer_HostFunction::POLYDB_READ;
+        this->m_pendingHostFunction.caller = caller;
+        this->m_pendingHostFunction.u.polydbRead.entryId =
+            PolyDbCfg::PolyDbEntry(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id));
+        this->m_pendingHostFunction.u.polydbRead.timePtr = time_ptr;
+        this->m_pendingHostFunction.u.polydbRead.timeLen = time_size;
+        this->m_pendingHostFunction.u.polydbRead.valuePtr = value_ptr;
+        this->m_pendingHostFunction.u.polydbRead.valueLen = value_size;
+
+        // Always pause the interpreter to allow the state machine to process this request
+        return_status = SPACEWASM_PAUSE;
+    }
+
+    return return_status;
+}
+
+spacewasm_hostcall_result_t WasmSequencer::wasmPolyWrite(spacewasm_caller_t* caller,
+                                                         const spacewasm_value_t* params,
+                                                         size_t n_params,
+                                                         spacewasm_value_t*) {
+    FW_ASSERT(!this->m_pendingHostFunction.isPending());
+    // These are automatically validated by spacewasm so it should be safe to assert them
+    FW_ASSERT(params != nullptr);
+    FW_ASSERT(n_params == 6, static_cast<FwAssertArgType>(n_params));
+    FW_ASSERT(params[0].tag == spacewasm_valtype_t::SPACEWASM_I64, params[0].tag);
+    FW_ASSERT(params[1].tag == spacewasm_valtype_t::SPACEWASM_I32, params[1].tag);
+    FW_ASSERT(params[2].tag == spacewasm_valtype_t::SPACEWASM_I32, params[2].tag);
+    FW_ASSERT(params[3].tag == spacewasm_valtype_t::SPACEWASM_I32, params[3].tag);
+    FW_ASSERT(params[4].tag == spacewasm_valtype_t::SPACEWASM_I32, params[4].tag);
+    FW_ASSERT(params[5].tag == spacewasm_valtype_t::SPACEWASM_I32, params[5].tag);
+
+    const I64 entry_id = params[0].u.i64_;
+    const I32 measurement_status = params[1].u.i32_;
+    const U32 time_ptr = static_cast<U32>(params[2].u.i32_);
+    const U32 time_size = static_cast<U32>(params[3].u.i32_);
+    const U32 value_ptr = static_cast<U32>(params[4].u.i32_);
+    const U32 value_size = static_cast<U32>(params[5].u.i32_);
+
+    spacewasm_hostcall_result_t return_status;
+    if (time_size < Fw::Time::SERIALIZED_SIZE) {
+        // We expect an exact match for serialized time
+        this->log_WARNING_HI_BufferTooSmall(WasmSequencer_HostFunction::POLYDB_WRITE, time_size,
+                                            Fw::Time::SERIALIZED_SIZE);
+        return_status = SPACEWASM_TRAP;
+    } else if (time_size > Fw::Time::SERIALIZED_SIZE) {
+        // We expect an exact match for serialized time
+        this->log_WARNING_HI_BufferTooLarge(WasmSequencer_HostFunction::POLYDB_WRITE, time_size,
+                                            Fw::Time::SERIALIZED_SIZE);
+        return_status = SPACEWASM_TRAP;
+    } else if (value_size < Fw::PolyType::SERIALIZED_SIZE) {
+        this->log_WARNING_HI_BufferTooSmall(WasmSequencer_HostFunction::POLYDB_WRITE, value_size,
+                                            Fw::Time::SERIALIZED_SIZE);
+        return_status = SPACEWASM_TRAP;
+    } else if (!PolyDbCfg::PolyDbEntry::isValid(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id))) {
+        this->log_WARNING_HI_HostFunctionInvalidId(WasmSequencer_HostFunction::POLYDB_WRITE, entry_id);
+        return_status = SPACEWASM_TRAP;
+    } else if (!Svc::MeasurementStatus::isValid(static_cast<Svc::MeasurementStatus::SerialType>(measurement_status))) {
+        this->log_WARNING_HI_HostFunctionInvalidId(WasmSequencer_HostFunction::POLYDB_WRITE, measurement_status);
+        return_status = SPACEWASM_TRAP;
+    } else if (!this->isConnected_writePolyValue_OutputPort(0)) {
+        this->log_WARNING_HI_HostFunctionInvalidPort(WasmSequencer_HostFunction::POLYDB_WRITE, 0, 0);
+        return_status = SPACEWASM_TRAP;
+    } else {
+        this->m_pendingHostFunction.kind = WasmSequencer_HostFunction::POLYDB_WRITE;
+        this->m_pendingHostFunction.caller = caller;
+        this->m_pendingHostFunction.u.polydbWrite.entryId =
+            PolyDbCfg::PolyDbEntry(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id));
+        this->m_pendingHostFunction.u.polydbWrite.measurementStatus =
+            Svc::MeasurementStatus(static_cast<Svc::MeasurementStatus::SerialType>(measurement_status));
+        this->m_pendingHostFunction.u.polydbWrite.timePtr = time_ptr;
+        this->m_pendingHostFunction.u.polydbWrite.timeLen = time_size;
+        this->m_pendingHostFunction.u.polydbWrite.valuePtr = value_ptr;
+        this->m_pendingHostFunction.u.polydbWrite.valueLen = value_size;
+
+        // Always pause the interpreter to allow the state machine to process this request
+        return_status = SPACEWASM_PAUSE;
+    }
+
+    return return_status;
 }
 
 }  // namespace Svc

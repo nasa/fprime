@@ -145,6 +145,33 @@ enum FprimeEventSeverity : I32 {
 WASM_IMPORT(WASM_MODULE_NAME, "event")
 extern void fprime_wasm_event(FprimeEventSeverity severity, U32 msg_ptr, U32 msg_size);
 
+enum PolyDbMeasurementStatus : I32 {
+    FPRIME_POLY_DB_MEASUREMENT_OK = 0, //!< Measurement was good
+    FPRIME_POLY_DB_MEASUREMENT_FAILURE = 1, //!< Failure to retrieve measurement
+    FPRIME_POLY_DB_MEASUREMENT_STALE = 2, //!< Measurement is stale
+};
+
+/// @brief Read an entry from the PolyDb
+///
+/// @param entry_id The [PolyDbCfg.PolyDbEntry] ID to read from PolyDb.
+///                 This ID will be narrowed to this entry ID and fail if it is not a valid entry
+/// @param time_ptr Guest memory address to write polydb update time
+/// @param time_size Size allocated for time_ptr, should be Fw::Time::SERIALIZED_SIZE
+/// @param value_ptr Guest memory address to entry's value
+/// @param value_size Size allocated for value_ptr
+WASM_IMPORT(WASM_MODULE_NAME, "poly_read")
+extern PolyDbMeasurementStatus fprime_wasm_polydb_read(I64 entry_id, U32 time_ptr, U32 time_size, U32 value_ptr, U32 value_size);
+
+/// @brief Write an entry to the PolyDb
+///
+/// @param entry_id The [PolyDbCfg.PolyDbEntry] ID to write to PolyDb.
+/// @param time_ptr Guest memory address to read polydb update time
+/// @param time_size Size allocated for time_ptr, should be Fw::Time::SERIALIZED_SIZE
+/// @param value_ptr Guest memory address to entry's value to read from
+/// @param value_size Size allocated for value_ptr
+WASM_IMPORT(WASM_MODULE_NAME, "poly_write")
+extern void fprime_wasm_polydb_write(I64 entry_id, PolyDbMeasurementStatus status, U32 time_ptr, U32 time_size, U32 value_ptr, U32 value_size);
+
 /// @brief Pause the runtime for a specified time
 ///
 /// @param us Microseconds to pause the runtime for
