@@ -126,7 +126,7 @@ The table gives the response for each outcome. Under the default configuration
 (`FILEDOWNLINK_COMMAND_FAILURES_DISABLED = true` in `FileDownlinkCfg.hpp`) a failure met while
 downlinking the file answers the command with `OK`; the failure is reported only by its event.
 
-| Outcome | Event | Response, failures disabled (default) | Response, failures enabled |
+| Outcome | Reported by | Response, failures disabled (default) | Response, failures enabled |
 |---|---|---|---|
 | File sent | `FileSent` | `OK` | `OK` |
 | Downlink canceled | `DownlinkCanceled` | `OK` | `OK` |
