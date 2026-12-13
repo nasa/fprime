@@ -12,7 +12,7 @@ Svc/Ccsds/CfdpManager/Chunk.cpp              141     136    96%   91,188-189,295
 Svc/Ccsds/CfdpManager/Chunk.hpp                6       5    83%   65
 Svc/Ccsds/CfdpManager/Clist.cpp               95      94    98%   204
 Svc/Ccsds/CfdpManager/Clist.hpp                5       5   100%
-Svc/Ccsds/CfdpManager/Engine.cpp             620     589    95%   155-157,161,163,468-472,511-512,528-529,544-545,547,573-575,577-578,580-581,585,627,669,745,1288,1306,1318
+Svc/Ccsds/CfdpManager/Engine.cpp             620     590    95%   155-157,161,163,468-472,511-512,528-529,544-545,547,573-575,577-578,580-581,585,669,745,1288,1306,1318
 Svc/Ccsds/CfdpManager/Timer.cpp               19      19   100%
 Svc/Ccsds/CfdpManager/Transaction.hpp          5       5   100%
 Svc/Ccsds/CfdpManager/TransactionRx.cpp      571     551    96%   110,287-288,314,383,411,507,509-510,593,595,681,745,793,1026,1070,1072-1073,1104,1106
@@ -43,5 +43,5 @@ Svc/Ccsds/CfdpManager/Types/Types.hpp          1       1   100%
 Svc/Ccsds/CfdpManager/Utils.cpp               50      46    92%   105-106,109-110
 Svc/Ccsds/CfdpManager/Utils.hpp                4       4   100%
 ------------------------------------------------------------------------------
-TOTAL                                       3732    3477    93%
+TOTAL                                       3732    3478    93%
 ------------------------------------------------------------------------------
