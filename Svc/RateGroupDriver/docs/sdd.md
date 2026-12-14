@@ -44,10 +44,10 @@ The `configure()` function is passed a divider set that specifies the divisors a
     RateGroupDriver::configure(const DividerSet& dividerSet);
 ```    
 
-`DividerSet` holds one `Divider{divisor, offset}` entry per `CycleOut` port, indexed by output port number. The divider contract is:
+`DividerSet` holds one `Divider{divisor, offsetTicks}` entry per `CycleOut` port, indexed by output port number. The divider contract is:
 
 * The component keeps a tick counter that starts at zero and increments on every `CycleIn` call.
-* Output port `n` is called on a tick when `ticks % dividers[n].divisor == dividers[n].offset`, so the input rate is divided down by `divisor` and the output is shifted by `offset` ticks. Different offsets let rate groups with the same divisor run on different ticks.
+* Output port `n` is called on a tick when `ticks % dividers[n].divisor == dividers[n].offsetTicks`, so the input rate is divided down by `divisor` and the output is shifted by `offsetTicks` ticks. Different offsets let rate groups with the same divisor run on different ticks.
 * A `divisor` of `0` disables the output port; it is never called. This is the default for an entry that is not set.
 * The `offset` must be `0` or less than the `divisor`; `configure()` asserts otherwise because such a port would never be called.
 * The tick counter rolls over at the least common multiple (LCM) of all non-zero divisors, so every port keeps its cadence across the rollover. `configure()` asserts if this value would overflow.

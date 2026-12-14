@@ -39,14 +39,14 @@ class RateGroupDriver final : public RateGroupDriverComponentBase {
     //! \class Divider
     //! \brief Struct describing a divider
     struct Divider {
-        //! Initializes divisor and offset to 0 (unused)
-        constexpr Divider() : divisor(0), offset(0) {}
-        //! Initializes divisor and offset to passed-in pair
-        constexpr Divider(FwSizeType divisorIn, FwSizeType offsetIn) : divisor(divisorIn), offset(offsetIn) {}
+        //! Initializes divisor and offset (both in ticks) to 0 (unused)
+        constexpr Divider() : divisor(0), offsetTicks(0) {}
+        //! Initializes divisor and offset (both in ticks) to passed-in pair
+        constexpr Divider(FwSizeType divisorIn, FwSizeType offsetIn) : divisor(divisorIn), offsetTicks(offsetIn) {}
         //! Divisor
         FwSizeType divisor;
         //! Offset
-        FwSizeType offset;
+        FwSizeType offsetTicks;
     };
 
     //! \class DividerSet
@@ -86,7 +86,7 @@ class RateGroupDriver final : public RateGroupDriverComponentBase {
     FwSizeType m_ticks;
 
     //! rollover counter
-    FwSizeType m_rollover;
+    FwSizeType m_rolloverTicks;
 
     //! has the configure method been called
     bool m_configured;
