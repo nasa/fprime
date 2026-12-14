@@ -167,6 +167,43 @@ event InvalidBlockingTypeValue(invalidValue: I32) \
     severity warning high \
     format "Invalid blocking type value passed to serial_recv: {}"
 
+@ The guest passed a measurement status to poly_write that is not a Svc.MeasurementStatus
+event InvalidMeasurementStatusValue(invalidValue: I32) \
+    severity warning high \
+    format "Invalid measurement status value passed to poly_write: {}"
+
+@ Which guest-supplied buffer of a host-function call an event refers to
+enum GuestBuffer : U8 {
+    TIME   @< The serialized Fw::Time buffer
+    VALUE  @< The serialized value buffer
+}
+
+@ The guest passed a buffer that does not hold a valid serialized host value: for example
+@ an Fw::Time with an unknown time base or a microseconds field of a second or more, or an
+@ Fw::PolyType with an unknown or empty type tag
+event HostFunctionDeserializeFailed(
+    host_function: HostFunction
+    guestBuffer: GuestBuffer
+    status: I32  @< The Fw::SerializeStatus the deserialization returned
+) \
+    severity warning high \
+    format "Host function {} could not deserialize the guest {} buffer: serialize status {}"
+
+@ Why a PolyDb value could not cross the guest boundary
+enum PolyValueRejectReason : U8 {
+    NO_VALUE  @< The entry has never been written, so its value has no type to serialize
+    POINTER   @< The value is a host pointer: meaningless in guest memory, and reading it would disclose a host address
+}
+
+@ A PolyDb value could not be passed between the guest and PolyDb, so the sequence fails
+event PolyValueRejected(
+    host_function: HostFunction
+    $entry: PolyDbCfg.PolyDbEntry
+    reason: PolyValueRejectReason
+) \
+    severity warning high \
+    format "Host function {} rejected the value of PolyDb entry {}: {}"
+
 @ A guest serial port host function requested a port index outside the configured range
 event HostFunctionInvalidPort(
     host_function: HostFunction
@@ -288,12 +325,12 @@ event CommandError(
     severity warning high \
     format "Command (opcode {}) completed with error {} at {}"
 
-@ The guest call stack at a telemetry or parameter host call, for tracing a
-@ sequence's reads. `depth` is the full stack depth; only the innermost
+@ The guest call stack at a telemetry, parameter or PolyDb host call, for tracing a
+@ sequence's reads (and PolyDb writes). `depth` is the full stack depth; only the innermost
 @ BACKTRACE_DEPTH PCs are carried in `pcs` and the rest of the array is zero.
 @ Faults carry their call stack in their own event (SequenceTrapped,
 @ SequencePanic, SequenceHostFailure) instead.
-@ Emitted only while the READ_BACKTRACE_ENABLED parameter is set, once per read.
+@ Emitted only while the READ_BACKTRACE_ENABLED parameter is set, once per call.
 event SequenceBacktrace(
     hostFunction: HostFunction
     depth: U32

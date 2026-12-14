@@ -75,6 +75,30 @@ static_assert(sameOrdinal(FPRIME_EVENT_ACTIVITY_LO, Fw::LogSeverity::ACTIVITY_LO
 static_assert(sameOrdinal(FPRIME_EVENT_DIAGNOSTIC, Fw::LogSeverity::DIAGNOSTIC),
               "guest FPRIME_EVENT_* must match Fw::LogSeverity");
 
+static_assert(sameOrdinal(FPRIME_POLY_DB_MEASUREMENT_OK, Svc::MeasurementStatus::OK),
+              "guest FPRIME_POLY_DB_MEASUREMENT_* must match Svc::MeasurementStatus");
+static_assert(sameOrdinal(FPRIME_POLY_DB_MEASUREMENT_FAILURE, Svc::MeasurementStatus::FAILURE),
+              "guest FPRIME_POLY_DB_MEASUREMENT_* must match Svc::MeasurementStatus");
+static_assert(sameOrdinal(FPRIME_POLY_DB_MEASUREMENT_STALE, Svc::MeasurementStatus::STALE),
+              "guest FPRIME_POLY_DB_MEASUREMENT_* must match Svc::MeasurementStatus");
+static_assert(FPRIME_POLY_VALUE_MAX_SIZE == Fw::PolyType::SERIALIZED_SIZE,
+              "guest FPRIME_POLY_VALUE_MAX_SIZE must match Fw::PolyType::SERIALIZED_SIZE");
+
+namespace {
+//! Narrow a guest 64-bit PolyDb entry id to a PolyDbEntry. Returns false when the id is
+//! outside the entry enum's serial range or is not one of its constants: casting such an id
+//! directly would silently alias a different, valid entry.
+bool toPolyDbEntry(I64 id, Svc::PolyDbCfg::PolyDbEntry::T& entry) {
+    using SerialType = Svc::PolyDbCfg::PolyDbEntry::SerialType;
+    if (id < 0 || static_cast<U64>(id) > static_cast<U64>(std::numeric_limits<SerialType>::max()) ||
+        !Svc::PolyDbCfg::PolyDbEntry::isValid(static_cast<SerialType>(id))) {
+        return false;
+    }
+    entry = static_cast<Svc::PolyDbCfg::PolyDbEntry::T>(id);
+    return true;
+}
+}  // namespace
+
 namespace Svc {
 
 //! Member-function signature of a spacewasm host-function handler.
@@ -97,7 +121,7 @@ static spacewasm_hostcall_result_t hostFunctionTrampoline(struct spacewasm_calle
 void WasmSequencer ::hostFprimeV1(spacewasm_host_t* host) {
     spacewasm_status_t status;
     U32 module_idx;
-    constexpr U32 HOST_FUNCTION_COUNT = 12;
+    constexpr U32 HOST_FUNCTION_COUNT = 14;
     status = spacewasm_add_host_module(host, "fprime_v1", HOST_FUNCTION_COUNT, 0, &module_idx);
     FW_ASSERT(status == SPACEWASM_OK, status);
 
@@ -575,6 +599,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmPolyRead(spacewasm_caller_t* call
     const U32 value_ptr = static_cast<U32>(params[3].u.i32_);
     const U32 value_size = static_cast<U32>(params[4].u.i32_);
 
+    PolyDbCfg::PolyDbEntry::T entry = PolyDbCfg::PolyDbEntry::T();
     spacewasm_hostcall_result_t return_status;
     if (time_size < Fw::Time::SERIALIZED_SIZE) {
         // We expect an exact match for serialized time
@@ -586,7 +611,13 @@ spacewasm_hostcall_result_t WasmSequencer::wasmPolyRead(spacewasm_caller_t* call
         this->log_WARNING_HI_BufferTooLarge(WasmSequencer_HostFunction::POLYDB_READ, time_size,
                                             Fw::Time::SERIALIZED_SIZE);
         return_status = SPACEWASM_TRAP;
-    } else if (!PolyDbCfg::PolyDbEntry::isValid(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id))) {
+    } else if (value_size < Fw::PolyType::SERIALIZED_SIZE) {
+        // The value buffer must hold the largest serialized PolyType, so whether the read fits
+        // does not depend on which type the entry happens to hold when the sequence runs
+        this->log_WARNING_HI_BufferTooSmall(WasmSequencer_HostFunction::POLYDB_READ, value_size,
+                                            Fw::PolyType::SERIALIZED_SIZE);
+        return_status = SPACEWASM_TRAP;
+    } else if (!toPolyDbEntry(entry_id, entry)) {
         this->log_WARNING_HI_HostFunctionInvalidId(WasmSequencer_HostFunction::POLYDB_READ, entry_id);
         return_status = SPACEWASM_TRAP;
     } else if (!this->isConnected_readPolyValue_OutputPort(0)) {
@@ -595,8 +626,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmPolyRead(spacewasm_caller_t* call
     } else {
         this->m_pendingHostFunction.kind = WasmSequencer_HostFunction::POLYDB_READ;
         this->m_pendingHostFunction.caller = caller;
-        this->m_pendingHostFunction.u.polydbRead.entryId =
-            PolyDbCfg::PolyDbEntry(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id));
+        this->m_pendingHostFunction.u.polydbRead.entryId = entry;
         this->m_pendingHostFunction.u.polydbRead.timePtr = time_ptr;
         this->m_pendingHostFunction.u.polydbRead.timeLen = time_size;
         this->m_pendingHostFunction.u.polydbRead.valuePtr = value_ptr;
@@ -631,6 +661,7 @@ spacewasm_hostcall_result_t WasmSequencer::wasmPolyWrite(spacewasm_caller_t* cal
     const U32 value_ptr = static_cast<U32>(params[4].u.i32_);
     const U32 value_size = static_cast<U32>(params[5].u.i32_);
 
+    PolyDbCfg::PolyDbEntry::T entry = PolyDbCfg::PolyDbEntry::T();
     spacewasm_hostcall_result_t return_status;
     if (time_size < Fw::Time::SERIALIZED_SIZE) {
         // We expect an exact match for serialized time
@@ -642,15 +673,22 @@ spacewasm_hostcall_result_t WasmSequencer::wasmPolyWrite(spacewasm_caller_t* cal
         this->log_WARNING_HI_BufferTooLarge(WasmSequencer_HostFunction::POLYDB_WRITE, time_size,
                                             Fw::Time::SERIALIZED_SIZE);
         return_status = SPACEWASM_TRAP;
-    } else if (value_size < Fw::PolyType::SERIALIZED_SIZE) {
-        this->log_WARNING_HI_BufferTooSmall(WasmSequencer_HostFunction::POLYDB_WRITE, value_size,
-                                            Fw::Time::SERIALIZED_SIZE);
+    } else if (value_size > Fw::PolyType::SERIALIZED_SIZE) {
+        // The value is copied into a PolyType-sized host buffer. A shorter value is allowed: a
+        // serialized PolyType is only as long as the type it holds, and deserialization rejects
+        // one that is truncated.
+        this->log_WARNING_HI_BufferTooLarge(WasmSequencer_HostFunction::POLYDB_WRITE, value_size,
+                                            Fw::PolyType::SERIALIZED_SIZE);
         return_status = SPACEWASM_TRAP;
-    } else if (!PolyDbCfg::PolyDbEntry::isValid(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id))) {
+    } else if (!toPolyDbEntry(entry_id, entry)) {
         this->log_WARNING_HI_HostFunctionInvalidId(WasmSequencer_HostFunction::POLYDB_WRITE, entry_id);
         return_status = SPACEWASM_TRAP;
-    } else if (!Svc::MeasurementStatus::isValid(static_cast<Svc::MeasurementStatus::SerialType>(measurement_status))) {
-        this->log_WARNING_HI_HostFunctionInvalidId(WasmSequencer_HostFunction::POLYDB_WRITE, measurement_status);
+    } else if (measurement_status < 0 ||
+               measurement_status > static_cast<I32>(std::numeric_limits<Svc::MeasurementStatus::SerialType>::max()) ||
+               !Svc::MeasurementStatus::isValid(static_cast<Svc::MeasurementStatus::SerialType>(measurement_status))) {
+        // Range-check before narrowing: a status that does not fit the U8 serial type would
+        // otherwise alias a valid one (e.g. 256 -> OK)
+        this->log_WARNING_HI_InvalidMeasurementStatusValue(measurement_status);
         return_status = SPACEWASM_TRAP;
     } else if (!this->isConnected_writePolyValue_OutputPort(0)) {
         this->log_WARNING_HI_HostFunctionInvalidPort(WasmSequencer_HostFunction::POLYDB_WRITE, 0, 0);
@@ -658,10 +696,9 @@ spacewasm_hostcall_result_t WasmSequencer::wasmPolyWrite(spacewasm_caller_t* cal
     } else {
         this->m_pendingHostFunction.kind = WasmSequencer_HostFunction::POLYDB_WRITE;
         this->m_pendingHostFunction.caller = caller;
-        this->m_pendingHostFunction.u.polydbWrite.entryId =
-            PolyDbCfg::PolyDbEntry(static_cast<PolyDbCfg::PolyDbEntry::SerialType>(entry_id));
+        this->m_pendingHostFunction.u.polydbWrite.entryId = entry;
         this->m_pendingHostFunction.u.polydbWrite.measurementStatus =
-            Svc::MeasurementStatus(static_cast<Svc::MeasurementStatus::SerialType>(measurement_status));
+            static_cast<Svc::MeasurementStatus::T>(measurement_status);
         this->m_pendingHostFunction.u.polydbWrite.timePtr = time_ptr;
         this->m_pendingHostFunction.u.polydbWrite.timeLen = time_size;
         this->m_pendingHostFunction.u.polydbWrite.valuePtr = value_ptr;

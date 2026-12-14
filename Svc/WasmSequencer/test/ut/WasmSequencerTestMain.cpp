@@ -5563,6 +5563,595 @@ TEST_F(WasmSequencerTester, NoBacktraceOnCleanExit) {
     this->assertSequenceFailureCount(0);
 }
 
+// ----------------------------------------------------------------------
+// Host functions: POLYDB_READ / POLYDB_WRITE
+// ----------------------------------------------------------------------
+
+//! The time poly_write_args.wasm serializes at offset 0: TB_WORKSTATION_TIME, context 7, 1000 s, 2000 us
+static const Fw::Time POLY_WRITE_TIME(TimeBase::TB_WORKSTATION_TIME, 7, 1000, 2000);
+
+//! Assert the arguments and the full time of a recorded writePolyValue invocation. The generated
+//! ASSERT_from_writePolyValue compares Fw::Time with operator==, which ignores the time context.
+#define ASSERT_POLY_WRITE(index, _entry, _status, _time, _val)            \
+    {                                                                     \
+        ASSERT_LT(index, this->fromPortHistory_writePolyValue->size());   \
+        const auto& _e = this->fromPortHistory_writePolyValue->at(index); \
+        ASSERT_EQ(_e.entry, _entry);                                      \
+        ASSERT_EQ(_e.status, _status);                                    \
+        ASSERT_EQ(_e.time.getTimeBase(), (_time).getTimeBase());          \
+        ASSERT_EQ(_e.time.getContext(), (_time).getContext());            \
+        ASSERT_EQ(_e.time.getSeconds(), (_time).getSeconds());            \
+        ASSERT_EQ(_e.time.getUSeconds(), (_time).getUSeconds());          \
+        ASSERT_EQ(_e.val, _val);                                          \
+    }
+
+//! Fixture for the PolyDb host functions. The *_args.wasm modules take each host-function
+//! argument from an exported mutable global, so a test LOADs one, overrides an argument with
+//! GLOBAL_SET_*, then INVOKEs it. Command responses are cumulative: LOAD is index 0 and each
+//! GLOBAL_SET adds one.
+class WasmSequencerPolyTester : public WasmSequencerTester {
+  protected:
+    //! LOAD a module (unnamed) and drive it to READY
+    void loadPolyModule(const Fw::String& file) {
+        this->sendCmd_LOAD(0, 1, file, Fw::CmdStringArg(""));
+        this->dispatchUntilControllerState(ControllerState::READY);
+    }
+
+    void setGlobalI32(const char* name, I32 value) {
+        this->sendCmd_GLOBAL_SET_I32(0, 2, Fw::CmdStringArg(""), Fw::CmdStringArg(name), value);
+        this->dispatchAll();
+        ASSERT_EVENTS_GlobalSetFailed_SIZE(0);
+    }
+
+    void setGlobalI64(const char* name, I64 value) {
+        this->sendCmd_GLOBAL_SET_I64(0, 2, Fw::CmdStringArg(""), Fw::CmdStringArg(name), value);
+        this->dispatchAll();
+        ASSERT_EVENTS_GlobalSetFailed_SIZE(0);
+    }
+
+    //! INVOKE the loaded module's main and run it to completion. It starts and ends in READY (or
+    //! ends in IDLE on failure), so pump the queue rather than waiting on a state change.
+    void invokePolyModule() {
+        this->sendCmd_INVOKE(0, 3, Fw::CmdStringArg(""), BLOCK);
+        this->dispatchAll();
+    }
+
+    //! Assert the sequence trapped in a host function before any PolyDb port was invoked
+    void assertTrappedBeforeDispatch() {
+        ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+        this->assertSequenceFailureCount(1);
+        this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+        ASSERT_from_readPolyValue_SIZE(0);
+        ASSERT_from_writePolyValue_SIZE(0);
+    }
+
+    //! Assert the sequence failed in the dispatched host function `kind`
+    void assertHostFailure(WasmSequencer_HostFunction kind) {
+        ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+        this->assertSequenceFailureCount(1);
+        this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
+                                        kind);
+    }
+};
+
+TEST_F(WasmSequencerPolyTester, PolyReadRoundTrip) {
+    REQUIREMENT("WASM-SEQ-028");
+    REQUIREMENT("WASM-SEQ-026");
+    // poly_read.wasm checks, in the guest, the returned status, all 11 time bytes, the serialized
+    // I32 value, and that only the value's 8 serialized bytes of its 12-byte buffer were written
+    this->nextPolyStatus = Svc::MeasurementStatus::STALE;
+    this->nextPolyTime = POLY_WRITE_TIME;
+    this->nextPolyValue = Fw::PolyType(static_cast<I32>(0x11223344));
+
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    StagedAsset file_asset(*this, "poly_read.wasm");
+    this->sendCmd_RUN(0, 500, file_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_from_readPolyValue_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_readPolyValue->at(0).entry, Svc::PolyDbCfg::PolyDbEntry::POLYDB_ENTRY_03);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::POLYDB_READ);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
+    ASSERT_NE(this->eventHistory_SequenceBacktrace->at(0).pcs[0], 0u);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadValueMismatchTraps) {
+    REQUIREMENT("WASM-SEQ-028");
+    // Guards PolyReadRoundTrip against passing vacuously: a different value fails the guest's check
+    this->nextPolyStatus = Svc::MeasurementStatus::STALE;
+    this->nextPolyTime = POLY_WRITE_TIME;
+    this->nextPolyValue = Fw::PolyType(static_cast<I32>(0x11223345));
+
+    StagedAsset file_asset(*this, "poly_read.wasm");
+    this->sendCmd_RUN(0, 501, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_from_readPolyValue_SIZE(1);
+    this->assertSequenceFailureCount(1);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadWrongTypeTraps) {
+    REQUIREMENT("WASM-SEQ-028");
+    // A U32 with the same bits serializes with a different type tag, so the guest's tag check fails
+    this->nextPolyStatus = Svc::MeasurementStatus::STALE;
+    this->nextPolyTime = POLY_WRITE_TIME;
+    this->nextPolyValue = Fw::PolyType(static_cast<U32>(0x11223344));
+
+    StagedAsset file_asset(*this, "poly_read.wasm");
+    this->sendCmd_RUN(0, 502, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadUnwrittenEntryFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // An entry PolyDb has never written holds a PolyType with no type, which cannot be serialized
+    this->nextPolyStatus = Svc::MeasurementStatus::STALE;
+    this->nextPolyValue = Fw::PolyType();
+
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_READ);
+    ASSERT_from_readPolyValue_SIZE(1);
+    ASSERT_EVENTS_PolyValueRejected_SIZE(1);
+    ASSERT_EVENTS_PolyValueRejected(0, WasmSequencer_HostFunction::POLYDB_READ,
+                                    Svc::PolyDbCfg::PolyDbEntry::POLYDB_ENTRY_03,
+                                    WasmSequencer_PolyValueRejectReason::NO_VALUE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadPointerValueFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // A pointer value is refused rather than disclosing a host address to the guest
+    int hostObject = 0;
+    this->nextPolyValue = Fw::PolyType(static_cast<void*>(&hostObject));
+
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_READ);
+    ASSERT_EVENTS_PolyValueRejected_SIZE(1);
+    ASSERT_EVENTS_PolyValueRejected(0, WasmSequencer_HostFunction::POLYDB_READ,
+                                    Svc::PolyDbCfg::PolyDbEntry::POLYDB_ENTRY_03,
+                                    WasmSequencer_PolyValueRejectReason::POINTER);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadValueBufferTooSmallTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    // The value buffer must hold the largest serialized value, whatever the entry holds now
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_size", Fw::PolyType::SERIALIZED_SIZE - 1);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_BufferTooSmall_SIZE(1);
+    ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::POLYDB_READ, Fw::PolyType::SERIALIZED_SIZE - 1,
+                                 Fw::PolyType::SERIALIZED_SIZE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadLargeValueBufferAccepted) {
+    REQUIREMENT("WASM-SEQ-028");
+    // A value buffer larger than any value is accepted (PolyReadRoundTrip checks the write is
+    // sized by the value)
+    this->nextPolyValue = Fw::PolyType(static_cast<U8>(0x7F));
+
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_size", 40);
+    this->invokePolyModule();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_from_readPolyValue_SIZE(1);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadTimeSizeTooSmallTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_size", 8);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_BufferTooSmall_SIZE(1);
+    ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::POLYDB_READ, 8, Fw::Time::SERIALIZED_SIZE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadTimeSizeTooLargeTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_size", 16);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_BufferTooLarge_SIZE(1);
+    ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::POLYDB_READ, 16, Fw::Time::SERIALIZED_SIZE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadIdNotAnEntryTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    // In range for the U32 serial type but not a PolyDbEntry constant (there are 9)
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI64("id", Svc::PolyDbCfg::PolyDbEntry::NUM_CONSTANTS);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidId_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidId(0, WasmSequencer_HostFunction::POLYDB_READ,
+                                        static_cast<I64>(Svc::PolyDbCfg::PolyDbEntry::NUM_CONSTANTS));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadIdNegativeTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI64("id", -1);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidId_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidId(0, WasmSequencer_HostFunction::POLYDB_READ, -1);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadIdTooLargeDoesNotAlias) {
+    REQUIREMENT("WASM-SEQ-019");
+    // 2^32 + 2 would narrow to the valid entry 2 if the id were cast before the range check
+    const I64 aliasing = static_cast<I64>(0x100000002LL);
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI64("id", aliasing);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidId_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidId(0, WasmSequencer_HostFunction::POLYDB_READ, aliasing);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadPortNotConnectedTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    this->disconnectReadPolyValue(0);
+
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidPort_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPort(0, WasmSequencer_HostFunction::POLYDB_READ, 0, 0);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadBadTimePointerFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    this->nextPolyValue = Fw::PolyType(static_cast<I32>(1));
+
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_ptr", 10000);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_READ);
+    ASSERT_from_readPolyValue_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPointer_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPointer(0, WasmSequencer_HostFunction::POLYDB_READ,
+                                             WasmSequencer_Status::ERR_MEM_OUT_OF_BOUNDS);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyReadBadValuePointerFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // The time write succeeds, then the value write fails
+    this->nextPolyValue = Fw::PolyType(static_cast<I32>(1));
+
+    StagedAsset file_asset(*this, "poly_read_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_ptr", 10000);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_READ);
+    ASSERT_from_readPolyValue_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPointer_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPointer(0, WasmSequencer_HostFunction::POLYDB_READ,
+                                             WasmSequencer_Status::ERR_MEM_OUT_OF_BOUNDS);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteForwardsEntry) {
+    REQUIREMENT("WASM-SEQ-028");
+    REQUIREMENT("WASM-SEQ-026");
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->invokePolyModule();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_from_writePolyValue_SIZE(1);
+    ASSERT_POLY_WRITE(0, Svc::PolyDbCfg::PolyDbEntry::POLYDB_ENTRY_03, Svc::MeasurementStatus::STALE, POLY_WRITE_TIME,
+                      Fw::PolyType(static_cast<I32>(0x11223344)));
+    ASSERT_from_readPolyValue_SIZE(0);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::POLYDB_WRITE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteLargestValue) {
+    REQUIREMENT("WASM-SEQ-028");
+    // An F64 is the largest serialized value, exactly FPRIME_POLY_VALUE_MAX_SIZE bytes
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_ptr", 80);
+    this->setGlobalI32("value_size", Fw::PolyType::SERIALIZED_SIZE);
+    this->setGlobalI32("status", Svc::MeasurementStatus::OK);
+    this->invokePolyModule();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_from_writePolyValue_SIZE(1);
+    const auto& e = this->fromPortHistory_writePolyValue->at(0);
+    ASSERT_EQ(e.status, Svc::MeasurementStatus::OK);
+    // PolyType's operator== never matches floating point, so compare the value directly
+    ASSERT_TRUE(e.val.isF64());
+    ASSERT_EQ(static_cast<F64>(e.val), 1.5);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteIgnoresBytesPastValue) {
+    REQUIREMENT("WASM-SEQ-028");
+    // value_size may cover more than the value (here the whole 12-byte maximum): the type tag
+    // sizes the value and the trailing bytes are ignored
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_size", Fw::PolyType::SERIALIZED_SIZE);
+    this->invokePolyModule();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_from_writePolyValue_SIZE(1);
+    ASSERT_POLY_WRITE(0, Svc::PolyDbCfg::PolyDbEntry::POLYDB_ENTRY_03, Svc::MeasurementStatus::STALE, POLY_WRITE_TIME,
+                      Fw::PolyType(static_cast<I32>(0x11223344)));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteTruncatedValueFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // 6 of an I32's 8 serialized bytes: the tag promises more than the guest supplied
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_size", 6);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed_SIZE(1);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                                WasmSequencer_GuestBuffer::VALUE,
+                                                static_cast<I32>(Fw::FW_DESERIALIZE_SIZE_MISMATCH));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteUnknownTypeTagFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_ptr", 64);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed_SIZE(1);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                                WasmSequencer_GuestBuffer::VALUE,
+                                                static_cast<I32>(Fw::FW_DESERIALIZE_FORMAT_ERROR));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteNoTypeValueFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // The no-type tag deserializes to an error rather than writing an empty value to PolyDb
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_ptr", 72);
+    this->setGlobalI32("value_size", 4);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed_SIZE(1);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                                WasmSequencer_GuestBuffer::VALUE,
+                                                static_cast<I32>(Fw::FW_DESERIALIZE_FORMAT_ERROR));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteEmptyValueFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_size", 0);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed_SIZE(1);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                                WasmSequencer_GuestBuffer::VALUE,
+                                                static_cast<I32>(Fw::FW_DESERIALIZE_BUFFER_EMPTY));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWritePointerValueFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // A guest-chosen pointer is refused so it never reaches a PolyDb consumer
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_ptr", 48);
+    this->setGlobalI32("value_size", Fw::PolyType::SERIALIZED_SIZE);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_PolyValueRejected_SIZE(1);
+    ASSERT_EVENTS_PolyValueRejected(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                    Svc::PolyDbCfg::PolyDbEntry::POLYDB_ENTRY_03,
+                                    WasmSequencer_PolyValueRejectReason::POINTER);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteInvalidTimeFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    // A microseconds field of a whole second is rejected rather than asserting in Fw::Time later
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_ptr", 32);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed_SIZE(1);
+    ASSERT_EVENTS_HostFunctionDeserializeFailed(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                                WasmSequencer_GuestBuffer::TIME,
+                                                static_cast<I32>(Fw::FW_DESERIALIZE_FORMAT_ERROR));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteValueTooLargeTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_size", Fw::PolyType::SERIALIZED_SIZE + 1);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_BufferTooLarge_SIZE(1);
+    ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::POLYDB_WRITE, Fw::PolyType::SERIALIZED_SIZE + 1,
+                                 Fw::PolyType::SERIALIZED_SIZE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteTimeSizeTooSmallTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_size", 8);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_BufferTooSmall_SIZE(1);
+    ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::POLYDB_WRITE, 8, Fw::Time::SERIALIZED_SIZE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteTimeSizeTooLargeTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_size", 16);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_BufferTooLarge_SIZE(1);
+    ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::POLYDB_WRITE, 16, Fw::Time::SERIALIZED_SIZE);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteIdNotAnEntryTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI64("id", Svc::PolyDbCfg::PolyDbEntry::NUM_CONSTANTS);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidId_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidId(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                        static_cast<I64>(Svc::PolyDbCfg::PolyDbEntry::NUM_CONSTANTS));
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteIdTooLargeDoesNotAlias) {
+    REQUIREMENT("WASM-SEQ-019");
+    const I64 aliasing = static_cast<I64>(0x100000002LL);
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI64("id", aliasing);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidId_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidId(0, WasmSequencer_HostFunction::POLYDB_WRITE, aliasing);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteInvalidStatusTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("status", 3);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_InvalidMeasurementStatusValue_SIZE(1);
+    ASSERT_EVENTS_InvalidMeasurementStatusValue(0, 3);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteStatusDoesNotAlias) {
+    REQUIREMENT("WASM-SEQ-019");
+    // 256 would narrow to OK (0) if the status were cast to its U8 serial type before checking
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("status", 256);
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_InvalidMeasurementStatusValue_SIZE(1);
+    ASSERT_EVENTS_InvalidMeasurementStatusValue(0, 256);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWritePortNotConnectedTraps) {
+    REQUIREMENT("WASM-SEQ-019");
+    this->disconnectWritePolyValue(0);
+
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->invokePolyModule();
+
+    this->assertTrappedBeforeDispatch();
+    ASSERT_EVENTS_HostFunctionInvalidPort_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPort(0, WasmSequencer_HostFunction::POLYDB_WRITE, 0, 0);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteBadTimePointerFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("time_ptr", 10000);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionInvalidPointer_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPointer(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                             WasmSequencer_Status::ERR_MEM_OUT_OF_BOUNDS);
+}
+
+TEST_F(WasmSequencerPolyTester, PolyWriteBadValuePointerFails) {
+    REQUIREMENT("WASM-SEQ-019");
+    StagedAsset file_asset(*this, "poly_write_args.wasm");
+    this->loadPolyModule(file_asset.file());
+    this->setGlobalI32("value_ptr", 10000);
+    this->invokePolyModule();
+
+    this->assertHostFailure(WasmSequencer_HostFunction::POLYDB_WRITE);
+    ASSERT_from_writePolyValue_SIZE(0);
+    ASSERT_EVENTS_HostFunctionInvalidPointer_SIZE(1);
+    ASSERT_EVENTS_HostFunctionInvalidPointer(0, WasmSequencer_HostFunction::POLYDB_WRITE,
+                                             WasmSequencer_Status::ERR_MEM_OUT_OF_BOUNDS);
+}
+
 }  // namespace Svc
 
 int main(int argc, char** argv) {

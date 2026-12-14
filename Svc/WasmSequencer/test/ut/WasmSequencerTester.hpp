@@ -150,6 +150,8 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
     void disconnectGetTlmChan(FwIndexType portNum);
     void disconnectGetParam(FwIndexType portNum);
     void disconnectCmdOut(FwIndexType portNum);
+    void disconnectReadPolyValue(FwIndexType portNum);
+    void disconnectWritePolyValue(FwIndexType portNum);
 
     //! Reset the run-reporting output ports to an unconnected state (same placement-new
     //! idiom). seqStartOut / seqDoneOut are plain (not-required) ports, so a deployment
@@ -319,6 +321,14 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
     //! reports the parameter invalid.
     Fw::ParamValid from_getParam_handler(FwIndexType portNum, FwPrmIdType id, Fw::ParamBuffer& val) override;
 
+    //! Handler for readPolyValue: records the request and returns nextPoly* as the entry's
+    //! measurement status, time and value (for any entry).
+    void from_readPolyValue_handler(FwIndexType portNum,
+                                    const Svc::PolyDbCfg::PolyDbEntry& entry,
+                                    Svc::MeasurementStatus& status,
+                                    Fw::Time& time,
+                                    Fw::PolyType& val) override;
+
     //! Handler for serialOut: records the last port number and payload bytes so tests can
     //! assert the guest's serial invocation round-tripped verbatim.
     void from_serialOut_handler(FwIndexType portNum, Fw::LinearBufferBase& buffer) override;
@@ -346,6 +356,10 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
 
     FwPrmIdType nextPrmId;
     Fw::ParamBuffer nextPrmValue;
+
+    Svc::MeasurementStatus nextPolyStatus;
+    Fw::Time nextPolyTime;
+    Fw::PolyType nextPolyValue;
 
     //! Number of serialOut invocations observed
     U32 serialOutCount;

@@ -8,7 +8,7 @@ module Svc {
 
     @ Define a set of PolyDb entries on a project-specific
     @ basis. 
-    enum PolyDbEntry: U32 {
+    dictionary enum PolyDbEntry: U32 {
       @ Entry 0
       POLYDB_ENTRY_00
       @ Entry 1

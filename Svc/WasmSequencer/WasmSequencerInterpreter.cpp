@@ -238,10 +238,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             this->dispatchSerialRecv();
             break;
         case WasmSequencer_HostFunction::POLYDB_READ:
-            this->dispatchSerialRecv();
+            this->logBacktrace(WasmSequencer_HostFunction::POLYDB_READ);
+            this->dispatchPolyRead();
             break;
         case WasmSequencer_HostFunction::POLYDB_WRITE:
-            this->dispatchSerialRecv();
+            this->logBacktrace(WasmSequencer_HostFunction::POLYDB_WRITE);
+            this->dispatchPolyWrite();
             break;
         default:
             FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind));
@@ -536,20 +538,42 @@ void WasmSequencer ::dispatchSerialRecv() {
 }
 
 void WasmSequencer ::dispatchPolyRead() {
+    const Svc::PolyDbCfg::PolyDbEntry entry(this->m_pendingHostFunction.u.polydbRead.entryId);
     Svc::MeasurementStatus status;
     Fw::Time time;
     Fw::PolyType val;
+    this->readPolyValue_out(0, entry, status, time, val);
 
-    // TODO(tumbar) Backtrace event
-    this->readPolyValue_out(0, Svc::PolyDbCfg::PolyDbEntry(this->m_pendingHostFunction.u.polydbRead.entryId), status,
-                            time, val);
+    // A host pointer is meaningless in guest memory, and passing it would disclose a host address
+    if (val.isPtr()) {
+        this->log_WARNING_HI_PolyValueRejected(WasmSequencer_HostFunction::POLYDB_READ, entry,
+                                               WasmSequencer_PolyValueRejectReason::POINTER);
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    // The buffer holds a value of any type, so only a value with no type (an entry that was never
+    // written) fails to serialize
+    Fw::LinearBufferTemplate<Fw::PolyType::SERIALIZED_SIZE> valueBuf;
+    auto serStatus = val.serializeTo(valueBuf);
+    if (serStatus != Fw::FW_SERIALIZE_OK) {
+        this->log_WARNING_HI_PolyValueRejected(WasmSequencer_HostFunction::POLYDB_READ, entry,
+                                               WasmSequencer_PolyValueRejectReason::NO_VALUE);
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    // wasmPolyRead admits only a time buffer of exactly the serialized size, and a value buffer
+    // large enough for any serialized value
+    FW_ASSERT(this->m_pendingHostFunction.u.polydbRead.timeLen == Fw::Time::SERIALIZED_SIZE,
+              static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.polydbRead.timeLen),
+              Fw::Time::SERIALIZED_SIZE);
+    FW_ASSERT(valueBuf.getSize() <= this->m_pendingHostFunction.u.polydbRead.valueLen,
+              static_cast<FwAssertArgType>(valueBuf.getSize()),
+              static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.polydbRead.valueLen));
 
     Fw::LinearBufferTemplate<Fw::Time::SERIALIZED_SIZE> timeBuf;
-    auto serStatus = time.serializeTo(timeBuf);
-    FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
-
-    Fw::LinearBufferTemplate<Fw::PolyType::SERIALIZED_SIZE> valueBuf;
-    serStatus = val.serializeTo(valueBuf);
+    serStatus = time.serializeTo(timeBuf);
     FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
 
     // Write the time
@@ -560,7 +584,7 @@ void WasmSequencer ::dispatchPolyRead() {
         return;
     }
 
-    // Write the value
+    // Write the value: only its serialized bytes, which the leading type tag sizes
     if (this->writeGuestMemory(Svc::WasmSequencer_HostFunction::POLYDB_READ,
                                this->m_pendingHostFunction.u.polydbRead.valuePtr, valueBuf.getBuffAddr(),
                                valueBuf.getSize()) != Fw::Success::SUCCESS) {
@@ -568,10 +592,19 @@ void WasmSequencer ::dispatchPolyRead() {
         return;
     }
 
-    this->interpreter_sendSignal_hostResumeI32(status.e);
+    this->interpreter_sendSignal_hostResumeI32(static_cast<I32>(status.e));
 }
 
 void WasmSequencer ::dispatchPolyWrite() {
+    // wasmPolyWrite admits only a time buffer of exactly the serialized size, and a value buffer
+    // no larger than the largest serialized value
+    FW_ASSERT(this->m_pendingHostFunction.u.polydbWrite.timeLen == Fw::Time::SERIALIZED_SIZE,
+              static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.polydbWrite.timeLen),
+              Fw::Time::SERIALIZED_SIZE);
+    FW_ASSERT(this->m_pendingHostFunction.u.polydbWrite.valueLen <= Fw::PolyType::SERIALIZED_SIZE,
+              static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.polydbWrite.valueLen),
+              Fw::PolyType::SERIALIZED_SIZE);
+
     Fw::LinearBufferTemplate<Fw::Time::SERIALIZED_SIZE> timeBuf;
     Fw::LinearBufferTemplate<Fw::PolyType::SERIALIZED_SIZE> valueBuf;
 
@@ -587,6 +620,7 @@ void WasmSequencer ::dispatchPolyWrite() {
     auto serStatus = timeBuf.setBuffLen(this->m_pendingHostFunction.u.polydbWrite.timeLen);
     FW_ASSERT(serStatus == Fw::SerializeStatus::FW_SERIALIZE_OK, serStatus);
 
+    // Read the value
     readStatus = this->readGuestMemory(Svc::WasmSequencer_HostFunction::POLYDB_WRITE,
                                        this->m_pendingHostFunction.u.polydbWrite.valuePtr, valueBuf.getBuffAddr(),
                                        this->m_pendingHostFunction.u.polydbWrite.valueLen);
@@ -599,27 +633,37 @@ void WasmSequencer ::dispatchPolyWrite() {
     FW_ASSERT(serStatus == Fw::SerializeStatus::FW_SERIALIZE_OK, serStatus);
 
     Fw::Time time;
-    Fw::PolyType value;
-
     serStatus = timeBuf.deserializeTo(time);
     if (serStatus != Fw::SerializeStatus::FW_SERIALIZE_OK) {
-        // TODO(tumbar) Event
+        this->log_WARNING_HI_HostFunctionDeserializeFailed(
+            WasmSequencer_HostFunction::POLYDB_WRITE, WasmSequencer_GuestBuffer::TIME, static_cast<I32>(serStatus));
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
 
+    Fw::PolyType value;
     serStatus = valueBuf.deserializeTo(value);
     if (serStatus != Fw::SerializeStatus::FW_SERIALIZE_OK) {
-        // TODO(tumbar) Event
+        this->log_WARNING_HI_HostFunctionDeserializeFailed(
+            WasmSequencer_HostFunction::POLYDB_WRITE, WasmSequencer_GuestBuffer::VALUE, static_cast<I32>(serStatus));
+        this->interpreter_sendSignal_hostResponseFailure();
+        return;
+    }
+
+    const Svc::PolyDbCfg::PolyDbEntry entry(this->m_pendingHostFunction.u.polydbWrite.entryId);
+
+    // A guest-chosen pointer must never reach PolyDb, where a consumer could dereference it
+    if (value.isPtr()) {
+        this->log_WARNING_HI_PolyValueRejected(WasmSequencer_HostFunction::POLYDB_WRITE, entry,
+                                               WasmSequencer_PolyValueRejectReason::POINTER);
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
 
     Svc::MeasurementStatus status(this->m_pendingHostFunction.u.polydbWrite.measurementStatus);
-    Svc::PolyDbCfg::PolyDbEntry entry(this->m_pendingHostFunction.u.polydbWrite.entryId);
-
-    // TODO(tumbar) Backtrace event
     this->writePolyValue_out(0, entry, status, time, value);
+
+    this->interpreter_sendSignal_hostResume();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_clearPendingHostFunction(

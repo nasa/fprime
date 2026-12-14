@@ -20,8 +20,9 @@ param SEQ_BASE_DIR: string size FileNameStringSize \
     default Wasm.DEFAULT_SEQ_BASE_DIR
 
 @ Emit SequenceBacktrace, the guest call stack, at each telemetry and parameter
-@ read. Off by default since a sequence polling a channel emits one event per
-@ read. Command responses and failure events carry their call stack regardless.
+@ read and each PolyDb read or write. Off by default since a sequence polling a
+@ channel emits one event per read. Command responses and failure events carry
+@ their call stack regardless.
 param READ_BACKTRACE_ENABLED: bool default false
 
 @ Controls whether the custom `fp1` section that holds a CRC32 for validating the sequence

@@ -28,6 +28,7 @@ WasmSequencerTester ::WasmSequencerTester(bool autoConfigure)
     : WasmSequencerGTestBase("WasmSequencerTester", WasmSequencerTester::MAX_HISTORY_SIZE),
       nextTlmId(0),
       nextPrmId(0),
+      nextPolyStatus(Svc::MeasurementStatus::OK),
       serialOutCount(0),
       lastSerialOutPort(0),
       lastSerialOutData{},
@@ -165,6 +166,20 @@ void WasmSequencerTester ::disconnectCmdOut(FwIndexType portNum) {
     port.init();
 }
 
+void WasmSequencerTester ::disconnectReadPolyValue(FwIndexType portNum) {
+    Svc::OutputPolyPort& port = this->component.m_readPolyValue_OutputPort[portNum];
+    port.~OutputPolyPort();
+    new (&port) Svc::OutputPolyPort();
+    port.init();
+}
+
+void WasmSequencerTester ::disconnectWritePolyValue(FwIndexType portNum) {
+    Svc::OutputPolyPort& port = this->component.m_writePolyValue_OutputPort[portNum];
+    port.~OutputPolyPort();
+    new (&port) Svc::OutputPolyPort();
+    port.init();
+}
+
 void WasmSequencerTester ::disconnectSeqStartOut(FwIndexType portNum) {
     Svc::OutputCmdSeqInPort& port = this->component.m_seqStartOut_OutputPort[portNum];
     port.~OutputCmdSeqInPort();
@@ -264,6 +279,17 @@ Fw::ParamValid WasmSequencerTester ::from_getParam_handler(FwIndexType portNum, 
     }
     val = this->nextPrmValue;
     return Fw::ParamValid::VALID;
+}
+
+void WasmSequencerTester ::from_readPolyValue_handler(FwIndexType portNum,
+                                                      const Svc::PolyDbCfg::PolyDbEntry& entry,
+                                                      Svc::MeasurementStatus& status,
+                                                      Fw::Time& time,
+                                                      Fw::PolyType& val) {
+    this->pushFromPortEntry_readPolyValue(entry, status, time, val);
+    status = this->nextPolyStatus;
+    time = this->nextPolyTime;
+    val = this->nextPolyValue;
 }
 
 void WasmSequencerTester ::from_serialOut_handler(FwIndexType portNum, Fw::LinearBufferBase& buffer) {

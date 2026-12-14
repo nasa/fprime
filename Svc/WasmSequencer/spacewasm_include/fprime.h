@@ -146,31 +146,75 @@ WASM_IMPORT(WASM_MODULE_NAME, "event")
 extern void fprime_wasm_event(FprimeEventSeverity severity, U32 msg_ptr, U32 msg_size);
 
 enum PolyDbMeasurementStatus : I32 {
-    FPRIME_POLY_DB_MEASUREMENT_OK = 0, //!< Measurement was good
-    FPRIME_POLY_DB_MEASUREMENT_FAILURE = 1, //!< Failure to retrieve measurement
-    FPRIME_POLY_DB_MEASUREMENT_STALE = 2, //!< Measurement is stale
+    FPRIME_POLY_DB_MEASUREMENT_OK = 0,       //!< Measurement was good
+    FPRIME_POLY_DB_MEASUREMENT_FAILURE = 1,  //!< Failure to retrieve measurement
+    FPRIME_POLY_DB_MEASUREMENT_STALE = 2,    //!< Measurement is stale
+};
+
+/// Size of the largest serialized PolyDb value (Fw::PolyType::SERIALIZED_SIZE): an I32 type tag
+/// followed by up to 8 value bytes.
+#define FPRIME_POLY_VALUE_MAX_SIZE (12)
+
+/// Type tag leading a serialized PolyDb value (Fw::PolyType). A value is the big-endian I32 tag
+/// followed by the value in its F´ serialized form: big-endian, a bool as one byte (0xFF true,
+/// 0x00 false). These tags assume FW_HAS_16_BIT, FW_HAS_32_BIT and FW_HAS_64_BIT, as in the
+/// default configuration: Fw::PolyType drops the tags of the integer widths a platform disables,
+/// renumbering the tags after them.
+enum FprimePolyType : I32 {
+    FPRIME_POLY_TYPE_NONE = 0,  //!< No value: the entry has never been written
+    FPRIME_POLY_TYPE_U8 = 1,
+    FPRIME_POLY_TYPE_I8 = 2,
+    FPRIME_POLY_TYPE_U16 = 3,
+    FPRIME_POLY_TYPE_I16 = 4,
+    FPRIME_POLY_TYPE_U32 = 5,
+    FPRIME_POLY_TYPE_I32 = 6,
+    FPRIME_POLY_TYPE_U64 = 7,
+    FPRIME_POLY_TYPE_I64 = 8,
+    FPRIME_POLY_TYPE_F32 = 9,
+    FPRIME_POLY_TYPE_F64 = 10,
+    FPRIME_POLY_TYPE_BOOL = 11,
+    FPRIME_POLY_TYPE_PTR = 12,  //!< A host pointer: never passed to or accepted from a guest
 };
 
 /// @brief Read an entry from the PolyDb
 ///
+/// The entry's update time is written to time_ptr and its value, serialized as described at
+/// FprimePolyType, to value_ptr. Only the value's serialized bytes are written: its type tag
+/// gives its length. The sequence fails if the entry has never been written or holds a pointer.
+///
 /// @param entry_id The [PolyDbCfg.PolyDbEntry] ID to read from PolyDb.
-///                 This ID will be narrowed to this entry ID and fail if it is not a valid entry
+///                 An ID that is not a PolyDbEntry constant traps the sequence
 /// @param time_ptr Guest memory address to write polydb update time
-/// @param time_size Size allocated for time_ptr, should be Fw::Time::SERIALIZED_SIZE
-/// @param value_ptr Guest memory address to entry's value
-/// @param value_size Size allocated for value_ptr
+/// @param time_size Size allocated for time_ptr, must equal Fw::Time::SERIALIZED_SIZE
+/// @param value_ptr Guest memory address to write the entry's serialized value
+/// @param value_size Size allocated for value_ptr, at least FPRIME_POLY_VALUE_MAX_SIZE, so
+///                   the read fits whichever type the entry holds
+/// @returns The entry's measurement status
 WASM_IMPORT(WASM_MODULE_NAME, "poly_read")
-extern PolyDbMeasurementStatus fprime_wasm_polydb_read(I64 entry_id, U32 time_ptr, U32 time_size, U32 value_ptr, U32 value_size);
+extern PolyDbMeasurementStatus fprime_wasm_polydb_read(I64 entry_id,
+                                                       U32 time_ptr,
+                                                       U32 time_size,
+                                                       U32 value_ptr,
+                                                       U32 value_size);
 
 /// @brief Write an entry to the PolyDb
 ///
 /// @param entry_id The [PolyDbCfg.PolyDbEntry] ID to write to PolyDb.
-/// @param time_ptr Guest memory address to read polydb update time
-/// @param time_size Size allocated for time_ptr, should be Fw::Time::SERIALIZED_SIZE
-/// @param value_ptr Guest memory address to entry's value to read from
-/// @param value_size Size allocated for value_ptr
+///                 An ID that is not a PolyDbEntry constant traps the sequence
+/// @param status Measurement status to store. A value outside PolyDbMeasurementStatus traps the sequence
+/// @param time_ptr Guest memory address to read polydb update time, a serialized Fw::Time
+/// @param time_size Size allocated for time_ptr, must equal Fw::Time::SERIALIZED_SIZE
+/// @param value_ptr Guest memory address of the entry's serialized value (see FprimePolyType)
+/// @param value_size Size of the serialized value at value_ptr, at most FPRIME_POLY_VALUE_MAX_SIZE.
+///                   The sequence fails if these bytes do not hold a whole, valid value, or the
+///                   time is not a valid Fw::Time; bytes past the value are ignored
 WASM_IMPORT(WASM_MODULE_NAME, "poly_write")
-extern void fprime_wasm_polydb_write(I64 entry_id, PolyDbMeasurementStatus status, U32 time_ptr, U32 time_size, U32 value_ptr, U32 value_size);
+extern void fprime_wasm_polydb_write(I64 entry_id,
+                                     PolyDbMeasurementStatus status,
+                                     U32 time_ptr,
+                                     U32 time_size,
+                                     U32 value_ptr,
+                                     U32 value_size);
 
 /// @brief Pause the runtime for a specified time
 ///
