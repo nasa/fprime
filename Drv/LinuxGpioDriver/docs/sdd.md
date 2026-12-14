@@ -148,7 +148,7 @@ Because `gpioInterrupt` is invoked directly from the polling thread, the receivi
 
 The component consists of the following key elements:
 
-- **Chip and Line Configuration**: Opens the `/dev/gpiochip*` device, validates the requested line, and requests either a line handle or a line event from the kernel
+- **Chip and Line Configuration**: Opens the `/dev/gpiochip*` device, validates the requested line, and requests the line from the kernel (a v2 line request, or a v1 line handle or line event)
 - **Read/Write Handlers**: Synchronous access to the line value via the `gpioRead` and `gpioWrite` ports
 - **Interrupt Thread**: An optional thread that polls the line event descriptor and drives the `gpioInterrupt` output port
 - **Status Translation**: Maps `errno` values from the underlying system calls onto `Os::File::Status` and `Drv::GpioStatus`

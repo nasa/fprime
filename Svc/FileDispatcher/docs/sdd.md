@@ -73,7 +73,7 @@ The fields should be filled as follows:
 |Field|Value|Notes|
 |---|---|---|
 |`fileExt`|The file extension or suffix to detect in the file name and route. The same extension/suffix can be used multiple times and be routed to different ports|Must be non-zero in length, or it will cause an assert|
-|`port`|The outgoing port number must be a member of the `FileDispatchPort` or it will cause an assert|
+|`port`|The outgoing port number must be a member of the `FileDispatchPort` or it will cause an assert|-|
 |`enabled`|A boolean that indicates if the routing is initially enabled or not|Can be changed by `ENABLE_DISPATCH` command|
 
 The setup behavior traces to the requirements as follows:

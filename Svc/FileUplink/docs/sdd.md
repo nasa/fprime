@@ -116,8 +116,8 @@ of *P*:
 
 1. If 
 [*receiveMode*](#receiveMode)
-is not DATA, then issue an *InvalidReceiveMode* warning 
-and go to START mode.
+is not DATA, then issue an *InvalidReceiveMode* warning
+and discard the packet; *receiveMode*, *file* and *lastSequenceIndex* are unchanged.
 
 2. Otherwise
 
@@ -178,8 +178,7 @@ Upon receipt of a cancel packet *P*, `FileUplink` does the following:
 
 1. Set *lastSequenceIndex* to zero.
 
-2. If *receiveMode* is not START, then close
-[*file*](#writeFileDescriptor).
+2. Close [*file*](#writeFileDescriptor).
 
 3. Issue an *UplinkCanceled* event.
 

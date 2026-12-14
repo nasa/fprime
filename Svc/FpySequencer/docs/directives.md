@@ -362,7 +362,7 @@ Performs a boolean not operation on a boolean. If the operand is `FW_SERIALIZE_F
 **Requirement:**  FPY-SEQ-002
 
 ## FPTOSI (28)
-Converts an `F64` to a signed `I64` with saturating semantics (`llvm.fptosi.sat`, wasm `i64.trunc_sat_f64_s`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; values above `I64` max clamp to `I64` max and values below `I64` min clamp to `I64` min. Never raises an error.
+Converts an `F64` to a signed `I64` with saturating semantics (`llvm.fptosi.sat`, wasm `i64.trunc_sat_f64_s`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; values above `I64` max clamp to `I64` max and values below `I64` min clamp to `I64` min. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Float to convert |
@@ -374,7 +374,7 @@ Converts an `F64` to a signed `I64` with saturating semantics (`llvm.fptosi.sat`
 **Requirement:**  FPY-SEQ-015
 
 ## FPTOUI (29)
-Converts an `F64` to an unsigned `U64` with saturating semantics (`llvm.fptoui.sat`, wasm `i64.trunc_sat_f64_u`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; negative values clamp to 0 and values at or above `2**64` clamp to `U64` max. Never raises an error.
+Converts an `F64` to an unsigned `U64` with saturating semantics (`llvm.fptoui.sat`, wasm `i64.trunc_sat_f64_u`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; negative values clamp to 0 and values at or above `2**64` clamp to `U64` max. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Float to convert |
@@ -411,42 +411,42 @@ Converts an unsigned integer to a float, pushes result to stack.
 **Requirement:**  FPY-SEQ-015
 
 ## ADD (32)
-Performs integer addition, pushes result to stack. Integers are handled with 2's complement representation.
+Performs signed integer addition, pushes result to stack. Operands are interpreted as 2's complement `I64`. A result above the `I64` maximum yields `ARITHMETIC_OVERFLOW`; a result below the `I64` minimum yields `ARITHMETIC_UNDERFLOW`.
 
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64     | stack  | Right operand |
-| lhs      | U64     | stack  | Left operand |
+| rhs      | I64     | stack  | Right operand |
+| lhs      | I64     | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:**  FPY-SEQ-002
 
 ## SUB (33)
-Performs integer subtraction, pushes result to stack. Integers are handled with 2's complement representation.
+Performs signed integer subtraction, pushes result to stack. Operands are interpreted as 2's complement `I64`. A result above the `I64` maximum yields `ARITHMETIC_OVERFLOW`; a result below the `I64` minimum yields `ARITHMETIC_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:**  FPY-SEQ-002
 
 ## MUL (34)
-Performs integer multiplication, pushes result to stack.  Integers are handled with 2's complement representation.
+Performs signed integer multiplication, pushes result to stack. Operands are interpreted as 2's complement `I64`. A result above the `I64` maximum yields `ARITHMETIC_OVERFLOW`; a result below the `I64` minimum yields `ARITHMETIC_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:**  FPY-SEQ-002
 
@@ -568,7 +568,7 @@ Performs float exponentiation (C `pow` semantics), pushes result to stack. A dom
 **Requirement:**  FPY-SEQ-002
 
 ## FLOG (44)
-Performs float logarithm, pushes result to stack. Negatives yield a DOMAIN_ERROR, NaN and infinity values are handled consistently with C++ `std::log`.
+Performs float logarithm, pushes result to stack. Zero and negatives yield a DOMAIN_ERROR, NaN and infinity values are handled consistently with C++ `std::log`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value for logarithm |
@@ -620,11 +620,11 @@ Extends a 32-bit float to a 64-bit float, pushes result to stack.
 Sign-extends an 8-bit integer to a 64-bit integer, pushes result to stack.  Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | U8       | stack  | Value to extend |
+| value    | I8       | stack  | Value to extend |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -632,11 +632,11 @@ Sign-extends an 8-bit integer to a 64-bit integer, pushes result to stack.  Inte
 Sign-extends a 16-bit integer to a 64-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | U16      | stack  | Value to extend |
+| value    | I16      | stack  | Value to extend |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -644,11 +644,11 @@ Sign-extends a 16-bit integer to a 64-bit integer, pushes result to stack. Integ
 Sign-extends a 32-bit integer to a 64-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | U32      | stack  | Value to extend |
+| value    | I32      | stack  | Value to extend |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -692,7 +692,7 @@ Zero-extends a 32-bit integer to a 64-bit integer, pushes result to stack.
 Truncates a 64-bit integer to an 8-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | I64      | stack  | Value to truncate |
+| value    | U64      | stack  | Value to truncate |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -704,11 +704,11 @@ Truncates a 64-bit integer to an 8-bit integer, pushes result to stack. Integers
 Truncates a 64-bit integer to a 16-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | I64      | stack  | Value to truncate |
+| value    | U64      | stack  | Value to truncate |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| I16 | The result |
+| U16 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -716,11 +716,11 @@ Truncates a 64-bit integer to a 16-bit integer, pushes result to stack. Integers
 Truncates a 64-bit integer to a 32-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | I64      | stack  | Value to truncate |
+| value    | U64      | stack  | Value to truncate |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| I32 | The result |
+| U32 | The result |
 
 **Requirement:**  FPY-SEQ-015
 
@@ -931,7 +931,7 @@ Performs a function call. Pops the target directive index from the stack, saves 
 
 **Preconditions:**
 - `len(stack) >= sizeof(U32)` (for target address)
-- `len(stack) + sizeof(U32) + sizeof(StackSizeType) <= max_stack_size` (space for return address and frame pointer)
+- After popping target: `len(stack) + sizeof(U32) + sizeof(StackSizeType) <= max_stack_size` (space for return address and frame pointer)
 - `0 <= target <= statement_count` (validated before jump)
 
 **Semantics (in order):**
@@ -951,7 +951,7 @@ Performs a function call. Pops the target directive index from the stack, saves 
 
 **Error Conditions:**
 - If `len(stack) < sizeof(U32)`: `STACK_UNDERFLOW`
-- If `len(stack) + sizeof(U32) + sizeof(StackSizeType) > max_stack_size`: `STACK_OVERFLOW`
+- If `len(stack) + sizeof(U32) + sizeof(StackSizeType) > max_stack_size` (after popping target): `STACK_OVERFLOW`
 - If `target > statement_count`: `STMT_OUT_OF_BOUNDS`
 
 **Note:** Function arguments must be pushed to the stack before the target address. The callee accesses arguments using negative `lvar_offset` values in LOAD_REL (e.g., `lvar_offset = -(STACK_FRAME_HEADER_SIZE + arg_size)` where `STACK_FRAME_HEADER_SIZE = sizeof(U32) + sizeof(StackSizeType)`).
@@ -1186,7 +1186,7 @@ Pops `size` bytes of serialized data from the stack and sends them to an externa
 **Requirement:** FPY-SEQ-019
 
 ## FFLOOR (79)
-Floors an `F64` toward negative infinity (the IEEE 754 `roundToIntegralTowardNegative` operation), pushes result to stack. A zero, infinite, or NaN value passes through unchanged; the sign of a zero is preserved (`-0.0` floors to `-0.0`). A NaN result is a quiet NaN; its sign and payload are unspecified. A value in `(0, 1)` floors to `0.0`; a value in `(-1, 0)` floors to `-1.0`. Never raises an error. Used to lower float floor division (`//`).
+Floors an `F64` toward negative infinity (the IEEE 754 `roundToIntegralTowardNegative` operation), pushes result to stack. A zero, infinite, or NaN value passes through unchanged; the sign of a zero is preserved (`-0.0` floors to `-0.0`). A NaN result is a quiet NaN; its sign and payload are unspecified. A value in `(0, 1)` floors to `0.0`; a value in `(-1, 0)` floors to `-1.0`. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`. Used to lower float floor division (`//`).
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value to floor |
@@ -1210,7 +1210,7 @@ Pops a signed `I64`, pushes its absolute value to the stack: the value itself if
 **Requirement:**  FPY-SEQ-002
 
 ## FABS (81)
-Pops an `F64`, clears its sign bit, and pushes the result to the stack (the IEEE 754 `abs` operation, matching `llvm.fabs` and wasm's `f64.abs`). No bits other than the sign bit change: `-0.0` becomes `0.0`, `-inf` becomes `inf`, and a NaN keeps its payload and signaling bit. Never raises an error or floating-point exception.
+Pops an `F64`, clears its sign bit, and pushes the result to the stack (the IEEE 754 `abs` operation, matching `llvm.fabs` and wasm's `f64.abs`). No bits other than the sign bit change: `-0.0` becomes `0.0`, `-inf` becomes `inf`, and a NaN keeps its payload and signaling bit. The value itself never raises an error or floating-point exception; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value to take the absolute value of |
