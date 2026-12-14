@@ -85,6 +85,10 @@ The setup behavior traces to the requirements as follows:
 
 | Setup item | Behavior | Requirements |
 |---|---|---|
+| `init()` `queueDepth` | Asserts unless it is 1, so late cycles are dropped and not queued | - |
+| `configure()` `cycle_ticks` | Asserts if 0 | - |
+| `register_phased()` call count | Asserts on more than `MAX_CHILDREN` (100) registrations | - |
+| `register_phased()` `userContext` | Asserts if the product of the registered context divisors would overflow `U32` | - |
 | `register_phased()` `length`, `start` | Asserts unless both lie within the cycle | AP-005 |
 | `register_phased()` `start` | Asserts unless it follows the previous registration | AP-006 |
 | `register_phased()` `start = DONT_CARE` | Replaced by the previous registration's end, or 0 | AP-007 |

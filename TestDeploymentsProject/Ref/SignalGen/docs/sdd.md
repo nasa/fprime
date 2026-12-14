@@ -124,8 +124,8 @@ This component has no parameters.
 | `Type` | `Ref.SignalType` | Type of the output signal: SINE, TRIANGLE, etc. | REF-SGN-001 |
 | `Output` | `F32` | Single Y value of the output | REF-SGN-001 |
 | `PairOutput` | `Ref.SignalPair` | Single (time, value) pair of the signal | REF-SGN-001 |
-| `History` | `Ref.SignalSet` | Last 10 Y values of the signal | REF-SGN-001 |
-| `PairHistory` | `Ref.SignalPairSet` | Last 10 (time, value) pairs of the signal | REF-SGN-001 |
+| `History` | `Ref.SignalSet` | Last 4 Y values of the signal | REF-SGN-001 |
+| `PairHistory` | `Ref.SignalPairSet` | Last 4 (time, value) pairs of the signal | REF-SGN-001 |
 | `Info` | `Ref.SignalInfo` | Composite field of signal information, containing histories, pairs etc | REF-SGN-001 |
 | `DpBytes` | `U32` | DP bytes written | - |
 | `DpRecords` | `U32` | DP records written | - |

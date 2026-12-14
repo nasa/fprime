@@ -137,12 +137,12 @@ It does the following:
 1. If the previous step succeeded, then check that the size of `B` is large enough to
    hold a data product container packet. If not, emit a warning event.
 
-1. If the previous steps succeeded, then check that the packet
-   header of `B` can be successfully deserialized.
-   If not, emit a warning event.
-
 1. If the previous steps succeeded, then check that the header
    hash of `B` is valid.
+   If not, emit a warning event.
+
+1. If the previous steps succeeded, then check that the packet
+   header of `B` can be successfully deserialized.
    If not, emit a warning event.
 
 1. If the previous steps succeeded, then check that the data
@@ -165,7 +165,7 @@ It does the following:
 
    1. Write `B` to a file, using the format described in the [**File
       Format**](#file_format) section. For the time stamp, use the time
-      provided by `timeGetOut`.
+      tag recorded in the container header.
 
 1. If the file write succeeded and `dpWrittenOut[N]` is connected, then send the
    file name, priority, and file size out on `dpWrittenOut[N]`.

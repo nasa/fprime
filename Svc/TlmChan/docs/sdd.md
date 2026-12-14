@@ -48,7 +48,7 @@ The `Svc::TlmChan` component uses the following port types:
 | `PktSend` | `output` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Write a set of packets with updated telemetry | TLC-004 |
 | `pingIn` | `async input` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Receive a ping to verify liveness | - |
 | `pingOut` | `output` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Return ping response | - |
-| `timeCaller` | `time get` | `Fw.Time` | Retrieve current time for hash seed initialization | - |
+| `timeCaller` | `time get` | `Fw.Time` | Retrieve current time for event time stamps | - |
 | `eventOut` | `event` | `Fw.Log` | Emit structured events (e.g. processing cap warning) | TLC-006 |
 | `eventOutText` | `text event` | `Fw.LogText` | Emit text-form events for ground display | - |
 | `cmdIn` | `command recv` | `Fw.Cmd` | Receive commands | - |

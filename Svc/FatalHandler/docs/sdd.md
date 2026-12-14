@@ -56,7 +56,7 @@ This component has no configuration constants and no setup function.
 
 #### Functional Description
 
-For Unix variants, it delays for one second before exiting with a segmentation fault. This allows time for the FATAL to propagate to the ground system so the user can see what event occurred and also generates a core for debugging (assuming ulimit is set correctly). For VxWorks, it suspends the calling thread. Projects can replace this component with another that does project-specific behavior like resets.
+For Unix variants, it delays for one second, raises `SIGABRT` and, should that return, exits with status 1. This allows time for the FATAL to propagate to the ground system so the user can see what event occurred and also generates a core for debugging (assuming ulimit is set correctly). For VxWorks, it suspends the calling thread. The baremetal variant logs the FATAL and loops forever without returning. Projects can replace this component with another that does project-specific behavior like resets.
 
 ### 3.6. Algorithms
 

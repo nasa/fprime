@@ -84,9 +84,16 @@ specified in section below corresponding to the packet type; and (c)
 invokes [`bufferSendOut`](#bufferSendOut)
 to return the buffer for deallocation.
 
+A buffer is rejected before step (b), and still returned on `bufferSendOut`, in three cases:
+a buffer no longer than the packet descriptor and a buffer whose descriptor is not the file
+packet type each issue an *InvalidPacketReceived* warning; a file packet that fails to decode
+issues a *DecodeError* warning.
+
 #### START Packets
 
-Upon receipt of a START packet, `FileUplink` does the following:
+Upon receipt of a START packet, `FileUplink` first clears the throttles of its
+*FileWriteError*, *InvalidReceiveMode*, *PacketOutOfBounds*, *PacketOutOfOrder* and
+*PacketDuplicate* events, and then does the following:
 
 1. If [*receiveMode*](#receiveMode) is not START,
 then close

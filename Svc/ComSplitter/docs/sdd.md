@@ -40,7 +40,7 @@ This component has no configuration constants and no setup function.
 
 ### 3.5. Port Handlers
 
-The ComSplitter is a passive component. The `comIn` handler executes synchronously on the caller's thread: it iterates over the `comOut` output port array (5 ports) and, for each connected port, invokes it with a copy of the incoming `Fw::ComBuffer`. The context value forwarded to consumers is always 0. At least one output port must be connected; the handler asserts otherwise.
+The ComSplitter is a passive component. The `comIn` handler executes synchronously on the caller's thread: it iterates over the `comOut` output port array (5 ports) and, for each connected port, invokes it with a copy of the incoming `Fw::ComBuffer`. The context value forwarded to consumers is always 0. The handler asserts only that the `comOut` port array is not empty; an unconnected output port is skipped, so with no output port connected the buffer is dropped without any report.
 
 ## 4. Ground Interface
 

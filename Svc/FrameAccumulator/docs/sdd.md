@@ -32,7 +32,7 @@ SVC-FRAME-ACCUMULATOR-004 | `Svc::FrameAccumulator` shall accept byte buffers co
 classDiagram
     class FrameAccumulator~PassiveComponent~ {
         + void configure(FrameDetector& detector, FwEnumStoreType allocationId, Fw::MemAllocator& allocator, FwSizeType store_size)
-        + void dataIn_handler(FwIndexType portNum, Fw::Buffer& recvBuffer, const Drv::ByteStreamStatus& recvStatus)
+        + void dataIn_handler(FwIndexType portNum, Fw::Buffer& recvBuffer, const ComCfg::FrameContext& context)
         + void processBuffer(Fw::Buffer& buffer, const ComCfg::FrameContext& context)
         + void processRing(const ComCfg::FrameContext& context)
     }
@@ -45,7 +45,7 @@ classDiagram
 | `dataIn` | `guarded input` | `Svc.ComDataWithContext` | Receives a stream of byte buffers from a [Communication Adapter](../../Interfaces/docs/sdd.md) | SVC-FRAME-ACCUMULATOR-001, SVC-FRAME-ACCUMULATOR-003, SVC-FRAME-ACCUMULATOR-004 |
 | `dataOut` | `output` | `Svc.ComDataWithContext` | Port for sending an extracted frame out | SVC-FRAME-ACCUMULATOR-002 |
 | `bufferAllocate` | `output` | `Fw.BufferGet` | Port for allocating buffer to hold extracted frame | SVC-FRAME-ACCUMULATOR-002 |
-| `bufferDeallocate` | `output` | `Fw.BufferSend` | Port for deallocating buffers received on dataIn. | - |
+| `bufferDeallocate` | `output` | `Fw.BufferSend` | Port for deallocating frame buffers returned on dataReturnIn. | - |
 | `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Port for returning ownership of buffers received on dataIn | - |
 | `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Receiving back ownership of buffers sent on dataOut | - |
 | `timeCaller` | `time get` | `Fw.Time` | Time-tag events | - |
@@ -77,8 +77,10 @@ The `cleanup()` method must be called to deallocate the memory used by the `Svc:
 The `Svc::FrameAccumulator` receives `Fw::Buffer` objects on its `dataIn` input port. These buffers are accumulated in a `Utils::CircularBuffer`. Every time a new buffer is accumulated into the circular buffer, the `Svc::FrameAccumulator` enters a loop to `detect()` a frame within the circular buffer, starting at the current head of the circular buffer. The `Svc::FrameDetector` returns one of three results:
 
 - `NO_FRAME_DETECTED`: indicates no valid frame is present at the head of the circular buffer (for example, start word does not match the current head of the circular buffer). The `Svc::FrameAccumulator` rotates the circular buffer one byte and loops over to `detect()` again, or break the loop if the circular buffer is exhausted.
-- `FRAME_DETECTED`: indicates there is a frame at the current head of the circular buffer. The `Svc::FrameAccumulator` allocates a new `Fw::Buffer` object to hold the frame, copies the detected frame from the circular buffer into the new `Fw::Buffer` object, and emits the new `Fw::Buffer` object (containing the frame) on its `dataOut` output port along with the `ComCfg::FrameContext` from the most recent `dataIn` call. The `Svc::FrameAccumulator` then rotates the circular buffer to remove the data that was just extracted, and deallocates the original `Fw::Buffer` that was received on the `dataIn` input port.
-- `MORE_DATA_NEEDED`: indicates that more data is needed to determine whether there is a valid frame. The `Svc::FrameAccumulator` deallocates the original `Fw::Buffer` that was received on the `dataIn` input port and halts execution, effectively waiting for the next `Fw::Buffer` to be received on the `dataIn` input port.
+- `FRAME_DETECTED`: indicates there is a frame at the current head of the circular buffer. The `Svc::FrameAccumulator` allocates a new `Fw::Buffer` object to hold the frame, copies the detected frame from the circular buffer into the new `Fw::Buffer` object, and emits the new `Fw::Buffer` object (containing the frame) on its `dataOut` output port along with the `ComCfg::FrameContext` from the most recent `dataIn` call. The `Svc::FrameAccumulator` then rotates the circular buffer to remove the data that was just extracted, and continues the loop.
+- `MORE_DATA_NEEDED`: indicates that more data is needed to determine whether there is a valid frame. The `Svc::FrameAccumulator` leaves the loop, effectively waiting for the next `Fw::Buffer` to be received on the `dataIn` input port.
+
+When the loop ends, the `Svc::FrameAccumulator` returns ownership of the original `Fw::Buffer` that was received on the `dataIn` input port through its `dataReturnOut` output port. Frame buffers sent on `dataOut` come back on `dataReturnIn` and are deallocated through `bufferDeallocate`.
 
 > [!NOTE]
 > If the `Svc::FrameDetector` reports a `size_out` that is larger than the capacity of the internal accumulation buffer, the frame will cannot be processed. The `Svc::FrameAccumulator` logs a warning event, and continues searching for a new frame.

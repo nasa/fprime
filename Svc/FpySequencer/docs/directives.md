@@ -762,7 +762,7 @@ Stores a value to a local variable at a compile-time-known offset relative to th
 3. Write `value` to `stack[stack_frame_start + lvar_offset .. stack_frame_start + lvar_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
 - If `stack_frame_start + lvar_offset + size > len(stack)` (after pop): `STACK_ACCESS_OUT_OF_BOUNDS`
 
@@ -914,7 +914,7 @@ Stores a value to a local variable at a runtime-determined offset relative to th
 5. Write `value` to `stack[addr .. addr + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size + sizeof(I32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size + sizeof(I32)`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
 - If `stack_frame_start + lvar_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
@@ -950,7 +950,7 @@ Performs a function call. Pops the target directive index from the stack, saves 
 ```
 
 **Error Conditions:**
-- If `len(stack) < sizeof(U32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < sizeof(U32)`: `STACK_UNDERFLOW`
 - If `len(stack) + sizeof(U32) + sizeof(StackSizeType) > max_stack_size`: `STACK_OVERFLOW`
 - If `target > statement_count`: `STMT_OUT_OF_BOUNDS`
 
@@ -995,10 +995,10 @@ stack_frame_start (restored)         stack top
 ```
 
 **Error Conditions:**
-- If `len(stack) < return_val_size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < return_val_size`: `STACK_UNDERFLOW`
 - If `stack_frame_start > len(stack)`: `FRAME_START_OUT_OF_BOUNDS` (corrupt frame)
-- If remaining stack after truncation `< sizeof(StackSizeType) + sizeof(U32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
-- If remaining stack after header pop `< call_args_size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If remaining stack after truncation `< sizeof(StackSizeType) + sizeof(U32)`: `STACK_UNDERFLOW`
+- If remaining stack after header pop `< call_args_size`: `STACK_UNDERFLOW`
 
 | Arg Name        | Arg Type | Source     | Description |
 |-----------------|----------|------------|-------------|
@@ -1051,7 +1051,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 4. Write `value` to `stack[global_offset .. global_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size + sizeof(StackSizeType)`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size + sizeof(StackSizeType)`: `STACK_UNDERFLOW`
 - If `global_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |
@@ -1075,7 +1075,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 3. Write `value` to `stack[global_offset .. global_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `global_offset + size > len(stack)` (after pop): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |

@@ -130,6 +130,11 @@ The `EventManager` component reports the number of events dropped due to interna
 `EventsDropped` telemetry channel. The channel is written from the `run` port handler, which should be connected to a
 rate group for periodic updates. The channel uses update-on-change semantics.
 
+Two other drops happen in the `LogRecv` handler and are not counted in `EventsDropped`: an event whose severity is
+not a valid `Fw::LogSeverity` value, and an event whose arguments do not fit in the com buffer together with the packet
+header. Both are discarded with a message on `Fw::Logger` only, since the arguments may arrive from an external source
+such as a hub.
+
 ### 3.6. Algorithms
 
 `Svc::EventManager` has no significant algorithms.
