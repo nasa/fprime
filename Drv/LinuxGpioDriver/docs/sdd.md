@@ -73,7 +73,7 @@ A line is configured once through the `open()` method, which selects one of five
 1. Opens the GPIO chip device and retrieves chip information
 2. Verifies that the requested line number exists on that chip
 3. Retrieves line information, including the name and any current consumer
-4. Requests a line handle (`GPIO_GET_LINEHANDLE_IOCTL`) for the input and output modes, or a line event (`GPIO_GET_LINEEVENT_IOCTL`) for the interrupt modes
+4. Requests the line: with `GPIO_V2_GET_LINE_IOCTL` for every mode when the kernel supports the v2 GPIO uAPI; otherwise a line handle (`GPIO_GET_LINEHANDLE_IOCTL`) for the input and output modes, or a line event (`GPIO_GET_LINEEVENT_IOCTL`) for the interrupt modes
 5. Retains the resulting file descriptor and configuration on success
 
 The component name is passed to the kernel as the consumer label for the line (when object names are enabled via `FW_OBJECT_NAMES`), so the owning component is identifiable in tools such as `gpioinfo`.
@@ -105,7 +105,7 @@ Port handlers return `Drv::GpioStatus`:
 | Status | Meaning |
 |---|---|
 | OP_OK | Operation succeeded |
-| NOT_OPENED | Pin was never opened |
+| NOT_OPENED | The system call reported a bad file descriptor (`EBADF`); a line that was never opened returns INVALID_MODE |
 | INVALID_MODE | Operation not permitted with the current configuration |
 | UNKNOWN_ERROR | An unknown error occurred |
 
@@ -298,6 +298,6 @@ sequenceDiagram
 
 ## 7. Tests
 
-This component has no unit tests.
+Unit tests are in [`test/ut`](../test/ut).
 
 Component Development Checklist: [checklist.md](checklist.md)

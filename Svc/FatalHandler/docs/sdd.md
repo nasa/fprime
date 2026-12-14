@@ -30,8 +30,6 @@ FH-005 | The component shall take the same action for every value of `Id`. | Ins
 
 The `Svc::FatalHandler` component has the following component diagram:
 
-> TODO
-
 ![Component Svc.FatalHandler](img/FatalHandler.svg)
 
 ### 3.2. Ports

@@ -92,7 +92,7 @@ The other waveforms do not follow the formula exactly:
 
 The `Ref::SignalGen` component will generate data products using the `Dp` command.
 It will demonstrate the two different ways to request data product buffers and will generate
-a data product based on storing a commanded number of 
+a data product based on storing a commanded number of records.
 
 | Record | Type | Description | Requirements |
 |---|---|---|---|

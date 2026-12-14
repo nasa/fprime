@@ -45,7 +45,7 @@ FD-004 | `FileDownlink` shall issue a warning if a file with zero size is encoun
 | `FileComplete` | `output [FileDownCompletePorts]` | `Svc.SendFileComplete` | Emits notifications when a file downlink initiated by a port completes | - |
 | `Run` | `async input` | `Svc.Sched` | Periodic clock input used to trigger internal state machine | FD-002, FD-003 |
 | `bufferSendOut` | `output` | [`Fw.BufferSend`](../../../Fw/Buffer/docs/sdd.md) | <a name="bufferSendOut"></a>Sends buffers containing file packets. | FD-002 |
-| `bufferReturn` | `async input` | [`Fw.BufferSend`](../../../Fw/Buffer/docs/sdd.md) | <a name="bufferReturn"></a>Receives back ownership of buffers sent on `bufferSendOut`. A returned buffer that is not the most recently sent one, or that arrives in IDLE mode, is ignored. | FD-002 |
+| `bufferReturn` | `async input` | [`Fw.BufferSend`](../../../Fw/Buffer/docs/sdd.md) | <a name="bufferReturn"></a>Receives back ownership of buffers sent on `bufferSendOut`. A returned buffer that is not the most recently sent one, or that arrives in IDLE mode, is ignored; the most recently sent buffer returned in DOWNLINK or COOLDOWN mode asserts. | FD-002 |
 | `pingIn` | `async input` | `Svc.Ping` | Ping input from health checker | - |
 | `pingOut` | `output` | `Svc.Ping` | Ping response to health checker | - |
 | `timeCaller` | `time get` | `Fw.Time` | Time get port (role: TimeGet) | - |

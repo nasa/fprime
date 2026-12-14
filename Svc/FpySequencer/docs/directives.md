@@ -904,7 +904,7 @@ Stores a value to a local variable at a runtime-determined offset relative to th
 **Preconditions:**
 - `len(stack) >= size + sizeof(I32)` (value bytes + offset)
 - After popping offset: `stack_frame_start + lvar_offset >= 0`
-- After popping offset: `stack_frame_start + lvar_offset + size <= len(stack)`
+- After popping offset and value: `stack_frame_start + lvar_offset + size <= len(stack)`
 
 **Semantics:**
 1. Pop an I32 `lvar_offset` from the stack (big-endian).
@@ -916,7 +916,7 @@ Stores a value to a local variable at a runtime-determined offset relative to th
 **Error Conditions:**
 - If `len(stack) < size + sizeof(I32)`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
-- If `stack_frame_start + lvar_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `stack_frame_start + lvar_offset + size > len(stack)` (after popping offset and value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name    | Arg Type | Source     | Description |
 |-------------|----------|------------|-------------|
@@ -998,7 +998,10 @@ stack_frame_start (restored)         stack top
 - If `len(stack) < return_val_size`: `STACK_UNDERFLOW`
 - If `stack_frame_start > len(stack)`: `FRAME_START_OUT_OF_BOUNDS` (corrupt frame)
 - If remaining stack after truncation `< sizeof(StackSizeType) + sizeof(U32)`: `STACK_UNDERFLOW`
+- If the saved frame pointer `> len(stack)` (after header pop): `FRAME_START_OUT_OF_BOUNDS`
+- If the return address `> statement_count`: `STMT_OUT_OF_BOUNDS`
 - If remaining stack after header pop `< call_args_size`: `STACK_UNDERFLOW`
+- If `len(stack) + return_val_size > max_stack_size` (after discarding arguments): `STACK_OVERFLOW`
 
 | Arg Name        | Arg Type | Source     | Description |
 |-----------------|----------|------------|-------------|
@@ -1042,7 +1045,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 
 **Preconditions:**
 - `len(stack) >= size + sizeof(StackSizeType)` (value bytes + offset)
-- After popping offset: `global_offset + size <= len(stack)`
+- After popping offset and value: `global_offset + size <= len(stack)`
 
 **Semantics:**
 1. Pop a StackSizeType `global_offset` from the stack (big-endian).
@@ -1052,7 +1055,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 
 **Error Conditions:**
 - If `len(stack) < size + sizeof(StackSizeType)`: `STACK_UNDERFLOW`
-- If `global_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `global_offset + size > len(stack)` (after popping offset and value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |
 |---------------|----------|------------|-------------|

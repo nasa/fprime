@@ -31,7 +31,7 @@ SVC-FRAME-ACCUMULATOR-004 | `Svc::FrameAccumulator` shall accept byte buffers co
 ```mermaid
 classDiagram
     class FrameAccumulator~PassiveComponent~ {
-        + void configure(FrameDetector& detector, FwEnumStoreType allocationId, Fw::MemAllocator& allocator, FwSizeType store_size)
+        + void configure(const FrameDetector& detector, FwEnumStoreType allocationId, Fw::MemAllocator& allocator, FwSizeType store_size)
         + void dataIn_handler(FwIndexType portNum, Fw::Buffer& recvBuffer, const ComCfg::FrameContext& context)
         + void processBuffer(Fw::Buffer& buffer, const ComCfg::FrameContext& context)
         + void processRing(const ComCfg::FrameContext& context)
@@ -83,7 +83,7 @@ The `Svc::FrameAccumulator` receives `Fw::Buffer` objects on its `dataIn` input 
 When the loop ends, the `Svc::FrameAccumulator` returns ownership of the original `Fw::Buffer` that was received on the `dataIn` input port through its `dataReturnOut` output port. Frame buffers sent on `dataOut` come back on `dataReturnIn` and are deallocated through `bufferDeallocate`.
 
 > [!NOTE]
-> If the `Svc::FrameDetector` reports a `size_out` that is larger than the capacity of the internal accumulation buffer, the frame will cannot be processed. The `Svc::FrameAccumulator` logs a warning event, and continues searching for a new frame.
+> If the `Svc::FrameDetector` reports a `size_out` that is larger than the capacity of the internal accumulation buffer, the frame cannot be processed. The `Svc::FrameAccumulator` logs a warning event, and continues searching for a new frame.
 
 
 ```mermaid
@@ -130,7 +130,7 @@ This component has no telemetry.
 
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
-| `NoBufferAvailable` | warning high | An error occurred while deserializing a packet | - |
+| `NoBufferAvailable` | warning high | No valid buffer could be allocated to hold a detected frame | - |
 | `FrameDetectionSizeError` | warning high | A frame was detected whose size exceeds the internal accumulation buffer capacity. No choice but to drop the frame. | - |
 | `FrameDetectionValidFrameDropped` | warning high | A frame was detected but dropped because there was no buffer to hold it | - |
 

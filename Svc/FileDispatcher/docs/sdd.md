@@ -63,7 +63,7 @@ The user should instantiate an instance of `FileDispatcherTable` and supply it t
 
 |Field|Value|Notes|
 |---|---|---|
-|`numEntries`|Should be > 0 and <= `Svc::FileDispatcherCfg::FILE_DISPATCHER_MAX_TABLE_SIZE`|Values outside this range will cause an assert|
+|`numEntries`|Should be <= `Svc::FileDispatcherCfg::FILE_DISPATCHER_MAX_TABLE_SIZE`|A larger value will cause an assert. With 0 entries no file is dispatched|
 |`entries`|An array of file extension to port mappings|Number populated should match `numEntries`|
 
 The user should configure each entry in the `entries` array in the range covered by `numEntries`.
