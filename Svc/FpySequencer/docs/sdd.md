@@ -126,6 +126,13 @@ entry / clearBreakpoint, clearSequenceFile
 ```
 
 
+## Parameters
+
+| Name | Type | Description |
+|-----|-----|-----|
+| `STATEMENT_TIMEOUT_SECS` | `F32` | The number of seconds to wait before giving up on a directive or command. If `<= 0` or greater than the `U32` maximum, the sequencer never times out. Accuracy is determined by the rate group driving the component; the timeout is rounded up. |
+| `SEQ_BASE_DIR` | `string` | The base directory relative to which sequence file paths are resolved. A `/` separator is inserted between this base directory and the input sequence file path before resolution, following the rules of `Os::File::open`. |
+
 ## Commands
 | Name | Description |
 |-----|-----|
