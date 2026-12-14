@@ -53,6 +53,7 @@ class TmFramerTester final : public TmFramerGTestBase {
     void testVirtualChannelIdFromContext();
     void testVirtualChannelIdMaskedWithoutAssert();
     void testSingleVirtualChannel();
+    void testConfiguredSpacecraftId();
 
   private:
     // ----------------------------------------------------------------------
