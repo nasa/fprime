@@ -15,7 +15,7 @@ Requirement | Description | Verification Method
 ARG-001 | The `Svc::ActiveRateGroup` component shall be active and will be woken up by an input asynchronous port call | Inspection, Unit test
 ARG-002 | The `Svc::ActiveRateGroup` component shall invoke its output ports in order, passing the value contained in a table based on port number | Unit Test
 ARG-003 | The `Svc::ActiveRateGroup` component shall track the time required to execute the rate group and report it as telemetry | Unit Test
-ARG-004 | The `Svc::ActiveRateGroup` component shall report a warning event when a rate group cycle is started before previous is completed  | Unit Test
+ARG-004 | The `Svc::ActiveRateGroup` component shall report a warning event when a rate group cycle is started before previous is completed, throttled by an overrun counter: a cycle slip reports the event and increments the counter only while the counter is below `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE` (default 5), and a cycle without a slip decrements the counter by one down to zero | Unit Test
 
 ### 2.1. External References
 
@@ -143,7 +143,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| ARG-004: a warning event is reported when a rate group cycle starts before the previous one completes | `RateGroupCycleSlip` is suppressed while the overrun counter is at `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE`; every slip is still counted in `RgCycleSlips` |
+| None | None |
 
 ## 7. Tests
 
