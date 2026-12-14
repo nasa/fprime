@@ -411,7 +411,7 @@ void AosDeframer::extractPackets(AosDeframerVc& vc, Fw::Buffer& data) {
     const FwSizeType dataZoneSize = dataZoneEnd - dataZoneStart;
     U8* dataZone = data.getData() + dataZoneStart;
 
-    // Handle special First Header Pointer values (Section 4.1.4.2.2.4)
+    // Handle special First Header Pointer values (Sections 4.1.4.2.2.4 and 4.1.4.2.2.5)
     if (firstHeaderPointer == M_PDUSubfields::FHP_IDLE_DATA_ONLY) {
         // Frame contains only idle data
         this->log_ACTIVITY_LO_IdleFrame(vc.virtualChannelId);
