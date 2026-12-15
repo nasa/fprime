@@ -11,12 +11,14 @@
 
 #include "Fw/Cmd/CmdResponseEnumAc.hpp"
 #include "Fw/DataStructures/FifoQueue.hpp"
+#include "Fw/Time/TimeConstants.hpp"
 #include "Fw/Types/FileNameString.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "Fw/Types/Serializable.hpp"
 #include "Fw/Types/StringBase.hpp"
 #include "Fw/Types/SuccessEnumAc.hpp"
 #include "Svc/Seq/SeqArgsSerializableAc.hpp"
+#include "Svc/Seq/SeqCmdUid.hpp"
 #include "Svc/WasmSequencer/WasmSequencerComponentAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_HostFunctionEnumAc.hpp"
 #include "Svc/WasmSequencer/WasmSequencer_ModuleIdxAliasAc.hpp"
@@ -873,10 +875,11 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     static U8* globalAllocCallback(void* userdata, size_t size, size_t align);
     static void globalDeallocCallback(void* userdata, U8* ptr, size_t size, size_t align);
 
-    /// The Wasm guest allocator callbacks for this component
-    U8* guestAlloc(FwSizeType size, U32 align);
-    U8* guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize, U32 align);
-    void guestDealloc(const U8* ptr, FwSizeType size);
+    /// The Wasm guest allocator callbacks for this component. Sizes are U64 so that a size_t from spacewasm
+    /// never narrows, however FwSizeType is configured.
+    U8* guestAlloc(U64 size, U32 align);
+    U8* guestRealloc(U8* ptr, U64 oldSize, U64 newSize, U32 align);
+    void guestDealloc(const U8* ptr, U64 size);
 
     // Guest allocator callbacks passed to C API
     static U8* guestAllocCallback(void* userdata, size_t size, size_t align);

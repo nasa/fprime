@@ -13,77 +13,77 @@ namespace Svc {
 
 TEST(BufferSendIn, BufferTooSmallForData) {
     COMMENT("Invoke bufferSendIn with a buffer that is too small to hold the data size specified in the header.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.BufferTooSmallForData();
 }
 
 TEST(BufferSendIn, BufferTooSmallForPacket) {
     COMMENT("Invoke bufferSendIn with a buffer that is too small to hold a data product packet.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.BufferTooSmallForPacket();
 }
 
 TEST(BufferSendIn, FileNameFormatError) {
     COMMENT("Invoke bufferSendIn with a file name format error and verify the event throttle.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.FileNameFormatError();
 }
 
 TEST(BufferSendIn, FileOpenError) {
     COMMENT("Invoke bufferSendIn with a file open error.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.FileOpenError();
 }
 
 TEST(BufferSendIn, FileWriteError) {
     COMMENT("Invoke bufferSendIn with a file write error.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.FileWriteError();
 }
 
 TEST(BufferSendIn, InvalidBuffer) {
     COMMENT("Invoke bufferSendIn with an invalid buffer.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.InvalidBuffer();
 }
 
 TEST(BufferSendIn, InvalidHeader) {
     COMMENT("Invoke bufferSendIn with an invalid packet header.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.InvalidHeader();
 }
 
 TEST(BufferSendIn, InvalidHeaderHash) {
     COMMENT("Invoke bufferSendIn with a buffer that has an invalid header hash.");
-    REQUIREMENT("SVC-DPMANAGER-001");
+    REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.InvalidHeaderHash();
 }
 
 TEST(BufferSendIn, OK) {
     COMMENT("Invoke bufferSendIn with nominal input.");
-    REQUIREMENT("SVC-DPMANAGER-001");
-    REQUIREMENT("SVC-DPMANAGER-002");
-    REQUIREMENT("SVC-DPMANAGER-003");
-    REQUIREMENT("SVC-DPMANAGER-004");
-    REQUIREMENT("SVC-DPMANAGER-005");
+    REQUIREMENT("SVC-DPWRITER-001");
+    REQUIREMENT("SVC-DPWRITER-002");
+    REQUIREMENT("SVC-DPWRITER-003");
+    REQUIREMENT("SVC-DPWRITER-004");
+    REQUIREMENT("SVC-DPWRITER-005");
     BufferSendIn::Tester tester;
     tester.OK();
 }
 
 TEST(BufferSendIn, OKProcShrink) {
     COMMENT("Invoke bufferSendIn with nominal input. Shrink the buffer in processing");
-    REQUIREMENT("SVC-DPMANAGER-002");
-    REQUIREMENT("SVC-DPMANAGER-003");
-    REQUIREMENT("SVC-DPMANAGER-004");
-    REQUIREMENT("SVC-DPMANAGER-007");
+    REQUIREMENT("SVC-DPWRITER-002");
+    REQUIREMENT("SVC-DPWRITER-003");
+    REQUIREMENT("SVC-DPWRITER-004");
+    REQUIREMENT("SVC-DPWRITER-007");
     BufferSendIn::Tester tester;
     tester.OKProcShrink();
 }
@@ -99,7 +99,7 @@ TEST(BufferSendIn, RoutingPorts) {
 
 TEST(CLEAR_EVENT_THROTTLE, OK) {
     COMMENT("Test the CLEAR_EVENT_THROTTLE command.");
-    REQUIREMENT("SVC-DPMANAGER-006");
+    REQUIREMENT("SVC-DPWRITER-006");
     CLEAR_EVENT_THROTTLE::Tester tester;
     tester.OK();
 }
@@ -130,12 +130,12 @@ TEST(FileWriteStatus, OK) {
 
 TEST(Scenarios, Random) {
     COMMENT("Random scenario with all rules.");
-    REQUIREMENT("SVC-DPMANAGER-001");
-    REQUIREMENT("SVC-DPMANAGER-002");
-    REQUIREMENT("SVC-DPMANAGER-003");
-    REQUIREMENT("SVC-DPMANAGER-004");
-    REQUIREMENT("SVC-DPMANAGER-005");
-    REQUIREMENT("SVC-DPMANAGER-006");
+    REQUIREMENT("SVC-DPWRITER-001");
+    REQUIREMENT("SVC-DPWRITER-002");
+    REQUIREMENT("SVC-DPWRITER-003");
+    REQUIREMENT("SVC-DPWRITER-004");
+    REQUIREMENT("SVC-DPWRITER-005");
+    REQUIREMENT("SVC-DPWRITER-006");
     const FwSizeType numSteps = 10000;
     Scenarios::Random::Tester tester;
     tester.run(numSteps);
@@ -143,7 +143,7 @@ TEST(Scenarios, Random) {
 
 TEST(SchedIn, OK) {
     COMMENT("Invoke schedIn with nominal input.");
-    REQUIREMENT("SVC-DPMANAGER-006");
+    REQUIREMENT("SVC-DPWRITER-006");
     SchedIn::Tester tester;
     tester.OK();
 }

@@ -36,6 +36,8 @@ void EventManagerTester::from_PktSend_handler(const FwIndexType portNum,  //!< T
 ) {
     this->m_sentPacket = data;
     this->m_receivedPacket = true;
+    this->pushFromPortEntry_PktSend(data, context);
+    this->m_rulesPackets.push_back(data);
 }
 
 void EventManagerTester::from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
@@ -43,6 +45,7 @@ void EventManagerTester::from_FatalAnnounce_handler(const FwIndexType portNum,  
 ) {
     this->m_receivedFatalEvent = true;
     this->m_fatalID = Id;
+    this->pushFromPortEntry_FatalAnnounce(Id);
 }
 
 void EventManagerTester::from_FatalAnnounceWithArgs_handler(

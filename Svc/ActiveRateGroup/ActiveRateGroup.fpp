@@ -51,7 +51,7 @@ module Svc {
     # Telemetry channels
     # ----------------------------------------------------------------------
 
-    @ Max execution time rate group
+    @ Max execution time of the rate group in microseconds
     telemetry RgMaxTime: U32 id 0 update on change \
       format "{} us"
 

@@ -34,7 +34,7 @@ namespace Svc {
 // Construction and destruction
 // ----------------------------------------------------------------------
 
-TlmChanTester ::TlmChanTester()
+TlmChanTester ::TlmChanTester(bool connectPktSend)
     : TlmChanGTestBase("Tester", MAX_HISTORY_SIZE),
       component("TlmChan"),
       m_numBuffs(0),
@@ -42,7 +42,8 @@ TlmChanTester ::TlmChanTester()
       m_packetSendGateArmed(0),
       m_packetSendEntered(0),
       m_packetSendReleased(0),
-      m_runComplete(0) {
+      m_runComplete(0),
+      m_pktSendConnected(connectPktSend) {
     this->initComponents();
     this->connectPorts();
 }
@@ -204,11 +205,8 @@ void TlmChanTester::runProcGuard() {
     // bucket count.  If TLMCHAN_MAX_ENTRIES_PER_RUN equals TLMCHAN_HASH_BUCKETS
     // the guard can never fire.
     if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
-        printf(
-            "SKIP: TLMCHAN_MAX_ENTRIES_PER_RUN (%u) >= TLMCHAN_HASH_BUCKETS (%u); "
-            "guard cannot fire with current config\n",
-            static_cast<unsigned>(TLMCHAN_MAX_ENTRIES_PER_RUN), static_cast<unsigned>(TLMCHAN_HASH_BUCKETS));
-        return;
+        GTEST_SKIP() << "TLMCHAN_MAX_ENTRIES_PER_RUN (" << TLMCHAN_MAX_ENTRIES_PER_RUN << ") >= TLMCHAN_HASH_BUCKETS ("
+                     << TLMCHAN_HASH_BUCKETS << "); guard cannot fire with current config";
     }
 
     // Fill every bucket to guarantee the cap is exceeded regardless of its
@@ -279,11 +277,85 @@ void TlmChanTester::runProcGuard() {
 
     // deferred count same each cycle; cumulative count is now 2
     this->checkGuardEvent(expectedDeferred, 2u);
+
+    // -----------------------------------------------------------------------
+    // Further capped runs: the event stops at its throttle, the count does not
+    // -----------------------------------------------------------------------
+    const U32 throttle = TlmChanComponentBase::EVENTID_TLMCHANEPOCHPROCESSINGCAPREACHED_THROTTLE;
+    U32 capCount = 2;
+    while (capCount < throttle + 2) {
+        this->clearBuffs();
+        for (U32 n = 0; n < numToSend; n++) {
+            this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n + capCount);
+        }
+        this->clearHistory();
+        this->doRun(true);
+        capCount++;
+        ASSERT_EQ(capCount, this->component.m_procCapCount);
+        if (capCount <= throttle) {
+            this->checkGuardEvent(expectedDeferred, capCount);
+        } else {
+            ASSERT_EVENTS_SIZE(0);
+        }
+    }
+
+    // -----------------------------------------------------------------------
+    // CLEAR_EVENT_THROTTLE lets the event be emitted again
+    // -----------------------------------------------------------------------
+    // The existing port connections leave the command ports out: connect them for this test
+    this->connect_to_cmdIn(0, this->component.get_cmdIn_InputPort(0));
+    this->component.set_cmdResponseOut_OutputPort(0, this->get_from_cmdResponseOut(0));
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 0);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmChanComponentBase::OPCODE_CLEAR_EVENT_THROTTLE, 0, Fw::CmdResponse::OK);
+
+    this->clearBuffs();
+    for (U32 n = 0; n < numToSend; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n + capCount);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    capCount++;
+    this->checkGuardEvent(expectedDeferred, capCount);
 }
 
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------
+
+void TlmChanTester::runProcCapLimits() {
+    // Like runProcGuard, this needs a per-run cap below the bucket count: the capped test executable
+    if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
+        GTEST_SKIP() << "TLMCHAN_MAX_ENTRIES_PER_RUN (" << TLMCHAN_MAX_ENTRIES_PER_RUN << ") >= TLMCHAN_HASH_BUCKETS ("
+                     << TLMCHAN_HASH_BUCKETS << "); run by the capped test";
+    }
+    const U32 cap = TLMCHAN_MAX_ENTRIES_PER_RUN;
+    const FwChanIdType appPackets = static_cast<FwChanIdType>(INTEGER_DIVISION_ROUNDED_UP(cap, CHANS_PER_COMBUFFER));
+
+    // Exactly the cap: every entry is sent and the guard does not fire
+    this->clearBuffs();
+    for (U32 n = 0; n < cap; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    ASSERT_EQ(0u, this->component.m_procCapCount);
+    ASSERT_EQ(appPackets, this->m_numBuffs);
+    ASSERT_EVENTS_SIZE(0);
+
+    // One past the cap: one entry is deferred and the guard fires once
+    this->clearBuffs();
+    for (U32 n = 0; n < cap + 1; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n + 1);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    ASSERT_EQ(1u, this->component.m_procCapCount);
+    ASSERT_EQ(appPackets, this->m_numBuffs);
+    this->checkGuardEvent(1u, 1u);
+}
 
 void TlmChanTester::runBucketPoolExhaustion() {
     Fw::TlmBuffer buff;
@@ -311,6 +383,49 @@ void TlmChanTester::runBucketPoolExhaustion() {
     this->clearEvents();
     this->invoke_to_TlmRecv(0, static_cast<FwChanIdType>(0x5000u), timeTag, buff);
     ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(0);
+}
+
+void TlmChanTester::runBucketPoolExhaustionThrottleClear() {
+    const U32 throttle = TlmChanComponentBase::EVENTID_TLMCHANBUCKETPOOLEXHAUSTED_THROTTLE;
+    const U32 cmdSeq = 12;
+    Fw::TlmBuffer buff;
+    Fw::Time timeTag;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(0xABCD)));
+
+    // The existing port connections leave the command ports out: connect them for this test
+    this->connect_to_cmdIn(0, this->component.get_cmdIn_InputPort(0));
+    this->component.set_cmdResponseOut_OutputPort(0, this->get_from_cmdResponseOut(0));
+
+    // Fill every bucket, then keep sending new channels: the warning stops at the throttle
+    for (U32 n = 0; n < TLMCHAN_HASH_BUCKETS; n++) {
+        this->invoke_to_TlmRecv(0, static_cast<FwChanIdType>(0x5000u + n), timeTag, buff);
+    }
+    ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(0);
+    FwChanIdType overflowId = static_cast<FwChanIdType>(0x5000u + TLMCHAN_HASH_BUCKETS);
+    for (U32 n = 0; n < throttle + 5; n++) {
+        this->invoke_to_TlmRecv(0, overflowId++, timeTag, buff);
+    }
+    ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(throttle);
+
+    // The command clears the throttle and reports it
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, cmdSeq);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmChanComponentBase::OPCODE_CLEAR_EVENT_THROTTLE, cmdSeq, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanEventThrottleCleared_SIZE(1);
+
+    // The warning is emitted again, up to the throttle
+    this->clearHistory();
+    for (U32 n = 0; n < throttle + 5; n++) {
+        this->invoke_to_TlmRecv(0, overflowId, timeTag, buff);
+        ASSERT_EVENTS_TlmChanBucketPoolExhausted_SIZE(((n < throttle) ? n + 1 : throttle));
+        if (n < throttle) {
+            ASSERT_EVENTS_TlmChanBucketPoolExhausted(n, overflowId);
+        }
+        overflowId++;
+    }
 }
 
 void TlmChanTester ::from_PktSend_handler(const FwIndexType portNum, Fw::ComBuffer& data, U32 context) {
@@ -493,7 +608,9 @@ void TlmChanTester ::connectPorts() {
     this->connect_to_pingIn(0, this->component.get_pingIn_InputPort(0));
 
     // PktSend
-    this->component.set_PktSend_OutputPort(0, this->get_from_PktSend(0));
+    if (this->m_pktSendConnected) {
+        this->component.set_PktSend_OutputPort(0, this->get_from_PktSend(0));
+    }
 
     // pingOut
     this->component.set_pingOut_OutputPort(0, this->get_from_pingOut(0));

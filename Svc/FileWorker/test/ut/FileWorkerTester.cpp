@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "FileWorkerTester.hpp"
+#include <cstring>
 #include <string>
 
 #include "Os/File.hpp"
@@ -32,6 +33,46 @@ FileWorkerTester ::~FileWorkerTester() {
 // ----------------------------------------------------------------------
 // Tests
 // ----------------------------------------------------------------------
+
+void FileWorkerTester ::testReadNotIdle() {
+    // White-box test: the component is idle whenever a handler starts, so no sequence of
+    // port calls reaches this path. The test sets the state member instead.
+    const U8 fill = 0x5A;
+    U8 data[64];
+    Fw::String fname = "nominalread.bin";
+    const FileWorkerState states[] = {FileWorkerState::FW_STATE_WRITING, FileWorkerState::FW_STATE_READING};
+    for (const FileWorkerState state : states) {
+        this->clearHistory();
+        memset(data, fill, sizeof(data));
+        Fw::Buffer buf(data, sizeof(data));
+        this->component.m_state = state;
+        this->invoke_to_readIn(0, fname, buf);
+        ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+
+        // The read is refused: a warning, a done signal with the status and no bytes
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_NotInIdle_SIZE(1);
+        ASSERT_EVENTS_NotInIdle(0, static_cast<U32>(state));
+        ASSERT_from_readDoneOut_SIZE(1);
+        ASSERT_from_readDoneOut(0, FW_STATUS_NOT_IDLE, 0);
+        ASSERT_FROM_PORT_HISTORY_SIZE(1);
+        // The work that was under way is left as it was, and the buffer is not written
+        ASSERT_EQ(this->component.m_state, state);
+        for (const U8 byte : data) {
+            ASSERT_EQ(byte, fill);
+        }
+    }
+
+    // Back in idle, the same request is done
+    this->clearHistory();
+    this->component.m_state = FileWorkerState::FW_STATE_IDLE;
+    Fw::Buffer buf(data, sizeof(data));
+    this->invoke_to_readIn(0, fname, buf);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+    ASSERT_EVENTS_NotInIdle_SIZE(0);
+    ASSERT_from_readDoneOut_SIZE(1);
+    ASSERT_from_readDoneOut(0, FW_STATUS_DONE_READ, sizeof(data));
+}
 
 void FileWorkerTester ::testReadFile() {
     FwSizeType maxDataSize = 4096;

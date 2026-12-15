@@ -268,6 +268,7 @@ Status::T CfdpManager ::getPduBuffer(Fw::Buffer& buffer, Channel& channel, FwSiz
         // Check the allocation was successful based on size
         if (buffer.getSize() == size) {
             channel.incrementOutgoingCounter();
+            this->log_WARNING_LO_BuffersExhausted_ThrottleClear();
             status = Status::SUCCESS;
         } else {
             this->log_WARNING_LO_BuffersExhausted();

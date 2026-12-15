@@ -1,8 +1,10 @@
 #include "FpySequencerTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
 
 namespace Svc {
 
 TEST_F(FpySequencerTester, Empty) {
+    REQUIREMENT("FPY-SEQ-012");
     allocMem();
     writeAndRun();
     dispatchUntilState(State::IDLE);
@@ -11,6 +13,7 @@ TEST_F(FpySequencerTester, Empty) {
 }
 
 TEST_F(FpySequencerTester, Full) {
+    REQUIREMENT("FPY-SEQ-012");
     allocMem();
     for (U32 ii = 0; ii < Fpy::MAX_SEQUENCE_STATEMENT_COUNT; ii++) {
         add_NO_OP();
@@ -22,6 +25,8 @@ TEST_F(FpySequencerTester, Full) {
 }
 
 TEST_F(FpySequencerTester, ComplexControlFlow) {
+    REQUIREMENT("FPY-SEQ-001");
+    REQUIREMENT("FPY-SEQ-017");
     allocMem();
 
     nextTlmId = 123;
@@ -51,6 +56,8 @@ TEST_F(FpySequencerTester, ComplexControlFlow) {
 }
 
 TEST_F(FpySequencerTester, OrOfTlmAndReg) {
+    REQUIREMENT("FPY-SEQ-003");
+    REQUIREMENT("FPY-SEQ-021");
     allocMem();
 
     nextTlmId = 123;
@@ -81,6 +88,8 @@ TEST_F(FpySequencerTester, OrOfTlmAndReg) {
 }
 
 TEST_F(FpySequencerTester, CmpIntTlm) {
+    REQUIREMENT("FPY-SEQ-003");
+    REQUIREMENT("FPY-SEQ-021");
     allocMem();
 
     nextTlmId = 123;
@@ -112,6 +121,8 @@ TEST_F(FpySequencerTester, CmpIntTlm) {
     ASSERT_EQ(tester_get_m_statementsDispatched(), 6);
 }
 TEST_F(FpySequencerTester, NotTrueSeq) {
+    REQUIREMENT("FPY-SEQ-001");
+    REQUIREMENT("FPY-SEQ-002");
     // this sequence caught one bug
     allocMem();
 

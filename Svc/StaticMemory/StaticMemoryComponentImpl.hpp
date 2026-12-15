@@ -51,7 +51,7 @@ class StaticMemoryComponentImpl final : public StaticMemoryComponentBase {
                                       FwSizeType size);
 
     bool m_allocated[NUM_BUFFERALLOCATE_INPUT_PORTS];
-    U8 m_static_memory[NUM_BUFFERALLOCATE_INPUT_PORTS][STATIC_MEMORY_ALLOCATION_SIZE];
+    U8 m_static_memory[NUM_BUFFERALLOCATE_INPUT_PORTS][STATIC_MEMORY_ALLOCATION_SIZE] = {};
 };
 
 }  // end namespace Svc

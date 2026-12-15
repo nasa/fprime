@@ -62,6 +62,7 @@ static Fw::SerializeStatus encodeIntegerInSize(Fw::SerialBufferBase& serialBuffe
 
 // Helper function to decode an integer from variable-length format
 static U64 decodeIntegerInSize(Fw::SerialBufferBase& serialBuffer, U8 decodeSize, Fw::SerializeStatus& status) {
+    FW_ASSERT(decodeSize <= sizeof(U64), static_cast<FwAssertArgType>(decodeSize));
     U64 value = 0;
 
     // Decode from MSB to LSB (big-endian)

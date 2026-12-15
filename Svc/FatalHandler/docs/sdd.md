@@ -12,7 +12,7 @@ Requirement | Description | Verification Method
 ----------- | ----------- | -------------------
 FH-001 | The `Svc::FatalHandler` component shall handle FATAL notifications | Unit Test
 FH-002 | The `Svc::FatalHandler` component shall shut down the Unix process | Unit Test
-FH-002 | The `Svc::FatalHandler` component shall suspend the thread calling FATAL | Unit Test
+FH-003 | The `Svc::FatalHandler` component shall suspend the thread calling FATAL | Unit Test
 
 ## 3. Design
 

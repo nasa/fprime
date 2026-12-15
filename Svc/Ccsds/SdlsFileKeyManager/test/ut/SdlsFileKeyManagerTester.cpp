@@ -95,6 +95,59 @@ void SdlsFileKeyManagerTester ::testShortFile() {
     ASSERT_EVENTS_KeyReadFailed(0, static_cast<I32>(Os::File::OP_OK), fileSize, keySize);
 }
 
+void SdlsFileKeyManagerTester ::testKeySizeLimits() {
+    const FwSizeType limits[] = {1, SdlsCfg::MAX_SDLS_KEY_SIZE};
+    for (const FwSizeType keySize : limits) {
+        this->clearHistory();
+        this->writeKeyFile(TEST_KEY_FILE, keySize);
+        this->component.configure(TEST_KEY_FILE, keySize);
+
+        SdlsKeyBuffer key;
+        const SdlsStatus status = this->invoke_to_keyGet(0, TEST_SA_INDEX, key);
+
+        ASSERT_EQ(status, SdlsStatus::SUCCESS);
+        ASSERT_EQ(key.getSize(), keySize);
+        ASSERT_EQ(::memcmp(key.getBuffAddr(), this->m_keyData, static_cast<size_t>(keySize)), 0);
+        ASSERT_EVENTS_SIZE(0);
+    }
+}
+
+void SdlsFileKeyManagerTester ::testKeySizePastLimits() {
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(TEST_KEY_FILE, 0), "SdlsFileKeyManager.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(TEST_KEY_FILE, SdlsCfg::MAX_SDLS_KEY_SIZE + 1),
+                              "SdlsFileKeyManager.cpp");
+    // A rejected configuration leaves the component unconfigured
+    SdlsKeyBuffer key;
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_keyGet(0, TEST_SA_INDEX, key), "SdlsFileKeyManager.cpp");
+}
+
+void SdlsFileKeyManagerTester ::testPathLengthLimits() {
+    this->clearHistory();
+    const FwSizeType capacity = Fw::FileNameString::STRING_SIZE + 1;
+    const FwSizeType keySize = 1;
+    // One character more than the longest path the component can store, plus the terminator
+    char path[Fw::FileNameString::STRING_SIZE + 2];
+    (void)::memset(path, 'k', sizeof(path));
+
+    // Longest path that is stored without truncation: the key is read back through it
+    path[capacity - 1] = '\0';
+    this->writeKeyFile(path, keySize);
+    this->component.configure(path, keySize);
+    SdlsKeyBuffer key;
+    const SdlsStatus status = this->invoke_to_keyGet(0, TEST_SA_INDEX, key);
+    (void)Os::FileSystem::removeFile(path);
+    ASSERT_EQ(status, SdlsStatus::SUCCESS);
+    ASSERT_EQ(key.getSize(), keySize);
+    ASSERT_EQ(key.getBuffAddr()[0], this->m_keyData[0]);
+    ASSERT_EVENTS_SIZE(0);
+
+    // One character more would be truncated
+    path[capacity - 1] = 'k';
+    path[capacity] = '\0';
+    // The path length check asserts without arguments; the key size checks report the key size
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(path, keySize), "SdlsFileKeyManager\\.cpp:[0-9]+\"\n");
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------

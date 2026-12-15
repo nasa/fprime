@@ -113,7 +113,7 @@ class ActiveTextLogger final : public ActiveTextLoggerComponentBase {
 
     // Event ID filters
     FwSizeType m_numFilteredIDs;
-    FwEventIdType m_filteredIDs[ACTIVE_TEXT_LOGGER_ID_FILTER_SIZE];
+    FwEventIdType m_filteredIDs[ACTIVE_TEXT_LOGGER_ID_FILTER_SIZE] = {};
 
     // Severity filter
     EventSeverityFilter m_severityFilter;

@@ -5,13 +5,13 @@ edition = "2024"
 publish = false
 
 [dependencies]
-fprime_core = "0.2.0-rc.5"
+fprime_core = "0.2.0-rc.7"
 
 [build-dependencies]
-fprime_build = "0.2.0-rc.5"
+fprime_build = "0.2.0-rc.7"
 
 [dev-dependencies]
-fprime_test = "0.2.0-rc.5"
+fprime_test = "0.2.0-rc.7"
 
 # Each `src/bin/<name>.rs` is a sequence, found by Cargo without a `[[bin]]` entry
 [lib]

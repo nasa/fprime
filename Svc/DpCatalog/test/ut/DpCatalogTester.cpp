@@ -49,6 +49,9 @@ DpCatalogTester ::DpCatalogTester()
 }
 
 DpCatalogTester ::~DpCatalogTester() {
+    if (!this->m_rulesRoot.empty()) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
     std::system("rm -rf ./DpTest*");
 }
@@ -422,6 +425,11 @@ Svc::SendFileResponse DpCatalogTester ::from_fileOut_handler(FwIndexType portNum
                                                              U32 length) {
     // Accept the send with a distinct context per call, as FileDownlink does, so fileDone can be matched
     this->pushFromPortEntry_fileOut(sourceFileName, destFileName, offset, length);
+    // The rules may have one request refused
+    if (this->m_rulesRefuseNextSend) {
+        this->m_rulesRefuseNextSend = false;
+        return Svc::SendFileResponse(Svc::SendFileStatus::STATUS_BUSY, 0);
+    }
     this->m_lastContext = this->m_nextContext++;
     const Svc::SendFileResponse resp(Svc::SendFileStatus::STATUS_OK, this->m_lastContext);
     if (this->m_autoFileDone) {
@@ -4216,6 +4224,135 @@ void DpCatalogTester ::test_RetransmitWithoutRecord() {
     this->delDp(id, time, dir.toChar());
     (void)Os::FileSystem::removeFile(realStateFile.toChar());
     this->component.shutdown();
+}
+
+void DpCatalogTester ::test_RejectedStartKeepsWaitedResponse() {
+    // A START that is rejected because a transmit is running must not drop the response owed to the
+    // waited START that began the transmit (nasa/fprime#6351)
+    Fw::FileNameString stateFile("");
+    Fw::MallocAllocator alloc;
+    Fw::FileNameString dirs[1];
+    dirs[0] = "./DpTest_RejectedStart";
+    this->makeDpDir(dirs[0].toChar());
+    const FwDpIdType id = 0x451;
+    const Fw::Time time(1000, 100);
+    const Fw::String dpFile = this->genDP(id, 10, time, 16, Fw::DpState::UNTRANSMITTED, false, dirs[0].toChar());
+    ASSERT_STRNE(dpFile.toChar(), "");
+    this->component.configure(Fw::ExternalArray<Fw::FileNameString>(dirs, 1), stateFile, 100, alloc);
+
+    this->sendCmd_BUILD_CATALOG(0, 10);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10, Fw::CmdResponse::OK);
+
+    // A waited START leaves its response pending while the file is in flight
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    ASSERT_CMD_RESPONSE_SIZE(0);
+
+    // Further STARTs, waited or not, are rejected and answered at once
+    this->sendCmd_START_XMIT_CATALOG(0, 12, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    this->sendCmd_START_XMIT_CATALOG(0, 13, Fw::Wait::WAIT, true);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    ASSERT_EVENTS_DpXmitInProgress_SIZE(2);
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_START_XMIT_CATALOG, 12, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_START_XMIT_CATALOG, 13, Fw::CmdResponse::EXECUTION_ERROR);
+
+    // Completing the file answers the first START
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_CMD_RESPONSE_SIZE(3);
+    ASSERT_CMD_RESPONSE(2, DpCatalog::OPCODE_START_XMIT_CATALOG, 11, Fw::CmdResponse::OK);
+
+    this->delDp(id, time, dirs[0].toChar());
+    this->component.shutdown();
+}
+
+void DpCatalogTester ::test_FilePathTooLong() {
+    // A file whose path is longer than a file name string is refused with an event when the catalog
+    // is built, not by an assert (nasa/fprime#6501)
+    Fw::FileNameString stateFile("");
+    Fw::MallocAllocator alloc;
+    Fw::FileNameString dirs[1];
+    dirs[0] = "./DpTest_PathTooLong";
+    this->makeDpDir(dirs[0].toChar());
+    this->component.configure(Fw::ExternalArray<Fw::FileNameString>(dirs, 1), stateFile, 100, alloc);
+    const FwDpIdType id = 0x452;
+    const Fw::Time time(1000, 100);
+
+    const FwSizeType limit = Fw::FileNameString::STRING_SIZE;
+    const FwSizeType lengths[] = {limit, limit + 1, limit + 8, Fw::String::STRING_SIZE};
+    U32 cmdSeq = 10;
+    for (const FwSizeType length : lengths) {
+        // Give a valid data product a name that makes its path the wanted length
+        const Fw::String dpFile = this->genDP(id, 10, time, 16, Fw::DpState::UNTRANSMITTED, false, dirs[0].toChar());
+        ASSERT_STRNE(dpFile.toChar(), "");
+        Fw::String path;
+        path.format("%s/", dirs[0].toChar());
+        const FwSizeType fill = length - path.length() - Fw::StringUtils::string_length(DP_EXT, 16);
+        for (FwSizeType n = 0; n < fill; n++) {
+            path += "f";
+        }
+        path += DP_EXT;
+        ASSERT_EQ(length, path.length());
+        ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::moveFile(dpFile.toChar(), path.toChar()));
+
+        this->clearHistory();
+        this->sendCmd_BUILD_CATALOG(0, cmdSeq);
+        this->component.doDispatch();
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, cmdSeq, Fw::CmdResponse::OK);
+        ASSERT_EVENTS_CatalogBuildComplete_SIZE(1);
+        ASSERT_EVENTS_ProcessingFile_SIZE(1);
+        if (length > limit) {
+            // The event carries the path length and the start of the path
+            ASSERT_EVENTS_FilePathTooLong_SIZE(1);
+            ASSERT_EQ(length, this->eventHistory_FilePathTooLong->at(0).length);
+            const Fw::StringBase& reported = this->eventHistory_FilePathTooLong->at(0).file;
+            ASSERT_GT(reported.length(), 0U);
+            ASSERT_EQ(0, strncmp(path.toChar(), reported.toChar(), static_cast<size_t>(reported.length())));
+            ASSERT_EVENTS_InvalidFileName_SIZE(0);
+        } else {
+            // A path at the limit is read, and refused only for its name
+            ASSERT_EVENTS_FilePathTooLong_SIZE(0);
+            ASSERT_EVENTS_InvalidFileName_SIZE(1);
+        }
+        ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::removeFile(path.toChar()));
+        cmdSeq++;
+    }
+    this->component.shutdown();
+}
+
+void DpCatalogTester ::test_ClearEventThrottle() {
+    // A throttled warning stops at its throttle and is emitted again after CLEAR_EVENT_THROTTLE
+    // (nasa/fprime#6501)
+    const U32 throttle = DpCatalogComponentBase::EVENTID_COMPONENTNOTINITIALIZED_THROTTLE;
+    for (U32 pass = 0; pass < 2; pass++) {
+        this->clearHistory();
+        for (U32 n = 0; n < throttle + 3; n++) {
+            this->sendCmd_START_XMIT_CATALOG(0, n, Fw::Wait::NO_WAIT, false);
+            this->component.doDispatch();
+        }
+        ASSERT_CMD_RESPONSE_SIZE(throttle + 3);
+        ASSERT_EVENTS_SIZE(throttle);
+        ASSERT_EVENTS_ComponentNotInitialized_SIZE(throttle);
+
+        this->clearHistory();
+        this->sendCmd_CLEAR_EVENT_THROTTLE(0, 50 + pass);
+        this->component.doDispatch();
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_CLEAR_EVENT_THROTTLE, 50 + pass, Fw::CmdResponse::OK);
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_EventThrottleCleared_SIZE(1);
+    }
 }
 
 }  // namespace Svc

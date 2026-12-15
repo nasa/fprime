@@ -47,7 +47,7 @@ of type [`Fw::FilePacket`](../../../Fw/FilePacket/docs/sdd.md).
    > rejected with `OUTSIDE_SANDBOX` (emitting `SourceOutOfSandbox`) — an unconfigured
    > `FileDownlink` cannot read anything. A deployment **must** call the `configure(directory)`
    > overload during topology setup to enable downlink reads and select the allowed base
-   > directory (the `configure(cooldown, cycleTime, fileQueueDepth)` overload does **not** set a
+   > directory (the `configure(cooldownMs, cycleTimeMs, fileQueueDepth)` overload does **not** set a
    > sandbox). Note that the stock `FileHandling` subtopology configures the sandbox to `"/"` for
    > backwards compatibility, which permits reading **any absolute path accessible to the
    > process** via ground command. Security-conscious deployments using that subtopology **must**
@@ -86,8 +86,8 @@ packets are stored in an internal memory store.
 
 `FileDownlink` has the following values, set via `configure()` at initialization time:
 
-* *cooldown*: The amount of time in ms to wait in a cooldown state before starting next downlink.
-* *cycle time*: Frequency in ms of clock pulses sent to `Run` port, used for cooldown.
+* *cooldownMs*: The amount of time in ms to wait in a cooldown state before starting next downlink.
+* *cycleTimeMs*: Period in ms of clock pulses sent to `Run` port, used for cooldown.
 * *file queue depth*: The maximum number of files that can be held in the internal file downlink
   queue. Attempting to dispatch a SendFile command or port call while the queue is full will result
   in an error response (`STATUS_ERROR` on the port, `EXECUTION_ERROR` for the command).

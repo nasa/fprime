@@ -23,7 +23,8 @@ void PosixTime::timeGetPort_handler(FwIndexType portNum, /*!< The port number*/
                                     Fw::Time& time       /*!< The U32 cmd argument*/
 ) {
     timespec stime = {};
-    if (clock_gettime(CLOCK_REALTIME, &stime) != 0) {
+    const int status = clock_gettime(CLOCK_REALTIME, &stime);
+    if (status != 0) {
         // report zero time rather than uninitialized garbage
         stime.tv_sec = 0;
         stime.tv_nsec = 0;

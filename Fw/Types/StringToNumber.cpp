@@ -30,8 +30,9 @@ Fw::StringUtils::StringToNumberStatus string_to_helper_output_check(Fw::StringUt
     if (errno == ERANGE) {
         status = Fw::StringUtils::INVALID_RANGE;
     }
-    // Invalid number conversion
-    else if ((internal_next == original_input) || (internal_next == nullptr)) {
+    // Invalid number conversion; an input check failure keeps its own status
+    else if ((status == Fw::StringUtils::SUCCESSFUL_CONVERSION) &&
+             ((internal_next == original_input) || (internal_next == nullptr))) {
         internal_next = nullptr;
         status = Fw::StringUtils::INVALID_NUMBER;
     }

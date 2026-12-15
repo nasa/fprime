@@ -45,6 +45,10 @@ class LinuxTimerTester : public LinuxTimerGTestBase {
     //!
     void interruptedReadTest();
 
+    //! Start the timer with the largest interval-seconds value accepted, and with one second more
+    //!
+    void intervalSecondsLimitTest();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports

@@ -7,7 +7,7 @@ module Ref {
   }
 
   struct SignalPair {
-    $time: F32 format "{f}"
+    $time: F32 format "{f}" @< Time of the sample, in scheduler ticks
     value: F32 format "{f}"
   }
 

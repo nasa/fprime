@@ -18,7 +18,7 @@ namespace Cfdp {
 
 TlvData::TlvData() : m_dataLength(0) {
     // Initialize union to zero
-    memset(this->m_rawData, 0, sizeof(this->m_rawData));
+    (void)memset(this->m_rawData, 0, sizeof(this->m_rawData));
 }
 
 void TlvData::setEntityId(EntityId eid) {
@@ -32,7 +32,7 @@ void TlvData::setData(const U8* data, U8 length) {
     // length is U8 so it's always <= 255, assertion is redundant
     FW_ASSERT(data != nullptr);
 
-    memcpy(this->m_rawData, data, length);
+    (void)memcpy(this->m_rawData, data, length);
     this->m_dataLength = length;
 }
 
@@ -146,7 +146,7 @@ Fw::SerializeStatus Tlv::fromSerialBuffer(Fw::SerialBufferBase& serialBuffer) {
 
         // Read length bytes as raw data, then convert to EntityId (big-endian)
         U8 rawData[sizeof(EntityId)];
-        memset(rawData, 0, sizeof(rawData));  // Zero-pad
+        (void)memset(rawData, 0, sizeof(rawData));  // Zero-pad
 
         for (U8 i = 0; i < length; i++) {
             status = serialBuffer.deserializeTo(rawData[i]);

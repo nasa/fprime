@@ -93,6 +93,33 @@ void CmdSplitterTester ::test_remote_routing() {
     ASSERT_from_RemoteCmd(0, testBuffer, context);
 }
 
+void CmdSplitterTester ::test_base_boundary_routing() {
+    REQUIREMENT("SVC-CMD-SPLITTER-002");
+    REQUIREMENT("SVC-CMD-SPLITTER-003");
+
+    const U32 MAX_OPCODE = static_cast<U32>(std::numeric_limits<FwOpcodeType>::max());
+    const FwOpcodeType base = static_cast<FwOpcodeType>(STest::Pick::lowerUpper(1, MAX_OPCODE));
+    component.configure(base);
+    this->active_command_source = static_cast<FwIndexType>(STest::Pick::startLength(0, CmdSplitterPorts));
+
+    // The last opcode below the base is local
+    Fw::ComBuffer localBuffer = this->build_command_around_opcode(base - 1);
+    U32 context = static_cast<U32>(STest::Pick::any());
+    this->invoke_to_CmdBuff(this->active_command_source, localBuffer, context);
+    ASSERT_from_RemoteCmd_SIZE(0);
+    ASSERT_from_LocalCmd_SIZE(1);
+    ASSERT_from_LocalCmd(0, localBuffer, context);
+
+    // The base opcode is the first remote opcode
+    this->clearHistory();
+    Fw::ComBuffer remoteBuffer = this->build_command_around_opcode(base);
+    context = static_cast<U32>(STest::Pick::any());
+    this->invoke_to_CmdBuff(this->active_command_source, remoteBuffer, context);
+    ASSERT_from_LocalCmd_SIZE(0);
+    ASSERT_from_RemoteCmd_SIZE(1);
+    ASSERT_from_RemoteCmd(0, remoteBuffer, context);
+}
+
 void CmdSplitterTester ::test_error_routing() {
     REQUIREMENT("SVC-CMD-SPLITTER-000");
     REQUIREMENT("SVC-CMD-SPLITTER-001");

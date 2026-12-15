@@ -68,10 +68,10 @@ bool PosixUartDriver::open(const char* const device,
 
     stat = tcgetattr(fd, &cfg);
     if (-1 == stat) {
+        const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        Fw::LogStringArg _err = strerror(errno);
-        this->log_WARNING_HI_OpenError(_arg, fd, _err);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::GET_ATTRIBUTES, configErrno);
         return false;
     }
 
@@ -95,10 +95,10 @@ bool PosixUartDriver::open(const char* const device,
 
     stat = tcsetattr(fd, TCSANOW, &cfg);
     if (-1 == stat) {
+        const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        Fw::LogStringArg _err = strerror(errno);
-        this->log_WARNING_HI_OpenError(_arg, fd, _err);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_READ_TIMEOUT, configErrno);
         return false;
     }
 
@@ -108,10 +108,10 @@ bool PosixUartDriver::open(const char* const device,
 
         stat = tcgetattr(fd, &t);
         if (-1 == stat) {
+            const I32 configErrno = static_cast<I32>(errno);
             (void)close(fd);
             Fw::LogStringArg _arg = device;
-            Fw::LogStringArg _err = strerror(errno);
-            this->log_WARNING_HI_OpenError(_arg, fd, _err);
+            this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::GET_FLOW_CONTROL, configErrno);
             return false;
         }
 
@@ -120,10 +120,10 @@ bool PosixUartDriver::open(const char* const device,
 
         stat = tcsetattr(fd, TCSANOW, &t);
         if (-1 == stat) {
+            const I32 configErrno = static_cast<I32>(errno);
             (void)close(fd);
             Fw::LogStringArg _arg = device;
-            Fw::LogStringArg _err = strerror(errno);
-            this->log_WARNING_HI_OpenError(_arg, fd, _err);
+            this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_FLOW_CONTROL, configErrno);
             return false;
         }
     }
@@ -207,10 +207,10 @@ bool PosixUartDriver::open(const char* const device,
 
     stat = tcgetattr(fd, &newtio);
     if (-1 == stat) {
+        const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        Fw::LogStringArg _err = strerror(errno);
-        this->log_WARNING_HI_OpenError(_arg, fd, _err);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::GET_LINE_SETTINGS, configErrno);
         return false;
     }
 
@@ -249,18 +249,18 @@ bool PosixUartDriver::open(const char* const device,
     // Set baud rate:
     stat = cfsetispeed(&newtio, static_cast<speed_t>(relayRate));
     if (stat) {
+        const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        Fw::LogStringArg _err = strerror(errno);
-        this->log_WARNING_HI_OpenError(_arg, fd, _err);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_INPUT_BAUD, configErrno);
         return false;
     }
     stat = cfsetospeed(&newtio, static_cast<speed_t>(relayRate));
     if (stat) {
+        const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        Fw::LogStringArg _err = strerror(errno);
-        this->log_WARNING_HI_OpenError(_arg, fd, _err);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_OUTPUT_BAUD, configErrno);
         return false;
     }
 
@@ -278,10 +278,10 @@ bool PosixUartDriver::open(const char* const device,
     // Set attributes:
     stat = tcsetattr(fd, TCSANOW, &newtio);
     if (-1 == stat) {
+        const I32 configErrno = static_cast<I32>(errno);
         (void)close(fd);
         Fw::LogStringArg _arg = device;
-        Fw::LogStringArg _err = strerror(errno);
-        this->log_WARNING_HI_OpenError(_arg, fd, _err);
+        this->log_WARNING_HI_ConfigError(_arg, PosixUartDriver_ConfigStep::SET_LINE_SETTINGS, configErrno);
         return false;
     }
 
@@ -351,7 +351,8 @@ void PosixUartDriver ::serialReadTaskEntry(void* ptr) {
             status = ByteStreamStatus::OTHER_ERROR;
             comp->recv_out(0, buff, status);
             // to avoid spinning, wait 50 ms
-            (void)Os::Task::delay(Fw::TimeInterval(0, 50000));  // best-effort delay
+            constexpr U32 NO_BUFFER_DELAY_USEC = 50000;
+            (void)Os::Task::delay(Fw::TimeInterval(0, NO_BUFFER_DELAY_USEC));  // best-effort delay
             continue;
         }
 

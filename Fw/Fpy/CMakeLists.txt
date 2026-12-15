@@ -13,3 +13,12 @@ register_fprime_module(
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/StatementArgBuffer.hpp"
 )
+
+register_fprime_ut(
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/StatementArgBufferRulesTest.cpp"
+  DEPENDS
+    Fw_Fpy
+    Fw_Types
+    STest
+)

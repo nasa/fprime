@@ -92,7 +92,8 @@ void AesGcmEncryptor ::encryptIn_handler(FwIndexType portNum,
     U8* const ciphertext = this->m_outBuf + GCM_IV_LEN;
 
     // A repeated IV under one key breaks GCM, so this generates a new one per frame
-    if (RAND_bytes(iv, static_cast<int>(GCM_IV_LEN)) != 1) {
+    const int randStatus = RAND_bytes(iv, static_cast<int>(GCM_IV_LEN));
+    if (randStatus != 1) {
         this->failFrame(data, context, Svc::Ccsds::SdlsStatus::ENCRYPTION_FAILURE);
         return;
     }

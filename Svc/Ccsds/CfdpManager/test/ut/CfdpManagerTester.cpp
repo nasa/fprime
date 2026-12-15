@@ -41,6 +41,9 @@ CfdpManagerTester ::CfdpManagerTester()
 
 CfdpManagerTester ::~CfdpManagerTester() {
     this->component.cleanup();
+    if (this->m_rulesActive) {
+        this->rulesTearDown();
+    }
 }
 
 // ----------------------------------------------------------------------
@@ -48,6 +51,9 @@ CfdpManagerTester ::~CfdpManagerTester() {
 // ----------------------------------------------------------------------
 
 Fw::Buffer CfdpManagerTester::from_bufferAllocate_handler(FwIndexType portNum, FwSizeType size) {
+    if (this->m_rulesActive) {
+        return this->rulesBufferAllocate(portNum, size);
+    }
     // Simulate allocation failure if flag is set
     if (this->m_failBufferAllocation) {
         return Fw::Buffer();
@@ -61,6 +67,10 @@ Fw::Buffer CfdpManagerTester::from_bufferAllocate_handler(FwIndexType portNum, F
 }
 
 void CfdpManagerTester::from_dataOut_handler(FwIndexType portNum, Fw::Buffer& fwBuffer) {
+    if (this->m_rulesActive) {
+        this->rulesDataOut(portNum, fwBuffer);
+        return;
+    }
     // Make a copy of the PDU data to avoid buffer reuse issues
     EXPECT_LT(m_pduCopyCount, MAX_PDU_COPIES) << "Too many PDUs sent";
     if (m_pduCopyCount < MAX_PDU_COPIES) {

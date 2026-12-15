@@ -49,6 +49,9 @@ class SpacePacketFramerTester final : public SpacePacketFramerGTestBase {
     void testOversizedAllocatorBufferIsTrimmed();
     void testInvalidAllocationEmitsComStatus();
     void testUndersizedAllocationEmitsComStatus();
+    void testDataSizeLimits();
+    void testDataSizePastLimits();
+    void testApidLimits();
 
   private:
     // ----------------------------------------------------------------------
@@ -88,6 +91,7 @@ class SpacePacketFramerTester final : public SpacePacketFramerGTestBase {
     bool m_useOversizedAlloc = false;
     bool m_useInvalidAlloc = false;
     bool m_useUndersizedAlloc = false;
+    bool m_useLargeAlloc = false;
 };
 
 }  // namespace Ccsds

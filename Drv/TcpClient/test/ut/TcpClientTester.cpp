@@ -15,6 +15,9 @@
 #include <Os/Console.hpp>
 #include "STest/Pick/Pick.hpp"
 
+#include <sys/socket.h>
+#include <sys/time.h>
+
 Os::Console logger;
 
 namespace Drv {
@@ -26,14 +29,15 @@ namespace Drv {
 void TcpClientTester ::setup_helper(Drv::TcpServerSocket& server,
                                     Drv::SocketDescriptor& server_fd,
                                     bool recv_thread,
-                                    bool reconnect) {
+                                    bool reconnect,
+                                    FwSizeType buffer_size) {
     Drv::SocketIpStatus serverStat = Drv::SOCK_SUCCESS;
 
     U16 port = 0;
     server.configure("127.0.0.1", port, 0, 100);
 
     serverStat = server.startup(server_fd);
-    this->component.configure("127.0.0.1", server.getListenPort(), 0, 100);
+    this->component.configure("127.0.0.1", server.getListenPort(), 0, 100, buffer_size);
 
     ASSERT_EQ(serverStat, SOCK_SUCCESS) << "TCP server startup error: " << strerror(errno) << std::endl
                                         << "Port: " << port << std::endl;
@@ -131,7 +135,8 @@ TcpClientTester ::TcpClientTester()
     : TcpClientGTestBase("Tester", MAX_HISTORY_SIZE),
       component("TcpClient"),
       m_data_buffer(m_data_storage, sizeof(m_data_storage)),
-      m_spinner(true) {
+      m_spinner(true),
+      m_capture(false) {
     this->initComponents();
     this->connectPorts();
     ::memset(m_data_storage, 0, sizeof(m_data_storage));
@@ -205,6 +210,111 @@ void TcpClientTester ::test_buffer_deallocation() {
     ASSERT_EQ(this->fromPortHistory_deallocate->at(0).fwBuffer.getSize(), sizeof(data));
 }
 
+void TcpClientTester ::test_send_timeout_boundary() {
+    // Largest microseconds value accepted by configure
+    const U32 MAX_TIMEOUT_MICROSECONDS = 999999;
+    U8 received[sizeof(m_data_storage)] = {};
+    Drv::TcpServerSocket server;
+    Drv::SocketDescriptor server_fd;
+    server.configure("127.0.0.1", 0, 0, 100);
+    ASSERT_EQ(server.startup(server_fd), Drv::SOCK_SUCCESS);
+
+    // At the limit: configuration is accepted and applied to the opened socket
+    ASSERT_EQ(this->component.configure("127.0.0.1", server.getListenPort(), 0, MAX_TIMEOUT_MICROSECONDS),
+              Drv::SOCK_SUCCESS);
+    ASSERT_EQ(this->component.open(), Drv::SOCK_SUCCESS);
+    ASSERT_EQ(server.open(server_fd), Drv::SOCK_SUCCESS);
+    ASSERT_from_ready_SIZE(1);
+
+    struct timeval timeout = {};
+    socklen_t timeout_size = sizeof(timeout);
+    ASSERT_EQ(::getsockopt(this->component.m_descriptor.fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, &timeout_size), 0);
+    // The operating system may round the timeout up to its clock tick, allow up to 10ms (100Hz tick)
+    const U64 timeout_microseconds = (static_cast<U64>(timeout.tv_sec) * 1000000) + static_cast<U64>(timeout.tv_usec);
+    ASSERT_GE(timeout_microseconds, MAX_TIMEOUT_MICROSECONDS);
+    ASSERT_LE(timeout_microseconds, MAX_TIMEOUT_MICROSECONDS + 10000);
+
+    // The socket configured at the limit carries data
+    Drv::Test::force_recv_timeout(server_fd.serverFd, server);
+    m_data_buffer.setSize(sizeof(m_data_storage));
+    const FwSizeType size = Drv::Test::fill_random_buffer(m_data_buffer);
+    ASSERT_EQ(invoke_to_send(0, m_data_buffer), ByteStreamStatus::OP_OK);
+    Drv::Test::receive_all(server, server_fd, received, size);
+    Drv::Test::validate_random_buffer(m_data_buffer, received);
+
+    this->component.shutdown();
+    this->component.close();
+    Drv::Test::drain(server, server_fd);
+    server.close(server_fd);
+    server.terminate(server_fd);
+
+    // One past the limit: configuration is rejected with an assertion
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure("127.0.0.1", 50000, 0, MAX_TIMEOUT_MICROSECONDS + 1),
+                              "Assert: .*IpSocket");
+}
+
+void TcpClientTester ::send_and_check_received(Drv::TcpServerSocket& server,
+                                               Drv::SocketDescriptor& server_fd,
+                                               FwSizeType message_size,
+                                               FwSizeType receive_size) {
+    std::vector<U8> message(message_size);
+    Drv::Test::fill_random_data(message.data(), message_size);
+    {
+        Os::ScopeLock lock(m_buffer_lock);
+        m_captured_data.clear();
+        m_captured_sizes.clear();
+    }
+    ASSERT_EQ(server.send(server_fd, message.data(), message_size), Drv::SOCK_SUCCESS);
+    // Wait for the receive thread to deliver the whole message
+    bool complete = false;
+    for (U32 wait = 0; (wait < 1000) && (not complete); wait++) {
+        Os::Task::delay(Fw::TimeInterval(0, 10000));
+        Os::ScopeLock lock(m_buffer_lock);
+        complete = m_captured_data.size() >= message_size;
+    }
+    Os::ScopeLock lock(m_buffer_lock);
+    ASSERT_TRUE(complete) << "Timed out waiting for " << message_size << " bytes";
+    // A stream may be split anywhere, so check the buffer limit rather than the exact split
+    FwSizeType total = 0;
+    for (FwSizeType size : m_captured_sizes) {
+        ASSERT_GT(size, 0U);
+        ASSERT_LE(size, receive_size);
+        total += size;
+    }
+    ASSERT_EQ(total, message_size);
+    ASSERT_GE(m_captured_sizes.size(), (message_size + receive_size - 1) / receive_size);
+    ASSERT_EQ(m_captured_data, message);
+}
+
+void TcpClientTester ::test_receive_size_boundary() {
+    // Receive buffer size configured for this test
+    const FwSizeType RECEIVE_SIZE = 64;
+    Drv::TcpServerSocket server;
+    Drv::SocketDescriptor server_fd;
+    m_capture = true;
+    this->setup_helper(server, server_fd, true, true, RECEIVE_SIZE);
+    ASSERT_TRUE(
+        this->wait_on_change(this->component.getSocketHandler(), true, Drv::Test::get_configured_delay_ms() / 10 + 1));
+    ASSERT_EQ(server.open(server_fd), Drv::SOCK_SUCCESS);
+
+    // At the limit: a message of exactly the receive size arrives without overrunning a buffer
+    this->send_and_check_received(server, server_fd, RECEIVE_SIZE, RECEIVE_SIZE);
+    // One past the limit: no buffer is overrun, so the message needs at least two buffers
+    this->send_and_check_received(server, server_fd, RECEIVE_SIZE + 1, RECEIVE_SIZE);
+
+    this->component.stop();
+    this->component.join();
+    Drv::Test::drain(server, server_fd);
+    server.close(server_fd);
+    server.terminate(server_fd);
+
+    // Every receive buffer was requested at the configured receive size
+    ASSERT_GE(this->fromPortHistory_allocate->size(), 2U);
+    for (FwSizeType i = 0; i < this->fromPortHistory_allocate->size(); i++) {
+        ASSERT_EQ(this->fromPortHistory_allocate->at(i).size, RECEIVE_SIZE);
+    }
+}
+
 // ----------------------------------------------------------------------
 // Handler overrides for typed from ports
 // ----------------------------------------------------------------------
@@ -213,7 +323,14 @@ void TcpClientTester ::from_recv_handler(const FwIndexType portNum,
                                          Fw::Buffer& recvBuffer,
                                          const ByteStreamStatus& ByteStreamStatus) {
     this->pushFromPortEntry_recv(recvBuffer, ByteStreamStatus);
-    if (ByteStreamStatus == ByteStreamStatus::OP_OK) {
+    if (m_capture) {
+        if (ByteStreamStatus == ByteStreamStatus::OP_OK) {
+            Os::ScopeLock lock(m_buffer_lock);
+            m_captured_sizes.push_back(recvBuffer.getSize());
+            m_captured_data.insert(m_captured_data.end(), recvBuffer.getData(),
+                                   recvBuffer.getData() + recvBuffer.getSize());
+        }
+    } else if (ByteStreamStatus == ByteStreamStatus::OP_OK) {
         // Make sure we can get to unblocking the spinner
         Os::ScopeLock lock(m_buffer_lock);
         EXPECT_EQ(m_data_buffer.getSize(), recvBuffer.getSize()) << "Invalid transmission size";

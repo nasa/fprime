@@ -111,6 +111,21 @@ void Tester ::BufferInvalid() {
     Testers::schedIn.ruleOK.apply(this->testState);
 }
 
+void Tester ::SizeLimit() {
+    // The test harness returns an invalid buffer, so no backing store is needed
+    Testers::bufferGetStatus.ruleInvalid.apply(this->testState);
+    this->testState.abstractState.setBufferSize(std::numeric_limits<U32>::max());
+    this->ruleBufferInvalid.apply(this->testState);
+    Testers::schedIn.ruleOK.apply(this->testState);
+}
+
+void Tester ::SizePastLimit() {
+    Testers::bufferGetStatus.ruleInvalid.apply(this->testState);
+    this->testState.abstractState.setBufferSize(static_cast<FwSizeType>(std::numeric_limits<U32>::max()) + 1);
+    this->ruleBufferInvalid.apply(this->testState);
+    Testers::schedIn.ruleOK.apply(this->testState);
+}
+
 }  // namespace ProductGetIn
 
 }  // namespace Svc
