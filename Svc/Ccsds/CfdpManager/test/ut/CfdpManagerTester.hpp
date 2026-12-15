@@ -355,6 +355,8 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Test Class 2 TX file transfer with NAK handling
     void testClass2TxNack();
+    void testClass2TxInFlightMultiSegmentNakOffsets();
+    void testTxZeroOutgoingChunkSizeFailsCleanly();
 
     //! Test stateless FIN-ACK for a retransmitted FIN on an already-recycled TX transaction
     void testClass2TxLateFinAck();

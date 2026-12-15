@@ -1056,6 +1056,98 @@ void CfdpManagerTester::testClass2TxNominal() {
     );
 }
 
+void CfdpManagerTester::testClass2TxInFlightMultiSegmentNakOffsets() {
+    const U8 channelId = TEST_CHANNEL_ID_1;
+    const U16 chunkSize = 512;
+    this->paramSet_OutgoingFileChunkSize(chunkSize, Fw::ParamValid::VALID);
+    this->paramSend_OutgoingFileChunkSize(0, 0);
+
+    Fw::ParamValid valid;
+    ChannelArrayParams chanCfg = this->component.paramGet_ChannelConfig(valid);
+    chanCfg[channelId].set_max_outgoing_pdus_per_cycle(4);
+    this->paramSet_ChannelConfig(chanCfg, Fw::ParamValid::VALID);
+    this->paramSend_ChannelConfig(0, 0);
+
+    const char* srcFile = "cfdp_nak_seek_src.bin";
+    const char* dstFile = "cfdp_nak_seek_dst.bin";
+    const FwSizeType fileSize = static_cast<FwSizeType>(6U * chunkSize);
+    std::vector<U8> fileBytes(fileSize);
+    for (FwSizeType block = 0; block < 6; ++block) {
+        memset(fileBytes.data() + block * chunkSize, static_cast<int>(0x10U + block), chunkSize);
+    }
+    {
+        Os::File f;
+        ASSERT_EQ(Os::File::OP_OK, f.open(srcFile, Os::File::OPEN_CREATE, Os::File::OVERWRITE));
+        FwSizeType toWrite = fileSize;
+        ASSERT_EQ(Os::File::OP_OK, f.write(fileBytes.data(), toWrite));
+        f.close();
+    }
+
+    TransactionSetup setup;
+    this->clearHistory();
+    setupTxTransaction(srcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2, TEST_PRIORITY,
+                       TxnState::TXN_STATE_S2, setup);
+
+    // Cycle 1: Metadata + chunks 0, 1, 2 -> m_foffs == 1536, cached_pos == 1536
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    ASSERT_FROM_PORT_HISTORY_SIZE(4);
+
+    // Request [0, 512) and [2048, 2560): verify cached_pos syncs to 0 on seek so [2048, 2560) seeks properly
+    this->clearHistory();
+    this->m_pduCopyCount = 0;
+    Cfdp::SegmentRequest segments[2];
+    segments[0].offsetStart = 0;
+    segments[0].offsetEnd = chunkSize;
+    segments[1].offsetStart = static_cast<FileSize>(4U * chunkSize);
+    segments[1].offsetEnd = static_cast<FileSize>(5U * chunkSize);
+    this->sendNakPdu(channelId, component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum, 0,
+                     static_cast<FileSize>(fileSize), 2, segments);
+    this->component.doDispatch();
+
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    ASSERT_GE(this->fromPortHistory_dataOut->size(), 2u);
+
+    verifyFileDataPdu(this->getSentPduBuffer(0), component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum, 0,
+                      chunkSize, srcFile, Cfdp::Class::CLASS_2);
+    verifyFileDataPdu(this->getSentPduBuffer(1), component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum,
+                      static_cast<FileSize>(4U * chunkSize), chunkSize, srcFile, Cfdp::Class::CLASS_2);
+
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testTxZeroOutgoingChunkSizeFailsCleanly() {
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    this->paramSet_OutgoingFileChunkSize(0, Fw::ParamValid::VALID);
+    this->paramSend_OutgoingFileChunkSize(0, 0);
+
+    const char* srcFile = "cfdp_zero_chunk_src.bin";
+    const char* dstFile = "cfdp_zero_chunk_dst.bin";
+    const U8 payload[64] = {0x42};
+    {
+        Os::File f;
+        ASSERT_EQ(Os::File::OP_OK, f.open(srcFile, Os::File::OPEN_CREATE, Os::File::OVERWRITE));
+        FwSizeType toWrite = sizeof(payload);
+        ASSERT_EQ(Os::File::OP_OK, f.write(payload, toWrite));
+        f.close();
+    }
+
+    TransactionSetup setup;
+    this->clearHistory();
+    setupTxTransaction(srcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1, TEST_PRIORITY,
+                       TxnState::TXN_STATE_S1, setup);
+
+    // Cycle 1: Metadata sent, FileData fails cleanly on zero chunk size -> transitions to EOF instead of 0-byte PDU
+    // flood
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    EXPECT_EQ(TxSubState::TX_SUB_STATE_EOF, setup.txn->m_state_data.send.sub_state);
+    EXPECT_EQ(TxnStatus::TXN_STATUS_FILESTORE_REJECTION, setup.txn->m_history->txn_stat);
+
+    cleanupTestFile(srcFile);
+}
+
 void CfdpManagerTester::testClass2TxNack() {
     const U16 dataPerPdu = static_cast<U16>(this->component.getOutgoingFileChunkSizeParam());
     const FwSizeType expectedFileSize = 5 * dataPerPdu;
