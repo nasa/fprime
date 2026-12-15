@@ -71,12 +71,19 @@ The `Svc::Ccsds::TmFramer` uses an internal (member) buffer to hold the fixed si
 
 The TM protocol specifies a fixed frame size. This can be configured in the `config/ComCfg.fpp` file.
 
+```cpp
+void configure(U16 spacecraftId);
+```
+
+By default, the `TmFramer` uses the spacecraft ID from `config/ComCfg.fpp`. Projects that set the spacecraft ID at runtime call `configure()` before the first frame is produced.
+
 The setup behavior traces to the requirements as follows:
 
 | Setup item | Behavior | Requirements |
 |---|---|---|
 | `ComCfg.TmFrameFixedSize` | Fixed frame size, set by the project | SVC-Ccsds-TM-FRAMER-017 |
-| `ComCfg.SpacecraftId` | Spacecraft Identifier written to each frame | SVC-Ccsds-TM-FRAMER-010 |
+| `ComCfg.SpacecraftId` | Default Spacecraft Identifier written to each frame | SVC-Ccsds-TM-FRAMER-010 |
+| `configure()` `spacecraftId` | Replaces the default Spacecraft Identifier; asserts on a value that does not fit the 10-bit field | SVC-Ccsds-TM-FRAMER-010 |
 | `m_virtualFrameCount` | One Virtual Channel Frame Count per instance; the Virtual Channel ID comes from the frame context and is not checked | SVC-Ccsds-TM-FRAMER-008 |
 
 ### 3.5. Port Handlers
@@ -90,7 +97,7 @@ For each frame generated, the `Svc::Ccsds::TmFramer` will populate the CCSDS TM 
 | Field | Value | Notes |
 |---|---|---|
 | Transfer Frame Version Number | 0 | As per protocol 4.1.2.2 |
-| Spacecraft ID | Configured in `config/ComCfg.fpp`; must fit the 10-bit field (checked at compile time) | Set in the project configuration |
+| Spacecraft ID | Defaults to the value in `config/ComCfg.fpp` (checked at compile time); can be set at runtime with `configure()` (checked by assertion). Must fit the 10-bit field. | Set in the project configuration or at runtime |
 | Virtual Channel ID | Uses value passed in the `context` argument (the `ComCfg.FrameContext` default is 1). Values outside the 3-bit field are rejected by assertion, and masked to the field width so that a non-halting assert frames them on VC `vcId & 0x7` rather than corrupting the Spacecraft ID. | Set by an upstream component |
 | Operational Control Field Flag | 0 | Unsupported |
 | Master Channel Frame Count | Incremented for each frame | Managed internally by TmFramer |
@@ -145,14 +152,14 @@ The table lists the violations, simplifications and assumptions of this componen
 
 | Standard clause | Kind | Description | Code |
 |---|---|---|---|
-| 4.1.2.6.2 | Simplification | One Virtual Channel Frame Count is kept for all Virtual Channel IDs received in the context; it is per Virtual Channel only when a single VCID is used. | `TmFramer.hpp:92-94`, `TmFramer.cpp:59`, `TmFramer.cpp:64` |
-| 4.1.2.5.2 | Assumption | The Master Channel Frame Count is kept per component instance; one instance must frame the whole Master Channel. | `TmFramer.cpp:58`, `TmFramer.cpp:63` |
-| 4.1.2.4, 4.1.5 | Simplification | The Operational Control Field is not supported; its flag is always 0. | `TmFramer.cpp:48` |
-| 4.1.2.7.2, 4.1.3 | Simplification | The Transfer Frame Secondary Header is not supported; its flag is always 0. | `TmFramer.cpp:54-55` |
-| 4.1.2.7.3 | Simplification | The Synchronization Flag is always 0: VCA_SDU transfer is not supported. | `TmFramer.cpp:54-55` |
-| 4.2.2 | Assumption | The Packet Processing Function (packing, splitting, idle fill, First Header Pointer) is done upstream; the data field and First Header Pointer are used as received. | `TmFramer.cpp:29-31`, `TmFramer.cpp:55`, `TmFramer.cpp:76` |
-| 4.1.4.6, 4.2.4.4, 4.2.6.4 | Violation | Only Idle Data (OID) Transfer Frames are not generated; a frame is emitted only when data arrives on `dataIn`. | `TmFramer.cpp:28-96` |
-| Section 6 | Simplification | The Space Data Link Security (SDLS) option is not supported: no Security Header or Trailer is written. | `TmFramer.cpp:72-92` |
+| 4.1.2.6.2 | Simplification | One Virtual Channel Frame Count is kept for all Virtual Channel IDs received in the context; it is per Virtual Channel only when a single VCID is used. | `TmFramer.hpp:102-104`, `TmFramer.cpp:64`, `TmFramer.cpp:69` |
+| 4.1.2.5.2 | Assumption | The Master Channel Frame Count is kept per component instance; one instance must frame the whole Master Channel. | `TmFramer.cpp:63`, `TmFramer.cpp:68` |
+| 4.1.2.4, 4.1.5 | Simplification | The Operational Control Field is not supported; its flag is always 0. | `TmFramer.cpp:53` |
+| 4.1.2.7.2, 4.1.3 | Simplification | The Transfer Frame Secondary Header is not supported; its flag is always 0. | `TmFramer.cpp:59-60` |
+| 4.1.2.7.3 | Simplification | The Synchronization Flag is always 0: VCA_SDU transfer is not supported. | `TmFramer.cpp:59-60` |
+| 4.2.2 | Assumption | The Packet Processing Function (packing, splitting, idle fill, First Header Pointer) is done upstream; the data field and First Header Pointer are used as received. | `TmFramer.cpp:34-36`, `TmFramer.cpp:60`, `TmFramer.cpp:81` |
+| 4.1.4.6, 4.2.4.4, 4.2.6.4 | Violation | Only Idle Data (OID) Transfer Frames are not generated; a frame is emitted only when data arrives on `dataIn`. | `TmFramer.cpp:33-101` |
+| Section 6 | Simplification | The Space Data Link Security (SDLS) option is not supported: no Security Header or Trailer is written. | `TmFramer.cpp:77-97` |
 
 ## 7. Tests
 
