@@ -213,7 +213,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| `Warnings`: the total number of warnings | Only warnings raised through the internal warnings helper are counted; warning events emitted directly by the handlers do not increment the channel |
 
 ### Assumptions
 

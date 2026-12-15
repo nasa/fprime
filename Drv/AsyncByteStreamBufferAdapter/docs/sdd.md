@@ -107,7 +107,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| `SEND_RETRY` means the send should be retried (the [byte stream driver model](../../ByteStreamDriverModel/docs/sdd.md)) | The adapter does not retry: any status other than `OP_OK` emits `DataSendError`, the data is dropped and the buffer is returned on `bufferInReturn` |
 
 ### Assumptions
 

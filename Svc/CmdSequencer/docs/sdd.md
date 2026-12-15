@@ -187,7 +187,7 @@ The `CS_Run` command will execute a sequence. If a prior sequence is still runni
 ##### CS_Cancel
 The `CS_Cancel` command will cancel an existing sequence. If there is no sequence currently executing, the command will emit a warning event but not fail.
 ##### CS_Manual
-The `CS_Manual` command will put the sequencer in a manual stepping mode, where the commands will be advanced by the `CS_Step` command. After entering this mode, the operator should issue a `CS_Run` command to load the sequence. In this mode, the sequence will be validated and loaded, but will not execute any commands until receiving the `CS_Start` command
+The `CS_Manual` command will put the sequencer in a manual stepping mode, where the commands will be advanced by the `CS_Step` command. After entering this mode, the operator should issue a `CS_Run` command with `NO_BLOCK` to load the sequence (`CS_Run` with `BLOCK` is rejected with `CS_InvalidMode` in manual mode). In this mode, the sequence will be validated and loaded, but will not execute any commands until receiving the `CS_Start` command
 ##### CS_Start
 The `CS_Start` command will execute the first command in the sequence in manual mode.
 ##### CS_Step
@@ -272,7 +272,7 @@ The format for the header is as follows. All numbers must be stored in big-endia
 
 Header Field | Size (bytes) | Description
 ------------ | ------------ | -----------
-File Size | 4 | Size of command record buffer following header
+File Size | 4 | Size of command record buffer following header, including the 4-byte CRC
 Number of records | 4 | Number of records in the file
 Time Base | 2 | Time Base for sequence (0xFFFF = don't care)
 Context | 1 | Context for sequence (project specific) 0xFF = don't care
@@ -481,7 +481,8 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| ISF-CMDS-006: a per-command timeout restarts for each dispatched command | The timeout is armed only in AUTO step mode; a command dispatched by `CS_Step` in MANUAL mode never times out |
+| ISF-CMDS-013: `CS_Errors` counts `CS_CommandError` and the mapped sequence file events | A port-invoked run with an empty file name and no loaded sequence (`CS_NoSequenceActive`) also increments `CS_Errors` |
 
 ## 7. Tests
 

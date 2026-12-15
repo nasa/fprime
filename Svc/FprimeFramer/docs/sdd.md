@@ -58,7 +58,7 @@ This component has no configuration constants and no setup function.
 
 ### 3.5. Port Handlers
 
-The `Svc::FprimeFramer` receives data packets of type `Svc.ComDataWithContext`. This type contains both a `Fw::Buffer` containing the packet data, and a `context: FrameContext` that contains contextual information about the data packet (such as an APID). In the default configuration (using Svc::ComQueue), the `context` is used to determine whether a packet is coming from the ComQueue's Fw::Buffer queue (as opposed to ComPacket queue). If it is, the original data packet `Fw::Buffer` is returned back to its original sender.
+The `Svc::FprimeFramer` receives data packets of type `Svc.ComDataWithContext`. This type contains both a `Fw::Buffer` containing the packet data, and a `context: FrameContext` that contains contextual information about the data packet (such as an APID). The framer passes the `context` through unchanged and always returns the original data packet `Fw::Buffer` to its sender on `dataReturnOut`; in the default configuration `Svc::ComQueue` uses the returned `context` to decide whether the buffer came from its Fw::Buffer queue (as opposed to its ComPacket queue).
 
 On receiving a data packet, the `Svc::FprimeFramer` performs the following actions:
 

@@ -151,7 +151,7 @@ The `schedIn` port is optional. It doesn't need to be connected for `BufferManag
 * A returned buffer has an incorrect buffer ID.
 * A returned buffer is returned with a correct buffer ID, but it isn't already allocated.
 * A returned buffer has an indicated size larger than originally allocated.
-* A returned buffer has a pointer different than the one originally allocated.
+* A returned buffer has a pointer outside the memory originally allocated (a pointer advanced within the buffer is accepted).
 
 ## 4. Ground Interface
 

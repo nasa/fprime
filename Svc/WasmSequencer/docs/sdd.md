@@ -871,7 +871,9 @@ No example use is recorded for this component.
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| WebAssembly specification: a failed module load leaves the store usable | A failed load invalidates the whole store; the controller returns to `IDLE` and rebuilds it (WASM-SEQ-003) |
+| WebAssembly specification: a module's `start` function may be any function, including an imported host function | The `start` function must resolve to a Wasm function, not a host function |
+| WebAssembly specification: `memory.grow` may succeed for any memory up to its maximum | Only the last allocated linear memory of a store can grow; other requests are rejected with `MemoryGrowRejected` (see Guest Memory) |
 
 ## 7. Tests
 

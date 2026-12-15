@@ -257,7 +257,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| `Warnings`: the total number of warnings issued | `InvalidPacketReceived` and `DecodeError` are warning events that do not increment the channel |
 
 ### Assumptions
 

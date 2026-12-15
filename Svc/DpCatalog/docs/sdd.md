@@ -154,7 +154,7 @@ When data products are downlinked, entries are retrieved in priority order by it
 
 #### 3.6.5 State File
 
-When a data product is downlinked, it is marked in the node as completed, but the state is also written to a file so that downlinked state is preserved across restarts of the software. When the catalog is built, the state file is first read into a data structure in memory. A record whose directory index is not in the configured directory list (the list changed across a restart, or the file is corrupt) names a file this configuration cannot locate: it is skipped with `StateFileDirectoryInvalid` (`WARNING_HI`, id 63, throttled per load) and not loaded (SVC-DPCAT-028), so every record in the state file data has a valid directory index. The next state file rewrite leaves the skipped record out.
+When a data product is downlinked, its entry is removed from the catalog and it is recorded `TRANSMITTED` in the state file data; the state is also written to a file so that downlinked state is preserved across restarts of the software. When the catalog is built, the state file is first read into a data structure in memory. A record whose directory index is not in the configured directory list (the list changed across a restart, or the file is corrupt) names a file this configuration cannot locate: it is skipped with `StateFileDirectoryInvalid` (`WARNING_HI`, id 63, throttled per load) and not loaded (SVC-DPCAT-028), so every record in the state file data has a valid directory index. The next state file rewrite leaves the skipped record out.
 Entries whose state-file record is `TRANSMITTED` are skipped during catalog build, emit a `DpFileSkipped` event, and are not counted as pending.
 
 #### 3.6.6 FileDone Handling
@@ -362,7 +362,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| Operation without a state file is supported (3.6.9, 3.6.10) | Only the state file load is skipped when no state file is configured; `BUILD_CATALOG` and each completed downlink still try to open the empty path and report `StateFileOpenError` |
 
 ### Assumptions
 

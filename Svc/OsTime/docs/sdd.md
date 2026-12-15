@@ -29,7 +29,7 @@ The `Svc::OsTime` is a component that provides system time on any system that im
 
 ### 3.2. Ports
 
-`Svc::OsTime` has two ports, one `timeGetPort` for the F Prime Time interface and a `setEpoch` port which is described later. It has no data types, commands, events, or telemetry channels.
+`Svc::OsTime` has two ports, one `timeGetPort` for the F Prime Time interface and a `setEpoch` port which is described later. It has no data types or telemetry channels; its command and event are listed under Ground Interface.
 
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| `SetCurrentTime` sets the epoch to `seconds_now` seconds | The epoch is stored with time base `TB_NONE` and time context 0, replacing any time base given earlier on `setEpoch` |
 
 ## 7. Tests
 

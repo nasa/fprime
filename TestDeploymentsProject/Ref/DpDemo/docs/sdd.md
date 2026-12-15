@@ -141,7 +141,8 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| Event `DpRecordFull` reports a full container | The event is declared but never emitted |
+| `Dp` starts a data product | A `Dp` command while a product is in progress replaces the held container without sending it; a second `ASYNC` `Dp` before the container arrives overwrites the pending command response |
 
 ## 8. Tests
 

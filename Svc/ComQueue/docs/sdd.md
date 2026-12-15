@@ -279,7 +279,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| The state machine transitions when a status is received | A status received on `comStatusIn` while in `READY` (no send outstanding) is a FATAL assertion |
 
 ### Assumptions
 

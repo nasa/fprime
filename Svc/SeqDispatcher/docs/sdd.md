@@ -76,7 +76,7 @@ The Ports table states what each handler does.
 |---|---|---|
 | `RUN` | Dispatches a sequence to the first available sequencer | SVC-SEQ-DISPATCHER-001, SVC-SEQ-DISPATCHER-003, SVC-SEQ-DISPATCHER-004, SVC-SEQ-DISPATCHER-005 |
 | `RUN_ARGS` | Dispatches a sequence with arguments to the first available sequencer | SVC-SEQ-DISPATCHER-001, SVC-SEQ-DISPATCHER-003, SVC-SEQ-DISPATCHER-004, SVC-SEQ-DISPATCHER-005 |
-| `LOG_STATUS` | Logs via Events the state of each connected command sequencer | SVC-SEQ-DISPATCHER-011 |
+| `LOG_STATUS` | Logs via Events the state of each sequencer port, connected or not | SVC-SEQ-DISPATCHER-011 |
 | `CANCEL_NAME` | Cancels any running sequence matching the given file name. | SVC-SEQ-DISPATCHER-012 |
 | `CANCEL_ALL` | Cancels every currently running sequence on all connected sequencers. This is a broadcast and does not exclude the caller: a sequence that issues CANCEL_ALL is itself canceled. | SVC-SEQ-DISPATCHER-013 |
 
@@ -137,7 +137,8 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| `sequencersAvailable`: number of sequencers ready to run a sequence | The count starts at the number of sequencer ports and includes unconnected ports, which dispatch skips |
+| Event `InvalidSequencer` reports an invalid sequencer index | The event is declared but never emitted |
 
 ## 7. Tests
 Add unit test descriptions in the chart below

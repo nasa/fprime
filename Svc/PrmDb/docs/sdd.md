@@ -110,7 +110,7 @@ Parameter value | number of bytes in parameter | serialized bytes of value
 
 | Command | Kind | Description | Requirements |
 |---|---|---|---|
-| `PRM_SAVE_FILE` | async | Command to save parameter image to file. Uses file name passed to constructor | PRMDB-004 |
+| `PRM_SAVE_FILE` | async | Command to save parameter image to file. Uses file name passed to `configure` | PRMDB-004 |
 | `PRM_LOAD_FILE` | async | Loads a file from storage into the staging database. The file could have selective IDs and not the whole set. | PRMDB-001, PRMDB-005 |
 | `PRM_COMMIT_STAGED` | async | Commits the backup database to become the prime (active) database | - |
 | `CLEAR_EVENT_THROTTLE` | async | Clear event throttling | - |
@@ -198,7 +198,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| None | None |
+| `PRM_SAVE_FILE` saves the table to the file | The command asserts when no file name was set with `configure(file)` |
 
 ## 7. Tests
 
