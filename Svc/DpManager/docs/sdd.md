@@ -57,6 +57,9 @@ The diagram below shows the `DpManager` component.
 | `output` | `bufferGetOut` | `[DpManagerNumPorts] Fw.BufferGet` | Ports for getting buffers from a Buffer Manager |
 | `async input` | `productSendIn` | `[DpManagerNumPorts] Fw.DpSend` | Ports for receiving filled data product buffers from a client component |
 | `output` | `productSendOut` | `[DpManagerNumPorts] Fw.BufferSend` | Ports for sending filled data product buffers to a downstream component |
+| `command recv` | `cmdIn` | `Fw.Cmd` | Command receive port |
+| `command reg` | `cmdRegIn` | `Fw.CmdReg` | Command registration port |
+| `command resp` | `cmdResponseOut` | `Fw.CmdResponse` | Command response port |
 | `time get` | `timeGetOut` | `Fw.Time` | Time get port |
 | `telemetry` | `tlmOut` | `Fw.Tlm` | Telemetry port |
 | `event` | `eventOut` | `Fw.Log` | Event port |
@@ -158,8 +161,8 @@ It does the following:
 |------|------|-------------|
 | `NumSuccessfulAllocations` | `U32` | The number of successful buffer allocations |
 | `NumFailedAllocations` | `U32` | The number of failed buffer allocations |
-| `NumDataProds` | `U32` | Number of data products handled |
-| `NumBytes` | `U32` | Number of bytes handled |
+| `NumDataProducts` | `U32` | Number of data products handled |
+| `NumBytes` | `U64` | Number of bytes handled |
 
 ### 4.3. Events
 
