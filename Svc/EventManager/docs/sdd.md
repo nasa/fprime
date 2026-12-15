@@ -42,7 +42,7 @@ The `Svc::EventManager` component uses the following port types:
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
 | `LogRecv` | `sync input` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | Receive events from components | AL-001, AL-004 |
-| `PktSend` | `output` | [`Fw.Com`](../../../Fw/Log/docs/sdd.md) | Send event packets to external user | AL-001 |
+| `PktSend` | `output` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Send event packets to external user | AL-001 |
 | `FatalAnnounce` | `output` | [`Svc.FatalEvent`](../../../Svc/Fatal/docs/sdd.md) | Send the FATAL event ID; used when `FatalAnnounceWithArgs` is not connected | AL-004 |
 | `FatalAnnounceWithArgs` | `output` | [`Svc.FatalEventWithArgs`](../../../Svc/Fatal/docs/sdd.md) | Send the FATAL event ID and serialized arguments | - |
 | `run` | `sync input` | [`Svc.Sched`](../../../Svc/Sched/docs/sdd.md) | Rate group driven telemetry updates | - |

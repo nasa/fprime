@@ -125,7 +125,7 @@ This component has no parameters.
 
 ### 4.3. Telemetry
 
-This component has no telemetry.
+This component defines no telemetry channels of its own.
 
 ### 4.4. Events
 

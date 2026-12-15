@@ -109,7 +109,7 @@ sequenceDiagram
         end
     end
     deactivate A
-    destroy O
+    destroy Z
 ```
 
 ## 4. Ground Interface
