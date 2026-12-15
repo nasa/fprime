@@ -30,7 +30,7 @@ GenericHub::~GenericHub() {}
 
 Fw::Success GenericHub::send_data(const HubType type, const FwIndexType port, const U8* data, const FwSizeType size) {
     FW_ASSERT(data != nullptr);
-    Fw::SerializeStatus status;
+    Fw::SerializeStatus status = Fw::FW_SERIALIZE_OK;
     // Need to serialize: payload data + U32 type + U32 port + payload data length token
     const FwSizeType needed = size + sizeof(U32) + sizeof(U32) + sizeof(FwBuffSizeType);
     // Buffer to send and a buffer used to write to it

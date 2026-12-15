@@ -233,6 +233,9 @@ For a locally produced message, the hub:
 4. receives ownership back through `toBufferDriverReturn`; and
 5. returns the buffer to the manager through `deallocate`.
 
+If the allocation fails, the sequence ends at step 1; see
+[Allocation failure](#allocation-failure).
+
 For `bufferIn`, the hub copies the incoming data into the newly allocated
 transport buffer and immediately returns the original buffer through the
 matching `bufferInReturn` port. The hub never sends the original pointer
@@ -310,7 +313,11 @@ call the hub's input ports concurrently.
 When the hub is the event or telemetry sink of the `Svc::BufferManager` on its
 `allocate` port, the message is not dropped: the buffer manager reports through
 the hub from its guarded ports, the hub calls back into `allocate` on the same
-thread, and the buffer manager's mutex fails a `FW_ASSERT`.
+thread, and the buffer manager's mutex fails a `FW_ASSERT`. As telemetry sink
+this happens on the buffer manager's first `schedIn` call, without any
+allocation failure. Keep that buffer manager out of the hub's event and
+telemetry pattern connections and wire its `eventOut` and `tlmOut` to a sink
+that does not allocate from it.
 
 The hub is not itself an event source or telemetry database. Its `eventOut`
 and `tlmOut` ports still need to be wired to the deployment's event manager and
