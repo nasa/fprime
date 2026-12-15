@@ -176,7 +176,7 @@ This component has no parameters.
 | `NumSuccessfulAllocations` | `U32` | The number of successful buffer allocations | SVC-DPMANAGER-004 |
 | `NumFailedAllocations` | `U32` | The number of failed buffer allocations | SVC-DPMANAGER-004 |
 | `NumDataProducts` | `U32` | Number of data products handled | SVC-DPMANAGER-004 |
-| `NumBytes` | `U32` | Number of bytes handled | SVC-DPMANAGER-004 |
+| `NumBytes` | `U64` | Number of bytes handled | SVC-DPMANAGER-004 |
 
 ### 4.4. Events
 

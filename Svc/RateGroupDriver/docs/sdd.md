@@ -15,9 +15,9 @@ Requirement | Description | Verification Method
 RGD-001 | The 'Svc::RateGroupDriver' component shall divide a primary system tick into the needed rate groups | Unit Test
 RGD-002 | The 'Svc::RateGroupDriver' component shall be able to run in ISR context | Inspection
 RGD-003 | The component shall count one tick per `CycleIn` call, from 0 at construction, wrapping at the least common multiple of the non-zero divisors. | Unit Test
-RGD-004 | The component shall call each connected `CycleOut` port on ticks where the tick modulo its `divisor` equals its `offset`. | Unit Test
+RGD-004 | The component shall call each connected `CycleOut` port on ticks where the tick modulo its `divisor` equals its `offsetTicks`. | Unit Test
 RGD-005 | The component shall never call a `CycleOut` port whose `divisor` is 0. | Inspection
-RGD-006 | `configure` shall assert on a non-zero `offset` that is not less than its `divisor`. | Inspection
+RGD-006 | `configure` shall assert on a non-zero `offsetTicks` that is not less than its `divisor`. | Inspection
 RGD-007 | The component shall assert on a `CycleIn` call made before `configure`. | Inspection
 RGD-008 | The component shall pass the `CycleIn` `cycleStart` value unchanged on each `CycleOut` call. | Inspection
 
@@ -64,18 +64,18 @@ The setup behavior traces to the requirements as follows:
 
 | Setup item | Behavior | Requirements |
 |---|---|---|
-| `configure()` `dividersSet` | Asserts on a divider whose non-zero `offset` is not less than its `divisor` | RGD-006 |
+| `configure()` `dividersSet` | Asserts on a divider whose non-zero `offsetTicks` is not less than its `divisor` | RGD-006 |
 
 ### 3.5. Port Handlers
 
 The Svc::RateGroupDriver component has one input port that receives a system tick. 
 
-`DividerSet` holds one `Divider{divisor, offset}` entry per `CycleOut` port, indexed by output port number. The divider contract is:
+`DividerSet` holds one `Divider{divisor, offsetTicks}` entry per `CycleOut` port, indexed by output port number. The divider contract is:
 
 * The component keeps a tick counter that starts at zero and increments on every `CycleIn` call.
-* Output port `n` is called on a tick when `ticks % dividers[n].divisor == dividers[n].offset`, so the input rate is divided down by `divisor` and the output is shifted by `offset` ticks. Different offsets let rate groups with the same divisor run on different ticks.
+* Output port `n` is called on a tick when `ticks % dividers[n].divisor == dividers[n].offsetTicks`, so the input rate is divided down by `divisor` and the output is shifted by `offsetTicks` ticks. Different offsets let rate groups with the same divisor run on different ticks.
 * A `divisor` of `0` disables the output port; it is never called. This is the default for an entry that is not set.
-* The `offset` must be `0` or less than the `divisor`; `configure()` asserts otherwise because such a port would never be called.
+* The `offsetTicks` must be `0` or less than the `divisor`; `configure()` asserts otherwise because such a port would never be called.
 * The tick counter rolls over at the least common multiple (LCM) of all non-zero divisors, so every port keeps its cadence across the rollover. `configure()` asserts if this value would overflow.
 
 The implementation will be ISR compliant (RGD-002) by avoiding the following:
