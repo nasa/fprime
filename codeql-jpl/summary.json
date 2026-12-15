@@ -7,6 +7,6 @@
   },
   "worst": "error",
   "tier": "bronze",
-  "dismissed": 97,
+  "dismissed": 96,
   "label": "Static Analysis (JPL) [CodeQL]"
 }
