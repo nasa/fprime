@@ -20,6 +20,25 @@ TEST(OffNominal, BufferTooLargeForRecordSize) {
     Svc::Testers::procRequest.testState.test_oversized_buffer();
 }
 
+TEST(Nominal, OversizedBackingBufferIgnoresTrailingPoolBytes) {
+    REQUIREMENT("SVC-DPCOMPRESSPROC-001");
+    REQUIREMENT("SVC-DPCOMPRESSPROC-003");
+    const FwSizeStoreType chunk_size = 512;
+    std::vector<Svc::AbstractState::Chunk> chunks = {
+        Svc::AbstractState::Chunk(Svc::AbstractState::COMPRESSED, 0xA5),
+        Svc::AbstractState::Chunk(Svc::AbstractState::UNCOMPRESSED, 0x55),
+    };
+
+    Fw::Buffer exact_buf = Svc::Testers::procRequest.testState.abstractState.build_compress_buffer(chunk_size, chunks);
+    const FwSizeType extra_pool_slack = 1024;
+    std::vector<U8> pool_backing(exact_buf.getSize() + extra_pool_slack, 0xAA);
+    memcpy(pool_backing.data(), exact_buf.getData(), exact_buf.getSize());
+    delete[] exact_buf.getData();
+
+    Fw::Buffer oversized_buf(pool_backing.data(), pool_backing.size());
+    Svc::Testers::procRequest.testState.test_chunks_helper(chunk_size, chunks, oversized_buf);
+}
+
 TEST(Nominal, Compressible) {
     REQUIREMENT("SVC-DPCOMPRESSPROC-001");
     REQUIREMENT("SVC-DPCOMPRESSPROC-003");
