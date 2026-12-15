@@ -187,7 +187,7 @@ sequenceDiagram
 | Documented | Observed |
 |---|---|
 | `DpBytes` and `DpRecords`: bytes and records written | The byte count adds the serialized `SignalInfo` size per record (record ID not included) and both counters advance even when the record did not fit; the counters are reset before the telemetry is written, so both channels read 0 when a product completes |
-| `Dp` starts a data product | An accepted `Dp` command while a product is in progress resets the record count and target; the current container is replaced without being sent once the new one is obtained (at the command for `IMMEDIATE`, on arrival for `ASYNC`). A failed `IMMEDIATE` request leaves the current container in use, and a failed `ASYNC` request abandons it without sending |
+| `Dp` starts a data product | A `Dp` command accepted while a product is in progress does not send that product first: it resets the record count and target, and the container in use can be replaced or abandoned without being sent |
 
 ## 8. Tests
 
