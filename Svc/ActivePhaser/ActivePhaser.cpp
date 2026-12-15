@@ -21,7 +21,7 @@ namespace Svc {
 
 ActivePhaser ::ActivePhaser(const char* const compName)
     : ActivePhaserComponentBase(compName),
-      m_cycle(0),
+      m_cycle_ticks(0),
       m_ticks(0xFFFFFFFF),
       m_ticks_rollover(1),  // Start at 1. Will be multiplied by each context to find some common multiple.
       m_last_start_ticks(0),
@@ -38,11 +38,11 @@ void ActivePhaser ::init(const FwSizeType queueDepth, const FwIndexType instance
 
 void ActivePhaser ::configure(U32 cycle_ticks) {
     FW_ASSERT(cycle_ticks != 0);
-    m_cycle = cycle_ticks;
+    m_cycle_ticks = cycle_ticks;
 }
 
 void ActivePhaser ::register_phased(FwIndexType port, U32 length_ticks, U32 start_ticks, U32 userContext) {
-    FW_ASSERT(m_cycle != 0);
+    FW_ASSERT(m_cycle_ticks != 0);
     FW_ASSERT(m_state.used < MAX_CHILDREN, static_cast<FwAssertArgType>(m_state.used),
               static_cast<FwAssertArgType>(MAX_CHILDREN));
     // Additional checks when there are previous entries
@@ -65,11 +65,12 @@ void ActivePhaser ::register_phased(FwIndexType port, U32 length_ticks, U32 star
     // Check assertions on the ports
     FW_ASSERT(port < getNum_PhaserMemberOut_OutputPorts(), static_cast<FwAssertArgType>(port));
     FW_ASSERT(isConnected_PhaserMemberOut_OutputPort(port), static_cast<FwAssertArgType>(port));
-    FW_ASSERT(length_ticks <= m_cycle, static_cast<FwAssertArgType>(length_ticks),
-              static_cast<FwAssertArgType>(m_cycle));
-    FW_ASSERT(start_ticks <= m_cycle - length_ticks, static_cast<FwAssertArgType>(start_ticks),
-              static_cast<FwAssertArgType>(length_ticks), static_cast<FwAssertArgType>(m_cycle));
-    FW_ASSERT(userContext > m_cycle, static_cast<FwAssertArgType>(userContext), static_cast<FwAssertArgType>(m_cycle));
+    FW_ASSERT(length_ticks <= m_cycle_ticks, static_cast<FwAssertArgType>(length_ticks),
+              static_cast<FwAssertArgType>(m_cycle_ticks));
+    FW_ASSERT(start_ticks <= m_cycle_ticks - length_ticks, static_cast<FwAssertArgType>(start_ticks),
+              static_cast<FwAssertArgType>(length_ticks), static_cast<FwAssertArgType>(m_cycle_ticks));
+    FW_ASSERT(userContext > m_cycle_ticks, static_cast<FwAssertArgType>(userContext),
+              static_cast<FwAssertArgType>(m_cycle_ticks));
 
     entry.port = port;
     entry.start_ticks = start_ticks;
@@ -79,8 +80,8 @@ void ActivePhaser ::register_phased(FwIndexType port, U32 length_ticks, U32 star
     // If a value is given to userContext, the context type becomes COUNT, and
     // entry.context represents the ratio between userContext and the phaser cycle.
     // userContext must be greater than the phaser cycle.
-    // Example: If userContext == 2000 and m_cycle == 100, then entry.context == 20 while contextType == COUNT.
-    entry.context = (userContext != DONT_CARE) ? userContext / m_cycle : getNextContext(port);
+    // Example: If userContext == 2000 and m_cycle_ticks == 100, then entry.context == 20 while contextType == COUNT.
+    entry.context = (userContext != DONT_CARE) ? userContext / m_cycle_ticks : getNextContext(port);
     // Update some common multiple of all contexts
     if (userContext != DONT_CARE) {
         // Check for overflow before multiply
@@ -118,7 +119,7 @@ void ActivePhaser ::Tick_internalInterfaceHandler() {
     m_lock.unLock();
 
     // If the cycle is over, wait for the cycle to end before restarting
-    if ((this->timeInCycle(full_ticks) >= m_cycle) && (m_state.current == m_state.used)) {
+    if ((this->timeInCycle(full_ticks) >= m_cycle_ticks) && (m_state.current == m_state.used)) {
         m_last_cycle_ticks = full_ticks;
         // Increment cycle count modulo some common factor of all contexts
         FW_ASSERT(m_ticks_rollover != 0);
@@ -141,17 +142,17 @@ ActivePhaser::FinishStatus ActivePhaser ::finishChild(U32 full_ticks) {
     // Now the task can be marked as done and the next task
     // can be launched.
     PhaserStateEntry& entry = m_state.entries[(m_state.current % m_state.used)];
-    const U32 execution_time = full_ticks - m_last_start_ticks;
-    const U32 expected_time = entry.length_ticks;
+    const U32 execution_ticks = full_ticks - m_last_start_ticks;
+    const U32 expected_ticks = entry.length_ticks;
 
     // Mark entry as done
     entry.started = false;
     // Increment the current task index if it has not reached used, i.e., the max index registered.
     m_state.current = (m_state.current == m_state.used) ? m_state.used : (m_state.current + 1);
     // Check for overrun in timing. If a deadline violation is detected report this child as LATE
-    if (execution_time > expected_time) {
+    if (execution_ticks > expected_ticks) {
         this->log_WARNING_HI_MissedDeadline(entry.port, entry.start_ticks, entry.length_ticks,
-                                            (execution_time - expected_time));
+                                            (execution_ticks - expected_ticks));
         return ActivePhaser::FinishStatus::LATE;
     }
     // If no overrun, proceed with the next child task.
