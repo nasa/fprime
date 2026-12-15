@@ -89,6 +89,7 @@ class LinuxSpiDriverComponentImpl final : public LinuxSpiDriverComponentBase {
                               Fw::Buffer& WriteBuffer,
                               Fw::Buffer& readBuffer);
 
+    // NOLINTNEXTLINE(fprime-basic-int-types): API compliance, POSIX defines file descriptors as int
     int m_fd;
     FwIndexType m_device;
     FwIndexType m_select;
