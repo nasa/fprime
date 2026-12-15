@@ -9,10 +9,10 @@ Svc/WasmSequencer/WasmSequencer.hpp            7       7   100%
 Svc/WasmSequencer/WasmSequencerController.cpp
                                              307     298    97%   268,272,299-300,376-377,662,664-665
 Svc/WasmSequencer/WasmSequencerHelpers.cpp
-                                             271     260    95%   38,44,68,83,256-258,338,365,429-430
+                                             272     261    96%   38,44,68,85,256-258,338,365,429-430
 Svc/WasmSequencer/WasmSequencerHost.cpp      254     254   100%
 Svc/WasmSequencer/WasmSequencerInterpreter.cpp
                                              448     426    95%   57,88-90,205,207-208,238-240,523-525,600-602,613,635-636,656-658
 ------------------------------------------------------------------------------
-TOTAL                                       1633    1578    96%
+TOTAL                                       1634    1579    96%
 ------------------------------------------------------------------------------

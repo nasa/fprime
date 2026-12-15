@@ -30,7 +30,7 @@ Drv/LinuxSpiDriver/LinuxSpiDriverComponentImplCommon.cpp
 Drv/Ports/DataTypes/DataBuffer.cpp            18      18   100%
 Drv/PosixUartDriver/PosixUartDriver.cpp      238     189    79%   98-103,111-116,123-128,201-203,210-215,244-246,252-257,260-265,281-286,333
 Drv/TcpClient/TcpClientComponentImpl.cpp      41      33    80%   56,77-79,83-85,88
-Drv/TcpServer/TcpServerComponentImpl.cpp      74      63    85%   62,104-106,129-131,135-137,140
+Drv/TcpServer/TcpServerComponentImpl.cpp      76      65    85%   62,104-106,131-133,137-139,142
 Drv/Udp/UdpComponentImpl.cpp                  48      44    91%   85-87,99
 Fw/Buffer/Buffer.cpp                         150     150   100%
 Fw/Cmd/CmdPacket.cpp                          24      21    87%   21,23-24
@@ -161,7 +161,7 @@ Os/Generic/PriorityMemQueue.cpp              352     319    90%   79-80,110-111,
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
 Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
-Os/Generic/Types/AtomicQueue.cpp             169     157    92%   21-26,28,250-251,255,320,348
+Os/Generic/Types/AtomicQueue.cpp             169     156    92%   21-26,28,250-251,255,320,345,348
 Os/Generic/Types/AtomicQueue.hpp               4       4   100%
 Os/Generic/Types/MaxHeap.cpp                 107     107   100%
 Os/Interfaces/ConditionVariableInterface.hpp
@@ -317,7 +317,7 @@ Svc/Ccsds/SpacePacketFramer/SpacePacketFramer.cpp
 Svc/Ccsds/TcDeframer/TcDeframer.cpp           62      62   100%
 Svc/Ccsds/TestUtils/main.cpp                   2       2   100%
 Svc/Ccsds/TestUtils/TestUtils.cpp             15      15   100%
-Svc/Ccsds/TmFramer/TmFramer.cpp               45      45   100%
+Svc/Ccsds/TmFramer/TmFramer.cpp               50      50   100%
 Svc/Ccsds/Utils/CRC16.hpp                     10      10   100%
 Svc/Ccsds/Utils/IdlePacket.cpp                13      13   100%
 Svc/Ccsds/Utils/SdlsAuthMask.hpp              12      12   100%
@@ -343,7 +343,7 @@ Svc/DpCatalog/DpCatalog.cpp                  798     768    96%   139-141,190-19
 Svc/DpCatalog/DpCatalog.hpp                    1       1   100%
 Svc/DpCompressProc/DpCompressProc.cpp        175     155    88%   54,67-68,79-81,88,95,212-214,218,322-324,360-362,404-405
 Svc/DpManager/DpManager.cpp                   49      45    91%   63-65,104
-Svc/DpWriter/DpWriter.cpp                    136     133    97%   126-128
+Svc/DpWriter/DpWriter.cpp                    174     171    98%   126-128
 Svc/DpZLibCompressor/DpZLibCompressor.cpp
                                               79      74    93%   104-106,127-128
 Svc/DpZLibCompressor/DpZLibCompressor.hpp
@@ -416,7 +416,7 @@ Svc/WasmSequencer/WasmSequencer.hpp            7       7   100%
 Svc/WasmSequencer/WasmSequencerController.cpp
                                              307     298    97%   268,272,299-300,376-377,662,664-665
 Svc/WasmSequencer/WasmSequencerHelpers.cpp
-                                             271     260    95%   38,44,68,83,256-258,338,365,429-430
+                                             272     261    96%   38,44,68,85,256-258,338,365,429-430
 Svc/WasmSequencer/WasmSequencerHost.cpp      254     254   100%
 Svc/WasmSequencer/WasmSequencerInterpreter.cpp
                                              448     426    95%   57,88-90,205,207-208,238-240,523-525,600-602,613,635-636,656-658
@@ -433,5 +433,5 @@ Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      27147   25070    92%
+TOTAL                                      27193   25115    92%
 ------------------------------------------------------------------------------
