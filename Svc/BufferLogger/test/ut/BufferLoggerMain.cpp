@@ -37,6 +37,13 @@ TEST(TestErrors, LogFileValidation) {
     tester.LogFileValidation();
 }
 
+TEST(TestErrors, PathTraversalAndInvalidBuffer) {
+    REQUIREMENT("SVC-BUFFERLOGGER-001");
+    REQUIREMENT("SVC-BUFFERLOGGER-008");
+    Svc::Errors::BufferLoggerTester tester(false);
+    tester.PathTraversalAndInvalidBuffer();
+}
+
 // ----------------------------------------------------------------------
 // Test Logging
 // ----------------------------------------------------------------------

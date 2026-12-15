@@ -21,6 +21,7 @@ namespace Errors {
 
 class BufferLoggerTester : public Svc::BufferLoggerTester {
   public:
+    using Svc::BufferLoggerTester::BufferLoggerTester;
     // ----------------------------------------------------------------------
     // Tests
     // ----------------------------------------------------------------------
@@ -33,6 +34,9 @@ class BufferLoggerTester : public Svc::BufferLoggerTester {
 
     //! Log file validation error
     void LogFileValidation();
+
+    //! Reject path traversal in BL_OpenFile and ignore invalid Fw::Buffer inputs
+    void PathTraversalAndInvalidBuffer();
 };
 
 }  // namespace Errors

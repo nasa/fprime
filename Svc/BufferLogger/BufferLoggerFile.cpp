@@ -117,6 +117,10 @@ void BufferLogger::File ::open() {
         this->m_bufferLogger.log_WARNING_HI_BL_LogFileNameError(static_cast<Fw::StringFormatStatus::T>(formatStatus));
         return;
     }
+    if (this->m_name.length() > static_cast<FwSizeType>(FileNameStringSize)) {
+        this->m_bufferLogger.log_WARNING_HI_BL_LogFileNameError(Fw::StringFormatStatus::OVERFLOWED);
+        return;
+    }
 
     const Os::File::Status status =
         this->m_osFile.open(this->m_name.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE);
