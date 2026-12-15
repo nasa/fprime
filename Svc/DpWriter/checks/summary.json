@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-14T21:10:51Z",
+  "generated_at": "2026-12-15T21:10:23Z",
   "ref": "devel",
-  "commit": "4558a6e30c85b8c7600483babd301c6a3a1ea26f",
+  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
   "passed": 3,
   "failed": 8,
   "skipped": 5,
@@ -23,7 +23,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/DpWriter",
       "status": "pass",
       "failures": [],
-      "detail": "1 command(s) checked"
+      "detail": "5 command(s) checked"
     },
     {
       "id": "D3",
@@ -57,9 +57,11 @@
         "requirement 'SVC-DPWRITER-005' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:36) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'SVC-DPWRITER-006' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:37) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
         "requirement 'SVC-DPWRITER-007' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:38) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'SVC-DPWRITER-008' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:39) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
+        "requirement 'SVC-DPWRITER-008' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:39) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPWRITER-010' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:41) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
+        "requirement 'SVC-DPWRITER-011' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:42) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
       ],
-      "detail": "8 requirement(s) checked"
+      "detail": "11 requirement(s) checked"
     },
     {
       "id": "I1",
@@ -91,9 +93,13 @@
       "module": "/home/runner/work/fprime/fprime/Svc/DpWriter",
       "status": "fail",
       "failures": [
-        "command 'CLEAR_EVENT_THROTTLE' has no requirement referencing it (add a requirement mentioning 'CLEAR_EVENT_THROTTLE')"
+        "command 'CLEAR_EVENT_THROTTLE' has no requirement referencing it (add a requirement mentioning 'CLEAR_EVENT_THROTTLE')",
+        "command 'SET_PROC_OVERRIDE_STATE' has no requirement referencing it (add a requirement mentioning 'SET_PROC_OVERRIDE_STATE')",
+        "command 'ADD_PROC_OVERRIDE' has no requirement referencing it (add a requirement mentioning 'ADD_PROC_OVERRIDE')",
+        "command 'REMOVE_PROC_OVERRIDE' has no requirement referencing it (add a requirement mentioning 'REMOVE_PROC_OVERRIDE')",
+        "command 'SET_PROC_OVERRIDE_MASK' has no requirement referencing it (add a requirement mentioning 'SET_PROC_OVERRIDE_MASK')"
       ],
-      "detail": "1 command(s) traced against 8 requirement(s)"
+      "detail": "5 command(s) traced against 11 requirement(s)"
     },
     {
       "id": "R2",
@@ -106,9 +112,11 @@
         "telemetry channel 'NumBytesWritten' has no requirement referencing it (add a requirement mentioning 'NumBytesWritten')",
         "telemetry channel 'NumSuccessfulWrites' has no requirement referencing it (add a requirement mentioning 'NumSuccessfulWrites')",
         "telemetry channel 'NumFailedWrites' has no requirement referencing it (add a requirement mentioning 'NumFailedWrites')",
-        "telemetry channel 'NumErrors' has no requirement referencing it (add a requirement mentioning 'NumErrors')"
+        "telemetry channel 'NumErrors' has no requirement referencing it (add a requirement mentioning 'NumErrors')",
+        "telemetry channel 'ProcOverrideState' has no requirement referencing it (add a requirement mentioning 'ProcOverrideState')",
+        "telemetry channel 'ProcOverrideMask' has no requirement referencing it (add a requirement mentioning 'ProcOverrideMask')"
       ],
-      "detail": "5 telemetry channel(s) traced against 8 requirement(s)"
+      "detail": "7 telemetry channel(s) traced against 11 requirement(s)"
     },
     {
       "id": "R3",
@@ -124,9 +132,12 @@
         "event 'FileNameFormatError' has no requirement referencing it (add a requirement mentioning 'FileNameFormatError')",
         "event 'FileOpenError' has no requirement referencing it (add a requirement mentioning 'FileOpenError')",
         "event 'FileWriteError' has no requirement referencing it (add a requirement mentioning 'FileWriteError')",
+        "event 'ProcOverrideStateSet' has no requirement referencing it (add a requirement mentioning 'ProcOverrideStateSet')",
+        "event 'ProcOverrideMaskSet' has no requirement referencing it (add a requirement mentioning 'ProcOverrideMaskSet')",
+        "event 'ProcOverrideInvalid' has no requirement referencing it (add a requirement mentioning 'ProcOverrideInvalid')",
         "event 'FileWritten' has no requirement referencing it (add a requirement mentioning 'FileWritten')"
       ],
-      "detail": "8 event(s) traced against 8 requirement(s)"
+      "detail": "11 event(s) traced against 11 requirement(s)"
     },
     {
       "id": "R4",
@@ -157,7 +168,7 @@
         "port 'procBufferSendOut' has no requirement referencing it (add a requirement mentioning 'procBufferSendOut')",
         "port 'dpWrittenOut' has no requirement referencing it (add a requirement mentioning 'dpWrittenOut')"
       ],
-      "detail": "5 port(s) traced against 8 requirement(s)"
+      "detail": "5 port(s) traced against 11 requirement(s)"
     },
     {
       "id": "R7",
@@ -173,9 +184,12 @@
         "requirement 'SVC-DPWRITER-005' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:36) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-DPWRITER-006' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:37) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-DPWRITER-007' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:38) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'SVC-DPWRITER-008' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'SVC-DPWRITER-008' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPWRITER-009' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPWRITER-010' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-DPWRITER-011' (/home/runner/work/fprime/fprime/Svc/DpWriter/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "8 requirement(s) checked"
+      "detail": "11 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -184,7 +198,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/DpWriter",
       "status": "pass",
       "failures": [],
-      "detail": "8 requirement(s) checked"
+      "detail": "11 requirement(s) checked"
     },
     {
       "id": "U3",

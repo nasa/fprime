@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "generated_at": "2026-12-15T21:09:06Z",
+  "generated_at": "2026-12-15T21:10:26Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -7448,7 +7448,7 @@
         "report": "Svc/Ccsds/TmFramer/checks/index.html"
       },
       "sdd": {
-        "tier": "silver",
+        "tier": "platinum",
         "has_sdd": true,
         "report": "Svc/Ccsds/TmFramer/sdd/index.html"
       },
@@ -7458,7 +7458,7 @@
         "int": "platinum",
         "codeql": "silver",
         "checks": "platinum",
-        "sdd": "silver"
+        "sdd": "platinum"
       }
     },
     {
