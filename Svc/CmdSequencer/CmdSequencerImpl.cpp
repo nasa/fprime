@@ -33,7 +33,7 @@ CmdSequencerComponentImpl::CmdSequencerComponentImpl(const char* name)
       m_executedCount(0),
       m_totalExecutedCount(0),
       m_sequencesCompletedCount(0),
-      m_timeout(0),
+      m_timeoutSeconds(0),
       m_blockState(Svc::BlockState::NO_BLOCK),
       m_opCode(0),
       m_cmdSeq(0),
@@ -41,8 +41,8 @@ CmdSequencerComponentImpl::CmdSequencerComponentImpl(const char* name)
       m_sandboxDir(),
       m_sandboxConfigured(false) {}
 
-void CmdSequencerComponentImpl::setTimeout(const U32 timeout) {
-    this->m_timeout = timeout;
+void CmdSequencerComponentImpl::setTimeout(const U32 seconds) {
+    this->m_timeoutSeconds = seconds;
 }
 
 void CmdSequencerComponentImpl ::setSequenceFormat(Sequence& sequence) {
@@ -562,9 +562,9 @@ void CmdSequencerComponentImpl ::pingIn_handler(FwIndexType portNum, /*!< The po
 
 void CmdSequencerComponentImpl ::setCmdTimeout(const Fw::Time& currentTime) {
     // start timeout timer if enabled and not in step mode
-    if ((this->m_timeout > 0) and (AUTO == this->m_stepMode)) {
+    if ((this->m_timeoutSeconds > 0) and (AUTO == this->m_stepMode)) {
         Fw::Time expTime = currentTime;
-        expTime.add(this->m_timeout, 0);
+        expTime.add(this->m_timeoutSeconds, 0);
         this->m_cmdTimeoutTimer.set(expTime);
     }
 }

@@ -16,6 +16,7 @@
 #include <limits>
 #include <thread>
 #include "Fw/FPrimeBasicTypes.hpp"
+#include "Fw/Test/UnitTest.hpp"
 #include "Fw/Types/String.hpp"
 #include "Os/Generic/LocklessPriorityQueue.hpp"
 #include "Os/Queue.hpp"
@@ -221,6 +222,7 @@ void run_concurrent(const ConcurrentConfig& cfg) {
 // High-thread-count stress: 8 producers, 8 consumers, 40k messages through a 32-slot queue.
 // Repeated multiple iterations to exercise different scheduling orders.
 TEST(TsanStress, HighThreadConcurrent) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr U32 ITERATIONS = 20;
     const ConcurrentConfig cfg{32, 8, 8, 5000, 0, priority_mod8, false};
     for (U32 iter = 0; iter < ITERATIONS; iter++) {
@@ -230,6 +232,7 @@ TEST(TsanStress, HighThreadConcurrent) {
 
 // Extreme contention: many threads fighting over a tiny queue.
 TEST(TsanStress, TinyQueueHighContention) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr U32 ITERATIONS = 50;
     const ConcurrentConfig cfg{4, 8, 8, 500, 0, priority_mod8, false};
     for (U32 iter = 0; iter < ITERATIONS; iter++) {
@@ -239,6 +242,7 @@ TEST(TsanStress, TinyQueueHighContention) {
 
 // Asymmetric: many producers, few consumers -- queue spends time near FULL.
 TEST(TsanStress, ManyProducersFewConsumers) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr U32 ITERATIONS = 20;
     const ConcurrentConfig cfg{16, 12, 2, 1000, 0, priority_mod8, false};
     for (U32 iter = 0; iter < ITERATIONS; iter++) {
@@ -248,6 +252,7 @@ TEST(TsanStress, ManyProducersFewConsumers) {
 
 // Asymmetric: few producers, many consumers -- queue spends time near EMPTY.
 TEST(TsanStress, FewProducersManyConsumers) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr U32 ITERATIONS = 20;
     const ConcurrentConfig cfg{16, 2, 12, 5000, 0, priority_mod8, false};
     for (U32 iter = 0; iter < ITERATIONS; iter++) {
@@ -262,6 +267,7 @@ TEST(TsanStress, FewProducersManyConsumers) {
 // Depth-1 queue: maximum contention per slot. Every send/receive pair must
 // race for the single slot, exercising the CAS retry logic at its tightest.
 TEST(Adversarial, DepthOnePingPong) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr U32 ITERATIONS = 50;
     const ConcurrentConfig cfg{1, 4, 4, 500, 0, priority_mod8, false};
     for (U32 iter = 0; iter < ITERATIONS; iter++) {
@@ -272,6 +278,7 @@ TEST(Adversarial, DepthOnePingPong) {
 // Full-queue storm: pre-fill the queue, then unleash many producers (all get FULL)
 // while consumers drain. Verifies no message is lost during the transition.
 TEST(Adversarial, FullQueueStorm) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     const ConcurrentConfig cfg{16, 8, 8, 2000, 16, nullptr, false};
     run_concurrent(cfg);
 }
@@ -279,6 +286,7 @@ TEST(Adversarial, FullQueueStorm) {
 // Single-slot ping-pong: one producer, one consumer, depth=1. The tightest
 // possible producer-consumer handoff through the atomic state machine.
 TEST(Adversarial, SingleSlotPingPong) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr FwSizeType DEPTH = 1;
     constexpr U32 MESSAGES = 50000;
 
@@ -328,12 +336,14 @@ TEST(Adversarial, SingleSlotPingPong) {
 // before any consumer starts, so the mark must equal DEPTH; the count invariant (increment
 // before READY, decrement before FREE) guarantees it can never exceed DEPTH.
 TEST(Adversarial, HighWaterMarkAccuracy) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     const ConcurrentConfig cfg{16, 8, 1, 2000, 16, nullptr, true};
     run_concurrent(cfg);
 }
 
 // Deterministic high-water mark: send 3, drain, send 1 -- the mark must be exactly 3.
 TEST(Adversarial, HighWaterMarkIntermediate) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-006");
     QueueUnderTest queue;
     Fw::String name("high-mark-intermediate");
     ASSERT_EQ(queue.create(0, name, 8, sizeof(U32)), Os::QueueInterface::Status::OP_OK);
@@ -360,6 +370,7 @@ TEST(Adversarial, HighWaterMarkIntermediate) {
 // Blocking-path stress: producers use BLOCKING sends into a small queue while consumers use
 // BLOCKING receives, exercising the backoff/delay control flow under TSan.
 TEST(Adversarial, BlockingPathStress) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     static constexpr FwSizeType DEPTH = 4;
     static constexpr U32 THREADS = 4;
     static constexpr U32 MESSAGES_PER_PRODUCER = 1000;
@@ -420,6 +431,7 @@ TEST(Adversarial, BlockingPathStress) {
 // a teardown + create cycle. Tests internal state cleanup. Each
 // run_concurrent invocation performs a full create/use/teardown cycle.
 TEST(Adversarial, CreateTeardownRecreate) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-001");
     constexpr U32 CYCLES = 5;
     const ConcurrentConfig cfg{8, 4, 4, 250, 0, nullptr, false};
     for (U32 cycle = 0; cycle < CYCLES; cycle++) {
@@ -431,6 +443,7 @@ TEST(Adversarial, CreateTeardownRecreate) {
 // LocklessPriorityQueue::isCandidatePreferred, handles wrap-around of the
 // sequence counter correctly for equal-priority messages.
 TEST(Adversarial, SequenceWrapComparison) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
     // At equal priority, the candidate is preferred exactly when it is "older"
     // (smaller in the wrap-aware modular ordering) than the current best.
     const U32 topBit = static_cast<U32>(1) << (std::numeric_limits<U32>::digits - 1);
@@ -468,6 +481,8 @@ TEST(Adversarial, SequenceWrapComparison) {
 // per-priority distribution; the deterministic phase verifies strict
 // highest-priority-first selection with FIFO tie-breaking.
 TEST(Adversarial, MixedPriorityContention) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     constexpr FwSizeType DEPTH = 32;
     constexpr U32 NUM_PRIORITIES = MAX_PRIORITIES;
 
@@ -516,6 +531,7 @@ TEST(Adversarial, MixedPriorityContention) {
 // then teardown() is called immediately (by the harness, right after the
 // joins). Verifies no use-after-free.
 TEST(Adversarial, RapidDrainThenTeardown) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-005");
     const ConcurrentConfig cfg{64, 1, 8, 9936, 64, nullptr, false};
     run_concurrent(cfg);
 }
@@ -528,6 +544,7 @@ TEST(Adversarial, RapidDrainThenTeardown) {
 // selects the highest priority available at its claim instant. The combined
 // per-priority counts must also match the batch exactly.
 TEST(Adversarial, BatchedPriorityDrain) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
     constexpr FwSizeType DEPTH = 32;
     constexpr U32 CONSUMERS = 4;
     constexpr U32 BATCHES = 200;

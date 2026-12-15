@@ -31,7 +31,7 @@ F Prime provides components implementing the Consultative Committee for Space Da
 The Space Packet layer provides application-level packet framing per CCSDS 133.0-B-2:
 
 - **Space Packet Framer** — Constructs CCSDS Space Packets from user data. Each packet is assigned an Application Process Identifier (APID) and a sequence count for tracking.
-- **Space Packet Deframer** — Extracts and validates received Space Packets, verifying the packet structure and sequence counts to detect dropped or out-of-order packets.
+- **Space Packet Deframer** — Extracts and validates received Space Packets, verifying the packet structure and, when a sequence count validator such as the APID Manager is connected, sequence counts to detect dropped or out-of-order packets.
 
 ### APID Management
 

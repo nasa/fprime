@@ -14,6 +14,9 @@
 #include <Svc/Ccsds/CfdpManager/Engine.hpp>
 #include <Svc/Ccsds/CfdpManager/Types/PduBase.hpp>
 #include <Svc/Ccsds/CfdpManager/Types/Types.hpp>
+#include <set>
+#include <vector>
+#include "TestUtils/RuleBasedTesting.hpp"
 
 namespace Svc {
 namespace Ccsds {
@@ -441,8 +444,70 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 2 RX CRC verification of a file shorter than the declared size
     void testClass2RxCrcShortFile();
 
+    //! Test Class 2 RX NAK PDUs with an RX chunk list larger than NakMaxSegments
+    void testClass2RxChunkListAboveNakMaxSegments();
+
     //! Test Class 2 RX handling of a zero-length FileData segment (GHSA-mh5x-2m6h-8267)
     void testClass2RxZeroLengthFileData();
+
+    //! Class 2 RX: EOF (cancel) is answered with ACK(EOF) then FIN, and ACK(FIN) closes the transaction (#6376)
+    void testClass2RxEofCancelSendsFin();
+
+    //! Class 2 RX: the FIN for EOF (cancel) is retransmitted by the ACK timer when ACK(FIN) is missing (#6376)
+    void testClass2RxEofCancelFinRetransmit();
+
+    //! Class 2 RX: EOF (cancel) after NAK retries still gets a full FIN retry budget (#6376)
+    void testClass2RxEofCancelAfterNakRetries();
+
+    //! Class 2 RX: EOF (cancel) while a NAK is requested but not yet sent; the NAK is dropped (#6376)
+    void testClass2RxEofCancelWithNakPending();
+
+    //! Class 2 RX: the FIN for EOF (cancel) reports an error recorded before the EOF (#6376)
+    void testClass2RxEofCancelKeepsEarlierError();
+
+    // Receptions that do not complete (CfdpManagerRxDisposalTests.cpp)
+
+    //! Test Class 1 RX checksum mismatch is reported failed and the file removed
+    void testClass1RxChecksumMismatchRemovesFile();
+
+    //! Test Class 1 RX EOF size mismatch is reported failed and the file removed
+    void testClass1RxSizeMismatchRemovesFile();
+
+    //! Test Class 2 RX checksum mismatch is reported failed and the file removed
+    void testClass2RxChecksumMismatchRemovesFile();
+
+    //! Test Class 1 RX inactivity timeout is reported failed and the file removed
+    void testClass1RxInactivityRemovesFile();
+
+    //! Test Class 2 RX that stops receiving data is reported failed and the file removed
+    void testClass2RxStalledRemovesFile();
+
+    //! Test Class 2 RX that never receives metadata removes its temporary file
+    void testClass2RxWithoutMetadataRemovesTempFile();
+
+    // ChannelConfig.rx_keep_incomplete: retain (default) and discard, for each way a reception fails
+    void testClass1RxChecksumMismatchRetainsFile();
+    void testClass1RxInactivityRetainsFile();
+    void testClass2RxStalledRetainsFile();
+    void testClass2RxWithoutMetadataRetainsTempFile();
+    void testClass1RxVerifiedFileKeptWhenDiscarding();
+    void testClass1RxFileCreateFailureReportsFailed();
+    void testClass1RxMalformedFileDataRemovesFile();
+    void testClass1RxMalformedFileDataRetainsFile();
+    void testClass1RxMalformedEofRemovesFile();
+    void testClass1RxMalformedEofRetainsFile();
+    void testClass2RxLateMetadataEofSizeMismatchRemovesOnlyTempFile();
+    void testClass2RxLateMetadataEofSizeMismatchRetainsTempFile();
+    void testClass2RxLateMetadataDataPastSizeRemovesOnlyTempFile();
+    void testClass2RxMoveFailedRemovesTempFile();
+    void testClass2RxMoveFailedRetainsTempFile();
+    void testClass2RxReopenAfterMoveFailedRemovesFile();
+    void testClass2RxReopenAfterMoveFailedRetainsFile();
+    void testClass2RxCrcReopenFailedRemovesFile();
+    void testClass2RxCrcReopenFailedRetainsFile();
+    void testClass1RxAbandonRemovesFile();
+    void testClass2RxAbandonRemovesFile();
+    void testClass2RxAbandonRetainsFile();
 
     //! Test multiple transactions in series
     void testMultipleTransactionsInSeries();
@@ -666,6 +731,7 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     // Buffer Management Events
     void testBuffersExhaustedEvent();
+    void testBuffersExhaustedThrottle();
     void testChunklistUnavailableEvent();
 
     // Receive directory (rx_dir)
@@ -698,6 +764,11 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void testFailKeepFileMoveEvent();
     void testFailPduSerializationEvent();
     void testFailPollFileMoveEvent();
+    void testKeepFileMoveToDirectory();
+    void testPollFileMoveToDirectory();
+    void testKeepFileMoveOverlongPath();
+    //! Set move_dir/fail_dir (and nominal defaults) on a channel via PRM_SET
+    void setKeepDirectoryParams(U8 channelId, const char* moveDir, const char* failDir);
     void testFileDataSegmentMetadataEvent();
 
     // RX Error Events
@@ -853,6 +924,48 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
         Transaction* txn;
     };
 
+    //! Run scheduler cycles until the transaction is recycled, failing if it is not within maxCycles
+    void runRxUntilRecycled(U8 channelId, TransactionSeq transactionSeq, U32 maxCycles);
+
+    //! Upper bound on the cycles an RX transaction can take to be recycled with the current parameters
+    U32 rxRecycleCycleBudget(U8 channelId);
+
+    //! Expect exactly one RX failure event with the given status, no completion, and no file at path
+    void expectRxFailedAndRemoved(TxnStatus expectedStatus, const char* path);
+
+    //! Expect exactly one RX failure event with the given status, no completion, and the file still at path
+    void expectRxFailedAndRetained(TxnStatus expectedStatus, const char* path);
+
+    //! Expect a failed reception whose file was retained (KEEP) or removed (DELETE)
+    void expectRxFailedAndDisposed(Cfdp::Keep::T keep, TxnStatus expectedStatus, const char* path);
+
+    //! Set ChannelConfig.rx_keep_incomplete for a channel
+    void setRxKeepIncomplete(U8 channelId, Cfdp::Keep::T keep);
+
+    //! Send part of a file, then go quiet until the reception is given up
+    void runRxInactivityCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 2 file data with no Metadata PDU, left until the reception is given up
+    void runRxWithoutMetadataCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 1 reception ended by a File Data (or EOF) PDU that fails to deserialize
+    void runClass1RxMalformedPduCase(bool malformedEof, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Ways a Class 2 reception fails on a late Metadata PDU while its data is in the temporary file
+    enum class LateMetadataFailure { EOF_SIZE_MISMATCH, DATA_PAST_SIZE, MOVE_FAILED };
+
+    //! Class 2 reception that fails on a late Metadata PDU naming an existing file as destination
+    void runClass2RxLateMetadataCase(LateMetadataFailure failure, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 2 reception whose file cannot be reopened after the move to the destination
+    void runClass2RxReopenAfterMoveFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Class 2 reception whose file cannot be reopened for the checksum pass
+    void runClass2RxCrcReopenFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
+    //! Reception in progress ended by the AbandonTransaction command
+    void runRxAbandonCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
+
     //! Create test file and verify size matches expected
     void createAndVerifyTestFile(const char* filePath, FwSizeType expectedFileSize, FwSizeType& actualFileSize);
 
@@ -880,6 +993,39 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
                                 U8 channelId,
                                 TxnState expectedState,
                                 TransactionSetup& setup);
+
+    //! Start a Class 2 RX transaction and deliver only the first segment of the file
+    void startClass2RxWithPartialFile(const char* dstFile, U32 transactionSeq, TransactionSetup& setup);
+
+    //! Deliver EOF (cancel) and check the EOF-ACK and FIN are pending
+    void sendEofCancelAndExpectFinPending(TransactionSetup& setup, U32 transactionSeq);
+
+    //! Run one 1 Hz cycle and dispatch
+    void runOneCycle();
+
+    //! True if the PDU sent at pduIndex on dataOut has the given type
+    bool isSentPduType(FwIndexType pduIndex, Cfdp::PduTypeEnum::T pduType);
+
+    //! Run cycles while the transaction is in R2, counting sent PDUs of one type
+    //! @return number of PDUs of that type sent (stops at stopAtCount)
+    U32 runCyclesCountingSentPdus(TransactionSetup& setup,
+                                  Cfdp::PduTypeEnum::T pduType,
+                                  U32 maxCycles,
+                                  U32 stopAtCount);
+
+    //! Run one cycle and check it sends exactly the ACK(EOF) for EOF (cancel)
+    void expectNextCycleSendsEofAck(U32 transactionSeq);
+
+    //! Run one cycle and check it sends exactly the FIN for EOF (cancel), carrying the given condition code
+    void expectNextCycleSendsCancelFin(TransactionSetup& setup,
+                                       U32 transactionSeq,
+                                       Cfdp::ConditionCode expectedConditionCode);
+
+    //! Deliver ACK(FIN) and check the transaction closes as cancelled
+    void sendFinAckAndExpectClosed(TransactionSetup& setup, U32 transactionSeq);
+
+    //! Tick until the transaction leaves R2 and check the FIN was retransmitted up to the ACK limit, with no NAK
+    void expectFinRetransmittedUntilAckLimit(TransactionSetup& setup);
 
     //! Setup RX transaction via Metadata PDU and verify initial state
     void setupRxTransaction(const char* srcFile,
@@ -1013,6 +1159,219 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Flag to simulate buffer allocation failure for testing
     bool m_failBufferAllocation;
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules (group: Cfdp)
+    // ----------------------------------------------------------------------
+
+    //! Send a file without acknowledgment
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, SendClass1);
+    //! Send a file with acknowledgment, to a peer that loses some of it
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, SendClass2);
+    //! Receive a file without acknowledgment
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, ReceiveClass1);
+    //! Receive a file with acknowledgment, with parts that come late
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, ReceiveClass2);
+    //! Send a file that another component asks for through the port
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, SendFromPort);
+    //! Send a command for a channel that does not exist
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, InvalidChannel);
+    //! Send a command for a transaction that does not exist
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, UnknownTransaction);
+    //! Reset the counters
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, ResetCounters);
+    //! Ask through the port for a part of a file, which the component does not send
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, PartialFromPort);
+    //! Receive bytes that are no PDU
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, ReceiveGarbage);
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(CfdpManagerTester, Cfdp, Ping);
+
+    void runRandomRules(U32 steps);
+
+    // ----------------------------------------------------------------------
+    // Tests with a fixed order
+    // ----------------------------------------------------------------------
+    //! Take over the buffers of the component
+    void rulesSetUp();
+
+    //! Free the buffers and remove the files of the rules
+    void rulesTearDown();
+
+    //! Send the files of a directory
+    void rulesTestPlayback();
+
+    //! Send the files of a directory each time that there are files
+    void rulesTestPoll();
+
+    //! Freeze a channel, and let it go
+    void rulesTestFlow();
+
+    //! Suspend, resume, cancel and abandon a transaction
+    void rulesTestTransactionCommands();
+
+    //! Ask through the port for more files than the component holds
+    void rulesTestFileInQueue();
+
+    //! Receive more files on one channel than the channel remembers
+    void rulesTestManyTransactions();
+
+    //! Receive a file with more gaps than the component remembers
+    void rulesTestManyGaps();
+
+    //! Start to receive a file, and then hear nothing more of it
+    void rulesTestRxInactivity(Class::T cfdpClass);
+
+    //! Cancel or abandon a transaction that receives a file
+    void rulesTestRxCancel(Class::T cfdpClass, bool abandon);
+
+    //! Receive an EOF that does not agree with the file
+    void rulesTestRxBadEof(Class::T cfdpClass, U32 what);
+
+    //! Receive the file data and the EOF of a class 2 file before the metadata
+    void rulesTestRxLateMetadata();
+
+    //! Send a class 2 file to a peer that says nothing
+    void rulesTestTxSilentPeer();
+
+    //! Send a file to a peer that answers with PDUs that the transaction does not expect
+    void rulesTestTxUnexpected(Class::T cfdpClass);
+
+    //! Receive PDUs that are cut short, for transactions that are active
+    void rulesTestTruncated();
+
+    //! Run the component when there are no buffers for the PDUs
+    void rulesTestNoBuffers();
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: PDUs, events, telemetry, command responses and files.
+    // ----------------------------------------------------------------------
+
+    //! The kinds of PDU, from the bytes on the wire
+    enum RulesPduKind : U32 { KIND_FILE_DATA, KIND_EOF, KIND_FIN, KIND_ACK, KIND_METADATA, KIND_NAK, KIND_UNKNOWN };
+
+  private:
+    bool m_rulesActive = false;  //!< Whether the rules took over the buffers of the component
+
+    // ----------------------------------------------------------------------
+    // Ports that hold buffers
+    // ----------------------------------------------------------------------
+    //! The rules give the component a buffer of its own for each request
+    Fw::Buffer rulesBufferAllocate(FwIndexType portNum, FwSizeType size);
+
+    //! The rules keep the bytes of a PDU, and the buffer to give back
+    void rulesDataOut(FwIndexType portNum, Fw::Buffer& fwBuffer);
+
+    void from_bufferDeallocate_handler(FwIndexType portNum, Fw::Buffer& fwBuffer) override;
+
+    void from_dataInReturn_handler(FwIndexType portNum, Fw::Buffer& fwBuffer) override;
+
+    // ----------------------------------------------------------------------
+    // Helpers
+    // ----------------------------------------------------------------------
+
+    //! One PDU that the component sent, without the packet descriptor
+    struct RulesSent {
+        FwIndexType channel;
+        std::vector<U8> bytes;
+    };
+
+    //! Run the component until its queue is empty
+    void rulesDrain();
+
+    //! Run one cycle of the component, and give back the buffers of the PDUs that it sent
+    void rulesCycle();
+
+    //! The PDUs that the component sent in some cycles
+    struct RulesTally {
+        U32 kinds[KIND_UNKNOWN + 1] = {};
+        std::vector<RulesSent> all;
+    };
+
+    //! Run cycles of the component, and count the PDUs that it sends
+    void rulesRunCycles(U32 cycles, RulesTally& tally);
+
+    //! Send the metadata of a file to the component
+    void rulesStartReceive(Class::T cfdpClass, FwIndexType channel, U32 bytes, TransactionSeq& seq);
+
+    //! Take the PDUs that the component sent since the last call
+    std::vector<RulesSent> rulesTakeSent();
+
+    //! The kind of a PDU
+    static RulesPduKind rulesKindOf(const std::vector<U8>& bytes);
+
+    //! Read a PDU that the component sent
+    template <typename PDU>
+    static void rulesReadPdu(const std::vector<U8>& bytes, PDU& pdu);
+
+    //! Send a PDU to the component
+    template <typename PDU>
+    void rulesSendPdu(FwIndexType channel, const PDU& pdu, FwSizeType cut = 0);
+
+    //! Send bytes to the component
+    void rulesSendBytes(FwIndexType channel, U8* bytes, FwSizeType size);
+
+    //! Fill the file contents with random bytes
+    void rulesPickContents();
+
+    //! The size of the file data in one PDU: the default of the OutgoingFileChunkSize parameter
+    static U32 rulesChunkSize();
+
+    //! Write the file contents to a file
+    void rulesWriteFile(const char* name);
+
+    //! The name of a file of the directory
+    static Fw::String rulesDirectoryFile(U32 index);
+
+    //! Write the files of the directory
+    void rulesWriteDirectory();
+
+    //! Run the component, and check the number of class 1 files that it sends
+    void rulesCountFilesSent(FwIndexType channel, U32 files);
+
+    //! Check that a file has the file contents
+    void rulesCheckFile(const char* name);
+
+    //! The checksum of the file contents
+    U32 rulesChecksum() const;
+
+    //! Send a file from the component to the test
+    //! \param cfdpClass The class of the transaction
+    //! \param fromPort Ask for the file through the port. The class is then the default of the
+    //!        FileInDefaultClass parameter, which is class 2.
+    void rulesSendFile(Class::T cfdpClass, bool fromPort = false);
+
+    //! Send a file from the test to the component
+    //! \param cfdpClass The class of the transaction
+    //! \param onChannel The channel, or -1 for any channel
+    //! \param bytes The size of the file, or 0 for any size
+    //! \param partBytes The size of the file data in one PDU, or 0 for any size
+    //! \param alternate Hold each second part of the file until the component asks for it
+    void rulesReceiveFile(Class::T cfdpClass,
+                          FwIndexType onChannel = -1,
+                          U32 bytes = 0,
+                          U32 partBytes = 0,
+                          bool alternate = false);
+
+    //! Send one part of the file contents to the component
+    void rulesSendFileData(FwIndexType channel, Class::T cfdpClass, TransactionSeq seq, U32 offset, U32 size);
+
+  private:
+    std::set<U8*> m_rulesAllocated;           //!< The buffers that the component holds
+    std::vector<RulesSent> m_rulesSent;       //!< The PDUs that the component sent
+    std::vector<Fw::Buffer> m_rulesToReturn;  //!< The buffers of the PDUs that the component sent
+    U32 m_rulesReturned = 0;                  //!< The buffers that the component gave back
+    U32 m_rulesCmdSeq = 0;                    //!< The sequence number of the last command
+
+    // The model
+    bool m_rulesNoBuffers = false;      //!< There is no buffer for a PDU
+    U32 m_rulesBuffersLeft = 0;         //!< When not zero, the buffers before there is no buffer
+    TransactionSeq m_rulesNextSeq = 1;  //!< The sequence number of the next transaction that the component starts
+    TransactionSeq m_rulesPeerSeq = 0;  //!< The sequence number of the last transaction that the test started
+    std::vector<U8> m_rulesContents;    //!< The bytes of the file of the transaction
 };
 
 }  // namespace Cfdp

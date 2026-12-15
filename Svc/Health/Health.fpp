@@ -71,8 +71,8 @@ module Svc {
     @ Change ping value
     async command HLTH_CHNG_PING(
                                   $entry: string size 40 @< The entry to modify
-                                  warningValue: U32 @< Ping warning threshold
-                                  fatalValue: U32 @< Ping fatal threshold
+                                  warningValue: U32 @< Ping warning threshold, in health-check cycles
+                                  fatalValue: U32 @< Ping fatal threshold, in health-check cycles
                                 ) \
       opcode 0x2
 

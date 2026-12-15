@@ -486,6 +486,12 @@ class CfdpManager final : public CfdpManagerComponentBase {
     //! \return Directory that received-file destination paths must resolve inside; empty means unrestricted
     Fw::String getRxDirParam(U8 channelIndex);
 
+    //! Get the disposition of the file of a reception that does not complete for a channel
+    //!
+    //! \param channelIndex [in] Index of the channel
+    //! \return KEEP to retain the file, DELETE to remove it
+    Keep::T getRxKeepIncompleteParam(U8 channelIndex);
+
     //! Get the ACK limit parameter for a channel
     //!
     //! \param channelIndex [in] Index of the channel

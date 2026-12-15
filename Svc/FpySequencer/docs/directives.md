@@ -762,7 +762,7 @@ Stores a value to a local variable at a compile-time-known offset relative to th
 3. Write `value` to `stack[stack_frame_start + lvar_offset .. stack_frame_start + lvar_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
 - If `stack_frame_start + lvar_offset + size > len(stack)` (after pop): `STACK_ACCESS_OUT_OF_BOUNDS`
 
@@ -914,7 +914,7 @@ Stores a value to a local variable at a runtime-determined offset relative to th
 5. Write `value` to `stack[addr .. addr + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size + sizeof(I32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size + sizeof(I32)`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
 - If `stack_frame_start + lvar_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
@@ -1051,7 +1051,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 4. Write `value` to `stack[global_offset .. global_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size + sizeof(StackSizeType)`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size + sizeof(StackSizeType)`: `STACK_UNDERFLOW`
 - If `global_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |
@@ -1075,7 +1075,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 3. Write `value` to `stack[global_offset .. global_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `global_offset + size > len(stack)` (after pop): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |

@@ -29,6 +29,9 @@ add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/GTest")
 register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/FilePacketMain.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/FilePacketRulesTest.cpp"
   DEPENDS
     Fw_FilePacket_GTest
+    CFDP_Checksum
+    STest
 )

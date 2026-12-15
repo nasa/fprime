@@ -8,9 +8,13 @@
 #define Svc_DpCatalogTester_HPP
 
 #include <STest/Pick/Pick.hpp>
+#include <limits>
+#include <string>
+#include <vector>
 #include "Fw/Types/MallocAllocator.hpp"
 #include "Svc/DpCatalog/DpCatalog.hpp"
 #include "Svc/DpCatalog/DpCatalogGTestBase.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 
 namespace Svc {
 
@@ -300,6 +304,9 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! Without a state file nothing is written; without a record one is added, or StateFileFull reported, and the file
     //! rewritten
     void test_RetransmitWithoutRecord();
+    void test_RejectedStartKeepsWaitedResponse();
+    void test_FilePathTooLong();
+    void test_ClearEventThrottle();
 
   private:
     //! Generate one DP per priority (ids 1..numPrios) in dir, configure the component, and build the catalog
@@ -363,6 +370,231 @@ class DpCatalogTester : public DpCatalogGTestBase {
 
     //! Size of one state file record (directory index and DpRecord)
     static constexpr FwSizeType STATE_ENTRY_SIZE = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+
+  public:
+    //! Configure the component with the two directories and the state file
+    void rulesConfigure(Fw::MemAllocator& allocator);
+
+    // ----------------------------------------------------------------------
+    // Rules (group: Catalog)
+    // ----------------------------------------------------------------------
+
+    //! Write the file of a data product that has none, and sometimes tell the component
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, WriteProduct);
+
+    //! Tell the component of a data product file that exists
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, AddToCatalog);
+
+    //! Build the catalog
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, Build);
+
+    //! Start the transmission: waiting or not, for all priorities or a range, valid or not
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, StartXmit);
+
+    //! Report the end of a file transmission: good, failed, or one that is not under way
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, FileDone);
+
+    //! Stop the transmission
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, StopXmit);
+
+    //! Clear the catalog
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, Clear);
+
+    //! Set the priority of a data product
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, SetPriority);
+
+    //! Delete a data product
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, Delete);
+
+    //! Ask for a data product to be transmitted again
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, Retransmit);
+
+    //! Make the next request to send a file fail
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, RefuseNextSend);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(DpCatalogTester, Catalog, Ping);
+
+  public:
+    //! Apply the Catalog rules in a random order
+    void runRandomRules(U32 steps);
+
+    // ----------------------------------------------------------------------
+    // Helpers, public for the tests of a single path
+    // ----------------------------------------------------------------------
+    //! Run the component task once
+    void rulesDispatch();
+
+    //! Make the directories of the rules, and take over the answers to the requests to send a file
+    void rulesSetUp();
+
+    //! Give the memory back and remove the directories of the rules
+    void rulesTearDown();
+
+    //! Write the file of a data product. The name is that of the product, unless another is given.
+    void rulesWriteFile(U32 index,
+                        U32 priority,
+                        U32 dataSize,
+                        bool transmitted,
+                        bool corrupt,
+                        const std::string& otherName = "",
+                        U32 extraBytes = 0);
+
+    //! Send a command, run it, and check its only response
+    void rulesCheckBuild(Fw::CmdResponse response);
+
+    //! Start the transmission of all priorities without waiting, and check the response
+    void rulesCheckStart(Fw::CmdResponse response);
+
+    //! Report the good end of the file transmission under way
+    void rulesFinishFile();
+
+    //! Configure the component with the older form of the call: a plain array of directories
+    void rulesConfigureWithPlainArray(Fw::MemAllocator& allocator);
+
+    //! Configure the component with one directory, and the state file
+    void rulesConfigureWithDirectory(const std::string& directory, Fw::MemAllocator& allocator);
+
+    //! Tell the component of a file, by name
+    void rulesAddFile(const std::string& name);
+
+    //! Set the priority of a product, and check the response
+    void rulesCheckSetPriority(U32 index, U32 priority, Fw::CmdResponse response);
+
+    // Check the number of events of one kind since the last command or port call
+    void rulesAssertNoMemory(U32 size);
+    void rulesAssertAdded(U32 size);
+    void rulesAssertSkipped(U32 size);
+    void rulesAssertCompleted(U32 size);
+    void rulesAssertCatalogFull(U32 size);
+    void rulesAssertDpCatalogFull(U32 size);
+    void rulesAssertStateFileOpenError(U32 size);
+    void rulesAssertStateFileReadError(U32 size);
+    void rulesAssertStateFileWriteError(U32 size);
+    void rulesAssertDirectoryOpenError(U32 size);
+    void rulesAssertFileNameFormatError(U32 size);
+    void rulesAssertDirectoryNotManaged(U32 size);
+    void rulesAssertFileSizeError(U32 size);
+    void rulesAssertFileOpenError(U32 size);
+    void rulesAssertFileCorruptedDataError(U32 size);
+    void rulesAssertFileReadError(U32 size);
+    void rulesAssertFileHdrDesError(U32 size);
+
+    const std::string& rulesRoot() const;
+    const std::string& rulesDir(U32 index) const;
+    const std::string& rulesStateFile() const;
+    const std::string& rulesProductName(U32 index) const;
+
+  public:
+    static constexpr U32 RULES_NUM_PRODUCTS = 12;  //!< Data products that may exist in the rules model
+
+  private:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: requests to send a file, events, telemetry, command
+    // responses and the files.
+    // ----------------------------------------------------------------------
+
+    //! A data product, in the model
+    struct RulesProduct {
+        // What it is
+        U32 dir;           //!< The directory of its file
+        FwDpIdType id;     //!< Its id
+        U32 sec;           //!< The seconds of its time
+        U32 usec;          //!< The microseconds of its time
+        std::string name;  //!< The name of its file
+        // Its file
+        bool onDisk = false;           //!< Whether the file exists
+        U32 filePriority = 0;          //!< The priority in the file
+        bool fileTransmitted = false;  //!< Whether the file says that it was transmitted
+        bool corrupt = false;          //!< Whether the checksum of the header is wrong
+        U32 size = 0;                  //!< The size of the file
+        // Its record in the state file
+        bool recorded = false;           //!< Whether there is a record
+        U32 recordPriority = 0;          //!< The priority in the record
+        bool recordTransmitted = false;  //!< Whether the record says that it was transmitted
+        // Its entry in the catalog
+        bool inCatalog = false;  //!< Whether it is in the catalog
+        U32 priority = 0;        //!< The priority in the catalog
+    };
+
+    //! A command response that the component owes
+    struct RulesResponse {
+        FwOpcodeType opcode;
+        U32 seq;
+        Fw::CmdResponse response;
+    };
+
+    // ----------------------------------------------------------------------
+    // The model
+    // ----------------------------------------------------------------------
+    //! Forget what the component sent, and what the model expects it to send
+    void rulesBegin();
+
+    //! Check what the component sent against what the model expects
+    void rulesCheck();
+
+    void rulesExpectResponse(FwOpcodeType opcode, U32 seq, Fw::CmdResponse response);
+
+    //! The component answers the command that waits for the transmission, if any
+    void rulesAnswerWaiting(Fw::CmdResponse response);
+
+    //! The transmission is abandoned
+    void rulesAbortXmit();
+
+    //! Whether a product goes before another in the catalog
+    bool rulesGoesBefore(const RulesProduct& a, const RulesProduct& b) const;
+
+    //! The component takes the next product of the catalog, and asks for its file to be sent
+    void rulesSendNext();
+
+    //! The component reads the file of a product, to put it in the catalog
+    //! \return Whether the product was put in the catalog
+    bool rulesProcessFile(U32 index, bool useRecord = true);
+
+    //! The transmission starts again, if it is to remain active and there is a product to send
+    void rulesResumeIfRemainActive();
+
+    //! Tell the component of the file of a product, and check what it does
+    void rulesAddToCatalog(U32 index);
+
+    //! Pick a product: one with a file if there is one
+    U32 rulesPickProduct(bool onDisk) const;
+
+    bool rulesHasProduct(bool onDisk) const;
+
+  private:
+    std::string m_rulesRoot;             //!< The directory of this test
+    std::string m_rulesDirs[2];          //!< The directories of the data products
+    std::string m_rulesStateFile;        //!< The state file
+    bool m_rulesRefuseNextSend = false;  //!< Whether the next request to send a file is refused
+
+    // Model
+    RulesProduct m_rulesProducts[RULES_NUM_PRODUCTS];  //!< The data products
+    bool m_rulesBuilt = false;                         //!< Whether the catalog is built
+    bool m_rulesXmit = false;                          //!< Whether the transmission is in progress
+    bool m_rulesHasCurrent = false;                    //!< Whether a file is being sent
+    U32 m_rulesCurrent = 0;                            //!< The product whose file is being sent
+    U32 m_rulesModelContext = 0;                       //!< The context of the last request that the tester accepted
+    U32 m_rulesCurrentContext = 0;                     //!< The context of the file being sent
+    bool m_rulesWaiting = false;                       //!< Whether a command waits for the transmission
+    FwOpcodeType m_rulesWaitOpcode = 0;                //!< The opcode of the command that waits
+    U32 m_rulesWaitSeq = 0;                            //!< The sequence number of the command that waits
+    bool m_rulesRemainActive = false;  //!< Whether the transmission starts again when a product is added
+    U32 m_rulesStartPriority = 0;      //!< The first priority to transmit
+    U32 m_rulesEndPriority = std::numeric_limits<FwDpPriorityType>::max();  //!< The last priority to transmit
+    U32 m_rulesPendingFiles = 0;                                            //!< Products in the catalog
+    U64 m_rulesPendingBytes = 0;                                            //!< Bytes in the catalog
+    U32 m_rulesSeq = 0;                                                     //!< The sequence number of the last command
+
+    // What the model expects the component to send in a step
+    U32 m_rulesExpectAdded = 0;                         //!< DpFileAdded events
+    U32 m_rulesExpectSkipped = 0;                       //!< DpFileSkipped events
+    U32 m_rulesExpectSends = 0;                         //!< Requests to send a file, each with a SendingProduct event
+    U32 m_rulesExpectCompleted = 0;                     //!< ProductComplete events
+    U32 m_rulesExpectXmitDone = 0;                      //!< CatalogXmitCompleted events
+    bool m_rulesRefusedBefore = false;                  //!< Whether the first request of the step is refused
+    std::vector<RulesResponse> m_rulesExpectResponses;  //!< Command responses
 };
 
 }  // namespace Svc

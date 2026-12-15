@@ -34,6 +34,8 @@ Two implementations are provided; the build selects one based on the target plat
 
 On each tick, the implementation captures a raw timestamp (`Os::RawTime`) and invokes `CycleOut`. The loop checks the mutex-protected quit flag each iteration and returns when it is set.
 
+In the timerfd implementation, a `read()` interrupted by a signal (`EINTR`) consumes no expiration and does not invoke `CycleOut`; the quit flag is still checked, so a signal delivered to the timer thread after `quit()` ends the loop without waiting for the next expiration.
+
 ## 4. Usage
 
 1. **Instantiate** the component in the topology and connect `CycleOut` to the rate group driver's cycle input.
@@ -45,3 +47,4 @@ On each tick, the implementation captures a raw timestamp (`Os::RawTime`) and in
 | Date | Description |
 |---|---|
 | 2026-08-10 | Initial SDD |
+| 2026-12-04 | Interrupted timerfd read no longer emits a tick |

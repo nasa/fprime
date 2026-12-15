@@ -24,6 +24,9 @@ FpySequencerTester ::FpySequencerTester()
 }
 
 FpySequencerTester ::~FpySequencerTester() {
+    if (this->m_rulesSetUp) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
 }
 

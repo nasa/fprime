@@ -43,6 +43,10 @@ register_fprime_ut(
         "${CMAKE_CURRENT_LIST_DIR}/test/ut/CfdpManagerMultiChannelTests.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/test/ut/CfdpManagerEventTests.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/test/ut/CfdpManagerHelperTests.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/test/ut/CfdpManagerRxDisposalTests.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/test/ut/PduTester.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Cfdp.cpp"
+    DEPENDS
+        STest
     UT_AUTO_HELPERS
 )

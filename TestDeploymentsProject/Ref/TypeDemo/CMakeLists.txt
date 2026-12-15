@@ -18,3 +18,14 @@ register_fprime_module(
   DEPENDS
     Os
 )
+
+register_fprime_ut(
+  AUTOCODER_INPUTS
+    "${CMAKE_CURRENT_LIST_DIR}/TypeDemo.fpp"
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/TypeDemoTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/TypeDemoTestMain.cpp"
+  DEPENDS
+    STest
+  UT_AUTO_HELPERS
+)

@@ -52,6 +52,9 @@ module Svc {
     @ FATAL event announce port
     output port FatalAnnounce: Svc.FatalEvent
 
+    @ FATAL event announce port with event arguments; used instead of FatalAnnounce when connected
+    output port FatalAnnounceWithArgs: Svc.FatalEventWithArgs
+
     @ Rate group input port for telemetry
     sync input port run: Svc.Sched
 

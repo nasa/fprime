@@ -412,7 +412,9 @@ bool Engine::validateRxDestPath(U8 chan_num, Fw::String& path, RxDestPathRejectR
     // Canonicalize the receive directory (relative rx_dir resolves against CWD) into the
     // trailing-'/' form that checkContainment requires; shared with Os::SandboxedFile
     char root[Os::FilePathUtils::MAX_PATH_LENGTH];
-    if (Os::FilePathUtils::resolveDirectoryFromCwd(rxDir.toChar(), root, sizeof(root)) != Os::FilePathUtils::VALID) {
+    const Os::FilePathUtils::Status rootStatus =
+        Os::FilePathUtils::resolveDirectoryFromCwd(rxDir.toChar(), root, sizeof(root));
+    if (rootStatus != Os::FilePathUtils::VALID) {
         reason = RxDestPathRejectReason::RX_DIR_UNRESOLVABLE;
         return false;
     }
@@ -420,7 +422,9 @@ bool Engine::validateRxDestPath(U8 chan_num, Fw::String& path, RxDestPathRejectR
     // Resolve the received path: relative paths land inside the receive directory, `..` segments
     // are collapsed textually (symlinks are not followed; see Os::SandboxedFile threat model)
     char resolved[Os::FilePathUtils::MAX_PATH_LENGTH];
-    if (Os::FilePathUtils::resolvePath(path.toChar(), root, resolved, sizeof(resolved)) != Os::FilePathUtils::VALID) {
+    const Os::FilePathUtils::Status resolveStatus =
+        Os::FilePathUtils::resolvePath(path.toChar(), root, resolved, sizeof(resolved));
+    if (resolveStatus != Os::FilePathUtils::VALID) {
         reason = RxDestPathRejectReason::PATH_UNRESOLVABLE;
         return false;
     }
@@ -818,6 +822,10 @@ Status::T Engine::abandonTransaction(U8 channelId, TransactionSeq transactionSeq
     // A finished transaction stays findable in HOLD until its inactivity timer recycles it.
     // There is nothing left to abandon, so report it the same as a transaction that is not found.
     if ((txn != nullptr) && (txn->m_state != TxnState::TXN_STATE_HOLD)) {
+        if ((txn->m_history != nullptr) && (txn->m_history->dir == Direction::DIRECTION_RX)) {
+            // An abandoned reception did not complete: report it failed, not completed
+            this->setTxnStatus(txn, TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED);
+        }
         this->finishTransaction(txn, false);
         status = Status::SUCCESS;
     }
@@ -910,6 +918,8 @@ Transaction* Engine::startRxTransaction(U8 chan_num) {
         // set default FIN status
         txn->m_state_data.receive.r2.dc = FinDeliveryCode::FIN_DELIVERY_CODE_INCOMPLETE;
         txn->m_state_data.receive.r2.fs = FinFileStatus::FIN_FILE_STATUS_DISCARDED;
+        // Disposition of the file if the reception does not complete; a verified checksum sets KEEP
+        txn->m_keep = this->m_manager->getRxKeepIncompleteParam(chan_num);
 
         txn->m_flags.com.q_index = QueueId::RX;
         chan->insertBackInQueue(static_cast<QueueId::T>(txn->m_flags.com.q_index), &txn->m_cl_node);
@@ -1108,12 +1118,21 @@ void Engine::finishTransaction(Transaction* txn, bool keep_history) {
         txn->m_chan->insertSortPrio(txn, QueueId::TXW);
     }
 
+    // A reception may fail after it closed its file (rename, reopen), so its file is disposed of
+    // whenever it created one, not only while the handle is open.
+    bool disposable =
+        (txn->m_history != nullptr) && (txn->m_history->dir == Direction::DIRECTION_RX) && txn->m_flags.rx.file_created;
     if (true == txn->m_fd.isOpen()) {
         txn->m_fd.close();
+        disposable = true;
+    }
+    if (disposable && (txn->m_history->dir == Direction::DIRECTION_RX)) {
+        // Dispose of the file once even if the transaction is finished again
+        txn->m_flags.rx.file_created = false;
+    }
 
-        if (!txn->m_keep) {
-            this->handleNotKeepFile(txn);
-        }
+    if (disposable && !txn->m_keep) {
+        this->handleNotKeepFile(txn);
     }
 
     if (txn->m_history != nullptr) {
@@ -1245,7 +1264,17 @@ void Engine::handleNotKeepFile(Transaction* txn) {
             // If move directory is defined attempt move
             moveDir = m_manager->getMoveDirParam(txn->getChannelId());
             if (moveDir.length() > 0) {
-                fileStatus = Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), moveDir.toChar());
+                Fw::String moveName;
+                Fw::String moveDest;
+                // Destination is <moveDir>/<base name of the source file>
+                if ((Os::FilePathUtils::baseName(txn->m_history->fnames.src_filename, moveName) ==
+                     Os::FilePathUtils::VALID) &&
+                    (Os::FilePathUtils::joinPath(moveDir, moveName, moveDest) == Os::FilePathUtils::VALID)) {
+                    fileStatus =
+                        Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), moveDest.toChar());
+                } else {
+                    fileStatus = Os::FileSystem::INVALID_PATH;
+                }
                 if (fileStatus != Os::FileSystem::OP_OK) {
                     m_manager->log_WARNING_LO_FailKeepFileMove(txn->m_history->fnames.src_filename, moveDir,
                                                                fileStatus);
@@ -1265,8 +1294,17 @@ void Engine::handleNotKeepFile(Transaction* txn) {
                 // If fail directory is defined attempt move
                 failDir = m_manager->getFailDirParam(txn->getChannelId());
                 if (failDir.length() > 0) {
-                    fileStatus =
-                        Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), failDir.toChar());
+                    Fw::String failName;
+                    Fw::String failDest;
+                    // Destination is <failDir>/<base name of the source file>
+                    if ((Os::FilePathUtils::baseName(txn->m_history->fnames.src_filename, failName) ==
+                         Os::FilePathUtils::VALID) &&
+                        (Os::FilePathUtils::joinPath(failDir, failName, failDest) == Os::FilePathUtils::VALID)) {
+                        fileStatus =
+                            Os::FileSystem::moveFile(txn->m_history->fnames.src_filename.toChar(), failDest.toChar());
+                    } else {
+                        fileStatus = Os::FileSystem::INVALID_PATH;
+                    }
                     if (fileStatus != Os::FileSystem::OP_OK) {
                         m_manager->log_WARNING_LO_FailPollFileMove(txn->m_history->fnames.src_filename, failDir,
                                                                    fileStatus);

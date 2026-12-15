@@ -62,6 +62,7 @@ TEST(CmdDispTestNominal, NominalDispatch) {
 }
 
 TEST(CmdDispTestNominal, NopTest) {
+    REQUIREMENT("CD-002");
     TEST_CASE(102.1.2, "NO_OP Command Test");
     COMMENT("Verify the test NO_OP commands by dispatching them.");
 
@@ -80,6 +81,7 @@ TEST(CmdDispTestNominal, NopTest) {
 }
 
 TEST(CmdDispTestNominal, ReregisterCommand) {
+    REQUIREMENT("CD-003");
     TEST_CASE(102.1.3, "Reregister Command");
     COMMENT("Verify user can call command registration port with the same opcode multiple times safely.");
 
@@ -98,6 +100,7 @@ TEST(CmdDispTestNominal, ReregisterCommand) {
 }
 
 TEST(CmdDispTestNominal, NonZeroPortDispatch) {
+    REQUIREMENT("CD-002");
     TEST_CASE(102.1.4, "Nonzero Port Index Dispatch");
     COMMENT("Verify registration and dispatch through a nonzero port index.");
 
@@ -122,6 +125,8 @@ TEST(CmdDispTestNominal, NonZeroPortDispatch) {
 }
 
 TEST(CmdDispTestOffNominal, InvalidOpcodeDispatch) {
+    REQUIREMENT("CD-001");
+    REQUIREMENT("CD-004");
     TEST_CASE(102.2.1, "Off-nominal Dispatch");
     COMMENT("Verify the correct handling of unregistered opcodes.");
 
@@ -140,6 +145,7 @@ TEST(CmdDispTestOffNominal, InvalidOpcodeDispatch) {
 }
 
 TEST(CmdDispTestOffNominal, FailedCommand) {
+    REQUIREMENT("CD-004");
     TEST_CASE(102.2.2, "Off-nominal Failed command");
     COMMENT("Verify that failed commands operate correctly");
 
@@ -158,6 +164,7 @@ TEST(CmdDispTestOffNominal, FailedCommand) {
 }
 
 TEST(CmdDispTestOffNominal, InvalidCommand) {
+    REQUIREMENT("CD-001");
     TEST_CASE(102.2.3, "Off-nominal Invalid Command");
     COMMENT("Verify that malformed commands are detected.");
 
@@ -176,6 +183,7 @@ TEST(CmdDispTestOffNominal, InvalidCommand) {
 }
 
 TEST(CmdDispTestOffNominal, CommandOverflow) {
+    REQUIREMENT("CD-007");
     TEST_CASE(102.2.4, "Off-nominal Command Overflow");
     COMMENT("Verify error case where there are too many outstanding commands (default: reject, EXECUTION_ERROR).");
 
@@ -194,6 +202,7 @@ TEST(CmdDispTestOffNominal, CommandOverflow) {
 }
 
 TEST(CmdDispTestOffNominal, CommandOverflowExecuteUntracked) {
+    REQUIREMENT("CD-007");
     TEST_CASE(102.2.5, "Off-nominal Command Overflow, Execute Untracked");
     COMMENT("Verify too many outstanding commands with configure(true): dispatch, DISPATCHED_UNTRACKED.");
 
@@ -230,6 +239,8 @@ TEST(CmdDispTestOffNominal, ClearSequenceTracker) {
 }
 
 TEST(CmdDispTestOffNominal, CommandQueueOverflow) {
+    REQUIREMENT("CD-005");
+    REQUIREMENT("CD-006");
     TEST_CASE(102.2.7, "Off-nominal Command QueueOverflow");
     COMMENT("Verify error case where the seqCmdBuff port queue overflows and does not ASSERT.");
 
@@ -248,6 +259,7 @@ TEST(CmdDispTestOffNominal, CommandQueueOverflow) {
 }
 
 TEST(CmdDispTestOffNominal, ConcurrentQueueOverflow) {
+    REQUIREMENT("CD-006");
     TEST_CASE(102.2.8, "Off-nominal Concurrent Command QueueOverflow");
     COMMENT("Verify the dropped-command counter loses no increments when the overflow hook runs on multiple threads.");
 

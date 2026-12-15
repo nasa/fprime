@@ -52,6 +52,7 @@ module Svc {
         product record CompressionRecord: U8 array
 
         @ Dummy container needed because a Record ID is defined
+        # NOLINTNEXTLINE(fprime-dp-priority-configurable): not a real container, never requested or sent
         product container Dummy default priority 0
 
         ###############################################################################

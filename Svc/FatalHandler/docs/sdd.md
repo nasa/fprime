@@ -12,7 +12,7 @@ Requirement | Description | Verification Method
 ----------- | ----------- | -------------------
 FH-001 | The `Svc::FatalHandler` component shall handle FATAL notifications | Unit Test
 FH-002 | The `Svc::FatalHandler` component shall shut down the Unix process | Unit Test
-FH-002 | The `Svc::FatalHandler` component shall suspend the thread calling FATAL | Unit Test
+FH-003 | The `Svc::FatalHandler` component shall suspend the thread calling FATAL | Unit Test
 
 ## 3. Design
 
@@ -30,7 +30,7 @@ The `Svc::FatalHandler` component uses the following port types:
 
 Port Data Type | Name | Direction | Kind | Usage
 -------------- | ---- | --------- | ---- | -----
-[`Svc::Fatal`](../../Fatal/docs/sdd.md) | FatalReceive | Input | Synch | Receive FATAL notifications
+[`Svc::FatalEvent`](../../Fatal/docs/sdd.md) | FatalReceive | Input | Synch | Receive the FATAL event ID
 
 ### 3.2 Functional Description
 
@@ -40,9 +40,7 @@ For Unix variants, it delays for one second before exiting with a segmentation f
 
 #### 3.3.1 FATAL Notification
 
-The `Svc::FatalHandler` handles FATAL notifications:
-
-![FATAL Notification](../../Fatal/docs/img/FatalEvent.jpg) 
+`FatalReceive` accepts the event ID defined by the [`Svc::FatalEvent` port](../../Fatal/docs/sdd.md). The stock handler does not use the event arguments; a project handler that needs them provides a [`Svc::FatalEventWithArgs`](../../Fatal/docs/sdd.md) input port and connects it to `FatalAnnounceWithArgs` of `Svc::EventManager`.
 
 ### 3.4 State
 

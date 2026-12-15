@@ -1982,6 +1982,152 @@ TEST_F(PduTest, FinWithMaxTlvs) {
     }
 }
 
+// ======================================================================
+// Malformed TLV Tests
+// ======================================================================
+
+namespace {
+
+// A flow label TLV that declares 3 value bytes but carries only 1
+const U8 TRUNCATED_TLV[] = {static_cast<U8>(TlvType::TLV_TYPE_FLOW_LABEL), 3, 0x99};
+
+// Offset of the big-endian 16-bit PDU data length in the PDU header
+constexpr FwSizeType PDU_DATA_LENGTH_OFFSET = 1;
+
+FwSizeType encodeTlv(const Tlv& tlv, U8* out, FwSizeType capacity) {
+    Fw::SerialBuffer serialBuffer(out, capacity);
+    EXPECT_EQ(Fw::FW_SERIALIZE_OK, tlv.toSerialBuffer(serialBuffer));
+    return serialBuffer.getSize();
+}
+
+template <class PduType>
+FwSizeType encodePdu(const PduType& pdu, U8* out, FwSizeType capacity) {
+    Fw::SerialBuffer serialBuffer(out, capacity);
+    EXPECT_EQ(Fw::FW_SERIALIZE_OK, pdu.serializeTo(serialBuffer));
+    return serialBuffer.getSize();
+}
+
+template <class PduType>
+Fw::SerializeStatus decodePdu(PduType& pdu, U8* bytes, FwSizeType size) {
+    Fw::SerialBuffer serialBuffer(bytes, size);
+    serialBuffer.setBuffLen(size);
+    return pdu.deserializeFrom(serialBuffer);
+}
+
+// Append raw bytes to an encoded PDU and grow its header data length to match
+void appendToPdu(U8* pdu, FwSizeType& pduSize, const U8* bytes, FwSizeType count) {
+    memcpy(pdu + pduSize, bytes, count);
+    pduSize += count;
+    const FwSizeType dataLength =
+        (static_cast<FwSizeType>(pdu[PDU_DATA_LENGTH_OFFSET]) << 8) + pdu[PDU_DATA_LENGTH_OFFSET + 1] + count;
+    pdu[PDU_DATA_LENGTH_OFFSET] = static_cast<U8>(dataLength >> 8);
+    pdu[PDU_DATA_LENGTH_OFFSET + 1] = static_cast<U8>(dataLength);
+}
+
+FinPdu makeFinPdu(U8 numTlv) {
+    FinPdu pdu;
+    pdu.initialize(PduDirection::DIRECTION_TOWARD_SENDER, Cfdp::Class::CLASS_2, 1, 2, 3,
+                   ConditionCode::CONDITION_CODE_NO_ERROR, FinDeliveryCode::FIN_DELIVERY_CODE_COMPLETE,
+                   FinFileStatus::FIN_FILE_STATUS_RETAINED);
+    for (U8 i = 0; i < numTlv; i++) {
+        Tlv tlv;
+        tlv.initialize(static_cast<EntityId>(100 + i));
+        EXPECT_TRUE(pdu.appendTlv(tlv));
+    }
+    return pdu;
+}
+
+EofPdu makeEofPdu(U8 numTlv) {
+    EofPdu pdu;
+    pdu.initialize(PduDirection::DIRECTION_TOWARD_RECEIVER, Cfdp::Class::CLASS_2, 1, 2, 3,
+                   ConditionCode::CONDITION_CODE_FILE_CHECKSUM_FAILURE, 0x12345678, 4096);
+    for (U8 i = 0; i < numTlv; i++) {
+        Tlv tlv;
+        tlv.initialize(static_cast<EntityId>(100 + i));
+        EXPECT_TRUE(pdu.appendTlv(tlv));
+    }
+    return pdu;
+}
+
+// Encode one TLV past the maximum the list holds
+FwSizeType encodeExtraTlv(U8* out, FwSizeType capacity) {
+    Tlv extra;
+    extra.initialize(static_cast<EntityId>(999));
+    return encodeTlv(extra, out, capacity);
+}
+
+}  // namespace
+
+TEST_F(PduTest, TlvListRejectsTruncatedTlvAfterValidTlv) {
+    U8 buffer[64];
+    Tlv valid;
+    valid.initialize(42);
+    FwSizeType size = encodeTlv(valid, buffer, sizeof(buffer));
+    memcpy(buffer + size, TRUNCATED_TLV, sizeof(TRUNCATED_TLV));
+    size += sizeof(TRUNCATED_TLV);
+
+    Fw::SerialBuffer serialBuffer(buffer, size);
+    serialBuffer.setBuffLen(size);
+    TlvList list;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, list.fromSerialBuffer(serialBuffer));
+    EXPECT_EQ(0, list.getNumTlv());
+}
+
+TEST_F(PduTest, TlvListRejectsTlvBeyondMax) {
+    U8 buffer[256];
+    FwSizeType size = 0;
+    for (U8 i = 0; i < MaxTlv; i++) {
+        Tlv tlv;
+        tlv.initialize(static_cast<EntityId>(100 + i));
+        size += encodeTlv(tlv, buffer + size, sizeof(buffer) - size);
+    }
+    size += encodeExtraTlv(buffer + size, sizeof(buffer) - size);
+
+    Fw::SerialBuffer serialBuffer(buffer, size);
+    serialBuffer.setBuffLen(size);
+    TlvList list;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_SIZE_MISMATCH, list.fromSerialBuffer(serialBuffer));
+    EXPECT_EQ(0, list.getNumTlv());
+}
+
+TEST_F(PduTest, FinRejectsTruncatedTlvAfterValidTlv) {
+    U8 buffer[512];
+    FwSizeType size = encodePdu(makeFinPdu(1), buffer, sizeof(buffer));
+    appendToPdu(buffer, size, TRUNCATED_TLV, sizeof(TRUNCATED_TLV));
+
+    FinPdu rxPdu;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, decodePdu(rxPdu, buffer, size));
+}
+
+TEST_F(PduTest, FinRejectsTlvBeyondMax) {
+    U8 buffer[512];
+    U8 extra[32];
+    FwSizeType size = encodePdu(makeFinPdu(MaxTlv), buffer, sizeof(buffer));
+    appendToPdu(buffer, size, extra, encodeExtraTlv(extra, sizeof(extra)));
+
+    FinPdu rxPdu;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_SIZE_MISMATCH, decodePdu(rxPdu, buffer, size));
+}
+
+TEST_F(PduTest, EofRejectsTruncatedTlvAfterValidTlv) {
+    U8 buffer[512];
+    FwSizeType size = encodePdu(makeEofPdu(1), buffer, sizeof(buffer));
+    appendToPdu(buffer, size, TRUNCATED_TLV, sizeof(TRUNCATED_TLV));
+
+    EofPdu rxPdu;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, decodePdu(rxPdu, buffer, size));
+}
+
+TEST_F(PduTest, EofRejectsTlvBeyondMax) {
+    U8 buffer[512];
+    U8 extra[32];
+    FwSizeType size = encodePdu(makeEofPdu(MaxTlv), buffer, sizeof(buffer));
+    appendToPdu(buffer, size, extra, encodeExtraTlv(extra, sizeof(extra)));
+
+    EofPdu rxPdu;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_SIZE_MISMATCH, decodePdu(rxPdu, buffer, size));
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

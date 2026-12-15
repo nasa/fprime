@@ -615,6 +615,9 @@ class Transaction {
      *
      * For R2, need to trigger the send of EOF-ACK and then call the
      * check complete function which will either send NAK or FIN.
+     * An EOF with a non-zero condition code (e.g. cancel) skips the
+     * completeness check: it schedules a FIN directly, clears any pending
+     * NAK and restarts the ACK retry count and timer.
      *
      * @param pdu Buffer containing the EOF PDU to process
      */

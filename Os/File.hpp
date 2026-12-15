@@ -294,7 +294,6 @@ class FileCommon final : public FileUserInterface {
     //! \param buffer: memory location to store data read from file
     //! \param size: size of data to read
     //! \param wait: `WAIT` to wait for data, `NO_WAIT` to return what is currently available
-
     //!
     Status read(U8* buffer, FwSizeType& size, WaitType wait);
 

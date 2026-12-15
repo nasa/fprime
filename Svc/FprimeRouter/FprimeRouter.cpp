@@ -59,7 +59,8 @@ void FprimeRouter ::dataIn_handler(FwIndexType portNum, Fw::Buffer& packetBuffer
             // at which point we return it to the deframer via dataReturnOut. fileOut carries
             // only Fw::Buffer, so remember the context here to restore it on return.
             if (this->isConnected_fileOut_OutputPort(0)) {
-                if (this->insertContext(packetBuffer, context) == Fw::Success::FAILURE) {
+                const Fw::Success inserted = this->insertContext(packetBuffer, context);
+                if (inserted == Fw::Success::FAILURE) {
                     this->log_WARNING_HI_FileOutContextTableFull();
                 }
                 this->fileOut_out(0, packetBuffer);
@@ -76,7 +77,8 @@ void FprimeRouter ::dataIn_handler(FwIndexType portNum, Fw::Buffer& packetBuffer
             // at which point we return it to the deframer via dataReturnOut. The return path
             // (fileBufferReturnIn) carries no context, so remember it here to restore on return.
             if (this->isConnected_unknownDataOut_OutputPort(0)) {
-                if (this->insertContext(packetBuffer, context) == Fw::Success::FAILURE) {
+                const Fw::Success inserted = this->insertContext(packetBuffer, context);
+                if (inserted == Fw::Success::FAILURE) {
                     this->log_WARNING_HI_UnknownDataOutContextTableFull();
                 }
                 this->unknownDataOut_out(0, packetBuffer, context);
@@ -100,7 +102,8 @@ void FprimeRouter ::fileBufferReturnIn_handler(FwIndexType portNum, Fw::Buffer& 
     // Restore the context that was saved when this buffer was handed off on
     // fileOut/unknownDataOut
     ComCfg::FrameContext context;
-    if (this->takeContext(fwBuffer, context) == Fw::Success::FAILURE) {
+    const Fw::Success taken = this->takeContext(fwBuffer, context);
+    if (taken == Fw::Success::FAILURE) {
         // Buffer not found in the table: return with an empty context (already default)
         this->log_WARNING_HI_BufferContextNotFound();
     }

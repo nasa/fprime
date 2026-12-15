@@ -20,6 +20,8 @@ void FileDataPdu::initialize(PduDirection direction,
                              FileSize offset,
                              U16 dataSize,
                              const U8* data) {
+    // A non-empty payload needs a backing buffer
+    FW_ASSERT((dataSize == 0) || (data != nullptr), static_cast<FwAssertArgType>(dataSize));
     // Initialize header with PduTypeEnum::FILE_DATA type
     this->m_header.initialize(PduTypeEnum::FILE_DATA, direction, txmMode, sourceEid, transactionSeq, destEid);
 

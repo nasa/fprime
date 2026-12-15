@@ -41,6 +41,14 @@ class StaticMemoryTester : public StaticMemoryGTestBase {
     //!
     void test_allocate();
 
+    //! Allocation of exactly STATIC_MEMORY_ALLOCATION_SIZE bytes, and of one byte more
+    //!
+    void test_allocation_size_limit();
+
+    //! Allocation of every block, and of one more block than the component holds
+    //!
+    void test_allocation_exhaustion();
+
   private:
     // ----------------------------------------------------------------------
     // Helper methods

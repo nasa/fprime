@@ -141,7 +141,7 @@ class TcpClientComponentImpl final : public TcpClientComponentBase, public Socke
     Drv::TcpClientSocket m_socket;  //!< Socket implementation
 
     // Member variable to store the buffer size
-    FwSizeType m_allocation_size;
+    FwSizeType m_allocation_size = 0;
 };
 
 }  // end namespace Drv

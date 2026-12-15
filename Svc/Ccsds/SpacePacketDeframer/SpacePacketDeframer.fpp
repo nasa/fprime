@@ -6,6 +6,7 @@ module Ccsds {
         import Deframer
 
         @ Port to validate a received sequence count for a given APID
+        @ Optional: if unconnected, sequence counts are not validated
         output port validateApidSeqCount: Ccsds.ApidSequenceCount
 
         @ Port to notify of a deframing error

@@ -52,6 +52,7 @@ class TmFramerTester final : public TmFramerGTestBase {
     void testPartialDataFieldAsserts();
     void testVirtualChannelIdFromContext();
     void testVirtualChannelIdMaskedWithoutAssert();
+    void testSingleVirtualChannel();
 
   private:
     // ----------------------------------------------------------------------

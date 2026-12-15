@@ -23,6 +23,19 @@
 
 namespace Svc {
 
+namespace {
+//! Number of FW_ASSERT arguments reported with an assertion; selects the AF_ASSERT_<n> event
+enum AssertArgCount : FwSizeType {
+    NO_ARGS = 0,
+    ONE_ARG = 1,
+    TWO_ARGS = 2,
+    THREE_ARGS = 3,
+    FOUR_ARGS = 4,
+    FIVE_ARGS = 5,
+    SIX_ARGS = 6
+};
+}  // namespace
+
 // ----------------------------------------------------------------------
 // Construction, initialization, and destruction
 // ----------------------------------------------------------------------
@@ -112,30 +125,30 @@ void AssertFatalAdapterComponentImpl::reportAssert(FILE_NAME_ARG file,
     }
 
     switch (numArgs) {
-        case 0:
+        case NO_ARGS:
             this->log_FATAL_AF_ASSERT_0(fileArg, static_cast<U32>(lineNo));
             break;
-        case 1:
+        case ONE_ARG:
             this->log_FATAL_AF_ASSERT_1(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1));
             break;
-        case 2:
+        case TWO_ARGS:
             this->log_FATAL_AF_ASSERT_2(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2));
             break;
-        case 3:
+        case THREE_ARGS:
             this->log_FATAL_AF_ASSERT_3(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3));
             break;
-        case 4:
+        case FOUR_ARGS:
             this->log_FATAL_AF_ASSERT_4(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3), static_cast<U32>(arg4));
             break;
-        case 5:
+        case FIVE_ARGS:
             this->log_FATAL_AF_ASSERT_5(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3), static_cast<U32>(arg4),
                                         static_cast<U32>(arg5));
             break;
-        case 6:
+        case SIX_ARGS:
             this->log_FATAL_AF_ASSERT_6(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3), static_cast<U32>(arg4),
                                         static_cast<U32>(arg5), static_cast<U32>(arg6));

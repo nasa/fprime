@@ -5,29 +5,36 @@
 // ======================================================================
 
 #include "ComAggregatorTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
 #include "STest/Pick/Pick.hpp"
 #include "STest/Random/Random.hpp"
 #include "STest/Scenario/BoundedScenario.hpp"
 #include "STest/Scenario/RandomScenario.hpp"
 
 TEST(Nominal, Initial) {
+    REQUIREMENT("Svc-ComAggregator-007");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
 }
 
 TEST(Nominal, Fill) {
+    REQUIREMENT("Svc-ComAggregator-001");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill();
 }
 
 TEST(Nominal, MultiFill) {
+    REQUIREMENT("Svc-ComAggregator-001");
+    REQUIREMENT("Svc-ComAggregator-006");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
 }
 
 TEST(Nominal, Full) {
+    REQUIREMENT("Svc-ComAggregator-002");
+    REQUIREMENT("Svc-ComAggregator-003");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -35,6 +42,7 @@ TEST(Nominal, Full) {
 }
 
 TEST(Nominal, ExactlyFull) {
+    REQUIREMENT("Svc-ComAggregator-001");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -42,6 +50,8 @@ TEST(Nominal, ExactlyFull) {
 }
 
 TEST(Nominal, SmallResidualHolds) {
+    REQUIREMENT("Svc-ComAggregator-002");
+    REQUIREMENT("Svc-ComAggregator-012");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_small_residual_holds();
@@ -50,6 +60,7 @@ TEST(Nominal, SmallResidualHolds) {
 }
 
 TEST(Nominal, Timeout) {
+    REQUIREMENT("Svc-ComAggregator-004");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -57,6 +68,7 @@ TEST(Nominal, Timeout) {
 }
 
 TEST(OffNominal, TimeoutEmpty) {
+    REQUIREMENT("Svc-ComAggregator-004");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_timeout_zero();
@@ -65,6 +77,7 @@ TEST(OffNominal, TimeoutEmpty) {
 }
 
 TEST(OffNominal, TimeoutOverflowPrevention) {
+    REQUIREMENT("Svc-ComAggregator-004");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -75,6 +88,7 @@ TEST(OffNominal, TimeoutOverflowPrevention) {
 }
 
 TEST(Nominal, HoldWhileWaiting) {
+    REQUIREMENT("Svc-ComAggregator-002");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -82,6 +96,7 @@ TEST(Nominal, HoldWhileWaiting) {
 }
 
 TEST(Nominal, Clear) {
+    REQUIREMENT("Svc-ComAggregator-005");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -93,46 +108,57 @@ TEST(Nominal, Clear) {
 }
 
 TEST(Spanning, SplitAcrossTwoFrames) {
+    REQUIREMENT("Svc-ComAggregator-009");
+    REQUIREMENT("Svc-ComAggregator-011");
     Svc::ComAggregatorTester tester(Svc::ComAggregatorTester::DEFAULT_AGGREGATION_SIZE, true);
     tester.test_spanning_split_two();
 }
 
 TEST(Spanning, SpanCompleteMiddleFrame) {
+    REQUIREMENT("Svc-ComAggregator-010");
+    REQUIREMENT("Svc-ComAggregator-011");
     Svc::ComAggregatorTester tester(Svc::ComAggregatorTester::DEFAULT_AGGREGATION_SIZE, true);
     tester.test_spanning_three_frames();
 }
 
 TEST(Spanning, IdlePacketSpansFrames) {
+    REQUIREMENT("Svc-ComAggregator-012");
     Svc::ComAggregatorTester tester(Svc::ComAggregatorTester::DEFAULT_AGGREGATION_SIZE, true);
     tester.test_spanning_idle_span();
 }
 
 TEST(Assertions, ReconfigureWithoutCleanup) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_reconfigure_without_cleanup_asserts();
 }
 
 TEST(Assertions, ConfigureInvalidSize) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_configure_invalid_size_asserts();
 }
 
 TEST(Assertions, ConfigureAllocationFailure) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_configure_allocation_failure_asserts();
 }
 
 TEST(Lifecycle, Cleanup) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_cleanup();
 }
 
 TEST(Lifecycle, DataInAfterCleanup) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_datain_after_cleanup_asserts();
 }
 
 TEST(Lifecycle, CleanupWhileHeld) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill(false);
@@ -140,6 +166,7 @@ TEST(Lifecycle, CleanupWhileHeld) {
 }
 
 TEST(Lifecycle, CleanupDropsHeldPacket) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_cleanup_drops_held_packet();
@@ -147,6 +174,7 @@ TEST(Lifecycle, CleanupDropsHeldPacket) {
 
 // Per-instance aggregation size: the smallest size non-spanning supports
 TEST(PerInstance, MinimumNonSpanningSize) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester(Svc::ComAggregator::MIN_NON_SPANNING_AGGREGATION_SIZE);
     tester.test_initial();
     tester.test_exactly_full();
@@ -157,6 +185,7 @@ TEST(PerInstance, MinimumNonSpanningSize) {
 
 // Per-instance aggregation size: a random size at or above the non-spanning minimum, below the default
 TEST(PerInstance, SmallAggregationSize) {
+    REQUIREMENT("Svc-ComAggregator-013");
     const FwSizeType size =
         STest::Pick::lowerUpper(static_cast<U32>(Svc::ComAggregator::MIN_NON_SPANNING_AGGREGATION_SIZE),
                                 static_cast<U32>(Svc::ComAggregatorTester::DEFAULT_AGGREGATION_SIZE - 1));
@@ -173,11 +202,13 @@ TEST(PerInstance, SmallAggregationSize) {
 
 // Per-instance aggregation size: the largest size spanning supports (TM First Header Pointer range)
 TEST(PerInstance, LargestSpanningSize) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester(static_cast<FwSizeType>(Svc::Ccsds::TMSubfields::FHP_IDLE_DATA_ONLY), true);
     tester.test_spanning_split_two();
 }
 
 TEST(PerInstance, LargeNonSpanningSize) {
+    REQUIREMENT("Svc-ComAggregator-013");
     Svc::ComAggregatorTester tester(4096);
     tester.test_initial();
     tester.test_fill_multi();
@@ -187,6 +218,7 @@ TEST(PerInstance, LargeNonSpanningSize) {
 }
 
 TEST(Assertions, OversizeHoldWithoutSpanning) {
+    REQUIREMENT("Svc-ComAggregator-008");
     Svc::ComAggregatorTester tester;
     tester.test_initial();
     tester.test_fill_multi();
@@ -194,11 +226,14 @@ TEST(Assertions, OversizeHoldWithoutSpanning) {
 }
 
 TEST(Assertions, OversizeFillWithoutSpanning) {
+    REQUIREMENT("Svc-ComAggregator-008");
     Svc::ComAggregatorTester tester;
     tester.test_oversize_fill_asserts();
 }
 
 TEST(Spanning, FailureDropsSplitRemainder) {
+    REQUIREMENT("Svc-ComAggregator-007");
+    REQUIREMENT("Svc-ComAggregator-009");
     Svc::ComAggregatorTester tester(Svc::ComAggregatorTester::DEFAULT_AGGREGATION_SIZE, true);
     tester.test_spanning_failure_drops_split_remainder();
 }
@@ -225,12 +260,25 @@ static void run_spanning_randomized(Svc::ComAggregatorTester& tester) {
 }
 
 TEST(Spanning, RandomizedTesting) {
+    REQUIREMENT("Svc-ComAggregator-001");
+    REQUIREMENT("Svc-ComAggregator-002");
+    REQUIREMENT("Svc-ComAggregator-003");
+    REQUIREMENT("Svc-ComAggregator-004");
+    REQUIREMENT("Svc-ComAggregator-005");
+    REQUIREMENT("Svc-ComAggregator-006");
+    REQUIREMENT("Svc-ComAggregator-009");
+    REQUIREMENT("Svc-ComAggregator-010");
+    REQUIREMENT("Svc-ComAggregator-011");
+    REQUIREMENT("Svc-ComAggregator-012");
     Svc::ComAggregatorTester tester(Svc::ComAggregatorTester::DEFAULT_AGGREGATION_SIZE, true);
     run_spanning_randomized(tester);
 }
 
 // Randomized spanning with a per-instance aggregation size: small sizes make idle packets span often
 TEST(PerInstance, RandomizedSpanningSmallSize) {
+    REQUIREMENT("Svc-ComAggregator-009");
+    REQUIREMENT("Svc-ComAggregator-010");
+    REQUIREMENT("Svc-ComAggregator-013");
     const FwSizeType size = STest::Pick::lowerUpper(static_cast<U32>(Svc::Ccsds::Utils::IdlePacket::MIN_SIZE) + 1, 128);
     Svc::ComAggregatorTester tester(size, true);
     run_spanning_randomized(tester);

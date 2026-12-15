@@ -125,6 +125,7 @@ class PosixUartDriver final : public PosixUartDriverComponentBase {
                               Fw::Buffer& fwBuffer  //!< The buffer
                               ) override;
 
+    // NOLINTNEXTLINE(fprime-basic-int-types): API compliance, POSIX defines file descriptors as int
     int m_fd;                     //!< file descriptor returned for I/O device
     FwSizeType m_allocationSize;  //!< size of allocation request to memory manager
     const char* m_device;         //!< original device path

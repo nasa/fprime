@@ -12,13 +12,16 @@
 
 #include <cstring>
 #include <fstream>
+#include <string>
 
 #include "FileManagerTester.hpp"
 #include "Os/File.hpp"
+#include "Os/FilePathUtils.hpp"
+#include "Os/FileSystem.hpp"
 
 #define INSTANCE 0
 #define CMD_SEQ 0
-#define MAX_HISTORY_SIZE 10
+#define MAX_HISTORY_SIZE 100
 #define QUEUE_DEPTH 10
 #define LOG_FILE "log.txt"
 
@@ -37,6 +40,9 @@ FileManagerTester ::FileManagerTester() : FileManagerGTestBase("Tester", MAX_HIS
 }
 
 FileManagerTester ::~FileManagerTester() {
+    if (this->m_rulesActive) {
+        this->rulesTearDown();
+    }
     this->component.deinit();
 }
 
@@ -361,13 +367,28 @@ void FileManagerTester ::resetDpState() {
     this->m_dpGetShouldFail = false;
     this->m_dpGetUndersizedBuffer = false;
     this->m_dpLastPriority = 0;
+    this->m_dpLastDataByte = 0;
     // Construct the buffer over the backing store: setData adjusts an existing
     // allocation rather than establishing one, so it cannot initialize a
     // default-constructed buffer
     this->m_dpContainerBuffer = Fw::Buffer(this->m_dpContainerData, sizeof this->m_dpContainerData);
 }
 
+FwSizeType FileManagerTester ::chunkPayloadSize(const Fw::StringBase& fileName, FwSizeType chunkBytes) {
+    // The header record size depends on the file name only
+    const FileManager_FileChunkHeader header(fileName, 0, 0);
+    return sizeof(FwDpIdType) + header.serializedSize() + FileManager::SIZE_OF_FileChunkDataRecord_RECORD(chunkBytes);
+}
+
 Fw::Success::T FileManagerTester ::productGet_handler(FwDpIdType id, FwSizeType size, Fw::Buffer& buffer) {
+    if (this->m_rulesActive) {
+        // The rules ask for data products larger than a com buffer
+        if (size > sizeof(this->m_rulesProductData)) {
+            return Fw::Success::FAILURE;
+        }
+        buffer = Fw::Buffer(this->m_rulesProductData, static_cast<Fw::Buffer::SizeType>(size));
+        return Fw::Success::SUCCESS;
+    }
     if (this->m_dpGetShouldFail || (size > sizeof this->m_dpContainerData)) {
         return Fw::Success::FAILURE;
     }
@@ -381,6 +402,7 @@ Fw::Success::T FileManagerTester ::productGet_handler(FwDpIdType id, FwSizeType 
 
 void FileManagerTester ::productSend_handler(FwDpIdType id, const Fw::Buffer& buffer) {
     this->m_dpSendCount++;
+    this->m_rulesProductsSent++;
     this->m_dpBytesSent += buffer.getSize();
 
     // Recover the priority and payload size from the serialized container.
@@ -394,6 +416,11 @@ void FileManagerTester ::productSend_handler(FwDpIdType id, const Fw::Buffer& bu
         this->m_dpPayloadBytes += dataSize;
         if ((this->m_dpMinPayloadBytes == 0) || (dataSize < this->m_dpMinPayloadBytes)) {
             this->m_dpMinPayloadBytes = dataSize;
+        }
+        // The data record is last, so the last data byte of the container is the last file byte of the chunk
+        const FwSizeType dataEnd = Fw::DpContainer::DATA_OFFSET + dataSize;
+        if ((dataSize > 0) && (dataEnd <= buffer.getSize())) {
+            this->m_dpLastDataByte = buffer.getData()[dataEnd - 1];
         }
     }
 }
@@ -429,11 +456,10 @@ void FileManagerTester ::generateDpSucceed() {
     ASSERT_EVENTS_GenerateDpComplete(0, fileName, 4);
     ASSERT_EQ(4u, this->m_dpSendCount);
 
-    // Every container carried a real header-plus-data payload (none empty), and
-    // the total payload exceeds the 100 file bytes by the per-chunk record
-    // overhead, confirming the chunks hold actual content and not just headers
-    ASSERT_GT(this->m_dpMinPayloadBytes, 0u);
-    ASSERT_GT(this->m_dpPayloadBytes, 100u);
+    // The smallest container is the final 4-byte chunk, and the total payload
+    // is exactly three chunks of 32 bytes and one of 4 bytes
+    ASSERT_EQ(chunkPayloadSize(cmdStringFile, 4), this->m_dpMinPayloadBytes);
+    ASSERT_EQ(3 * chunkPayloadSize(cmdStringFile, 32) + chunkPayloadSize(cmdStringFile, 4), this->m_dpPayloadBytes);
 
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
     this->system("rm -f dp_test_file");
@@ -570,6 +596,197 @@ void FileManagerTester ::generateDpInvalidRange() {
 
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
     this->system("rm -f dp_bad_range_file");
+#endif
+}
+
+void FileManagerTester ::generateDpChunkSizeLimits() {
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    const char* const fileName = "dp_chunk_limit_file";
+    this->system("rm -f dp_chunk_limit_file");
+#else
+    SKIP();  // Commands not implemented for this OS
+#endif
+    // One byte more than the largest chunk: two chunks at the limit, and two
+    // chunks one past the limit only if the chunk size was clamped
+    static const U32 MAX_CHUNK = FileManagerConfig::GENERATE_DP_MAX_CHUNK_SIZE;
+    static U8 content[FileManagerConfig::GENERATE_DP_MAX_CHUNK_SIZE + 1];
+    (void)::memset(content, 'x', sizeof content);
+    Os::File file;
+    ASSERT_EQ(Os::File::OP_OK, file.open(fileName, Os::File::OPEN_CREATE));
+    FwSizeType size = sizeof content;
+    ASSERT_EQ(Os::File::OP_OK, file.write(content, size));
+    ASSERT_EQ(size, sizeof content);
+    file.close();
+
+    const U32 chunkSizes[] = {MAX_CHUNK, MAX_CHUNK + 1};
+    Fw::CmdStringArg cmdStringFile(fileName);
+    for (U32 i = 0; i < FW_NUM_ARRAY_ELEMENTS(chunkSizes); i++) {
+        this->clearHistory();
+        this->resetDpState();
+        this->m_dpPayloadBytes = 0;
+        this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, chunkSizes[i], 0, 0, 0,
+                                 FileManager_GenerateDpMode::IMMEDIATE);
+        this->component.doDispatch();
+
+        ASSERT_EQ(MAX_CHUNK, this->component.m_dpChunkSize);
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+        ASSERT_EVENTS_GenerateDpComplete_SIZE(1);
+        ASSERT_EVENTS_GenerateDpComplete(0, fileName, 2);
+        ASSERT_EQ(2u, this->m_dpSendCount);
+        ASSERT_EQ(chunkPayloadSize(cmdStringFile, MAX_CHUNK) + chunkPayloadSize(cmdStringFile, 1),
+                  this->m_dpPayloadBytes);
+    }
+
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    this->system("rm -f dp_chunk_limit_file");
+#endif
+}
+
+void FileManagerTester ::generateDpBeginAtEnd() {
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    const char* const fileName = "dp_begin_end_file";
+    this->system("rm -f dp_begin_end_file");
+    this->system("printf '0123456789%.0s' $(seq 1 10) > dp_begin_end_file");
+#else
+    SKIP();  // Commands not implemented for this OS
+#endif
+
+    this->resetDpState();
+    this->m_dpPayloadBytes = 0;
+    Fw::CmdStringArg cmdStringFile(fileName);
+    const FwSizeType oneByteChunkSize = chunkPayloadSize(cmdStringFile, 1);
+
+    // One byte below the end offset is the smallest range: one chunk of one byte
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 56, 57, 0, FileManager_GenerateDpMode::IMMEDIATE);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(0);
+    ASSERT_EVENTS_GenerateDpStarted_SIZE(1);
+    ASSERT_EVENTS_GenerateDpStarted(0, fileName, 1);
+    ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
+    ASSERT_EQ(1u, this->m_dpSendCount);
+    ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
+    // The file repeats "0123456789", so the byte at offset 56 is '6' and its neighbors are not
+    ASSERT_EQ('6', this->m_dpLastDataByte);
+
+    // A begin offset equal to the end offset has nothing to package
+    this->clearHistory();
+    this->resetDpState();
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 60, 60, 0, FileManager_GenerateDpMode::IMMEDIATE);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(1);
+    ASSERT_EVENTS_GenerateDpInvalidRange(0, fileName, 60, 60, 100);
+    ASSERT_EQ(0u, this->m_dpSendCount);
+
+    // The last byte of the file is accepted; the file size as begin offset is not
+    this->clearHistory();
+    this->resetDpState();
+    this->m_dpPayloadBytes = 0;
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 99, 0, 0, FileManager_GenerateDpMode::IMMEDIATE);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(0);
+    ASSERT_EVENTS_GenerateDpComplete(0, fileName, 1);
+    ASSERT_EQ(1u, this->m_dpSendCount);
+    ASSERT_EQ(oneByteChunkSize, this->m_dpPayloadBytes);
+    // The last byte of the file is '9'
+    ASSERT_EQ('9', this->m_dpLastDataByte);
+
+    this->clearHistory();
+    this->resetDpState();
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 16, 100, 0, 0, FileManager_GenerateDpMode::IMMEDIATE);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_GenerateDpInvalidRange_SIZE(1);
+    ASSERT_EVENTS_GenerateDpInvalidRange(0, fileName, 100, 0, 100);
+    ASSERT_EQ(0u, this->m_dpSendCount);
+
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    this->system("rm -f dp_begin_end_file");
+#endif
+}
+
+void FileManagerTester ::generateDpChunksPerTick() {
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    const char* const fileName = "dp_tick_file";
+    this->system("rm -f dp_tick_file");
+    this->system("printf '0123456789%.0s' $(seq 1 10) > dp_tick_file");
+#else
+    SKIP();  // Commands not implemented for this OS
+#endif
+
+    this->resetDpState();
+    // One byte per chunk, with enough chunks for three full ticks
+    static const U32 TICKS = 3;
+    static const U32 PER_TICK = FileManagerConfig::CHUNKS_PER_RATE_TICK;
+    const U32 chunks = TICKS * PER_TICK;
+    ASSERT_LE(chunks, 100u);
+
+    Fw::CmdStringArg cmdStringFile(fileName);
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 1, 0, chunks, 0, FileManager_GenerateDpMode::PACED);
+    this->component.doDispatch();
+    ASSERT_EQ(0u, this->m_dpSendCount);
+
+    for (U32 tick = 1; tick <= TICKS; tick++) {
+        ASSERT_CMD_RESPONSE_SIZE(0);
+        this->invoke_to_schedIn(0, 0);
+        this->component.doDispatch();
+        // Exactly the per-tick limit, never one more
+        ASSERT_EQ(tick * PER_TICK, this->m_dpSendCount);
+    }
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_GenerateDpComplete(0, fileName, chunks);
+
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    this->system("rm -f dp_tick_file");
+#endif
+}
+
+void FileManagerTester ::listDirectoryFilesPerTick() {
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    this->system("rm -rf test_dir");
+    this->system("mkdir test_dir");
+#else
+    SKIP();  // Commands not implemented for this OS
+#endif
+    // Enough regular files for three full ticks
+    static const U32 TICKS = 3;
+    static const U32 PER_TICK = FileManagerConfig::FILES_PER_RATE_TICK;
+    const U32 files = TICKS * PER_TICK;
+    for (U32 i = 0; i < files; i++) {
+        Fw::String name;
+        ASSERT_EQ(Fw::FormatStatus::SUCCESS, name.format("test_dir/file%" PRIu32, i));
+        this->writeFile(name.toChar(), "x");
+    }
+
+    this->listDirectory("test_dir");
+    ASSERT_EVENTS_DirectoryListing_SIZE(0);
+
+    for (U32 tick = 1; tick <= TICKS; tick++) {
+        this->invoke_to_schedIn(0, 0);
+        this->component.doDispatch();
+        // Exactly the per-tick limit, never one more
+        ASSERT_EVENTS_DirectoryListing_SIZE(tick * PER_TICK);
+        ASSERT_CMD_RESPONSE_SIZE(0);
+    }
+    // The end of the directory is found on the next tick
+    this->invoke_to_schedIn(0, 0);
+    this->component.doDispatch();
+    ASSERT_EVENTS_DirectoryListing_SIZE(files);
+    ASSERT_EVENTS_ListDirectorySucceeded_SIZE(1);
+    ASSERT_EVENTS_ListDirectorySucceeded(0, "test_dir", files);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_LISTDIRECTORY, CMD_SEQ, Fw::CmdResponse::OK);
+
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    this->system("rm -rf test_dir");
 #endif
 }
 
@@ -1064,6 +1281,75 @@ void FileManagerTester ::sandboxResolvesPaths() {
     ASSERT_EVENTS_FileSizeSucceeded_SIZE(1);
 
     this->system("rm -rf sandbox_res");
+    this->component.configure("/");
+}
+
+void FileManagerTester ::sandboxPathLengthLimits() {
+    // The longest resolved path that fits a resolution buffer with its terminator
+    const FwSizeType maxLength = Os::FilePathUtils::MAX_PATH_LENGTH - 1;
+    // Command string arguments are short, so the working directory supplies most of the length
+    const FwSizeType nameLength = 20;
+    const FwSizeType longCwdLength = maxLength - nameLength - 1;
+    char cwd[Os::FilePathUtils::MAX_PATH_LENGTH];
+    ASSERT_EQ(Os::FileSystem::getWorkingDirectory(cwd, sizeof(cwd)), Os::FileSystem::OP_OK);
+    const std::string startCwd(cwd);
+    if (startCwd.length() + 2 > longCwdLength) {
+        GTEST_SKIP() << "Working directory is too long to build a path at the limit";
+    }
+    const std::string longCwd = startCwd + "/" + std::string(longCwdLength - startCwd.length() - 1, 'd');
+    (void)Os::FileSystem::removeDirectory(longCwd.c_str());
+    ASSERT_EQ(Os::FileSystem::createDirectory(longCwd.c_str()), Os::FileSystem::OP_OK);
+
+    // Return to the starting directory and remove the long one however the test ends
+    struct CwdGuard {
+        const std::string& start;
+        const std::string& created;
+        ~CwdGuard() {
+            (void)Os::FileSystem::changeWorkingDirectory(start.c_str());
+            (void)Os::FileSystem::removeDirectory(created.c_str());
+        }
+    } guard{startCwd, longCwd};
+    ASSERT_EQ(Os::FileSystem::changeWorkingDirectory(longCwd.c_str()), Os::FileSystem::OP_OK);
+    ASSERT_EQ(Os::FileSystem::getWorkingDirectory(cwd, sizeof(cwd)), Os::FileSystem::OP_OK);
+    ASSERT_STREQ(cwd, longCwd.c_str());
+
+    // At the limit: the directory is created at the full resolved path
+    const std::string atLimit(nameLength, 'p');
+    const std::string atLimitResolved = longCwd + "/" + atLimit;
+    ASSERT_EQ(atLimitResolved.length(), maxLength);
+    this->clearHistory();
+    this->createDirectory(atLimit.c_str());
+    this->assertSuccess(FileManager::OPCODE_CREATEDIRECTORY);
+    ASSERT_EQ(Os::FileSystem::getPathType(atLimitResolved.c_str()), Os::FileSystem::DIRECTORY);
+    ASSERT_EQ(Os::FileSystem::removeDirectory(atLimitResolved.c_str()), Os::FileSystem::OP_OK);
+
+    // One past the limit: the command is rejected and nothing is created
+    const std::string pastLimit(nameLength + 1, 'p');
+    const std::string pastLimitResolved = longCwd + "/" + pastLimit;
+    ASSERT_EQ(pastLimitResolved.length(), maxLength + 1);
+    this->clearHistory();
+    this->createDirectory(pastLimit.c_str());
+    this->assertSandboxRejection(FileManager::OPCODE_CREATEDIRECTORY, pastLimit.c_str());
+    ASSERT_EQ(Os::FileSystem::getPathType(pastLimitResolved.c_str()), Os::FileSystem::NOT_EXIST);
+}
+
+void FileManagerTester ::sandboxDirLengthLimits() {
+    // The longest sandbox directory that still fits with its trailing '/'
+    const FwSizeType maxLength = Os::FilePathUtils::MAX_PATH_LENGTH - 2;
+    char dir[Os::FilePathUtils::MAX_PATH_LENGTH + 1];
+
+    dir[0] = '/';
+    (void)::memset(dir + 1, 's', maxLength - 1);
+    dir[maxLength] = '\0';
+    const std::string expected = std::string(dir) + "/";
+    this->component.configure(dir);
+    ASSERT_STREQ(this->component.m_sandboxDir.toChar(), expected.c_str());
+    ASSERT_EQ(this->component.m_sandboxDir.length(), maxLength + 1);
+
+    dir[maxLength] = 's';
+    dir[maxLength + 1] = '\0';
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(dir), "FileManager.cpp");
+    ASSERT_STREQ(this->component.m_sandboxDir.toChar(), expected.c_str());
     this->component.configure("/");
 }
 

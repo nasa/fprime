@@ -13,8 +13,12 @@
 #ifndef TESTER_HPP
 #define TESTER_HPP
 
+#include <map>
+#include <set>
+#include <string>
 #include "FileManagerGTestBase.hpp"
 #include "Svc/FileManager/FileManager.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 
 namespace Svc {
 
@@ -128,6 +132,18 @@ class FileManagerTester : public FileManagerGTestBase {
     //! Reject a data product request with an invalid offset range
     void generateDpInvalidRange();
 
+    //! A chunk size of GENERATE_DP_MAX_CHUNK_SIZE is used as given and one past it is clamped
+    void generateDpChunkSizeLimits();
+
+    //! A begin offset equal to the end offset is rejected and one byte below it is accepted
+    void generateDpBeginAtEnd();
+
+    //! Each schedIn call emits exactly CHUNKS_PER_RATE_TICK chunks
+    void generateDpChunksPerTick();
+
+    //! Each schedIn call lists exactly FILES_PER_RATE_TICK directory entries
+    void listDirectoryFilesPerTick();
+
     //! Report a data product container allocation failure without failing the command
     void generateDpBufferFailure();
 
@@ -213,6 +229,12 @@ class FileManagerTester : public FileManagerGTestBase {
     //! An unconfigured FileManager rejects every command (fail-closed)
     void sandboxFailClosed();
 
+    //! A path resolving to MAX_PATH_LENGTH - 1 characters is accepted; one more is rejected
+    void sandboxPathLengthLimits();
+
+    //! A sandbox directory of MAX_PATH_LENGTH - 2 characters is accepted; one more asserts
+    void sandboxDirLengthLimits();
+
     //! Relative paths and internal '..' segments resolve before containment is checked
     void sandboxResolvesPaths();
 
@@ -238,8 +260,14 @@ class FileManagerTester : public FileManagerGTestBase {
     //! Reset the data product bookkeeping between tests
     void resetDpState();
 
+    //! Data size of a container holding one chunk: the header record, then the data record
+    static FwSizeType chunkPayloadSize(const Fw::StringBase& fileName,  //!< The source file name
+                                       FwSizeType chunkBytes            //!< The number of file bytes in the chunk
+    );
+
     //! Backing store for the data product container handed to the component
-    U8 m_dpContainerData[FW_COM_BUFFER_MAX_SIZE] = {};
+    //! Sized to hold a chunk of GENERATE_DP_MAX_CHUNK_SIZE bytes with its records and header
+    U8 m_dpContainerData[FileManagerConfig::GENERATE_DP_MAX_CHUNK_SIZE + FW_COM_BUFFER_MAX_SIZE] = {};
 
     //! Buffer wrapping m_dpContainerData
     Fw::Buffer m_dpContainerBuffer;
@@ -267,6 +295,9 @@ class FileManagerTester : public FileManagerGTestBase {
     //! a real (non-empty) header-plus-data payload
     FwSizeType m_dpMinPayloadBytes = 0;
 
+    //! Last file byte carried by the most recently sent container
+    U8 m_dpLastDataByte = 0;
+
     //! Handler for from_pingOut
     //!
     void from_pingOut_handler(const FwIndexType portNum, /*!< The port number*/
@@ -281,6 +312,136 @@ class FileManagerTester : public FileManagerGTestBase {
     //! The component under test
     //!
     FileManager component;
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules (group: Files)
+    // ----------------------------------------------------------------------
+
+    //! Write a file, without the component
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, WriteFile);
+
+    //! Command the creation of a directory
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, CreateDirectory);
+
+    //! Command the removal of a directory
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, RemoveDirectory);
+
+    //! Command the removal of a file, with errors ignored or not
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, RemoveFile);
+
+    //! Command the move of a file
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, MoveFile);
+
+    //! Command the append of a file to another
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, AppendFile);
+
+    //! Command the report of the size of a file
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, FileSize);
+
+    //! Command the computation of the CRC of a file
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, CalculateCrc);
+
+    //! Command the listing of a directory
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, ListDirectory);
+
+    //! Command the generation of data products from a file
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, GenerateDp);
+
+    //! Shorten the file whose data products are generated, so that it cannot be read
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, TruncateDpFile);
+
+    //! Send a command with a path that the component may not use
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, OutsideSandbox);
+
+    //! Run a cycle: one entry of the listing, one data product
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, Sched);
+
+    //! Run a cycle while the queue is full: the cycle is lost, and the next ones are not
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, SchedQueueFull);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(FileManagerTester, Files, Ping);
+
+  public:
+    //! Apply the Files rules in a random order
+    void runRandomRules(U32 steps);
+
+  private:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: events, telemetry, command responses, data products, files.
+    // ----------------------------------------------------------------------
+
+    //! Run the component task once
+    void rulesDispatch();
+
+    //! Forget what the component sent so far
+    void rulesClear();
+
+    std::string rulesPath(const std::string& name) const;
+    std::string rulesFileName(U32 index) const;
+    std::string rulesDirName(U32 index) const;
+    std::string rulesFilePath(U32 index) const;
+    std::string rulesDirPath(U32 index) const;
+
+    //! Whether a file exists, in the model
+    bool rulesHasFile(U32 index) const;
+
+    //! Whether the files and directories may change: not during a listing or a generation
+    bool rulesQuiet() const;
+
+    //! Write a file of a given size
+    void rulesWriteFile(U32 index, U32 size);
+
+    //! Check the size of a file on disk against the model
+    void rulesCheckFileOnDisk(U32 index);
+
+    //! Check the telemetry and the response that end a file system command
+    void rulesCheckOutcome(FwOpcodeType opcode, U32 cmdSeq, bool success);
+
+    //! Check the end of a data product generation
+    void rulesCheckDpDone();
+
+    //! Check the cycle of a paced generation: one data product, or the failure to read
+    void rulesCheckDpCycle();
+
+    //! Check the cycle of a listing: one entry, or the end.
+    //! The order of the entries is up to the file system.
+    void rulesCheckListCycle();
+
+  private:
+    //! Restrict the component to a directory of this process, with the entries that the listings need
+    void rulesSetUp();
+
+    //! Remove what the rules left in the file system
+    void rulesTearDown();
+
+    bool m_rulesActive = false;   //!< Whether the rules drive the component
+    std::string m_rulesRoot;      //!< The directory that the component may use
+    std::string m_rulesLinkName;  //!< The name of the link to nothing
+    std::string m_rulesLongName;  //!< The name too long to be joined
+
+    U8 m_rulesProductData[2048] = {};  //!< The storage of a data product
+    U32 m_rulesProductsSent = 0;       //!< The data products since the last clear
+
+    // Model
+    std::map<U32, U32> m_rulesFiles;             //!< The files and their sizes
+    std::set<U32> m_rulesDirs;                   //!< The directories
+    U32 m_rulesCommandsExecuted = 0;             //!< Telemetry: commands executed
+    U32 m_rulesErrors = 0;                       //!< Telemetry: errors
+    bool m_rulesListing = false;                 //!< Whether a listing is under way
+    U32 m_rulesListCmdSeq = 0;                   //!< The sequence number of its command
+    std::set<std::string> m_rulesListRemaining;  //!< The entries not listed yet
+    U32 m_rulesListTotal = 0;                    //!< The entries listed
+    bool m_rulesDpActive = false;                //!< Whether a paced generation is under way
+    bool m_rulesDpTruncated = false;             //!< Whether its file was shortened
+    U32 m_rulesDpCmdSeq = 0;                     //!< The sequence number of its command
+    U32 m_rulesDpFile = 0;                       //!< Its file
+    U64 m_rulesDpOffset = 0;                     //!< The next byte to package
+    U64 m_rulesDpEnd = 0;                        //!< The byte after the last one to package
+    U32 m_rulesDpChunkSize = 0;                  //!< The bytes in a data product
+    U32 m_rulesDpChunks = 0;                     //!< The data products sent
 };
 
 }  // end namespace Svc

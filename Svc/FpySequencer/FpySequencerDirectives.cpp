@@ -67,7 +67,8 @@ Fw::Success FpySequencer::sendCmd(FwOpcodeType opcode, const U8* argBuf, FwSizeT
     // somewhere else in the file.
     // if we put this uid in the context we send to the cmdDisp, we will get it back when the cmd returns
     U32 cmdUid =
-        static_cast<U32>(((this->m_sequencesStarted & 0xFFFF) << 16) | (this->m_statementsDispatched & 0xFFFF));
+        static_cast<U32>(((this->m_sequencesStarted & SeqCmdUid::INDEX_MASK) << SeqCmdUid::SEQUENCE_INDEX_SHIFT) |
+                         (this->m_statementsDispatched & SeqCmdUid::INDEX_MASK));
 
     this->cmdOut_out(0, cmdBuf, cmdUid);
 
@@ -448,7 +449,7 @@ Signal FpySequencer::waitRel_directiveHandler(const FpySequencer_WaitRelDirectiv
     U32 uSeconds = this->m_runtime.stack.pop<U32>();
     U32 seconds = this->m_runtime.stack.pop<U32>();
 
-    if (uSeconds >= 1000000) {
+    if (uSeconds >= Fw::TimeConstants::USECONDS_PER_SECOND) {
         error = DirectiveError::INVALID_ARG;
         return Signal::stmtResponse_failure;
     }
@@ -470,7 +471,7 @@ Signal FpySequencer::waitAbs_directiveHandler(const FpySequencer_WaitAbsDirectiv
     FwTimeContextStoreType ctx = this->m_runtime.stack.pop<FwTimeContextStoreType>();
     FwTimeBaseStoreType base = this->m_runtime.stack.pop<FwTimeBaseStoreType>();
 
-    if (uSeconds >= 1000000) {
+    if (uSeconds >= Fw::TimeConstants::USECONDS_PER_SECOND) {
         error = DirectiveError::INVALID_ARG;
         return Signal::stmtResponse_failure;
     }
@@ -737,6 +738,7 @@ DirectiveError FpySequencer::op_feq() {
     F64 rhs = this->m_runtime.stack.pop<F64>();
     F64 lhs = this->m_runtime.stack.pop<F64>();
     // eq is true if they are equal and neither is nan
+    // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's exact float == operator
     this->m_runtime.stack.push(static_cast<U8>((lhs == rhs) ? static_cast<U8>(FW_SERIALIZE_TRUE_VALUE)
                                                             : static_cast<U8>(FW_SERIALIZE_FALSE_VALUE)));
     return DirectiveError::NO_ERROR;
@@ -748,6 +750,7 @@ DirectiveError FpySequencer::op_fne() {
     F64 rhs = this->m_runtime.stack.pop<F64>();
     F64 lhs = this->m_runtime.stack.pop<F64>();
     // ne is true if they are not equal or either is nan
+    // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's exact float != operator
     this->m_runtime.stack.push(static_cast<U8>((lhs != rhs) ? static_cast<U8>(FW_SERIALIZE_TRUE_VALUE)
                                                             : static_cast<U8>(FW_SERIALIZE_FALSE_VALUE)));
     return DirectiveError::NO_ERROR;
@@ -906,10 +909,10 @@ DirectiveError FpySequencer::op_sub() {
     I64 rhs = this->m_runtime.stack.pop<I64>();
     I64 lhs = this->m_runtime.stack.pop<I64>();
     // Check for overflow and underflow and return the appropriate error code
-    // Overflow can only occur when the left operand is positive and the right operand is negative. It occurs when the
-    // left (positive) operand is greater than the maximum value plus the other (negative) operand. If the right
-    // operand is positive or zero, overflow cannot occur.
-    if ((rhs < 0) && (lhs > 0) && ((std::numeric_limits<I64>::max() + rhs) < lhs)) {
+    // Overflow can only occur when the left operand is non-negative and the right operand is negative. It occurs when
+    // the left (non-negative) operand is greater than the maximum value plus the other (negative) operand. If the
+    // right operand is positive or zero, overflow cannot occur.
+    if ((rhs < 0) && (lhs >= 0) && ((std::numeric_limits<I64>::max() + rhs) < lhs)) {
         return DirectiveError::ARITHMETIC_OVERFLOW;
     }
     // Underflow can only occur when the left operand is negative and the right operand is positive. It occurs when the
@@ -1061,6 +1064,7 @@ DirectiveError FpySequencer::op_fdiv() {
     }
     F64 rhs = this->m_runtime.stack.pop<F64>();
     F64 lhs = this->m_runtime.stack.pop<F64>();
+    // NOLINTNEXTLINE(fprime-float-division-guard): implements the sequence language's IEEE 754 float / operator
     this->m_runtime.stack.push(static_cast<F64>(lhs / rhs));
     return DirectiveError::NO_ERROR;
 }
@@ -1096,9 +1100,11 @@ DirectiveError FpySequencer::op_fmod() {
     // Adjust to match Python's floored-modulo semantics: if the signs of the
     // remainder and divisor differ, add the divisor once. This mirrors op_smod
     // and is the exact frem + fadd the VM model computes (at most one rounded add).
+    // NOLINTNEXTLINE(fprime-float-equality): implements the sequence language's float % operator (exact zero)
+    const bool isExactZero = (res == 0);
     if ((res > 0 && rhs < 0) || (res < 0 && rhs > 0)) {
         res += rhs;
-    } else if (res == 0) {
+    } else if (isExactZero) {
         // Python normalizes an exact-multiple result so the zero carries the
         // divisor's sign (CPython float_rem); fmod leaves the dividend's.
         res = std::copysign(0.0, rhs);
@@ -1833,6 +1839,9 @@ Signal FpySequencer::return_directiveHandler(const FpySequencer_ReturnDirective&
     if (returnValSize > 0) {
         // Not Stack::move: the source region sits above the truncated stack size, which
         // Stack::move rejects. Both regions were bounds-checked above against MAX_STACK_SIZE.
+        // returnValSize <= the stack size before truncation (checked above), which is <= MAX_STACK_SIZE
+        FW_ASSERT(returnValOffset <= Fpy::MAX_STACK_SIZE - returnValSize, static_cast<FwAssertArgType>(returnValOffset),
+                  static_cast<FwAssertArgType>(returnValSize));
         (void)memmove(this->m_runtime.stack.top(), &this->m_runtime.stack.bytes[returnValOffset], returnValSize);
         this->m_runtime.stack.size += returnValSize;
     }

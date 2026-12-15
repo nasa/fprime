@@ -268,6 +268,7 @@ Status::T CfdpManager ::getPduBuffer(Fw::Buffer& buffer, Channel& channel, FwSiz
         // Check the allocation was successful based on size
         if (buffer.getSize() == size) {
             channel.incrementOutgoingCounter();
+            this->log_WARNING_LO_BuffersExhausted_ThrottleClear();
             status = Status::SUCCESS;
         } else {
             this->log_WARNING_LO_BuffersExhausted();
@@ -716,6 +717,18 @@ Fw::String CfdpManager::getRxDirParam(U8 channelIndex) {
     FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
 
     return paramArray[channelIndex].get_rx_dir();
+}
+
+Keep::T CfdpManager::getRxKeepIncompleteParam(U8 channelIndex) {
+    Fw::ParamValid valid;
+
+    FW_ASSERT(channelIndex < Cfdp::NumChannels, channelIndex, Cfdp::NumChannels);
+
+    // Check for coding errors as all CFDP parameters must have a default
+    ChannelArrayParams paramArray = paramGet_ChannelConfig(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    return paramArray[channelIndex].get_rx_keep_incomplete();
 }
 
 U8 CfdpManager::getAckLimitParam(U8 channelIndex) {

@@ -1,6 +1,7 @@
 #include "PassiveConsoleTextLoggerTester.hpp"
 #include <Fw/Logger/Logger.hpp>
 #include <cstring>
+#include <string>
 
 #define INSTANCE 0
 #define MAX_HISTORY_SIZE 10
@@ -155,6 +156,36 @@ void PassiveConsoleTextLoggerTester::testSeverityFilterDisableAll() {
 // ----------------------------------------------------------------------
 // Helper methods
 // ----------------------------------------------------------------------
+
+void PassiveConsoleTextLoggerTester::testIdFilterLimits() {
+    TestLogger logger;
+    Fw::Logger::registerLogger(&logger);
+    Fw::Time timeTag(TimeBase::TB_NONE, 1, 0);
+    Fw::TextLogString text("ID filter limit");
+
+    // One more ID than the filter holds
+    FwEventIdType ids[PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE + 1];
+    for (FwSizeType i = 0; i < FW_NUM_ARRAY_ELEMENTS(ids); i++) {
+        ids[i] = static_cast<FwEventIdType>(i + 1);
+    }
+
+    // A full filter is accepted: its last ID is filtered and the next one is not
+    this->component.configure(ids, PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE);
+    this->invoke_to_TextLogger(0, ids[PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE - 1], timeTag, Fw::LogSeverity::WARNING_HI,
+                               text);
+    ASSERT_EQ(0U, logger.m_count);
+    this->invoke_to_TextLogger(0, ids[PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE], timeTag, Fw::LogSeverity::WARNING_HI, text);
+    ASSERT_EQ(1U, logger.m_count);
+
+    Fw::Logger::registerLogger(nullptr);
+
+    // One ID more than the filter holds is rejected
+    // The count check reports the rejected count, then the filter size
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(ids, PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE + 1),
+                              "ConsoleTextLoggerImplCommon\\.cpp:[0-9]+\" " +
+                                  std::to_string(PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE + 1) + " " +
+                                  std::to_string(PASSIVE_TEXT_LOGGER_ID_FILTER_SIZE) + "\n");
+}
 
 void PassiveConsoleTextLoggerTester::connectPorts() {
     this->connect_to_TextLogger(0, this->component.get_TextLogger_InputPort(0));

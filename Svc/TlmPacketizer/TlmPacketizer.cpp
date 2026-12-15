@@ -247,7 +247,10 @@ void TlmPacketizer ::TlmRecv_handler(const FwIndexType portNum,
 
     // copy telemetry value into active buffers; hasValue written in-place via reference
     const FwSizeType first = entry.first;
-    for (FwSizeType index = first; index < first + entry.count; index++) {
+    const FwSizeType end = first + entry.count;
+    FW_ASSERT(end <= MAX_PACKETIZER_MEMBERSHIPS, static_cast<FwAssertArgType>(end),
+              static_cast<FwAssertArgType>(MAX_PACKETIZER_MEMBERSHIPS));
+    for (FwSizeType index = first; (index < end) && (index < MAX_PACKETIZER_MEMBERSHIPS); index++) {
         const Membership& membership = this->m_memberships[index];
         FW_ASSERT(membership.packet < this->m_numPackets, static_cast<FwAssertArgType>(membership.packet),
                   static_cast<FwAssertArgType>(this->m_numPackets));
@@ -299,10 +302,13 @@ Fw::TlmValid TlmPacketizer ::TlmGet_handler(FwIndexType portNum,  //!< The port 
         return Fw::TlmValid::INVALID;
     }
 
-    if (!entry.hasValue) {
-        // haven't received a value yet for this entry.
-        val.resetSer();
-        return Fw::TlmValid::INVALID;
+    {
+        Os::ScopeLock lock(this->m_lock);
+        if (!entry.hasValue) {
+            // haven't received a value yet for this entry.
+            val.resetSer();
+            return Fw::TlmValid::INVALID;
+        }
     }
 
     // make sure we have enough space to store this entry in our buf
@@ -389,8 +395,8 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
             }
 
             // Update Counter, prevent overflow.
-            if (pktEntryFlags.prevSentCounter < std::numeric_limits<U32>::max()) {
-                pktEntryFlags.prevSentCounter++;
+            if (pktEntryFlags.ticksSincePrevSend < std::numeric_limits<U32>::max()) {
+                pktEntryFlags.ticksSincePrevSend++;
             }
 
             /*
@@ -400,7 +406,7 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
             */
             if (pktEntryFlags.updateFlag == UpdateFlag::NEW and
                 effectiveEntryConfig.get_rates().get_rateLogic() != Svc::RateLogic::EVERY_MAX and
-                pktEntryFlags.prevSentCounter >= effectiveEntryConfig.get_rates().get_min()) {
+                pktEntryFlags.ticksSincePrevSend >= effectiveEntryConfig.get_rates().get_min()) {
                 sectionNeedsSend[section] = true;
             }
 
@@ -409,7 +415,7 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
             2. Packet set counter is at MAX
             */
             if (effectiveEntryConfig.get_rates().get_rateLogic() != Svc::RateLogic::ON_CHANGE_MIN and
-                pktEntryFlags.prevSentCounter >= effectiveEntryConfig.get_rates().get_max()) {
+                pktEntryFlags.ticksSincePrevSend >= effectiveEntryConfig.get_rates().get_max()) {
                 sectionNeedsSend[section] = true;
             }
 
@@ -441,9 +447,9 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
                     PktSendCounters& pktEntryFlags = this->m_packetFlags[section][pkt];
                     FwIndexType outIndex = this->sectionGroupToPort(section, entryGroup);
 
-                    this->PktSend_out(outIndex, sendBuffer, pktEntryFlags.prevSentCounter);
+                    this->PktSend_out(outIndex, sendBuffer, pktEntryFlags.ticksSincePrevSend);
 
-                    pktEntryFlags.prevSentCounter = 0;
+                    pktEntryFlags.ticksSincePrevSend = 0;
                     pktEntryFlags.updateFlag = UpdateFlag::PAST;
                 }
             }
@@ -515,9 +521,7 @@ void TlmPacketizer ::ENABLE_SECTION_cmdHandler(FwOpcodeType opCode,
                                                U32 cmdSeq,
                                                const Svc::TelemetrySection& section,
                                                const Fw::Enabled& enable) {
-    FW_ASSERT(section.isValid());
-    FW_ASSERT(enable.isValid());
-    if (section < 0 or section >= TelemetrySection::NUM_SECTIONS) {
+    if (not section.isValid() or not enable.isValid() or section < 0 or section >= TelemetrySection::NUM_SECTIONS) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -531,8 +535,8 @@ void TlmPacketizer ::CONFIGURE_GROUP_SEND_cmdHandler(FwOpcodeType opCode,
                                                      const Svc::TelemetrySection& section,
                                                      FwChanIdType tlmGroup,
                                                      const Svc::TlmSendState& sendState) {
-    FW_ASSERT(section.isValid());
-    if (section < 0 or section >= TelemetrySection::NUM_SECTIONS or tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
+    if (not section.isValid() or section < 0 or section >= TelemetrySection::NUM_SECTIONS or
+        tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -549,9 +553,8 @@ void TlmPacketizer ::CONFIGURE_GROUP_RATES_cmdHandler(FwOpcodeType opCode,
                                                       const Svc::RateLogic& rateLogic,
                                                       U32 minDelta,
                                                       U32 maxDelta) {
-    FW_ASSERT(section.isValid());
-    FW_ASSERT(rateLogic.isValid());
-    if (section < 0 or section >= TelemetrySection::NUM_SECTIONS or tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
+    if (not section.isValid() or not rateLogic.isValid() or section < 0 or section >= TelemetrySection::NUM_SECTIONS or
+        tlmGroup > MAX_CONFIGURABLE_TLMPACKETIZER_GROUP) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -648,6 +651,8 @@ Fw::CmdResponse TlmPacketizer::toCmdResponse(PacketStatus status) {
 }
 
 Svc::TlmSendConfig TlmPacketizer::effectiveConfig(FwIndexType section, FwChanIdType pkt) const {
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
     const FwSizeType sectionIndex = static_cast<FwSizeType>(section);
     // Start from the group policy, then copy in the fields the packet overrides
     Svc::TlmSendConfig effective = this->m_groupConfigs[sectionIndex][this->m_fillBuffers[pkt].level];
@@ -823,6 +828,8 @@ void TlmPacketizer ::packetOverrideReturnIn_handler(FwIndexType portNum, Fw::Buf
 }
 
 Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, FwChanIdType pkt) {
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
     // persistent storage component should mirror this state; skip if not wired
     if (not this->isConnected_packetOverrideOut_OutputPort(0)) {
         return Fw::Success::SUCCESS;
@@ -851,17 +858,22 @@ Fw::Success TlmPacketizer::mirrorOverride(const Svc::TelemetrySection& section, 
 }
 
 void TlmPacketizer::missingChannel(FwChanIdType id) {
+    bool needs_report = false;
     // search to see if missing channel has already been sent
     for (FwChanIdType slot = 0; slot < TLMPACKETIZER_MAX_MISSING_TLM_CHECK; slot++) {
-        // if it's been checked, return
+        Os::ScopeLock lock(this->m_lock);
+        // if it's been checked, stop
         if (this->m_missTlmCheck[slot].checked and (this->m_missTlmCheck[slot].id == id)) {
-            return;
+            break;
         } else if (not this->m_missTlmCheck[slot].checked) {
             this->m_missTlmCheck[slot].checked = true;
             this->m_missTlmCheck[slot].id = id;
-            this->log_WARNING_LO_NoChan(id);
-            return;
+            needs_report = true;
+            break;
         }
+    }
+    if (needs_report) {
+        this->log_WARNING_LO_NoChan(id);
     }
 }
 

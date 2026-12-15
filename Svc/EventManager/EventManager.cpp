@@ -59,7 +59,9 @@ void EventManager::LogRecv_handler(FwIndexType portNum,
 
     // if connected, announce the FATAL
     if (Fw::LogSeverity::FATAL == severity.e) {
-        if (this->isConnected_FatalAnnounce_OutputPort(0)) {
+        if (this->isConnected_FatalAnnounceWithArgs_OutputPort(0)) {
+            this->FatalAnnounceWithArgs_out(0, id, args);
+        } else if (this->isConnected_FatalAnnounce_OutputPort(0)) {
             this->FatalAnnounce_out(0, id);
         }
     }
@@ -99,7 +101,8 @@ void EventManager::SET_EVENT_FILTER_cmdHandler(FwOpcodeType opCode,
     static_assert(static_cast<FwSizeType>(FilterSeverity::COMMAND) == 2, "FilterSeverity ordering mismatch");
     static_assert(static_cast<FwSizeType>(FilterSeverity::ACTIVITY_HI) == 3, "FilterSeverity ordering mismatch");
     static_assert(static_cast<FwSizeType>(FilterSeverity::ACTIVITY_LO) == 4, "FilterSeverity ordering mismatch");
-    static_assert(static_cast<FwSizeType>(FilterSeverity::DIAGNOSTIC) == 5, "FilterSeverity ordering mismatch");
+    static_assert(static_cast<FwSizeType>(FilterSeverity::DIAGNOSTIC) == EventSeverityFilter::NUM_FILTER_LEVELS - 1,
+                  "FilterSeverity ordering mismatch");
 
     Fw::LogSeverity logSeverity;
     Fw::Success status = EventSeverityFilter::fromIndex(static_cast<FwSizeType>(filterLevel.e), logSeverity);
