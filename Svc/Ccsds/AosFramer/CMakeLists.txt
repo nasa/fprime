@@ -17,7 +17,6 @@ register_fprime_library(
     "${CMAKE_CURRENT_LIST_DIR}/AosFramer.fpp"
   DEPENDS
     Svc_Ccsds_Types
-    Svc_Ccsds_Utils
 )
 
 register_fprime_ut(

@@ -29,6 +29,5 @@ register_fprime_ut(
     Fw_Types
     Svc_Ccsds_TmFramer
     STest
-    Svc_Ccsds_Utils
   UT_AUTO_HELPERS
 )

@@ -56,6 +56,5 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/FrameDetector/CcsdsTcFrameDetector.hpp"
   DEPENDS
     STest
-    Svc_Ccsds_Utils
   UT_AUTO_HELPERS
 )
