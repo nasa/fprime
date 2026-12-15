@@ -173,7 +173,7 @@ sequenceDiagram
 | Documented | Observed |
 |---|---|
 | `readIn` reads the file into the client-provided buffer | Exactly the buffer size is read; a file shorter than the buffer ends in `ReadError` |
-| `writeIn` opens the file (truncating it unless appending) and writes a `.CRC32` file | A zero-length write opens no file, truncates nothing and writes no `.CRC32` file, and still reports completion |
+| `writeIn` opens the file (truncating it unless appending) and writes a `.CRC32` file | A write whose offset equals the buffer size (zero bytes to write) opens no file, truncates nothing and writes no `.CRC32` file, and still reports `WriteCompleted` and `DONE_WRITE` with 0 bytes; a zero-length buffer is rejected as `INVALID_INPUT` |
 | A `.CRC32` sidecar is written alongside each file | A failure to write the sidecar is reported by event only; the client still receives the write-done status of a successful write |
 | FileWorker-005: malformed inputs are reported, not asserted | An append to a file whose existing `.CRC32` file is shorter than 4 bytes asserts in `Utils::Hash::setHashValue` |
 

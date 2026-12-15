@@ -213,7 +213,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| `Warnings`: the total number of warnings | Only warnings raised through the internal warnings helper are counted; warning events emitted directly by the handlers do not increment the channel |
+| `Warnings`: the total number of warnings | Only `FileOpenError`, `FileReadError`, `DownlinkZeroSizeFile` and `SourceOutOfSandbox` increment the channel; `FilenameSourceOverflow`, `FilenameDestinationOverflow`, `DownlinkPartialFail`, `DownlinkPartialWarning` and `SendDataFail` do not |
 
 ### Assumptions
 
