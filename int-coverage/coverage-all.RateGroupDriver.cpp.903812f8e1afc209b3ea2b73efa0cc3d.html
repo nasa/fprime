@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-14 22:09:02</td>
+      <td>2026-12-15 22:09:33</td>
     </tr>
   </table>
 </div>
@@ -162,7 +162,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">RateGroupDriverComponentBase</span><span class="p">(</span><span class="n">compName</span><span class="p">),</span><span class="w"> </span><span class="n">m_ticks</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">m_rollover</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">m_configured</span><span class="p">(</span><span class="nb">false</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
+      <td class="src coveredLine"><span class="w">    </span><span class="o">:</span><span class="w"> </span><span class="n">RateGroupDriverComponentBase</span><span class="p">(</span><span class="n">compName</span><span class="p">),</span><span class="w"> </span><span class="n">m_ticks</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span><span class="w"> </span><span class="n">m_rolloverTicks</span><span class="p">(</span><span class="mi">1</span><span class="p">),</span><span class="w"> </span><span class="n">m_configured</span><span class="p">(</span><span class="nb">false</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l12" href="#l12">12</a></td>
@@ -211,7 +211,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">1</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rollover</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span></td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rolloverTicks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
@@ -246,21 +246,21 @@
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="w">        </span><span class="n">FW_ASSERT</span><span class="p">((</span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offset</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">||</span></td>
+      <td class="src coveredLine"><span class="w">        </span><span class="n">FW_ASSERT</span><span class="p">((</span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offsetTicks</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="o">||</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                      </span><span class="p">(</span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offset</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">divisor</span><span class="p">),</span></td>
+      <td class="src "><span class="w">                      </span><span class="p">(</span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offsetTicks</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">divisor</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l24" href="#l24">24</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount "></td>
-      <td class="src "><span class="w">                  </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offset</span><span class="p">),</span></td>
+      <td class="src "><span class="w">                  </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offsetTicks</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l25" href="#l25">25</a></td>
@@ -309,7 +309,7 @@
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">3</td>
-      <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rollover</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Utils</span><span class="o">::</span><span class="n">lcm</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rollover</span><span class="p">,</span><span class="w"> </span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">divisor</span><span class="p">);</span></td>
+      <td class="src coveredLine"><span class="w">            </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rolloverTicks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Utils</span><span class="o">::</span><span class="n">lcm</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rolloverTicks</span><span class="p">,</span><span class="w"> </span><span class="n">dividerSet</span><span class="p">.</span><span class="n">dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">divisor</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
@@ -470,7 +470,7 @@
         </details>
       </td>
       <td class="linecount coveredLine">606</td>
-      <td class="src coveredLine"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_ticks</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">divisor</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offset</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="src coveredLine"><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">((</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_ticks</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">divisor</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_dividers</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">offsetTicks</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
@@ -533,14 +533,14 @@
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">202</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rollover</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rolloverTicks</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
       <td class="linecount coveredLine">202</td>
-      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_ticks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_ticks</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rollover</span><span class="p">;</span></td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_ticks</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_ticks</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">%</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_rolloverTicks</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>

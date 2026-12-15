@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-14 22:09:02</td>
+      <td>2026-12-15 22:09:33</td>
     </tr>
   </table>
 </div>
@@ -40,15 +40,15 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>38</td>
+      <td>42</td>
       <td>48</td>
-      <td class="coverage-medium">79.2%</td>
+      <td class="coverage-medium">87.5%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>1</td>
       <td>2</td>
-      <td class="coverage-low">50.0%</td>
+      <td>2</td>
+      <td class="coverage-high">100.0%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
@@ -70,7 +70,7 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l19">Svc::FrameDetectors::CcsdsTcFrameDetector::configure(unsigned short) (line 19)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l19">Svc::FrameDetectors::CcsdsTcFrameDetector::configure(unsigned short) (line 19)</a></td><td>called 1 time</td><td>67.0%</td></tr>
     <tr><td><a href="#l24">Svc::FrameDetectors::CcsdsTcFrameDetector::detect(Types::CircularBuffer const&amp;, unsigned long&amp;) const (line 24)</a></td><td>called 5404 times</td><td>70.0%</td></tr>
   </table>
 </details>
@@ -215,29 +215,29 @@
       <td class="lineno"><a id="l19" href="#l19">19</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">CcsdsTcFrameDetector::configure</span><span class="p">(</span><span class="n">U16</span><span class="w"> </span><span class="n">spacecraftId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">1</td>
+      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="nf">CcsdsTcFrameDetector::configure</span><span class="p">(</span><span class="n">U16</span><span class="w"> </span><span class="n">spacecraftId</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l20" href="#l20">20</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">spacecraftId</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCSubfields</span><span class="o">::</span><span class="n">SpacecraftIdMask</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">spacecraftId</span><span class="p">));</span></td>
+      <td class="linecount coveredLine">1</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">spacecraftId</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCSubfields</span><span class="o">::</span><span class="n">SpacecraftIdMask</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">spacecraftId</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l21" href="#l21">21</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_expectedFlagsAndScIdToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U16</span><span class="o">&gt;</span><span class="p">((</span><span class="mh">0x1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCSubfields</span><span class="o">::</span><span class="n">BypassFlagOffset</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">spacecraftId</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">1</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_expectedFlagsAndScIdToken</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">U16</span><span class="o">&gt;</span><span class="p">((</span><span class="mh">0x1</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">Ccsds</span><span class="o">::</span><span class="n">TCSubfields</span><span class="o">::</span><span class="n">BypassFlagOffset</span><span class="p">)</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">spacecraftId</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="p">}</span></td>
+      <td class="linecount coveredLine">1</td>
+      <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
