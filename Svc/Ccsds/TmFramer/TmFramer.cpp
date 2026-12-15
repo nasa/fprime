@@ -21,6 +21,11 @@ TmFramer ::TmFramer(const char* const compName)
 
 TmFramer ::~TmFramer() {}
 
+void TmFramer ::configure(U16 spacecraftId) {
+    FW_ASSERT(spacecraftId <= TMSubfields::spacecraftIdMask, static_cast<FwAssertArgType>(spacecraftId));
+    this->m_spacecraftId = spacecraftId;
+}
+
 // ----------------------------------------------------------------------
 // Handler implementations for typed input ports
 // ----------------------------------------------------------------------
@@ -43,8 +48,8 @@ void TmFramer ::dataIn_handler(FwIndexType portNum, Fw::Buffer& data, const ComC
     // Each field is masked to its width so an out-of-range value cannot corrupt a neighboring field
     U16 globalVcId =
         static_cast<U16>((context.get_vcId() & TMSubfields::vcIdMask) << TMSubfields::virtualChannelIdOffset);
-    globalVcId |= static_cast<U16>((static_cast<U16>(ComCfg::SpacecraftId) & TMSubfields::spacecraftIdMask)
-                                   << TMSubfields::spacecraftIdOffset);
+    globalVcId = static_cast<U16>(
+        globalVcId | ((this->m_spacecraftId & TMSubfields::spacecraftIdMask) << TMSubfields::spacecraftIdOffset));
     globalVcId |= 0x0;  // Operational Control Field: Flag set to 0 (Standard 4.1.2.4)
 
     // Data Field Status (Standard 4.1.2.7):

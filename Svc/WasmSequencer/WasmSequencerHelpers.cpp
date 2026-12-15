@@ -63,7 +63,7 @@ void WasmSequencer ::globalDealloc(const U8* ptr) {
     this->m_heapPoisoned = true;
 }
 
-U8* WasmSequencer ::guestAlloc(FwSizeType size, U32 align) {
+U8* WasmSequencer ::guestAlloc(U64 size, U32 align) {
     if (size == 0) {
         return nullptr;
     }
@@ -72,21 +72,23 @@ U8* WasmSequencer ::guestAlloc(FwSizeType size, U32 align) {
     if (size > this->m_config.guestMemorySize || align > SPACEWASM_MEMORY_ALIGNMENT) {
         return nullptr;
     }
+    // The size fits the pool, whose size is an FwSizeType, so it narrows without loss
+    const FwSizeType allocSize = static_cast<FwSizeType>(size);
 
     // Round the current offset up to the requested alignment
     const FwSizeType a = (align < 1) ? 1 : static_cast<FwSizeType>(align);
     const FwSizeType start = (this->m_guestPoolOffset + a - 1) & ~(a - 1);
 
-    // Compare against the pre-subtracted bound so `start + size` cannot overflow.
-    // `size <= this->m_config.guestMemorySize` (checked above) makes the subtraction non-negative.
-    if (start > this->m_config.guestMemorySize - size) {
+    // Compare against the pre-subtracted bound so `start + allocSize` cannot overflow.
+    // `allocSize <= this->m_config.guestMemorySize` (checked above) makes the subtraction non-negative.
+    if (start > this->m_config.guestMemorySize - allocSize) {
         return nullptr;
     }
-    this->m_guestPoolOffset = start + size;
+    this->m_guestPoolOffset = start + allocSize;
     return &this->m_guestPool[start];
 }
 
-U8* WasmSequencer ::guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize, U32 align) {
+U8* WasmSequencer ::guestRealloc(U8* ptr, U64 oldSize, U64 newSize, U32 align) {
     // We have received a memory.grow request.
     // The following MUST be true for us to actually give the guest it's memory (otherwise fail):
     // 1. This linear memory is the final allocated memory in the guest bump allocator
@@ -100,12 +102,12 @@ U8* WasmSequencer ::guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize
     const FwSizeType offset = static_cast<FwSizeType>(moduleMemOffset);
 
     // Check 1. i.e. the pointer is what we expect given old_size and current guest offset
-    if (offset + oldSize == this->m_guestPoolOffset) {
-        // Check 2. We have enough space in the guest pool to service this request
-        if (offset + newSize <= this->m_config.guestMemorySize) {
+    if ((offset <= this->m_guestPoolOffset) && (oldSize == this->m_guestPoolOffset - offset)) {
+        // Check 2. We have enough space in the guest pool to service this request.
+        if (newSize <= this->m_config.guestMemorySize - offset) {
             // ...now the donuts
-            // Allocate the new guest memory size
-            this->m_guestPoolOffset = offset + newSize;
+            // Allocate the new guest memory size. It fits the pool, so it narrows without loss.
+            this->m_guestPoolOffset = offset + static_cast<FwSizeType>(newSize);
 
             // We return the same pointer since this is a strict grow and
             // we already reserved the slot in front of this memory
@@ -113,18 +115,16 @@ U8* WasmSequencer ::guestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize
         }
 
         // We are the last allocation, but the grown size does not fit the guest pool.
-        this->log_WARNING_LO_MemoryGrowRejected(WasmSequencer_MemoryGrowFailReason::INSUFFICIENT_POOL_SPACE,
-                                                static_cast<U64>(newSize));
+        this->log_WARNING_LO_MemoryGrowRejected(WasmSequencer_MemoryGrowFailReason::INSUFFICIENT_POOL_SPACE, newSize);
         return nullptr;
     }
 
     // We are not the last allocation in the bump pool, so we cannot grow in place.
-    this->log_WARNING_LO_MemoryGrowRejected(WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION,
-                                            static_cast<U64>(newSize));
+    this->log_WARNING_LO_MemoryGrowRejected(WasmSequencer_MemoryGrowFailReason::NOT_LAST_ALLOCATION, newSize);
     return nullptr;
 }
 
-void WasmSequencer ::guestDealloc(const U8* ptr, const FwSizeType size) {
+void WasmSequencer ::guestDealloc(const U8* ptr, const U64 size) {
     // Bump allocator: individual frees are no-ops. The whole guest pool is reset
     // when a new store is created (destroyStore).
     (void)ptr;
@@ -133,21 +133,21 @@ void WasmSequencer ::guestDealloc(const U8* ptr, const FwSizeType size) {
 
 U8* WasmSequencer ::guestAllocCallback(void* userdata, size_t size, size_t align) {
     FW_ASSERT(userdata != nullptr);
-    return static_cast<WasmSequencer*>(userdata)->guestAlloc(static_cast<FwSizeType>(size), static_cast<U32>(align));
+    return static_cast<WasmSequencer*>(userdata)->guestAlloc(static_cast<U64>(size), static_cast<U32>(align));
 }
 
 U8* WasmSequencer ::guestReallocCallback(void* userdata, U8* ptr, size_t old_size, size_t new_size, size_t align) {
     FW_ASSERT(userdata != nullptr);
-    // Do NOT narrow old_size/new_size to U32: a 4 GiB grow (new_size == 2^32) would alias to 0 and
-    // be accepted as a no-op grow. Pass full width; guestRealloc's fits-pool check rejects it.
-    return static_cast<WasmSequencer*>(userdata)->guestRealloc(
-        ptr, static_cast<FwSizeType>(old_size), static_cast<FwSizeType>(new_size), static_cast<U32>(align));
+    // Widen the sizes to U64 rather than FwSizeType, which may be 32 bits: a 4 GiB grow (new_size == 2^32)
+    // would alias to 0 and be accepted as a no-op grow. guestRealloc's fits-pool check rejects it.
+    return static_cast<WasmSequencer*>(userdata)->guestRealloc(ptr, static_cast<U64>(old_size),
+                                                               static_cast<U64>(new_size), static_cast<U32>(align));
 }
 
 void WasmSequencer ::guestDeallocCallback(void* userdata, U8* ptr, size_t size, size_t align) {
     FW_ASSERT(userdata != nullptr);
     (void)align;
-    static_cast<WasmSequencer*>(userdata)->guestDealloc(ptr, static_cast<FwSizeType>(size));
+    static_cast<WasmSequencer*>(userdata)->guestDealloc(ptr, static_cast<U64>(size));
 }
 
 void WasmSequencer ::createStore() {

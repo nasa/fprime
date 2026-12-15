@@ -50,6 +50,14 @@ class TmFramer final : public TmFramerComponentBase {
     //! Destroy TmFramer object
     ~TmFramer();
 
+    //! \brief Configure the spacecraft ID written in the TM Primary Header
+    //!
+    //! By default, the TmFramer uses the spacecraft ID set in the config/ComCfg.fpp file. Projects that set the
+    //! spacecraft ID at runtime must call this method before the first frame is produced.
+    //!
+    //! \param spacecraftId The spacecraft ID to use, must fit the 10 bit TM spacecraft ID field
+    void configure(U16 spacecraftId);
+
   private:
     // ----------------------------------------------------------------------
     // Handler implementations for typed input ports
@@ -88,6 +96,8 @@ class TmFramer final : public TmFramerComponentBase {
     // ComInterface at a time, we can use a member fixed-size buffer to hold the frame data
     U8 m_frameBuffer[ComCfg::TmFrameFixedSize] = {};                   //!< Buffer to hold the frame data
     BufferOwnershipState m_bufferState = BufferOwnershipState::OWNED;  //!< whether m_frameBuffer is owned by TmFramer
+
+    U16 m_spacecraftId = ComCfg::SpacecraftId;  //!< The spacecraft ID written in the TM Primary Header
 
     // Current implementation uses a single virtual channel, so we can use a single virtual frame count
     U8 m_masterFrameCount;   //!< Master Frame Count - 8 bits - wraps around at 255

@@ -12,6 +12,7 @@ struct SubtopologyState {
 
 struct TopologyState {
     SubtopologyState comCcsdsSdls;
+    ComCcsds::SubtopologyState comCcsds;  //!< Read by the reused ComCcsds instances
 };
 }  // namespace ComCcsdsSdls
 

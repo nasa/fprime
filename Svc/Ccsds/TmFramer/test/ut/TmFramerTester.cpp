@@ -261,6 +261,30 @@ void TmFramerTester ::testVirtualChannelIdMaskedWithoutAssert() {
     ASSERT_EQ(this->getFrameScId(frameData), ComCfg::SpacecraftId);
 }
 
+void TmFramerTester ::testConfiguredSpacecraftId() {
+    U8 bufferData[TmFramer::TmPayloadCapacity] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+    ComCfg::FrameContext context;
+
+    // Any value of the 10-bit field, including both bounds, is written in place of the ComCfg value
+    const U16 otherScId = static_cast<U16>((ComCfg::SpacecraftId + 1) & TMSubfields::spacecraftIdMask);
+    const U16 scIds[] = {otherScId, 0, TMSubfields::spacecraftIdMask};
+    for (U16 scId : scIds) {
+        this->clearHistory();
+        this->component.configure(scId);
+        this->invoke_to_dataIn(0, buffer, context);
+        ASSERT_from_dataOut_SIZE(1);
+        Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+        ASSERT_EQ(this->getFrameScId(outBuffer.getData()), scId);
+        ASSERT_EQ(this->getFrameVcId(outBuffer.getData()), context.get_vcId());
+        this->invoke_to_dataReturnIn(0, outBuffer, context);
+    }
+
+    // A spacecraft ID outside the 10-bit field is a caller error
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(static_cast<U16>(TMSubfields::spacecraftIdMask + 1)),
+                              "TmFramer.cpp");
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------
