@@ -381,9 +381,6 @@ class FileDownlink final : public FileDownlinkComponentBase {
     //! The current sequence index
     U32 m_sequenceIndex;
 
-    //! Timeout threshold (milliseconds) while in WAIT state
-    U32 m_timeoutMs = 0;
-
     //! Cooldown (in ms) between finishing a downlink and starting the next file.
     U32 m_cooldownMs = 0;
 
