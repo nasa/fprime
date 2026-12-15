@@ -198,7 +198,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| `PRM_SAVE_FILE` saves the table to the file | The command asserts when no file name was set with `configure(file)` |
+| `PRM_SAVE_FILE` saves the table to the file | In the `IDLE` state the command asserts when no file name was set with `configure(file)`; in any other state it is rejected with `BUSY` first |
 
 ## 7. Tests
 
