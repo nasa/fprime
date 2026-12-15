@@ -15,6 +15,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/FPrimeSequence.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/Sequence.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/formats/AMPCSSequence.cpp"
+  DEPENDS
+    Utils_Hash
 )
 # ## UTs ###
 register_fprime_ut(
