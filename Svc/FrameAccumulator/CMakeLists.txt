@@ -19,7 +19,6 @@ register_fprime_library(
     Svc_FprimeProtocol
     Svc_Ccsds_Types
     Utils_Hash
-    Svc_Ccsds_Utils
 )
 target_compile_options(${FPRIME_CURRENT_MODULE} PRIVATE -Wno-tautological-constant-out-of-range-compare -Wno-type-limits)
 
