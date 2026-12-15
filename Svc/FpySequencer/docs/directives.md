@@ -4,6 +4,7 @@
 * Arguments can either be "hardcoded", meaning they are present in the sequence binary after the opcode, or "stack", meaning they are popped off the stack at runtime.
 * Directives can have a "stack result type", which is the type that they push to the stack after execution.
 * The `bool` type is encoded as a single byte: `FW_SERIALIZE_TRUE_VALUE` (`0xFF`) for true and `FW_SERIALIZE_FALSE_VALUE` (`0x00`) for false.
+* Every directive that pops arguments fails with `STACK_UNDERFLOW` if the stack holds fewer bytes than its stack arguments.
 
 ## WAIT_REL (1)
 Sleeps for a relative duration from the current time.
@@ -144,8 +145,8 @@ Performs an `and` between two booleans, pushes result to stack.
 Compares two integers for equality. If equal, pushes `FW_SERIALIZE_TRUE_VALUE` to stack, otherwise `FW_SERIALIZE_FALSE_VALUE`. Doesn't differentiate between signed and unsigned.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -158,8 +159,8 @@ Compares two integers for inequality. If not equal, pushes `FW_SERIALIZE_TRUE_VA
 
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -754,7 +755,7 @@ Stores a value to a local variable at a compile-time-known offset relative to th
 **Preconditions:**
 - `len(stack) >= size`
 - `stack_frame_start + lvar_offset >= 0`
-- `stack_frame_start + lvar_offset + size <= len(stack)`
+- After popping value: `stack_frame_start + lvar_offset + size <= len(stack)`
 
 **Semantics:**
 1. Let `value` be the top `size` bytes of the stack (big-endian, with the first byte at `stack[len(stack) - size]`).
@@ -842,6 +843,8 @@ Dispatches a command with arguments from the stack.
 | Arg Name  | Arg Type | Source     | Description |
 |-----------|----------|------------|-------------|
 | args_size | StackSizeType | hardcoded  | Size of command arguments |
+| cmd_opcode | FwOpcodeType | stack | Command opcode (popped first, on top of the arguments) |
+| args       | bytes        | stack | `args_size` bytes of command arguments (below the opcode) |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -1070,7 +1073,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 
 **Preconditions:**
 - `len(stack) >= size`
-- `global_offset + size <= len(stack)`
+- After popping value: `global_offset + size <= len(stack)`
 
 **Semantics:**
 1. Let `value` be the top `size` bytes of the stack.
@@ -1098,9 +1101,9 @@ Pops a message size, message, and severity from the stack and emits an F Prime e
 
 **Semantics:**
 1. Pop `StackSizeType` from the stack — this is `message_size`.
-2. Pop `message_size` bytes from the stack — this is the UTF-8 encoded message.
+2. Pop `message_size` bytes from the stack — this is the UTF-8 encoded message. Only the first `FW_LOG_STRING_MAX_SIZE - 1` bytes are kept; excess bytes at the end of the message are discarded, and the message ends at the first zero byte.
 3. Pop `Fw.LogSeverity` (rep type U8) from the stack — this is the severity.
-4. The runtime raises an F Prime event whose severity is determined by the popped value and whose payload is the popped message bytes.
+4. The runtime raises an F Prime event whose severity is determined by the popped value and whose payload is the kept message bytes.
 
 **Severity values:**
 | Value | FPP Severity   |
@@ -1148,7 +1151,7 @@ If this is called without the seed being manually set beforehand, then the seed 
 Pops `size` bytes of serialized data from the stack and sends them to an external component via the sequencer's `serialOut` output port array.
 
 **Preconditions:**
-- `port_index < MAX_SERIAL_PORTS` (from the `Svc.Fpy.SerialPortIndex` enum in `FpySequencerCfg`)
+- `0 <= port_index < MAX_SERIAL_PORTS` (from the `Svc.Fpy.SerialPortIndex` enum in `FpySequencerCfg`)
 - `serialOut[port_index]` is connected to a target component
 - `len(stack) >= size`
 
@@ -1161,7 +1164,7 @@ Pops `size` bytes of serialized data from the stack and sends them to an externa
    so a failure in step 4 leaves the stack unchanged.
 
 **Error Conditions:**
-- If `port_index >= MAX_SERIAL_PORTS`: `SERIAL_PORT_INVALID_INDEX`
+- If `port_index < 0` or `port_index >= MAX_SERIAL_PORTS`: `SERIAL_PORT_INVALID_INDEX`
 - If `serialOut[port_index]` is not connected: `SERIAL_PORT_NOT_CONNECTED`
 - If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `serialOut[port_index]` is connected to a typed input port and the bytes fail to deserialize
@@ -1186,7 +1189,7 @@ Pops `size` bytes of serialized data from the stack and sends them to an externa
 **Requirement:** FPY-SEQ-019
 
 ## FFLOOR (79)
-Floors an `F64` toward negative infinity (the IEEE 754 `roundToIntegralTowardNegative` operation), pushes result to stack. A zero, infinite, or NaN value passes through unchanged; the sign of a zero is preserved (`-0.0` floors to `-0.0`). A NaN result is a quiet NaN; its sign and payload are unspecified. A value in `(0, 1)` floors to `0.0`; a value in `(-1, 0)` floors to `-1.0`. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`. Used to lower float floor division (`//`).
+Floors an `F64` toward negative infinity (the IEEE 754 `roundToIntegralTowardNegative` operation), pushes result to stack. A zero or infinite value passes through unchanged; the sign of a zero is preserved (`-0.0` floors to `-0.0`). A NaN result is a quiet NaN; its sign and payload are unspecified. A value in `(0, 1)` floors to `0.0`; a value in `(-1, 0)` floors to `-1.0`. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`. Used to lower float floor division (`//`).
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value to floor |
