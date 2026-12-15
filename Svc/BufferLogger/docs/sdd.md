@@ -160,7 +160,7 @@ sequenceDiagram
 | Documented | Observed |
 |---|---|
 | Events `BL_Activated` and `BL_Deactivated` report that logging was enabled or disabled | Neither event is ever emitted; `BL_SetLogging` emits no event for the state change (switching off emits only `BL_LogFileClosed` when a file was open) |
-| SVC-BUFFERLOGGER-005: a new file is opened when the maximum file size would be exceeded | A record larger than the maximum file size is still written, alone in a new file, so that file exceeds the maximum |
+| SVC-BUFFERLOGGER-005: a new file is opened when the maximum file size would be exceeded | A record larger than the maximum file size is still written, alone in a new file, so that file exceeds the maximum; if its size does not fit in the size field, the new file is opened but the record is rejected with `BL_LogFileWriteError` |
 | SVC-BUFFERLOGGER-003: buffers are forwarded regardless of logging state | With logging on, a buffer whose data pointer is null asserts and is not forwarded |
 
 ## 7. Tests
