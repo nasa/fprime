@@ -585,4 +585,48 @@ void Tester::RoutingPorts() {
 
 }  // namespace BufferSendIn
 
+void TestState::testUnconnectedProcPorts() {
+    this->disconnectProcPort(1);
+    const U8 expectedConnectedMask = static_cast<U8>(AbstractState::getAllProcMask() & static_cast<U8>(~0x02U));
+
+    this->clearHistory();
+    this->sendCmd_SET_PROC_OVERRIDE_MASK(0, 10, 0x02);
+    this->doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, DpWriterTester::getOpCodeSetProcOverrideMask(), 10, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_ProcOverrideInvalid_SIZE(1);
+    ASSERT_EVENTS_ProcOverrideInvalid(0, 0x02, expectedConnectedMask);
+
+    this->clearHistory();
+    this->sendCmd_ADD_PROC_OVERRIDE(0, 11, Fw::DpCfg::ProcType::PROC_TYPE_ONE);
+    this->doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpWriterTester::getOpCodeAddProcOverride(), 11, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_ProcOverrideInvalid_SIZE(1);
+
+    this->clearHistory();
+    this->abstractState.m_procTypes = 0;
+    DpWriterTestFile::data.pointer = 0;
+    this->abstractState.setDataSize(32);
+    Fw::Buffer buffer = this->abstractState.getDpBufferWithProc(0x03);
+    this->invoke_to_bufferSendIn(0, buffer);
+    this->doDispatch();
+
+    ASSERT_from_procBufferSendOut_SIZE(1);
+    ASSERT_EQ(this->abstractState.m_procTypes, 0x01);
+    ASSERT_EVENTS_ProcPortNotConnected_SIZE(1);
+    ASSERT_EVENTS_ProcPortNotConnected(0, 1);
+    ASSERT_EVENTS_FileWritten_SIZE(1);
+    ASSERT_from_deallocBufferSendOut_SIZE(1);
+
+    Fw::DpContainer outContainer;
+    outContainer.setBuffer(buffer);
+    ASSERT_EQ(outContainer.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(outContainer.getProcTypes(), 0x01);
+    Utils::HashBuffer storedHash;
+    Utils::HashBuffer computedHash;
+    ASSERT_EQ(outContainer.checkHeaderHash(storedHash, computedHash), Fw::Success::SUCCESS);
+}
+
+namespace BufferSendIn {}  // namespace BufferSendIn
+
 }  // namespace Svc

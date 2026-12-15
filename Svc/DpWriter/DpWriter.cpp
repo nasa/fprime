@@ -155,6 +155,7 @@ void DpWriter::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) 
     this->log_WARNING_HI_InvalidBuffer_ThrottleClear();
     this->log_WARNING_HI_InvalidHeaderHash_ThrottleClear();
     this->log_WARNING_HI_InvalidHeader_ThrottleClear();
+    this->log_WARNING_HI_ProcPortNotConnected_ThrottleClear();
     // Return command response
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
@@ -198,11 +199,22 @@ Fw::Success::T DpWriter::deserializePacketHeader(Fw::Buffer& buffer, Fw::DpConta
     return status;
 }
 
+Fw::DpCfg::ProcType::SerialType DpWriter::getConnectedProcMask() const {
+    Fw::DpCfg::ProcType::SerialType connectedMask = 0;
+    for (FwIndexType portNum = 0; portNum < NUM_PROCBUFFERSENDOUT_OUTPUT_PORTS; ++portNum) {
+        if (this->isConnected_procBufferSendOut_OutputPort(portNum)) {
+            connectedMask = static_cast<Fw::DpCfg::ProcType::SerialType>(
+                connectedMask | static_cast<Fw::DpCfg::ProcType::SerialType>(1U << portNum));
+        }
+    }
+    return connectedMask;
+}
+
 void DpWriter::handleProcOverrideMaskCmd(FwOpcodeType opCode, U32 cmdSeq, Fw::DpCfg::ProcType::SerialType procTypes) {
     Fw::CmdResponse response = Fw::CmdResponse::OK;
-    if ((procTypes & static_cast<Fw::DpCfg::ProcType::SerialType>(~DPWRITER_CONFIGURED_PROC_MASK)) != 0) {
-        this->log_WARNING_LO_ProcOverrideInvalid(static_cast<U8>(procTypes),
-                                                 static_cast<U8>(DPWRITER_CONFIGURED_PROC_MASK));
+    const Fw::DpCfg::ProcType::SerialType connectedMask = this->getConnectedProcMask();
+    if ((procTypes & static_cast<Fw::DpCfg::ProcType::SerialType>(~connectedMask)) != 0) {
+        this->log_WARNING_LO_ProcOverrideInvalid(static_cast<U8>(procTypes), static_cast<U8>(connectedMask));
         response = Fw::CmdResponse::VALIDATION_ERROR;
     } else {
         this->m_procOverrideMask = procTypes;
@@ -220,16 +232,25 @@ void DpWriter::performProcessing(Fw::DpContainer& container) {
     Fw::Buffer buffer = container.getBuffer();
     // Get the bit mask for the processing types, with the override applied
     const Fw::DpCfg::ProcType::SerialType requestedProcTypes = container.getProcTypes();
-    const Fw::DpCfg::ProcType::SerialType procTypes = this->applyProcOverride(requestedProcTypes);
-    const bool procTypesChanged = (procTypes != requestedProcTypes);
-    // Do the processing
+    const Fw::DpCfg::ProcType::SerialType selectedProcTypes = this->applyProcOverride(requestedProcTypes);
+    Fw::DpCfg::ProcType::SerialType effectiveProcTypes = static_cast<Fw::DpCfg::ProcType::SerialType>(
+        selectedProcTypes & static_cast<Fw::DpCfg::ProcType::SerialType>(~DPWRITER_CONFIGURED_PROC_MASK));
+    // Do the processing on connected ports; report and skip unconnected ports
     bool did_process = false;
     for (FwIndexType portNum = 0; portNum < NUM_PROCBUFFERSENDOUT_OUTPUT_PORTS; ++portNum) {
-        if ((procTypes & (1U << portNum)) != 0) {
-            this->procBufferSendOut_out(portNum, buffer);
-            did_process = true;
+        const Fw::DpCfg::ProcType::SerialType bit = static_cast<Fw::DpCfg::ProcType::SerialType>(1U << portNum);
+        if ((selectedProcTypes & bit) != 0) {
+            if (this->isConnected_procBufferSendOut_OutputPort(portNum)) {
+                this->procBufferSendOut_out(portNum, buffer);
+                effectiveProcTypes = static_cast<Fw::DpCfg::ProcType::SerialType>(effectiveProcTypes | bit);
+                did_process = true;
+            } else {
+                this->log_WARNING_HI_ProcPortNotConnected(portNum);
+                this->m_numErrors++;
+            }
         }
     }
+    const bool procTypesChanged = (effectiveProcTypes != requestedProcTypes);
 
     if (did_process) {
         // Updated DpContainer object state with the returned value in the
@@ -248,7 +269,7 @@ void DpWriter::performProcessing(Fw::DpContainer& container) {
         if (procTypesChanged) {
             // Record the effective processing types. This must follow the
             // deserializeHeader() above, which reloads the requested types from the buffer.
-            container.setProcTypes(procTypes);
+            container.setProcTypes(effectiveProcTypes);
         }
 
         // Re-compute and serialize the container header into the buffer

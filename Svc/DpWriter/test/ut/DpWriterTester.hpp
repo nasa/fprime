@@ -146,6 +146,9 @@ class DpWriterTester : public DpWriterGTestBase {
     //! Dispatch a message
     void doDispatch();
 
+    //! Reset a procBufferSendOut port back to its unconnected state
+    void disconnectProcPort(FwIndexType portNum);
+
     //! Get the EVENTID_INVALIDBUFFER_THROTTLE value
     static FwSizeType getInvalidBufferThrottle() { return DpWriterComponentBase::EVENTID_INVALIDBUFFER_THROTTLE; }
 

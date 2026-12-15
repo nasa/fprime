@@ -164,9 +164,12 @@ It does the following:
       `m_procOverrideMask`; otherwise `M` is `R`.
 
    1. Visit the port numbers of `procBufferSendOut` in order.
-      For each port number `P`, if `P` is set in `M`, then invoke
-      `procBufferSendOut` at port number `P`, passing in `B`.
-      This step updates the memory pointed to by `B` in place.
+      For each port number `P`, if `P` is set in `M` and `procBufferSendOut[P]`
+      is connected, invoke `procBufferSendOut` at port number `P`, passing in
+      `B` (updating the memory pointed to by `B` in place). If
+      `procBufferSendOut[P]` is not connected, emit the throttled
+      `ProcPortNotConnected` warning event, increment `m_numErrors`, and clear
+      bit `P` from `M`.
 
    1. If any port was invoked, re-parse the container header pointed to
       by `B`.
@@ -225,10 +228,10 @@ update described in [Section 3.7.6](#mask_update).
 
 Given a requested mask `M`:
 
-1. Compute the configured bit mask `A`: bit `P` is set in `A` for each port
-   number `P` of `procBufferSendOut`. Bits at or above the number of
-   processing ports are never set in `A`. Whether a port is connected is not
-   checked.
+1. Compute the connected bit mask `A`: bit `P` is set in `A` for each port
+   number `P` of `procBufferSendOut` that is connected in the topology. Bits
+   for unconnected ports and bits at or above the number of processing ports
+   are never set in `A`.
 
 1. If `M` has any bit set that is not set in `A`, emit the
    `ProcOverrideInvalid` warning event and return a command response of
@@ -249,9 +252,7 @@ While `ENABLED`, every received container is routed through the selected
 processing ports on the `DpWriter` thread before it is written, which lowers
 the write throughput for all producers; a processor that declines to process
 (for example `Svc::DpCompressProc` with `ENABLE = DISABLED`) leaves the
-forced bit set in the header of an unprocessed product. Selecting a processing
-type whose port is configured but not connected in the topology is not
-rejected (see [nasa/fprime#6346](https://github.com/nasa/fprime/issues/6346)).
+forced bit set in the header of an unprocessed product.
 
 <a name="file_format"></a>
 ## 4. File Format

@@ -142,6 +142,9 @@ class DpWriter final : public DpWriterComponentBase {
                                    Fw::DpCfg::ProcType::SerialType procTypes  //!< The requested mask
     );
 
+    //! Compute the bit mask of connected procBufferSendOut ports
+    Fw::DpCfg::ProcType::SerialType getConnectedProcMask() const;
+
     //! Apply the processing override to the processing types requested by a container
     //! \return The processing types to perform: the override mask when ENABLED, else the requested types
     Fw::DpCfg::ProcType::SerialType applyProcOverride(

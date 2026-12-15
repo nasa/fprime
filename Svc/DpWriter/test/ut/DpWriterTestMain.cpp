@@ -97,6 +97,15 @@ TEST(BufferSendIn, RoutingPorts) {
     tester.RoutingPorts();
 }
 
+TEST(BufferSendIn, UnconnectedProcPorts) {
+    COMMENT("Verify unconnected procBufferSendOut ports are rejected in overrides and skipped without asserting.");
+    REQUIREMENT("SVC-DPWRITER-003");
+    REQUIREMENT("SVC-DPWRITER-004");
+    REQUIREMENT("SVC-DPWRITER-010");
+    BufferSendIn::Tester tester;
+    tester.testState.testUnconnectedProcPorts();
+}
+
 TEST(CLEAR_EVENT_THROTTLE, OK) {
     COMMENT("Test the CLEAR_EVENT_THROTTLE command.");
     REQUIREMENT("SVC-DPWRITER-006");
