@@ -45,7 +45,7 @@ class RateGroupDriver final : public RateGroupDriverComponentBase {
         constexpr Divider(FwSizeType divisorIn, FwSizeType offsetIn) : divisor(divisorIn), offsetTicks(offsetIn) {}
         //! Divisor
         FwSizeType divisor;
-        //! Offset
+        //! Offset, in ticks
         FwSizeType offsetTicks;
     };
 
