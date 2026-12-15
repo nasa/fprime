@@ -25,11 +25,11 @@ DpZLibCompressor ::~DpZLibCompressor() {}
 // ----------------------------------------------------------------------
 
 void DpZLibCompressor::cleanupContext(ZLibCtx& ctx) {
-    if (ctx.compression_buffer.getSize() != 0) {
+    if (ctx.compression_buffer.getData() != nullptr) {
         bufferCompressionReturn_out(0, ctx.compression_buffer);
     }
 
-    if (ctx.zlib_alloc_buffer.getSize() != 0) {
+    if (ctx.zlib_alloc_buffer.getData() != nullptr) {
         bufferZLibReturn_out(0, ctx.zlib_alloc_buffer);
     }
 }
@@ -51,6 +51,12 @@ Svc::CompressionAlgorithm DpZLibCompressor ::compressChunk_handler(FwIndexType p
     Fw::ParamValid param_valid;
     const FwSizeType zlib_alloc_size = paramGet_ZLibBufferSize(param_valid);
     FW_ASSERT(FW_PARAM_OK(param_valid), param_valid);
+    if (zlib_alloc_size == 0) {
+        log_WARNING_LO_ZLibAllocBadBuffer(zlib_alloc_size);
+
+        cleanupContext(ctx);
+        return CompressionAlgorithm::UNCOMPRESSED;
+    }
 
     ctx.zlib_alloc_buffer = bufferZLibGet_out(0, zlib_alloc_size);
     if (ctx.zlib_alloc_buffer.getSize() == 0) {
