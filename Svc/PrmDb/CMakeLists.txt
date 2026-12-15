@@ -12,6 +12,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/PrmDb.fpp"
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/PrmDbImpl.cpp"
+  DEPENDS
+    Utils_Hash
 )
 
 ### UTs ###
@@ -24,6 +26,7 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Prm.cpp"
   DEPENDS
     STest
+    Utils_Hash
 )
 
 set (UT_TARGET_NAME "${FPRIME_CURRENT_MODULE}_ut_exe")

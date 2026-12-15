@@ -159,10 +159,19 @@ component has none. Cite file:line for every finding.
   behaviour, including each error path the SDD describes. Report any
   requirement with no implementing code, and any handler behaviour the SDD
   does not describe. Finding: `Implementation diverges from SDD` (error).
-- **CL-5 Boundary tests (4.3).** For each bounded quantity in the model
-  (array sizes, `FW_ASSERT` limits, configuration constants, command-argument
-  ranges, queue depths) there must be a unit test exercising the limit value
-  and one past it. Finding: `Boundary untested` (warning).
+- **CL-5 Boundary tests (4.3).** For each bounded input quantity of the
+  component (command arguments, port arguments, parameters, received data
+  sizes, arguments of public setup calls such as `configure()` and `open()`,
+  and the array sizes, configuration constants and component-owned queue or
+  table depths that bound them) there must be a unit test exercising the limit value and a
+  unit test exercising a value past it; the past value need not be exactly
+  one past. A randomized test counts only if it is guaranteed to reach the
+  value. Out of scope: event `throttle` counts, checks that a value equals
+  one fixed value, assertions on serialization status or null pointers,
+  the depth of the component's own message queue (set by the topology, with
+  overflow handled by the autocoded base), and assertions no caller can
+  violate (e.g. a port number the autocoded base class already checks, or a
+  limit the argument's type cannot exceed). Finding: `Boundary untested` (warning).
 - **CL-6 Float precision justified (3.10).** Each `F32` quantity must have
   sufficient precision for its range (e.g. seconds since epoch in `F32` loses
   seconds after ~190 days). Flag accumulators and time values held in `F32`.
