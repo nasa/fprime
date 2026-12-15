@@ -362,7 +362,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| Operation without a state file is supported (3.6.9, 3.6.10) | With no state file configured the load is skipped (`NoStateFileSpecified`) and `SET_DP_PRIORITY`, `DELETE_DP` and `RETRANSMIT_DP` skip the rewrite, but a successful `BUILD_CATALOG` and each completed downlink still try to open the empty path and report `StateFileOpenError` |
+| Operation without a state file is supported (3.6.9, 3.6.10) | With no state file configured, a successful `BUILD_CATALOG` and each completed downlink still try to open the empty path and report `StateFileOpenError` |
 
 ### Assumptions
 

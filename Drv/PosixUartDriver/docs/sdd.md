@@ -286,7 +286,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| The driver invokes `ready` whenever sending becomes possible again after `OTHER_ERROR` or a run of `SEND_RETRY` (the [byte stream driver model](../../ByteStreamDriverModel/docs/sdd.md), Ready) | `ready` is invoked only when `open()` succeeds; a send error is not followed by `ready` |
+| `ready` is invoked whenever sending becomes possible again ([byte stream driver model](../../ByteStreamDriverModel/docs/sdd.md)) | `ready` is invoked only when `open()` succeeds; a send error is not followed by `ready` |
 
 ## 7. Tests
 

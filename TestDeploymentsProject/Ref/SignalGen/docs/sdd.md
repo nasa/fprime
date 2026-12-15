@@ -186,8 +186,8 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| `DpBytes` and `DpRecords`: bytes and records written | The byte count adds the serialized `SignalInfo` size per record (record ID not included) and both counters advance even when the record did not fit; the counters are reset before the telemetry is written, so both channels read 0 when a product completes |
-| `Dp` starts a data product | A `Dp` command accepted while a product is in progress does not send that product first: it resets the record count and target, and the container in use can be replaced or abandoned without being sent |
+| `DpBytes` and `DpRecords`: bytes and records written | `DpBytes` excludes the record ID bytes, both counters advance even when a record did not fit, and both read 0 when a product completes |
+| `Dp` starts a data product | A `Dp` command accepted while a product is in progress does not send that product first; its container can be replaced or abandoned unsent |
 
 ## 8. Tests
 

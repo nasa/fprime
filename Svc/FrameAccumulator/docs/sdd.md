@@ -144,7 +144,7 @@ The `Svc::FrameAccumulator` component is used in the uplink stack of many refere
 
 | Documented | Observed |
 |---|---|
-| `FRAME_DETECTED`: a buffer is allocated, the frame copied out and emitted | When the allocation fails, `NoBufferAvailable` is emitted and the frame is not emitted. It is dropped (`FrameDetectionValidFrameDropped`) only when the circular buffer is full; otherwise it stays in the circular buffer and detection is retried when more data is processed |
+| `FRAME_DETECTED`: a buffer is allocated, the frame copied out and emitted | When the allocation fails, `NoBufferAvailable` is emitted and the frame stays in the circular buffer; it is dropped (`FrameDetectionValidFrameDropped`) only when the circular buffer is full |
 
 ## 7. Tests
 

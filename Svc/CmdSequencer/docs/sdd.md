@@ -482,7 +482,7 @@ sequenceDiagram
 | Documented | Observed |
 |---|---|
 | ISF-CMDS-006: a per-command timeout restarts for each dispatched command | The timeout is armed only in AUTO step mode; a command dispatched by `CS_Start` or `CS_Step` in MANUAL mode never times out |
-| ISF-CMDS-013: `CS_Errors` counts `CS_CommandError` and the mapped sequence file events | In AUTO step mode with the sequencer stopped, a port-invoked run with an empty file name and no loaded sequence (`CS_NoSequenceActive`) also increments `CS_Errors`; in MANUAL mode or while running the request is rejected with `CS_InvalidMode` and the count is unchanged |
+| ISF-CMDS-013: `CS_Errors` counts `CS_CommandError` and the mapped sequence file events | `CS_NoSequenceActive` raised by a port-invoked run with no sequence loaded also increments `CS_Errors` |
 
 ## 7. Tests
 
