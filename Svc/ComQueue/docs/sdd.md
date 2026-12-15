@@ -277,6 +277,10 @@ sequenceDiagram
 
 ## 6. Idiosyncrasies
 
+| Documented | Observed |
+|---|---|
+| The state machine transitions when a status is received | A status received on `comStatusIn` while in `READY` (no send outstanding) is a FATAL assertion |
+
 ### Assumptions
 
 1. Incoming buffers to a given port are in priority order

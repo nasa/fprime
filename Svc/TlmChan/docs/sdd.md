@@ -5,7 +5,6 @@
 `Svc::TlmChan` is an active component. The `Svc::TlmChan` Component is used to store telemetry values written by other components. The values are stored in serialized form. 
 The data is stored as a set of telemetry channels in a table. 
 The data can be individually read back or periodically pushed to another component for transporting out of the system. 
-`Svc::TlmChan` is an implementation of the `Svc::TlmStore` component in the `Svc/Tlm` directory.
 
 ## 2. Requirements
 
@@ -48,7 +47,7 @@ The `Svc::TlmChan` component uses the following port types:
 | `PktSend` | `output` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Write a set of packets with updated telemetry | TLC-004 |
 | `pingIn` | `async input` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Receive a ping to verify liveness | - |
 | `pingOut` | `output` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Return ping response | - |
-| `timeCaller` | `time get` | `Fw.Time` | Retrieve current time for hash seed initialization | - |
+| `timeCaller` | `time get` | `Fw.Time` | Retrieve current time for event time stamps | - |
 | `eventOut` | `event` | `Fw.Log` | Emit structured events (e.g. processing cap warning) | TLC-006 |
 | `eventOutText` | `text event` | `Fw.LogText` | Emit text-form events for ground display | - |
 | `cmdIn` | `command recv` | `Fw.Cmd` | Receive commands | - |
@@ -126,7 +125,7 @@ This component has no parameters.
 
 ### 4.3. Telemetry
 
-This component has no telemetry.
+This component defines no telemetry channels of its own.
 
 ### 4.4. Events
 
@@ -173,7 +172,13 @@ sequenceDiagram
     end
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 To see unit test coverage run fprime-util check --coverage
 

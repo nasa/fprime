@@ -76,7 +76,7 @@ The Ports table states what each handler does.
 
 ### 3.6. File Management
 
-* File names have the form `<prefix><baseName><suffix>` for the first file after `BL_OpenFile`, and `<prefix><baseName><counter><suffix>` for subsequent files, where the counter increments each time a file fills up.
+* File names have the form `<prefix><baseName><suffix>` for the first file after `BL_OpenFile`, and `<prefix><baseName><counter><suffix>` for subsequent files, where the counter increments on every successful file open (a file filling up, or data arriving after `BL_CloseFile` or after logging was switched off and on).
 * Each logged buffer is written as a size field (of `sizeOfSize` bytes, configured via `initLog`) followed by the buffer data.
 * When a write would exceed the configured maximum file size, the current file is closed and a new one is opened.
 * New log files truncate any existing file at the same path.
@@ -155,7 +155,15 @@ sequenceDiagram
     BL ->> Cmd: cmdResponseOut (OK)
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| Events `BL_Activated` and `BL_Deactivated` report that logging was enabled or disabled | Neither event is ever emitted |
+| SVC-BUFFERLOGGER-005: a new file is opened when the maximum file size would be exceeded | A single record larger than the maximum file size can still be written, alone in a new file that exceeds the maximum |
+| SVC-BUFFERLOGGER-003: buffers are forwarded regardless of logging state | With logging on, a buffer whose data pointer is null asserts and is not forwarded |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

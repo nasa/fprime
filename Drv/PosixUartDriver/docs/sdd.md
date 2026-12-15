@@ -282,7 +282,13 @@ sequenceDiagram
     Note over Uart: telemetry BytesSent, BytesRecv
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `ready` is invoked whenever sending becomes possible again ([byte stream driver model](../../ByteStreamDriverModel/docs/sdd.md)) | `ready` is invoked only when `open()` succeeds; a send error is not followed by `ready` |
+
+## 7. Tests
 
 This component has no unit tests.
 

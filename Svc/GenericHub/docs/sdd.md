@@ -355,6 +355,10 @@ The following diagrams show progressively more detail:
 
 ## 6. Idiosyncrasies
 
+| Documented | Observed |
+|---|---|
+| None | None |
+
 The buffer driver can report send and receive errors, but GenericHub currently
 drops those errors. Projects that need to monitor transport failures must add
 that handling around or within the component. Received messages with an

@@ -418,7 +418,13 @@ sequenceDiagram
     cl->>ground: OK [cmdResponseOut]
 ```
 
-## 7. Tests
+## 7. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 8. Tests
 
 Unit tests are located in `test/ut/`. Each test case that validates a requirement records it with the `REQUIREMENT` macro from `Fw/Test/UnitTest.hpp`, so requirement traceability is derived from the test code.
 

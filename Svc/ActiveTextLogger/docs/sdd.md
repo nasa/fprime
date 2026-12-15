@@ -134,7 +134,13 @@ sequenceDiagram
     end
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| ISF-ATL-001/002: received log texts are printed and written to the file | The formatted line (event ID, time, severity and text) is truncated to the 256-character `TextQueue` argument, so a long event text loses its tail and its newline |
+
+## 7. Tests
 
 To see unit test coverage run fprime-util check --coverage
 

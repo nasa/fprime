@@ -16,7 +16,7 @@ The requirements for `Svc::CmdSplitter` are as follows:
 | SVC-CMD-SPLITTER-000 | The `Svc::CmdSplitter` component shall support multiple command sources.                             | Unit Test           |
 | SVC-CMD-SPLITTER-001 | The `Svc::CmdSplitter` component shall accept incoming command buffers.                              | Unit Test           |
 | SVC-CMD-SPLITTER-002 | The `Svc::CmdSplitter` component shall route commands under a configured value to the "local" port.  | Unit Test           |
-| SVC-CMD-SPLITTER-003 | The `Svc::CmdSplitter` component shall route commands under a configured value to the "remote" port. | Unit Test           |
+| SVC-CMD-SPLITTER-003 | The `Svc::CmdSplitter` component shall route commands at or above a configured value to the "remote" port. | Unit Test           |
 | SVC-CMD-SPLITTER-004 | The `Svc::CmdSplitter` component shall route commands to the "local" port when an error occurs.      | Unit Test           |
 | SVC-CMD-SPLITTER-005 | The `Svc::CmdSplitter` component shall forward command status responses.                             | Unit Test           |
 
@@ -107,7 +107,13 @@ sequenceDiagram
     Split->>Src: forwardSeqCmdStatus[N]
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 To see unit test coverage run `fprime-util check --coverage` in the `Svc::CmdSplitter` directory
 

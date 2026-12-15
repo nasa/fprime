@@ -82,7 +82,7 @@ To use Svc::ChronoTime in your project, make sure to set the time service with t
 
 **Add the instance to the instance list:**
 ```
-    instance chronoTime: Svc.PosixTime base id 0x4500
+    instance chronoTime: Svc.ChronoTime base id 0x4500
 ```
 
 **Use the instance to supply time:**
@@ -106,7 +106,13 @@ sequenceDiagram
     ChronoTime-->>Caller: Fw::Time
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

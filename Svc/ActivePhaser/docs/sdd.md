@@ -61,7 +61,7 @@ The `Svc::ActivePhaser` component uses the following port types:
 | `CycleIn` | `async input` | [`Svc.Cycle`](../../Sched/docs/sdd.md) | Receive a call to run one cycle of the phaser. Scheduling input port for executing a phaser cycle | AP-001, AP-004 |
 | `PhaserMemberOut` | `output [ActiveRateGroupOutputPorts]` | [`Sched`](../../Sched/docs/sdd.md) | Phaser ports. Output ports for invoking downstream components | AP-002, AP-008, AP-009, AP-010, AP-012 |
 | `Tick` | `internal` | - | Run the phaser on the component thread; asynchronous (`drop` on overflow) | AP-001 |
-| `timeCaller` | `time get` | `Fw.Time` | Get time for event time tags. Port for requesting current time for telemetry timestamps | - |
+| `timeCaller` | `time get` | `Fw.Time` | Get time for event time tags | - |
 | `logTextOut` | `text event` | `Fw.LogText` | Emit text events. Text event port for logging messages | - |
 | `logOut` | `event` | `Fw.Log` | Emit events. Event port for binary logs | AP-003, AP-011 |
 | `tlmOut` | `telemetry` | `Fw.Tlm` | Write telemetry channels (none defined). Port for sending telemetry channels to downlink | - |
@@ -85,6 +85,11 @@ The setup behavior traces to the requirements as follows:
 
 | Setup item | Behavior | Requirements |
 |---|---|---|
+| `init()` `queueDepth` | Asserts unless it is 1, so late cycles are dropped and not queued | - |
+| `configure()` `cycle_ticks` | Asserts if 0 | - |
+| `register_phased()` `port` | Asserts unless it is a connected `PhaserMemberOut` port | - |
+| `register_phased()` call count | Asserts on more than `MAX_CHILDREN` (100) registrations | - |
+| `register_phased()` `userContext` | Asserts if the product of the registered context divisors would overflow `U32` | - |
 | `register_phased()` `length`, `start` | Asserts unless both lie within the cycle | AP-005 |
 | `register_phased()` `start` | Asserts unless it follows the previous registration | AP-006 |
 | `register_phased()` `start = DONT_CARE` | Replaced by the previous registration's end, or 0 | AP-007 |
@@ -147,7 +152,13 @@ sequenceDiagram
     end
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 To see unit test coverage run fprime-util check --coverage
 

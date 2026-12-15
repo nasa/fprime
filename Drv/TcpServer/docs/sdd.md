@@ -201,7 +201,13 @@ sequenceDiagram
     TcpServer-->>Client: OP_OK, SEND_RETRY or OTHER_ERROR
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `ready` is invoked whenever sending becomes possible again ([byte stream driver model](../../ByteStreamDriverModel/docs/sdd.md)) | `ready` is invoked only when a client connection is accepted; a send error that keeps the connection is not followed by `ready` |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

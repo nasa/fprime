@@ -179,6 +179,11 @@ sequenceDiagram
 
 ## 6. Idiosyncrasies
 
+| Documented | Observed |
+|---|---|
+| After a failure no further sends occur until `drvConnected` is invoked | `ComStub` does not refuse the send itself: a `dataIn` call before `drvConnected` (at start-up or after a failure) asserts when `comStatusOut` is connected |
+| One retry limit, `RETRY_LIMIT` = 10 | The synchronous path makes at most 10 sends in total; the asynchronous path makes the first send plus up to 10 retries |
+
 ### Assumptions
 
 Using `Svc::ComStub` assumes that the driver layer (e.g. `Drv::TcpClient`) provides all capability needed to establish

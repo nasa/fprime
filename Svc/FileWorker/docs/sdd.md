@@ -168,7 +168,16 @@ sequenceDiagram
     fw->>fw: set state to IDLE
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `readIn` reads the file into the client-provided buffer | Exactly the buffer size is read; a file shorter than the buffer ends in `ReadError` |
+| `writeIn` opens the file (truncating it unless appending) and writes a `.CRC32` file | A write of zero bytes (offset equal to the buffer size) opens no file, writes no `.CRC32` file, and still reports `WriteCompleted` |
+| A `.CRC32` sidecar is written alongside each file | A failure to write the sidecar is reported by event only; the client still receives the write-done status of a successful write |
+| FileWorker-005: malformed inputs are reported, not asserted | An append to a file whose `.CRC32` file is shorter than 4 bytes can assert in `Utils::Hash::setHashValue` |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

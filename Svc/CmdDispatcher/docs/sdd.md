@@ -186,7 +186,13 @@ sequenceDiagram
     deactivate Command Buffer Source
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 ### Module Checklists
 

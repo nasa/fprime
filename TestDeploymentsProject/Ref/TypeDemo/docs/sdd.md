@@ -139,7 +139,13 @@ sequenceDiagram
     TypeDemo->>Ground: command response OK
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 This component has no unit tests.
 

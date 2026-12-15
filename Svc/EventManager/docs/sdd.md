@@ -42,7 +42,7 @@ The `Svc::EventManager` component uses the following port types:
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
 | `LogRecv` | `sync input` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | Receive events from components | AL-001, AL-004 |
-| `PktSend` | `output` | [`Fw.Com`](../../../Fw/Log/docs/sdd.md) | Send event packets to external user | AL-001 |
+| `PktSend` | `output` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Send event packets to external user | AL-001 |
 | `FatalAnnounce` | `output` | [`Svc.FatalEvent`](../../../Svc/Fatal/docs/sdd.md) | Send the FATAL event ID; used when `FatalAnnounceWithArgs` is not connected | AL-004 |
 | `FatalAnnounceWithArgs` | `output` | [`Svc.FatalEventWithArgs`](../../../Svc/Fatal/docs/sdd.md) | Send the FATAL event ID and serialized arguments | - |
 | `run` | `sync input` | [`Svc.Sched`](../../../Svc/Sched/docs/sdd.md) | Rate group driven telemetry updates | - |
@@ -127,8 +127,14 @@ When `EventManager` receives a FATAL event, it announces it on exactly one port:
 ##### Dropped Event Reporting
 
 The `EventManager` component reports the number of events dropped due to internal queue overflow via the
-`EventsDropped` telemetry channel. The channel is written from the `run` port handler, which should be connected to a
-rate group for periodic updates. The channel uses update-on-change semantics.
+`EventsDropped` telemetry channel. The channel is written by the `runInternal` internal port handler, which the `run` port
+handler queues; `run` should be connected to a rate group for periodic updates. The channel uses update-on-change semantics.
+
+Two other drops are not counted in `EventsDropped`: the `LogRecv` handler discards an event whose severity is not a
+valid `Fw::LogSeverity` value, and the `loqQueue` internal port handler, which runs on the component thread after the
+event was queued, discards an event whose arguments do not fit in the com buffer together with the packet header. Both
+are discarded with a message on `Fw::Logger` only, since the severity and arguments may arrive from an external source
+such as a hub.
 
 ### 3.6. Algorithms
 
@@ -194,7 +200,13 @@ sequenceDiagram
     EM ->> Gnd: PktSend (Fw.ComBuffer)
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 To see unit test coverage run fprime-util check --coverage
 

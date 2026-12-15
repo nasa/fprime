@@ -203,7 +203,13 @@ void exitTasks() {
 }
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `ready` is invoked whenever sending becomes possible again ([byte stream driver model](../../ByteStreamDriverModel/docs/sdd.md)) | `ready` is invoked only when the socket opens; a send error that leaves the socket open is not followed by `ready` |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

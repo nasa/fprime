@@ -69,7 +69,7 @@ The setup behavior traces to the requirements as follows:
 
 ### 3.6. Stub Implementation
 
-A stub implementation (`LinuxI2cDriverStub.cpp`) is provided for platforms without Linux I2C support; it reports open failures for all transactions. The build selects the real or stub implementation based on the target platform.
+A stub implementation (`LinuxI2cDriverStub.cpp`) is provided for platforms without Linux I2C support; its `open()` returns `true` and every transaction returns `I2C_OK` without touching the device or the read buffer. The build selects the real or stub implementation based on the target platform.
 
 ## 4. Ground Interface
 
@@ -124,7 +124,13 @@ sequenceDiagram
     Driver-->>Client: I2cStatus
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

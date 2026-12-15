@@ -63,7 +63,7 @@ The user should instantiate an instance of `FileDispatcherTable` and supply it t
 
 |Field|Value|Notes|
 |---|---|---|
-|`numEntries`|Should be > 0 and <= `Svc::FileDispatcherCfg::FILE_DISPATCHER_MAX_TABLE_SIZE`|Values outside this range will cause an assert|
+|`numEntries`|Should be <= `Svc::FileDispatcherCfg::FILE_DISPATCHER_MAX_TABLE_SIZE`|A larger value will cause an assert. With 0 entries no file is dispatched|
 |`entries`|An array of file extension to port mappings|Number populated should match `numEntries`|
 
 The user should configure each entry in the `entries` array in the range covered by `numEntries`.
@@ -73,7 +73,7 @@ The fields should be filled as follows:
 |Field|Value|Notes|
 |---|---|---|
 |`fileExt`|The file extension or suffix to detect in the file name and route. The same extension/suffix can be used multiple times and be routed to different ports|Must be non-zero in length, or it will cause an assert|
-|`port`|The outgoing port number must be a member of the `FileDispatchPort` or it will cause an assert|
+|`port`|The outgoing port number must be a member of the `FileDispatchPort` or it will cause an assert|-|
 |`enabled`|A boolean that indicates if the routing is initially enabled or not|Can be changed by `ENABLE_DISPATCH` command|
 
 The setup behavior traces to the requirements as follows:
@@ -138,7 +138,13 @@ sequenceDiagram
     end
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 | Name | Description | Output | Coverage |
 |---|---|---|---|

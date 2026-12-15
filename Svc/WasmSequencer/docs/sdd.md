@@ -867,7 +867,15 @@ Events cover:
 
 No example use is recorded for this component.
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| WebAssembly specification: a failed module load leaves the store usable | A failed load invalidates the whole store; the controller returns to `IDLE` and rebuilds it (WASM-SEQ-003) |
+| WebAssembly specification: a module's `start` function may be any function, including an imported host function | The `start` function must resolve to a Wasm function, not a host function |
+| WebAssembly specification: `memory.grow` may succeed for any memory up to its maximum | Only the last allocated linear memory of a store can grow; other requests are rejected with `MemoryGrowRejected` (see Guest Memory) |
+
+## 7. Tests
 
 Most tests exercise the interpreter by running a tiny WebAssembly module — one per host function or error path — staged from prebuilt fixtures in `test/wasm/`, assembled from the human-readable `.wat` sources in `test/wasm/src/`.
 

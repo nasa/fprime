@@ -137,7 +137,14 @@ sequenceDiagram
     DpDemo->>DpManager: productSendOut
 ```
 
-## 7. Tests
+## 7. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| Event `DpRecordFull` reports a full container | The event is declared but never emitted |
+| `Dp` starts a data product | A `Dp` command while a product is in progress does not send that product first; its container can be replaced or abandoned unsent. A second `ASYNC` `Dp` before the first is answered takes over the command response, so the first command gets none |
+
+## 8. Tests
 
 This component has no unit tests. Integration tests are in [`test/int`](../test/int).
 

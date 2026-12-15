@@ -122,7 +122,7 @@ It does the following:
 
 1. Initialize a local variable `B` with an invalid buffer.
 
-1. Set `status = getBuffer(portNum id, size, B)`.
+1. Set `status = getBuffer(portNum, id, size, B)`.
 
 1. Send `(id, B, status)` on port `portNum` of `productResponseOut`.
 
@@ -267,7 +267,13 @@ sequenceDiagram
     deactivate producer
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

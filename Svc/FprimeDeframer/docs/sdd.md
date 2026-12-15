@@ -117,7 +117,13 @@ sequenceDiagram
     end
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `dataReturnOut` returns ownership of the input buffer | For a deframed packet the returned buffer is the one sent on `dataOut`: its data pointer is advanced past the frame header and its size is the payload size, not the buffer received on `dataIn` |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

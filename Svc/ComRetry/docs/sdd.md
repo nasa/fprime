@@ -108,7 +108,13 @@ sequenceDiagram
     ComRetry->>Up: dataReturnOut(buffer, context)
     ComRetry->>Up: comStatusOut(SUCCESS)
 ```
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

@@ -125,7 +125,13 @@ sequenceDiagram
     z-->>proc: ZLIB_DEFLATE or UNCOMPRESSED
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

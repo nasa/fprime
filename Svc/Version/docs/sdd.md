@@ -21,8 +21,8 @@
 |SVC-VERSION-011|`Svc::Version` shall provide a telemetry channel on project version| Accessibility to versions being used|Unit Test|
 |SVC-VERSION-012|`Svc::Version` shall provide upto 10 telemetry channels on library versions| Accessibility to versions being used|Unit Test|
 |SVC-VERSION-013|`Svc::Version` shall provide upto 32 telemetry channels on custom versions| Accessibility to versions being used. Only accessible if verbosity is enabled|Unit Test|
-|SVC-VERSION-014|`Svc::Version` shall provide an interface for other components to set custom versions.| Enables projects to set hardware and FPGA versions, say, as needed. Also generates Events/TLM based on verbosity configuration|Unit Test|
-|SVC-VERSION-015|`Svc::Version` shall provide an interface for other components to get custom versions.| Also generates Events/TLM based on verbosity configuration|Unit Test|
+|SVC-VERSION-014|`Svc::Version` shall provide an interface for other components to set custom versions.| Enables projects to set hardware and FPGA versions, say, as needed. Also generates Events, and TLM based on verbosity configuration|Unit Test|
+|SVC-VERSION-015|`Svc::Version` shall provide an interface for other components to get custom versions.| Returns the stored version string and status; generates no event or telemetry|Unit Test|
 |SVC-VERSION-016|`Svc::Version` shall provide a scheduled input port that periodically re-emits the framework, project and library version telemetry channels, and the populated custom version telemetry channels when verbosity is enabled, without generating events.| Allows ground systems that connect after startup, or that miss the one-shot telemetry write, to receive version telemetry periodically without flooding the event log|Unit Test|
 
 ### 2.1. External References
@@ -92,8 +92,8 @@ Custom versions are keyed by the project-defined `Svc.VersionCfg.VersionEnum` (s
 
 | Command | Kind | Description | Requirements |
 |---|---|---|---|
-| `ENABLE` | guarded | A command to enable or disable Event verbosity and Telemetry | SVC-VERSION-009 |
-| `VERSION` | guarded | Report version as Event | SVC-VERSION-005, SVC-VERSION-006, SVC-VERSION-007, SVC-VERSION-008 |
+| `ENABLE` | guarded | Enable or disable custom version verbosity: when disabled, the `CustomVersionNN` telemetry channels are not written; `CustomVersions` events are emitted regardless | SVC-VERSION-009 |
+| `VERSION` | guarded | Report version as Event and write the version telemetry | SVC-VERSION-005, SVC-VERSION-006, SVC-VERSION-007, SVC-VERSION-008 |
 
 ### 4.2. Parameters
 
@@ -182,7 +182,13 @@ sequenceDiagram
     Version->>Ground: cmdResponseOut (OK)
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

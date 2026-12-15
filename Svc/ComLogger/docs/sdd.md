@@ -67,7 +67,7 @@ The ComLogger is an active component. Com buffers arriving on the async `comIn` 
 * When `storeBufferLength` is enabled (the default), each buffer is preceded by its size as a U16; this permits ground tools to re-segment the log into individual packets.
 * When a write would exceed `maxFileSize`, the current file is closed and a new one opened.
 * On close, a companion hash file (`<fileName><hash extension>`) is written via `Utils::Hash`; failures produce `FileValidationError`.
-* Open and write errors are reported once per file via `FileOpenError` and `FileWriteError` to avoid event flooding.
+* Open and write errors are reported via `FileOpenError` and `FileWriteError` once per run of failures to avoid event flooding: after a failure the event is not repeated, also across files, until the next successful open or write respectively.
 
 ## 4. Ground Interface
 
@@ -145,7 +145,13 @@ sequenceDiagram
     Logger->>Ground: cmdResponseOut(OK)
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

@@ -251,7 +251,7 @@ The FpySequencer has a set of debugging commands which can be used to pause and 
 | Parameter | Type | Description | Requirements |
 |---|---|---|---|
 | `STATEMENT_TIMEOUT_SECS` | `F32` | the number of seconds to wait before giving up on a directive or command. if <= 0 or greater than U32 max, never time out. accuracy of this timeout is determined by the rate group driving this component. it will be rounded up | - |
-| `SEQ_BASE_DIR` | `string size FileNameStringSize` | the base directory relative to which sequence file paths are resolved. a '/' separator is always inserted between this base dir and the input sequence file path before resolution occurs following the rules of Os::File::open. | - |
+| `SEQ_BASE_DIR` | `string size FileNameStringSize` | the base directory relative to which sequence file paths are resolved. a '/' separator is inserted between this base dir and the input sequence file path (no separator when the base dir is empty) before resolution occurs following the rules of Os::File::open. | - |
 
 ### 4.3. Telemetry
 
@@ -358,7 +358,13 @@ sequenceDiagram
     Note over FpySequencer: RUNNING to IDLE
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

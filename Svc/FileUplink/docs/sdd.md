@@ -84,9 +84,16 @@ specified in section below corresponding to the packet type; and (c)
 invokes [`bufferSendOut`](#bufferSendOut)
 to return the buffer for deallocation.
 
+A buffer is rejected before step (b), and still returned on `bufferSendOut`, in three cases:
+a buffer no longer than the packet descriptor and a buffer whose descriptor is not the file
+packet type each issue an *InvalidPacketReceived* warning; a file packet that fails to decode
+issues a *DecodeError* warning.
+
 #### START Packets
 
-Upon receipt of a START packet, `FileUplink` does the following:
+Upon receipt of a START packet, `FileUplink` first clears the throttles of its
+*FileWriteError*, *InvalidReceiveMode*, *PacketOutOfBounds*, *PacketOutOfOrder* and
+*PacketDuplicate* events, and then does the following:
 
 1. If [*receiveMode*](#receiveMode) is not START,
 then close
@@ -109,8 +116,8 @@ of *P*:
 
 1. If 
 [*receiveMode*](#receiveMode)
-is not DATA, then issue an *InvalidReceiveMode* warning 
-and go to START mode.
+is not DATA, then issue an *InvalidReceiveMode* warning
+and discard the packet; *receiveMode*, *file* and *lastSequenceIndex* are unchanged.
 
 2. Otherwise
 
@@ -171,8 +178,7 @@ Upon receipt of a cancel packet *P*, `FileUplink` does the following:
 
 1. Set *lastSequenceIndex* to zero.
 
-2. If *receiveMode* is not START, then close
-[*file*](#writeFileDescriptor).
+2. Close [*file*](#writeFileDescriptor).
 
 3. Issue an *UplinkCanceled* event.
 
@@ -248,6 +254,10 @@ sequenceDiagram
 ```
 
 ## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `Warnings`: the total number of warnings issued | `InvalidPacketReceived` and `DecodeError` are warning events that do not increment the channel |
 
 ### Assumptions
 

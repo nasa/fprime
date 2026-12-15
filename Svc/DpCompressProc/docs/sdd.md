@@ -226,7 +226,13 @@ sequenceDiagram
  +--------+    +--------------+    +----------------+
 ```
 
-## 7. Tests
+## 7. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| The `CHUNK_SIZE` parameter is ground-settable, and ground input is not asserted on | `DpCompressProc.cpp` retains `FW_ASSERT(max_chunk_size <= std::numeric_limits<FwSizeStoreType>::max())` on the value read from `CHUNK_SIZE`; it cannot fail because the parameter type is `FwSizeStoreType` |
+
+## 8. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

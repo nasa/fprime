@@ -56,8 +56,8 @@ The `Svc::Ccsds::AosDeframer` is designed to work in the common F Prime uplink s
 | `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Returns ownership of received frame buffers to the sender | SVC-CCSDS-AOS-DEFRAMER-002 |
 | `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Receives back ownership of emitted packet buffers | SVC-CCSDS-AOS-DEFRAMER-015 |
 | `errorNotify` | `output` | `Ccsds.ErrorNotify` | Notifies a connected component of deframing errors | SVC-CCSDS-AOS-DEFRAMER-003, SVC-CCSDS-AOS-DEFRAMER-004, SVC-CCSDS-AOS-DEFRAMER-005, SVC-CCSDS-AOS-DEFRAMER-006, SVC-CCSDS-AOS-DEFRAMER-007, SVC-CCSDS-AOS-DEFRAMER-008, SVC-CCSDS-AOS-DEFRAMER-014 |
-| `allocate` | `output` | `Fw.BufferGet` | Allocates buffers for packets spanning multiple frames | SVC-CCSDS-AOS-DEFRAMER-009, SVC-CCSDS-AOS-DEFRAMER-010, SVC-CCSDS-AOS-DEFRAMER-013 |
-| `deallocate` | `output` | `Fw.BufferSend` | Deallocates spanning-packet buffers | SVC-CCSDS-AOS-DEFRAMER-015, SVC-CCSDS-AOS-DEFRAMER-018 |
+| `allocate` | `output` | `Fw.BufferGet` | Allocates the buffer each extracted packet is copied into | SVC-CCSDS-AOS-DEFRAMER-009, SVC-CCSDS-AOS-DEFRAMER-010, SVC-CCSDS-AOS-DEFRAMER-013 |
+| `deallocate` | `output` | `Fw.BufferSend` | Deallocates returned and abandoned packet buffers | SVC-CCSDS-AOS-DEFRAMER-015, SVC-CCSDS-AOS-DEFRAMER-018 |
 | `timeCaller` | `time get` | `Fw.Time` | Gets time for event and telemetry timestamps | - |
 | `logTextOut` | `text event` | `Fw.LogText` | Emits text events | - |
 | `logOut` | `event` | `Fw.Log` | Emits events | SVC-CCSDS-AOS-DEFRAMER-003, SVC-CCSDS-AOS-DEFRAMER-004, SVC-CCSDS-AOS-DEFRAMER-005, SVC-CCSDS-AOS-DEFRAMER-006, SVC-CCSDS-AOS-DEFRAMER-007, SVC-CCSDS-AOS-DEFRAMER-008, SVC-CCSDS-AOS-DEFRAMER-011, SVC-CCSDS-AOS-DEFRAMER-012, SVC-CCSDS-AOS-DEFRAMER-013, SVC-CCSDS-AOS-DEFRAMER-014, SVC-CCSDS-AOS-DEFRAMER-018 |
@@ -87,9 +87,9 @@ deframer.configure(
 
 The deframer validates each incoming frame header: Transfer Frame Version Number, Spacecraft ID, Virtual Channel ID, frame length, and (when enabled) the FECF CRC. Invalid frames are dropped with a corresponding event and, when connected, a notification on the `errorNotify` port.
 
-For each valid frame, the M_PDU First Header Pointer (FHP) is used to locate packet boundaries within the data zone. Complete packets are emitted directly. When a packet spans multiple frames, the deframer allocates a buffer through its `BufferAllocation` interface (`allocate`/`deallocate` ports), accumulates the packet across successive frames, and emits it when complete. A frame count gap, an invalid FHP, or an allocation failure causes any in-progress spanning packet to be abandoned and reported via events.
+For each valid frame, the M_PDU First Header Pointer (FHP) is used to locate packet boundaries within the data zone. Every packet, whether it lies within one frame or spans several, is copied into a buffer requested at the packet's size through the `BufferAllocation` interface (`allocate`/`deallocate` ports) and emitted on `dataOut` once all of its bytes have been copied; no packet is emitted as a view into the frame buffer. A packet that spans multiple frames is accumulated in its buffer across successive frames. A frame count gap, an invalid FHP, or an allocation failure causes any in-progress spanning packet to be abandoned and reported via events.
 
-Ownership of incoming frame buffers is returned to the sender via the `dataReturnOut` port; downstream consumers return emitted packet buffers via the `dataReturnIn` port, which the deframer deallocates when it owns them (spanning-packet buffers) or passes back upstream otherwise.
+Ownership of incoming frame buffers is returned to the sender via the `dataReturnOut` port; downstream consumers return emitted packet buffers via the `dataReturnIn` port, and the deframer passes every buffer received there to `deallocate`.
 
 The EPP Packet Length field is the total packet length including the header (CCSDS 133.1-B-3 Section 4.1.2.8.2); a declared length shorter than the header is rejected.
 
@@ -136,7 +136,7 @@ This component has no parameters.
 | `InvalidTfvn` | warning high | Invalid Transfer Frame Version Number | SVC-CCSDS-AOS-DEFRAMER-005 |
 | `DisabledPvn` | warning high | Packet version number invalid or disabled by configuration | SVC-CCSDS-AOS-DEFRAMER-012 |
 | `IdleFrame` | activity low | Frame contained only idle data | SVC-CCSDS-AOS-DEFRAMER-011 |
-| `SpanningPacketAllocFailed` | warning high | Buffer allocation for a spanning packet failed; packet dropped | SVC-CCSDS-AOS-DEFRAMER-013 |
+| `SpanningPacketAllocFailed` | warning high | Buffer allocation for a packet failed (the buffer is invalid or smaller than the packet), whether or not the packet spans frames; packet dropped | SVC-CCSDS-AOS-DEFRAMER-013 |
 | `VcFrameCountGap` | warning high | Discontinuity detected in the VC frame count sequence | SVC-CCSDS-AOS-DEFRAMER-008 |
 | `SpanningPacketAbandoned` | warning high | A spanning packet was abandoned before completion | SVC-CCSDS-AOS-DEFRAMER-018 |
 | `InvalidFhp` | warning high | First Header Pointer exceeds the data zone size | SVC-CCSDS-AOS-DEFRAMER-014 |

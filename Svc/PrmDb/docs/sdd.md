@@ -110,7 +110,7 @@ Parameter value | number of bytes in parameter | serialized bytes of value
 
 | Command | Kind | Description | Requirements |
 |---|---|---|---|
-| `PRM_SAVE_FILE` | async | Command to save parameter image to file. Uses file name passed to constructor | PRMDB-004 |
+| `PRM_SAVE_FILE` | async | Command to save parameter image to file. Uses file name passed to `configure` | PRMDB-004 |
 | `PRM_LOAD_FILE` | async | Loads a file from storage into the staging database. The file could have selective IDs and not the whole set. | PRMDB-001, PRMDB-005 |
 | `PRM_COMMIT_STAGED` | async | Commits the backup database to become the prime (active) database | - |
 | `CLEAR_EVENT_THROTTLE` | async | Clear event throttling | - |
@@ -194,7 +194,13 @@ sequenceDiagram
     Prm->>Gnd: CmdStatus (OK)
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `PRM_SAVE_FILE` saves the table to the file | In the `IDLE` state the command asserts when no file name was set with `configure(file)`; in any other state it is rejected with `BUSY` first |
+
+## 7. Tests
 
 To see unit test coverage run fprime-util check --coverage
 

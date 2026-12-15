@@ -92,7 +92,7 @@ The other waveforms do not follow the formula exactly:
 
 The `Ref::SignalGen` component will generate data products using the `Dp` command.
 It will demonstrate the two different ways to request data product buffers and will generate
-a data product based on storing a commanded number of 
+a data product based on storing a commanded number of records.
 
 | Record | Type | Description | Requirements |
 |---|---|---|---|
@@ -124,8 +124,8 @@ This component has no parameters.
 | `Type` | `Ref.SignalType` | Type of the output signal: SINE, TRIANGLE, etc. | REF-SGN-001 |
 | `Output` | `F32` | Single Y value of the output | REF-SGN-001 |
 | `PairOutput` | `Ref.SignalPair` | Single (time, value) pair of the signal | REF-SGN-001 |
-| `History` | `Ref.SignalSet` | Last 10 Y values of the signal | REF-SGN-001 |
-| `PairHistory` | `Ref.SignalPairSet` | Last 10 (time, value) pairs of the signal | REF-SGN-001 |
+| `History` | `Ref.SignalSet` | Last 4 Y values of the signal | REF-SGN-001 |
+| `PairHistory` | `Ref.SignalPairSet` | Last 4 (time, value) pairs of the signal | REF-SGN-001 |
 | `Info` | `Ref.SignalInfo` | Composite field of signal information, containing histories, pairs etc | REF-SGN-001 |
 | `DpBytes` | `U32` | DP bytes written | - |
 | `DpRecords` | `U32` | DP records written | - |
@@ -182,7 +182,14 @@ sequenceDiagram
     end
 ```
 
-## 7. Tests
+## 7. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `DpBytes` and `DpRecords`: bytes and records written | `DpBytes` excludes the record ID bytes, both counters advance even when a record did not fit, and both read 0 when a product completes |
+| `Dp` starts a data product | A `Dp` command accepted while a product is in progress does not send that product first; its container can be replaced or abandoned unsent |
+
+## 8. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 

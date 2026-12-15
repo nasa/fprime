@@ -15,7 +15,7 @@ About memory management, buffers sent by `Svc::FprimeRouter` on the `fileOut` an
 
 | Name | Description | Rationale | Validation |
 |---|---|---|---|
-SVC-ROUTER-001 | `Svc::FprimeRouter` shall route packets based on their packet type as indicated by the packet header | Routing mechanism of the F´ comms protocol | Unit test |
+SVC-ROUTER-001 | `Svc::FprimeRouter` shall route packets based on their packet type as indicated by the APID of the `ComCfg::FrameContext` received with the packet | Routing mechanism of the F´ comms protocol | Unit test |
 SVC-ROUTER-002 | `Svc::FprimeRouter` shall route packets of type `Fw::ComPacketType::FW_PACKET_COMMAND` to the `commandOut` output port. | Routing command packets | Unit test |
 SVC-ROUTER-003 | `Svc::FprimeRouter` shall route packets of type `Fw::ComPacketType::FW_PACKET_FILE` to the `fileOut` output port. | Routing file packets | Unit test |
 SVC-ROUTER-004 | `Svc::FprimeRouter` shall route data that is neither `Fw::ComPacketType::FW_PACKET_COMMAND` nor `Fw::ComPacketType::FW_PACKET_FILE` to the `unknownDataOut` output port. | Allows for projects to provide custom routing for additional (project-specific) uplink data types | Unit test |
@@ -78,7 +78,7 @@ The `Svc::FprimeRouter` component is designed to be extensible through the use o
 
 The `FrameContext` received on `dataIn` is restored on the matching `dataReturnOut` when the buffer's ownership is returned, so context (e.g. `vcId`) that arrived with a buffer survives the round-trip. This lets a shared router return buffers to their originating uplink path.
 
-Command packets are returned immediately with their received context. `fileOut` and `unknownDataOut` behave identically: their port type carries only the buffer, so before handing a buffer off the router records the buffer→context association in a fixed-size table keyed by the buffer's data pointer, then restores it when the buffer returns on `fileBufferReturnIn`. Keeping the association in the router avoids forcing downstream consumers to handle a context they do not use.
+Command packets are returned immediately with their received context. `fileOut` and `unknownDataOut` are handled identically: `fileOut` carries only the buffer, `unknownDataOut` carries the buffer and context, and the return port `fileBufferReturnIn` carries only the buffer for both, so before handing a buffer off the router records the buffer→context association in a fixed-size table keyed by the buffer's data pointer, then restores it when the buffer returns on `fileBufferReturnIn`. Keeping the association in the router avoids forcing downstream consumers to handle a context they do not use.
 
 The table capacity is set by `FprimeRouterCfg.BufferContextTableSize`. It bounds how many buffers can be handed off on `fileOut` and `unknownDataOut` awaiting return at once; size it to the buffer pool that feeds `dataIn`, which is the hard upper bound on outstanding buffers. Because buffers return on a different thread than `dataIn` arrivals, `dataIn` and `fileBufferReturnIn` are `guarded input` ports so table access is serialized.
 
@@ -139,7 +139,13 @@ sequenceDiagram
     Rtr ->> Def: dataReturnOut (buffer, context)
 ```
 
-## 6. Tests
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| Event `DeserializationError` reports an error deserializing a packet | The event is declared but never emitted |
+
+## 7. Tests
 
 Unit tests are in [`test/ut`](../test/ut).
 
