@@ -163,6 +163,7 @@ jobs:
           fprime-util generate \
             -DCMAKE_C_COMPILER=gcc-10 \
             -DCMAKE_CXX_COMPILER=g++-10 \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DCMAKE_CXX_CLANG_TIDY="clang-tidy-12;--config-file=${{ github.workspace }}/release.clang-tidy" \
             2>&1 | output-cleaner
       - name: "Build (static analysis runs during compilation)"
