@@ -157,11 +157,11 @@ Os/FilePathUtils.cpp                         167     159    95%   33,36,40,83,16
 Os/FileSystem.hpp                            191     160    83%   450,479,483,489,507,516,524,541-543,545,560,574-576,594-599,603-607,637,641,646,650,657
 Os/Generic/LocklessPriorityQueue.cpp         202     190    94%   128,130-131,147-149,151-154,368-369
 Os/Generic/LocklessPriorityQueue.hpp           1       1   100%
-Os/Generic/PriorityMemQueue.cpp              352     318    90%   79-80,110-111,123-124,190-192,196-197,213,219-220,223-224,228-230,232,235-236,238,246,424,434-435,460,485,531-532,601,766-767
+Os/Generic/PriorityMemQueue.cpp              352     319    90%   79-80,110-111,123-124,190-192,196-197,213,219-220,223-224,228-230,232,235-236,238,246,424,434-435,460,485,531-532,601,767
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
 Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
-Os/Generic/Types/AtomicQueue.cpp             169     155    91%   21-26,28,250-251,255,313,320,345,348
+Os/Generic/Types/AtomicQueue.cpp             169     155    91%   21-26,28,196,250-251,255,313,320,348
 Os/Generic/Types/AtomicQueue.hpp               4       4   100%
 Os/Generic/Types/MaxHeap.cpp                 107     107   100%
 Os/Interfaces/ConditionVariableInterface.hpp
@@ -200,7 +200,7 @@ Os/Posix/File.hpp                              2       2   100%
 Os/Posix/FileSystem.cpp                       57      52    91%   50,58,79,88,94
 Os/Posix/FileSystem.hpp                        2       2   100%
 Os/Posix/Mutex.cpp                            23      23   100%
-Os/Posix/RawTime.cpp                          44      39    88%   50-51,65,77,81
+Os/Posix/RawTime.cpp                          44      41    93%   65,77,81
 Os/Posix/RawTime.hpp                           2       2   100%
 Os/Posix/Task.cpp                            158     107    67%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,294-296,300-301,303
 Os/Posix/Task.hpp                              2       2   100%
@@ -433,5 +433,5 @@ Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      27212   25126    92%
+TOTAL                                      27212   25129    92%
 ------------------------------------------------------------------------------
