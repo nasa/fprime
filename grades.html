@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Grades — devel</title><style>* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0; padding: 1.5rem; color: #1f2328; background: #ffffff;
+}
+h1 { margin: 0 0 0.25rem 0; font-size: 1.2rem; }
+.meta { color: #57606a; font-size: 0.9rem; margin-bottom: 1rem; }
+.meta a, table a { color: #0969da; text-decoration: none; }
+.meta a:hover, table a:hover { text-decoration: underline; }
+table { border-collapse: collapse; min-width: 32rem; }
+table th, table td { padding: 0.45rem 0.75rem; text-align: left; }
+table th { font-weight: 500; color: #57606a; font-size: 0.85rem; border-bottom: 1px solid #eaeef2; }
+table tr { border-top: 1px solid #eaeef2; }
+table tr:hover { background: #f6f8fa; }
+.badge {
+  display: inline-block; padding: 0.05rem 0.55rem; border-radius: 2em;
+  font-size: 0.78rem; font-weight: 600; border: 1px solid transparent;
+  vertical-align: baseline;
+}
+.badge-platinum { background: #eef1f4; color: #24292f; border-color: #afb8c1; }
+.badge-gold     { background: #fff3c4; color: #7d5a00; border-color: #d4af37; }
+.badge-silver   { background: #f0f0f0; color: #57606a; border-color: #c0c0c0; }
+.badge-bronze   { background: #f5e0d1; color: #8a4412; border-color: #cd7f32; }
+.badge-ungraded { background: #ffebe9; color: #a40e26; border-color: #cf222e; }
+a.badge, a.badge:hover { text-decoration: none; }
+a.badge:hover { filter: brightness(0.94); }
+.no-cov { color: #6e7781; font-style: italic; font-size: 0.85rem; }
+.welcome { color: #1f2328; font-size: 0.95rem; margin-bottom: 1rem; max-width: 60rem; }
+table { min-width: 0; width: 100%; max-width: 80rem; }
+table td, table th { vertical-align: top; }
+td:target, tr:target > td, th:target { background: #ddf4ff; }
+.disabled { color: #6e7781; }
+table.narrow { width: auto; min-width: 20rem; }
+.welcome { margin-top: 0.75rem; }
+h2 { font-size: 1.05rem; margin: 1.5rem 0 0.5rem 0; }
+</style></head><body><h1>Appendix: what each grade means</h1><div class="meta"><a href="index.html">← all modules</a> &middot; branch <code>devel</code> @ <code>63cd0aeb1827</code> &middot; generated 2026-12-16T19:27:27Z</div><div class="welcome">A module’s grade is the lowest of its category grades. Categories marked “not graded yet” do not affect it.</div><h2>Grades</h2><table><thead><tr><th>Grade</th><th>Meaning</th></tr></thead><tbody><tr id="platinum"><td><a class="badge badge-platinum" href="grades.html#platinum" title="What Platinum means">Platinum</a></td><td>No NO and no UNCHECKED in the checklist, runs on hardware, and unit test coverage is near complete.</td></tr><tr id="gold"><td><a class="badge badge-gold" href="grades.html#gold" title="What Gold means">Gold</a></td><td>A platinum component that is not quite there: it has a checklist, which may hold less critical NOs, and may have some static analysis defects.</td></tr><tr id="silver"><td><a class="badge badge-silver" href="grades.html#silver" title="What Silver means">Silver</a></td><td>Reasonable software without process: unit tests pass with decent coverage, and it has some SDD.</td></tr><tr id="bronze"><td><a class="badge badge-bronze" href="grades.html#bronze" title="What Bronze means">Bronze</a></td><td>It does not break anything: it compiles and CI passes.</td></tr><tr id="ungraded"><td><a class="badge badge-ungraded" href="grades.html#ungraded" title="What Ungraded means">Ungraded</a></td><td>Below bronze: the component fails CI.</td></tr></tbody></table><h2>Bars by category</h2><table><thead><tr><th>Category</th><th>Bronze</th><th>Silver</th><th>Gold</th><th>Platinum</th></tr></thead><tbody><tr id="build"><td>Build and CI</td><td id="build-bronze">Builds, passes CI</td><td id="build-silver">Builds, passes CI</td><td id="build-gold">Builds, passes CI</td><td id="build-platinum">Builds, passes CI</td></tr><tr id="ut"><td>Unit test coverage</td><td id="ut-bronze">-</td><td id="ut-silver">UT coverage ≥ 80%</td><td id="ut-gold">UT coverage ≥ 90%</td><td id="ut-platinum">UT coverage ≥ 95%</td></tr><tr id="sdd"><td>Software Description Document</td><td id="sdd-bronze">-</td><td id="sdd-silver">Has an introduction</td><td id="sdd-gold">Introduction, design section, port table</td><td id="sdd-platinum">All sections, all tables</td></tr><tr id="static"><td>Static analysis</td><td id="static-bronze">-</td><td id="static-silver">-</td><td id="static-gold">No high severity findings</td><td id="static-platinum">No findings</td></tr><tr id="checklist"><td>Component development checklist</td><td id="checklist-bronze">-</td><td id="checklist-silver">-</td><td id="checklist-gold">No NO nor UNCHECKED in critical rows</td><td id="checklist-platinum">No NO nor UNCHECKED rows; runs on hardware</td></tr><tr id="int-tests" class="disabled"><td>Integration tests <span class="no-cov">(not graded yet)</span></td><td id="int-tests-bronze">-</td><td id="int-tests-silver">-</td><td id="int-tests-gold">Has integration tests</td><td id="int-tests-platinum">All pass</td></tr><tr id="int" class="disabled"><td>Integration test coverage <span class="no-cov">(not graded yet)</span></td><td id="int-bronze">-</td><td id="int-silver">-</td><td id="int-gold">-</td><td id="int-platinum">High coverage</td></tr></tbody></table><h2 id="critical-rows">Critical checklist rows</h2><table class="narrow"><thead><tr><th>Row</th><th>Checks</th></tr></thead><tbody><tr><td>1.x</td><td>Requirements</td></tr><tr><td>2.x</td><td>Design</td></tr><tr><td>4.x</td><td>Unit testing</td></tr><tr><td>5.2</td><td>Built into a deployment</td></tr><tr><td>5.5</td><td>CI passes</td></tr></tbody></table><div class="welcome">Platinum also needs no row in review or stale.</div></body></html>

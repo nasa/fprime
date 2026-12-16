@@ -6,7 +6,7 @@
     "low": 3
   },
   "worst": "medium",
-  "tier": "bronze",
+  "tier": "gold",
   "dismissed": 6,
   "label": "Static Analysis (Security) [CodeQL]"
 }
