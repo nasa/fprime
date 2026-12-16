@@ -77,7 +77,7 @@ The complete set of ports, with kind and type, is:
 | `CmdDisp` | `command recv` | `Fw.Cmd` | Receives commands | SVC-DPCAT-001, SVC-DPCAT-006, SVC-DPCAT-007, SVC-DPCAT-010, SVC-DPCAT-011, SVC-DPCAT-014, SVC-DPCAT-015, SVC-DPCAT-016, SVC-DPCAT-017, SVC-DPCAT-018, SVC-DPCAT-019, SVC-DPCAT-020, SVC-DPCAT-021, SVC-DPCAT-022, SVC-DPCAT-023, SVC-DPCAT-024, SVC-DPCAT-025, SVC-DPCAT-026, SVC-DPCAT-027 |
 | `CmdReg` | `command reg` | `Fw.CmdReg` | Registers commands | - |
 | `CmdStatus` | `command resp` | `Fw.CmdResponse` | Returns command status | SVC-DPCAT-001, SVC-DPCAT-006, SVC-DPCAT-007, SVC-DPCAT-010, SVC-DPCAT-011, SVC-DPCAT-014, SVC-DPCAT-015, SVC-DPCAT-016, SVC-DPCAT-017, SVC-DPCAT-018, SVC-DPCAT-019, SVC-DPCAT-020, SVC-DPCAT-021, SVC-DPCAT-022, SVC-DPCAT-023, SVC-DPCAT-024, SVC-DPCAT-025, SVC-DPCAT-026, SVC-DPCAT-027 |
-| `Log` | `event` | `Fw.Log` | Outputs events for ground | SVC-DPCAT-015, SVC-DPCAT-018, SVC-DPCAT-020, SVC-DPCAT-022, SVC-DPCAT-024, SVC-DPCAT-026, SVC-DPCAT-028 |
+| `Log` | `event` | `Fw.Log` | Outputs events for ground | SVC-DPCAT-015, SVC-DPCAT-018, SVC-DPCAT-020, SVC-DPCAT-022, SVC-DPCAT-024, SVC-DPCAT-026, SVC-DPCAT-028, SVC-DPCAT-029 |
 | `LogText` | `text event` | `Fw.LogText` | Outputs events for console | - |
 | `Time` | `time get` | `Fw.Time` | Gets time for time tags | - |
 | `Tlm` | `telemetry` | `Fw.Tlm` | Outputs telemetry | - |
@@ -275,7 +275,7 @@ This component has no parameters.
 |---|---|---|---|
 | `DirectoryOpenError` | warning high | Error opening directory | - |
 | `ProcessingDirectory` | activity low | Processing directory | - |
-| `ProcessingFile` | activity low | Processing directory | - |
+| `ProcessingFile` | activity low | Processing directory | SVC-DPCAT-029 |
 | `ProcessingDirectoryComplete` | activity high | Directory Processing complete | - |
 | `CatalogBuildComplete` | activity high | Catalog processing complete | - |
 | `DirectoryNotManaged` | warning high | Error opening directory | - |
@@ -307,9 +307,9 @@ This component has no parameters.
 | `NoStateFile` | warning low | Event text: "State file {} doesn't exist" | - |
 | `DpFileXmitError` | warning high | Event text: "Error transmitting DP file {}, stat {}. Halting xmit." | - |
 | `DpFileSendError` | warning high | Event text: "Error sending DP file {}, stat {}. Halting xmit." | - |
-| `DpFileAdded` | activity high | File added | - |
+| `DpFileAdded` | activity high | File added | SVC-DPCAT-029 |
 | `NotLoaded` | activity high | Event text: "Not adding file {} now; Catalog not yet loaded" | - |
-| `DpFileSkipped` | activity high | Skipped a transmitted file | - |
+| `DpFileSkipped` | activity high | Skipped a transmitted file | SVC-DPCAT-029 |
 | `XmitUnbuiltCatalog` | warning high | Event text: "Cannot Transmit a Catalog before Building" | - |
 | `InvalidFileName` | warning high | DP file name does not match the file's header metadata | - |
 | `FileCorruptedDataError` | warning high | The file contained malformed or invalid data during deserialization | - |
