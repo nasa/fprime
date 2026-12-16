@@ -78,6 +78,14 @@ jobs:
           platform: Linux
           root: TestDeploymentsProject
           topology: Ref.Ref
+      # Checklist 2.17: the FPP of these modules generated auto-code that compiled
+      - name: "Checklist evidence (auto-code)"
+        if: always() && runner.os == 'Linux'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: autocode
+          status: ${{ steps.build.outcome }}
+          build-cache: TestDeploymentsProject/build-fprime-automatic-native
       - name: "Archive Build Artifacts"
         uses: actions/upload-artifact@v7
         with:
