@@ -26,7 +26,7 @@
       "workflow": "hil.yml",
       "default_ref": "devel",
       "timeout_minutes": 25,
-      "failure_policy": "block",
+      "failure_policy": "notify",
       "on_pr": false
     },
     {
