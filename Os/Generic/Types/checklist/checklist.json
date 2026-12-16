@@ -1210,17 +1210,25 @@
       "text": "Validate that CI passes.",
       "status": "NO",
       "notes": [
+        "C3: check 'Orchestrate' has not completed (queued)",
         "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
         "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Post checklist summary' has not completed (queued)"
+        "C3: check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
+        "C3: check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
+        "... 1 more"
       ],
       "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
+        "C3: check 'Orchestrate' has not completed (queued)",
         "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
         "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Post checklist summary' has not completed (queued)"
+        "C3: check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
+        "C3: check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
+        "... 1 more"
       ]
     }
   ],
@@ -1495,11 +1503,15 @@
       "module": "/home/runner/work/fprime/fprime/Os/Generic/Types",
       "status": "fail",
       "failures": [
+        "check 'Orchestrate' has not completed (queued)",
         "check 'Post checklist summary' has not completed (queued)",
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
         "check 'Post checklist summary' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)"
+        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
+        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
+        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
       ],
-      "detail": "54 check run(s)"
+      "detail": "67 check run(s)"
     },
     "SDD": {
       "id": "SDD",
