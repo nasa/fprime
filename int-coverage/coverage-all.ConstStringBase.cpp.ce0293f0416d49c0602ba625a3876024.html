@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-16 19:26:24</td>
+      <td>2026-12-16 19:49:37</td>
     </tr>
   </table>
 </div>
@@ -74,7 +74,7 @@
     <tr><td><a href="#l91">Fw::ConstStringBase::deserializeFrom(Fw::SerialBufferBase&amp;, Fw::Endianness) (line 91)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l25">Fw::ConstStringBase::length() const (line 25)</a></td><td>called 1526 times</td><td>90.0%</td></tr>
     <tr><td><a href="#l36">Fw::ConstStringBase::maxLength() const (line 36)</a></td><td>called 14 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l41">Fw::ConstStringBase::maxLength(unsigned long) const (line 41)</a></td><td>called 1539 times</td><td>80.0%</td></tr>
+    <tr><td><a href="#l41">Fw::ConstStringBase::maxLength(unsigned long) const (line 41)</a></td><td>called 1540 times</td><td>80.0%</td></tr>
     <tr><td><a href="#l73">Fw::ConstStringBase::operator!=(Fw::ConstStringBase const&amp;) const (line 73)</a></td><td>called 15 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l77">Fw::ConstStringBase::operator!=(char const*) const (line 77)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l53">Fw::ConstStringBase::operator==(Fw::ConstStringBase const&amp;) const (line 53)</a></td><td>called 118 times</td><td>100.0%</td></tr>
@@ -291,7 +291,7 @@
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1525</td>
+      <td class="linecount coveredLine">1526</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">SizeType</span><span class="w"> </span><span class="n">maxLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">maxLength</span><span class="p">(</span><span class="n">capacity</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -300,19 +300,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 1525 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 1526 times.</div>
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">1525</td>
+      <td class="linecount partialCoveredLine">1526</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">capacity</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1525</td>
+      <td class="linecount coveredLine">1526</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">SizeType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">StringUtils</span><span class="o">::</span><span class="n">string_length</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">toChar</span><span class="p">(),</span><span class="w"> </span><span class="n">capacity</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -389,7 +389,7 @@
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1539</td>
+      <td class="linecount coveredLine">1540</td>
       <td class="src coveredLine"><span class="n">ConstStringBase</span><span class="o">::</span><span class="n">SizeType</span><span class="w"> </span><span class="n">ConstStringBase</span><span class="o">::</span><span class="n">maxLength</span><span class="p">(</span><span class="n">SizeType</span><span class="w"> </span><span class="n">capacity</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -398,12 +398,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 1539 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 1540 times.</div>
             <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">1539</td>
+      <td class="linecount partialCoveredLine">1540</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">capacity</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">?</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">capacity</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
