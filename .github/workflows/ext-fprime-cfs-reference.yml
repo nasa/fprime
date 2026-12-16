@@ -53,10 +53,23 @@ jobs:
           repository: nasa/fprime-gds
           pr-branch-only: true
       - name: "Build cFS Reference"
+        id: build
         run: |
           make SIMULATION=native prep
           make
           make install
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment)"
+        if: always()
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: ./libs/fprime
+          root: "."
+          name: CfsReference
+          platform: Linux
+          topology: FPrimeApp.FPrimeDeployment
       - name: "Run Integration Tests"
         uses: nasa/fprime-actions/run-integration-tests@devel
         with:
