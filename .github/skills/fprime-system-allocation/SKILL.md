@@ -7,7 +7,7 @@ description: >-
   would have to change as a red-flag item the human approves explicitly,
   and writes the SSDD element table the project campaign and the RDD read.
   Use after fprime-system-decomposition and before the base deployment is
-  created. Keywords: F Prime, inheritance, reuse, inventory, inherited
+  created. Keywords: F Prime, inheritance, reuse, element table, inherited
   component, new component, modified component, fprime-community, SSDD,
   project campaign.
 ---
@@ -103,8 +103,8 @@ when an inherited component is almost right (AL-3).
    Then a `## Red flags` section: every `INHERITED-MODIFIED` row with the
    change, why (b) and (c) failed, the upstream issue to be filed, and the
    re-qualification path. An empty list says `None`.
-6. **Hand off.** The `NEW` rows (with campaign ids `<element>` ≤ 8
-   characters, used as `campaign-id` in contract §9) go to the component
+6. **Hand off.** The `NEW` rows (each with the campaign id of its
+   `docs/design-record/allocation.md` row, contract §9.3) go to the component
    campaigns lane of `fprime-project-campaign`; the pinned `INHERITED` rows
    and the `NEW-SUBTOPOLOGY` rows go to its base-deployment lane; red flags
    go to the human gate as its first item.
@@ -128,9 +128,11 @@ when an inherited component is almost right (AL-3).
   verification to a system test (the allocation table is updated, not the
   requirement) and the system test plan must then carry a test for it
   (`fprime-project-campaign` lane 2 step 7).
-- **AL-6 Allocation preserved.** Every REQ id of the allocation table
-  appears on exactly the inventory rows that implement its target; a REQ
-  whose target became two elements (adapter + inherited) lists both.
+- **AL-6 Allocation preserved.** Every element named in the allocation
+  column of `## Requirements` is a row of `### Elements`, and the
+  per-element REQ list of `docs/design-record/allocation.md` equals the
+  one rebuilt from `## Requirements`; a REQ whose target became two
+  elements (adapter + inherited) lists both.
 - **AL-7 Platform fit.** Each inherited element is known to build for the
   target platform (`Os` implementation, toolchain, memory) or the row says
   `platform: unverified` and the base-deployment lane verifies it first.

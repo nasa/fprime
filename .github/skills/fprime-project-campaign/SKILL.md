@@ -96,10 +96,10 @@ run-for-record lane; every run needs only its `campaign-id` (contract
    boots, marker round-trips) so that its bench result in step 10 is a
    ledger line, not a plan change.
 8. **Component SDDs** — one `fprime-development-campaign` child per `NEW`
-   (component) inventory row — never for a `NEW-SUBTOPOLOGY` — run through
+   (component) row of `### Elements` — never for a `NEW-SUBTOPOLOGY` — run through
    its DESIGN lane only. Kickoff: the ask (verbatim), the component's
    allocated REQ ids and the SSDD, `approver: project-campaign`,
-   `campaign-id: <inventory id>`, the
+   `campaign-id` (contract §9.3), the
    skills source, identity rules, LOCAL ONLY (nothing posted to GitHub),
    *start one reviewer session per reviewer agent — reviews are never run
    by the author session* (`phase-review-loop.md` step 2), and *stop after
@@ -109,7 +109,7 @@ run-for-record lane; every run needs only its `campaign-id` (contract
    sends their findings to the child, before its gate. This session
    performs that gate per
    `fprime-development-campaign` §6 (a ledger line naming the artifact and
-   the check). Each SDD lands at the path the inventory links. **Exit:**
+   the check). Each SDD lands at the path its `### Elements` row links. **Exit:**
    the lane does not proceed to step 9 until every `NEW` component's SDD
    has been received and its gate passed, each with its ledger line; a
    gate that does not pass sends that child back into its DESIGN lane.
@@ -133,8 +133,8 @@ run-for-record lane; every run needs only its `campaign-id` (contract
     lane 4 step 15 once that member's campaign has exited.
 10. **Prototype on the bench**: the image builds for the target, boots,
     the L0 marker round-trips (`fprime-system-test-design` §1), and the
-    built topology matches the SSDD — every `INHERITED` inventory row is
-    instantiated, every instance is in the inventory, and the regenerated
+    built topology matches the SSDD — every `INHERITED` row of `### Elements` is
+    instantiated, every instance is in `### Elements`, and the regenerated
     topology diagram equals the SSDD's. The result is a ledger line with
     `repo@sha` of the base deployment — the **test configuration** every
     child receives. It is not a plan change.
@@ -148,7 +148,7 @@ run-for-record lane; every run needs only its `campaign-id` (contract
    package**, with a prototype that ran. Build the package with
    `ssdd-package <project>` (https://github.com/LeStarch/rdd-creator): it
    writes `docs/ssdd-package/` holding the SSDD and the SDD of every `NEW`
-   element of the inventory, each as Markdown and as one self-contained
+   element of `### Elements`, each as Markdown and as one self-contained
    HTML page, plus an index, and refuses when a `NEW` component has no
    SDD or a diagram is missing. Attach the package to the gate message as
    one archive and name the commit it was built from; rebuild and
@@ -203,7 +203,7 @@ run-for-record lane; every run needs only its `campaign-id` (contract
     human derives each run's seed. Then, for every `NEW` component, rebuild
     its package against the frozen deployment if it was delivered earlier
     (`fth deliver`, rehearsal) and run its one RfR with the derived seed
-    `campaign-id = <id>`; then the system RfR with `campaign-id =
+    its `campaign-id` (contract §9.3); then the system RfR with `campaign-id =
     system`. Each RfR in a clean runner child, one bench actor at a time,
     `fprime-run-for-record` §§2–7, no retries.
 19. **Staleness** (contract §9.4): a component QL whose manifest `repos[]`
@@ -254,9 +254,11 @@ run-for-record lane; every run needs only its `campaign-id` (contract
 - Modifying an inherited component to make the prototype run.
 - Approving a child gate without the ledger line naming the evidence;
   asking the human to gate a component outside Approve SSDD.
-- Deriving, holding or forwarding any seed in this session or a child
-  other than the runner; asking for the master seed before the first
-  package has passed its seed-free rehearsal.
+- Deriving, holding or forwarding any seed in this session or any
+  child, the runner included (contract §4, §9.3); asking for the master
+  seed before every component package and the system package have passed
+  their seed-free rehearsal and the deployment SHA is frozen (contract
+  §9.3).
 - Handing over an RDD with an unwaived `STALE` row, or one not built by the
   RDD tool.
 - Everything `fprime-development-campaign` and contract §7 forbid.

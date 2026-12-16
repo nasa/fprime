@@ -74,7 +74,7 @@ A requirement that needs more than one kind is two requirements
    subtopologies, instances, the connections of the spine; port-only
    component definitions for elements that do not exist yet — nothing is
    built) and generate the diagrams from it with `fpp-diagram-render`
-   (fpp-tools, `editors/code/cli`):
+   (pinned in `test-process-contract.md` §8):
    `fpp-diagram-render --kind topology --name <Module.Topology> --document docs/img --hide-pattern-connections --theme light <fpp files>`.
    It writes one image per topology with each imported subtopology
    collapsed to one box, and `<name>.md`: the top-level image followed by
@@ -82,8 +82,8 @@ A requirement that needs more than one kind is two requirements
    naming every connection of each bus (`/N` line). Paste that fragment
    under `### Topology` unedited. This tool is the only source of the
    topology diagrams: no Mermaid, ASCII or other hand-written diagram
-   stands in for it. Where it is not installed, build it (fpp-tools
-   `editors/code/cli/README.md`) or stop and report.
+   stands in for it. Where it is not installed, build it at the
+   pinned ref or stop and report.
    There is no instance table: instances are a column of `### Elements`.
    Base ids, priorities, stack sizes and rate-group membership are fixed
    by `fprime-topology-development` in the base-deployment lane.

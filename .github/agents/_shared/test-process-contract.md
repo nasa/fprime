@@ -284,6 +284,7 @@ this table; bumping it is a one-line change here and nowhere else.
 | Tool | Pinned | Install |
 |---|---|---|
 | fprime-testing-harness (`fth` CLI, `fth.pytest_plugin`, `fth.engine`, `fth.replay`) | fprime-testing-harness v0.1.29 (tag `v0.1.29` = commit fb09828, on the `lestarch-autobot` fork; frozen — refusal fixes only until the next trial closes) | `git clone <fprime-testing-harness> harness && git -C harness checkout --detach v0.1.29 && pip install -e "harness[test]"` — the same checkout `fth manifest --harness` pins; assert `fth.__file__` lies under it (private repo: clone with the host's credentials; `pip install git+https://…` has none) |
+| `fpp-diagram-render` (SDD and SSDD diagrams) | JPL-Devin/fpp-tools commit 4b124e6 (branch `devin/1794944630-ssdd-diagrams`; `editors/code/cli` is not yet on `master`) | `git clone https://github.com/JPL-Devin/fpp-tools && git -C fpp-tools checkout --detach 4b124e6`, then build per `editors/code/cli/README.md` |
 
 Before any stage-3 step a host shows the pinned commit in
 `pip show fprime-testing-harness` (or `pip freeze`); the manifest and
@@ -358,10 +359,12 @@ The master is never typed on a command line — it would land in the shell
 history; read it un-echoed and derive in one pipeline, e.g.
 `read -rs m; (umask 077; printf '%s' "$m:<campaign-id>" | sha256sum | cut -d' ' -f1 > seed); unset m`,
 so only the derived seed is written, to the `chmod 600` file
-`fth draw --seed-file` reads and deletes; `campaign-id`
-is the inventory id of the component (≤ 8 characters), `system` for the
-system run, and is recorded in the
-ledger. The master never leaves the human: the derived seed that
+`fth draw --seed-file` reads and deletes. `campaign-id` is the
+`campaign id` cell of the component's row in
+`docs/design-record/allocation.md` (`fprime-system-allocation` step 5):
+1–8 characters of `a`–`z` and `0`–`9`, unique in the project and never
+`system`; it is `system` for the system run. It is used byte for byte
+and recorded in the ledger. The master never leaves the human: the derived seed that
 `unseal` publishes reveals nothing about it or about any other run's
 draw, so one master serves every run. §4 is unchanged — no agent,
 including the project session, holds the master or a derived seed.
@@ -382,7 +385,7 @@ the human waived it by name in the ledger.
 The release description document is built by a program independent of
 `fth` (`rdd`, LeStarch/rdd-creator) from: the SSDD; the deployment's
 top-level topology FPP, from which it reads every component and
-subtopology of the release; the inventory, for each element's class
+subtopology of the release; the SSDD `### Elements` table, for each element's class
 and origin; per element its SDD, checklist, unit-test and integration
 coverage and grade; per new component the final `ql.zip` + sha256 and
 the campaign ledger; the system coverage report, system test reports
@@ -400,7 +403,7 @@ one override (`--allow-incomplete`), which marks the RDD incomplete
 at its top and lists what is missing; such an RDD is a draft, not the
 document of gate 2. It renders: the component
 table (class, origin, grade, links to SDD, checklist, QL, coverage),
-the differences between inventory and topology, the system VnV matrix
+the differences between `### Elements` and topology, the system VnV matrix
 over `## Requirements`, system test coverage and report links, the
 roll-up of every unseal table, `STALE` and waived rows, open items. Nothing in it is written or edited by an agent; the ledgers
 are attached as produced.

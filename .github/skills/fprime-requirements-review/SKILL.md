@@ -163,8 +163,8 @@ rewrite with every finding:
 
 | Class | Tag |
 |---|---|
-| `req-not-verifiable`, `req-no-verification`, `req-contains-design`, `req-unclear` (reader cannot state the behaviour), `req-no-rationale`, `req-set-gap`, `req-set-no-fault-coverage`, `req-set-inconsistent` (contradiction, duplicate ID) | `**must fix**` |
-| `req-weak-verification`, `req-unclear` (clear but not crisp), `req-set-inconsistent` (duplicate wording, inconsistent terms) | `**could fix**` |
+| `req-not-verifiable`, `req-no-verification`, `req-contains-design`, `req-unclear` (reader cannot state the behaviour), `req-no-rationale`, `req-set-gap`, `req-set-no-fault-coverage`, `req-set-inconsistent` (contradiction, duplicate ID), `req-set-out-of-scope` | `**must fix**` |
+| `req-weak-verification`, `req-unclear` (clear but not crisp), `req-set-inconsistent` (duplicate wording, inconsistent terms), `req-set-out-of-scope` (a requirement the request did not ask for) | `**could fix**` |
 
 Never downgrade because "testing will catch it": what is not a
 requirement is not verified.
@@ -196,6 +196,9 @@ RS-2 `<class>:<interface>/<scenario>`, RS-3 `<class>:<REQ-ID>+<REQ-ID>`, RS-4 `<
 | Interface / input / resource | Scenario | REQ-ID or waiver | Covered? |
 
 ## Consistency (RS-3)
+
+## Scope (RS-4)
+| REQ-ID | Outside the unit's boundary because | Boundary form |
 
 ## Findings
 | Key | Tag | Class | Row / element | Finding | Rewrite |
