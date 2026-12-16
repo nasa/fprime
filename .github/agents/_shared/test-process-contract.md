@@ -4,8 +4,8 @@ This file is the **single source of truth** for how the system-test
 agents behave and hand work to each other. Every agent in the flow —
 `system-test-design`, `system-test-review`, `system-test-build`,
 `test-runner`, `test-auditor` — opens its body with "Apply the test
-process contract in `_shared/test-process-contract.md`." and follows
-the rules below. If a per-agent file disagrees with this contract, the
+process contract in `.github/agents/_shared/test-process-contract.md`." and follows
+the rules below. If an agent skill disagrees with this contract, the
 contract wins. The project-level campaign (`fprime-project-campaign`) and
 the component campaign it runs (`fprime-development-campaign`) follow §9 in
 addition.
