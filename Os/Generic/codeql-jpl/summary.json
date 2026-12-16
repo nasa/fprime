@@ -6,7 +6,7 @@
     "low": 10
   },
   "worst": "low",
-  "tier": "silver",
+  "tier": "gold",
   "dismissed": 2,
   "label": "Static Analysis (JPL) [CodeQL]"
 }
