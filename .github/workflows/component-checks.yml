@@ -24,21 +24,34 @@ name: "Component Checks"
 
 on:
   workflow_run:
-    # Every workflow that supplies evidence; all must finish for the commit
+    # Every workflow the Nightly starts (nightly.yml); all must finish for the
+    # commit: they supply the evidence and are the CI of checklist row 5.5
     workflows:
+      - "CI [RHEL8]"
+      - "CMake Test"
+      - "Code Scan: JPL Coding Standard"
+      - "Code Scan: JPL Coding Standard Query Tests"
+      - "Code Scan: CodeQL Security"
+      - "Config Test"
+      - "Coverage Update"
+      - "Code Scan: CppCheck"
+      - "External Repo: AArch64 Linux LedBlinker"
+      - "External Repo: fprime-examples"
+      - "External Repo: Cookiecutters Tests"
+      - "External Repo: cFS Reference"
+      - "External Repo: SAMD Reference"
+      - "External Repo: Vorago Reference"
+      - "External Repo: Zephyr Reference"
+      - "External Repo: mlpack Reference"
+      - "External Repo: RPI LedBlinker"
+      - "Code Format Check"
+      - "FppTest"
+      - "Integration Coverage Update"
+      - "Check Markdown links"
+      - "Format Python"
+      - "External CI"
       - "Framework"
       - "Ref"
-      - "FppTest"
-      - "Coverage Update"
-      - "Code Scan: JPL Coding Standard"
-      - "External Repo: RPI LedBlinker"
-      - "External Repo: AArch64 Linux LedBlinker"
-      - "External Repo: Zephyr Reference"
-      - "External Repo: SAMD Reference"
-      - "External Repo: fprime-examples"
-      - "External Repo: mlpack Reference"
-      - "External Repo: cFS Reference"
-      - "External Repo: Vorago Reference"
     types: [completed]
     branches: [ devel ]
   push:
@@ -61,7 +74,7 @@ jobs:
     # repository; a pull request's never starts the run-for-record.
     if: >-
       github.event_name != 'workflow_run'
-      || (github.event.workflow_run.event != 'pull_request'
+      || (contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
           && github.event.workflow_run.head_repository.full_name == github.repository
           && github.event.workflow_run.head_sha == github.sha)
     runs-on: ubuntu-latest
@@ -69,7 +82,7 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
     steps:
-      - name: "Every evidence workflow of the commit finished"
+      - name: "Every Nightly workflow of the commit finished"
         id: done
         if: github.event_name == 'workflow_run'
         uses: nasa/fprime-actions/workflows-done@devel

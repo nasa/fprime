@@ -55,6 +55,7 @@ jobs:
             int-coverage-update.yml                     # Integration Coverage Update
             markdown-link-check.yml                     # Check Markdown links
             python-format.yml                           # Format Python
+            external-ci.yml                             # External CI (the fprime-community repositories)
             framework.yml                               # Framework
             ref.yml                                     # Ref
         run: |
