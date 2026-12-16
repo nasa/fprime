@@ -64,7 +64,8 @@ jobs:
     steps:
       - name: "Start time"
         id: since
-        run: echo "since=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+        # A minute early: the runner's clock is compared with GitHub's
+        run: echo "since=$(date -u -d '1 minute ago' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - name: "Dispatch"
         env:
           GH_TOKEN: ${{ github.token }}
@@ -136,11 +137,11 @@ jobs:
         run: |
           wanted="$(awk 'NF {print ".github/workflows/" $1}' <<< "$WORKFLOWS")"
           while :; do
-            # The latest run of each workflow started tonight on this commit, as "path status"
-            if runs="$(gh api --paginate \
+            # Every run of each workflow started tonight on this commit: "path completed" when all have finished
+            if list="$(gh api --paginate \
                 "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&created=>=$SINCE&per_page=100" \
-                --jq '.workflow_runs[] | [.path, .status, .created_at, .id] | @tsv' \
-                | sort -t "$(printf '\t')" -k3,3 -k4,4n | awk -F '\t' '{s[$1] = $2} END {for (p in s) print p, s[p]}')"; then
+                --jq '.workflow_runs[] | [.path, .status] | @tsv')"; then
+              runs="$(awk -F '\t' '!($1 in s) || $2 != "completed" {s[$1] = $2} END {for (p in s) print p, s[p]}' <<< "$list")"
               waiting="$(while read -r path; do
                 grep -qxF "$path completed" <<< "$runs" || echo "$path"
               done <<< "$wanted")"
@@ -152,9 +153,18 @@ jobs:
             sleep 300
           done
           # Component Checks reads the head of the branch: a newer commit has none of tonight's evidence
-          head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha)"
+          head=""
+          delay=10
+          for attempt in 1 2 3 4 5; do
+            head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha || true)"
+            [ -z "$head" ] || break
+            if [ "$attempt" -lt 5 ]; then
+              sleep "$delay"
+              delay=$((delay * 2))
+            fi
+          done
           if [ "$head" != "$GITHUB_SHA" ]; then
-            echo "::error::$REF moved from $GITHUB_SHA to $head during the night; no record tonight"
+            echo "::error::$REF is at '$head', not $GITHUB_SHA (moved during the night, or unreadable); no record tonight"
             exit 1
           fi
           delay=10
