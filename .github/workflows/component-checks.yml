@@ -81,6 +81,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       run: ${{ steps.decide.outputs.run }}
+      workflows: ${{ steps.done.outputs.workflows }}
     steps:
       - name: "Every Nightly workflow of the commit finished"
         id: done
@@ -141,6 +142,8 @@ jobs:
           # "CI passes" is what a push or the Nightly started; a workflow on its
           # own schedule (the soak tests) is not part of it
           ci-events: "push,workflow_dispatch"
+          # In the nightly record, the workflows the Nightly starts: each must have run
+          ci-workflows: ${{ needs.gate.outputs.workflows }}
           # CodeQL is fed in only where it is shown to find more than clang-tidy
           feed-artifact-prefix: "codeql-jpl-sarif-"
           feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
