@@ -12,10 +12,13 @@
 # runs uploaded (unit tests, leak check, coverage, deployment builds,
 # hardware runs, the clang-tidy scan) and publishes checklist.md and
 # checklist.json under each module on the baseline branch.  On devel it
-# therefore starts when the last of the workflows listed under workflow_run
-# has finished for the head commit, and only if each of them has a finished
-# run of it: nightly.yml starts them all, so the record is published for
-# the whole set or waits for the next night.
+# therefore publishes only if each of the workflows listed under
+# workflow_run has a finished run of the head commit from tonight:
+# nightly.yml starts them all and then starts this workflow, so the record
+# is published for the whole set or waits for the next night.  A person's
+# re-run of one of them starts it again through workflow_run (GitHub fires
+# that event for no run started with the Actions token, so not for the
+# Nightly's own).
 #
 # See nasa/fprime-actions/component-checks/README.md for input
 # documentation.
@@ -85,7 +88,7 @@ jobs:
     steps:
       - name: "Every Nightly workflow of the commit finished"
         id: done
-        # A push (release/** and tags) has only its own runs; a manual run is held to the Nightly's
+        # A push (release/** and tags) has only its own runs; any other start is held to the Nightly's
         if: github.event_name != 'push'
         uses: nasa/fprime-actions/workflows-done@devel
         with:
@@ -97,7 +100,7 @@ jobs:
       - name: "Decide"
         id: decide
         env:
-          RUN: ${{ github.event_name != 'workflow_run' || steps.done.outputs.done == 'true' }}
+          RUN: ${{ github.event_name == 'push' || steps.done.outputs.done == 'true' }}
         run: echo "run=$RUN" >> "$GITHUB_OUTPUT"
   component-checks:
     name: "Component Checks [publish]"
