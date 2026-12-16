@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:58:30Z",
+  "generated_at": "2026-12-16T22:10:43Z",
   "ref": "devel",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
-  "passed": 3,
-  "failed": 3,
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+  "passed": 2,
+  "failed": 4,
   "skipped": 21,
   "checks": [
     {
@@ -14,7 +14,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket/GTest",
       "status": "skip",
       "failures": [],
-      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+      "detail": "declares no component: nothing to instantiate in a deployment"
     },
     {
       "id": "C2",
@@ -32,9 +32,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket/GTest",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     {
       "id": "D1",
@@ -97,7 +101,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket/GTest",
       "status": "skip",
       "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "detail": "declares no FPP model"
     },
     {
       "id": "D7",
@@ -259,13 +263,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 4,
-      "NO": 9,
-      "N/A": 6,
+      "YES": 3,
+      "NO": 10,
+      "N/A": 8,
       "REVIEW": 11,
-      "UNCHECKED": 43
+      "UNCHECKED": 41
     },
-    "tool_version": "0.3.3",
+    "tool_version": "0.4.1",
     "items": [
       {
         "id": "1.1",
@@ -413,7 +417,7 @@
       },
       {
         "id": "2.17",
-        "status": "UNCHECKED",
+        "status": "N/A",
         "stale": false,
         "kind": "tool"
       },
@@ -683,7 +687,7 @@
       },
       {
         "id": "5.2",
-        "status": "UNCHECKED",
+        "status": "N/A",
         "stale": false,
         "kind": "tool"
       },
@@ -701,7 +705,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

@@ -2,13 +2,13 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.3.3"
+    "version": "0.4.1"
   },
   "checklist_version": "1.2.0",
   "module": "Fw/Cmd",
   "component": "Cmd",
   "project": "/home/runner/work/fprime/fprime",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
   "fingerprints": {
     "1": "23c22cde0746",
     "2": "ab1eca505856",
@@ -20,15 +20,43 @@
   "evidence": [
     {
       "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Fw/Cmd",
+      "detail": "4 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "source": {
+        "event": "push",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217162",
+        "workflow": "Ref"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Fw/Cmd",
+      "detail": "4 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "source": {
+        "event": "push",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "build",
       "status": "pass",
       "module": "Fw/Cmd",
       "detail": "built with -Werror in build-fprime-automatic-native",
-      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
       "source": {
         "event": "push",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
         "workflow": "Framework"
       }
     },
@@ -38,11 +66,11 @@
       "status": "pass",
       "module": "Fw/Cmd",
       "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
       "source": {
         "event": "push",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
         "workflow": "Framework"
       }
     },
@@ -52,11 +80,11 @@
       "status": "pass",
       "module": "Fw/Cmd",
       "detail": "1 test(s) passed under AddressSanitizer with leak detection",
-      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
       "source": {
         "event": "push",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
         "workflow": "Framework"
       }
     },
@@ -66,11 +94,11 @@
       "status": "pass",
       "module": "Fw/Cmd",
       "detail": "line coverage 87.50% (threshold 80.00%)",
-      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
       "source": {
         "event": "workflow_dispatch",
         "job": "coverage-update",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49885917130",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49912297421",
         "workflow": "Coverage Update"
       },
       "percent": 87.5
@@ -78,10 +106,10 @@
   ],
   "summary": {
     "YES": 44,
-    "NO": 5,
-    "N/A": 10,
+    "NO": 6,
+    "N/A": 11,
     "REVIEW": 11,
-    "UNCHECKED": 3
+    "UNCHECKED": 1
   },
   "items": [
     {
@@ -92,7 +120,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -107,7 +135,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -122,7 +150,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -137,7 +165,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -152,7 +180,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -167,7 +195,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -182,7 +210,7 @@
       "notes": [
         "R8: no requirements found"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -197,7 +225,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -212,7 +240,7 @@
       "notes": [
         "SDD pass (tier silver)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -227,7 +255,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -242,7 +270,7 @@
       "notes": [
         "D7: no typed ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -257,7 +285,7 @@
       "notes": [
         "D10: no typed input ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -272,7 +300,7 @@
       "notes": [
         "D1: no typed input ports declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -287,7 +315,7 @@
       "notes": [
         "D2: no commands declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -302,7 +330,7 @@
       "notes": [
         "D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -317,7 +345,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -332,7 +360,7 @@
       "notes": [
         "D3: no state machines declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -347,7 +375,7 @@
       "notes": [
         "D8: FPP model declares no dictionary items"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -362,7 +390,7 @@
       "notes": [
         "D8: FPP model declares no dictionary items"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -377,7 +405,7 @@
       "notes": [
         "D4: no data product containers declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -393,7 +421,7 @@
         "R6 not run: no ports declared in the FPP model",
         "D10: no typed input ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -409,7 +437,7 @@
       "notes": [
         "D7: no typed ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -424,7 +452,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -439,7 +467,7 @@
       "notes": [
         "D5: no requirements found"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -450,15 +478,15 @@
       "id": "2.17",
       "section": "2",
       "text": "Does the component FPP compile and generate auto-code?",
-      "status": "UNCHECKED",
+      "status": "YES",
       "notes": [
-        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+        "D6 pass (CI: 4 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; 4 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
-      "tool_status": "UNCHECKED",
+      "tool_status": "YES",
       "tool_notes": [
-        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+        "D6 pass (CI: 4 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; 4 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ]
     },
     {
@@ -469,7 +497,7 @@
       "notes": [
         "I1 pass (1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -482,13 +510,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ]
     },
     {
@@ -499,7 +527,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/loop-bounds` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -514,7 +542,7 @@
       "notes": [
         "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -530,7 +558,7 @@
         "`cpp/fprime/switch-default` 0 findings",
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -546,7 +574,7 @@
       "notes": [
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -561,7 +589,7 @@
       "notes": [
         "`cpp/fprime/global-mutable-variable` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -576,7 +604,7 @@
       "notes": [
         "`cpp/fprime/public-data-member` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -591,7 +619,7 @@
       "notes": [
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -608,7 +636,7 @@
         "`cpp/fprime/float-loop-control` 0 findings",
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -626,7 +654,7 @@
         "`cpp/fprime/uninitialized-member` 0 findings",
         "`cpp/uninitialized-local` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -642,7 +670,7 @@
       "notes": [
         "I3: no data product containers declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -657,7 +685,7 @@
       "notes": [
         "`cpp/fprime/command-response` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -672,7 +700,7 @@
       "notes": [
         "`cpp/fprime/validation-failure-return` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -687,7 +715,7 @@
       "notes": [
         "`cpp/fprime/internal-port-invoke` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -702,7 +730,7 @@
       "notes": [
         "`cpp/fprime/checking-parameter-values` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -717,7 +745,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/use-of-assertions-density` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -732,7 +760,7 @@
       "notes": [
         "`cpp/fprime/assert-on-untrusted-input` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -747,7 +775,7 @@
       "notes": [
         "`cpp/fprime/no-float-in-isr` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -762,7 +790,7 @@
       "notes": [
         "`cpp/fprime/isr-complexity` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -777,7 +805,7 @@
       "notes": [
         "CL-1: ISR state before enable (3.21): for every ISR-named function (*_isr, *interrupt_handler*, *_irq*) find the code that enables its interrupt; every variable the ISR reads or writes must be assigned on a path that completes before that enable call."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -792,7 +820,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-isr` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -807,7 +835,7 @@
       "notes": [
         "CL-2: Interrupt enables cleared at init (3.23): in the constructor/init/configure/preamble, interrupt-enable bits must be explicitly cleared or masked before peripheral configuration, not assumed clear from reset."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -822,7 +850,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -837,7 +865,7 @@
       "notes": [
         "`cpp/fprime/no-file-access-in-critical` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -852,7 +880,7 @@
       "notes": [
         "`cpp/fprime/compound-statements` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -868,7 +896,7 @@
         "`cpp/fprime/division-guard` 0 findings",
         "`cpp/fprime/float-division-guard` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -885,7 +913,7 @@
         "`cpp/fprime/unchecked-array-index` 0 findings",
         "`cpp/fprime/checking-parameter-values` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -901,7 +929,7 @@
       "notes": [
         "`cpp/fprime/no-function-decl-in-function` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -916,7 +944,7 @@
       "notes": [
         "`cpp/fprime/for-header-flow-control` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -931,7 +959,7 @@
       "notes": [
         "`cpp/fprime/signed-overflow` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -946,7 +974,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/checking-return-values` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -961,7 +989,7 @@
       "notes": [
         "CL-3: Units in names (3.33): every variable, member, parameter, telemetry channel and command argument carrying a physical quantity (time, distance, angle, rate, temperature, voltage, current) must encode its unit in the name (timeoutMs, angleRad) or state it in an FPP annotation. 'ticks' is a unit (timeoutTicks, or an annotation saying the value is in ticks). Sizes, lengths and offsets are assumed to be in bytes and need no unit; only one that is not in bytes (words, bits, records) must say so."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -977,7 +1005,7 @@
         "`cpp/fprime/magic-numbers` 0 findings",
         "`cpp/fprime/define-constant` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -993,7 +1021,7 @@
       "notes": [
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1008,7 +1036,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/basic-int-types` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1023,7 +1051,7 @@
       "notes": [
         "I4 pass (0 finding(s) in module; threshold medium)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1038,7 +1066,7 @@
       "notes": [
         "CL-4: Implementation matches requirements and design (3.38): for each requirement row locate the handler(s) that satisfy it and confirm the behaviour including each error path the SDD describes; report requirements with no implementing code and handler behaviour the SDD does not describe."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -1051,13 +1079,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ]
     },
     {
@@ -1068,7 +1096,7 @@
       "notes": [
         "U3 pass (1 dependency module(s) checked)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1083,7 +1111,7 @@
       "notes": [
         "CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -1096,13 +1124,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
       ]
     },
     {
@@ -1111,13 +1139,13 @@
       "text": "Is there sufficient code coverage?",
       "status": "YES",
       "notes": [
-        "U5 pass (CI: line coverage 87.50% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)])"
+        "U5 pass (CI: line coverage 87.50% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)])"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U5 pass (CI: line coverage 87.50% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)])"
+        "U5 pass (CI: line coverage 87.50% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)])"
       ]
     },
     {
@@ -1129,7 +1157,7 @@
         "`cpp/fprime/incomplete-code` 0 findings",
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1141,15 +1169,15 @@
       "id": "5.2",
       "section": "5",
       "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
-      "status": "UNCHECKED",
+      "status": "N/A",
       "notes": [
-        "C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component"
+        "C1: declares no component: nothing to instantiate in a deployment"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
-      "tool_status": "UNCHECKED",
+      "tool_status": "N/A",
       "tool_notes": [
-        "C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component"
+        "C1: declares no component: nothing to instantiate in a deployment"
       ]
     },
     {
@@ -1161,7 +1189,7 @@
         "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
         "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1181,7 +1209,7 @@
         "D9: no External References table (Document | Identifier | Type | Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section",
         "SDD pass (tier silver)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1196,15 +1224,19 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "C3 pass (49 check run(s))"
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "C3 pass (49 check run(s))"
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)"
       ]
     }
   ],
@@ -1408,10 +1440,10 @@
       "id": "D6",
       "name": "FPP compiles and generates auto-code",
       "category": "design",
-      "module": "/home/runner/work/fprime/fprime/Fw/Cmd",
-      "status": "skip",
+      "module": "Fw/Cmd",
       "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "detail": "CI: 4 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; 4 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "status": "pass"
     },
     "I4": {
       "id": "I4",
@@ -1428,7 +1460,7 @@
       "category": "implementation",
       "module": "Fw/Cmd",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     "U5": {
@@ -1437,7 +1469,7 @@
       "category": "unit-testing",
       "module": "Fw/Cmd",
       "failures": [],
-      "detail": "CI: line coverage 87.50% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "detail": "CI: line coverage 87.50% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)]",
       "status": "pass"
     },
     "U4": {
@@ -1446,7 +1478,7 @@
       "category": "unit-testing",
       "module": "Fw/Cmd",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     "C1": {
@@ -1456,7 +1488,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Cmd",
       "status": "skip",
       "failures": [],
-      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+      "detail": "declares no component: nothing to instantiate in a deployment"
     },
     "U1": {
       "id": "U1",
@@ -1464,7 +1496,7 @@
       "category": "unit-testing",
       "module": "Fw/Cmd",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     "C3": {
@@ -1472,9 +1504,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/Cmd",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     "SDD": {
       "id": "SDD",

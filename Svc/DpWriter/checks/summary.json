@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:58:30Z",
+  "generated_at": "2026-12-16T22:10:43Z",
   "ref": "devel",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
   "passed": 18,
-  "failed": 6,
-  "skipped": 6,
+  "failed": 7,
+  "skipped": 5,
   "checks": [
     {
       "id": "C1",
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49885900739)]; deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49885904148)]",
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49912306800)]; deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49912310455)] (+2 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49885900739)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49885904148)]",
+      "detail": "CI: deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49912306800)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49912310455)]",
       "status": "pass"
     },
     {
@@ -30,9 +30,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/DpWriter",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     {
       "id": "D1",
@@ -92,10 +96,10 @@
       "id": "D6",
       "name": "FPP compiles and generates auto-code",
       "category": "design",
-      "module": "/home/runner/work/fprime/fprime/Svc/DpWriter",
-      "status": "skip",
+      "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "status": "pass"
     },
     {
       "id": "D7",
@@ -151,7 +155,7 @@
       "category": "implementation",
       "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -289,7 +293,7 @@
       "category": "unit-testing",
       "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -309,7 +313,7 @@
       "category": "unit-testing",
       "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -318,19 +322,19 @@
       "category": "unit-testing",
       "module": "Svc/DpWriter",
       "failures": [],
-      "detail": "CI: line coverage 98.28% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "detail": "CI: line coverage 98.28% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
       "YES": 61,
-      "NO": 5,
+      "NO": 6,
       "N/A": 6,
       "REVIEW": 0,
-      "UNCHECKED": 1
+      "UNCHECKED": 0
     },
-    "tool_version": "0.3.3",
+    "tool_version": "0.4.1",
     "items": [
       {
         "id": "1.1",
@@ -478,7 +482,7 @@
       },
       {
         "id": "2.17",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -766,7 +770,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

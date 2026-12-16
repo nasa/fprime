@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:58:30Z",
+  "generated_at": "2026-12-16T22:10:43Z",
   "ref": "devel",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
-  "passed": 8,
-  "failed": 3,
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+  "passed": 7,
+  "failed": 4,
   "skipped": 19,
   "checks": [
     {
@@ -14,7 +14,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Logger",
       "status": "skip",
       "failures": [],
-      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+      "detail": "declares no component: nothing to instantiate in a deployment"
     },
     {
       "id": "C2",
@@ -32,9 +32,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/Logger",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     {
       "id": "D1",
@@ -97,7 +101,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Logger",
       "status": "skip",
       "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "detail": "declares no FPP model"
     },
     {
       "id": "D7",
@@ -154,7 +158,7 @@
       "category": "implementation",
       "module": "Fw/Logger",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -253,7 +257,7 @@
       "category": "unit-testing",
       "module": "Fw/Logger",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -271,7 +275,7 @@
       "category": "unit-testing",
       "module": "Fw/Logger",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -280,19 +284,19 @@
       "category": "unit-testing",
       "module": "Fw/Logger",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 40,
-      "NO": 9,
-      "N/A": 5,
+      "YES": 39,
+      "NO": 10,
+      "N/A": 7,
       "REVIEW": 11,
-      "UNCHECKED": 8
+      "UNCHECKED": 6
     },
-    "tool_version": "0.3.3",
+    "tool_version": "0.4.1",
     "items": [
       {
         "id": "1.1",
@@ -440,7 +444,7 @@
       },
       {
         "id": "2.17",
-        "status": "UNCHECKED",
+        "status": "N/A",
         "stale": false,
         "kind": "tool"
       },
@@ -710,7 +714,7 @@
       },
       {
         "id": "5.2",
-        "status": "UNCHECKED",
+        "status": "N/A",
         "stale": false,
         "kind": "tool"
       },
@@ -728,7 +732,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

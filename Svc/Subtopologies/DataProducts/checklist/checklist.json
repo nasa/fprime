@@ -2,13 +2,13 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.3.3"
+    "version": "0.4.1"
   },
   "checklist_version": "1.2.0",
   "module": "Svc/Subtopologies/DataProducts",
   "component": "DataProducts",
   "project": "/home/runner/work/fprime/fprime",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
   "fingerprints": {
     "1": "6bd82b32ae23",
     "2": "485639474c1b",
@@ -19,11 +19,11 @@
   "stage": null,
   "evidence": [],
   "summary": {
-    "YES": 7,
-    "NO": 6,
-    "N/A": 11,
+    "YES": 6,
+    "NO": 8,
+    "N/A": 12,
     "REVIEW": 11,
-    "UNCHECKED": 38
+    "UNCHECKED": 36
   },
   "items": [
     {
@@ -34,7 +34,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -49,7 +49,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -64,7 +64,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -79,7 +79,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -94,7 +94,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -109,7 +109,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -129,7 +129,7 @@
         "R8: requirement 'SVC-DATAPRODUCTS-005' (/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts/docs/sdd.md:116) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: '<empty>')",
         "R8: requirement 'SVC-DATAPRODUCTS-006' (/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts/docs/sdd.md:117) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: '<empty>')"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -149,7 +149,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -164,7 +164,7 @@
       "notes": [
         "SDD pass (tier platinum)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -179,7 +179,7 @@
       "notes": [
         "D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -194,7 +194,7 @@
       "notes": [
         "D7: no typed ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -209,7 +209,7 @@
       "notes": [
         "D10: no typed input ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -224,7 +224,7 @@
       "notes": [
         "D1: no typed input ports declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -239,7 +239,7 @@
       "notes": [
         "D2: no commands declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -254,7 +254,7 @@
       "notes": [
         "D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -269,7 +269,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -284,7 +284,7 @@
       "notes": [
         "D3: no state machines declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -299,7 +299,7 @@
       "notes": [
         "D8: FPP model declares no dictionary items"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -314,7 +314,7 @@
       "notes": [
         "D8: FPP model declares no dictionary items"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -329,7 +329,7 @@
       "notes": [
         "D4: no data product containers declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -345,7 +345,7 @@
         "R6 not run: no ports declared in the FPP model",
         "D10: no typed input ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -361,7 +361,7 @@
       "notes": [
         "D7: no typed ports in FPP model"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -376,7 +376,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -391,7 +391,7 @@
       "notes": [
         "D5 pass (12 requirement(s) checked)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -402,15 +402,15 @@
       "id": "2.17",
       "section": "2",
       "text": "Does the component FPP compile and generate auto-code?",
-      "status": "UNCHECKED",
+      "status": "NO",
       "notes": [
-        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+        "D6: no CI build reported auto-code generated from the FPP of this directory"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
-      "tool_status": "UNCHECKED",
+      "tool_status": "NO",
       "tool_notes": [
-        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+        "D6: no CI build reported auto-code generated from the FPP of this directory"
       ]
     },
     {
@@ -422,7 +422,7 @@
         "I1: dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
         "I1: dependency 'Svc/BufferManager' (from #include \"Svc/BufferManager/BufferManager.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_BufferManager)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -438,7 +438,7 @@
       "notes": [
         "I2 not run: not done yet: no build output to scan (the module was not built by this run)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -453,7 +453,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/loop-bounds` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -468,7 +468,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/unthrottled-cyclic-event` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -484,7 +484,7 @@
         "clang-tidy `cpp/fprime/switch-default` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/fprime/switch-case-fallthrough` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -500,7 +500,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/switch-case-fallthrough` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -515,7 +515,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/global-mutable-variable` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -530,7 +530,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/public-data-member` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -545,7 +545,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/float-equality` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -562,7 +562,7 @@
         "clang-tidy `cpp/fprime/float-loop-control` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/fprime/float-equality` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -580,7 +580,7 @@
         "clang-tidy `cpp/fprime/uninitialized-member` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/uninitialized-local` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -596,7 +596,7 @@
       "notes": [
         "I3: no data product containers declared"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -611,7 +611,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/command-response` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -626,7 +626,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/validation-failure-return` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -641,7 +641,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/internal-port-invoke` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -656,7 +656,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/checking-parameter-values` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -671,7 +671,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/use-of-assertions-density` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -686,7 +686,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/assert-on-untrusted-input` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -701,7 +701,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-float-in-isr` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -716,7 +716,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/isr-complexity` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -731,7 +731,7 @@
       "notes": [
         "CL-1: ISR state before enable (3.21): for every ISR-named function (*_isr, *interrupt_handler*, *_irq*) find the code that enables its interrupt; every variable the ISR reads or writes must be assigned on a path that completes before that enable call."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -746,7 +746,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-blocking-in-isr` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -761,7 +761,7 @@
       "notes": [
         "CL-2: Interrupt enables cleared at init (3.23): in the constructor/init/configure/preamble, interrupt-enable bits must be explicitly cleared or masked before peripheral configuration, not assumed clear from reset."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -776,7 +776,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-blocking-in-sched-handler` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -791,7 +791,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-file-access-in-critical` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -806,7 +806,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/compound-statements` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -822,7 +822,7 @@
         "clang-tidy `cpp/fprime/division-guard` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/fprime/float-division-guard` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -839,7 +839,7 @@
         "clang-tidy `cpp/fprime/unchecked-array-index` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/fprime/checking-parameter-values` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -855,7 +855,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-function-decl-in-function` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -870,7 +870,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/for-header-flow-control` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -885,7 +885,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/signed-overflow` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -900,7 +900,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/checking-return-values` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -915,7 +915,7 @@
       "notes": [
         "CL-3: Units in names (3.33): every variable, member, parameter, telemetry channel and command argument carrying a physical quantity (time, distance, angle, rate, temperature, voltage, current) must encode its unit in the name (timeoutMs, angleRad) or state it in an FPP annotation. 'ticks' is a unit (timeoutTicks, or an annotation saying the value is in ticks). Sizes, lengths and offsets are assumed to be in bytes and need no unit; only one that is not in bytes (words, bits, records) must say so."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -931,7 +931,7 @@
         "clang-tidy `cpp/fprime/magic-numbers` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/fprime/define-constant` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -947,7 +947,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-printf` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -962,7 +962,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/basic-int-types` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -977,7 +977,7 @@
       "notes": [
         "I4 pass (0 finding(s) in module; threshold medium)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -992,7 +992,7 @@
       "notes": [
         "CL-4: Implementation matches requirements and design (3.38): for each requirement row locate the handler(s) that satisfy it and confirm the behaviour including each error path the SDD describes; report requirements with no implementing code and handler behaviour the SDD does not describe."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -1007,7 +1007,7 @@
       "notes": [
         "U1 not run: not done yet: no published unit-test artifacts given (--artifacts-dir)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1022,7 +1022,7 @@
       "notes": [
         "U3: no unit-test sources found"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -1037,7 +1037,7 @@
       "notes": [
         "CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it."
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -1052,7 +1052,7 @@
       "notes": [
         "U4 not run: not done yet: the leak check (the unit tests run under LeakSanitizer, with --build) has not been run"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1067,7 +1067,7 @@
       "notes": [
         "U5 not run: not done yet: no coverage/summary.txt; 'fprime-util check --coverage' has not been run for the module"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1083,7 +1083,7 @@
         "clang-tidy `cpp/fprime/incomplete-code` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first",
         "clang-tidy `cpp/fprime/no-printf` not run: the scan analysed no translation unit of Svc/Subtopologies/DataProducts; build the module first"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1095,15 +1095,15 @@
       "id": "5.2",
       "section": "5",
       "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
-      "status": "UNCHECKED",
+      "status": "N/A",
       "notes": [
-        "C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component"
+        "C1: declares no component: nothing to instantiate in a deployment"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
-      "tool_status": "UNCHECKED",
+      "tool_status": "N/A",
       "tool_notes": [
-        "C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component"
+        "C1: declares no component: nothing to instantiate in a deployment"
       ]
     },
     {
@@ -1115,7 +1115,7 @@
         "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
         "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1136,7 +1136,7 @@
         "D9: no External References table (Document | Identifier | Type | Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section",
         "SDD pass (tier platinum)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1152,15 +1152,19 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "C3 pass (49 check run(s))"
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)"
       ],
-      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "C3 pass (49 check run(s))"
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)",
+        "C3: check 'Post checklist summary' has not completed (queued)"
       ]
     }
   ],
@@ -1388,10 +1392,12 @@
       "id": "D6",
       "name": "FPP compiles and generates auto-code",
       "category": "design",
-      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts",
-      "status": "skip",
-      "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "module": "Svc/Subtopologies/DataProducts",
+      "status": "fail",
+      "failures": [
+        "no CI build reported auto-code generated from the FPP of this directory"
+      ],
+      "detail": ""
     },
     "I4": {
       "id": "I4",
@@ -1436,7 +1442,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts",
       "status": "skip",
       "failures": [],
-      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+      "detail": "declares no component: nothing to instantiate in a deployment"
     },
     "U1": {
       "id": "U1",
@@ -1452,9 +1458,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     "SDD": {
       "id": "SDD",

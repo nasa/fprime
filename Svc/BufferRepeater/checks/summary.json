@@ -1,20 +1,22 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:58:30Z",
+  "generated_at": "2026-12-16T22:10:43Z",
   "ref": "devel",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
   "passed": 17,
-  "failed": 3,
-  "skipped": 10,
+  "failed": 5,
+  "skipped": 8,
   "checks": [
     {
       "id": "C1",
       "name": "Topology instantiation and compile",
       "category": "close-out",
-      "module": "/home/runner/work/fprime/fprime/Svc/BufferRepeater",
-      "status": "skip",
-      "failures": [],
-      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+      "module": "Svc/BufferRepeater",
+      "status": "fail",
+      "failures": [
+        "not instantiated in any deployment CI built (8 read: CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi, MlpackExampleDeployment, Ref ...); 2 expected deployment build(s) did not report: BreadboardGds-va416x0, CfsReference"
+      ],
+      "detail": ""
     },
     {
       "id": "C2",
@@ -32,9 +34,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/BufferRepeater",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     {
       "id": "D1",
@@ -94,10 +100,10 @@
       "id": "D6",
       "name": "FPP compiles and generates auto-code",
       "category": "design",
-      "module": "/home/runner/work/fprime/fprime/Svc/BufferRepeater",
-      "status": "skip",
+      "module": "Svc/BufferRepeater",
       "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "status": "pass"
     },
     {
       "id": "D7",
@@ -150,7 +156,7 @@
       "category": "implementation",
       "module": "Svc/BufferRepeater",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -257,7 +263,7 @@
       "category": "unit-testing",
       "module": "Svc/BufferRepeater",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -275,7 +281,7 @@
       "category": "unit-testing",
       "module": "Svc/BufferRepeater",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -284,19 +290,19 @@
       "category": "unit-testing",
       "module": "Svc/BufferRepeater",
       "failures": [],
-      "detail": "CI: line coverage 92.31% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "detail": "CI: line coverage 92.31% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
       "YES": 60,
-      "NO": 1,
+      "NO": 3,
       "N/A": 10,
       "REVIEW": 0,
-      "UNCHECKED": 2
+      "UNCHECKED": 0
     },
-    "tool_version": "0.3.3",
+    "tool_version": "0.4.1",
     "items": [
       {
         "id": "1.1",
@@ -444,7 +450,7 @@
       },
       {
         "id": "2.17",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -714,7 +720,7 @@
       },
       {
         "id": "5.2",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
@@ -732,7 +738,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:58:30Z",
+  "generated_at": "2026-12-16T22:10:43Z",
   "ref": "devel",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
   "passed": 15,
-  "failed": 11,
-  "skipped": 4,
+  "failed": 12,
+  "skipped": 3,
   "checks": [
     {
       "id": "C1",
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)]",
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]",
       "status": "pass"
     },
     {
@@ -32,9 +32,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     {
       "id": "D1",
@@ -96,10 +100,10 @@
       "id": "D6",
       "name": "FPP compiles and generates auto-code",
       "category": "design",
-      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "skip",
+      "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "status": "pass"
     },
     {
       "id": "D7",
@@ -159,7 +163,7 @@
       "category": "implementation",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -363,7 +367,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -384,7 +388,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
       "status": "pass"
     },
     {
@@ -393,19 +397,19 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
       "YES": 50,
-      "NO": 17,
+      "NO": 18,
       "N/A": 5,
       "REVIEW": 0,
-      "UNCHECKED": 1
+      "UNCHECKED": 0
     },
-    "tool_version": "0.3.3",
+    "tool_version": "0.4.1",
     "items": [
       {
         "id": "1.1",
@@ -553,7 +557,7 @@
       },
       {
         "id": "2.17",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -841,7 +845,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

@@ -1,20 +1,22 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:58:30Z",
+  "generated_at": "2026-12-16T22:10:43Z",
   "ref": "devel",
-  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
-  "passed": 3,
-  "failed": 7,
-  "skipped": 17,
+  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+  "passed": 2,
+  "failed": 10,
+  "skipped": 15,
   "checks": [
     {
       "id": "C1",
       "name": "Topology instantiation and compile",
       "category": "close-out",
-      "module": "/home/runner/work/fprime/fprime/FppTestProject/FppTest/topology/components/Receiver",
-      "status": "skip",
-      "failures": [],
-      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+      "module": "FppTestProject/FppTest/topology/components/Receiver",
+      "status": "fail",
+      "failures": [
+        "not instantiated in any deployment CI built (8 read: CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi, MlpackExampleDeployment, Ref ...); 2 expected deployment build(s) did not report: BreadboardGds-va416x0, CfsReference"
+      ],
+      "detail": ""
     },
     {
       "id": "C2",
@@ -32,9 +34,13 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/FppTestProject/FppTest/topology/components/Receiver",
-      "status": "pass",
-      "failures": [],
-      "detail": "49 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)",
+        "check 'Post checklist summary' has not completed (queued)"
+      ],
+      "detail": "54 check run(s)"
     },
     {
       "id": "D1",
@@ -96,10 +102,12 @@
       "id": "D6",
       "name": "FPP compiles and generates auto-code",
       "category": "design",
-      "module": "/home/runner/work/fprime/fprime/FppTestProject/FppTest/topology/components/Receiver",
-      "status": "skip",
-      "failures": [],
-      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      "module": "FppTestProject/FppTest/topology/components/Receiver",
+      "status": "fail",
+      "failures": [
+        "no CI build reported auto-code generated from the FPP of this directory"
+      ],
+      "detail": ""
     },
     {
       "id": "D7",
@@ -267,13 +275,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 4,
-      "NO": 14,
+      "YES": 3,
+      "NO": 17,
       "N/A": 7,
       "REVIEW": 11,
-      "UNCHECKED": 37
+      "UNCHECKED": 35
     },
-    "tool_version": "0.3.3",
+    "tool_version": "0.4.1",
     "items": [
       {
         "id": "1.1",
@@ -421,7 +429,7 @@
       },
       {
         "id": "2.17",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
@@ -691,7 +699,7 @@
       },
       {
         "id": "5.2",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
@@ -709,7 +717,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }
