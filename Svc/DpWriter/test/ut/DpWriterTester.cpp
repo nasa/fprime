@@ -190,4 +190,8 @@ FwIndexType DpWriterTester::getInvalidHeaderThrottleCount() {
     return this->component.DpWriterComponentBase::m_InvalidHeaderThrottle;
 }
 
+FwIndexType DpWriterTester::getProcPortNotConnectedThrottleCount() {
+    return this->component.DpWriterComponentBase::m_ProcPortNotConnectedThrottle;
+}
+
 }  // namespace Svc

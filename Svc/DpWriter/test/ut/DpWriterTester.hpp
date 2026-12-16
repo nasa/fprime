@@ -176,6 +176,11 @@ class DpWriterTester : public DpWriterGTestBase {
     //! Get the EVENTID_FILEWRITEERROR_THROTTLE value
     static FwSizeType getFileWriteErrorThrottle() { return DpWriterComponentBase::EVENTID_FILEWRITEERROR_THROTTLE; }
 
+    //! Get the EVENTID_PROCPORTNOTCONNECTED_THROTTLE value
+    static FwSizeType getProcPortNotConnectedThrottle() {
+        return DpWriterComponentBase::EVENTID_PROCPORTNOTCONNECTED_THROTTLE;
+    }
+
     //! Get the OPCODE_CLEAR_EVENT_THROTTLE value
     static FwOpcodeType getOpCodeClearEventThrottle() { return DpWriterComponentBase::OPCODE_CLEAR_EVENT_THROTTLE; }
 
@@ -213,6 +218,9 @@ class DpWriterTester : public DpWriterGTestBase {
 
     //! Get the m_InvalidHeaderThrottle value
     FwIndexType getInvalidHeaderThrottleCount();
+
+    //! Get the m_ProcPortNotConnectedThrottle value
+    FwIndexType getProcPortNotConnectedThrottleCount();
 };
 
 }  // namespace Svc

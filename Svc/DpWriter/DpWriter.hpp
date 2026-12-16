@@ -152,8 +152,9 @@ class DpWriter final : public DpWriterComponentBase {
     ) const;
 
     //! Perform processing on a packet buffer: apply the processing override, route the buffer
-    //! through the selected processing ports, and record the effective processing types in the header
-    void performProcessing(Fw::DpContainer& container  //!< The container
+    //! through the selected connected processing ports, and record the effective processing types in the header
+    //! \return The number of selected processing ports skipped because they were not connected
+    U32 performProcessing(Fw::DpContainer& container  //!< The container
     );
 
     //! Write the file
@@ -193,7 +194,7 @@ class DpWriter final : public DpWriterComponentBase {
     //! True while a schedInInternal message is on the queue
     std::atomic<bool> m_schedInQueued{false};
 
-    //! ENABLED replaces the header processing types with m_procOverrideMask; DISABLED leaves them as requested
+    //! ENABLED replaces the header processing types with m_procOverrideMask; DISABLED selects the header types
     Fw::Enabled m_procOverrideState = Fw::Enabled::DISABLED;
 
     //! The processing types selected for every container while the override is ENABLED

@@ -42,6 +42,7 @@ void TestState ::action__CLEAR_EVENT_THROTTLE__OK() {
     ASSERT_EQ(this->getInvalidBufferThrottleCount(), 0);
     ASSERT_EQ(this->getInvalidHeaderHashThrottleCount(), 0);
     ASSERT_EQ(this->getInvalidHeaderThrottleCount(), 0);
+    ASSERT_EQ(this->getProcPortNotConnectedThrottleCount(), 0);
     // Update the abstract state
     this->abstractState.m_bufferTooSmallForDataEventCount = 0;
     this->abstractState.m_bufferTooSmallForPacketEventCount = 0;

@@ -75,8 +75,9 @@ void DpWriter::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& buffe
         }
     }
     // Perform the requested processing
+    U32 numSkippedPorts = 0;
     if (status == Fw::Success::SUCCESS) {
-        this->performProcessing(container);
+        numSkippedPorts = this->performProcessing(container);
     }
     // Construct the file name
     Fw::FileNameString fileName;
@@ -107,7 +108,8 @@ void DpWriter::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& buffe
     if (buffer.isValid()) {
         this->deallocBufferSendOut_out(portNum, buffer);
     }
-    // Update the error count
+    // Update the error count (one per failed buffer, plus one per skipped unconnected processing port)
+    this->m_numErrors += numSkippedPorts;
     if (status != Fw::Success::SUCCESS) {
         this->m_numErrors++;
     }
@@ -227,16 +229,19 @@ Fw::DpCfg::ProcType::SerialType DpWriter::applyProcOverride(Fw::DpCfg::ProcType:
     return (this->m_procOverrideState == Fw::Enabled::ENABLED) ? this->m_procOverrideMask : procTypes;
 }
 
-void DpWriter::performProcessing(Fw::DpContainer& container) {
+U32 DpWriter::performProcessing(Fw::DpContainer& container) {
     // Get the buffer
     Fw::Buffer buffer = container.getBuffer();
     // Get the bit mask for the processing types, with the override applied
     const Fw::DpCfg::ProcType::SerialType requestedProcTypes = container.getProcTypes();
     const Fw::DpCfg::ProcType::SerialType selectedProcTypes = this->applyProcOverride(requestedProcTypes);
+    // Start from the selected bits that have no processing port (kept as-is in the header);
+    // the loop below adds back the bit of each port that is actually invoked
     Fw::DpCfg::ProcType::SerialType effectiveProcTypes = static_cast<Fw::DpCfg::ProcType::SerialType>(
         selectedProcTypes & static_cast<Fw::DpCfg::ProcType::SerialType>(~DPWRITER_CONFIGURED_PROC_MASK));
     // Do the processing on connected ports; report and skip unconnected ports
     bool did_process = false;
+    U32 numSkippedPorts = 0;
     for (FwIndexType portNum = 0; portNum < NUM_PROCBUFFERSENDOUT_OUTPUT_PORTS; ++portNum) {
         const Fw::DpCfg::ProcType::SerialType bit = static_cast<Fw::DpCfg::ProcType::SerialType>(1U << portNum);
         if ((selectedProcTypes & bit) != 0) {
@@ -246,7 +251,7 @@ void DpWriter::performProcessing(Fw::DpContainer& container) {
                 did_process = true;
             } else {
                 this->log_WARNING_HI_ProcPortNotConnected(portNum);
-                this->m_numErrors++;
+                ++numSkippedPorts;
             }
         }
     }
@@ -279,6 +284,7 @@ void DpWriter::performProcessing(Fw::DpContainer& container) {
         // Shrink internal Fw::Buffer
         container.shrinkBufferSize();
     }
+    return numSkippedPorts;
 }
 
 Fw::Success::T DpWriter::writeFile(const Fw::DpContainer& container,

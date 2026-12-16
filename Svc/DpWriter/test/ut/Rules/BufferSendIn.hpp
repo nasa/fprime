@@ -58,6 +58,9 @@ class Tester {
     //! Routing ports
     void RoutingPorts();
 
+    //! Unconnected processing ports
+    void UnconnectedProcPorts();
+
   public:
     // ----------------------------------------------------------------------
     // Rules

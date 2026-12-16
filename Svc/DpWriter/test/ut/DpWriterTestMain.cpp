@@ -101,9 +101,11 @@ TEST(BufferSendIn, UnconnectedProcPorts) {
     COMMENT("Verify unconnected procBufferSendOut ports are rejected in overrides and skipped without asserting.");
     REQUIREMENT("SVC-DPWRITER-003");
     REQUIREMENT("SVC-DPWRITER-004");
+    REQUIREMENT("SVC-DPWRITER-006");
     REQUIREMENT("SVC-DPWRITER-010");
+    REQUIREMENT("SVC-DPWRITER-011");
     BufferSendIn::Tester tester;
-    tester.testState.testUnconnectedProcPorts();
+    tester.UnconnectedProcPorts();
 }
 
 TEST(CLEAR_EVENT_THROTTLE, OK) {
