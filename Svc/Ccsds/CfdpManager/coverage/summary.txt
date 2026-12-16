@@ -8,7 +8,7 @@ Svc/Ccsds/CfdpManager/CfdpManager.cpp        404     395    97%   31,117-119,219
 Svc/Ccsds/CfdpManager/CfdpManager.hpp         99      99   100%
 Svc/Ccsds/CfdpManager/Channel.cpp            449     372    82%   287,346-347,350,359,483,509-510,517,519-520,523,526-529,558,560-561,566-567,578,580-582,584-586,588-590,592-594,596-597,602-603,610-612,616-625,628-630,744,762,845,873-874,876,878-879,881-882,885,902-905,953-954,993,999-1003
 Svc/Ccsds/CfdpManager/Channel.hpp             25      25   100%
-Svc/Ccsds/CfdpManager/Chunk.cpp              141     135    95%   91,188-189,295-296,309
+Svc/Ccsds/CfdpManager/Chunk.cpp              141     136    96%   91,188-189,295-296
 Svc/Ccsds/CfdpManager/Chunk.hpp                6       5    83%   65
 Svc/Ccsds/CfdpManager/Clist.cpp               95      94    98%   204
 Svc/Ccsds/CfdpManager/Clist.hpp                5       5   100%
@@ -43,5 +43,5 @@ Svc/Ccsds/CfdpManager/Types/Types.hpp          1       1   100%
 Svc/Ccsds/CfdpManager/Utils.cpp               50      46    92%   105-106,109-110
 Svc/Ccsds/CfdpManager/Utils.hpp                4       4   100%
 ------------------------------------------------------------------------------
-TOTAL                                       3732    3476    93%
+TOTAL                                       3732    3477    93%
 ------------------------------------------------------------------------------
