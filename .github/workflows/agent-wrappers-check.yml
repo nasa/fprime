@@ -9,7 +9,6 @@ on:
       - '.agents/**'
       - '.claude/**'
       - '.github/agents/**'
-      - '.github/skills'
       - '.github/workflows/agent-wrappers-check.yml'
 
 permissions:
@@ -22,7 +21,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
-      - name: Generated agent files match the agent skills
+      - name: Generated Copilot agent files match the agents
         run: python3 .agents/tools/generate_agent_wrappers.py --check
       - name: Skill symlinks are complete
         run: python3 .agents/tools/check_skill_layout.py

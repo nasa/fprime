@@ -8,8 +8,8 @@
 #
 # Adding a new reviewer agent in the future is a matter of adding a
 # new entry here with `role: reviewer`, a `lens_kind`, a
-# `review_group`, plus the `agent-<name>` skill, its `.claude/skills`
-# symlink and the regenerated agent files (see `agent-skill-authoring`
+# `review_group`, plus `.claude/agents/<name>.md` and the
+# regenerated Copilot agent file (see `agent-skill-authoring`
 # sections 0 and 2). No code changes elsewhere are required.
 #
 # Review groups (`review_group`) — session packing
@@ -35,7 +35,7 @@
 #      of their recall when sharing a session, the loss growing with
 #      diff size. A checklist lens always runs alone.
 #
-# Rules the orchestrator enforces (see agent-review-orchestrator
+# Rules the orchestrator enforces (see review-orchestrator
 # §Session assembly, review contract §13):
 #
 #   1. Every `role: reviewer` entry carries `lens_kind` and
@@ -57,7 +57,7 @@
 #      lenses.
 #   4. An optional `routing_skip_when` predicate lets the
 #      orchestrator skip a lens on a PR that touches nothing in its
-#      scope (agent-review-orchestrator §Routing). Predicates are
+#      scope (review-orchestrator §Routing). Predicates are
 #      evaluated against the changed-file list only, are conservative
 #      by construction, and default to absent — a lens without one
 #      always runs, and no predicate may be written for a safety
@@ -80,7 +80,7 @@ agents:
   - name: F Prime PR Review Orchestrator
     short_name: review-orchestrator
     role: orchestrator
-    path: .agents/skills/agent-review-orchestrator/SKILL.md
+    path: .claude/agents/review-orchestrator.md
     invocable_by_humans: true
     notes: >
       Single human entry point. Packs the `role: reviewer` lenses
@@ -94,7 +94,7 @@ agents:
   - name: F Prime Full-Codebase Review Orchestrator
     short_name: full-codebase-review
     role: batch-orchestrator
-    path: .agents/skills/agent-full-codebase-review/SKILL.md
+    path: .claude/agents/full-codebase-review.md
     invocable_by_humans: true
     notes: >
       Single human entry point for the batch (full-codebase) review.
@@ -111,7 +111,7 @@ agents:
     role: reviewer
     lens_kind: judgement
     review_group: security
-    path: .agents/skills/agent-security-review/SKILL.md
+    path: .claude/agents/security-review.md
     invocable_by_humans: true
     contributes_to_ci_safety: true
     scope_summary: >
@@ -126,7 +126,7 @@ agents:
     role: reviewer
     lens_kind: checklist
     review_group: supply-chain
-    path: .agents/skills/agent-supply-chain-review/SKILL.md
+    path: .claude/agents/supply-chain-review.md
     invocable_by_humans: true
     contributes_to_ci_safety: true
     scope_summary: >
@@ -145,11 +145,11 @@ agents:
     routing_skip_when: >
       The PR's changed-file list contains no C or C++ source or
       header file.
-    path: .agents/skills/agent-fprime-code-review/SKILL.md
+    path: .claude/agents/fprime-code-review.md
     invocable_by_humans: true
     scope_summary: >
       C/C++ design-rule conformance (CPP-1 through CPP-37 in
-      `.agents/skills/fprime-cpp-design/SKILL.md`): no dynamic memory
+      `.claude/skills/fprime-cpp-design/SKILL.md`): no dynamic memory
       post-init, Fw::Buffer ownership, FW_ASSERT scope, C++14
       language subset, F Prime type idioms (Fw::String,
       Fw/DataStructures, FPP modeled types on ground-facing
@@ -162,7 +162,7 @@ agents:
     role: reviewer
     lens_kind: checklist
     review_group: stale-documentation
-    path: .agents/skills/agent-stale-documentation-review/SKILL.md
+    path: .claude/agents/stale-documentation-review.md
     invocable_by_humans: true
     scope_summary: >
       Eight categories: component SDDs (`*/docs/sdd.md`), user manual
@@ -179,7 +179,7 @@ agents:
     role: reviewer
     lens_kind: judgement
     review_group: system
-    path: .agents/skills/agent-design-review/SKILL.md
+    path: .claude/agents/design-review.md
     invocable_by_humans: true
     scope_summary: >
       Nine design categories — design-vs-intent mismatch,
@@ -201,7 +201,7 @@ agents:
     routing_skip_when: >
       The PR's changed-file list contains no `.fpp` model, no
       topology or deployment file, and no component source or header.
-    path: .agents/skills/agent-architecture-review/SKILL.md
+    path: .claude/agents/architecture-review.md
     invocable_by_humans: true
     scope_summary: >
       Seven categories: sync port on async component, async port on
@@ -221,7 +221,7 @@ agents:
     routing_skip_when: >
       The PR's changed-file list contains no test file and no C/C++,
       Python, or `.fpp` source whose behavior a test could cover.
-    path: .agents/skills/agent-test-quality-review/SKILL.md
+    path: .claude/agents/test-quality-review.md
     invocable_by_humans: true
     scope_summary: >
       Twelve test categories: missing tests for newly-added FPP
@@ -246,7 +246,7 @@ agents:
     routing_skip_when: >
       The PR's changed-file list contains no executable source of any
       kind (C/C++, Python, CMake, shell).
-    path: .agents/skills/agent-correctness-review/SKILL.md
+    path: .claude/agents/correctness-review.md
     invocable_by_humans: true
     scope_summary: >
       General functional correctness. Twelve named categories —
@@ -271,7 +271,7 @@ agents:
     role: reviewer
     lens_kind: judgement
     review_group: system
-    path: .agents/skills/agent-operational-consequences-review/SKILL.md
+    path: .claude/agents/operational-consequences-review.md
     invocable_by_humans: true
     scope_summary: >
       Operational consequences of documented behavior on a flight
@@ -302,7 +302,7 @@ agents:
     routing_skip_when: >
       The PR's changed-file list contains no executable source of any
       kind (C/C++, Python, CMake, shell).
-    path: .agents/skills/agent-maintainability-review/SKILL.md
+    path: .claude/agents/maintainability-review.md
     invocable_by_humans: true
     scope_summary: >
       Eleven categories: unclear / misleading naming, oversized or
@@ -320,7 +320,7 @@ agents:
   - name: F Prime PR Review Summary Aggregator
     short_name: review-summary
     role: aggregator
-    path: .agents/skills/agent-review-summary/SKILL.md
+    path: .claude/agents/review-summary.md
     invocable_by_humans: true
     notes: >
       Consumes per-agent hidden metadata and inline comments on the
@@ -332,7 +332,7 @@ agents:
       table, and the severity-reconciliation promotion log
       (contract 14). The orchestrator executes this role itself once
       the reviewer sessions have settled, rather than spawning a
-      further session for it (agent-review-orchestrator
+      further session for it (review-orchestrator
       Aggregation); this file remains the source of truth for what
       the summary contains either way, and the agent stays
       separately invocable for debugging.
