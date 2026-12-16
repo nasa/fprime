@@ -85,7 +85,8 @@ jobs:
     steps:
       - name: "Every Nightly workflow of the commit finished"
         id: done
-        if: github.event_name == 'workflow_run'
+        # A push (release/** and tags) has only its own runs; a manual run is held to the Nightly's
+        if: github.event_name != 'push'
         uses: nasa/fprime-actions/workflows-done@devel
         with:
           commit: ${{ github.sha }}
