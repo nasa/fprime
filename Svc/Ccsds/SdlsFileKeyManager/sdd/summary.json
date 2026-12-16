@@ -1,21 +1,23 @@
 {
   "schema": 1,
   "artifact": "sdd",
-  "generated_at": "2026-12-15T21:10:26Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "tier": "bronze",
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "tier": "platinum",
   "has_sdd": true,
-  "sections": 5,
-  "filled_sections": 1,
-  "prose_words": 167,
+  "sections": 18,
+  "filled_sections": 18,
   "placeholder_hits": 0,
   "table_kinds": [
+    "events",
     "ports"
   ],
   "declared_kinds": [
-    "events"
+    "events",
+    "ports"
   ],
+  "missing": [],
   "rendered_url": "https://fprime.jpl.nasa.gov/devel/Svc/Ccsds/SdlsFileKeyManager/docs/sdd/",
   "doxygen": [
     {

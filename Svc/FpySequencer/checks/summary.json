@@ -1,15 +1,55 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T21:10:23Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "passed": 3,
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "passed": 15,
   "failed": 10,
-  "skipped": 3,
+  "skipped": 5,
   "checks": [
+    {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "skip",
+      "failures": [],
+      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+    },
+    {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
     {
       "id": "D1",
       "name": "Input port handlers defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "6 input port(s) checked"
+    },
+    {
+      "id": "D10",
+      "name": "Input port behaviour documented",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
       "status": "pass",
@@ -30,36 +70,8 @@
       "name": "State machine actions defined",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
-      "status": "fail",
-      "failures": [
-        "state machine 'SequencerStateMachine' action 'signalEntered' has no 'action_signalEntered' implementation",
-        "state machine 'SequencerStateMachine' action 'setSequenceFilePath' has no 'action_setSequenceFilePath' implementation",
-        "state machine 'SequencerStateMachine' action 'setSequenceBlockState' has no 'action_setSequenceBlockState' implementation",
-        "state machine 'SequencerStateMachine' action 'setSequenceArguments' has no 'action_setSequenceArguments' implementation",
-        "state machine 'SequencerStateMachine' action 'validate' has no 'action_validate' implementation",
-        "state machine 'SequencerStateMachine' action 'report_seqSucceeded' has no 'action_report_seqSucceeded' implementation",
-        "state machine 'SequencerStateMachine' action 'report_seqCancelled' has no 'action_report_seqCancelled' implementation",
-        "state machine 'SequencerStateMachine' action 'report_seqFailed' has no 'action_report_seqFailed' implementation",
-        "state machine 'SequencerStateMachine' action 'report_seqStarted' has no 'action_report_seqStarted' implementation",
-        "state machine 'SequencerStateMachine' action 'setGoalState_RUNNING' has no 'action_setGoalState_RUNNING' implementation",
-        "state machine 'SequencerStateMachine' action 'setGoalState_VALID' has no 'action_setGoalState_VALID' implementation",
-        "state machine 'SequencerStateMachine' action 'setGoalState_IDLE' has no 'action_setGoalState_IDLE' implementation",
-        "state machine 'SequencerStateMachine' action 'sendCmdResponse_OK' has no 'action_sendCmdResponse_OK' implementation",
-        "state machine 'SequencerStateMachine' action 'sendCmdResponse_EXECUTION_ERROR' has no 'action_sendCmdResponse_EXECUTION_ERROR' implementation",
-        "state machine 'SequencerStateMachine' action 'clearSequenceFile' has no 'action_clearSequenceFile' implementation",
-        "state machine 'SequencerStateMachine' action 'clearBreakpoint' has no 'action_clearBreakpoint' implementation",
-        "state machine 'SequencerStateMachine' action 'clearSequenceArguments' has no 'action_clearSequenceArguments' implementation",
-        "state machine 'SequencerStateMachine' action 'checkShouldWake' has no 'action_checkShouldWake' implementation",
-        "state machine 'SequencerStateMachine' action 'dispatchStatement' has no 'action_dispatchStatement' implementation",
-        "state machine 'SequencerStateMachine' action 'resetRuntime' has no 'action_resetRuntime' implementation",
-        "state machine 'SequencerStateMachine' action 'checkStatementTimeout' has no 'action_checkStatementTimeout' implementation",
-        "state machine 'SequencerStateMachine' action 'incrementSequenceCounter' has no 'action_incrementSequenceCounter' implementation",
-        "state machine 'SequencerStateMachine' action 'pushArgsToStack' has no 'action_pushArgsToStack' implementation",
-        "state machine 'SequencerStateMachine' action 'report_seqBroken' has no 'action_report_seqBroken' implementation",
-        "state machine 'SequencerStateMachine' action 'setBreakpoint' has no 'action_setBreakpoint' implementation",
-        "state machine 'SequencerStateMachine' action 'setBreakBeforeNextLine' has no 'action_setBreakBeforeNextLine' implementation",
-        "state machine 'SequencerStateMachine' action 'clearBreakBeforeNextLine' has no 'action_clearBreakBeforeNextLine' implementation"
-      ],
+      "status": "pass",
+      "failures": [],
       "detail": "27 action(s) checked"
     },
     {
@@ -76,17 +88,54 @@
       "name": "Requirements mapped to design artifacts",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
-      "status": "fail",
-      "failures": [
-        "requirement 'FPY-SEQ-005' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:25) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPY-SEQ-006' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:26) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPY-SEQ-011' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:31) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPY-SEQ-012' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:32) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPY-SEQ-013' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:33) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPY-SEQ-014' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:34) is not mapped to any design artifact (add a Design column entry or reference it in a design section)",
-        "requirement 'FPY-SEQ-021' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:40) is not mapped to any design artifact (add a Design column entry or reference it in a design section)"
-      ],
-      "detail": "20 requirement(s) checked"
+      "status": "pass",
+      "failures": [],
+      "detail": "27 requirement(s) checked"
+    },
+    {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "skip",
+      "failures": [],
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "13 port(s) checked"
+    },
+    {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "84 dictionary item(s) checked"
+    },
+    {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "external references table: None (declared)"
+    },
+    {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier gold"
     },
     {
       "id": "I1",
@@ -98,12 +147,19 @@
         "dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
         "dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
         "dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "dependency 'Fw/Types' (from #include \"Fw/Types/FileNameString.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)",
         "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)",
-        "dependency 'Utils/Hash' (from #include \"Utils/Hash/Hash.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Utils_Hash)"
+        "dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
       ],
-      "detail": "7 dependency module(s) checked"
+      "detail": "6 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+    },
+    {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "Svc/FpySequencer",
+      "failures": [],
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
     },
     {
       "id": "I3",
@@ -113,6 +169,18 @@
       "status": "skip",
       "failures": [],
       "detail": "no data product containers declared"
+    },
+    {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
+      "status": "fail",
+      "failures": [
+        "Svc/FpySequencer/FpySequencerRunState.cpp:66: [medium] cpp/fprime/switch-default: This switch statement does not have a default case.",
+        "Svc/FpySequencer/FpySequencerRunState.cpp:501: [medium] cpp/fprime/switch-default: This switch statement does not have a default case."
+      ],
+      "detail": "6 finding(s) in module; threshold medium; 9 suppressed in source"
     },
     {
       "id": "R1",
@@ -134,7 +202,7 @@
         "command 'STEP' has no requirement referencing it (add a requirement mentioning 'STEP')",
         "command 'DUMP_STACK_TO_FILE' has no requirement referencing it (add a requirement mentioning 'DUMP_STACK_TO_FILE')"
       ],
-      "detail": "12 command(s) traced against 20 requirement(s)"
+      "detail": "12 command(s) traced against 27 requirement(s)"
     },
     {
       "id": "R2",
@@ -143,16 +211,6 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
       "status": "fail",
       "failures": [
-        "telemetry channel 'State' has no requirement referencing it (add a requirement mentioning 'State')",
-        "telemetry channel 'SequencesSucceeded' has no requirement referencing it (add a requirement mentioning 'SequencesSucceeded')",
-        "telemetry channel 'SequencesFailed' has no requirement referencing it (add a requirement mentioning 'SequencesFailed')",
-        "telemetry channel 'SequencesCancelled' has no requirement referencing it (add a requirement mentioning 'SequencesCancelled')",
-        "telemetry channel 'StatementsDispatched' has no requirement referencing it (add a requirement mentioning 'StatementsDispatched')",
-        "telemetry channel 'StatementsFailed' has no requirement referencing it (add a requirement mentioning 'StatementsFailed')",
-        "telemetry channel 'LastDirectiveError' has no requirement referencing it (add a requirement mentioning 'LastDirectiveError')",
-        "telemetry channel 'DirectiveErrorIndex' has no requirement referencing it (add a requirement mentioning 'DirectiveErrorIndex')",
-        "telemetry channel 'DirectiveErrorId' has no requirement referencing it (add a requirement mentioning 'DirectiveErrorId')",
-        "telemetry channel 'SeqPath' has no requirement referencing it (add a requirement mentioning 'SeqPath')",
         "telemetry channel 'Debug_ReachedEndOfFile' has no requirement referencing it (add a requirement mentioning 'Debug_ReachedEndOfFile')",
         "telemetry channel 'Debug_NextStatementReadSuccess' has no requirement referencing it (add a requirement mentioning 'Debug_NextStatementReadSuccess')",
         "telemetry channel 'Debug_NextStatementOpcode' has no requirement referencing it (add a requirement mentioning 'Debug_NextStatementOpcode')",
@@ -166,7 +224,7 @@
         "telemetry channel 'PRM_STATEMENT_TIMEOUT_SECS' has no requirement referencing it (add a requirement mentioning 'PRM_STATEMENT_TIMEOUT_SECS')",
         "telemetry channel 'PRM_SEQ_BASE_DIR' has no requirement referencing it (add a requirement mentioning 'PRM_SEQ_BASE_DIR')"
       ],
-      "detail": "22 telemetry channel(s) traced against 20 requirement(s)"
+      "detail": "22 telemetry channel(s) traced against 27 requirement(s)"
     },
     {
       "id": "R3",
@@ -190,8 +248,6 @@
         "event 'FileApiError' has no requirement referencing it (add a requirement mentioning 'FileApiError')",
         "event 'SequenceFilePathTooLong' has no requirement referencing it (add a requirement mentioning 'SequenceFilePathTooLong')",
         "event 'CommandFailed' has no requirement referencing it (add a requirement mentioning 'CommandFailed')",
-        "event 'SequenceDone' has no requirement referencing it (add a requirement mentioning 'SequenceDone')",
-        "event 'SequenceCancelled' has no requirement referencing it (add a requirement mentioning 'SequenceCancelled')",
         "event 'SequenceExitedWithError' has no requirement referencing it (add a requirement mentioning 'SequenceExitedWithError')",
         "event 'UnknownSequencerDirective' has no requirement referencing it (add a requirement mentioning 'UnknownSequencerDirective')",
         "event 'CmdResponseWhileNotRunningSequence' has no requirement referencing it (add a requirement mentioning 'CmdResponseWhileNotRunningSequence')",
@@ -224,7 +280,7 @@
         "event 'DirectiveFromOldSequence' has no requirement referencing it (add a requirement mentioning 'DirectiveFromOldSequence')",
         "event 'FileOutsideSandbox' has no requirement referencing it (add a requirement mentioning 'FileOutsideSandbox')"
       ],
-      "detail": "48 event(s) traced against 20 requirement(s)"
+      "detail": "48 event(s) traced against 27 requirement(s)"
     },
     {
       "id": "R4",
@@ -236,7 +292,7 @@
         "parameter 'STATEMENT_TIMEOUT_SECS' has no requirement referencing it (add a requirement mentioning 'STATEMENT_TIMEOUT_SECS')",
         "parameter 'SEQ_BASE_DIR' has no requirement referencing it (add a requirement mentioning 'SEQ_BASE_DIR')"
       ],
-      "detail": "2 parameter(s) traced against 20 requirement(s)"
+      "detail": "2 parameter(s) traced against 27 requirement(s)"
     },
     {
       "id": "R5",
@@ -252,23 +308,9 @@
       "name": "Requirement per port/interface",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
-      "status": "fail",
-      "failures": [
-        "port 'cmdResponseIn' has no requirement referencing it (add a requirement mentioning 'cmdResponseIn')",
-        "port 'pingIn' has no requirement referencing it (add a requirement mentioning 'pingIn')",
-        "port 'checkTimers' has no requirement referencing it (add a requirement mentioning 'checkTimers')",
-        "port 'tlmWrite' has no requirement referencing it (add a requirement mentioning 'tlmWrite')",
-        "port 'seqRunIn' has no requirement referencing it (add a requirement mentioning 'seqRunIn')",
-        "port 'seqCancelIn' has no requirement referencing it (add a requirement mentioning 'seqCancelIn')",
-        "port 'cmdOut' has no requirement referencing it (add a requirement mentioning 'cmdOut')",
-        "port 'seqStartOut' has no requirement referencing it (add a requirement mentioning 'seqStartOut')",
-        "port 'seqDoneOut' has no requirement referencing it (add a requirement mentioning 'seqDoneOut')",
-        "port 'pingOut' has no requirement referencing it (add a requirement mentioning 'pingOut')",
-        "port 'getTlmChan' has no requirement referencing it (add a requirement mentioning 'getTlmChan')",
-        "port 'getParam' has no requirement referencing it (add a requirement mentioning 'getParam')",
-        "port 'serialOut' has no requirement referencing it (add a requirement mentioning 'serialOut')"
-      ],
-      "detail": "13 port(s) traced against 20 requirement(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "13 port(s) traced against 27 requirement(s); 13 covered by companion/SDD evidence"
     },
     {
       "id": "R7",
@@ -277,28 +319,35 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
       "status": "fail",
       "failures": [
-        "requirement 'FPY-SEQ-001' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:21) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-002' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:22) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-003' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:23) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-004' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:24) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-005' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:25) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-006' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:26) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-007' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:27) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-008' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:28) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-009' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:29) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-010' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:30) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-011' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:31) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-012' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:32) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-013' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:33) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-014' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:34) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-015' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:35) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-016' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:36) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-017' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:37) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-018' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:38) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-019' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'FPY-SEQ-021' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'FPY-SEQ-001' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:24) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-002' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:25) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-003' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:26) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-004' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:27) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-005' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:28) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-006' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:29) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-007' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:30) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-008' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:31) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-009' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:32) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-010' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:33) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-011' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:34) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-012' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:35) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-013' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:36) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-014' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:37) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-015' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:38) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-016' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-017' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-018' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-019' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-021' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-022' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:44) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-023' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:45) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-024' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:46) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-025' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:47) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-026' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:48) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-027' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:49) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'FPY-SEQ-028' (/home/runner/work/fprime/fprime/Svc/FpySequencer/docs/sdd.md:50) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "20 requirement(s) checked"
+      "detail": "27 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -307,7 +356,16 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FpySequencer",
       "status": "pass",
       "failures": [],
-      "detail": "20 requirement(s) checked"
+      "detail": "27 requirement(s) checked"
+    },
+    {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Svc/FpySequencer",
+      "failures": [],
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
     },
     {
       "id": "U3",
@@ -317,11 +375,477 @@
       "status": "fail",
       "failures": [
         "unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/MallocAllocator.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Utils/Hash' (from #include \"Utils/Hash/Hash.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+        "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "7 dependency module(s) checked"
+      "detail": "6 dependency module(s) checked"
+    },
+    {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Svc/FpySequencer",
+      "failures": [],
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Svc/FpySequencer",
+      "failures": [],
+      "detail": "CI: line coverage 97.49% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "status": "pass"
     }
-  ]
+  ],
+  "checklist": {
+    "rows": {
+      "YES": 55,
+      "NO": 11,
+      "N/A": 5,
+      "REVIEW": 0,
+      "UNCHECKED": 2
+    },
+    "tool_version": "0.3.2",
+    "items": [
+      {
+        "id": "1.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.4",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.5",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.6",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.9",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.13",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.14",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.16",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.1",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.9",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.13",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.14",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.16",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.17",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.18",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.19",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.20",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.21",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.22",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.23",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.24",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.25",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.26",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.27",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.28",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.29",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.30",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.31",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.32",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.33",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.34",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.35",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.36",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.37",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.38",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.2",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.1",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.2",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      }
+    ]
+  }
 }

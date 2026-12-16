@@ -1,15 +1,55 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T21:10:23Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "passed": 2,
-  "failed": 8,
-  "skipped": 6,
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "passed": 14,
+  "failed": 12,
+  "skipped": 4,
   "checks": [
+    {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)]",
+      "status": "pass"
+    },
+    {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
     {
       "id": "D1",
       "name": "Input port handlers defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "6 input port(s) checked"
+    },
+    {
+      "id": "D10",
+      "name": "Input port behaviour documented",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "pass",
@@ -30,60 +70,8 @@
       "name": "State machine actions defined",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "fail",
-      "failures": [
-        "state machine 'ControllerStateMachine' action 'processInvoke' has no 'action_processInvoke' implementation",
-        "state machine 'ControllerStateMachine' action 'setCancelRequested' has no 'action_setCancelRequested' implementation",
-        "state machine 'ControllerStateMachine' action 'clearCancelRequested' has no 'action_clearCancelRequested' implementation",
-        "state machine 'ControllerStateMachine' action 'cancelPendingRequest' has no 'action_cancelPendingRequest' implementation",
-        "state machine 'ControllerStateMachine' action 'respond_noblock_OK' has no 'action_respond_noblock_OK' implementation",
-        "state machine 'ControllerStateMachine' action 'respond_ERROR' has no 'action_respond_ERROR' implementation",
-        "state machine 'ControllerStateMachine' action 'incrementSequenceFailure' has no 'action_incrementSequenceFailure' implementation",
-        "state machine 'ControllerStateMachine' action 'respondInvoke_BUSY' has no 'action_respondInvoke_BUSY' implementation",
-        "state machine 'ControllerStateMachine' action 'respondInvoke_ERROR' has no 'action_respondInvoke_ERROR' implementation",
-        "state machine 'ControllerStateMachine' action 'respondLoad_BUSY' has no 'action_respondLoad_BUSY' implementation",
-        "state machine 'ControllerStateMachine' action 'respond_block_OK' has no 'action_respond_block_OK' implementation",
-        "state machine 'ControllerStateMachine' action 'respond_block_ERROR' has no 'action_respond_block_ERROR' implementation",
-        "state machine 'ControllerStateMachine' action 'load' has no 'action_load' implementation",
-        "state machine 'ControllerStateMachine' action 'invokeStart' has no 'action_invokeStart' implementation",
-        "state machine 'ControllerStateMachine' action 'invokeMain' has no 'action_invokeMain' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleInvalidMain' has no 'action_reportModuleInvalidMain' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleMainInvokeFailed' has no 'action_reportModuleMainInvokeFailed' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleStartInvokeFailed' has no 'action_reportModuleStartInvokeFailed' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleStarted' has no 'action_reportModuleStarted' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleSucceeded' has no 'action_reportModuleSucceeded' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleStartFailed' has no 'action_reportModuleStartFailed' implementation",
-        "state machine 'ControllerStateMachine' action 'reportModuleMainFailed' has no 'action_reportModuleMainFailed' implementation",
-        "state machine 'ControllerStateMachine' action 'resetStore' has no 'action_resetStore' implementation",
-        "state machine 'ControllerStateMachine' action 'runEngine' has no 'action_runEngine' implementation",
-        "state machine 'InterpreterStateMachine' action 'cmdReplyOK' has no 'action_cmdReplyOK' implementation",
-        "state machine 'InterpreterStateMachine' action 'signalEntered' has no 'action_signalEntered' implementation",
-        "state machine 'InterpreterStateMachine' action 'spin' has no 'action_spin' implementation",
-        "state machine 'InterpreterStateMachine' action 'reset' has no 'action_reset' implementation",
-        "state machine 'InterpreterStateMachine' action 'clearExitStatus' has no 'action_clearExitStatus' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_INTERPRETER_FINISHED' has no 'action_setExitReason_INTERPRETER_FINISHED' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_INTERPRETER_TRAP' has no 'action_setExitReason_INTERPRETER_TRAP' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_REPLY_TIMEOUT' has no 'action_setExitReason_REPLY_TIMEOUT' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_HOST_FAILURE' has no 'action_setExitReason_HOST_FAILURE' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_TIMER_INCOMPARABLE' has no 'action_setExitReason_TIMER_INCOMPARABLE' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_UNEXPECTED_REPLY' has no 'action_setExitReason_UNEXPECTED_REPLY' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitReason_CANCEL' has no 'action_setExitReason_CANCEL' implementation",
-        "state machine 'InterpreterStateMachine' action 'setExitCode' has no 'action_setExitCode' implementation",
-        "state machine 'InterpreterStateMachine' action 'setTrapReason' has no 'action_setTrapReason' implementation",
-        "state machine 'InterpreterStateMachine' action 'setLastHostFunction' has no 'action_setLastHostFunction' implementation",
-        "state machine 'InterpreterStateMachine' action 'finish' has no 'action_finish' implementation",
-        "state machine 'InterpreterStateMachine' action 'reportPaused' has no 'action_reportPaused' implementation",
-        "state machine 'InterpreterStateMachine' action 'clearPause' has no 'action_clearPause' implementation",
-        "state machine 'InterpreterStateMachine' action 'dispatchPendingHostFunction' has no 'action_dispatchPendingHostFunction' implementation",
-        "state machine 'InterpreterStateMachine' action 'clearPendingHostFunction' has no 'action_clearPendingHostFunction' implementation",
-        "state machine 'InterpreterStateMachine' action 'setContext' has no 'action_setContext' implementation",
-        "state machine 'InterpreterStateMachine' action 'clearContext' has no 'action_clearContext' implementation",
-        "state machine 'InterpreterStateMachine' action 'resume' has no 'action_resume' implementation",
-        "state machine 'InterpreterStateMachine' action 'resumeI32' has no 'action_resumeI32' implementation",
-        "state machine 'InterpreterStateMachine' action 'checkSleepTimers' has no 'action_checkSleepTimers' implementation",
-        "state machine 'InterpreterStateMachine' action 'checkTimeout' has no 'action_checkTimeout' implementation",
-        "state machine 'InterpreterStateMachine' action 'dequeueSerialAndResume' has no 'action_dequeueSerialAndResume' implementation"
-      ],
+      "status": "pass",
+      "failures": [],
       "detail": "51 action(s) checked"
     },
     {
@@ -100,9 +88,56 @@
       "name": "Requirements mapped to design artifacts",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
+      ],
+      "detail": "27 requirement(s) checked"
+    },
+    {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "skip",
       "failures": [],
-      "detail": "no requirements found"
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "12 port(s) checked"
+    },
+    {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "76 dictionary item(s) checked"
+    },
+    {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm)"
+    },
+    {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier platinum"
     },
     {
       "id": "I1",
@@ -115,11 +150,19 @@
         "dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
         "dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
         "dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "dependency 'Fw/Types' (from #include \"Fw/Types/Assert.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)",
         "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
         "dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
       ],
-      "detail": "8 dependency module(s) checked"
+      "detail": "7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+    },
+    {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
     },
     {
       "id": "I3",
@@ -131,15 +174,38 @@
       "detail": "no data product containers declared"
     },
     {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/checking-parameter-values: Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:481: [medium] cpp/fprime/global-mutable-variable: Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
+        "Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/WasmSequencer/WasmSequencerController.cpp:337: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/WasmSequencer/WasmSequencerController.cpp:375: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:443: [medium] cpp/fprime/unchecked-array-index: Index n is not checked against the array bounds before this access."
+      ],
+      "detail": "18 finding(s) in module; threshold medium"
+    },
+    {
       "id": "R1",
       "name": "Requirement per command",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 12 command(s)"
+        "command 'CANCEL' has no requirement referencing it (add a requirement mentioning 'CANCEL')",
+        "command 'CONTINUE' has no requirement referencing it (add a requirement mentioning 'CONTINUE')",
+        "command 'GLOBAL_SET_I32' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_I32')",
+        "command 'GLOBAL_SET_I64' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_I64')",
+        "command 'GLOBAL_SET_F32' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_F32')",
+        "command 'GLOBAL_SET_F64' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_F64')",
+        "command 'GLOBAL_GET' has no requirement referencing it (add a requirement mentioning 'GLOBAL_GET')"
       ],
-      "detail": "12 command(s) traced against 0 requirement(s)"
+      "detail": "12 command(s) traced against 27 requirement(s)"
     },
     {
       "id": "R2",
@@ -148,9 +214,17 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 9 telemetry channel(s)"
+        "telemetry channel 'ControllerState' has no requirement referencing it (add a requirement mentioning 'ControllerState')",
+        "telemetry channel 'InterpreterState' has no requirement referencing it (add a requirement mentioning 'InterpreterState')",
+        "telemetry channel 'SequencesSucceeded' has no requirement referencing it (add a requirement mentioning 'SequencesSucceeded')",
+        "telemetry channel 'SequencesFailed' has no requirement referencing it (add a requirement mentioning 'SequencesFailed')",
+        "telemetry channel 'SequencesCancelled' has no requirement referencing it (add a requirement mentioning 'SequencesCancelled')",
+        "telemetry channel 'CommandsDispatched' has no requirement referencing it (add a requirement mentioning 'CommandsDispatched')",
+        "telemetry channel 'CommandsFailed' has no requirement referencing it (add a requirement mentioning 'CommandsFailed')",
+        "telemetry channel 'LastTrapReason' has no requirement referencing it (add a requirement mentioning 'LastTrapReason')",
+        "telemetry channel 'SeqName' has no requirement referencing it (add a requirement mentioning 'SeqName')"
       ],
-      "detail": "9 telemetry channel(s) traced against 0 requirement(s)"
+      "detail": "9 telemetry channel(s) traced against 27 requirement(s)"
     },
     {
       "id": "R3",
@@ -159,9 +233,52 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 47 event(s)"
+        "event 'StoreAllocationSucceeded' has no requirement referencing it (add a requirement mentioning 'StoreAllocationSucceeded')",
+        "event 'ControllerCannotInvoke' has no requirement referencing it (add a requirement mentioning 'ControllerCannotInvoke')",
+        "event 'ControllerBusy' has no requirement referencing it (add a requirement mentioning 'ControllerBusy')",
+        "event 'ModuleNotFound' has no requirement referencing it (add a requirement mentioning 'ModuleNotFound')",
+        "event 'MemoryGrowRejected' has no requirement referencing it (add a requirement mentioning 'MemoryGrowRejected')",
+        "event 'GlobalSetFailed' has no requirement referencing it (add a requirement mentioning 'GlobalSetFailed')",
+        "event 'GlobalGetFailed' has no requirement referencing it (add a requirement mentioning 'GlobalGetFailed')",
+        "event 'GlobalValueI32' has no requirement referencing it (add a requirement mentioning 'GlobalValueI32')",
+        "event 'GlobalValueI64' has no requirement referencing it (add a requirement mentioning 'GlobalValueI64')",
+        "event 'GlobalValueF32' has no requirement referencing it (add a requirement mentioning 'GlobalValueF32')",
+        "event 'GlobalValueF64' has no requirement referencing it (add a requirement mentioning 'GlobalValueF64')",
+        "event 'FileOpenError' has no requirement referencing it (add a requirement mentioning 'FileOpenError')",
+        "event 'SequenceFilePathTooLong' has no requirement referencing it (add a requirement mentioning 'SequenceFilePathTooLong')",
+        "event 'SequenceFilePathNotContained' has no requirement referencing it (add a requirement mentioning 'SequenceFilePathNotContained')",
+        "event 'ModuleLoadFailed' has no requirement referencing it (add a requirement mentioning 'ModuleLoadFailed')",
+        "event 'ModuleMissingChecksumIgnored' has no requirement referencing it (add a requirement mentioning 'ModuleMissingChecksumIgnored')",
+        "event 'ModuleChecksumMismatch' has no requirement referencing it (add a requirement mentioning 'ModuleChecksumMismatch')",
+        "event 'ModuleMainInvokeFailed' has no requirement referencing it (add a requirement mentioning 'ModuleMainInvokeFailed')",
+        "event 'ModuleStartInvokeFailed' has no requirement referencing it (add a requirement mentioning 'ModuleStartInvokeFailed')",
+        "event 'TooManyBlockingCommands' has no requirement referencing it (add a requirement mentioning 'TooManyBlockingCommands')",
+        "event 'BufferTooLarge' has no requirement referencing it (add a requirement mentioning 'BufferTooLarge')",
+        "event 'BufferTooSmall' has no requirement referencing it (add a requirement mentioning 'BufferTooSmall')",
+        "event 'HostFunctionInvalidPointer' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidPointer')",
+        "event 'InvalidBlockingTypeValue' has no requirement referencing it (add a requirement mentioning 'InvalidBlockingTypeValue')",
+        "event 'HostFunctionInvalidPort' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidPort')",
+        "event 'SerialPortSendFailed' has no requirement referencing it (add a requirement mentioning 'SerialPortSendFailed')",
+        "event 'SerialInFrameTooLarge' has no requirement referencing it (add a requirement mentioning 'SerialInFrameTooLarge')",
+        "event 'HostFunctionInvalidSeverity' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidSeverity')",
+        "event 'SequenceStarting' has no requirement referencing it (add a requirement mentioning 'SequenceStarting')",
+        "event 'SequenceSucceeded' has no requirement referencing it (add a requirement mentioning 'SequenceSucceeded')",
+        "event 'SequenceCancelled' has no requirement referencing it (add a requirement mentioning 'SequenceCancelled')",
+        "event 'SequenceExited' has no requirement referencing it (add a requirement mentioning 'SequenceExited')",
+        "event 'SequencePaused' has no requirement referencing it (add a requirement mentioning 'SequencePaused')",
+        "event 'SequenceNotRunning' has no requirement referencing it (add a requirement mentioning 'SequenceNotRunning')",
+        "event 'SleepDurationTooLarge' has no requirement referencing it (add a requirement mentioning 'SleepDurationTooLarge')",
+        "event 'HostFunctionInvalidId' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidId')",
+        "event 'CmdResponseFromOldSequence' has no requirement referencing it (add a requirement mentioning 'CmdResponseFromOldSequence')",
+        "event 'WrongCmdResponseIndex' has no requirement referencing it (add a requirement mentioning 'WrongCmdResponseIndex')",
+        "event 'InvalidModuleEntrypoint' has no requirement referencing it (add a requirement mentioning 'InvalidModuleEntrypoint')",
+        "event 'LogWarningHi' has no requirement referencing it (add a requirement mentioning 'LogWarningHi')",
+        "event 'LogWarningLo' has no requirement referencing it (add a requirement mentioning 'LogWarningLo')",
+        "event 'LogActivityHi' has no requirement referencing it (add a requirement mentioning 'LogActivityHi')",
+        "event 'LogActivityLo' has no requirement referencing it (add a requirement mentioning 'LogActivityLo')",
+        "event 'LogDiagnostic' has no requirement referencing it (add a requirement mentioning 'LogDiagnostic')"
       ],
-      "detail": "47 event(s) traced against 0 requirement(s)"
+      "detail": "50 event(s) traced against 27 requirement(s)"
     },
     {
       "id": "R4",
@@ -170,9 +287,11 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 5 parameter(s)"
+        "parameter 'HOST_FUNCTION_TIMEOUT_SECS' has no requirement referencing it (add a requirement mentioning 'HOST_FUNCTION_TIMEOUT_SECS')",
+        "parameter 'INSTRUCTION_FUEL' has no requirement referencing it (add a requirement mentioning 'INSTRUCTION_FUEL')",
+        "parameter 'SEQ_BASE_DIR' has no requirement referencing it (add a requirement mentioning 'SEQ_BASE_DIR')"
       ],
-      "detail": "5 parameter(s) traced against 0 requirement(s)"
+      "detail": "5 parameter(s) traced against 27 requirement(s)"
     },
     {
       "id": "R5",
@@ -188,29 +307,66 @@
       "name": "Requirement per port/interface",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "fail",
-      "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md); cannot trace 12 port(s)"
-      ],
-      "detail": "12 port(s) traced against 0 requirement(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "12 port(s) traced against 27 requirement(s); 12 covered by companion/SDD evidence"
     },
     {
       "id": "R7",
       "name": "Requirement parent traceability",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "skip",
-      "failures": [],
-      "detail": "no requirements found"
+      "status": "fail",
+      "failures": [
+        "requirement 'WASM-SEQ-001' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-002' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-003' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:19) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-004' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:20) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-006' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:22) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-007' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:23) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-008' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:24) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-009' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:25) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-010' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:26) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-011' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:27) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-012' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:28) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-013' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:29) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-014' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:30) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-015' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:31) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-016' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:32) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-017' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:33) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-018' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:34) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-019' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:35) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-020' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:36) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-021' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:37) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-022' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:38) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-023' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-024' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-025' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-026' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-027' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+      ],
+      "detail": "27 requirement(s) checked"
     },
     {
       "id": "R8",
       "name": "Requirement verification method",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "skip",
+      "status": "fail",
+      "failures": [
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: 'Not Implemented')"
+      ],
+      "detail": "27 requirement(s) checked"
+    },
+    {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "no requirements found"
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
     },
     {
       "id": "U3",
@@ -220,10 +376,477 @@
       "status": "fail",
       "failures": [
         "unit-test dependency 'Fw/Port' (from #include \"Fw/Port/InputPortBase.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Fw/Types' (from #include \"Fw/Types/MallocAllocator.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "3 dependency module(s) checked"
+      "detail": "2 dependency module(s) checked"
+    },
+    {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "status": "pass"
     }
-  ]
+  ],
+  "checklist": {
+    "rows": {
+      "YES": 49,
+      "NO": 18,
+      "N/A": 5,
+      "REVIEW": 0,
+      "UNCHECKED": 1
+    },
+    "tool_version": "0.3.2",
+    "items": [
+      {
+        "id": "1.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.5",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.7",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.9",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.13",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.14",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.16",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.1",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.7",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.9",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.13",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.14",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.16",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.17",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.18",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.19",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.20",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.21",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.22",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.23",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.24",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.25",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.26",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.27",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.28",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.29",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.30",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.31",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.32",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.33",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.34",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.35",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.36",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.37",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.38",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.2",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      }
+    ]
+  }
 }

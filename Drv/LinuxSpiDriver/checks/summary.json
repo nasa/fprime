@@ -1,20 +1,60 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T21:10:23Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "passed": 1,
-  "failed": 3,
-  "skipped": 12,
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "passed": 15,
+  "failed": 6,
+  "skipped": 9,
   "checks": [
+    {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "skip",
+      "failures": [],
+      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+    },
+    {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
     {
       "id": "D1",
       "name": "Input port handlers defined",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no typed input ports declared"
+      "detail": "2 input port(s) checked"
+    },
+    {
+      "id": "D10",
+      "name": "Input port behaviour documented",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "2 input port(s) checked"
     },
     {
       "id": "D2",
@@ -48,20 +88,72 @@
       "name": "Requirements mapped to design artifacts",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "7 requirement(s) checked"
+    },
+    {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
       "status": "skip",
       "failures": [],
-      "detail": "no requirements found"
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "2 port(s) checked"
+    },
+    {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "6 dictionary item(s) checked"
+    },
+    {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "external references table: None (declared)"
+    },
+    {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier gold"
     },
     {
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
-      "status": "fail",
-      "failures": [
-        "dependency 'Fw/Types' (from #include \"Fw/Types/Assert.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)"
-      ],
-      "detail": "1 dependency module(s) checked"
+      "status": "pass",
+      "failures": [],
+      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+    },
+    {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "Drv/LinuxSpiDriver",
+      "failures": [],
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
     },
     {
       "id": "I3",
@@ -71,6 +163,15 @@
       "status": "skip",
       "failures": [],
       "detail": "no data product containers declared"
+    },
+    {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
+      "status": "pass",
+      "failures": [],
+      "detail": "0 finding(s) in module; threshold medium; 1 suppressed in source"
     },
     {
       "id": "R1",
@@ -88,9 +189,9 @@
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md); cannot trace 1 telemetry channel(s)"
+        "telemetry channel 'SPI_Bytes' has no requirement referencing it (add a requirement mentioning 'SPI_Bytes')"
       ],
-      "detail": "1 telemetry channel(s) traced against 0 requirement(s)"
+      "detail": "1 telemetry channel(s) traced against 7 requirement(s)"
     },
     {
       "id": "R3",
@@ -99,9 +200,13 @@
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: /home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md); cannot trace 5 event(s)"
+        "event 'SPI_OpenError' has no requirement referencing it (add a requirement mentioning 'SPI_OpenError')",
+        "event 'SPI_ConfigError' has no requirement referencing it (add a requirement mentioning 'SPI_ConfigError')",
+        "event 'SPI_WriteError' has no requirement referencing it (add a requirement mentioning 'SPI_WriteError')",
+        "event 'SPI_ConfigMismatch' has no requirement referencing it (add a requirement mentioning 'SPI_ConfigMismatch')",
+        "event 'SPI_PortOpened' has no requirement referencing it (add a requirement mentioning 'SPI_PortOpened')"
       ],
-      "detail": "5 event(s) traced against 0 requirement(s)"
+      "detail": "5 event(s) traced against 7 requirement(s)"
     },
     {
       "id": "R4",
@@ -126,27 +231,44 @@
       "name": "Requirement per port/interface",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no ports declared in the FPP model"
+      "detail": "2 port(s) traced against 7 requirement(s); 2 covered by companion/SDD evidence"
     },
     {
       "id": "R7",
       "name": "Requirement parent traceability",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
-      "status": "skip",
-      "failures": [],
-      "detail": "no requirements found"
+      "status": "fail",
+      "failures": [
+        "requirement 'LINUX-SPI-COMP-001' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:15) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'LINUX-SPI-COMP-002' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:16) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'LINUX-SPI-COMP-003' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'LINUX-SPI-COMP-004' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'LINUX-SPI-COMP-005' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:19) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'LINUX-SPI-COMP-006' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:20) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'LINUX-SPI-COMP-007' (/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver/docs/sdd.md:21) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+      ],
+      "detail": "7 requirement(s) checked"
     },
     {
       "id": "R8",
       "name": "Requirement verification method",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxSpiDriver",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no requirements found"
+      "detail": "7 requirement(s) checked"
+    },
+    {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Drv/LinuxSpiDriver",
+      "failures": [],
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
     },
     {
       "id": "U3",
@@ -156,6 +278,476 @@
       "status": "pass",
       "failures": [],
       "detail": "0 dependency module(s) checked"
+    },
+    {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Drv/LinuxSpiDriver",
+      "failures": [],
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Drv/LinuxSpiDriver",
+      "failures": [
+        "CI: line coverage 30.10% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]"
+      ],
+      "detail": "",
+      "status": "fail"
     }
-  ]
+  ],
+  "checklist": {
+    "rows": {
+      "YES": 59,
+      "NO": 4,
+      "N/A": 8,
+      "REVIEW": 0,
+      "UNCHECKED": 2
+    },
+    "tool_version": "0.3.2",
+    "items": [
+      {
+        "id": "1.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.4",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.6",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.6",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.9",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.13",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.14",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.16",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.5",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.9",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.13",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.14",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.16",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.17",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.18",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.19",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.20",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.21",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.22",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.23",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.24",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.25",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.26",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.27",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.28",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.29",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.30",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.31",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.32",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.33",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.34",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.35",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.36",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.37",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.38",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.2",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      }
+    ]
+  }
 }

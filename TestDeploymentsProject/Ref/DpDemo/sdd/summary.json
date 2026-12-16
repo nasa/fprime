@@ -1,11 +1,28 @@
 {
   "schema": 1,
   "artifact": "sdd",
-  "generated_at": "2026-12-15T21:10:26Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "tier": "bronze",
-  "has_sdd": false,
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "tier": "platinum",
+  "has_sdd": true,
+  "sections": 19,
+  "filled_sections": 19,
+  "placeholder_hits": 0,
+  "table_kinds": [
+    "commands",
+    "data_products",
+    "events",
+    "ports"
+  ],
+  "declared_kinds": [
+    "commands",
+    "data_products",
+    "events",
+    "ports"
+  ],
+  "missing": [],
+  "rendered_url": "https://fprime.jpl.nasa.gov/devel/TestDeploymentsProject/Ref/DpDemo/docs/sdd/",
   "doxygen": [
     {
       "name": "Ref::DpDemo",

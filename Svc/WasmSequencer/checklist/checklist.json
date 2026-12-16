@@ -1,0 +1,1912 @@
+{
+  "schema_version": 2,
+  "tool": {
+    "name": "fprime-auto-checklist",
+    "version": "0.3.2"
+  },
+  "checklist_version": "1.2.0",
+  "module": "Svc/WasmSequencer",
+  "component": "WasmSequencer",
+  "project": "/home/runner/work/fprime/fprime",
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "fingerprints": {
+    "1": "1d71ddfb088c",
+    "2": "e7048fd9f546",
+    "3": "009583f04134",
+    "4": "9f616e45050a",
+    "5": "957d2ff24f51"
+  },
+  "stage": null,
+  "evidence": [
+    {
+      "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Svc/WasmSequencer",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Svc/WasmSequencer",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "leak",
+      "status": "pass",
+      "module": "Svc/WasmSequencer",
+      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "coverage",
+      "status": "pass",
+      "module": "Svc/WasmSequencer",
+      "detail": "line coverage 96.63% (threshold 80.00%)",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "coverage-update",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885917130",
+        "workflow": "Coverage Update"
+      },
+      "percent": 96.63
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682689",
+        "workflow": "Ref"
+      },
+      "modules": [
+        "Drv/TcpClient",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PosixTime",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version",
+        "Svc/WasmSequencer",
+        "TestDeploymentsProject/Ref/DpDemo",
+        "TestDeploymentsProject/Ref/SignalGen",
+        "TestDeploymentsProject/Ref/TypeDemo"
+      ],
+      "deployment": "Ref",
+      "platform": "Linux"
+    }
+  ],
+  "summary": {
+    "YES": 49,
+    "NO": 18,
+    "N/A": 5,
+    "REVIEW": 0,
+    "UNCHECKED": 1
+  },
+  "items": [
+    {
+      "id": "1.1",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD that define the component's expected operational behaviors?",
+      "status": "YES",
+      "notes": [],
+      "commit": "f01e4e138608",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.2",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD that define input data expected to be received and handled by the component?",
+      "status": "YES",
+      "notes": [],
+      "commit": "f01e4e138608",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.3",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD that define output data expected to be produced by the component?",
+      "status": "YES",
+      "notes": [],
+      "commit": "f01e4e138608",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.4",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD for all relevant memory usage constraints for the component?",
+      "status": "YES",
+      "notes": [],
+      "commit": "f01e4e138608",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.5",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component?",
+      "status": "N/A",
+      "notes": [
+        "No hardware port or driver in the FPP model; serialIn and serialOut are serial component ports, not device I/O."
+      ],
+      "commit": "f01e4e138608",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.6",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD for all relevant runtime performance constraints for the component?",
+      "status": "YES",
+      "notes": [],
+      "commit": "f01e4e138608",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.7",
+      "section": "1",
+      "text": "Does every requirement specify a verification method?",
+      "status": "NO",
+      "notes": [
+        "R8: requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: 'Not Implemented')"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "R8: requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: 'Not Implemented')"
+      ]
+    },
+    {
+      "id": "1.8",
+      "section": "1",
+      "text": "Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes.",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ]
+    },
+    {
+      "id": "2.1",
+      "section": "2",
+      "text": "Is the high level component functionality documented/described in the SDD?",
+      "status": "YES",
+      "notes": [
+        "SDD pass (tier platinum)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "SDD pass (tier platinum)"
+      ]
+    },
+    {
+      "id": "2.2",
+      "section": "2",
+      "text": "Is the component block diagram documented in the SDD and consistent with the FPP model?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ]
+    },
+    {
+      "id": "2.3",
+      "section": "2",
+      "text": "Is the component port table documented in the SDD and consistent with the FPP model?",
+      "status": "YES",
+      "notes": [
+        "D7 pass (12 port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D7 pass (12 port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.4",
+      "section": "2",
+      "text": "Are the component input port behaviors described in the SDD?",
+      "status": "YES",
+      "notes": [
+        "D10 pass (6 input port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D10 pass (6 input port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.5",
+      "section": "2",
+      "text": "Are the component input port handlers defined?",
+      "status": "YES",
+      "notes": [
+        "D1 pass (6 input port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D1 pass (6 input port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.6",
+      "section": "2",
+      "text": "Are the component command handlers defined?",
+      "status": "YES",
+      "notes": [
+        "D2 pass (12 command(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D2 pass (12 command(s) checked)"
+      ]
+    },
+    {
+      "id": "2.7",
+      "section": "2",
+      "text": "Are the component sequence diagrams documented?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ]
+    },
+    {
+      "id": "2.8",
+      "section": "2",
+      "text": "Are component state machines and use-cases described in the SDD?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ]
+    },
+    {
+      "id": "2.9",
+      "section": "2",
+      "text": "Are the state machine actions defined?",
+      "status": "YES",
+      "notes": [
+        "D3 pass (51 action(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D3 pass (51 action(s) checked)"
+      ]
+    },
+    {
+      "id": "2.10",
+      "section": "2",
+      "text": "Are component commands, telemetry, events and parameters documented in the SDD (and consistent with the FPP model)?",
+      "status": "YES",
+      "notes": [
+        "D8 pass (76 dictionary item(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D8 pass (76 dictionary item(s) checked)"
+      ]
+    },
+    {
+      "id": "2.11",
+      "section": "2",
+      "text": "Are component data products documented and consistent with the FPP model?",
+      "status": "YES",
+      "notes": [
+        "D8 pass (76 dictionary item(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D8 pass (76 dictionary item(s) checked)"
+      ]
+    },
+    {
+      "id": "2.12",
+      "section": "2",
+      "text": "Are all data product containers assigned a default priority?",
+      "status": "N/A",
+      "notes": [
+        "D4: no data product containers declared"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "N/A",
+      "tool_notes": [
+        "D4: no data product containers declared"
+      ]
+    },
+    {
+      "id": "2.13",
+      "section": "2",
+      "text": "Does each component port in the FPP model have a known/planned use-case?",
+      "status": "YES",
+      "notes": [
+        "R6 pass (12 port(s) traced against 27 requirement(s); 12 covered by companion/SDD evidence)",
+        "D10 pass (6 input port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "R6 pass (12 port(s) traced against 27 requirement(s); 12 covered by companion/SDD evidence)",
+        "D10 pass (6 input port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.14",
+      "section": "2",
+      "text": "Are port directions and types as expected?",
+      "status": "YES",
+      "notes": [
+        "D7 pass (12 port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D7 pass (12 port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.15",
+      "section": "2",
+      "text": "Is the component type as expected (passive, queued or active)?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
+      ]
+    },
+    {
+      "id": "2.16",
+      "section": "2",
+      "text": "Are all the component requirements mapped to design description and/or artifacts?",
+      "status": "NO",
+      "notes": [
+        "D5: requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "D5: requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
+      ]
+    },
+    {
+      "id": "2.17",
+      "section": "2",
+      "text": "Does the component FPP compile and generate auto-code?",
+      "status": "UNCHECKED",
+      "notes": [
+        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "UNCHECKED",
+      "tool_notes": [
+        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      ]
+    },
+    {
+      "id": "3.1",
+      "section": "3",
+      "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
+      "status": "NO",
+      "notes": [
+        "I1: dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
+        "I1: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
+        "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "I1: dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
+        "I1: dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
+        "I1: dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "I1: dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
+        "I1: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
+        "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "I1: dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
+        "I1: dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
+        "I1: dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
+      ]
+    },
+    {
+      "id": "3.2",
+      "section": "3",
+      "text": "Does the component compile without warnings for all required targets?",
+      "status": "YES",
+      "notes": [
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ]
+    },
+    {
+      "id": "3.3",
+      "section": "3",
+      "text": "Are all loops properly terminated/bounded?",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709 This loop does not have a fixed bound."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709 This loop does not have a fixed bound."
+      ]
+    },
+    {
+      "id": "3.4",
+      "section": "3",
+      "text": "Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
+      ]
+    },
+    {
+      "id": "3.5",
+      "section": "3",
+      "text": "Do all switch statements have a break after each case and terminate with a default case?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/switch-default` 0 findings",
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/switch-default` 0 findings",
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ]
+    },
+    {
+      "id": "3.6",
+      "section": "3",
+      "text": "Verify all non-empty case statements that fall through to the following case statement are explicitly commented as such",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ]
+    },
+    {
+      "id": "3.7",
+      "section": "3",
+      "text": "Are all variables locally defined unless global or specific visibility is required?",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/global-mutable-variable` Svc/WasmSequencer/WasmSequencerHelpers.cpp:481 Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/global-mutable-variable` Svc/WasmSequencer/WasmSequencerHelpers.cpp:481 Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member."
+      ]
+    },
+    {
+      "id": "3.8",
+      "section": "3",
+      "text": "Are all class members defined appropriately using private, public and protected keywords?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/public-data-member` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/public-data-member` 0 findings"
+      ]
+    },
+    {
+      "id": "3.9",
+      "section": "3",
+      "text": "Verify that no floating point expressions are tested for equality/inequality",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/float-equality` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/float-equality` 0 findings"
+      ]
+    },
+    {
+      "id": "3.10",
+      "section": "3",
+      "text": "Is the precision of floating point numbers sufficient to ensure accuracy and floating-point equivalence is evaluated with margin (i.e. safe floating-point usage), and is not used in a loop control?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/float-narrowing` 0 findings",
+        "`cpp/fprime/float-loop-control` 0 findings",
+        "`cpp/fprime/float-equality` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/float-narrowing` 0 findings",
+        "`cpp/fprime/float-loop-control` 0 findings",
+        "`cpp/fprime/float-equality` 0 findings"
+      ]
+    },
+    {
+      "id": "3.11",
+      "section": "3",
+      "text": "Are all variables initialized before use?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/uninitialized-member` 0 findings",
+        "`cpp/uninitialized-local` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/uninitialized-member` 0 findings",
+        "`cpp/uninitialized-local` 0 findings"
+      ]
+    },
+    {
+      "id": "3.12",
+      "section": "3",
+      "text": "Are the priorities of all data products produced by the component configurable via command(s) or parameter(s)?",
+      "status": "N/A",
+      "notes": [
+        "I3: no data product containers declared"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "N/A",
+      "tool_notes": [
+        "I3: no data product containers declared"
+      ]
+    },
+    {
+      "id": "3.13",
+      "section": "3",
+      "text": "Are all commands acknowledged with success/failure?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/command-response` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/command-response` 0 findings"
+      ]
+    },
+    {
+      "id": "3.14",
+      "section": "3",
+      "text": "Do all validation failure cases for port and command handlers include a return statement to avoid unintended code execution beyond validation failures?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/validation-failure-return` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/validation-failure-return` 0 findings"
+      ]
+    },
+    {
+      "id": "3.15",
+      "section": "3",
+      "text": "Are all internal port interfaces invoked via the auto-coded internal port invoke() function?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/internal-port-invoke` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/internal-port-invoke` 0 findings"
+      ]
+    },
+    {
+      "id": "3.16",
+      "section": "3",
+      "text": "All pointer arguments to functions are checked to be not nullptr using FW_ASSERT",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/checking-parameter-values` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition)."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/checking-parameter-values` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition)."
+      ]
+    },
+    {
+      "id": "3.17",
+      "section": "3",
+      "text": "Assumptions on software state are validated using FW_ASSERT.",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencer.cpp:164 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerController.cpp:292 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerController.cpp:373 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerController.cpp:548 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerHelpers.cpp:66 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerHelpers.cpp:350 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "... 2 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencer.cpp:164 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerController.cpp:292 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerController.cpp:373 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerController.cpp:548 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerHelpers.cpp:66 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerHelpers.cpp:350 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "... 2 more"
+      ]
+    },
+    {
+      "id": "3.18",
+      "section": "3",
+      "text": "Assertions shall not be used to validate state that could be dependent on hardware or user input.",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/assert-on-untrusted-input` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/assert-on-untrusted-input` 0 findings"
+      ]
+    },
+    {
+      "id": "3.19",
+      "section": "3",
+      "text": "Verify all ISR code is free of floating point operations",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-float-in-isr` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-float-in-isr` 0 findings"
+      ]
+    },
+    {
+      "id": "3.20",
+      "section": "3",
+      "text": "Has the ISR code been optimized to minimize length/execution time?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/isr-complexity` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/isr-complexity` 0 findings"
+      ]
+    },
+    {
+      "id": "3.21",
+      "section": "3",
+      "text": "Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger.",
+      "status": "N/A",
+      "notes": [
+        "No ISR-named function and no interrupt enable or mask operation in the component sources (grep isr, interrupt, irq on this branch finds none)."
+      ],
+      "commit": "f4ef61a6a23f",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-1: ISR state before enable (3.21): for every ISR-named function (*_isr, *interrupt_handler*, *_irq*) find the code that enables its interrupt; every variable the ISR reads or writes must be assigned on a path that completes before that enable call."
+      ]
+    },
+    {
+      "id": "3.22",
+      "section": "3",
+      "text": "Verify there are no blocking operations in ISRs",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-blocking-in-isr` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-blocking-in-isr` 0 findings"
+      ]
+    },
+    {
+      "id": "3.23",
+      "section": "3",
+      "text": "Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed.",
+      "status": "N/A",
+      "notes": [
+        "No interrupt enable or mask operation in the constructor or setup code; nothing to clear or re-enable."
+      ],
+      "commit": "f4ef61a6a23f",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-2: Interrupt enables cleared at init (3.23): in the constructor/init/configure/preamble, interrupt-enable bits must be explicitly cleared or masked before peripheral configuration, not assumed clear from reset."
+      ]
+    },
+    {
+      "id": "3.24",
+      "section": "3",
+      "text": "Are RateGroup schedule calls non-blocking?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
+      ]
+    },
+    {
+      "id": "3.25",
+      "section": "3",
+      "text": "Verify no synchronous file access is done within a critical region (e.g. SchedIn)",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-file-access-in-critical` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-file-access-in-critical` 0 findings"
+      ]
+    },
+    {
+      "id": "3.26",
+      "section": "3",
+      "text": "Verify that all loops and if/else statements are compound statements (i.e. always use brackets {})",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/compound-statements` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/compound-statements` 0 findings"
+      ]
+    },
+    {
+      "id": "3.27",
+      "section": "3",
+      "text": "Verify that all divisions first check for small numbers (including zero)",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/division-guard` 0 findings",
+        "`cpp/fprime/float-division-guard` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/division-guard` 0 findings",
+        "`cpp/fprime/float-division-guard` 0 findings"
+      ]
+    },
+    {
+      "id": "3.28",
+      "section": "3",
+      "text": "Verify all array accesses are checked to be within array index bounds",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/unchecked-array-index` Svc/WasmSequencer/WasmSequencerHelpers.cpp:443 Index n is not checked against the array bounds before this access.",
+        "`cpp/fprime/checking-parameter-values` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition)."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/unchecked-array-index` Svc/WasmSequencer/WasmSequencerHelpers.cpp:443 Index n is not checked against the array bounds before this access.",
+        "`cpp/fprime/checking-parameter-values` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition)."
+      ]
+    },
+    {
+      "id": "3.29",
+      "section": "3",
+      "text": "Verify there are no function declarations within a function.",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-function-decl-in-function` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-function-decl-in-function` 0 findings"
+      ]
+    },
+    {
+      "id": "3.30",
+      "section": "3",
+      "text": "Verify that the three expressions in all for statements only concern flow control",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/for-header-flow-control` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/for-header-flow-control` 0 findings"
+      ]
+    },
+    {
+      "id": "3.31",
+      "section": "3",
+      "text": "Verify that there are no dependencies on signed integer overflow behavior",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/signed-overflow` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Signed long - may overflow; its operands are not range-checked beforehand."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/signed-overflow` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Signed long - may overflow; its operands are not range-checked beforehand."
+      ]
+    },
+    {
+      "id": "3.32",
+      "section": "3",
+      "text": "Verify return values are used or voided otherwise.",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/jpl-c/checking-return-values` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/checking-return-values` 0 findings"
+      ]
+    },
+    {
+      "id": "3.33",
+      "section": "3",
+      "text": "Verify units are incorporated into variable name, where applicable",
+      "status": "NO",
+      "notes": [
+        "Byte sizes are exempt and time items are named (HOST_FUNCTION_TIMEOUT_SECS, micros, us), but Config::stackSize (WasmSequencer.hpp:101) is in 32-bit words, not bytes, and only its comment says so."
+      ],
+      "commit": "f4ef61a6a23f",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-3: Units in names (3.33): every variable, member, parameter, telemetry channel and command argument carrying a physical quantity (time, distance, angle, rate, temperature, voltage, current) must encode its unit in the name (timeoutMs, angleRad) or state it in an FPP annotation. 'ticks' is a unit (timeoutTicks, or an annotation saying the value is in ticks). Sizes, lengths and offsets are assumed to be in bytes and need no unit; only one that is not in bytes (words, bits, records) must say so."
+      ]
+    },
+    {
+      "id": "3.34",
+      "section": "3",
+      "text": "Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant.",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/magic-numbers` 0 findings",
+        "`cpp/fprime/define-constant` Svc/WasmSequencer/spacewasm_include/spacewasm.h:31 Numeric constant CustomSection_MAX_NAME_LENGTH is defined with #define; use a typed constant."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/magic-numbers` 0 findings",
+        "`cpp/fprime/define-constant` Svc/WasmSequencer/spacewasm_include/spacewasm.h:31 Numeric constant CustomSection_MAX_NAME_LENGTH is defined with #define; use a typed constant."
+      ]
+    },
+    {
+      "id": "3.35",
+      "section": "3",
+      "text": "Verify no use of printf",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-printf` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-printf` 0 findings"
+      ]
+    },
+    {
+      "id": "3.36",
+      "section": "3",
+      "text": "Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)?",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/jpl-c/basic-int-types` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:46 fuel uses the basic integral type unsigned long rather than a typedef with size and signedness."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/basic-int-types` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:46 fuel uses the basic integral type unsigned long rather than a typedef with size and signedness."
+      ]
+    },
+    {
+      "id": "3.37",
+      "section": "3",
+      "text": "Does the component pass static analysis?",
+      "status": "NO",
+      "notes": [
+        "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/checking-parameter-values: Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:481: [medium] cpp/fprime/global-mutable-variable: Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
+        "I4: Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "I4: Svc/WasmSequencer/WasmSequencerController.cpp:337: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "I4: Svc/WasmSequencer/WasmSequencerController.cpp:375: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
+        "... 1 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/checking-parameter-values: Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:481: [medium] cpp/fprime/global-mutable-variable: Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
+        "I4: Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "I4: Svc/WasmSequencer/WasmSequencerController.cpp:337: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "I4: Svc/WasmSequencer/WasmSequencerController.cpp:375: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
+        "... 1 more"
+      ]
+    },
+    {
+      "id": "3.38",
+      "section": "3",
+      "text": "Does the implementation address all component requirements and remains consistent with the documented design?",
+      "status": "NO",
+      "notes": [
+        "WASM-SEQ-005 (docs/sdd.md:21, validation Not Implemented) has no implementing code: seqRunIn_handler ignores args (WasmSequencer.cpp:321) and the args host function always returns 0 (WasmSequencerHost.cpp:194-196)."
+      ],
+      "commit": "f4ef61a6a23f",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-4: Implementation matches requirements and design (3.38): for each requirement row locate the handler(s) that satisfy it and confirm the behaviour including each error path the SDD describes; report requirements with no implementing code and handler behaviour the SDD does not describe."
+      ]
+    },
+    {
+      "id": "4.1",
+      "section": "4",
+      "text": "Have all test output/results been published?",
+      "status": "YES",
+      "notes": [
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ]
+    },
+    {
+      "id": "4.2",
+      "section": "4",
+      "text": "Are all component unit test source dependencies listed in the CMakeLists.txt file for the component?",
+      "status": "NO",
+      "notes": [
+        "U3: unit-test dependency 'Fw/Port' (from #include \"Fw/Port/InputPortBase.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "U3: unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "U3: unit-test dependency 'Fw/Port' (from #include \"Fw/Port/InputPortBase.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "U3: unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+      ]
+    },
+    {
+      "id": "4.3",
+      "section": "4",
+      "text": "Have input data ranges been tested for boundary conditions?",
+      "status": "NO",
+      "notes": [
+        "heapPages <= SPACEWASM_MAX_PAGES (WasmSequencer.cpp:87-89): past death-tested (WasmSequencerTestMain.cpp:4575-4576) but no test configures exactly SPACEWASM_MAX_PAGES (standard config uses 4, WasmSequencerTester.cpp:68); command payload <= FW_COM_BUFFER_MAX_SIZE - descriptor (WasmSequencerHost.cpp:361-363): past only (600 bytes, WasmSequencerTestMain.cpp:2040-2044); maxGuestModules (WasmSequencer.hpp:117) never loaded to or past the limit; wait queue MAX_CONCURRENT_WAIT_COMMANDS has both (:3687). Test bodies: targeted read, not full (5571-line test file)."
+      ],
+      "commit": "f4ef61a6a23f",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it."
+      ]
+    },
+    {
+      "id": "4.4",
+      "section": "4",
+      "text": "Do the unit tests pass a memory leak check?",
+      "status": "YES",
+      "notes": [
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ]
+    },
+    {
+      "id": "4.5",
+      "section": "4",
+      "text": "Is there sufficient code coverage?",
+      "status": "YES",
+      "notes": [
+        "U5 pass (CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "U5 pass (CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)])"
+      ]
+    },
+    {
+      "id": "5.1",
+      "section": "5",
+      "text": "Verify no TBDs, TODOs or printfs in the code (no incomplete code).",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/incomplete-code` 0 findings",
+        "`cpp/fprime/no-printf` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/incomplete-code` 0 findings",
+        "`cpp/fprime/no-printf` 0 findings"
+      ]
+    },
+    {
+      "id": "5.2",
+      "section": "5",
+      "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
+      "status": "YES",
+      "notes": [
+        "C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)])"
+      ]
+    },
+    {
+      "id": "5.3",
+      "section": "5",
+      "text": "Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes.",
+      "status": "NO",
+      "notes": [
+        "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
+        "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
+        "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ]
+    },
+    {
+      "id": "5.4",
+      "section": "5",
+      "text": "Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies.",
+      "status": "YES",
+      "notes": [
+        "D7 pass (12 port(s) checked)",
+        "D8 pass (76 dictionary item(s) checked)",
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))",
+        "SDD pass (tier platinum)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D7 pass (12 port(s) checked)",
+        "D8 pass (76 dictionary item(s) checked)",
+        "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))",
+        "SDD pass (tier platinum)"
+      ]
+    },
+    {
+      "id": "5.5",
+      "section": "5",
+      "text": "Validate that CI passes.",
+      "status": "NO",
+      "notes": [
+        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+      ]
+    }
+  ],
+  "queue": [],
+  "checks": {
+    "R1": {
+      "id": "R1",
+      "name": "Requirement per command",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "command 'CANCEL' has no requirement referencing it (add a requirement mentioning 'CANCEL')",
+        "command 'CONTINUE' has no requirement referencing it (add a requirement mentioning 'CONTINUE')",
+        "command 'GLOBAL_SET_I32' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_I32')",
+        "command 'GLOBAL_SET_I64' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_I64')",
+        "command 'GLOBAL_SET_F32' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_F32')",
+        "command 'GLOBAL_SET_F64' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_F64')",
+        "command 'GLOBAL_GET' has no requirement referencing it (add a requirement mentioning 'GLOBAL_GET')"
+      ],
+      "detail": "12 command(s) traced against 27 requirement(s)"
+    },
+    "R2": {
+      "id": "R2",
+      "name": "Requirement per telemetry channel",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "telemetry channel 'ControllerState' has no requirement referencing it (add a requirement mentioning 'ControllerState')",
+        "telemetry channel 'InterpreterState' has no requirement referencing it (add a requirement mentioning 'InterpreterState')",
+        "telemetry channel 'SequencesSucceeded' has no requirement referencing it (add a requirement mentioning 'SequencesSucceeded')",
+        "telemetry channel 'SequencesFailed' has no requirement referencing it (add a requirement mentioning 'SequencesFailed')",
+        "telemetry channel 'SequencesCancelled' has no requirement referencing it (add a requirement mentioning 'SequencesCancelled')",
+        "telemetry channel 'CommandsDispatched' has no requirement referencing it (add a requirement mentioning 'CommandsDispatched')",
+        "telemetry channel 'CommandsFailed' has no requirement referencing it (add a requirement mentioning 'CommandsFailed')",
+        "telemetry channel 'LastTrapReason' has no requirement referencing it (add a requirement mentioning 'LastTrapReason')",
+        "telemetry channel 'SeqName' has no requirement referencing it (add a requirement mentioning 'SeqName')"
+      ],
+      "detail": "9 telemetry channel(s) traced against 27 requirement(s)"
+    },
+    "R3": {
+      "id": "R3",
+      "name": "Requirement per event",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "event 'StoreAllocationSucceeded' has no requirement referencing it (add a requirement mentioning 'StoreAllocationSucceeded')",
+        "event 'ControllerCannotInvoke' has no requirement referencing it (add a requirement mentioning 'ControllerCannotInvoke')",
+        "event 'ControllerBusy' has no requirement referencing it (add a requirement mentioning 'ControllerBusy')",
+        "event 'ModuleNotFound' has no requirement referencing it (add a requirement mentioning 'ModuleNotFound')",
+        "event 'MemoryGrowRejected' has no requirement referencing it (add a requirement mentioning 'MemoryGrowRejected')",
+        "event 'GlobalSetFailed' has no requirement referencing it (add a requirement mentioning 'GlobalSetFailed')",
+        "event 'GlobalGetFailed' has no requirement referencing it (add a requirement mentioning 'GlobalGetFailed')",
+        "event 'GlobalValueI32' has no requirement referencing it (add a requirement mentioning 'GlobalValueI32')",
+        "event 'GlobalValueI64' has no requirement referencing it (add a requirement mentioning 'GlobalValueI64')",
+        "event 'GlobalValueF32' has no requirement referencing it (add a requirement mentioning 'GlobalValueF32')",
+        "event 'GlobalValueF64' has no requirement referencing it (add a requirement mentioning 'GlobalValueF64')",
+        "event 'FileOpenError' has no requirement referencing it (add a requirement mentioning 'FileOpenError')",
+        "event 'SequenceFilePathTooLong' has no requirement referencing it (add a requirement mentioning 'SequenceFilePathTooLong')",
+        "event 'SequenceFilePathNotContained' has no requirement referencing it (add a requirement mentioning 'SequenceFilePathNotContained')",
+        "event 'ModuleLoadFailed' has no requirement referencing it (add a requirement mentioning 'ModuleLoadFailed')",
+        "event 'ModuleMissingChecksumIgnored' has no requirement referencing it (add a requirement mentioning 'ModuleMissingChecksumIgnored')",
+        "event 'ModuleChecksumMismatch' has no requirement referencing it (add a requirement mentioning 'ModuleChecksumMismatch')",
+        "event 'ModuleMainInvokeFailed' has no requirement referencing it (add a requirement mentioning 'ModuleMainInvokeFailed')",
+        "event 'ModuleStartInvokeFailed' has no requirement referencing it (add a requirement mentioning 'ModuleStartInvokeFailed')",
+        "event 'TooManyBlockingCommands' has no requirement referencing it (add a requirement mentioning 'TooManyBlockingCommands')",
+        "event 'BufferTooLarge' has no requirement referencing it (add a requirement mentioning 'BufferTooLarge')",
+        "event 'BufferTooSmall' has no requirement referencing it (add a requirement mentioning 'BufferTooSmall')",
+        "event 'HostFunctionInvalidPointer' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidPointer')",
+        "event 'InvalidBlockingTypeValue' has no requirement referencing it (add a requirement mentioning 'InvalidBlockingTypeValue')",
+        "event 'HostFunctionInvalidPort' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidPort')",
+        "event 'SerialPortSendFailed' has no requirement referencing it (add a requirement mentioning 'SerialPortSendFailed')",
+        "event 'SerialInFrameTooLarge' has no requirement referencing it (add a requirement mentioning 'SerialInFrameTooLarge')",
+        "event 'HostFunctionInvalidSeverity' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidSeverity')",
+        "event 'SequenceStarting' has no requirement referencing it (add a requirement mentioning 'SequenceStarting')",
+        "event 'SequenceSucceeded' has no requirement referencing it (add a requirement mentioning 'SequenceSucceeded')",
+        "event 'SequenceCancelled' has no requirement referencing it (add a requirement mentioning 'SequenceCancelled')",
+        "event 'SequenceExited' has no requirement referencing it (add a requirement mentioning 'SequenceExited')",
+        "event 'SequencePaused' has no requirement referencing it (add a requirement mentioning 'SequencePaused')",
+        "event 'SequenceNotRunning' has no requirement referencing it (add a requirement mentioning 'SequenceNotRunning')",
+        "event 'SleepDurationTooLarge' has no requirement referencing it (add a requirement mentioning 'SleepDurationTooLarge')",
+        "event 'HostFunctionInvalidId' has no requirement referencing it (add a requirement mentioning 'HostFunctionInvalidId')",
+        "event 'CmdResponseFromOldSequence' has no requirement referencing it (add a requirement mentioning 'CmdResponseFromOldSequence')",
+        "event 'WrongCmdResponseIndex' has no requirement referencing it (add a requirement mentioning 'WrongCmdResponseIndex')",
+        "event 'InvalidModuleEntrypoint' has no requirement referencing it (add a requirement mentioning 'InvalidModuleEntrypoint')",
+        "event 'LogWarningHi' has no requirement referencing it (add a requirement mentioning 'LogWarningHi')",
+        "event 'LogWarningLo' has no requirement referencing it (add a requirement mentioning 'LogWarningLo')",
+        "event 'LogActivityHi' has no requirement referencing it (add a requirement mentioning 'LogActivityHi')",
+        "event 'LogActivityLo' has no requirement referencing it (add a requirement mentioning 'LogActivityLo')",
+        "event 'LogDiagnostic' has no requirement referencing it (add a requirement mentioning 'LogDiagnostic')"
+      ],
+      "detail": "50 event(s) traced against 27 requirement(s)"
+    },
+    "R4": {
+      "id": "R4",
+      "name": "Requirement per parameter",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "parameter 'HOST_FUNCTION_TIMEOUT_SECS' has no requirement referencing it (add a requirement mentioning 'HOST_FUNCTION_TIMEOUT_SECS')",
+        "parameter 'INSTRUCTION_FUEL' has no requirement referencing it (add a requirement mentioning 'INSTRUCTION_FUEL')",
+        "parameter 'SEQ_BASE_DIR' has no requirement referencing it (add a requirement mentioning 'SEQ_BASE_DIR')"
+      ],
+      "detail": "5 parameter(s) traced against 27 requirement(s)"
+    },
+    "R5": {
+      "id": "R5",
+      "name": "Requirement per data product",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "skip",
+      "failures": [],
+      "detail": "no data products declared in the FPP model"
+    },
+    "R6": {
+      "id": "R6",
+      "name": "Requirement per port/interface",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "12 port(s) traced against 27 requirement(s); 12 covered by companion/SDD evidence"
+    },
+    "R7": {
+      "id": "R7",
+      "name": "Requirement parent traceability",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "requirement 'WASM-SEQ-001' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-002' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-003' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:19) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-004' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:20) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-006' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:22) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-007' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:23) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-008' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:24) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-009' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:25) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-010' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:26) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-011' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:27) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-012' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:28) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-013' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:29) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-014' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:30) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-015' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:31) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-016' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:32) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-017' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:33) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-018' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:34) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-019' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:35) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-020' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:36) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-021' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:37) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-022' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:38) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-023' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:39) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-024' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-025' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-026' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-027' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+      ],
+      "detail": "27 requirement(s) checked"
+    },
+    "R8": {
+      "id": "R8",
+      "name": "Requirement verification method",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: 'Not Implemented')"
+      ],
+      "detail": "27 requirement(s) checked"
+    },
+    "D1": {
+      "id": "D1",
+      "name": "Input port handlers defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "6 input port(s) checked"
+    },
+    "D2": {
+      "id": "D2",
+      "name": "Command handlers defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "12 command(s) checked"
+    },
+    "D3": {
+      "id": "D3",
+      "name": "State machine actions defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "51 action(s) checked"
+    },
+    "D4": {
+      "id": "D4",
+      "name": "Data product containers have default priority",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "skip",
+      "failures": [],
+      "detail": "no data product containers declared"
+    },
+    "D5": {
+      "id": "D5",
+      "name": "Requirements mapped to design artifacts",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
+      ],
+      "detail": "27 requirement(s) checked"
+    },
+    "D7": {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "12 port(s) checked"
+    },
+    "D8": {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "76 dictionary item(s) checked"
+    },
+    "D9": {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm)"
+    },
+    "D10": {
+      "id": "D10",
+      "name": "Input port behaviour documented",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "6 input port(s) checked"
+    },
+    "I1": {
+      "id": "I1",
+      "name": "Source dependencies listed in CMakeLists",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
+        "dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
+        "dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
+        "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
+        "dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
+      ],
+      "detail": "7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+    },
+    "I3": {
+      "id": "I3",
+      "name": "Data product priorities configurable",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "skip",
+      "failures": [],
+      "detail": "no data product containers declared"
+    },
+    "U3": {
+      "id": "U3",
+      "name": "Unit-test dependencies in CMakeLists",
+      "category": "unit-testing",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "unit-test dependency 'Fw/Port' (from #include \"Fw/Port/InputPortBase.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+      ],
+      "detail": "2 dependency module(s) checked"
+    },
+    "C2": {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    "D6": {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "skip",
+      "failures": [],
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    "I4": {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/checking-parameter-values: Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:481: [medium] cpp/fprime/global-mutable-variable: Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
+        "Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/WasmSequencer/WasmSequencerController.cpp:337: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/WasmSequencer/WasmSequencerController.cpp:375: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
+        "Svc/WasmSequencer/WasmSequencerHelpers.cpp:443: [medium] cpp/fprime/unchecked-array-index: Index n is not checked against the array bounds before this access."
+      ],
+      "detail": "18 finding(s) in module; threshold medium"
+    },
+    "I2": {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    "U5": {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "status": "pass"
+    },
+    "U4": {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    "C1": {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)]",
+      "status": "pass"
+    },
+    "U1": {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    "C3": {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
+    "SDD": {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier platinum"
+    }
+  },
+  "codeql": {
+    "ran": true,
+    "tool": "clang-tidy",
+    "reason": "",
+    "rules_run": [
+      "cpp/fprime/assert-on-untrusted-input",
+      "cpp/fprime/checking-parameter-values",
+      "cpp/fprime/command-response",
+      "cpp/fprime/compound-statements",
+      "cpp/fprime/define-constant",
+      "cpp/fprime/division-guard",
+      "cpp/fprime/float-division-guard",
+      "cpp/fprime/float-equality",
+      "cpp/fprime/float-loop-control",
+      "cpp/fprime/float-narrowing",
+      "cpp/fprime/for-header-flow-control",
+      "cpp/fprime/global-mutable-variable",
+      "cpp/fprime/incomplete-code",
+      "cpp/fprime/internal-port-invoke",
+      "cpp/fprime/isr-complexity",
+      "cpp/fprime/jpl-c/basic-int-types",
+      "cpp/fprime/jpl-c/checking-return-values",
+      "cpp/fprime/jpl-c/loop-bounds",
+      "cpp/fprime/jpl-c/multiple-stmts-per-line",
+      "cpp/fprime/jpl-c/multiple-var-decls-per-line",
+      "cpp/fprime/jpl-c/no-boolean-side-effects",
+      "cpp/fprime/jpl-c/non-const-function-pointer",
+      "cpp/fprime/jpl-c/preprocessor-use-ifdef",
+      "cpp/fprime/jpl-c/use-of-assertions-constant",
+      "cpp/fprime/jpl-c/use-of-assertions-density",
+      "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+      "cpp/fprime/jpl-c/use-of-assertions-side-effect",
+      "cpp/fprime/magic-numbers",
+      "cpp/fprime/no-blocking-in-isr",
+      "cpp/fprime/no-blocking-in-sched-handler",
+      "cpp/fprime/no-file-access-in-critical",
+      "cpp/fprime/no-float-in-isr",
+      "cpp/fprime/no-function-decl-in-function",
+      "cpp/fprime/no-printf",
+      "cpp/fprime/public-data-member",
+      "cpp/fprime/signed-overflow",
+      "cpp/fprime/suppression-format",
+      "cpp/fprime/switch-case-fallthrough",
+      "cpp/fprime/switch-default",
+      "cpp/fprime/unchecked-array-index",
+      "cpp/fprime/unguarded-unsigned-subtraction",
+      "cpp/fprime/uninitialized-member",
+      "cpp/fprime/unthrottled-cyclic-event",
+      "cpp/fprime/validation-failure-return",
+      "cpp/uninitialized-local"
+    ],
+    "autocode_findings": 511,
+    "findings": {
+      "cpp/fprime/checking-parameter-values": [
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 98,
+          "message": "Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/define-constant": [
+        {
+          "rule": "cpp/fprime/define-constant",
+          "file": "Svc/WasmSequencer/spacewasm_include/spacewasm.h",
+          "line": 31,
+          "message": "Numeric constant CustomSection_MAX_NAME_LENGTH is defined with #define; use a typed constant.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/global-mutable-variable": [
+        {
+          "rule": "cpp/fprime/global-mutable-variable",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 481,
+          "message": "Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/basic-int-types": [
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Svc/WasmSequencer/WasmSequencerInterpreter.cpp",
+          "line": 46,
+          "message": "fuel uses the basic integral type unsigned long rather than a typedef with size and signedness.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/loop-bounds": [
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/WasmSequencer/WasmSequencerInterpreter.cpp",
+          "line": 709,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/no-boolean-side-effects": [
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
+          "line": 337,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
+          "line": 375,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/non-const-function-pointer": [
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/WasmSequencer/WasmSequencerHost.cpp",
+          "line": 91,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/use-of-assertions-density": [
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencer.cpp",
+          "line": 164,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
+          "line": 292,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
+          "line": 373,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
+          "line": 548,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 66,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 350,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 407,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/WasmSequencer/WasmSequencerInterpreter.cpp",
+          "line": 415,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/signed-overflow": [
+        {
+          "rule": "cpp/fprime/signed-overflow",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 98,
+          "message": "Signed long - may overflow; its operands are not range-checked beforehand.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/unchecked-array-index": [
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
+          "line": 443,
+          "message": "Index n is not checked against the array bounds before this access.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/unthrottled-cyclic-event": [],
+      "cpp/fprime/switch-default": [],
+      "cpp/fprime/switch-case-fallthrough": [],
+      "cpp/fprime/public-data-member": [],
+      "cpp/fprime/float-equality": [],
+      "cpp/fprime/float-narrowing": [],
+      "cpp/fprime/float-loop-control": [],
+      "cpp/fprime/uninitialized-member": [],
+      "cpp/uninitialized-local": [],
+      "cpp/fprime/command-response": [],
+      "cpp/fprime/validation-failure-return": [],
+      "cpp/fprime/internal-port-invoke": [],
+      "cpp/fprime/assert-on-untrusted-input": [],
+      "cpp/fprime/no-float-in-isr": [],
+      "cpp/fprime/isr-complexity": [],
+      "cpp/fprime/no-blocking-in-isr": [],
+      "cpp/fprime/no-blocking-in-sched-handler": [],
+      "cpp/fprime/no-file-access-in-critical": [],
+      "cpp/fprime/compound-statements": [],
+      "cpp/fprime/division-guard": [],
+      "cpp/fprime/float-division-guard": [],
+      "cpp/fprime/no-function-decl-in-function": [],
+      "cpp/fprime/for-header-flow-control": [],
+      "cpp/fprime/jpl-c/checking-return-values": [],
+      "cpp/fprime/magic-numbers": [],
+      "cpp/fprime/no-printf": [],
+      "cpp/fprime/incomplete-code": []
+    },
+    "suppressed": {}
+  }
+}

@@ -1,19 +1,24 @@
 {
   "schema": 1,
   "artifact": "sdd",
-  "generated_at": "2026-12-15T21:10:26Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "tier": "platinum",
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "tier": "silver",
   "has_sdd": true,
   "sections": 21,
-  "filled_sections": 14,
-  "prose_words": 914,
+  "filled_sections": 21,
   "placeholder_hits": 0,
-  "table_kinds": [
-    "ports"
-  ],
+  "table_kinds": [],
   "declared_kinds": [],
+  "missing": [
+    "design section",
+    "ground interface section",
+    "example uses section",
+    "idiosyncrasies section",
+    "tests section",
+    "idiosyncrasies table"
+  ],
   "rendered_url": "https://fprime.jpl.nasa.gov/devel/Os/Generic/Types/docs/sdd/",
   "doxygen": []
 }

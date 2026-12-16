@@ -1,0 +1,3381 @@
+{
+  "schema_version": 2,
+  "tool": {
+    "name": "fprime-auto-checklist",
+    "version": "0.3.2"
+  },
+  "checklist_version": "1.2.0",
+  "module": "Svc/Ccsds/CfdpManager",
+  "component": "CfdpManager",
+  "project": "/home/runner/work/fprime/fprime",
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "fingerprints": {
+    "1": "425682d094ec",
+    "2": "f8713cbb49ed",
+    "3": "4e1e5f4ae38c",
+    "4": "19de7ff9bd69",
+    "5": "050a700f68a2"
+  },
+  "stage": null,
+  "evidence": [
+    {
+      "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "leak",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "push",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885682770",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "coverage",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "line coverage 93.14% (threshold 80.00%)",
+      "sha": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "coverage-update",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49885917130",
+        "workflow": "Coverage Update"
+      },
+      "percent": 93.14
+    }
+  ],
+  "summary": {
+    "YES": 47,
+    "NO": 18,
+    "N/A": 6,
+    "REVIEW": 0,
+    "UNCHECKED": 2
+  },
+  "items": [
+    {
+      "id": "1.1",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD that define the component's expected operational behaviors?",
+      "status": "YES",
+      "notes": [],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.2",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD that define input data expected to be received and handled by the component?",
+      "status": "YES",
+      "notes": [],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.3",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD that define output data expected to be produced by the component?",
+      "status": "YES",
+      "notes": [],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.4",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD for all relevant memory usage constraints for the component?",
+      "status": "NO",
+      "notes": [
+        "CFDP-001..017 (sdd.md:54-70) bound no transaction, chunk or PDU buffer memory; pool sizes are design text only (sdd.md:161, Resource Pool Configuration). Tracked in lestarch-autobot/fprime#511."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.5",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component?",
+      "status": "N/A",
+      "notes": [
+        "No hardware port or driver in the FPP model (CfdpManager.fpp: Fw.BufferSend, Fw.BufferGet, Svc.Ping, Svc.SendFileRequest, Svc.SendFileComplete; files go through Os::File); no Drv port type is used."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.6",
+      "section": "1",
+      "text": "Do requirements exist in the component SDD for all relevant runtime performance constraints for the component?",
+      "status": "NO",
+      "notes": [
+        "CFDP-015 (sdd.md:68) fixes the 1 Hz timer cycle but no requirement bounds work per cycle or PDU throughput; throttling is design text (sdd.md:276-296). Tracked in lestarch-autobot/fprime#511."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
+      ]
+    },
+    {
+      "id": "1.7",
+      "section": "1",
+      "text": "Does every requirement specify a verification method?",
+      "status": "YES",
+      "notes": [
+        "R8 pass (17 requirement(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "R8 pass (17 requirement(s) checked)"
+      ]
+    },
+    {
+      "id": "1.8",
+      "section": "1",
+      "text": "Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes.",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ]
+    },
+    {
+      "id": "2.1",
+      "section": "2",
+      "text": "Is the high level component functionality documented/described in the SDD?",
+      "status": "YES",
+      "notes": [
+        "SDD pass (tier gold)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "SDD pass (tier gold)"
+      ]
+    },
+    {
+      "id": "2.2",
+      "section": "2",
+      "text": "Is the component block diagram documented in the SDD and consistent with the FPP model?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ]
+    },
+    {
+      "id": "2.3",
+      "section": "2",
+      "text": "Is the component port table documented in the SDD and consistent with the FPP model?",
+      "status": "YES",
+      "notes": [
+        "D7 pass (11 port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D7 pass (11 port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.4",
+      "section": "2",
+      "text": "Are the component input port behaviors described in the SDD?",
+      "status": "YES",
+      "notes": [
+        "D10 pass (5 input port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D10 pass (5 input port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.5",
+      "section": "2",
+      "text": "Are the component input port handlers defined?",
+      "status": "YES",
+      "notes": [
+        "D1 pass (5 input port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D1 pass (5 input port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.6",
+      "section": "2",
+      "text": "Are the component command handlers defined?",
+      "status": "YES",
+      "notes": [
+        "D2 pass (9 command(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D2 pass (9 command(s) checked)"
+      ]
+    },
+    {
+      "id": "2.7",
+      "section": "2",
+      "text": "Are the component sequence diagrams documented?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ]
+    },
+    {
+      "id": "2.8",
+      "section": "2",
+      "text": "Are component state machines and use-cases described in the SDD?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ]
+    },
+    {
+      "id": "2.9",
+      "section": "2",
+      "text": "Are the state machine actions defined?",
+      "status": "N/A",
+      "notes": [
+        "D3: no state machines declared"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "N/A",
+      "tool_notes": [
+        "D3: no state machines declared"
+      ]
+    },
+    {
+      "id": "2.10",
+      "section": "2",
+      "text": "Are component commands, telemetry, events and parameters documented in the SDD (and consistent with the FPP model)?",
+      "status": "YES",
+      "notes": [
+        "D8 pass (114 dictionary item(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D8 pass (114 dictionary item(s) checked)"
+      ]
+    },
+    {
+      "id": "2.11",
+      "section": "2",
+      "text": "Are component data products documented and consistent with the FPP model?",
+      "status": "YES",
+      "notes": [
+        "D8 pass (114 dictionary item(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D8 pass (114 dictionary item(s) checked)"
+      ]
+    },
+    {
+      "id": "2.12",
+      "section": "2",
+      "text": "Are all data product containers assigned a default priority?",
+      "status": "N/A",
+      "notes": [
+        "D4: no data product containers declared"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "N/A",
+      "tool_notes": [
+        "D4: no data product containers declared"
+      ]
+    },
+    {
+      "id": "2.13",
+      "section": "2",
+      "text": "Does each component port in the FPP model have a known/planned use-case?",
+      "status": "YES",
+      "notes": [
+        "R6 pass (11 port(s) traced against 17 requirement(s); 11 covered by companion/SDD evidence)",
+        "D10 pass (5 input port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "R6 pass (11 port(s) traced against 17 requirement(s); 11 covered by companion/SDD evidence)",
+        "D10 pass (5 input port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.14",
+      "section": "2",
+      "text": "Are port directions and types as expected?",
+      "status": "YES",
+      "notes": [
+        "D7 pass (11 port(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D7 pass (11 port(s) checked)"
+      ]
+    },
+    {
+      "id": "2.15",
+      "section": "2",
+      "text": "Is the component type as expected (passive, queued or active)?",
+      "status": "YES",
+      "notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
+      ]
+    },
+    {
+      "id": "2.16",
+      "section": "2",
+      "text": "Are all the component requirements mapped to design description and/or artifacts?",
+      "status": "YES",
+      "notes": [
+        "D5 pass (17 requirement(s) checked)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D5 pass (17 requirement(s) checked)"
+      ]
+    },
+    {
+      "id": "2.17",
+      "section": "2",
+      "text": "Does the component FPP compile and generate auto-code?",
+      "status": "UNCHECKED",
+      "notes": [
+        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "UNCHECKED",
+      "tool_notes": [
+        "D6 not run: no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+      ]
+    },
+    {
+      "id": "3.1",
+      "section": "3",
+      "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
+      "status": "NO",
+      "notes": [
+        "I1: dependency 'Fw/Buffer' (from #include \"Fw/Buffer/Buffer.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Buffer)",
+        "I1: dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
+        "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "I1: dependency 'Os' (from #include \"Os/QueueString.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "I1: dependency 'Fw/Buffer' (from #include \"Fw/Buffer/Buffer.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Buffer)",
+        "I1: dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
+        "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "I1: dependency 'Os' (from #include \"Os/QueueString.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
+      ]
+    },
+    {
+      "id": "3.2",
+      "section": "3",
+      "text": "Does the component compile without warnings for all required targets?",
+      "status": "YES",
+      "notes": [
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ]
+    },
+    {
+      "id": "3.3",
+      "section": "3",
+      "text": "Are all loops properly terminated/bounded?",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Channel.cpp:799 The loop counter num_ts is not always incremented in the loop body.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Channel.cpp:911 This loop does not have a fixed bound.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Chunk.cpp:199 The loop counter count is not always decremented in the loop body.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:135 This loop does not have a fixed bound.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:510 This loop does not have a fixed bound.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:527 This loop does not have a fixed bound.",
+        "... 5 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Channel.cpp:799 The loop counter num_ts is not always incremented in the loop body.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Channel.cpp:911 This loop does not have a fixed bound.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Chunk.cpp:199 The loop counter count is not always decremented in the loop body.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:135 This loop does not have a fixed bound.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:510 This loop does not have a fixed bound.",
+        "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:527 This loop does not have a fixed bound.",
+        "... 5 more"
+      ]
+    },
+    {
+      "id": "3.4",
+      "section": "3",
+      "text": "Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
+      ]
+    },
+    {
+      "id": "3.5",
+      "section": "3",
+      "text": "Do all switch statements have a break after each case and terminate with a default case?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/switch-default` 0 findings",
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/switch-default` 0 findings",
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ]
+    },
+    {
+      "id": "3.6",
+      "section": "3",
+      "text": "Verify all non-empty case statements that fall through to the following case statement are explicitly commented as such",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/switch-case-fallthrough` 0 findings"
+      ]
+    },
+    {
+      "id": "3.7",
+      "section": "3",
+      "text": "Are all variables locally defined unless global or specific visibility is required?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/global-mutable-variable` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/global-mutable-variable` 0 findings"
+      ]
+    },
+    {
+      "id": "3.8",
+      "section": "3",
+      "text": "Are all class members defined appropriately using private, public and protected keywords?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/public-data-member` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/public-data-member` 0 findings"
+      ]
+    },
+    {
+      "id": "3.9",
+      "section": "3",
+      "text": "Verify that no floating point expressions are tested for equality/inequality",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/float-equality` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/float-equality` 0 findings"
+      ]
+    },
+    {
+      "id": "3.10",
+      "section": "3",
+      "text": "Is the precision of floating point numbers sufficient to ensure accuracy and floating-point equivalence is evaluated with margin (i.e. safe floating-point usage), and is not used in a loop control?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/float-narrowing` 0 findings",
+        "`cpp/fprime/float-loop-control` 0 findings",
+        "`cpp/fprime/float-equality` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/float-narrowing` 0 findings",
+        "`cpp/fprime/float-loop-control` 0 findings",
+        "`cpp/fprime/float-equality` 0 findings"
+      ]
+    },
+    {
+      "id": "3.11",
+      "section": "3",
+      "text": "Are all variables initialized before use?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/uninitialized-member` 0 findings",
+        "`cpp/uninitialized-local` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/uninitialized-member` 0 findings",
+        "`cpp/uninitialized-local` 0 findings"
+      ]
+    },
+    {
+      "id": "3.12",
+      "section": "3",
+      "text": "Are the priorities of all data products produced by the component configurable via command(s) or parameter(s)?",
+      "status": "N/A",
+      "notes": [
+        "I3: no data product containers declared"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "N/A",
+      "tool_notes": [
+        "I3: no data product containers declared"
+      ]
+    },
+    {
+      "id": "3.13",
+      "section": "3",
+      "text": "Are all commands acknowledged with success/failure?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/command-response` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/command-response` 0 findings"
+      ]
+    },
+    {
+      "id": "3.14",
+      "section": "3",
+      "text": "Do all validation failure cases for port and command handlers include a return statement to avoid unintended code execution beyond validation failures?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/validation-failure-return` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/validation-failure-return` 0 findings"
+      ]
+    },
+    {
+      "id": "3.15",
+      "section": "3",
+      "text": "Are all internal port interfaces invoked via the auto-coded internal port invoke() function?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/internal-port-invoke` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/internal-port-invoke` 0 findings"
+      ]
+    },
+    {
+      "id": "3.16",
+      "section": "3",
+      "text": "All pointer arguments to functions are checked to be not nullptr using FW_ASSERT",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:527 Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:528 Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:636 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:639 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:640 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:649 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "... 62 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:527 Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:528 Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:636 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:639 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:640 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:649 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "... 62 more"
+      ]
+    },
+    {
+      "id": "3.17",
+      "section": "3",
+      "text": "Assumptions on software state are validated using FW_ASSERT.",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:206 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:245 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:368 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:385 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:489 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:509 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "... 21 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:206 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:245 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:368 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:385 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:489 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:509 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+        "... 21 more"
+      ]
+    },
+    {
+      "id": "3.18",
+      "section": "3",
+      "text": "Assertions shall not be used to validate state that could be dependent on hardware or user input.",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/assert-on-untrusted-input` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/assert-on-untrusted-input` 0 findings"
+      ]
+    },
+    {
+      "id": "3.19",
+      "section": "3",
+      "text": "Verify all ISR code is free of floating point operations",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-float-in-isr` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-float-in-isr` 0 findings"
+      ]
+    },
+    {
+      "id": "3.20",
+      "section": "3",
+      "text": "Has the ISR code been optimized to minimize length/execution time?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/isr-complexity` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/isr-complexity` 0 findings"
+      ]
+    },
+    {
+      "id": "3.21",
+      "section": "3",
+      "text": "Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger.",
+      "status": "N/A",
+      "notes": [
+        "No ISR-named function and no interrupt enable or mask operation in the component .cpp/.hpp/.fpp sources (case-insensitive grep for isr, interrupt, irq on this branch returned nothing)."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-1: ISR state before enable (3.21): for every ISR-named function (*_isr, *interrupt_handler*, *_irq*) find the code that enables its interrupt; every variable the ISR reads or writes must be assigned on a path that completes before that enable call."
+      ]
+    },
+    {
+      "id": "3.22",
+      "section": "3",
+      "text": "Verify there are no blocking operations in ISRs",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-blocking-in-isr` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-blocking-in-isr` 0 findings"
+      ]
+    },
+    {
+      "id": "3.23",
+      "section": "3",
+      "text": "Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed.",
+      "status": "N/A",
+      "notes": [
+        "No ISR-named function and no interrupt enable or mask operation in the component .cpp/.hpp/.fpp sources (case-insensitive grep for isr, interrupt, irq on this branch returned nothing)."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-2: Interrupt enables cleared at init (3.23): in the constructor/init/configure/preamble, interrupt-enable bits must be explicitly cleared or masked before peripheral configuration, not assumed clear from reset."
+      ]
+    },
+    {
+      "id": "3.24",
+      "section": "3",
+      "text": "Are RateGroup schedule calls non-blocking?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
+      ]
+    },
+    {
+      "id": "3.25",
+      "section": "3",
+      "text": "Verify no synchronous file access is done within a critical region (e.g. SchedIn)",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-file-access-in-critical` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-file-access-in-critical` 0 findings"
+      ]
+    },
+    {
+      "id": "3.26",
+      "section": "3",
+      "text": "Verify that all loops and if/else statements are compound statements (i.e. always use brackets {})",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/compound-statements` Svc/Ccsds/CfdpManager/Utils.cpp:52 The body of this else clause is not a compound statement (missing braces)."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/compound-statements` Svc/Ccsds/CfdpManager/Utils.cpp:52 The body of this else clause is not a compound statement (missing braces)."
+      ]
+    },
+    {
+      "id": "3.27",
+      "section": "3",
+      "text": "Verify that all divisions first check for small numbers (including zero)",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/division-guard` 0 findings",
+        "`cpp/fprime/float-division-guard` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/division-guard` 0 findings",
+        "`cpp/fprime/float-division-guard` 0 findings"
+      ]
+    },
+    {
+      "id": "3.28",
+      "section": "3",
+      "text": "Verify all array accesses are checked to be within array index bounds",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:145 Index m_channelId is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:146 Index m_channelId is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:448 Index q_index is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:537 Index q_index is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:576 Index q_index is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/TransactionTx.cpp:856 Index sub_state is not checked against the array bounds before this access.",
+        "... 68 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:145 Index m_channelId is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:146 Index m_channelId is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:448 Index q_index is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:537 Index q_index is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/Channel.cpp:576 Index q_index is not checked against the array bounds before this access.",
+        "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/TransactionTx.cpp:856 Index sub_state is not checked against the array bounds before this access.",
+        "... 68 more"
+      ]
+    },
+    {
+      "id": "3.29",
+      "section": "3",
+      "text": "Verify there are no function declarations within a function.",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-function-decl-in-function` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-function-decl-in-function` 0 findings"
+      ]
+    },
+    {
+      "id": "3.30",
+      "section": "3",
+      "text": "Verify that the three expressions in all for statements only concern flow control",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/for-header-flow-control` Svc/Ccsds/CfdpManager/Channel.cpp:182 This for-statement header expression modifies the non-loop-control variable cw."
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/for-header-flow-control` Svc/Ccsds/CfdpManager/Channel.cpp:182 This for-statement header expression modifies the non-loop-control variable cw."
+      ]
+    },
+    {
+      "id": "3.31",
+      "section": "3",
+      "text": "Verify that there are no dependencies on signed integer overflow behavior",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/signed-overflow` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/signed-overflow` 0 findings"
+      ]
+    },
+    {
+      "id": "3.32",
+      "section": "3",
+      "text": "Verify return values are used or voided otherwise.",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:60 The return value of non-void function memset is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:167 The return value of non-void function memmove is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:169 The return value of non-void function memcpy is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:179 The return value of non-void function memmove is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:188 The return value of non-void function memmove is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Engine.cpp:256 The return value of non-void function appendTlv is not checked.",
+        "... 31 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:60 The return value of non-void function memset is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:167 The return value of non-void function memmove is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:169 The return value of non-void function memcpy is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:179 The return value of non-void function memmove is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Chunk.cpp:188 The return value of non-void function memmove is not checked.",
+        "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Engine.cpp:256 The return value of non-void function appendTlv is not checked.",
+        "... 31 more"
+      ]
+    },
+    {
+      "id": "3.33",
+      "section": "3",
+      "text": "Verify units are incorporated into variable name, where applicable",
+      "status": "NO",
+      "notes": [
+        "Durations in seconds without a unit in the name: timerDuration (Timer.hpp:42, Timer.cpp:25, Engine.cpp:111) and interval (CfdpManager.cpp:571, CfdpManager.hpp:429). FPP interval (Commands.fppi:30) and ack_timer, inactivity_timer (Types/Types.fpp:82-83) carry it in the annotation."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-3: Units in names (3.33): every variable, member, parameter, telemetry channel and command argument carrying a physical quantity (time, distance, angle, rate, temperature, voltage, current) must encode its unit in the name (timeoutMs, angleRad) or state it in an FPP annotation. 'ticks' is a unit (timeoutTicks, or an annotation saying the value is in ticks). Sizes, lengths and offsets are assumed to be in bytes and need no unit; only one that is not in bytes (words, bits, records) must say so."
+      ]
+    },
+    {
+      "id": "3.34",
+      "section": "3",
+      "text": "Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant.",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp:124 Magic number 6; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp:181 Magic number 6; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/PduHeader.cpp:126 Magic number 5; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/PduHeader.cpp:189 Magic number 5; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/define-constant` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp:124 Magic number 6; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp:181 Magic number 6; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/PduHeader.cpp:126 Magic number 5; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/PduHeader.cpp:189 Magic number 5; consider a named constant (enum, static constexpr, or #define).",
+        "`cpp/fprime/define-constant` 0 findings"
+      ]
+    },
+    {
+      "id": "3.35",
+      "section": "3",
+      "text": "Verify no use of printf",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/no-printf` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/no-printf` 0 findings"
+      ]
+    },
+    {
+      "id": "3.36",
+      "section": "3",
+      "text": "Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)?",
+      "status": "YES",
+      "notes": [
+        "`cpp/fprime/jpl-c/basic-int-types` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "`cpp/fprime/jpl-c/basic-int-types` 0 findings"
+      ]
+    },
+    {
+      "id": "3.37",
+      "section": "3",
+      "text": "Does the component pass static analysis?",
+      "status": "NO",
+      "notes": [
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:527: [medium] cpp/fprime/checking-parameter-values: Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:528: [medium] cpp/fprime/checking-parameter-values: Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:636: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:639: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:640: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:649: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "... 150 more"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:527: [medium] cpp/fprime/checking-parameter-values: Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:528: [medium] cpp/fprime/checking-parameter-values: Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:636: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:639: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:640: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "I4: Svc/Ccsds/CfdpManager/Channel.cpp:649: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "... 150 more"
+      ]
+    },
+    {
+      "id": "3.38",
+      "section": "3",
+      "text": "Does the implementation address all component requirements and remains consistent with the documented design?",
+      "status": "YES",
+      "notes": [],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-4: Implementation matches requirements and design (3.38): for each requirement row locate the handler(s) that satisfy it and confirm the behaviour including each error path the SDD describes; report requirements with no implementing code and handler behaviour the SDD does not describe."
+      ]
+    },
+    {
+      "id": "4.1",
+      "section": "4",
+      "text": "Have all test output/results been published?",
+      "status": "YES",
+      "notes": [
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ]
+    },
+    {
+      "id": "4.2",
+      "section": "4",
+      "text": "Are all component unit test source dependencies listed in the CMakeLists.txt file for the component?",
+      "status": "NO",
+      "notes": [
+        "U3: unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "U3: unit-test dependency 'Os' (from #include \"Os/File.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "U3: unit-test dependency 'TestUtils' (from #include \"TestUtils/RuleBasedTesting.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "U3: unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "U3: unit-test dependency 'Os' (from #include \"Os/File.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "U3: unit-test dependency 'TestUtils' (from #include \"TestUtils/RuleBasedTesting.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+      ]
+    },
+    {
+      "id": "4.3",
+      "section": "4",
+      "text": "Have input data ranges been tested for boundary conditions?",
+      "status": "NO",
+      "notes": [
+        "MaxFilePathSize (Channel.cpp:822-826, Engine.cpp:437): past tested (testRxDestPath TOO_LONG CfdpManagerEventTests.cpp:341-350; testPlaybackDirEntrySourcePathTooLong :3833), but no test accepts a path of exactly MaxFilePathSize. channelId >= NumChannels (CfdpManager.cpp:116) past at CfdpManagerCommandTests.cpp:428; pollId (CfdpManager.cpp:563) past at Rules/Cfdp.cpp:178. Test bodies read: partially (14k lines, targeted by bound)."
+      ],
+      "commit": "d9a99225831d",
+      "kind": "review",
+      "tool_status": "REVIEW",
+      "tool_notes": [
+        "CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it."
+      ]
+    },
+    {
+      "id": "4.4",
+      "section": "4",
+      "text": "Do the unit tests pass a memory leak check?",
+      "status": "YES",
+      "notes": [
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)])"
+      ]
+    },
+    {
+      "id": "4.5",
+      "section": "4",
+      "text": "Is there sufficient code coverage?",
+      "status": "YES",
+      "notes": [
+        "U5 pass (CI: line coverage 93.14% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)])"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "U5 pass (CI: line coverage 93.14% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)])"
+      ]
+    },
+    {
+      "id": "5.1",
+      "section": "5",
+      "text": "Verify no TBDs, TODOs or printfs in the code (no incomplete code).",
+      "status": "NO",
+      "notes": [
+        "`cpp/fprime/incomplete-code` Svc/Ccsds/CfdpManager/TransactionRx.cpp:601 Comment contains the incomplete-code marker TODO.",
+        "`cpp/fprime/no-printf` 0 findings"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "`cpp/fprime/incomplete-code` Svc/Ccsds/CfdpManager/TransactionRx.cpp:601 Comment contains the incomplete-code marker TODO.",
+        "`cpp/fprime/no-printf` 0 findings"
+      ]
+    },
+    {
+      "id": "5.2",
+      "section": "5",
+      "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
+      "status": "UNCHECKED",
+      "notes": [
+        "C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "UNCHECKED",
+      "tool_notes": [
+        "C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component"
+      ]
+    },
+    {
+      "id": "5.3",
+      "section": "5",
+      "text": "Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes.",
+      "status": "NO",
+      "notes": [
+        "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
+        "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
+        "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ]
+    },
+    {
+      "id": "5.4",
+      "section": "5",
+      "text": "Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies.",
+      "status": "YES",
+      "notes": [
+        "D7 pass (11 port(s) checked)",
+        "D8 pass (114 dictionary item(s) checked)",
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))",
+        "SDD pass (tier gold)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "YES",
+      "tool_notes": [
+        "D7 pass (11 port(s) checked)",
+        "D8 pass (114 dictionary item(s) checked)",
+        "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))",
+        "SDD pass (tier gold)"
+      ]
+    },
+    {
+      "id": "5.5",
+      "section": "5",
+      "text": "Validate that CI passes.",
+      "status": "NO",
+      "notes": [
+        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+      "kind": "tool",
+      "tool_status": "NO",
+      "tool_notes": [
+        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+      ]
+    }
+  ],
+  "queue": [],
+  "checks": {
+    "R1": {
+      "id": "R1",
+      "name": "Requirement per command",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "command 'SendFile' has no requirement referencing it (add a requirement mentioning 'SendFile')",
+        "command 'PollDirectory' has no requirement referencing it (add a requirement mentioning 'PollDirectory')",
+        "command 'StopPollDirectory' has no requirement referencing it (add a requirement mentioning 'StopPollDirectory')",
+        "command 'SetChannelFlow' has no requirement referencing it (add a requirement mentioning 'SetChannelFlow')",
+        "command 'SuspendResumeTransaction' has no requirement referencing it (add a requirement mentioning 'SuspendResumeTransaction')",
+        "command 'CancelTransaction' has no requirement referencing it (add a requirement mentioning 'CancelTransaction')",
+        "command 'AbandonTransaction' has no requirement referencing it (add a requirement mentioning 'AbandonTransaction')",
+        "command 'ResetCounters' has no requirement referencing it (add a requirement mentioning 'ResetCounters')"
+      ],
+      "detail": "9 command(s) traced against 17 requirement(s)"
+    },
+    "R2": {
+      "id": "R2",
+      "name": "Requirement per telemetry channel",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "telemetry channel 'ChannelTelemetry' has no requirement referencing it (add a requirement mentioning 'ChannelTelemetry')",
+        "telemetry channel 'PRM_LOCAL_EID' has no requirement referencing it (add a requirement mentioning 'PRM_LOCAL_EID')",
+        "telemetry channel 'PRM_OUTGOING_FILE_CHUNK_SIZE' has no requirement referencing it (add a requirement mentioning 'PRM_OUTGOING_FILE_CHUNK_SIZE')",
+        "telemetry channel 'PRM_RX_CRC_CALC_BYTES_PER_CYCLE' has no requirement referencing it (add a requirement mentioning 'PRM_RX_CRC_CALC_BYTES_PER_CYCLE')",
+        "telemetry channel 'PRM_POST_INACTIVITY_SEND_RETRIES' has no requirement referencing it (add a requirement mentioning 'PRM_POST_INACTIVITY_SEND_RETRIES')",
+        "telemetry channel 'PRM_FILE_IN_DEFAULT_CHANNEL' has no requirement referencing it (add a requirement mentioning 'PRM_FILE_IN_DEFAULT_CHANNEL')",
+        "telemetry channel 'PRM_FILE_IN_DEFAULT_DEST_ENTITY_ID' has no requirement referencing it (add a requirement mentioning 'PRM_FILE_IN_DEFAULT_DEST_ENTITY_ID')",
+        "telemetry channel 'PRM_FILE_IN_DEFAULT_CLASS' has no requirement referencing it (add a requirement mentioning 'PRM_FILE_IN_DEFAULT_CLASS')",
+        "telemetry channel 'PRM_FILE_IN_DEFAULT_KEEP' has no requirement referencing it (add a requirement mentioning 'PRM_FILE_IN_DEFAULT_KEEP')",
+        "telemetry channel 'PRM_FILE_IN_DEFAULT_PRIORITY' has no requirement referencing it (add a requirement mentioning 'PRM_FILE_IN_DEFAULT_PRIORITY')",
+        "telemetry channel 'PRM_CHANNEL_CONFIG' has no requirement referencing it (add a requirement mentioning 'PRM_CHANNEL_CONFIG')"
+      ],
+      "detail": "11 telemetry channel(s) traced against 17 requirement(s)"
+    },
+    "R3": {
+      "id": "R3",
+      "name": "Requirement per event",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "event 'BuffersExhausted' has no requirement referencing it (add a requirement mentioning 'BuffersExhausted')",
+        "event 'InvalidChannel' has no requirement referencing it (add a requirement mentioning 'InvalidChannel')",
+        "event 'TxFileQueued' has no requirement referencing it (add a requirement mentioning 'TxFileQueued')",
+        "event 'UnsupportedSendFileArguments' has no requirement referencing it (add a requirement mentioning 'UnsupportedSendFileArguments')",
+        "event 'SendFileInitiateFail' has no requirement referencing it (add a requirement mentioning 'SendFileInitiateFail')",
+        "event 'PlaybackInitiated' has no requirement referencing it (add a requirement mentioning 'PlaybackInitiated')",
+        "event 'PollDirInitiated' has no requirement referencing it (add a requirement mentioning 'PollDirInitiated')",
+        "event 'PollDirStopped' has no requirement referencing it (add a requirement mentioning 'PollDirStopped')",
+        "event 'PollDirBusy' has no requirement referencing it (add a requirement mentioning 'PollDirBusy')",
+        "event 'PollDirNotActive' has no requirement referencing it (add a requirement mentioning 'PollDirNotActive')",
+        "event 'SetFlowState' has no requirement referencing it (add a requirement mentioning 'SetFlowState')",
+        "event 'InvalidChannelPoll' has no requirement referencing it (add a requirement mentioning 'InvalidChannelPoll')",
+        "event 'InvalidPollInterval' has no requirement referencing it (add a requirement mentioning 'InvalidPollInterval')",
+        "event 'FailKeepFileMove' has no requirement referencing it (add a requirement mentioning 'FailKeepFileMove')",
+        "event 'FailPollFileMove' has no requirement referencing it (add a requirement mentioning 'FailPollFileMove')",
+        "event 'FailPduHeaderDeserialization' has no requirement referencing it (add a requirement mentioning 'FailPduHeaderDeserialization')",
+        "event 'FailPduSerialization' has no requirement referencing it (add a requirement mentioning 'FailPduSerialization')",
+        "event 'FailMetadataPduDeserialization' has no requirement referencing it (add a requirement mentioning 'FailMetadataPduDeserialization')",
+        "event 'FailFileDataPduDeserialization' has no requirement referencing it (add a requirement mentioning 'FailFileDataPduDeserialization')",
+        "event 'FailEofPduDeserialization' has no requirement referencing it (add a requirement mentioning 'FailEofPduDeserialization')",
+        "event 'FailAckPduDeserialization' has no requirement referencing it (add a requirement mentioning 'FailAckPduDeserialization')",
+        "event 'FailFinPduDeserialization' has no requirement referencing it (add a requirement mentioning 'FailFinPduDeserialization')",
+        "event 'FailNakPduDeserialization' has no requirement referencing it (add a requirement mentioning 'FailNakPduDeserialization')",
+        "event 'RxAckLimitReached' has no requirement referencing it (add a requirement mentioning 'RxAckLimitReached')",
+        "event 'RxTempFileCreated' has no requirement referencing it (add a requirement mentioning 'RxTempFileCreated')",
+        "event 'RxFileCreateFailed' has no requirement referencing it (add a requirement mentioning 'RxFileCreateFailed')",
+        "event 'RxDestPathRejected' has no requirement referencing it (add a requirement mentioning 'RxDestPathRejected')",
+        "event 'RxCrcMismatch' has no requirement referencing it (add a requirement mentioning 'RxCrcMismatch')",
+        "event 'RxNakLimitReached' has no requirement referencing it (add a requirement mentioning 'RxNakLimitReached')",
+        "event 'RxSeekFailed' has no requirement referencing it (add a requirement mentioning 'RxSeekFailed')",
+        "event 'RxWriteFailed' has no requirement referencing it (add a requirement mentioning 'RxWriteFailed')",
+        "event 'RxFileDataOutOfBounds' has no requirement referencing it (add a requirement mentioning 'RxFileDataOutOfBounds')",
+        "event 'RxFileSizeMismatch' has no requirement referencing it (add a requirement mentioning 'RxFileSizeMismatch')",
+        "event 'RxEofCancelReceived' has no requirement referencing it (add a requirement mentioning 'RxEofCancelReceived')",
+        "event 'RxEofWithError' has no requirement referencing it (add a requirement mentioning 'RxEofWithError')",
+        "event 'RxSeekCrcFailed' has no requirement referencing it (add a requirement mentioning 'RxSeekCrcFailed')",
+        "event 'RxReadCrcFailed' has no requirement referencing it (add a requirement mentioning 'RxReadCrcFailed')",
+        "event 'RxEofMdSizeMismatch' has no requirement referencing it (add a requirement mentioning 'RxEofMdSizeMismatch')",
+        "event 'RxFileTooLarge' has no requirement referencing it (add a requirement mentioning 'RxFileTooLarge')",
+        "event 'RxDataPastMdSize' has no requirement referencing it (add a requirement mentioning 'RxDataPastMdSize')",
+        "event 'RxFileRenameFailed' has no requirement referencing it (add a requirement mentioning 'RxFileRenameFailed')",
+        "event 'RxFileReopenFailed' has no requirement referencing it (add a requirement mentioning 'RxFileReopenFailed')",
+        "event 'RxInactivityTimeout' has no requirement referencing it (add a requirement mentioning 'RxInactivityTimeout')",
+        "event 'RxInvalidDirectiveCode' has no requirement referencing it (add a requirement mentioning 'RxInvalidDirectiveCode')",
+        "event 'TxAckLimitReached' has no requirement referencing it (add a requirement mentioning 'TxAckLimitReached')",
+        "event 'TxInactivityTimeout' has no requirement referencing it (add a requirement mentioning 'TxInactivityTimeout')",
+        "event 'TxZeroLengthFile' has no requirement referencing it (add a requirement mentioning 'TxZeroLengthFile')",
+        "event 'TxFileTooLarge' has no requirement referencing it (add a requirement mentioning 'TxFileTooLarge')",
+        "event 'TxFileOpenFailed' has no requirement referencing it (add a requirement mentioning 'TxFileOpenFailed')",
+        "event 'TxFileShortRead' has no requirement referencing it (add a requirement mentioning 'TxFileShortRead')",
+        "event 'TxFileSeekFailed' has no requirement referencing it (add a requirement mentioning 'TxFileSeekFailed')",
+        "event 'TxSendMetadataFailed' has no requirement referencing it (add a requirement mentioning 'TxSendMetadataFailed')",
+        "event 'TxEarlyFinReceived' has no requirement referencing it (add a requirement mentioning 'TxEarlyFinReceived')",
+        "event 'TxInvalidNakPdu' has no requirement referencing it (add a requirement mentioning 'TxInvalidNakPdu')",
+        "event 'TxInvalidSegmentRequests' has no requirement referencing it (add a requirement mentioning 'TxInvalidSegmentRequests')",
+        "event 'TxNonFileDirectivePduReceived' has no requirement referencing it (add a requirement mentioning 'TxNonFileDirectivePduReceived')",
+        "event 'TxInvalidDirectiveCode' has no requirement referencing it (add a requirement mentioning 'TxInvalidDirectiveCode')",
+        "event 'TxFileTransferStarted' has no requirement referencing it (add a requirement mentioning 'TxFileTransferStarted')",
+        "event 'TxFileTransferCompleted' has no requirement referencing it (add a requirement mentioning 'TxFileTransferCompleted')",
+        "event 'TxFileTransferFailed' has no requirement referencing it (add a requirement mentioning 'TxFileTransferFailed')",
+        "event 'RxFileTransferCompleted' has no requirement referencing it (add a requirement mentioning 'RxFileTransferCompleted')",
+        "event 'RxFileTransferFailed' has no requirement referencing it (add a requirement mentioning 'RxFileTransferFailed')",
+        "event 'MetadataReceived' has no requirement referencing it (add a requirement mentioning 'MetadataReceived')",
+        "event 'FileDataSegmentMetadata' has no requirement referencing it (add a requirement mentioning 'FileDataSegmentMetadata')",
+        "event 'ChunklistUnavailable' has no requirement referencing it (add a requirement mentioning 'ChunklistUnavailable')",
+        "event 'UnhandledPduInIdleState' has no requirement referencing it (add a requirement mentioning 'UnhandledPduInIdleState')",
+        "event 'RxTransactionLimitReached' has no requirement referencing it (add a requirement mentioning 'RxTransactionLimitReached')",
+        "event 'InvalidDestinationEid' has no requirement referencing it (add a requirement mentioning 'InvalidDestinationEid')",
+        "event 'MaxTxTransactionsReached' has no requirement referencing it (add a requirement mentioning 'MaxTxTransactionsReached')",
+        "event 'PlaybackDirOpenFailed' has no requirement referencing it (add a requirement mentioning 'PlaybackDirOpenFailed')",
+        "event 'PlaybackDirSlotUnavailable' has no requirement referencing it (add a requirement mentioning 'PlaybackDirSlotUnavailable')",
+        "event 'DanglingFileHandleClosed' has no requirement referencing it (add a requirement mentioning 'DanglingFileHandleClosed')",
+        "event 'PlaybackDirReadFailed' has no requirement referencing it (add a requirement mentioning 'PlaybackDirReadFailed')",
+        "event 'PlaybackSourcePathTooLong' has no requirement referencing it (add a requirement mentioning 'PlaybackSourcePathTooLong')",
+        "event 'PlaybackDestinationPathTooLong' has no requirement referencing it (add a requirement mentioning 'PlaybackDestinationPathTooLong')",
+        "event 'ResetFreedTransaction' has no requirement referencing it (add a requirement mentioning 'ResetFreedTransaction')",
+        "event 'FileRemoveFailed' has no requirement referencing it (add a requirement mentioning 'FileRemoveFailed')",
+        "event 'TransactionSuspended' has no requirement referencing it (add a requirement mentioning 'TransactionSuspended')",
+        "event 'TransactionResumed' has no requirement referencing it (add a requirement mentioning 'TransactionResumed')",
+        "event 'TransactionCanceled' has no requirement referencing it (add a requirement mentioning 'TransactionCanceled')",
+        "event 'TransactionAbandoned' has no requirement referencing it (add a requirement mentioning 'TransactionAbandoned')",
+        "event 'TransactionNotFound' has no requirement referencing it (add a requirement mentioning 'TransactionNotFound')",
+        "event 'ResetCounters' has no requirement referencing it (add a requirement mentioning 'ResetCounters')",
+        "event 'TxLateFinAcked' has no requirement referencing it (add a requirement mentioning 'TxLateFinAcked')"
+      ],
+      "detail": "84 event(s) traced against 17 requirement(s)"
+    },
+    "R4": {
+      "id": "R4",
+      "name": "Requirement per parameter",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "parameter 'LocalEid' has no requirement referencing it (add a requirement mentioning 'LocalEid')",
+        "parameter 'OutgoingFileChunkSize' has no requirement referencing it (add a requirement mentioning 'OutgoingFileChunkSize')",
+        "parameter 'RxCrcCalcBytesPerCycle' has no requirement referencing it (add a requirement mentioning 'RxCrcCalcBytesPerCycle')",
+        "parameter 'PostInactivitySendRetries' has no requirement referencing it (add a requirement mentioning 'PostInactivitySendRetries')",
+        "parameter 'FileInDefaultChannel' has no requirement referencing it (add a requirement mentioning 'FileInDefaultChannel')",
+        "parameter 'FileInDefaultDestEntityId' has no requirement referencing it (add a requirement mentioning 'FileInDefaultDestEntityId')",
+        "parameter 'FileInDefaultClass' has no requirement referencing it (add a requirement mentioning 'FileInDefaultClass')",
+        "parameter 'FileInDefaultKeep' has no requirement referencing it (add a requirement mentioning 'FileInDefaultKeep')",
+        "parameter 'FileInDefaultPriority' has no requirement referencing it (add a requirement mentioning 'FileInDefaultPriority')"
+      ],
+      "detail": "10 parameter(s) traced against 17 requirement(s)"
+    },
+    "R5": {
+      "id": "R5",
+      "name": "Requirement per data product",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "skip",
+      "failures": [],
+      "detail": "no data products declared in the FPP model"
+    },
+    "R6": {
+      "id": "R6",
+      "name": "Requirement per port/interface",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "11 port(s) traced against 17 requirement(s); 11 covered by companion/SDD evidence"
+    },
+    "R7": {
+      "id": "R7",
+      "name": "Requirement parent traceability",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "requirement 'CFDP-001' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:54) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-002' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:55) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-003' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:56) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-004' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:57) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-005' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:58) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-006' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:59) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-007' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:60) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-008' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:61) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-009' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:62) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-010' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:63) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-011' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:64) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-012' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:65) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-013' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:66) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-014' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:67) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-015' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:68) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-016' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:69) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'CFDP-017' (/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager/docs/sdd.md:70) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+      ],
+      "detail": "17 requirement(s) checked"
+    },
+    "R8": {
+      "id": "R8",
+      "name": "Requirement verification method",
+      "category": "requirements",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "17 requirement(s) checked"
+    },
+    "D1": {
+      "id": "D1",
+      "name": "Input port handlers defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "5 input port(s) checked"
+    },
+    "D2": {
+      "id": "D2",
+      "name": "Command handlers defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "9 command(s) checked"
+    },
+    "D3": {
+      "id": "D3",
+      "name": "State machine actions defined",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "skip",
+      "failures": [],
+      "detail": "no state machines declared"
+    },
+    "D4": {
+      "id": "D4",
+      "name": "Data product containers have default priority",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "skip",
+      "failures": [],
+      "detail": "no data product containers declared"
+    },
+    "D5": {
+      "id": "D5",
+      "name": "Requirements mapped to design artifacts",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "17 requirement(s) checked"
+    },
+    "D7": {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "11 port(s) checked"
+    },
+    "D8": {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "114 dictionary item(s) checked"
+    },
+    "D9": {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf)"
+    },
+    "D10": {
+      "id": "D10",
+      "name": "Input port behaviour documented",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "5 input port(s) checked"
+    },
+    "I1": {
+      "id": "I1",
+      "name": "Source dependencies listed in CMakeLists",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "dependency 'Fw/Buffer' (from #include \"Fw/Buffer/Buffer.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Buffer)",
+        "dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
+        "dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
+        "dependency 'Os' (from #include \"Os/QueueString.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
+      ],
+      "detail": "6 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+    },
+    "I3": {
+      "id": "I3",
+      "name": "Data product priorities configurable",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "skip",
+      "failures": [],
+      "detail": "no data product containers declared"
+    },
+    "U3": {
+      "id": "U3",
+      "name": "Unit-test dependencies in CMakeLists",
+      "category": "unit-testing",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'Os' (from #include \"Os/File.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
+        "unit-test dependency 'TestUtils' (from #include \"TestUtils/RuleBasedTesting.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
+      ],
+      "detail": "8 dependency module(s) checked"
+    },
+    "C2": {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    "D6": {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "skip",
+      "failures": [],
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    "I4": {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "Svc/Ccsds/CfdpManager/Channel.cpp:527: [medium] cpp/fprime/checking-parameter-values: Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:528: [medium] cpp/fprime/checking-parameter-values: Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:636: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:639: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:640: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:649: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:879: [medium] cpp/fprime/checking-parameter-values: Parameter counter is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:167: [medium] cpp/fprime/checking-parameter-values: Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:169: [medium] cpp/fprime/checking-parameter-values: Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:217: [medium] cpp/fprime/checking-parameter-values: Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:217: [medium] cpp/fprime/checking-parameter-values: Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:258: [medium] cpp/fprime/checking-parameter-values: Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:258: [medium] cpp/fprime/checking-parameter-values: Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:282: [medium] cpp/fprime/checking-parameter-values: Parameter i is used as an array index or divisor without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:44: [medium] cpp/fprime/checking-parameter-values: Parameter node is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:45: [medium] cpp/fprime/checking-parameter-values: Parameter node is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Clist.hpp:81: [medium] cpp/fprime/checking-parameter-values: Parameter member_ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:106: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:106: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:106: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:107: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:139: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:144: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:147: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:150: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:153: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:186: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:222: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:233: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:237: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:239: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:243: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:245: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:246: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:248: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:249: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:313: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:314: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:315: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:334: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:342: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:498: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:545: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:551: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:606: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:610: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:611: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:669: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:842: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:848: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:849: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:850: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:852: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:943: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:949: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:950: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:951: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:952: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:953: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:954: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:957: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:958: [medium] cpp/fprime/checking-parameter-values: Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:978: [medium] cpp/fprime/checking-parameter-values: Parameter chan is used as an array index or divisor without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:1246: [medium] cpp/fprime/checking-parameter-values: Parameter chan_num is used as an array index or divisor without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:294: [medium] cpp/fprime/checking-parameter-values: Parameter cont is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:829: [medium] cpp/fprime/checking-parameter-values: Parameter dispatch is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:856: [medium] cpp/fprime/checking-parameter-values: Parameter dispatch is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:868: [medium] cpp/fprime/checking-parameter-values: Parameter dispatch is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+        "Svc/Ccsds/CfdpManager/Utils.cpp:52: [medium] cpp/fprime/compound-statements: The body of this else clause is not a compound statement (missing braces).",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:182: [medium] cpp/fprime/for-header-flow-control: This for-statement header expression modifies the non-loop-control variable cw.",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:60: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:167: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memmove is not checked.",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:169: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memcpy is not checked.",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:179: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memmove is not checked.",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:188: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memmove is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:256: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function appendTlv is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:326: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function appendTlv is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:575: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:580: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function sendAck is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:595: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:640: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:713: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:740: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:742: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function sendFinAckStateless is not checked.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:1242: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function format is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:84: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:85: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:105: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:106: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:363: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function format is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:503: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:589: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:649: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:697: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:758: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:800: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:845: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function addSegment is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:914: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function addSegment is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:931: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:1065: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:1099: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:1216: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:63: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function memset is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:665: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:710: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:768: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:818: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function setBuffLen is not checked.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:799: [medium] cpp/fprime/jpl-c/loop-bounds: The loop counter num_ts is not always incremented in the loop body.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:911: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/Chunk.cpp:199: [medium] cpp/fprime/jpl-c/loop-bounds: The loop counter count is not always decremented in the loop body.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:135: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:510: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:527: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:1234: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:961: [medium] cpp/fprime/jpl-c/loop-bounds: The loop counter count_bytes is not always incremented in the loop body.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:961: [medium] cpp/fprime/jpl-c/loop-bounds: The loop counter rx_crc_calc_bytes is not always incremented in the loop body.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:723: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/Types/Tlv.cpp:241: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:157: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:195: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:114: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:644: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:736: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:604: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/TransactionRx.cpp:1112: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:640: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:657: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:678: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:722: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:444: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:536: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:572: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:703: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:732: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:737: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:776: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:881: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:51: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:52: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:72: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:73: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:92: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:103: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:104: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:105: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:127: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:128: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Clist.cpp:129: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:1191: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:145: [medium] cpp/fprime/unchecked-array-index: Index m_channelId is not checked against the array bounds before this access.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:146: [medium] cpp/fprime/unchecked-array-index: Index m_channelId is not checked against the array bounds before this access.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:448: [medium] cpp/fprime/unchecked-array-index: Index q_index is not checked against the array bounds before this access.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:537: [medium] cpp/fprime/unchecked-array-index: Index q_index is not checked against the array bounds before this access.",
+        "Svc/Ccsds/CfdpManager/Channel.cpp:576: [medium] cpp/fprime/unchecked-array-index: Index q_index is not checked against the array bounds before this access.",
+        "Svc/Ccsds/CfdpManager/TransactionTx.cpp:856: [medium] cpp/fprime/unchecked-array-index: Index sub_state is not checked against the array bounds before this access.",
+        "Svc/Ccsds/CfdpManager/Engine.cpp:356: [medium] cpp/fprime/unguarded-unsigned-subtraction: Unsigned subtraction from getSize() with no check that it is at least the subtracted constant; this underflows instead of going negative when the size is too small."
+      ],
+      "detail": "201 finding(s) in module; threshold medium"
+    },
+    "I2": {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "Svc/Ccsds/CfdpManager",
+      "failures": [],
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    "U5": {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Svc/Ccsds/CfdpManager",
+      "failures": [],
+      "detail": "CI: line coverage 93.14% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49885917130)]",
+      "status": "pass"
+    },
+    "U4": {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Svc/Ccsds/CfdpManager",
+      "failures": [],
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    "C1": {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "skip",
+      "failures": [],
+      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+    },
+    "U1": {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Svc/Ccsds/CfdpManager",
+      "failures": [],
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49885682770)]",
+      "status": "pass"
+    },
+    "C3": {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
+    "SDD": {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier gold"
+    }
+  },
+  "codeql": {
+    "ran": true,
+    "tool": "clang-tidy",
+    "reason": "",
+    "rules_run": [
+      "cpp/fprime/assert-on-untrusted-input",
+      "cpp/fprime/checking-parameter-values",
+      "cpp/fprime/command-response",
+      "cpp/fprime/compound-statements",
+      "cpp/fprime/define-constant",
+      "cpp/fprime/division-guard",
+      "cpp/fprime/float-division-guard",
+      "cpp/fprime/float-equality",
+      "cpp/fprime/float-loop-control",
+      "cpp/fprime/float-narrowing",
+      "cpp/fprime/for-header-flow-control",
+      "cpp/fprime/global-mutable-variable",
+      "cpp/fprime/incomplete-code",
+      "cpp/fprime/internal-port-invoke",
+      "cpp/fprime/isr-complexity",
+      "cpp/fprime/jpl-c/basic-int-types",
+      "cpp/fprime/jpl-c/checking-return-values",
+      "cpp/fprime/jpl-c/loop-bounds",
+      "cpp/fprime/jpl-c/multiple-stmts-per-line",
+      "cpp/fprime/jpl-c/multiple-var-decls-per-line",
+      "cpp/fprime/jpl-c/no-boolean-side-effects",
+      "cpp/fprime/jpl-c/non-const-function-pointer",
+      "cpp/fprime/jpl-c/preprocessor-use-ifdef",
+      "cpp/fprime/jpl-c/use-of-assertions-constant",
+      "cpp/fprime/jpl-c/use-of-assertions-density",
+      "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+      "cpp/fprime/jpl-c/use-of-assertions-side-effect",
+      "cpp/fprime/magic-numbers",
+      "cpp/fprime/no-blocking-in-isr",
+      "cpp/fprime/no-blocking-in-sched-handler",
+      "cpp/fprime/no-file-access-in-critical",
+      "cpp/fprime/no-float-in-isr",
+      "cpp/fprime/no-function-decl-in-function",
+      "cpp/fprime/no-printf",
+      "cpp/fprime/public-data-member",
+      "cpp/fprime/signed-overflow",
+      "cpp/fprime/suppression-format",
+      "cpp/fprime/switch-case-fallthrough",
+      "cpp/fprime/switch-default",
+      "cpp/fprime/unchecked-array-index",
+      "cpp/fprime/unguarded-unsigned-subtraction",
+      "cpp/fprime/uninitialized-member",
+      "cpp/fprime/unthrottled-cyclic-event",
+      "cpp/fprime/validation-failure-return",
+      "cpp/uninitialized-local"
+    ],
+    "autocode_findings": 778,
+    "findings": {
+      "cpp/fprime/checking-parameter-values": [
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 527,
+          "message": "Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 528,
+          "message": "Parameter history is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 636,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 639,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 640,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 649,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 879,
+          "message": "Parameter counter is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 167,
+          "message": "Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 169,
+          "message": "Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 217,
+          "message": "Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 217,
+          "message": "Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 258,
+          "message": "Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 258,
+          "message": "Parameter chunk is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 282,
+          "message": "Parameter i is used as an array index or divisor without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 44,
+          "message": "Parameter node is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 45,
+          "message": "Parameter node is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Clist.hpp",
+          "line": 81,
+          "message": "Parameter member_ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 106,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 106,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 106,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 107,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 139,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 144,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 147,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 150,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 153,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 186,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 222,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 233,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 237,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 239,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 243,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 245,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 246,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 248,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 249,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 313,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 314,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 315,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 334,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 342,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 498,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 545,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 551,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 606,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 610,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 611,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 669,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 842,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 848,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 849,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 850,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 852,
+          "message": "Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 943,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 949,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 950,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 951,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 952,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 953,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 954,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 957,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 958,
+          "message": "Parameter pb is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 978,
+          "message": "Parameter chan is used as an array index or divisor without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 1246,
+          "message": "Parameter chan_num is used as an array index or divisor without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 294,
+          "message": "Parameter cont is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 829,
+          "message": "Parameter dispatch is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 856,
+          "message": "Parameter dispatch is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/checking-parameter-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 868,
+          "message": "Parameter dispatch is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/compound-statements": [
+        {
+          "rule": "cpp/fprime/compound-statements",
+          "file": "Svc/Ccsds/CfdpManager/Utils.cpp",
+          "line": 52,
+          "message": "The body of this else clause is not a compound statement (missing braces).",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/for-header-flow-control": [
+        {
+          "rule": "cpp/fprime/for-header-flow-control",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 182,
+          "message": "This for-statement header expression modifies the non-loop-control variable cw.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/incomplete-code": [
+        {
+          "rule": "cpp/fprime/incomplete-code",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 601,
+          "message": "Comment contains the incomplete-code marker TODO.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/checking-return-values": [
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 60,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 167,
+          "message": "The return value of non-void function memmove is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 169,
+          "message": "The return value of non-void function memcpy is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 179,
+          "message": "The return value of non-void function memmove is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 188,
+          "message": "The return value of non-void function memmove is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 256,
+          "message": "The return value of non-void function appendTlv is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 326,
+          "message": "The return value of non-void function appendTlv is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 575,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 580,
+          "message": "The return value of non-void function sendAck is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 595,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 640,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 713,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 740,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 742,
+          "message": "The return value of non-void function sendFinAckStateless is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 1242,
+          "message": "The return value of non-void function format is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 84,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 85,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 105,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 106,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 363,
+          "message": "The return value of non-void function format is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 503,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 589,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 649,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 697,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 758,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 800,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 845,
+          "message": "The return value of non-void function addSegment is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 914,
+          "message": "The return value of non-void function addSegment is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 931,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 1065,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 1099,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 1216,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 63,
+          "message": "The return value of non-void function memset is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 665,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 710,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 768,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 818,
+          "message": "The return value of non-void function setBuffLen is not checked.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/loop-bounds": [
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 799,
+          "message": "The loop counter num_ts is not always incremented in the loop body.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 911,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 199,
+          "message": "The loop counter count is not always decremented in the loop body.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 135,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 510,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 527,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 1234,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 961,
+          "message": "The loop counter count_bytes is not always incremented in the loop body.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 961,
+          "message": "The loop counter rx_crc_calc_bytes is not always incremented in the loop body.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 723,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Svc/Ccsds/CfdpManager/Types/Tlv.cpp",
+          "line": 241,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/multiple-var-decls-per-line": [
+        {
+          "rule": "cpp/fprime/jpl-c/multiple-var-decls-per-line",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 136,
+          "message": "Multiple variable declarations on the same line.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/no-boolean-side-effects": [
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 157,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 195,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 114,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 644,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 736,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 604,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 1112,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 640,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 657,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 678,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 722,
+          "message": "This Boolean expression is not side-effect free.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/non-const-function-pointer": [
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 946,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 1001,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 125,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 134,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 151,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 157,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 195,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 1220,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 1245,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 849,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 858,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/non-const-function-pointer",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 870,
+          "message": "This call does not go through a const function pointer.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/use-of-assertions-density": [
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 206,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 245,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 368,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 385,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 489,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 509,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 87,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 193,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Chunk.cpp",
+          "line": 275,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 131,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 174,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 549,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 836,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 1208,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 90,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 132,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 158,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionRx.cpp",
+          "line": 242,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 84,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 444,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 526,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 677,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Types/AckPdu.cpp",
+          "line": 14,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Types/EofPdu.cpp",
+          "line": 14,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Types/FinPdu.cpp",
+          "line": 14,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Types/NakPdu.cpp",
+          "line": 14,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
+          "file": "Svc/Ccsds/CfdpManager/Types/PduHeader.cpp",
+          "line": 16,
+          "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/jpl-c/use-of-assertions-non-boolean": [
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 444,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 536,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 572,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 703,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 732,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 737,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 776,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 881,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 51,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 52,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 72,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 73,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 92,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 103,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 104,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 105,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 127,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 128,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Clist.cpp",
+          "line": 129,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/use-of-assertions-non-boolean",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 1191,
+          "message": "Assertions should be defined as Boolean tests.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/magic-numbers": [
+        {
+          "rule": "cpp/fprime/magic-numbers",
+          "file": "Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp",
+          "line": 124,
+          "message": "Magic number 6; consider a named constant (enum, static constexpr, or #define).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/magic-numbers",
+          "file": "Svc/Ccsds/CfdpManager/Types/MetadataPdu.cpp",
+          "line": 181,
+          "message": "Magic number 6; consider a named constant (enum, static constexpr, or #define).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/magic-numbers",
+          "file": "Svc/Ccsds/CfdpManager/Types/PduHeader.cpp",
+          "line": 126,
+          "message": "Magic number 5; consider a named constant (enum, static constexpr, or #define).",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/magic-numbers",
+          "file": "Svc/Ccsds/CfdpManager/Types/PduHeader.cpp",
+          "line": 189,
+          "message": "Magic number 5; consider a named constant (enum, static constexpr, or #define).",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/unchecked-array-index": [
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 145,
+          "message": "Index m_channelId is not checked against the array bounds before this access.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 146,
+          "message": "Index m_channelId is not checked against the array bounds before this access.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 448,
+          "message": "Index q_index is not checked against the array bounds before this access.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 537,
+          "message": "Index q_index is not checked against the array bounds before this access.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/Ccsds/CfdpManager/Channel.cpp",
+          "line": 576,
+          "message": "Index q_index is not checked against the array bounds before this access.",
+          "reason": null
+        },
+        {
+          "rule": "cpp/fprime/unchecked-array-index",
+          "file": "Svc/Ccsds/CfdpManager/TransactionTx.cpp",
+          "line": 856,
+          "message": "Index sub_state is not checked against the array bounds before this access.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/unguarded-unsigned-subtraction": [
+        {
+          "rule": "cpp/fprime/unguarded-unsigned-subtraction",
+          "file": "Svc/Ccsds/CfdpManager/Engine.cpp",
+          "line": 356,
+          "message": "Unsigned subtraction from getSize() with no check that it is at least the subtracted constant; this underflows instead of going negative when the size is too small.",
+          "reason": null
+        }
+      ],
+      "cpp/fprime/unthrottled-cyclic-event": [],
+      "cpp/fprime/switch-default": [],
+      "cpp/fprime/switch-case-fallthrough": [],
+      "cpp/fprime/global-mutable-variable": [],
+      "cpp/fprime/public-data-member": [],
+      "cpp/fprime/float-equality": [],
+      "cpp/fprime/float-narrowing": [],
+      "cpp/fprime/float-loop-control": [],
+      "cpp/fprime/uninitialized-member": [],
+      "cpp/uninitialized-local": [],
+      "cpp/fprime/command-response": [],
+      "cpp/fprime/validation-failure-return": [],
+      "cpp/fprime/internal-port-invoke": [],
+      "cpp/fprime/assert-on-untrusted-input": [],
+      "cpp/fprime/no-float-in-isr": [],
+      "cpp/fprime/isr-complexity": [],
+      "cpp/fprime/no-blocking-in-isr": [],
+      "cpp/fprime/no-blocking-in-sched-handler": [],
+      "cpp/fprime/no-file-access-in-critical": [],
+      "cpp/fprime/division-guard": [],
+      "cpp/fprime/float-division-guard": [],
+      "cpp/fprime/no-function-decl-in-function": [],
+      "cpp/fprime/signed-overflow": [],
+      "cpp/fprime/define-constant": [],
+      "cpp/fprime/no-printf": [],
+      "cpp/fprime/jpl-c/basic-int-types": []
+    },
+    "suppressed": {}
+  }
+}

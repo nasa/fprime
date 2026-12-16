@@ -1,12 +1,43 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T21:10:23Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "passed": 3,
-  "failed": 4,
-  "skipped": 9,
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "passed": 10,
+  "failed": 7,
+  "skipped": 10,
   "checks": [
+    {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "TestDeploymentsProject/Ref/TypeDemo",
+      "failures": [],
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)]",
+      "status": "pass"
+    },
+    {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
     {
       "id": "D1",
       "name": "Input port handlers defined",
@@ -15,6 +46,15 @@
       "status": "skip",
       "failures": [],
       "detail": "no typed input ports declared"
+    },
+    {
+      "id": "D10",
+      "name": "Input port behaviour documented",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "skip",
+      "failures": [],
+      "detail": "no typed input ports in FPP model"
     },
     {
       "id": "D2",
@@ -48,9 +88,54 @@
       "name": "Requirements mapped to design artifacts",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "pass",
+      "failures": [],
+      "detail": "5 requirement(s) checked"
+    },
+    {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
       "status": "skip",
       "failures": [],
-      "detail": "no requirements found"
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "skip",
+      "failures": [],
+      "detail": "no typed ports in FPP model"
+    },
+    {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "pass",
+      "failures": [],
+      "detail": "49 dictionary item(s) checked"
+    },
+    {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "pass",
+      "failures": [],
+      "detail": "external references table: None (declared)"
+    },
+    {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier silver"
     },
     {
       "id": "I1",
@@ -62,6 +147,15 @@
       "detail": "0 dependency module(s) checked"
     },
     {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "skip",
+      "failures": [],
+      "detail": "not done yet: no build output to scan (the module was not built by this run)"
+    },
+    {
       "id": "I3",
       "name": "Data product priorities configurable",
       "category": "implementation",
@@ -71,15 +165,27 @@
       "detail": "no data product containers declared"
     },
     {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
+      "status": "pass",
+      "failures": [],
+      "detail": "0 finding(s) in module; threshold medium"
+    },
+    {
       "id": "R1",
       "name": "Requirement per command",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: nothing); cannot trace 12 command(s)"
+        "command 'CHOICES_WITH_FRIENDS' has no requirement referencing it (add a requirement mentioning 'CHOICES_WITH_FRIENDS')",
+        "command 'EXTRA_CHOICES_WITH_FRIENDS' has no requirement referencing it (add a requirement mentioning 'EXTRA_CHOICES_WITH_FRIENDS')",
+        "command 'CHOICE_PAIR_WITH_FRIENDS' has no requirement referencing it (add a requirement mentioning 'CHOICE_PAIR_WITH_FRIENDS')",
+        "command 'GLUTTON_OF_CHOICE_WITH_FRIENDS' has no requirement referencing it (add a requirement mentioning 'GLUTTON_OF_CHOICE_WITH_FRIENDS')"
       ],
-      "detail": "12 command(s) traced against 0 requirement(s)"
+      "detail": "12 command(s) traced against 5 requirement(s)"
     },
     {
       "id": "R2",
@@ -88,9 +194,28 @@
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: nothing); cannot trace 20 telemetry channel(s)"
+        "telemetry channel 'ChoiceCh' has no requirement referencing it (add a requirement mentioning 'ChoiceCh')",
+        "telemetry channel 'ChoicesCh' has no requirement referencing it (add a requirement mentioning 'ChoicesCh')",
+        "telemetry channel 'ExtraChoicesCh' has no requirement referencing it (add a requirement mentioning 'ExtraChoicesCh')",
+        "telemetry channel 'ChoicePairCh' has no requirement referencing it (add a requirement mentioning 'ChoicePairCh')",
+        "telemetry channel 'ChoiceSlurryCh' has no requirement referencing it (add a requirement mentioning 'ChoiceSlurryCh')",
+        "telemetry channel 'Float1Ch' has no requirement referencing it (add a requirement mentioning 'Float1Ch')",
+        "telemetry channel 'Float2Ch' has no requirement referencing it (add a requirement mentioning 'Float2Ch')",
+        "telemetry channel 'Float3Ch' has no requirement referencing it (add a requirement mentioning 'Float3Ch')",
+        "telemetry channel 'FloatSet' has no requirement referencing it (add a requirement mentioning 'FloatSet')",
+        "telemetry channel 'ScalarStructCh' has no requirement referencing it (add a requirement mentioning 'ScalarStructCh')",
+        "telemetry channel 'ScalarU8Ch' has no requirement referencing it (add a requirement mentioning 'ScalarU8Ch')",
+        "telemetry channel 'ScalarU16Ch' has no requirement referencing it (add a requirement mentioning 'ScalarU16Ch')",
+        "telemetry channel 'ScalarU32Ch' has no requirement referencing it (add a requirement mentioning 'ScalarU32Ch')",
+        "telemetry channel 'ScalarU64Ch' has no requirement referencing it (add a requirement mentioning 'ScalarU64Ch')",
+        "telemetry channel 'ScalarI8Ch' has no requirement referencing it (add a requirement mentioning 'ScalarI8Ch')",
+        "telemetry channel 'ScalarI16Ch' has no requirement referencing it (add a requirement mentioning 'ScalarI16Ch')",
+        "telemetry channel 'ScalarI32Ch' has no requirement referencing it (add a requirement mentioning 'ScalarI32Ch')",
+        "telemetry channel 'ScalarI64Ch' has no requirement referencing it (add a requirement mentioning 'ScalarI64Ch')",
+        "telemetry channel 'ScalarF32Ch' has no requirement referencing it (add a requirement mentioning 'ScalarF32Ch')",
+        "telemetry channel 'ScalarF64Ch' has no requirement referencing it (add a requirement mentioning 'ScalarF64Ch')"
       ],
-      "detail": "20 telemetry channel(s) traced against 0 requirement(s)"
+      "detail": "20 telemetry channel(s) traced against 5 requirement(s)"
     },
     {
       "id": "R3",
@@ -99,9 +224,20 @@
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: nothing); cannot trace 12 event(s)"
+        "event 'ChoiceEv' has no requirement referencing it (add a requirement mentioning 'ChoiceEv')",
+        "event 'ChoicesEv' has no requirement referencing it (add a requirement mentioning 'ChoicesEv')",
+        "event 'ExtraChoicesEv' has no requirement referencing it (add a requirement mentioning 'ExtraChoicesEv')",
+        "event 'ChoicePairEv' has no requirement referencing it (add a requirement mentioning 'ChoicePairEv')",
+        "event 'ChoiceSlurryEv' has no requirement referencing it (add a requirement mentioning 'ChoiceSlurryEv')",
+        "event 'ChoicePrmEv' has no requirement referencing it (add a requirement mentioning 'ChoicePrmEv')",
+        "event 'ChoicesPrmEv' has no requirement referencing it (add a requirement mentioning 'ChoicesPrmEv')",
+        "event 'ExtraChoicesPrmEv' has no requirement referencing it (add a requirement mentioning 'ExtraChoicesPrmEv')",
+        "event 'ChoicePairPrmEv' has no requirement referencing it (add a requirement mentioning 'ChoicePairPrmEv')",
+        "event 'ChoiceSlurryPrmEv' has no requirement referencing it (add a requirement mentioning 'ChoiceSlurryPrmEv')",
+        "event 'FloatEv' has no requirement referencing it (add a requirement mentioning 'FloatEv')",
+        "event 'ScalarStructEv' has no requirement referencing it (add a requirement mentioning 'ScalarStructEv')"
       ],
-      "detail": "12 event(s) traced against 0 requirement(s)"
+      "detail": "12 event(s) traced against 5 requirement(s)"
     },
     {
       "id": "R4",
@@ -110,9 +246,13 @@
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
       "status": "fail",
       "failures": [
-        "no requirements found (searched: nothing); cannot trace 5 parameter(s)"
+        "parameter 'CHOICE_PRM' has no requirement referencing it (add a requirement mentioning 'CHOICE_PRM')",
+        "parameter 'CHOICES_PRM' has no requirement referencing it (add a requirement mentioning 'CHOICES_PRM')",
+        "parameter 'EXTRA_CHOICES_PRM' has no requirement referencing it (add a requirement mentioning 'EXTRA_CHOICES_PRM')",
+        "parameter 'CHOICE_PAIR_PRM' has no requirement referencing it (add a requirement mentioning 'CHOICE_PAIR_PRM')",
+        "parameter 'GLUTTON_OF_CHOICE_PRM' has no requirement referencing it (add a requirement mentioning 'GLUTTON_OF_CHOICE_PRM')"
       ],
-      "detail": "5 parameter(s) traced against 0 requirement(s)"
+      "detail": "5 parameter(s) traced against 5 requirement(s)"
     },
     {
       "id": "R5",
@@ -137,18 +277,24 @@
       "name": "Requirement parent traceability",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
-      "status": "skip",
-      "failures": [],
-      "detail": "no requirements found"
+      "status": "fail",
+      "failures": [
+        "requirement 'REF-TYPEDEMO-001' (/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo/docs/sdd.md:11) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'REF-TYPEDEMO-002' (/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo/docs/sdd.md:12) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'REF-TYPEDEMO-003' (/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo/docs/sdd.md:13) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'REF-TYPEDEMO-004' (/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo/docs/sdd.md:14) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'REF-TYPEDEMO-005' (/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo/docs/sdd.md:15) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+      ],
+      "detail": "5 requirement(s) checked"
     },
     {
       "id": "R8",
       "name": "Requirement verification method",
       "category": "requirements",
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/TypeDemo",
-      "status": "skip",
+      "status": "pass",
       "failures": [],
-      "detail": "no requirements found"
+      "detail": "5 requirement(s) checked"
     },
     {
       "id": "U3",
@@ -159,5 +305,455 @@
       "failures": [],
       "detail": "2 dependency module(s) checked"
     }
-  ]
+  ],
+  "checklist": {
+    "rows": {
+      "YES": 21,
+      "NO": 2,
+      "N/A": 13,
+      "REVIEW": 0,
+      "UNCHECKED": 37
+    },
+    "tool_version": "0.3.2",
+    "items": [
+      {
+        "id": "1.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.4",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.5",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.6",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "1.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.3",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.4",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.5",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.6",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.7",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.9",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.10",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.11",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.13",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.14",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.16",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.2",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.3",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.4",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.5",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.6",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.7",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.8",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.9",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.10",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.11",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.13",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.14",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.15",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.16",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.18",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.19",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.20",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.21",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.22",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.23",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.24",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.25",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.26",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.27",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.28",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.29",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.30",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.31",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.32",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.33",
+        "status": "N/A",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "3.34",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.35",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.36",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.37",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.38",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.1",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.3",
+        "status": "YES",
+        "stale": false,
+        "kind": "review"
+      },
+      {
+        "id": "4.4",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.5",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.1",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.2",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.4",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      }
+    ]
+  }
 }

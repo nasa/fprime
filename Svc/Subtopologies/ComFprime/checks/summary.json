@@ -1,12 +1,43 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T21:10:23Z",
+  "generated_at": "2026-12-16T19:53:35Z",
   "ref": "devel",
-  "commit": "52b9188d2a373c98abd52808a90a626aeca8100f",
-  "passed": 1,
-  "failed": 3,
-  "skipped": 12,
+  "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
+  "passed": 3,
+  "failed": 6,
+  "skipped": 18,
   "checks": [
+    {
+      "id": "C1",
+      "name": "Topology instantiation and compile",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "skip",
+      "failures": [],
+      "detail": "not done yet: no CI evidence of a deployment build that instantiates the component"
+    },
+    {
+      "id": "C2",
+      "name": "Hardware run record",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "fail",
+      "failures": [
+        "no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "C3",
+      "name": "CI passes on commit",
+      "category": "close-out",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "fail",
+      "failures": [
+        "check 'Component Checks [push]' has not completed (in_progress)"
+      ],
+      "detail": "48 check run(s)"
+    },
     {
       "id": "D1",
       "name": "Input port handlers defined",
@@ -15,6 +46,15 @@
       "status": "skip",
       "failures": [],
       "detail": "no typed input ports declared"
+    },
+    {
+      "id": "D10",
+      "name": "Input port behaviour documented",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "skip",
+      "failures": [],
+      "detail": "no typed input ports in FPP model"
     },
     {
       "id": "D2",
@@ -50,7 +90,56 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
       "status": "pass",
       "failures": [],
-      "detail": "6 requirement(s) checked"
+      "detail": "12 requirement(s) checked"
+    },
+    {
+      "id": "D6",
+      "name": "FPP compiles and generates auto-code",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "skip",
+      "failures": [],
+      "detail": "no build cache with locs.fpp under the project (run fprime-util generate) or fpp-depend missing"
+    },
+    {
+      "id": "D7",
+      "name": "SDD port table matches FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "skip",
+      "failures": [],
+      "detail": "no typed ports in FPP model"
+    },
+    {
+      "id": "D8",
+      "name": "SDD dictionary tables match FPP",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "skip",
+      "failures": [],
+      "detail": "FPP model declares no dictionary items"
+    },
+    {
+      "id": "D9",
+      "name": "SDD design sections present",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "fail",
+      "failures": [
+        "no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)",
+        "no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)",
+        "no External References table (Document | Identifier | Type | Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "SDD",
+      "name": "SDD structural grade",
+      "category": "design",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "pass",
+      "failures": [],
+      "detail": "tier gold"
     },
     {
       "id": "I1",
@@ -59,10 +148,18 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
       "status": "fail",
       "failures": [
-        "dependency 'Fw/Types' (from #include \"Fw/Types/MallocAllocator.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Types)",
         "dependency 'Svc/BufferManager' (from #include \"Svc/BufferManager/BufferManager.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_BufferManager)"
       ],
-      "detail": "2 dependency module(s) checked"
+      "detail": "1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+    },
+    {
+      "id": "I2",
+      "name": "Compiles without warnings",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "skip",
+      "failures": [],
+      "detail": "not done yet: no build output to scan (the module was not built by this run)"
     },
     {
       "id": "I3",
@@ -72,6 +169,15 @@
       "status": "skip",
       "failures": [],
       "detail": "no data product containers declared"
+    },
+    {
+      "id": "I4",
+      "name": "Passes static analysis",
+      "category": "implementation",
+      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
+      "status": "pass",
+      "failures": [],
+      "detail": "0 finding(s) in module; threshold medium"
     },
     {
       "id": "R1",
@@ -134,6 +240,12 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime",
       "status": "fail",
       "failures": [
+        "requirement 'SVC-COMFPRIME-001' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:16) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-COMFPRIME-002' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-COMFPRIME-003' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-COMFPRIME-004' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:19) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-COMFPRIME-005' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:20) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'SVC-COMFPRIME-006' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:21) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-COMFPRIME-001' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:140) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-COMFPRIME-002' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:141) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-COMFPRIME-003' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:142) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
@@ -141,7 +253,7 @@
         "requirement 'SVC-COMFPRIME-005' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:144) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'SVC-COMFPRIME-006' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:145) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "6 requirement(s) checked"
+      "detail": "12 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -157,7 +269,7 @@
         "requirement 'SVC-COMFPRIME-005' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:144) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: '<empty>')",
         "requirement 'SVC-COMFPRIME-006' (/home/runner/work/fprime/fprime/Svc/Subtopologies/ComFprime/docs/sdd.md:145) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: '<empty>')"
       ],
-      "detail": "6 requirement(s) checked"
+      "detail": "12 requirement(s) checked"
     },
     {
       "id": "U3",
@@ -168,5 +280,455 @@
       "failures": [],
       "detail": "no unit-test sources found"
     }
-  ]
+  ],
+  "checklist": {
+    "rows": {
+      "YES": 6,
+      "NO": 7,
+      "N/A": 11,
+      "REVIEW": 11,
+      "UNCHECKED": 38
+    },
+    "tool_version": "0.3.2",
+    "items": [
+      {
+        "id": "1.1",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.2",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.3",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.4",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.5",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.6",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.7",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "1.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.1",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.2",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.3",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.4",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.5",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.6",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.7",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.8",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.9",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.10",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.11",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.13",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.14",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.15",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.16",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "2.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.1",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.2",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.3",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.4",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.5",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.6",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.7",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.8",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.9",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.10",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.11",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.12",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.13",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.14",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.15",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.16",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.17",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.18",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.19",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.20",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.21",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.22",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.23",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.24",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.25",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.26",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.27",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.28",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.29",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.30",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.31",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.32",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.33",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.34",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.35",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.36",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.37",
+        "status": "YES",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "3.38",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.1",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.2",
+        "status": "N/A",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.3",
+        "status": "REVIEW",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.4",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "4.5",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.1",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.2",
+        "status": "UNCHECKED",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.3",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.4",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      },
+      {
+        "id": "5.5",
+        "status": "NO",
+        "stale": false,
+        "kind": "tool"
+      }
+    ]
+  }
 }
