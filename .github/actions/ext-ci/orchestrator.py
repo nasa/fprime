@@ -19,6 +19,7 @@ the workflow):
                   remote runs
 """
 
+import io
 import json
 import os
 import re
@@ -27,6 +28,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 from datetime import datetime, timedelta, timezone
 from fnmatch import fnmatch
 
@@ -36,6 +38,11 @@ API = env.get("GITHUB_API_URL", "https://api.github.com")
 SERVER = env.get("GITHUB_SERVER_URL", "https://github.com")
 STATE_FILE = "ext-ci-state.json"
 RESULTS_FILE = "ext-ci-results.json"
+EVIDENCE_DIR = "ext-ci-evidence"
+EVIDENCE_PREFIX = "checklist-evidence-"
+EVIDENCE_KINDS = ("deployment", "hardware")
+EVIDENCE_MAX_BYTES = 4 << 20  # per artifact, packed and unpacked
+EVIDENCE_MAX_ARTIFACTS = 20  # per remote run
 MANIFEST_PATH = ".github/actions/ext-ci/manifest.json"
 POLL_S = int(env.get("POLL_INTERVAL_SECONDS") or 60)
 ORCHESTRATOR_FAULTS = (
@@ -674,6 +681,138 @@ def write_summary(target: dict, state: dict) -> None:
         )
 
 
+# ---------------------------------------------------------------- checklist evidence
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def download_artifact(repository: str, artifact_id: int) -> bytes:
+    """The zip of one artifact of an external repo, at most EVIDENCE_MAX_BYTES.
+
+    The API answers with a redirect to a signed URL, which is fetched without the token."""
+    if not ext.token:
+        raise ApiError("DISPATCH_TOKEN token missing")
+    req = urllib.request.Request(
+        f"{API}/repos/{repository}/actions/artifacts/{artifact_id}/zip",
+        headers={
+            "Authorization": f"Bearer {ext.token}",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "fprime-ext-ci-orchestrator",
+        },
+    )
+    try:
+        urllib.request.build_opener(_NoRedirect).open(req, timeout=60).close()
+        raise ApiError(f"artifact {artifact_id}: no download location")
+    except urllib.error.HTTPError as e:
+        location = e.headers.get("Location") if e.code in (301, 302, 303, 307) else None
+        if not location:
+            raise ApiError(f"artifact {artifact_id}: HTTP {e.code}", e.code)
+    with urllib.request.urlopen(location, timeout=120) as res:
+        data = res.read(EVIDENCE_MAX_BYTES + 1)
+    if len(data) > EVIDENCE_MAX_BYTES:
+        raise ApiError(f"artifact {artifact_id}: larger than {EVIDENCE_MAX_BYTES} bytes")
+    return data
+
+
+def relayed_records(blob: bytes, target: dict, s: dict) -> list[dict]:
+    """The checklist evidence records of one remote artifact that this orchestrator vouches for.
+
+    The remote run built the F´ revision under test, so what it uploads is data, not a verdict:
+    only deployment and hardware records of exactly the commit under test are kept, a record
+    passes only when the remote run itself concluded `success` as observed here, the deployment
+    name is put under this repo's manifest id (so no other repo's hardware run can be joined to
+    it) and the source is rewritten to what this orchestrator dispatched."""
+    records = []
+    passed = s.get("remote_conclusion") == "success"
+    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+        members = [m for m in archive.infolist() if m.filename.endswith(".jsonl")]
+        if sum(m.file_size for m in members) > EVIDENCE_MAX_BYTES:
+            raise ValueError("evidence unpacks to more than the size limit")
+        for member in members:
+            for line in archive.read(member).decode("utf-8", "replace").splitlines():
+                try:
+                    doc = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(doc, dict) or doc.get("schema") != 1:
+                    continue
+                name, platform = doc.get("deployment"), doc.get("platform", "")
+                modules = doc.get("modules", [])
+                if (
+                    doc.get("kind") not in EVIDENCE_KINDS
+                    or str(doc.get("sha", "")).lower() != target["head_sha"].lower()
+                    or not isinstance(name, str)
+                    or not re.fullmatch(r"[A-Za-z0-9._-]{1,100}", name)
+                    or not isinstance(platform, str)
+                    or not re.fullmatch(r"[A-Za-z0-9._-]{0,100}", platform)
+                    or not isinstance(modules, list)
+                    or not all(isinstance(m, str) for m in modules)
+                ):
+                    continue
+                record = {
+                    "schema": 1,
+                    "kind": doc["kind"],
+                    "status": "pass" if passed and doc.get("status") == "pass" else "fail",
+                    "deployment": f"{s['id']}.{name}",
+                    "sha": target["head_sha"].lower(),
+                    "source": {
+                        "workflow": f"External CI: {s['repository']}",
+                        "job": s["workflow"],
+                        "event": target.get("event") or EVENT_NAME or "",
+                        "run_url": s["remote_run_url"],
+                        "relayed_by": ORCHESTRATOR_URL,
+                    },
+                }
+                if platform:
+                    record["platform"] = platform
+                if doc["kind"] == "deployment":
+                    record["modules"] = modules
+                records.append(record)
+    return records
+
+
+def relay_evidence(target: dict, state: dict) -> None:
+    """Copy the checklist evidence of the finished remote runs into EVIDENCE_DIR, which the
+    workflow uploads as `checklist-evidence-relay-<commit>`: the checklist actions find the
+    records of a commit there, since this run itself belongs to the default branch.
+
+    Never raises: evidence that cannot be relayed leaves the checklist rows undecided."""
+    count = 0
+    for s in state["repos"].values():
+        if not s.get("remote_run_id") or not s.get("remote_conclusion"):
+            continue
+        try:
+            artifacts = ext.get(
+                f"/repos/{s['repository']}/actions/runs/{s['remote_run_id']}/artifacts?per_page=100"
+            )["artifacts"]
+            records = []
+            wanted = [
+                a
+                for a in artifacts
+                if a["name"].startswith(EVIDENCE_PREFIX) and not a.get("expired")
+            ]
+            for a in wanted[:EVIDENCE_MAX_ARTIFACTS]:
+                if a.get("size_in_bytes", 0) > EVIDENCE_MAX_BYTES:
+                    log(f"::warning::[{s['id']}] evidence artifact {a['name']} is too large")
+                    continue
+                records += relayed_records(
+                    download_artifact(s["repository"], a["id"]), target, s
+                )
+            if records:
+                os.makedirs(EVIDENCE_DIR, exist_ok=True)
+                with open(os.path.join(EVIDENCE_DIR, f"{s['id']}.jsonl"), "w") as f:
+                    for record in records:
+                        f.write(json.dumps(record, sort_keys=True) + "\n")
+                count += len(records)
+            log(f"[{s['id']}] relayed {len(records)} checklist evidence record(s)")
+        except Exception as e:  # noqa: BLE001 - evidence is best effort
+            log(f"::warning::[{s['id']}] checklist evidence not relayed: {e}")
+    if count and env.get("GITHUB_OUTPUT"):
+        with open(env["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"evidence_artifact={EVIDENCE_PREFIX}relay-{target['head_sha'].lower()}\n")
+
+
 # ---------------------------------------------------------------- modes
 def run() -> None:
     """The `run` mode: resolve target, load manifest, fork preflight, select repos, dispatch, poll,
@@ -717,6 +856,7 @@ def run() -> None:
         ) as e:  # noqa: BLE001 - the check stays open and finalize() closes it
             log(f"::error::[{s['id']}] finalize: {e}")
         save_state(state)
+    relay_evidence(target, state)
     write_summary(target, state)
     # conclusion is None when finalize_one failed: judge on what it would have been. `notify` only
     # softens a remote build failure; an orchestrator-side fault always fails this job.
