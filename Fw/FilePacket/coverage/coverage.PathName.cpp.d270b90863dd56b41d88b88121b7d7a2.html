@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-16 21:08:39</td>
+      <td>2026-12-16 21:48:44</td>
     </tr>
   </table>
 </div>
@@ -71,9 +71,9 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l27">Fw::FilePacket::PathName::bufferSize() const (line 27)</a></td><td>called 14828 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l31">Fw::FilePacket::PathName::fromSerialBuffer(Fw::SerialBuffer&amp;) (line 31)</a></td><td>called 7176 times</td><td>97.0%</td></tr>
+    <tr><td><a href="#l31">Fw::FilePacket::PathName::fromSerialBuffer(Fw::SerialBuffer&amp;) (line 31)</a></td><td>called 7028 times</td><td>97.0%</td></tr>
     <tr><td><a href="#l21">Fw::FilePacket::PathName::initialize(char const*) (line 21)</a></td><td>called 4944 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l55">Fw::FilePacket::PathName::toSerialBuffer(Fw::SerialBuffer&amp;) const (line 55)</a></td><td>called 5800 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l55">Fw::FilePacket::PathName::toSerialBuffer(Fw::SerialBuffer&amp;) const (line 55)</a></td><td>called 5772 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -301,7 +301,7 @@
       <td class="lineno"><a id="l31" href="#l31">31</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7176</td>
+      <td class="linecount coveredLine">7028</td>
       <td class="src coveredLine"><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">FilePacket</span><span class="o">::</span><span class="n">PathName</span><span class="w"> </span><span class="o">::</span><span class="n">fromSerialBuffer</span><span class="p">(</span><span class="n">SerialBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">serialBuffer</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -315,7 +315,7 @@
       <td class="lineno"><a id="l33" href="#l33">33</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7176</td>
+      <td class="linecount coveredLine">7028</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serialBuffer</span><span class="p">.</span><span class="n">deserializeTo</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_length</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -331,19 +331,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 13 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 7163 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 10 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 7018 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7176</td>
+      <td class="linecount coveredLine">7028</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l36" href="#l36">36</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -380,18 +380,18 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 7163 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 7018 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7163</td>
+      <td class="linecount coveredLine">7018</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">U8</span><span class="o">*</span><span class="w"> </span><span class="n">addrLeft</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serialBuffer</span><span class="p">.</span><span class="n">getBuffAddrLeft</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">7163</td>
+      <td class="linecount coveredLine">7018</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">U8</span><span class="w"> </span><span class="n">bytes</span><span class="p">[</span><span class="n">MAX_LENGTH</span><span class="p">];</span></td>
     </tr>
     <tr class="source-line">
@@ -400,11 +400,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 5 taken 7163 times.</div>
+            <div class="takenBranch">&check; Branch 5 taken 7018 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7163</td>
+      <td class="linecount coveredLine">7018</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serialBuffer</span><span class="p">.</span><span class="n">popBytes</span><span class="p">(</span><span class="n">bytes</span><span class="p">,</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_length</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -420,19 +420,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 572 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 6591 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 529 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 6489 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">7163</td>
+      <td class="linecount coveredLine">7018</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">572</td>
+      <td class="linecount coveredLine">529</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -453,7 +453,7 @@
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">6591</td>
+      <td class="linecount coveredLine">6489</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*&gt;</span><span class="p">(</span><span class="n">addrLeft</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -474,7 +474,7 @@
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">6591</td>
+      <td class="linecount coveredLine">6489</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">FW_SERIALIZE_OK</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -495,7 +495,7 @@
       <td class="lineno"><a id="l55" href="#l55">55</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5800</td>
+      <td class="linecount coveredLine">5772</td>
       <td class="src coveredLine"><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">FilePacket</span><span class="o">::</span><span class="n">PathName</span><span class="w"> </span><span class="o">::</span><span class="n">toSerialBuffer</span><span class="p">(</span><span class="n">SerialBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">serialBuffer</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -509,7 +509,7 @@
       <td class="lineno"><a id="l57" href="#l57">57</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5800</td>
+      <td class="linecount coveredLine">5772</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">serialBuffer</span><span class="p">.</span><span class="n">serializeFrom</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_length</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -525,19 +525,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 13 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 5787 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 14 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5758 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">5800</td>
+      <td class="linecount coveredLine">5772</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -579,7 +579,7 @@
       <td class="lineno"><a id="l66" href="#l66">66</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5787</td>
+      <td class="linecount coveredLine">5758</td>
       <td class="src coveredLine"><span class="w">            </span><span class="n">serialBuffer</span><span class="p">.</span><span class="n">pushBytes</span><span class="p">(</span><span class="k">reinterpret_cast</span><span class="o">&lt;</span><span class="k">const</span><span class="w"> </span><span class="n">U8</span><span class="o">*&gt;</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_value</span><span class="p">),</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_length</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -595,19 +595,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 549 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 5238 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 543 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5215 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">5787</td>
+      <td class="linecount coveredLine">5758</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">FW_SERIALIZE_OK</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l69" href="#l69">69</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">549</td>
+      <td class="linecount coveredLine">543</td>
       <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">status</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -635,7 +635,7 @@
       <td class="lineno"><a id="l73" href="#l73">73</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">5238</td>
+      <td class="linecount coveredLine">5215</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">FW_SERIALIZE_OK</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
