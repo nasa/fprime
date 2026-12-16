@@ -66,15 +66,30 @@ jobs:
           esac
           # Up to 5 attempts per workflow, waiting 10, 20, 40 then 80 seconds between them
           # External CI: only the repositories whose failure blocks a pull request are part of the night
-          EXT_REPOS="$(gh api -H "Accept: application/vnd.github.raw" \
-            "repos/$GITHUB_REPOSITORY/contents/.github/actions/ext-ci/manifest.json?ref=$REF" \
-            | jq -r '[.repos[] | select(.failure_policy == "block") | .id] | join(",")')"
-          [ -n "$EXT_REPOS" ] || { echo "::error::no blocking External CI repository in the manifest"; exit 1; }
+          EXT_REPOS=""
+          delay=10
+          for attempt in 1 2 3 4 5; do
+            EXT_REPOS="$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$GITHUB_REPOSITORY/contents/.github/actions/ext-ci/manifest.json?ref=$REF" \
+              | jq -r '[.repos[] | select((.failure_policy // "block") == "block") | .id] | join(",")' || true)"
+            [ -z "$EXT_REPOS" ] || break
+            if [ "$attempt" -lt 5 ]; then
+              sleep "$delay"
+              delay=$((delay * 2))
+            fi
+          done
           failed=0
           while read -r workflow _; do
             [ -n "$workflow" ] || continue
             inputs=()
-            [ "$workflow" != external-ci.yml ] || inputs=(-f "repos=$EXT_REPOS")
+            if [ "$workflow" = external-ci.yml ]; then
+              if [ -z "$EXT_REPOS" ]; then
+                echo "::error::could not read the External CI manifest; $workflow not started"
+                failed=1
+                continue
+              fi
+              inputs=(-f "repos=$EXT_REPOS")
+            fi
             started=0
             delay=10
             for attempt in 1 2 3 4 5; do
