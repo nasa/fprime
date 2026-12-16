@@ -64,6 +64,19 @@ jobs:
         uses: nasa/fprime-actions/component-checks@devel
         with:
           checklist: "true"
+          # Every deployment the nightly builds.  With all of them reported, a
+          # component none instantiates is NO on "built into a deployment".
+          evidence-deployments: |
+            Ref
+            ExamplesDeployment
+            MlpackExampleDeployment
+            CfsReference
+            BreadboardGds-va416x0
+            LedBlinker-raspberrypi
+            LedBlinker-aarch64-linux
+            ZephyrReference-pico2
+            ZephyrReference-teensy41
+            CuriosityReference-samd21g17
           # CodeQL is fed in only where it is shown to find more than clang-tidy
           feed-artifact-prefix: "codeql-jpl-sarif-"
           feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
