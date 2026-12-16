@@ -169,8 +169,16 @@ Numbered sections, in this order and nothing more:
      as small squares on the **left** edge, output ports on the
      **right**, each `name : PortType` (`[N]` for arrays); special
      ports (command, event, telemetry, time, parameter) are one note
-     under the box. Generated from the FPP model (`fpp-to-layout` +
-     fprime-visual, the generator in `tools/`, or a fenced ASCII box).
+     under the box. Generated from the FPP model with
+     `fpp-diagram-render` (fpp-tools, `editors/code/cli`):
+     `fpp-diagram-render --name <Module.Component> --compact-ports --hide-special-ports --theme light -o docs/img/<Component>.svg <fpp files>`,
+     embedded as `![Component <Module.Component>](img/<Component>.svg)`
+     and regenerated whenever the model's ports change. This tool, the
+     one `fprime-system-decomposition` draws the SSDD topology with, is
+     the only source of the diagram: no ASCII box, Mermaid block or
+     other hand-written diagram stands in for it. Where it is not
+     installed, build it (fpp-tools `editors/code/cli/README.md`) or
+     stop and report.
      No topology, no peer components.
    - **Ports** — table: name, kind (sync/async/guarded, array size),
      type, purpose in ≤ 8 words; the reason for the kind only when
@@ -189,6 +197,15 @@ Numbered sections, in this order and nothing more:
      share one), **two short sentences each**: what admits the call,
      what it does. No flowcharts of handler internals, no outcome
      tables — the events table already lists the outcomes.
+   - **Shared helpers** — a calculation, check or table that another
+     component also uses (one designed in the same change, or one
+     already in the repository) lives in one shared library module,
+     never in a copy per component. Name the module and the function
+     in one sentence ("The next-count calculation is
+     `Svc/Ccsds/Utils`, shared with `<Other>`") and list it in
+     `DEPENDS`; a new module is part of the design diff. When two
+     components are designed together, compare their handler
+     sections for the same operation before the review does.
 4. **Data Product Format** (if any) — tables only: container / record
    id / type / count; struct fields (name, type, value); byte layout
    of any raw record. No container-size calculations, no buffer-bin
@@ -264,6 +281,8 @@ If a requirement needs a port type that doesn't exist:
 ## Anti-Patterns
 
 - Guessing port types — always check existing ports first and ask
+- Specifying the same helper in two components with no shared
+  library named (`design-missed-reuse`, CPP-33)
 - Using `async` ports for cyclic/deadline work
 - Omitting time get port when telemetry or events are defined
 - One event emitted from several sites with indistinguishable

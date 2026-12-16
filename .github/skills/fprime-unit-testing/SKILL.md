@@ -36,7 +36,18 @@ workflow order and quality criteria.
 derived from the `.fpp`; the table is in
 `.github/skills/fprime-fpp-navigation/SKILL.md`.
 
-1. **Scaffold**: `fprime-util impl --ut` — rename `.template` files,
+0. **Existing tests first**: when `test/ut/` already holds a
+   `<Component>Tester`, extend it — new test methods, rules
+   (`FW_RBT_DEFINE_RULE` in `<Component>Tester.hpp`, bodies in
+   `Rules/<Group>.cpp`), shadow state and `TEST()`s go into the
+   existing Tester, TestMain and `register_fprime_ut` call. Skip the
+   scaffold step. Do not add a second tester class
+   (`<Component>RulesTester`, ...), a second `connectPorts` /
+   `initComponents`, or a second test executable. The one exception
+   is a test the existing executable cannot host (e.g. it installs
+   its own `Os` test interceptor): state the reason in a comment at
+   the top of the new file and in the PR description.
+1. **Scaffold** (no Tester yet): `fprime-util impl --ut` — rename `.template` files,
    delete auto-generated `*Ac.*` / `*GTestBase.*`.
 2. **Tester class**: inherit `<Component>GTestBase`, add test methods
    and helper functions. See
@@ -59,6 +70,10 @@ derived from the `.fpp`; the table is in
    - drop tests that do not verify the behavior the task added or
      changed (note remaining coverage gaps as future work);
    - re-run `fprime-util check` to confirm nothing regressed.
+7. **Review**: have the test diff reviewed by
+   `.github/agents/test-quality-review.agent.md` in a separate
+   session before reporting it done; a test-only change is not
+   exempt. Report which reviews ran and which did not.
 
 ---
 
@@ -69,6 +84,11 @@ derived from the `.fpp`; the table is in
   active/queued components.
 - **Helper functions** for all port invocations and assertion groups —
   no raw `invoke_to_*` + `ASSERT_*` in test methods.
+- **One Tester per component**: the layout of the
+  `Svc/Ccsds/ApidManager` exemplar (`<Component>Tester.hpp/.cpp`,
+  `<Component>TestMain.cpp`, `Rules/`, `TestState/`); a single
+  `.cpp` holding the tester class, the rules and the `TEST()`s is
+  not that layout.
 - **`STest::Pick::any()`** for port numbers, IDs, sizes where the
   specific value does not matter.
 
@@ -95,7 +115,7 @@ derived from the `.fpp`; the table is in
 
 Scaffold with `fprime-util new --rule-based-test`. For file layout,
 implementation patterns, and full examples see the
-[rules-based testing guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/rule-based-testing.md)
+[rules-based testing guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test/rule-based-testing.md)
 and the `Svc/Ccsds/ApidManager` exemplar.
 
 **Build note:** add every `Rules/<GroupName>.cpp` and
@@ -120,4 +140,7 @@ and include `DEPENDS STest`.
 - [ ] `REQUIREMENT("...")` and `COMMENT("...")` macros present
 - [ ] Consolidation pass done: shared sequences folded into helpers or
       rules, off-task tests removed
+- [ ] Tests live in the component's existing Tester, TestMain and
+      executable; any separate tester or executable states its reason
+- [ ] Test diff reviewed by the test-quality reviewer in a separate session
 - [ ] `fprime-util check` passes

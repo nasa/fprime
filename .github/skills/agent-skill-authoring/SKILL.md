@@ -29,6 +29,28 @@ the skill fail to load silently. Frontmatter must carry `name` and a
 as `argument-hint` and `triggers` are permitted. Any supporting file
 the skill needs (scripts, templates) goes beside its `SKILL.md`.
 
+### Model tier
+
+A skill or agent that needs a stronger model than the default says so
+in frontmatter, under the specification's `metadata` map:
+
+```yaml
+metadata:
+  model-tier: high
+```
+
+| Tier | Use when |
+|---|---|
+| `standard` (default when absent) | The procedure is explicit: follow steps, fill templates, run tools, apply listed rules. |
+| `high` | The work needs open-ended judgment: design trade-offs, adversarial review, cross-file reasoning with no checklist to lean on. |
+
+Name the tier, never a model: models change with each release and
+differ per tool. The label is advisory — no tool reads it. The person
+or orchestrator starting the session picks a model that meets the
+highest tier among the skills it will run; an agent that finds itself
+below a skill's tier says so before proceeding. Annotate only skills
+that need `high`.
+
 This layout is what Copilot, VS Code, Claude Code, and Devin all scan,
 so a skill added here is model-invocable in every tool without extra
 wiring. Cite a skill by its full path
@@ -112,7 +134,7 @@ A good pattern:
 ```md
 Scaffold with `fprime-util new --rule-based-test`. For file layout,
 implementation patterns, and full examples see the
-[rules-based testing guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/rule-based-testing.md).
+[rules-based testing guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test/rule-based-testing.md).
 ```
 
 A bad pattern: copy-pasting the entire guide into the skill.

@@ -223,14 +223,16 @@ agents:
     path: .github/agents/test-quality-review.agent.md
     invocable_by_humans: true
     scope_summary: >
-      Ten test categories: missing tests for newly-added FPP
+      Twelve test categories: missing tests for newly-added FPP
       surface, stale tests on modified FPP elements, invocations
       without assertions, missing doDispatch() on async paths,
       tautological assertions, count-only assertions without
       payload check, newly-introduced weakening (DISABLED_,
       GTEST_SKIP, removed asserts), missing failure-path coverage
       on new commands, multi-instance ports tested only at index 0,
-      and missing throttle / update-on-change verification. Draws
+      missing throttle / update-on-change verification, repetitive
+      copy-paste structure, and a second tester class or executable
+      beside the component's existing Tester. Draws
       on the proposal at nasa/fprime#5160. Does not contribute to
       CI safety.
 

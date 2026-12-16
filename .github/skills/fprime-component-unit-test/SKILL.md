@@ -28,7 +28,7 @@ implementation procedure, see `fprime-unit-testing` and the
 - **Prefer rule-based testing** where possible — it provides broader
   coverage than traditional tests. See
   `fprime-unit-testing` §3 for criteria and constructs, and
-  the [rules-based testing guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/rule-based-testing.md)
+  the [rules-based testing guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test/rule-based-testing.md)
   for the full walkthrough.
 - **Target 95% code coverage.**
 - You should be able to do most of this without user input, since
@@ -92,3 +92,6 @@ Key decisions within the lifecycle:
 - Modifying component internals directly (test through the
   interface only)
 - Guessing expected values — derive from requirements
+- Adding a second tester class or test executable beside the
+  component's existing `<Component>Tester` (see `fprime-unit-testing`
+  §1 step 0)

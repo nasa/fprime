@@ -130,6 +130,30 @@ duplicates; one term per thing.
 
 **Finding-class:** `req-set-inconsistent`.
 
+#### RS-4 — Scope: the unit's own behaviour
+
+Every requirement is on behaviour the software under design controls
+and that can be judged at its own boundary. Each of these fails:
+
+- a requirement on something outside it: a named ground system or
+  product ("shall be decoded by <ground product>"), the operator, the
+  oscillator (clock drift over an hour), a test-support program such as
+  a simulator (its requirements belong in its own SDD);
+- a requirement that names the test bench: a host, a mount point or
+  path, a device serial number, a distribution release;
+- a requirement that a product be absent ("shall not contain library
+  X") or that restates a process rule the campaign already enforces
+  (coding standard, review, test depth);
+- a requirement the request did not ask for and no fault scenario
+  needs (a guard, a limit, an extra command): propose it as a red flag
+  for the human, not as a row.
+
+Write the boundary form instead: "transmitted as CFDP files
+byte-identical to the stored products", "while the remote connection is
+lost", "shall run on Linux x86-64, depending only on <libraries>".
+
+**Finding-class:** `req-set-out-of-scope`.
+
 ---
 
 ## 3. Tags and scoping
@@ -147,7 +171,7 @@ requirement is not verified.
 
 When the input is a PR, apply `pr-diff-scoping`: rows the PR adds or
 edits take the tags above; unchanged pre-existing rows that fail take
-`**future work**`. RS-1..3 run over the whole set, but a gap is must
+`**future work**`. RS-1..4 run over the whole set, but a gap is must
 fix only when the PR's request introduces the element or dependency;
 otherwise `**future work**`.
 
@@ -159,7 +183,7 @@ otherwise `**future work**`.
 `fail → <key>`; RS-1/RS-2 `Covered?` cells read `pass`, `pass (waived)`,
 or `fail → <key>`. Keys are stable across rounds:
 RQ `<class>:<REQ-ID>`, RS-1 `<class>:"<quoted element>"`,
-RS-2 `<class>:<interface>/<scenario>`, RS-3 `<class>:<REQ-ID>+<REQ-ID>`.
+RS-2 `<class>:<interface>/<scenario>`, RS-3 `<class>:<REQ-ID>+<REQ-ID>`, RS-4 `<class>:<REQ-ID>`.
 
 ```md
 ## Per-requirement
@@ -183,7 +207,7 @@ must fix: N   could fix: N   open disagreements: N
 | Round | Key | Author position | Reviewer position | Status |
 ```
 
-Rounds: re-run RQ-1..4 on changed rows only; re-run RS-1..3 on the
+Rounds: re-run RQ-1..4 on changed rows only; re-run RS-1..4 on the
 whole set (a deleted or rewritten row can open a gap elsewhere). A
 finding closes only when the reviewer verifies the rewritten row
 passes the check that raised it; "won't fix" goes to the disagreement

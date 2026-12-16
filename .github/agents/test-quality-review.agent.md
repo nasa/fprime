@@ -213,7 +213,7 @@ different arguments.
 
 1. **Rule-Based Testing (RBT)** via `STest::Rule` — the gold standard
    when the component has internal state and the tests explore state-
-   space coverage. See `docs/how-to/rule-based-testing.md`.
+   space coverage. See `docs/how-to/test/rule-based-testing.md`.
 2. **Parameterized helper functions** — factor the repeated pattern
    into a helper that takes the varying inputs/expectations as
    arguments. Each test case becomes a one-liner call.
@@ -226,6 +226,21 @@ different arguments.
 **Default triage:** `**suggestion**` for 3–5 repetitions;
 `**could fix**` for 6+ repetitions or when the test file exceeds
 300 lines of repeated structure.
+
+### 12. Parallel tester structure
+
+The component already has a `<Component>Tester` and the PR adds a
+second class derived from `<Component>GTestBase` (or re-implements
+`connectPorts` / `initComponents`), a second test executable for the
+component, or a single `.cpp` holding tester class, rules and
+`TEST()`s, instead of extending the existing Tester, TestMain and
+`Rules/` (`fprime-unit-testing` §1 step 0). Not a finding when the
+new file states why the existing executable cannot host the test.
+
+**Finding-class:** `test-parallel-tester-structure`.
+
+**Default triage:** `**must fix**`; `**could fix**` when the stated
+reason is weak but present.
 
 ---
 
@@ -248,7 +263,7 @@ For each touched component in the PR diff:
    whether any test file was updated alongside; if not, the test
    coverage is stale → category-2 finding.
 5. **For each touched test file**, walk the diff and apply the
-   per-pattern checks (categories 3–11):
+   per-pattern checks (categories 3–12):
    - For every `invoke_to_*` / `sendCmd_*` added in the diff, look
      for the closest following `ASSERT_*` in the same TEST body.
    - For every `async`-port invocation, look for a `doDispatch()`
@@ -267,6 +282,11 @@ For each touched component in the PR diff:
      exceeding ~50 lines) that follow an identical invoke → assert
      template differing only in arguments or setup values. Flag as
      category 11 (`test-copy-paste-structure`).
+   - For each added file under `test/ut/`, check whether it declares
+     a class derived from `<Component>GTestBase` while another file
+     in that directory already does, and whether the PR adds a
+     `register_fprime_ut` call to a `CMakeLists.txt` that already
+     has one (category 12).
 
 The agent tolerates the legacy `<C>Impl` naming pattern alongside
 the current `<C>` pattern when locating the Tester.

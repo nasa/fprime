@@ -37,14 +37,14 @@ for it and stop; do not infer intent from the requirements themselves.
    missing or unverified identity is a must-fix (RQ-2) — every row
    downstream inherits the doubt.
 3. Build the request trace (RS-1) and the fault-scenario table (RS-2);
-   check consistency (RS-3). On a PR, scope per skill §3.
+   check consistency (RS-3) and scope (RS-4). On a PR, scope per skill §3.
 4. Tag per skill §3 and write `review-req-round-N.md` per skill §4,
    including the running disagreement log.
 
 Finding classes: `req-not-verifiable`, `req-unclear`,
 `req-contains-design`, `req-no-rationale`, `req-no-verification`,
 `req-weak-verification`, `req-set-gap`, `req-set-no-fault-coverage`,
-`req-set-inconsistent`.
+`req-set-inconsistent`, `req-set-out-of-scope`.
 
 Also check (F Prime lead's standing directives): no Definitions/Terms,
 no Waivers, no rationale text; verification ∈ {`Unit Test`, `Integration
@@ -55,7 +55,7 @@ numbered rows only; tick-count timeouts; `UPPER_SNAKE_CASE` parameters.
 
 ## Rounds
 
-Skill §4: changed rows for RQ-1..4, the whole set for RS-1..3; a
+Skill §4: changed rows for RQ-1..4, the whole set for RS-1..4; a
 finding closes only on verified pass; "won't fix" is a disagreement.
 Three rounds by default; a `review rounds: N` given at kickoff
 overrides. Then hand the disagreement log to the human.

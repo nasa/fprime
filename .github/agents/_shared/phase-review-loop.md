@@ -90,6 +90,14 @@ per step 2, then one close by the author. Review k is the k-th such review.
    re-reading the draft, and marks the record `inline`. An inline
    review counts toward the bound and is reported as inline at the
    human gate.
+   **An inline review never passes a gate.** Before the gate that
+   follows the phase, every artifact whose latest review was inline is
+   reviewed by a separate session, started by the author if it now can
+   and otherwise by the approver (the parent session when the kickoff
+   says `approver: project-campaign`); that review's must-fix count is
+   the one the gate reads. "LOCAL ONLY" and "LOCAL REVIEW ONLY" mean
+   nothing is posted to GitHub; they never forbid reviewer sessions,
+   and a kickoff must not forbid them.
 3. **Close** — classify each must-fix as *editorial* (wording,
    verification method, rationale, FPP form: fix it in the artifact)
    or *elicitation* (new behaviour, fault response, command /
@@ -97,10 +105,13 @@ per step 2, then one close by the author. Review k is the k-th such review.
    user, batched once per round, cardinal rule 1). The ask is
    blocking: the next review starts after the user answers; if the
    user defers, log it and the item stays open. An elicitation finding
-   is never closed by inventing the answer. For every could-fix record fixed /
+   is never closed by inventing the answer. Inside a development
+   campaign the writer answers instead, as a recorded proposal the
+   approver rules on at gate 1 (`fprime-development-campaign` step 6).
+   For every could-fix record fixed /
    declined-with-reason. Deleting a row or removing a design element
    never closes a must-fix by itself: record the deletion, and the
-   reviewer re-runs its set-level checks (RS-1..3; for design, the
+   reviewer re-runs its set-level checks (RS-1..4; for design, the
    whole-model classification; for test design, traceability and
    `system-test-review` questions 2 and 6) and decides whether the finding is
    closed, reopened as a gap, or logged as a disagreement. Where the
@@ -109,7 +120,7 @@ per step 2, then one close by the author. Review k is the k-th such review.
    For design, re-run `fprime-component-design-fpp` Step 4 (build)
    after every close.
 4. **Re-review** — changed items plus any set-level check the
-   reviewer defines (e.g. RS-1..3 on the whole set). A finding is
+   reviewer defines (e.g. RS-1..4 on the whole set). A finding is
    closed only when a reviewer verifies the change.
 5. **Stop** when the latest review reports zero must-fix (routed items
    excluded), when the must-fix key set is unchanged between two
@@ -155,4 +166,5 @@ so.
 - Skipping the loop because the artifact is small; a short artifact
   takes one short review.
 - Declaring a phase review-passing with an open, unrouted must-fix.
-- Closing an elicitation finding without the user's answer.
+- Closing an elicitation finding without the user's answer or, in a
+  development campaign, the writer's recorded proposal.

@@ -286,6 +286,12 @@ received. Examples:
 - Duplicating an existing `Svc` component's capability in a new
   component rather than extending or instantiating the existing one.
 - Copying a helper out of another module instead of depending on it.
+- Two components in the same change (or a new component and an
+  existing one) specifying the same helper — the same calculation,
+  admission check or table — with no shared library named for it.
+  In a design-only diff this is judged from the SDDs and `DEPENDS`:
+  the same operation in both handler sections and no shared module
+  is the finding; no code is needed to raise it.
 
 **How to check:** before accepting new capability code, search the
 repository for an existing facility covering the same need — by name,
@@ -468,6 +474,8 @@ Append a maintainer ping per
   (e.g., `Os::SandboxedFile`) and direct the author to reuse it;
   `**suggestion**` with a maintainer ping when the overlap is
   partial or uncertain.
+  `**must fix**` when the same helper is specified or implemented
+  in more than one component and not allocated to a shared library.
 
 ---
 
