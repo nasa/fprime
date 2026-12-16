@@ -125,10 +125,9 @@ jobs:
             ZephyrReference-pico2
             ZephyrReference-teensy41
             CuriosityReference-samd21g17
-          # The soak tests are known to fail and do not decide "CI passes"
-          ci-ignore-workflows: |
-            Soak Test: *
-            Soak Setup: *
+          # "CI passes" is what a push or the Nightly started; a workflow on its
+          # own schedule (the soak tests) is not part of it
+          ci-events: "push,workflow_dispatch"
           # CodeQL is fed in only where it is shown to find more than clang-tidy
           feed-artifact-prefix: "codeql-jpl-sarif-"
           feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
