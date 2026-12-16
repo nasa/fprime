@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T22:41:38Z",
+  "generated_at": "2026-12-16T23:57:09Z",
   "ref": "devel",
-  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
-  "passed": 3,
-  "failed": 10,
+  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "passed": 5,
+  "failed": 8,
   "skipped": 14,
   "checks": [
     {
@@ -14,7 +14,7 @@
       "module": "FppTestProject/FppTest/component/active",
       "status": "fail",
       "failures": [
-        "not instantiated in any deployment CI built (8 read: CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi, MlpackExampleDeployment, Ref ...); 2 expected deployment build(s) did not report: BreadboardGds-va416x0, CfsReference"
+        "not instantiated in any deployment CI built (16 read: BreadboardGds-va416x0, CfsReference, CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi ...)"
       ],
       "detail": ""
     },
@@ -34,17 +34,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/FppTestProject/FppTest/component/active",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
-      ],
-      "detail": "67 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "135 check run(s)"
     },
     {
       "id": "D1",
@@ -143,11 +135,9 @@
       "name": "FPP compiles and generates auto-code",
       "category": "design",
       "module": "FppTestProject/FppTest/component/active",
-      "status": "fail",
-      "failures": [
-        "no CI build reported auto-code generated from the FPP of this directory"
-      ],
-      "detail": ""
+      "failures": [],
+      "detail": "CI: 24 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/49930871881)]",
+      "status": "pass"
     },
     {
       "id": "D7",
@@ -313,13 +303,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 4,
-      "NO": 17,
+      "YES": 6,
+      "NO": 15,
       "N/A": 6,
       "REVIEW": 11,
       "UNCHECKED": 35
     },
-    "tool_version": "0.4.1",
+    "tool_version": "0.4.7",
     "items": [
       {
         "id": "1.1",
@@ -467,7 +457,7 @@
       },
       {
         "id": "2.17",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -755,7 +745,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

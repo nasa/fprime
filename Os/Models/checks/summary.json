@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T22:41:38Z",
+  "generated_at": "2026-12-16T23:57:09Z",
   "ref": "devel",
-  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
-  "passed": 4,
-  "failed": 4,
+  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "passed": 5,
+  "failed": 3,
   "skipped": 19,
   "checks": [
     {
@@ -32,17 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Os/Models",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
-      ],
-      "detail": "67 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "135 check run(s)"
     },
     {
       "id": "D1",
@@ -104,7 +96,7 @@
       "category": "design",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/49930871881)] (+2 more)",
       "status": "pass"
     },
     {
@@ -162,7 +154,7 @@
       "category": "implementation",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
       "status": "pass"
     },
     {
@@ -267,13 +259,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 36,
-      "NO": 10,
+      "YES": 37,
+      "NO": 9,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 4
     },
-    "tool_version": "0.4.1",
+    "tool_version": "0.4.7",
     "items": [
       {
         "id": "1.1",
@@ -709,7 +701,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T22:41:38Z",
+  "generated_at": "2026-12-16T23:57:09Z",
   "ref": "devel",
-  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
-  "passed": 17,
-  "failed": 7,
+  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "passed": 18,
+  "failed": 6,
   "skipped": 3,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "TestDeploymentsProject/Ref/SignalGen",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]",
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930895298)]",
       "status": "pass"
     },
     {
@@ -32,17 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/TestDeploymentsProject/Ref/SignalGen",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
-      ],
-      "detail": "67 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "135 check run(s)"
     },
     {
       "id": "D1",
@@ -104,7 +96,7 @@
       "category": "design",
       "module": "TestDeploymentsProject/Ref/SignalGen",
       "failures": [],
-      "detail": "CI: 7 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49911217162)]",
+      "detail": "CI: 7 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 7 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930895298)]",
       "status": "pass"
     },
     {
@@ -294,13 +286,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 29,
-      "NO": 3,
+      "YES": 30,
+      "NO": 2,
       "N/A": 6,
       "REVIEW": 0,
       "UNCHECKED": 35
     },
-    "tool_version": "0.4.1",
+    "tool_version": "0.4.7",
     "items": [
       {
         "id": "1.1",
@@ -736,7 +728,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

@@ -2,13 +2,13 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.4.1"
+    "version": "0.4.7"
   },
   "checklist_version": "1.2.0",
   "module": "Svc/Ccsds/CfdpManager",
   "component": "CfdpManager",
   "project": "/home/runner/work/fprime/fprime",
-  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
   "fingerprints": {
     "1": "425682d094ec",
     "2": "f8713cbb49ed",
@@ -24,11 +24,25 @@
       "status": "pass",
       "module": "Svc/Ccsds/CfdpManager",
       "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "source": {
         "event": "push",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
         "workflow": "Framework"
       }
     },
@@ -38,11 +52,25 @@
       "status": "pass",
       "module": "Svc/Ccsds/CfdpManager",
       "detail": "built with -Werror in build-fprime-automatic-native",
-      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "source": {
         "event": "push",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
         "workflow": "Framework"
       }
     },
@@ -52,11 +80,25 @@
       "status": "pass",
       "module": "Svc/Ccsds/CfdpManager",
       "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "source": {
         "event": "push",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
         "workflow": "Framework"
       }
     },
@@ -66,11 +108,25 @@
       "status": "pass",
       "module": "Svc/Ccsds/CfdpManager",
       "detail": "1 test(s) passed under AddressSanitizer with leak detection",
-      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "source": {
         "event": "push",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49911217172",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "leak",
+      "status": "pass",
+      "module": "Svc/Ccsds/CfdpManager",
+      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
         "workflow": "Framework"
       }
     },
@@ -79,20 +135,20 @@
       "kind": "coverage",
       "status": "pass",
       "module": "Svc/Ccsds/CfdpManager",
-      "detail": "line coverage 93.14% (threshold 80.00%)",
-      "sha": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "detail": "line coverage 93.17% (threshold 80.00%)",
+      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "source": {
         "event": "workflow_dispatch",
         "job": "coverage-update",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49912297421",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49930824032",
         "workflow": "Coverage Update"
       },
-      "percent": 93.14
+      "percent": 93.17
     }
   ],
   "summary": {
-    "YES": 48,
-    "NO": 19,
+    "YES": 49,
+    "NO": 18,
     "N/A": 6,
     "REVIEW": 0,
     "UNCHECKED": 0
@@ -190,7 +246,7 @@
       "notes": [
         "R8 pass (17 requirement(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -205,7 +261,7 @@
       "notes": [
         "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -220,7 +276,7 @@
       "notes": [
         "SDD pass (tier gold)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -235,7 +291,7 @@
       "notes": [
         "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -250,7 +306,7 @@
       "notes": [
         "D7 pass (11 port(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -265,7 +321,7 @@
       "notes": [
         "D10 pass (5 input port(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -280,7 +336,7 @@
       "notes": [
         "D1 pass (5 input port(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -295,7 +351,7 @@
       "notes": [
         "D2 pass (9 command(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -310,7 +366,7 @@
       "notes": [
         "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -325,7 +381,7 @@
       "notes": [
         "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -340,7 +396,7 @@
       "notes": [
         "D3: no state machines declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -355,7 +411,7 @@
       "notes": [
         "D8 pass (114 dictionary item(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -370,7 +426,7 @@
       "notes": [
         "D8 pass (114 dictionary item(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -385,7 +441,7 @@
       "notes": [
         "D4: no data product containers declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -401,7 +457,7 @@
         "R6 pass (11 port(s) traced against 17 requirement(s); 11 covered by companion/SDD evidence)",
         "D10 pass (5 input port(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -417,7 +473,7 @@
       "notes": [
         "D7 pass (11 port(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -432,7 +488,7 @@
       "notes": [
         "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -447,7 +503,7 @@
       "notes": [
         "D5 pass (17 requirement(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -460,13 +516,13 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ]
     },
     {
@@ -480,7 +536,7 @@
         "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
         "I1: dependency 'Os' (from #include \"Os/QueueString.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -496,13 +552,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ]
     },
     {
@@ -519,7 +575,7 @@
         "`cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Engine.cpp:527 This loop does not have a fixed bound.",
         "... 5 more"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -540,7 +596,7 @@
       "notes": [
         "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -556,7 +612,7 @@
         "`cpp/fprime/switch-default` 0 findings",
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -572,7 +628,7 @@
       "notes": [
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -587,7 +643,7 @@
       "notes": [
         "`cpp/fprime/global-mutable-variable` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -602,7 +658,7 @@
       "notes": [
         "`cpp/fprime/public-data-member` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -617,7 +673,7 @@
       "notes": [
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -634,7 +690,7 @@
         "`cpp/fprime/float-loop-control` 0 findings",
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -652,7 +708,7 @@
         "`cpp/fprime/uninitialized-member` 0 findings",
         "`cpp/uninitialized-local` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -668,7 +724,7 @@
       "notes": [
         "I3: no data product containers declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -683,7 +739,7 @@
       "notes": [
         "`cpp/fprime/command-response` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -698,7 +754,7 @@
       "notes": [
         "`cpp/fprime/validation-failure-return` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -713,7 +769,7 @@
       "notes": [
         "`cpp/fprime/internal-port-invoke` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -734,7 +790,7 @@
         "`cpp/fprime/checking-parameter-values` Svc/Ccsds/CfdpManager/Channel.cpp:649 Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
         "... 62 more"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -761,7 +817,7 @@
         "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/Ccsds/CfdpManager/Channel.cpp:509 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
         "... 21 more"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -782,7 +838,7 @@
       "notes": [
         "`cpp/fprime/assert-on-untrusted-input` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -797,7 +853,7 @@
       "notes": [
         "`cpp/fprime/no-float-in-isr` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -812,7 +868,7 @@
       "notes": [
         "`cpp/fprime/isr-complexity` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -842,7 +898,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-isr` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -872,7 +928,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -887,7 +943,7 @@
       "notes": [
         "`cpp/fprime/no-file-access-in-critical` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -902,7 +958,7 @@
       "notes": [
         "`cpp/fprime/compound-statements` Svc/Ccsds/CfdpManager/Utils.cpp:52 The body of this else clause is not a compound statement (missing braces)."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -918,7 +974,7 @@
         "`cpp/fprime/division-guard` 0 findings",
         "`cpp/fprime/float-division-guard` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -940,7 +996,7 @@
         "`cpp/fprime/unchecked-array-index` Svc/Ccsds/CfdpManager/TransactionTx.cpp:856 Index sub_state is not checked against the array bounds before this access.",
         "... 68 more"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -961,7 +1017,7 @@
       "notes": [
         "`cpp/fprime/no-function-decl-in-function` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -976,7 +1032,7 @@
       "notes": [
         "`cpp/fprime/for-header-flow-control` Svc/Ccsds/CfdpManager/Channel.cpp:182 This for-statement header expression modifies the non-loop-control variable cw."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -991,7 +1047,7 @@
       "notes": [
         "`cpp/fprime/signed-overflow` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1012,7 +1068,7 @@
         "`cpp/fprime/jpl-c/checking-return-values` Svc/Ccsds/CfdpManager/Engine.cpp:256 The return value of non-void function appendTlv is not checked.",
         "... 31 more"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1052,7 +1108,7 @@
         "`cpp/fprime/magic-numbers` Svc/Ccsds/CfdpManager/Types/PduHeader.cpp:189 Magic number 5; consider a named constant (enum, static constexpr, or #define).",
         "`cpp/fprime/define-constant` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1071,7 +1127,7 @@
       "notes": [
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1086,7 +1142,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/basic-int-types` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1107,7 +1163,7 @@
         "I4: Svc/Ccsds/CfdpManager/Channel.cpp:649: [medium] cpp/fprime/checking-parameter-values: Parameter txn is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
         "... 150 more"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1139,13 +1195,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ]
     },
     {
@@ -1158,7 +1214,7 @@
         "U3: unit-test dependency 'Os' (from #include \"Os/File.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "U3: unit-test dependency 'TestUtils' (from #include \"TestUtils/RuleBasedTesting.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1188,13 +1244,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
       ]
     },
     {
@@ -1203,13 +1259,13 @@
       "text": "Is there sufficient code coverage?",
       "status": "YES",
       "notes": [
-        "U5 pass (CI: line coverage 93.14% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)])"
+        "U5 pass (CI: line coverage 93.17% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)])"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U5 pass (CI: line coverage 93.14% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)])"
+        "U5 pass (CI: line coverage 93.17% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)])"
       ]
     },
     {
@@ -1221,7 +1277,7 @@
         "`cpp/fprime/incomplete-code` Svc/Ccsds/CfdpManager/TransactionRx.cpp:601 Comment contains the incomplete-code marker TODO.",
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1235,13 +1291,13 @@
       "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
       "status": "NO",
       "notes": [
-        "C1: not instantiated in any deployment CI built (8 read: CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi, MlpackExampleDeployment, Ref ...); 2 expected deployment build(s) did not report: BreadboardGds-va416x0, CfsReference"
+        "C1: not instantiated in any deployment CI built (16 read: BreadboardGds-va416x0, CfsReference, CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi ...)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
-        "C1: not instantiated in any deployment CI built (8 read: CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi, MlpackExampleDeployment, Ref ...); 2 expected deployment build(s) did not report: BreadboardGds-va416x0, CfsReference"
+        "C1: not instantiated in any deployment CI built (16 read: BreadboardGds-va416x0, CfsReference, CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi ...)"
       ]
     },
     {
@@ -1253,7 +1309,7 @@
         "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
         "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1272,7 +1328,7 @@
         "D9 pass (external references table: Standard CCSDS 727.0-B-5, Issue 5, July 2020 (with Editorial Change 1): [CCSDS File Delivery Protocol (CFDP)](https://ccsds.org/Pubs/727x0b5e1.pdf))",
         "SDD pass (tier gold)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1286,27 +1342,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Orchestrate' has not completed (queued)",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "C3: check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "... 1 more"
+        "C3 pass (135 check run(s))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Orchestrate' has not completed (queued)",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "C3: check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "... 1 more"
+        "C3 pass (135 check run(s))"
       ]
     }
   ],
@@ -1652,7 +1696,7 @@
       "category": "design",
       "module": "Svc/Ccsds/CfdpManager",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
       "status": "pass"
     },
     "I4": {
@@ -1827,7 +1871,7 @@
       "category": "implementation",
       "module": "Svc/Ccsds/CfdpManager",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
       "status": "pass"
     },
     "U5": {
@@ -1836,7 +1880,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/CfdpManager",
       "failures": [],
-      "detail": "CI: line coverage 93.14% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49912297421)]",
+      "detail": "CI: line coverage 93.17% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]",
       "status": "pass"
     },
     "U4": {
@@ -1845,7 +1889,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/CfdpManager",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
       "status": "pass"
     },
     "C1": {
@@ -1855,7 +1899,7 @@
       "module": "Svc/Ccsds/CfdpManager",
       "status": "fail",
       "failures": [
-        "not instantiated in any deployment CI built (8 read: CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi, MlpackExampleDeployment, Ref ...); 2 expected deployment build(s) did not report: BreadboardGds-va416x0, CfsReference"
+        "not instantiated in any deployment CI built (16 read: BreadboardGds-va416x0, CfsReference, CuriosityReference-samd21g17, ExamplesDeployment, LedBlinker-aarch64-linux, LedBlinker-raspberrypi ...)"
       ],
       "detail": ""
     },
@@ -1865,7 +1909,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/CfdpManager",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49911217172)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
       "status": "pass"
     },
     "C3": {
@@ -1873,17 +1917,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/CfdpManager",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
-      ],
-      "detail": "67 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "135 check run(s)"
     },
     "SDD": {
       "id": "SDD",

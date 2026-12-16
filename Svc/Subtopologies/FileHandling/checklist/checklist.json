@@ -2,13 +2,13 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.4.1"
+    "version": "0.4.7"
   },
   "checklist_version": "1.2.0",
   "module": "Svc/Subtopologies/FileHandling",
   "component": "FileHandling",
   "project": "/home/runner/work/fprime/fprime",
-  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
   "fingerprints": {
     "1": "c3465e0af687",
     "2": "5a80741b6829",
@@ -19,8 +19,8 @@
   "stage": null,
   "evidence": [],
   "summary": {
-    "YES": 7,
-    "NO": 7,
+    "YES": 8,
+    "NO": 6,
     "N/A": 12,
     "REVIEW": 11,
     "UNCHECKED": 36
@@ -34,7 +34,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -49,7 +49,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -64,7 +64,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -79,7 +79,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -94,7 +94,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -109,7 +109,7 @@
       "notes": [
         "CL-6: Requirement coverage (1.1-1.6): read every requirement in the SDD and decide whether the aspect this item names (behavior, input data, output data, memory, hardware I/O, runtime performance) is constrained by at least one of them, or is explicitly declared not applicable with a rationale. Deciding which aspect a shall-statement constrains is a judgement; no column or keyword convention is imposed on the requirements table. R1-R6 (traceability of ports, commands, events, telemetry and parameters to requirements) and R8 (1.7) remain tool-checked."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -129,7 +129,7 @@
         "R8: requirement 'SVC-FILEHANDLING-005' (/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandling/docs/sdd.md:120) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: '<empty>')",
         "R8: requirement 'SVC-FILEHANDLING-006' (/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandling/docs/sdd.md:121) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: '<empty>')"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -149,7 +149,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -164,7 +164,7 @@
       "notes": [
         "SDD pass (tier gold)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -179,7 +179,7 @@
       "notes": [
         "D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -194,7 +194,7 @@
       "notes": [
         "D7: no typed ports in FPP model"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -209,7 +209,7 @@
       "notes": [
         "D10: no typed input ports in FPP model"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -224,7 +224,7 @@
       "notes": [
         "D1: no typed input ports declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -239,7 +239,7 @@
       "notes": [
         "D2: no commands declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -254,7 +254,7 @@
       "notes": [
         "D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -269,7 +269,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -284,7 +284,7 @@
       "notes": [
         "D3: no state machines declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -299,7 +299,7 @@
       "notes": [
         "D8: FPP model declares no dictionary items"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -314,7 +314,7 @@
       "notes": [
         "D8: FPP model declares no dictionary items"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -329,7 +329,7 @@
       "notes": [
         "D4: no data product containers declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -345,7 +345,7 @@
         "R6 not run: no ports declared in the FPP model",
         "D10: no typed input ports in FPP model"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -361,7 +361,7 @@
       "notes": [
         "D7: no typed ports in FPP model"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -376,7 +376,7 @@
       "notes": [
         "D9 pass (no failures concern this item)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -391,7 +391,7 @@
       "notes": [
         "D5 pass (12 requirement(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -406,7 +406,7 @@
       "notes": [
         "D6: no CI build reported auto-code generated from the FPP of this directory"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -421,7 +421,7 @@
       "notes": [
         "I1 pass (0 dependency module(s) checked)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -436,7 +436,7 @@
       "notes": [
         "I2 not run: not done yet: no build output to scan (the module was not built by this run)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -451,7 +451,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/loop-bounds` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -466,7 +466,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/unthrottled-cyclic-event` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -482,7 +482,7 @@
         "clang-tidy `cpp/fprime/switch-default` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/fprime/switch-case-fallthrough` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -498,7 +498,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/switch-case-fallthrough` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -513,7 +513,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/global-mutable-variable` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -528,7 +528,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/public-data-member` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -543,7 +543,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/float-equality` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -560,7 +560,7 @@
         "clang-tidy `cpp/fprime/float-loop-control` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/fprime/float-equality` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -578,7 +578,7 @@
         "clang-tidy `cpp/fprime/uninitialized-member` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/uninitialized-local` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -594,7 +594,7 @@
       "notes": [
         "I3: no data product containers declared"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -609,7 +609,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/command-response` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -624,7 +624,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/validation-failure-return` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -639,7 +639,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/internal-port-invoke` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -654,7 +654,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/checking-parameter-values` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -669,7 +669,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/use-of-assertions-density` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -684,7 +684,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/assert-on-untrusted-input` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -699,7 +699,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-float-in-isr` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -714,7 +714,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/isr-complexity` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -729,7 +729,7 @@
       "notes": [
         "CL-1: ISR state before enable (3.21): for every ISR-named function (*_isr, *interrupt_handler*, *_irq*) find the code that enables its interrupt; every variable the ISR reads or writes must be assigned on a path that completes before that enable call."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -744,7 +744,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-blocking-in-isr` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -759,7 +759,7 @@
       "notes": [
         "CL-2: Interrupt enables cleared at init (3.23): in the constructor/init/configure/preamble, interrupt-enable bits must be explicitly cleared or masked before peripheral configuration, not assumed clear from reset."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -774,7 +774,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-blocking-in-sched-handler` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -789,7 +789,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-file-access-in-critical` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -804,7 +804,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/compound-statements` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -820,7 +820,7 @@
         "clang-tidy `cpp/fprime/division-guard` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/fprime/float-division-guard` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -837,7 +837,7 @@
         "clang-tidy `cpp/fprime/unchecked-array-index` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/fprime/checking-parameter-values` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -853,7 +853,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-function-decl-in-function` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -868,7 +868,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/for-header-flow-control` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -883,7 +883,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/signed-overflow` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -898,7 +898,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/checking-return-values` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -913,7 +913,7 @@
       "notes": [
         "CL-3: Units in names (3.33): every variable, member, parameter, telemetry channel and command argument carrying a physical quantity (time, distance, angle, rate, temperature, voltage, current) must encode its unit in the name (timeoutMs, angleRad) or state it in an FPP annotation. 'ticks' is a unit (timeoutTicks, or an annotation saying the value is in ticks). Sizes, lengths and offsets are assumed to be in bytes and need no unit; only one that is not in bytes (words, bits, records) must say so."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -929,7 +929,7 @@
         "clang-tidy `cpp/fprime/magic-numbers` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/fprime/define-constant` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -945,7 +945,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/no-printf` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -960,7 +960,7 @@
       "notes": [
         "clang-tidy `cpp/fprime/jpl-c/basic-int-types` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -975,7 +975,7 @@
       "notes": [
         "I4 pass (0 finding(s) in module; threshold medium)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -990,7 +990,7 @@
       "notes": [
         "CL-4: Implementation matches requirements and design (3.38): for each requirement row locate the handler(s) that satisfy it and confirm the behaviour including each error path the SDD describes; report requirements with no implementing code and handler behaviour the SDD does not describe."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -1005,7 +1005,7 @@
       "notes": [
         "U1 not run: not done yet: no published unit-test artifacts given (--artifacts-dir)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1020,7 +1020,7 @@
       "notes": [
         "U3: no unit-test sources found"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -1035,7 +1035,7 @@
       "notes": [
         "CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it."
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "REVIEW",
       "tool_notes": [
@@ -1050,7 +1050,7 @@
       "notes": [
         "U4 not run: not done yet: the leak check (the unit tests run under LeakSanitizer, with --build) has not been run"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1065,7 +1065,7 @@
       "notes": [
         "U5 not run: not done yet: no coverage/summary.txt; 'fprime-util check --coverage' has not been run for the module"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1081,7 +1081,7 @@
         "clang-tidy `cpp/fprime/incomplete-code` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first",
         "clang-tidy `cpp/fprime/no-printf` not run: the scan analysed no translation unit of Svc/Subtopologies/FileHandling; build the module first"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "UNCHECKED",
       "tool_notes": [
@@ -1097,7 +1097,7 @@
       "notes": [
         "C1: declares no component: nothing to instantiate in a deployment"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -1113,7 +1113,7 @@
         "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
         "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1134,7 +1134,7 @@
         "D9: no External References table (Document | Identifier | Type | Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section",
         "SDD pass (tier gold)"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1150,27 +1150,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Orchestrate' has not completed (queued)",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "C3: check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "... 1 more"
+        "C3 pass (135 check run(s))"
       ],
-      "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
+      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Orchestrate' has not completed (queued)",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "C3: check 'Post checklist summary' has not completed (queued)",
-        "C3: check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "C3: check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "... 1 more"
+        "C3 pass (135 check run(s))"
       ]
     }
   ],
@@ -1461,17 +1449,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandling",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
-      ],
-      "detail": "67 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "135 check run(s)"
     },
     "SDD": {
       "id": "SDD",

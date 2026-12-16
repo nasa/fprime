@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T22:41:38Z",
+  "generated_at": "2026-12-16T23:57:09Z",
   "ref": "devel",
-  "commit": "553c6596c0f3134913967bbe671fcd7f90771237",
-  "passed": 2,
-  "failed": 5,
+  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "passed": 4,
+  "failed": 3,
   "skipped": 20,
   "checks": [
     {
@@ -32,17 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/FppTestProject/FppTest/topology/types",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' has not completed (queued)",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/49921293266/job/153860618769",
-        "check 'Post checklist summary' has not completed (queued)",
-        "check 'Soak Test' concluded failure: https://github.com/nasa/fprime/actions/runs/49918631758/job/153850997178",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917640303/job/153847515187",
-        "check 'Orchestrate' concluded cancelled: https://github.com/nasa/fprime/actions/runs/49917630558/job/153847476188"
-      ],
-      "detail": "67 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "135 check run(s)"
     },
     {
       "id": "D1",
@@ -103,11 +95,9 @@
       "name": "FPP compiles and generates auto-code",
       "category": "design",
       "module": "FppTestProject/FppTest/topology/types",
-      "status": "fail",
-      "failures": [
-        "no CI build reported auto-code generated from the FPP of this directory"
-      ],
-      "detail": ""
+      "failures": [],
+      "detail": "CI: 12 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/49930871881)]",
+      "status": "pass"
     },
     {
       "id": "D7",
@@ -269,13 +259,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 3,
-      "NO": 11,
+      "YES": 5,
+      "NO": 9,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 36
     },
-    "tool_version": "0.4.1",
+    "tool_version": "0.4.7",
     "items": [
       {
         "id": "1.1",
@@ -423,7 +413,7 @@
       },
       {
         "id": "2.17",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -711,7 +701,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }
