@@ -25,7 +25,9 @@ def main():
     for name in names:
         skill_file = SKILLS / name / "SKILL.md"
         if (SKILLS / name).is_symlink() or not skill_file.is_file():
-            problems.append(f".claude/skills/{name}: must be a directory with a SKILL.md")
+            problems.append(
+                f".claude/skills/{name}: must be a directory with a SKILL.md"
+            )
             continue
         text = skill_file.read_text(encoding="utf-8")
         front = text.split("\n---", 1)[0] if text.startswith("---\n") else ""

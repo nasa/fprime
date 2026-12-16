@@ -65,7 +65,9 @@ def read_agent(agent_file):
         ) from error
     names = [name.strip() for name in front["tools"].split(",")]
     if any(name not in TOOL_CLASSES for name in names):
-        raise SpecError(f"{agent_file}: tools must be drawn from {sorted(TOOL_CLASSES)}")
+        raise SpecError(
+            f"{agent_file}: tools must be drawn from {sorted(TOOL_CLASSES)}"
+        )
     tools = []
     for name in names:
         tool = TOOL_CLASSES[name]
