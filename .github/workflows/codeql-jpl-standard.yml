@@ -113,16 +113,17 @@ jobs:
         sarif_file: sarif-results/cpp.sarif
 
     # Hand the filtered SARIF to the publish-findings job so per-module
-    # findings can be published without re-running CodeQL.  Each matrix leg
-    # writes cpp.sarif, so rename to the config name for a unique file when
-    # the artifacts are merged.
+    # findings can be published without re-running CodeQL, and to the
+    # component checklists (checklist-summary.yml on pull requests,
+    # component-checks.yml nightly), which add its findings to the
+    # clang-tidy scan for the rules named there.  Each matrix leg writes
+    # cpp.sarif, so rename to the config name for a unique file when the
+    # artifacts are merged.
     - name: Rename SARIF for publishing
-      if: github.event_name != 'pull_request'
       env:
         CONFIG_FILE: ${{ matrix.config-file }}
       run: cp sarif-results/cpp.sarif "sarif-results/${CONFIG_FILE%.yml}.sarif"
     - name: Upload SARIF artifact for publishing
-      if: github.event_name != 'pull_request'
       uses: actions/upload-artifact@v4
       with:
         name: codeql-jpl-sarif-${{ matrix.config-file }}

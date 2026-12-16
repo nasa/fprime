@@ -32,6 +32,12 @@ whatever the policy. A re-run of the orchestrator re-dispatches only the repos w
   runs: the dispatched run executes untrusted F´ PR code in the external repository's own context.
 - Repositories with self-hosted or hardware runners: `on_pr: false` in the manifest, ephemeral runners,
   SHA-pinned actions, and a job-level guard on `inputs.fprime_repository` in the workflow.
+- Optional, for the F´ component checklists: add `nasa/fprime-actions/checklist-evidence` steps
+  (`kind: deployment` after the build, `kind: hardware` after a run on hardware) with
+  `commit: ${{ inputs.fprime_ref }}`. The orchestrator copies those records into its own run as the
+  artifact `checklist-evidence-relay-<commit>`, which the checklist actions read. It keeps only
+  deployment and hardware records of the commit under test, and a record passes only when the remote
+  run concluded `success`.
 
 ## Credentials
 
