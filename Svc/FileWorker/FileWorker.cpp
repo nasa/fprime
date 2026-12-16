@@ -264,7 +264,7 @@ Svc ::FileWorkerReadStatus FileWorker ::readFile(Fw::Buffer& buffer,
 
     FwSizeType bytesRead = 0;
     FwSizeType numChunks = 0;
-    U64 timeout = 0;
+    U64 timeoutUs = 0;
 
     if (!file.isOpen()) {
         return FileWorkerReadStatus::FW_READ_ERROR;
@@ -293,8 +293,8 @@ Svc ::FileWorkerReadStatus FileWorker ::readFile(Fw::Buffer& buffer,
             if (size % this->m_chunkSize > 0) {
                 numChunks += 1;
             }
-            timeout = numChunks * TIMEOUT_US;
-            this->log_WARNING_HI_ReadTimeout(bytesRead, size, fileNameStr, timeout);
+            timeoutUs = numChunks * TIMEOUT_US;
+            this->log_WARNING_HI_ReadTimeout(bytesRead, size, fileNameStr, timeoutUs);
             break;
 
         case FW_READ_UNKNOWN:
@@ -324,7 +324,7 @@ Svc ::FileWorkerReadStatus FileWorker ::readFileBytes(Fw::Buffer& buffer,
     if (size % this->m_chunkSize > 0) {
         numChunks += 1;
     }
-    U64 timeout = numChunks * TIMEOUT_US;
+    U64 timeoutUs = numChunks * TIMEOUT_US;
 
     // Read loop
     bytesRead = 0;
@@ -350,12 +350,12 @@ Svc ::FileWorkerReadStatus FileWorker ::readFileBytes(Fw::Buffer& buffer,
             return FileWorkerReadStatus::FW_READ_ABORT;
         }
 
-        if (timeout > 0) {
+        if (timeoutUs > 0) {
             // Only check timeout if > 0
             Fw::Time now = this->getTime();
             Fw::Time diff = Fw::Time::sub(now, start);
             U64 elapsed = (diff.getSeconds() * 1000000) + diff.getUSeconds();
-            if (elapsed >= timeout) {
+            if (elapsed >= timeoutUs) {
                 return FileWorkerReadStatus::FW_READ_TIMEOUT;
             }
         }
@@ -548,7 +548,7 @@ FwSizeType FileWorker ::writeToFile(const U8* data, FwSizeType size, Os::File& f
     if (size % this->m_chunkSize > 0) {
         numChunks += 1;
     }
-    U64 timeout = numChunks * TIMEOUT_US;
+    U64 timeoutUs = numChunks * TIMEOUT_US;
 
     // Write loop: legal short writes make progress but consume an iteration, so
     // allow extra iterations beyond the chunk count before giving up
@@ -573,15 +573,15 @@ FwSizeType FileWorker ::writeToFile(const U8* data, FwSizeType size, Os::File& f
             break;
         }
 
-        if (timeout > 0) {
+        if (timeoutUs > 0) {
             // Only check timeout if > 0
             Fw::Time now = this->getTime();
             Fw::Time diff = Fw::Time::sub(now, start);
             U64 elapsed = (diff.getSeconds() * 1000000) + diff.getUSeconds();
 
-            if (elapsed >= timeout) {
+            if (elapsed >= timeoutUs) {
                 Fw::LogStringArg logStringArg(fileName);
-                this->log_WARNING_HI_WriteTimeout(bytesWritten, size, logStringArg, timeout);
+                this->log_WARNING_HI_WriteTimeout(bytesWritten, size, logStringArg, timeoutUs);
                 break;
             }
         }

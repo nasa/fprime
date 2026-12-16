@@ -9,6 +9,7 @@
 #include "WasmSequencerTester.hpp"
 
 #include <cstring>
+#include <limits>
 
 #include "Fw/Port/InputPortBase.hpp"
 #include "Fw/Test/UnitTestAssert.hpp"
@@ -4559,6 +4560,27 @@ TEST_F(WasmSequencerConfigTester, DefaultDecoderLimitsLoadDeepModules) {
     ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 514, Fw::CmdResponse::OK);
 }
 
+TEST_F(WasmSequencerConfigTester, LoadStandardPageModule) {
+    REQUIREMENT("WASM-SEQ-001");
+    // std_page.wasm declares one standard 64 KiB page (Wasm 1.0, no custom page size). spacewasm
+    // requests such memories with a stricter alignment than 1-byte pages; the guest allocator must
+    // accept it. A pool of exactly one page loads and runs it, and the page fills the pool.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.guestMemorySize = 65536;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "std_page.wasm");
+    this->sendCmd_RUN(0, 519, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 519, Fw::CmdResponse::OK);
+    ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(65536));
+}
+
 // Requirement: none (harness / non-requirement robustness check)
 TEST_F(WasmSequencerConfigTester, ConfigureTwiceAsserts) {
     // configure() is one-shot: a second call (which would leak the first pools and rebind a live
@@ -4712,8 +4734,9 @@ TEST_F(WasmSequencerTester, GuestReallocExactFitToPoolEndSucceeds) {
 TEST_F(WasmSequencerTester, GuestReallocRejectsFourGiBGrowWithoutTruncation) {
     REQUIREMENT("WASM-SEQ-022");
     // A wasm32 memory can grow to exactly 2^32 bytes. The realloc callback must NOT narrow the size
-    // to U32 -- 2^32 aliases to 0, which would falsely succeed and make spacewasm zero-fill ~4 GiB
-    // past the pool. Drive the raw size_t callback and require it to reject the request outright.
+    // to a 32-bit type (e.g. an FwSizeType configured as U32) -- 2^32 aliases to 0, which would falsely
+    // succeed and make spacewasm zero-fill ~4 GiB past the pool. Drive the raw size_t callback and
+    // require it to reject the request outright.
     U8* a = this->wbGuestAlloc(100, 1);
     ASSERT_NE(a, nullptr);
     const FwSizeType offsetBefore = this->getGuestOffset();
@@ -4727,6 +4750,40 @@ TEST_F(WasmSequencerTester, GuestReallocRejectsFourGiBGrowWithoutTruncation) {
         ASSERT_EVENTS_MemoryGrowRejected_SIZE(1);
         ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::INSUFFICIENT_POOL_SPACE,
                                          static_cast<U64>(fourGiB));
+    }
+}
+
+TEST_F(WasmSequencerTester, GuestReallocRejectsGrowThatWrapsSizeType) {
+    REQUIREMENT("WASM-SEQ-022");
+    // The fits-pool check must not compute `offset + newSize`: for an allocation past the start of
+    // the pool, a grow to near the top of the size type wraps that sum past zero to a small value
+    // that looks like it fits.
+    U8* a = this->wbGuestAlloc(100, 1);
+    ASSERT_NE(a, nullptr);
+    U8* b = this->wbGuestAlloc(100, 1);
+    ASSERT_NE(b, nullptr);
+    const FwSizeType offsetBefore = this->getGuestOffset();
+
+    // b sits at offset 100, so 100 + (max - 50) wraps to 49, inside the pool.
+    const U64 wraps = std::numeric_limits<U64>::max() - 50;
+    ASSERT_EQ(this->wbGuestRealloc(b, 100, wraps, 1), nullptr);
+    ASSERT_EQ(this->getGuestOffset(), offsetBefore);  // bump cursor untouched
+    ASSERT_EVENTS_MemoryGrowRejected_SIZE(1);
+    ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::INSUFFICIENT_POOL_SPACE, wraps);
+}
+
+TEST_F(WasmSequencerTester, GuestAllocRejectsFourGiBWithoutTruncation) {
+    REQUIREMENT("WASM-SEQ-003");
+    // The allocation callback must not narrow its size_t size either: narrowed to a 32-bit type a
+    // 4 GiB memory (2^32) would alias to 0. It must be rejected, leaving the pool untouched.
+    if (sizeof(size_t) >= 8) {
+        const size_t fourGiB = static_cast<size_t>(1ULL << 32);
+        ASSERT_EQ(this->wbGuestAllocCallback(fourGiB, 1), nullptr);
+        ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
+
+        // Nor may 2^32 + 1 alias to a 1-byte allocation that succeeds.
+        ASSERT_EQ(this->wbGuestAllocCallback(fourGiB + 1, 1), nullptr);
+        ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
     }
 }
 

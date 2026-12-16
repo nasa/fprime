@@ -26,6 +26,8 @@ on:
 
 permissions:
   contents: write
+  # Lets the ccache action delete the cache copies its own save supersedes
+  actions: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -68,6 +70,10 @@ jobs:
         uses: nasa/fprime-actions/coverage-common@devel
         with:
           working-directory: ${{ github.workspace }}
+      - name: "Checklist evidence (coverage)"
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: coverage
       - name: "Coverage update"
         uses: nasa/fprime-actions/coverage-update@devel
         with:

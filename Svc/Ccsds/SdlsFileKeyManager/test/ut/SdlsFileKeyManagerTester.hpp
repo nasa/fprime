@@ -61,6 +61,9 @@ class SdlsFileKeyManagerTester : public SdlsFileKeyManagerGTestBase {
     //! Reject key sizes one past the smallest and largest configurable sizes
     void testKeySizePastLimits();
 
+    //! Accept the longest path that fits and reject a path one character longer
+    void testPathLengthLimits();
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions

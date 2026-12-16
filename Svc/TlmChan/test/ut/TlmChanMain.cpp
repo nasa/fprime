@@ -78,6 +78,18 @@ TEST(TlmChanTest, ProcGuardTest) {
     tester.runProcGuard();
 }
 
+TEST(TlmChanTest, ProcCapLimitsTest) {
+    REQUIREMENT("TLC-005");
+    REQUIREMENT("TLC-006");
+    TEST_CASE(107.3.3, "Run_handler processing limit at the cap and one past it");
+    COMMENT("TLMCHAN_MAX_ENTRIES_PER_RUN entries are all sent without an event; one entry more is deferred.");
+
+    Svc::TlmChanTester tester;
+
+    // run test
+    tester.runProcCapLimits();
+}
+
 TEST(TlmChanTest, BucketPoolExhaustionTest) {
     REQUIREMENT("TLC-001");
     TEST_CASE(107.3.2, "Off-nominal hash-bucket pool exhaustion");

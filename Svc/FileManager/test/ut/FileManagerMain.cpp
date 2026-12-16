@@ -121,6 +121,34 @@ TEST(Test, generateDpInvalidRange) {
     tester.generateDpInvalidRange();
 }
 
+TEST(Boundary, generateDpChunkSizeLimits) {
+    COMMENT("A chunk size of GENERATE_DP_MAX_CHUNK_SIZE is used as given; one past it is clamped to it.");
+    REQUIREMENT("SVC-FILEMANAGER-007");
+    Svc::FileManagerTester tester;
+    tester.generateDpChunkSizeLimits();
+}
+
+TEST(Boundary, generateDpBeginAtEnd) {
+    COMMENT("A begin offset one below the end offset is accepted; a begin offset equal to it is rejected.");
+    REQUIREMENT("SVC-FILEMANAGER-007");
+    Svc::FileManagerTester tester;
+    tester.generateDpBeginAtEnd();
+}
+
+TEST(Boundary, generateDpChunksPerTick) {
+    COMMENT("Each schedIn call emits exactly CHUNKS_PER_RATE_TICK chunks.");
+    REQUIREMENT("SVC-FILEMANAGER-007");
+    Svc::FileManagerTester tester;
+    tester.generateDpChunksPerTick();
+}
+
+TEST(Boundary, listDirectoryFilesPerTick) {
+    COMMENT("Each schedIn call lists exactly FILES_PER_RATE_TICK directory entries.");
+    REQUIREMENT("SVC-FILEMANAGER-005");
+    Svc::FileManagerTester tester;
+    tester.listDirectoryFilesPerTick();
+}
+
 TEST(Test, generateDpBufferFailure) {
     Svc::FileManagerTester tester;
     tester.generateDpBufferFailure();

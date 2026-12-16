@@ -30,7 +30,7 @@ FileDownlink ::FileDownlink(const char* const name)
       m_packetsSent(this),
       m_warnings(this),
       m_sequenceIndex(0),
-      m_curTimer(0),
+      m_curTimerMs(0),
       m_bufferSize(0),
       m_byteOffset(0),
       m_endOffset(0),
@@ -39,9 +39,9 @@ FileDownlink ::FileDownlink(const char* const name)
       m_curEntry(),
       m_cntxId(0) {}
 
-void FileDownlink ::configure(U32 cooldown, U32 cycleTime, U32 fileQueueDepth) {
-    this->m_cooldown = cooldown;
-    this->m_cycleTime = cycleTime;
+void FileDownlink ::configure(U32 cooldownMs, U32 cycleTimeMs, U32 fileQueueDepth) {
+    this->m_cooldownMs = cooldownMs;
+    this->m_cycleTimeMs = cycleTimeMs;
     this->m_configured = true;
 
     Os::Queue::Status stat =
@@ -87,16 +87,16 @@ void FileDownlink ::Run_handler(const FwIndexType portNum, U32 context) {
             break;
         }
         case Mode::COOLDOWN: {
-            if (this->m_curTimer >= this->m_cooldown) {
-                this->m_curTimer = 0;
+            if (this->m_curTimerMs >= this->m_cooldownMs) {
+                this->m_curTimerMs = 0;
                 this->m_mode.set(Mode::IDLE);
             } else {
-                this->m_curTimer += m_cycleTime;
+                this->m_curTimerMs += m_cycleTimeMs;
             }
             break;
         }
         case Mode::WAIT: {
-            this->m_curTimer += m_cycleTime;
+            this->m_curTimerMs += m_cycleTimeMs;
             break;
         }
         default:
@@ -333,7 +333,7 @@ void FileDownlink ::sendFile(const Fw::FileNameString& sourceFilename,
     this->sendStartPacket();
     this->m_mode.set(Mode::WAIT);
     this->m_sequenceIndex = 1;
-    this->m_curTimer = 0;
+    this->m_curTimerMs = 0;
     this->m_byteOffset = startOffset;
     this->m_lastCompletedType = Fw::FilePacket::T_START;
 
@@ -462,7 +462,7 @@ void FileDownlink ::enterCooldown() {
     this->m_file.getOsFile().close();
     this->m_mode.set(Mode::COOLDOWN);
     this->m_lastCompletedType = Fw::FilePacket::T_NONE;
-    this->m_curTimer = 0;
+    this->m_curTimerMs = 0;
 }
 
 void FileDownlink ::downlinkPacket() {
@@ -494,7 +494,7 @@ void FileDownlink ::downlinkPacket() {
         this->m_lastCompletedType = Fw::FilePacket::T_END;
     }
     this->m_mode.set(Mode::WAIT);
-    this->m_curTimer = 0;
+    this->m_curTimerMs = 0;
 }
 
 void FileDownlink ::finishHelper(bool cancel) {

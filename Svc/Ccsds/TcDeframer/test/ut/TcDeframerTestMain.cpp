@@ -48,6 +48,14 @@ TEST(TcDeframer, testInvalidLengthToken) {
     tester.testInvalidLengthToken();
 }
 
+TEST(TcDeframer, testFrameTooShort) {
+    COMMENT("A buffer of header plus trailer size or less is dropped with InvalidPacket and an error notification.");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-002");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-010");
+    Svc::Ccsds::TcDeframerTester tester;
+    tester.testFrameTooShort();
+}
+
 TEST(TcDeframer, testInvalidCrc) {
     REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-002");
     REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-008");

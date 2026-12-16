@@ -26,8 +26,8 @@ module Svc {
         @ Warning event that rate group has had a missed deadline
         event MissedDeadline(
                                 p: FwIndexType @< Port that is delayed
-                                start: U32 @< Start of execution window
-                                length: U32 @< Length of the execution window
+                                start: U32 @< Start of execution window in ticks from the start of the cycle
+                                length: U32 @< Length of the execution window in ticks
                                 ticks: U32 @< Time in ticks the deadline was late
                             ) \
           severity warning high \

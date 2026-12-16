@@ -24,9 +24,9 @@ ComLoggerDp ::~ComLoggerDp() {}
 void ComLoggerDp ::configure(bool enabled,
                              FwSizeType packetsPerContainer,
                              FwDpPriorityType priority,
-                             U32 flushTimeout) {
+                             U32 flushTimeoutTicks) {
     // Store flush timeout setting
-    this->m_flushTimeout = flushTimeout;
+    this->m_flushTimeoutTicks = flushTimeoutTicks;
 
     // If enabling, use the internal start function which validates parameters
     if (enabled) {
@@ -101,12 +101,12 @@ void ComLoggerDp ::schedInInternal_internalInterfaceHandler() {
     this->m_schedInQueued = false;
 
     // Check for auto-flush condition
-    // Note: m_flushTimeout > 0 check ensures auto-flush is disabled when timeout is 0
-    // Without this check, flushTimeout=0 would cause immediate flush (0 >= 0 is true)
-    if (this->m_enabled && this->m_currentPacketCount > 0 && this->m_flushTimeout > 0) {
+    // Note: m_flushTimeoutTicks > 0 check ensures auto-flush is disabled when timeout is 0
+    // Without this check, flushTimeoutTicks=0 would cause immediate flush (0 >= 0 is true)
+    if (this->m_enabled && this->m_currentPacketCount > 0 && this->m_flushTimeoutTicks > 0) {
         ++this->m_schedCallsSinceLastPacket;
 
-        if (this->m_schedCallsSinceLastPacket >= this->m_flushTimeout) {
+        if (this->m_schedCallsSinceLastPacket >= this->m_flushTimeoutTicks) {
             // Flush the partial container
             this->finalizeContainer();
             this->m_schedCallsSinceLastPacket = 0;

@@ -100,7 +100,9 @@ void AosFramer::compute_and_inject_fecf(AosVc& currentVc) {
     // -------------------------------------------------
     AOSTrailer trailer;
 
-    const FwSizeType fecfStart = currentVc.frame.buffer.getSize() - AOSTrailer::SERIALIZED_SIZE;
+    const FwSizeType frameSize = currentVc.frame.buffer.getSize();
+    FW_ASSERT(frameSize >= AOSTrailer::SERIALIZED_SIZE, static_cast<FwAssertArgType>(frameSize));
+    const FwSizeType fecfStart = frameSize - AOSTrailer::SERIALIZED_SIZE;
     // Compute CRC over the entire frame buffer minus the FECF trailer (Standard 4.1.6)
     U16 crc = Ccsds::Utils::CRC16::compute(currentVc.frame.buffer.getData(), static_cast<U32>(fecfStart));
     // Set the Frame Error Control Field (FECF)
@@ -235,7 +237,10 @@ bool AosFramer::buffer_belongs(const Fw::Buffer& buffer, U8 const* start, FwSize
 }
 
 void AosFramer::check_and_send_vc(AosFramer::AosVc& currentVc) {
-    const FwSizeType maxPayload = currentVc.frame.buffer.getSize() - get_min_size();
+    const FwSizeType min_size = get_min_size();
+    FW_ASSERT(currentVc.frame.buffer.getSize() >= min_size,
+              static_cast<FwAssertArgType>(currentVc.frame.buffer.getSize()), static_cast<FwAssertArgType>(min_size));
+    const FwSizeType maxPayload = currentVc.frame.buffer.getSize() - min_size;
 
     // Check if we've filled up the M_PDU payload
     if (currentVc.current_payload_offset == maxPayload) {
@@ -278,7 +283,6 @@ void AosFramer ::pack_pad_send(Fw::Buffer& data, const ComCfg::FrameContext& con
     AosVc& currentVc = this->get_vc_struct(context);
 
     // Pack with idle packets if sendNow and not full already
-    // TODO: Add configurable time elapsed & buffer remaining based idle packing
     if (context.get_sendNow()) {
         // Compute some sizes to check if we've got space left to pad
         const FwSizeType min_size = get_min_size();
@@ -304,10 +308,12 @@ void AosFramer ::pack_packet(Fw::Buffer& data, const ComCfg::FrameContext& conte
     // Get the VC Struct for this buffer
     AosVc& currentVc = this->get_vc_struct(context);
 
-    const FwSizeType maxPayload = currentVc.frame.buffer.getSize() - min_size;
+    const FwSizeType frameSize = currentVc.frame.buffer.getSize();
+    FW_ASSERT(frameSize >= min_size, static_cast<FwAssertArgType>(frameSize), static_cast<FwAssertArgType>(min_size));
+    const FwSizeType maxPayload = frameSize - min_size;
+    FW_ASSERT(currentVc.current_payload_offset <= maxPayload,
+              static_cast<FwAssertArgType>(currentVc.current_payload_offset), static_cast<FwAssertArgType>(maxPayload));
     const FwSizeType bytesAvailable = maxPayload - currentVc.current_payload_offset;
-    FW_ASSERT(bytesAvailable < currentVc.frame.buffer.getSize(),
-              static_cast<FwAssertArgType>(min_size + currentVc.current_payload_offset));
 
     // -------------------------------------------------
     // Payload Packet
@@ -411,7 +417,7 @@ void AosFramer ::fill_with_idle_packet(AosVc& vc, const ComCfg::FrameContext& co
 
     // EPP-only idle fill is not yet supported; configure() requires the SPP bit
     if (vc.idle_packet_types & PvnBitfield::EPP_MASK) {
-        // TODO: Serialize an EPP of the right size once EPP idle is supported
+        // No EPP idle packet is written (nasa/fprime#5881)
     }
     // While we are using only SPP, we have to comply w/ the min SPP packet size
     // We'll stripe this packet onto the next frame of this VC if we have to

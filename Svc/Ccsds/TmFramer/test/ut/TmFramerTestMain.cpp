@@ -87,6 +87,12 @@ TEST(TmFramer, testVirtualChannelIdMaskedWithoutAssert) {
     tester.testVirtualChannelIdMaskedWithoutAssert();
 }
 
+TEST(TmFramer, testConfiguredSpacecraftId) {
+    REQUIREMENT("SVC-Ccsds-TM-FRAMER-010");
+    Svc::Ccsds::TmFramerTester tester;
+    tester.testConfiguredSpacecraftId();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

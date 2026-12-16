@@ -45,6 +45,12 @@ TEST(Boundary, EmptyBuffer) {
     tester.testEmptyBuffer();
 }
 
+TEST(Boundary, ResponsePastLimit) {
+    COMMENT("A failure response of NUM_BUFFER_REPEATER_FAILURE_OPTIONS, one past the last valid option, asserts.");
+    Svc::BufferRepeaterTester tester;
+    tester.testResponsePastLimit();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

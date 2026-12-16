@@ -92,6 +92,45 @@ TEST(Boundary, PortPastLimit) {
     tester.test_port_past_limit();
 }
 
+TEST(Boundary, ChildrenAtLimit) {
+    COMMENT("MAX_CHILDREN children are registered.");
+    REQUIREMENT("AP-002");
+    Svc::ActivePhaserTester tester;
+    tester.test_children_at_limit();
+}
+
+TEST(Boundary, ChildrenPastLimit) {
+    COMMENT("Registering child MAX_CHILDREN + 1 asserts.");
+    Svc::ActivePhaserTester tester;
+    tester.test_children_past_limit();
+}
+
+TEST(Boundary, StartAtLimit) {
+    COMMENT("A child starting at cycle - length is registered.");
+    REQUIREMENT("AP-002");
+    Svc::ActivePhaserTester tester;
+    tester.test_start_at_limit();
+}
+
+TEST(Boundary, StartPastLimit) {
+    COMMENT("Registering a child starting at cycle - length + 1 asserts.");
+    Svc::ActivePhaserTester tester;
+    tester.test_start_past_limit();
+}
+
+TEST(Boundary, ContextAtLimit) {
+    COMMENT("A child with a user context of cycle + 1 is registered.");
+    REQUIREMENT("AP-002");
+    Svc::ActivePhaserTester tester;
+    tester.test_context_at_limit();
+}
+
+TEST(Boundary, ContextPastLimit) {
+    COMMENT("Registering a child with a user context equal to the cycle asserts.");
+    Svc::ActivePhaserTester tester;
+    tester.test_context_past_limit();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

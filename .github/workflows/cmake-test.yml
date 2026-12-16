@@ -18,6 +18,8 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -27,6 +29,8 @@ concurrency:
 
 permissions:
   contents: read
+  # Lets the ccache action delete the cache copies its own save supersedes
+  actions: write
 
 jobs:
   CMake:

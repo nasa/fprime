@@ -48,6 +48,13 @@ TEST(SdlsFileKeyManager, KeySizePastLimits) {
     tester.testKeySizePastLimits();
 }
 
+TEST(SdlsFileKeyManager, PathLengthLimits) {
+    COMMENT("Configuring the longest path that fits is accepted; one character more asserts.");
+    REQUIREMENT("SVC-CCSDS-SDLS-FILE-KEY-MANAGER-004");
+    SdlsFileKeyManagerTester tester;
+    tester.testPathLengthLimits();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);

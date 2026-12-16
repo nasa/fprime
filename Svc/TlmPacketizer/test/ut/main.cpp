@@ -276,6 +276,18 @@ TEST(TestOffNominal, MembershipOverflowTest) {
     tester.membershipOverflowTest();
 }
 
+TEST(TestOffNominal, PacketsPastLimitTest) {
+    TEST_CASE(100.2.10, "MAX_PACKETIZER_PACKETS packets are accepted; one packet more asserts");
+    Svc::TlmPacketizerTester tester;
+    tester.packetsPastLimitTest();
+}
+
+TEST(TestOffNominal, ChannelsPastLimitTest) {
+    TEST_CASE(100.2.11, "MAX_PACKETIZER_CHANNELS distinct channels are accepted; one channel more asserts");
+    Svc::TlmPacketizerTester tester;
+    tester.channelsPastLimitTest();
+}
+
 TEST(TestNominal, OmittedChannelsUseNoPoolEntryTest) {
     TEST_CASE(100.1.28, "Omitted channels take a channel slot and no membership");
     Svc::TlmPacketizerTester tester;

@@ -28,12 +28,18 @@ DpDemo ::~DpDemo() {}
 void DpDemo ::run_handler(FwIndexType portNum, U32 context) {
     // If a Data product is being generated, store records
     if (this->dpInProgress) {
+        // Demonstration record values
+        constexpr F64 f64Record = 1.25;
+        constexpr F64 f64Member = 2.5;
+        const DpDemo_U32Array u32ArrayLow({1, 2, 3, 4, 5});
+        const DpDemo_U32Array u32ArrayHigh({6, 7, 8, 9, 10});
+        const DpDemo_F32Array f32ArrayRecord({1.1f, 2.2f, 3.3f});
         (void)this->dpContainer.serializeRecord_StringRecord(Fw::String("Test string"));
         (void)this->dpContainer.serializeRecord_BooleanRecord(true);
         (void)this->dpContainer.serializeRecord_I32Record(-100);
-        (void)this->dpContainer.serializeRecord_F64Record(1.25);
-        (void)this->dpContainer.serializeRecord_U32ArrayRecord(DpDemo_U32Array({1, 2, 3, 4, 5}));
-        (void)this->dpContainer.serializeRecord_F32ArrayRecord(DpDemo_F32Array({1.1f, 2.2f, 3.3f}));
+        (void)this->dpContainer.serializeRecord_F64Record(f64Record);
+        (void)this->dpContainer.serializeRecord_U32ArrayRecord(u32ArrayLow);
+        (void)this->dpContainer.serializeRecord_F32ArrayRecord(f32ArrayRecord);
         Fw::SerializeStatus status =
             this->dpContainer.serializeRecord_BooleanArrayRecord(DpDemo_BooleanArray({true, false}));
         FW_ASSERT(status == Fw::FW_SERIALIZE_OK, static_cast<FwAssertArgType>(status));
@@ -80,12 +86,11 @@ void DpDemo ::run_handler(FwIndexType portNum, U32 context) {
         status = this->dpContainer.serializeRecord_EnumArrayRecord(
             DpDemo_EnumArray({DpDemo_ColorEnum::RED, DpDemo_ColorEnum::GREEN, DpDemo_ColorEnum::BLUE}));
         FW_ASSERT(status == Fw::FW_SERIALIZE_OK, static_cast<FwAssertArgType>(status));
-        const DpDemo_U32Array u32ArrayLow({1, 2, 3, 4, 5});
-        const DpDemo_U32Array u32ArrayHigh({6, 7, 8, 9, 10});
         const DpDemo_F32Array f32Array({4.4f, 5.5f, 6.6f});
         status = this->dpContainer.serializeRecord_StructWithEverythingRecord(DpDemo_StructWithEverything(
-            -1, 2.5, Fw::String("String Member"), false, this->selectedColor, {u32ArrayLow, u32ArrayHigh}, f32Array,
-            u32ArrayHigh, DpDemo_EnumArray({DpDemo_ColorEnum::RED, DpDemo_ColorEnum::GREEN, DpDemo_ColorEnum::BLUE}),
+            -1, f64Member, Fw::String("String Member"), false, this->selectedColor, {u32ArrayLow, u32ArrayHigh},
+            f32Array, u32ArrayHigh,
+            DpDemo_EnumArray({DpDemo_ColorEnum::RED, DpDemo_ColorEnum::GREEN, DpDemo_ColorEnum::BLUE}),
             DpDemo_StringArray({Fw::String("String array element 0"), Fw::String("String array element 1")}),
             DpDemo_BooleanArray({true, false}),
             DpDemo_StructWithStringMembers(

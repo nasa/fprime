@@ -35,6 +35,12 @@ SVC-DPMANAGER-002 | `Svc::DpManager` shall provide arrays of ports for receiving
 SVC-DPMANAGER-003 | `Svc::DpManager` shall receive data product buffers and forward them for further processing. | This requirement provides a pass-through capability for sending data product buffers to downstream components. `Svc::DpManager` receives data product input on a port of type  `Fw::DpSend`. This input consists of a container ID and an `Fw::Buffer` _B_. `Svc::DpManager` sends _B_ on a port of type `Fw::BufferSend`. This port type is used by the standard F Prime components for managing and logging data, e.g., `Svc::BufferAccumulator`, `Svc::DpWriter`. | Unit test
 SVC-DPMANAGER-004 | `Svc::DpManager` shall provide telemetry that reports the number of successful allocations, the number of failed allocations, and the volume of data handled. | This requirement establishes the telemetry interface for the component. | Unit test
 
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
+
 ## 3. Design
 
 ### 3.1. Component Diagram
@@ -43,24 +49,29 @@ The diagram below shows the `DpManager` component.
 
 ![DpManager](img/DpManager.png)
 
+![Component Svc.DpManager](img/DpManager.svg)
+
 ### 3.2. Ports
 
 `DpManager` has the following ports:
 
-| Kind | Name | Port Type | Usage |
-|------|------|-----------|-------|
-| `sync input` | `schedIn` | `Svc.Sched` | Schedule in port |
-| `internal` (`hook`) | `schedInInternal` | n/a | Performs the `schedIn` work on the component thread; at most one message queued |
-| `sync input` | `productGetIn` | `[DpManagerNumPorts] Fw.DpGet` | Ports for responding to a data product get from a client component |
-| `async input` | `productRequestIn` | `[DpManagerNumPorts] Fw.DpRequest` | Ports for receiving data product buffer requests from a client component |
-| `output` | `productResponseOut` | `[DpManagerNumPorts] Fw.DpResponse` | Ports for sending requested data product buffers to a client component |
-| `output` | `bufferGetOut` | `[DpManagerNumPorts] Fw.BufferGet` | Ports for getting buffers from a Buffer Manager |
-| `async input` | `productSendIn` | `[DpManagerNumPorts] Fw.DpSend` | Ports for receiving filled data product buffers from a client component |
-| `output` | `productSendOut` | `[DpManagerNumPorts] Fw.BufferSend` | Ports for sending filled data product buffers to a downstream component |
-| `time get` | `timeGetOut` | `Fw.Time` | Time get port |
-| `telemetry` | `tlmOut` | `Fw.Tlm` | Telemetry port |
-| `event` | `eventOut` | `Fw.Log` | Event port |
-| `text event` | `textEventOut` | `Fw.LogText` | Text event port |
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `schedIn` | `sync input` | `Svc.Sched` | Schedule in port | SVC-DPMANAGER-004 |
+| `schedInInternal` | `internal` | - | Performs the `schedIn` work on the component thread; at most one message queued (`hook`) | SVC-DPMANAGER-004 |
+| `productGetIn` | `sync input [DpManagerNumPorts]` | `Fw.DpGet` | Ports for responding to a data product get from a client component | SVC-DPMANAGER-001 |
+| `productRequestIn` | `async input [DpManagerNumPorts]` | `Fw.DpRequest` | Ports for receiving data product buffer requests from a client component | SVC-DPMANAGER-002 |
+| `productResponseOut` | `output [DpManagerNumPorts]` | `Fw.DpResponse` | Ports for sending requested data product buffers to a client component | SVC-DPMANAGER-002 |
+| `bufferGetOut` | `output [DpManagerNumPorts]` | `Fw.BufferGet` | Ports for getting buffers from a Buffer Manager | SVC-DPMANAGER-001, SVC-DPMANAGER-002 |
+| `productSendIn` | `async input [DpManagerNumPorts]` | `Fw.DpSend` | Ports for receiving filled data product buffers from a client component | SVC-DPMANAGER-003 |
+| `productSendOut` | `output [DpManagerNumPorts]` | `Fw.BufferSend` | Ports for sending filled data product buffers to a downstream component | SVC-DPMANAGER-003 |
+| `timeGetOut` | `time get` | `Fw.Time` | Time get port | - |
+| `tlmOut` | `telemetry` | `Fw.Tlm` | Telemetry port | SVC-DPMANAGER-004 |
+| `eventOut` | `event` | `Fw.Log` | Event port | - |
+| `textEventOut` | `text event` | `Fw.LogText` | Text event port | - |
+| `cmdIn` | `command recv` | `Fw.Cmd` | Receives commands | - |
+| `cmdRegIn` | `command reg` | `Fw.CmdReg` | Registers commands with the dispatcher | - |
+| `cmdResponseOut` | `command resp` | `Fw.CmdResponse` | Sends command responses | - |
 
 ### 3.3. State
 
@@ -75,23 +86,25 @@ The diagram below shows the `DpManager` component.
 
 1. `numBytes (U64)`: The number of bytes handled.
 
-### 3.4. Compile-Time Setup
+### 3.4. Configuration and Setup
+
+#### 3.4.1. Compile-Time Setup
 
 The configuration constant [`DpManagerNumPorts`](../../../default/config/AcConstants.fpp)
 specifies the number of ports for
 requesting data product buffers and for sending filled data products.
 
-### 3.5. Runtime Setup
+#### 3.4.2. Runtime Setup
 
 No special runtime setup is required.
 
-### 3.6. Port Handlers
+### 3.5. Port Handlers
 
-#### 3.6.1. schedIn
+#### 3.5.1. schedIn
 
 The handler for this port sends out the state variables as telemetry.
 
-#### 3.6.2. productGetIn
+#### 3.5.2. productGetIn
 
 This handler receives a port number `portNum`, a container ID `id`, a requested
 buffer size `size`, and a mutable reference to a buffer `B`.
@@ -101,7 +114,7 @@ It does the following:
 
 1. Return `status`.
 
-#### 3.6.3. productRequestIn
+#### 3.5.3. productRequestIn
 
 This handler receives a port number `portNum`, a container ID `id` and a
 requested buffer size `size`.
@@ -109,11 +122,11 @@ It does the following:
 
 1. Initialize a local variable `B` with an invalid buffer.
 
-1. Set `status = getBuffer(portNum id, size, B)`.
+1. Set `status = getBuffer(portNum, id, size, B)`.
 
 1. Send `(id, B, status)` on port `portNum` of `productResponseOut`.
 
-#### 3.6.4. productSendIn
+#### 3.5.4. productSendIn
 
 This handler receives a port number `portNum`, a data product ID `I` and a
 buffer `B`.
@@ -123,10 +136,10 @@ It does the following:
 
 1. Send `B` on port `portNum` of `productSendOut`.
 
-### 3.7. Helper Methods
+### 3.6. Helper Methods
 
 <a name="getBuffer"></a>
-#### 3.7.1. getBuffer
+#### 3.6.1. getBuffer
 
 This function receives a port number `portNum`, a container ID `id`, a
 requested buffer size `size`, and a mutable reference to a buffer `B`.
@@ -148,24 +161,28 @@ It does the following:
 
 ### 4.1. Commands
 
-| Kind | Name | Description |
-|------|------|-------------|
-| `async` | `CLEAR_EVENT_THROTTLE` | Clear event throttling |
+| Command | Kind | Description | Requirements |
+|---|---|---|---|
+| `CLEAR_EVENT_THROTTLE` | `async` | Clear event throttling | - |
 
-### 4.2. Telemetry
+### 4.2. Parameters
 
-| Name | Type | Description |
-|------|------|-------------|
-| `NumSuccessfulAllocations` | `U32` | The number of successful buffer allocations |
-| `NumFailedAllocations` | `U32` | The number of failed buffer allocations |
-| `NumDataProds` | `U32` | Number of data products handled |
-| `NumBytes` | `U32` | Number of bytes handled |
+This component has no parameters.
 
-### 4.3. Events
+### 4.3. Telemetry
 
-| Name | Severity | Description |
-|------|----------|-------------|
-| `BufferAllocationFailed` | `warning high` | Buffer allocation failed |
+| Channel | Type | Description | Requirements |
+|---|---|---|---|
+| `NumSuccessfulAllocations` | `U32` | The number of successful buffer allocations | SVC-DPMANAGER-004 |
+| `NumFailedAllocations` | `U32` | The number of failed buffer allocations | SVC-DPMANAGER-004 |
+| `NumDataProducts` | `U32` | Number of data products handled | SVC-DPMANAGER-004 |
+| `NumBytes` | `U64` | Number of bytes handled | SVC-DPMANAGER-004 |
+
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `BufferAllocationFailed` | `warning high` | Buffer allocation failed | - |
 
 ## 5. Example Uses
 
@@ -200,7 +217,6 @@ connections.
 #### 5.1.2. Asynchronously Requesting Data Product Buffers
 
 ![Buffer Request](img/top/buffer-request.png)
-
 
 #### 5.1.3. Sending Data Products
 
@@ -250,3 +266,15 @@ sequenceDiagram
     deactivate dpManager
     deactivate producer
 ```
+
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
+
+Unit tests are in [`test/ut`](../test/ut).
+
+Component Development Checklist: [checklist.md](checklist.md)

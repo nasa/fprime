@@ -33,7 +33,8 @@ class FileDispatcherTester final : public FileDispatcherGTestBase {
     // ----------------------------------------------------------------------
 
     //! Construct object FileDispatcherTester
-    FileDispatcherTester();
+    //! \param connectDispatchPorts: false leaves the fileDispatch output ports unconnected
+    explicit FileDispatcherTester(bool connectDispatchPorts = true);
 
     //! Destroy object FileDispatcherTester
     ~FileDispatcherTester();
@@ -60,6 +61,18 @@ class FileDispatcherTester final : public FileDispatcherGTestBase {
 
     //! Dispatch command enabled test
     void dispatchAllCmdEnabledTest();
+
+    //! A table one entry larger than the maximum is rejected
+    void configureEntriesPastLimitTest();
+
+    //! The last valid port is accepted and the port sentinel is rejected
+    void configurePortLimitsTest();
+
+    //! A one-character extension is accepted and an empty extension is rejected
+    void configureExtensionLimitsTest();
+
+    //! FileDispatchPortNotConnected is emitted up to its throttle and no further
+    void notConnectedThrottleTest();
 
     //! Dispatch ping test
     void dispatchPingTest();

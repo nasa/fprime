@@ -51,6 +51,7 @@ class SpacePacketFramerTester final : public SpacePacketFramerGTestBase {
     void testUndersizedAllocationEmitsComStatus();
     void testDataSizeLimits();
     void testDataSizePastLimits();
+    void testApidLimits();
 
   private:
     // ----------------------------------------------------------------------

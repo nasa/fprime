@@ -247,7 +247,10 @@ void TlmPacketizer ::TlmRecv_handler(const FwIndexType portNum,
 
     // copy telemetry value into active buffers; hasValue written in-place via reference
     const FwSizeType first = entry.first;
-    for (FwSizeType index = first; index < first + entry.count; index++) {
+    const FwSizeType end = first + entry.count;
+    FW_ASSERT(end <= MAX_PACKETIZER_MEMBERSHIPS, static_cast<FwAssertArgType>(end),
+              static_cast<FwAssertArgType>(MAX_PACKETIZER_MEMBERSHIPS));
+    for (FwSizeType index = first; (index < end) && (index < MAX_PACKETIZER_MEMBERSHIPS); index++) {
         const Membership& membership = this->m_memberships[index];
         FW_ASSERT(membership.packet < this->m_numPackets, static_cast<FwAssertArgType>(membership.packet),
                   static_cast<FwAssertArgType>(this->m_numPackets));
@@ -392,8 +395,8 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
             }
 
             // Update Counter, prevent overflow.
-            if (pktEntryFlags.prevSentCounter < std::numeric_limits<U32>::max()) {
-                pktEntryFlags.prevSentCounter++;
+            if (pktEntryFlags.ticksSincePrevSend < std::numeric_limits<U32>::max()) {
+                pktEntryFlags.ticksSincePrevSend++;
             }
 
             /*
@@ -403,7 +406,7 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
             */
             if (pktEntryFlags.updateFlag == UpdateFlag::NEW and
                 effectiveEntryConfig.get_rates().get_rateLogic() != Svc::RateLogic::EVERY_MAX and
-                pktEntryFlags.prevSentCounter >= effectiveEntryConfig.get_rates().get_min()) {
+                pktEntryFlags.ticksSincePrevSend >= effectiveEntryConfig.get_rates().get_min()) {
                 sectionNeedsSend[section] = true;
             }
 
@@ -412,7 +415,7 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
             2. Packet set counter is at MAX
             */
             if (effectiveEntryConfig.get_rates().get_rateLogic() != Svc::RateLogic::ON_CHANGE_MIN and
-                pktEntryFlags.prevSentCounter >= effectiveEntryConfig.get_rates().get_max()) {
+                pktEntryFlags.ticksSincePrevSend >= effectiveEntryConfig.get_rates().get_max()) {
                 sectionNeedsSend[section] = true;
             }
 
@@ -444,9 +447,9 @@ void TlmPacketizer ::Run_handler(const FwIndexType portNum, U32 context) {
                     PktSendCounters& pktEntryFlags = this->m_packetFlags[section][pkt];
                     FwIndexType outIndex = this->sectionGroupToPort(section, entryGroup);
 
-                    this->PktSend_out(outIndex, sendBuffer, pktEntryFlags.prevSentCounter);
+                    this->PktSend_out(outIndex, sendBuffer, pktEntryFlags.ticksSincePrevSend);
 
-                    pktEntryFlags.prevSentCounter = 0;
+                    pktEntryFlags.ticksSincePrevSend = 0;
                     pktEntryFlags.updateFlag = UpdateFlag::PAST;
                 }
             }

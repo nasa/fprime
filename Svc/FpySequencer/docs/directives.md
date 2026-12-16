@@ -4,6 +4,7 @@
 * Arguments can either be "hardcoded", meaning they are present in the sequence binary after the opcode, or "stack", meaning they are popped off the stack at runtime.
 * Directives can have a "stack result type", which is the type that they push to the stack after execution.
 * The `bool` type is encoded as a single byte: `FW_SERIALIZE_TRUE_VALUE` (`0xFF`) for true and `FW_SERIALIZE_FALSE_VALUE` (`0x00`) for false.
+* Every directive that pops arguments fails with `STACK_UNDERFLOW` if the stack holds fewer bytes than its stack arguments.
 
 ## WAIT_REL (1)
 Sleeps for a relative duration from the current time.
@@ -144,8 +145,8 @@ Performs an `and` between two booleans, pushes result to stack.
 Compares two integers for equality. If equal, pushes `FW_SERIALIZE_TRUE_VALUE` to stack, otherwise `FW_SERIALIZE_FALSE_VALUE`. Doesn't differentiate between signed and unsigned.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -158,8 +159,8 @@ Compares two integers for inequality. If not equal, pushes `FW_SERIALIZE_TRUE_VA
 
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -362,7 +363,7 @@ Performs a boolean not operation on a boolean. If the operand is `FW_SERIALIZE_F
 **Requirement:**  FPY-SEQ-002
 
 ## FPTOSI (28)
-Converts an `F64` to a signed `I64` with saturating semantics (`llvm.fptosi.sat`, wasm `i64.trunc_sat_f64_s`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; values above `I64` max clamp to `I64` max and values below `I64` min clamp to `I64` min. Never raises an error.
+Converts an `F64` to a signed `I64` with saturating semantics (`llvm.fptosi.sat`, wasm `i64.trunc_sat_f64_s`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; values above `I64` max clamp to `I64` max and values below `I64` min clamp to `I64` min. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Float to convert |
@@ -374,7 +375,7 @@ Converts an `F64` to a signed `I64` with saturating semantics (`llvm.fptosi.sat`
 **Requirement:**  FPY-SEQ-015
 
 ## FPTOUI (29)
-Converts an `F64` to an unsigned `U64` with saturating semantics (`llvm.fptoui.sat`, wasm `i64.trunc_sat_f64_u`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; negative values clamp to 0 and values at or above `2**64` clamp to `U64` max. Never raises an error.
+Converts an `F64` to an unsigned `U64` with saturating semantics (`llvm.fptoui.sat`, wasm `i64.trunc_sat_f64_u`, Rust `as`), pushes result to stack. In-range values truncate toward zero; NaN converts to 0; negative values clamp to 0 and values at or above `2**64` clamp to `U64` max. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Float to convert |
@@ -411,42 +412,42 @@ Converts an unsigned integer to a float, pushes result to stack.
 **Requirement:**  FPY-SEQ-015
 
 ## ADD (32)
-Performs integer addition, pushes result to stack. Integers are handled with 2's complement representation.
+Performs signed integer addition, pushes result to stack. Operands are interpreted as 2's complement `I64`. A result above the `I64` maximum yields `ARITHMETIC_OVERFLOW`; a result below the `I64` minimum yields `ARITHMETIC_UNDERFLOW`.
 
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64     | stack  | Right operand |
-| lhs      | U64     | stack  | Left operand |
+| rhs      | I64     | stack  | Right operand |
+| lhs      | I64     | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:**  FPY-SEQ-002
 
 ## SUB (33)
-Performs integer subtraction, pushes result to stack. Integers are handled with 2's complement representation.
+Performs signed integer subtraction, pushes result to stack. Operands are interpreted as 2's complement `I64`. A result above the `I64` maximum yields `ARITHMETIC_OVERFLOW`; a result below the `I64` minimum yields `ARITHMETIC_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:**  FPY-SEQ-002
 
 ## MUL (34)
-Performs integer multiplication, pushes result to stack.  Integers are handled with 2's complement representation.
+Performs signed integer multiplication, pushes result to stack. Operands are interpreted as 2's complement `I64`. A result above the `I64` maximum yields `ARITHMETIC_OVERFLOW`; a result below the `I64` minimum yields `ARITHMETIC_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| rhs      | U64      | stack  | Right operand |
-| lhs      | U64      | stack  | Left operand |
+| rhs      | I64      | stack  | Right operand |
+| lhs      | I64      | stack  | Left operand |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:**  FPY-SEQ-002
 
@@ -568,7 +569,7 @@ Performs float exponentiation (C `pow` semantics), pushes result to stack. A dom
 **Requirement:**  FPY-SEQ-002
 
 ## FLOG (44)
-Performs float logarithm, pushes result to stack. Negatives yield a DOMAIN_ERROR, NaN and infinity values are handled consistently with C++ `std::log`.
+Performs float logarithm, pushes result to stack. Zero and negatives yield a DOMAIN_ERROR, NaN and infinity values are handled consistently with C++ `std::log`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value for logarithm |
@@ -620,11 +621,11 @@ Extends a 32-bit float to a 64-bit float, pushes result to stack.
 Sign-extends an 8-bit integer to a 64-bit integer, pushes result to stack.  Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | U8       | stack  | Value to extend |
+| value    | I8       | stack  | Value to extend |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -632,11 +633,11 @@ Sign-extends an 8-bit integer to a 64-bit integer, pushes result to stack.  Inte
 Sign-extends a 16-bit integer to a 64-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | U16      | stack  | Value to extend |
+| value    | I16      | stack  | Value to extend |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -644,11 +645,11 @@ Sign-extends a 16-bit integer to a 64-bit integer, pushes result to stack. Integ
 Sign-extends a 32-bit integer to a 64-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | U32      | stack  | Value to extend |
+| value    | I32      | stack  | Value to extend |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| U64 | The result |
+| I64 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -692,7 +693,7 @@ Zero-extends a 32-bit integer to a 64-bit integer, pushes result to stack.
 Truncates a 64-bit integer to an 8-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | I64      | stack  | Value to truncate |
+| value    | U64      | stack  | Value to truncate |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -704,11 +705,11 @@ Truncates a 64-bit integer to an 8-bit integer, pushes result to stack. Integers
 Truncates a 64-bit integer to a 16-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | I64      | stack  | Value to truncate |
+| value    | U64      | stack  | Value to truncate |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| I16 | The result |
+| U16 | The result |
 
 **Requirement:** FPY-SEQ-015
 
@@ -716,11 +717,11 @@ Truncates a 64-bit integer to a 16-bit integer, pushes result to stack. Integers
 Truncates a 64-bit integer to a 32-bit integer, pushes result to stack. Integers are handled with 2's complement representation.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
-| value    | I64      | stack  | Value to truncate |
+| value    | U64      | stack  | Value to truncate |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
-| I32 | The result |
+| U32 | The result |
 
 **Requirement:**  FPY-SEQ-015
 
@@ -754,7 +755,7 @@ Stores a value to a local variable at a compile-time-known offset relative to th
 **Preconditions:**
 - `len(stack) >= size`
 - `stack_frame_start + lvar_offset >= 0`
-- `stack_frame_start + lvar_offset + size <= len(stack)`
+- After popping value: `stack_frame_start + lvar_offset + size <= len(stack)`
 
 **Semantics:**
 1. Let `value` be the top `size` bytes of the stack (big-endian, with the first byte at `stack[len(stack) - size]`).
@@ -762,7 +763,7 @@ Stores a value to a local variable at a compile-time-known offset relative to th
 3. Write `value` to `stack[stack_frame_start + lvar_offset .. stack_frame_start + lvar_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
 - If `stack_frame_start + lvar_offset + size > len(stack)` (after pop): `STACK_ACCESS_OUT_OF_BOUNDS`
 
@@ -842,6 +843,8 @@ Dispatches a command with arguments from the stack.
 | Arg Name  | Arg Type | Source     | Description |
 |-----------|----------|------------|-------------|
 | args_size | StackSizeType | hardcoded  | Size of command arguments |
+| cmd_opcode | FwOpcodeType | stack | Command opcode (popped first, on top of the arguments) |
+| args       | bytes        | stack | `args_size` bytes of command arguments (below the opcode) |
 
 | Stack Result Type | Description |
 | ------------------|-------------|
@@ -904,7 +907,7 @@ Stores a value to a local variable at a runtime-determined offset relative to th
 **Preconditions:**
 - `len(stack) >= size + sizeof(I32)` (value bytes + offset)
 - After popping offset: `stack_frame_start + lvar_offset >= 0`
-- After popping offset: `stack_frame_start + lvar_offset + size <= len(stack)`
+- After popping offset and value: `stack_frame_start + lvar_offset + size <= len(stack)`
 
 **Semantics:**
 1. Pop an I32 `lvar_offset` from the stack (big-endian).
@@ -914,9 +917,9 @@ Stores a value to a local variable at a runtime-determined offset relative to th
 5. Write `value` to `stack[addr .. addr + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size + sizeof(I32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size + sizeof(I32)`: `STACK_UNDERFLOW`
 - If `stack_frame_start + lvar_offset < 0`: `STACK_ACCESS_OUT_OF_BOUNDS`
-- If `stack_frame_start + lvar_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `stack_frame_start + lvar_offset + size > len(stack)` (after popping offset and value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name    | Arg Type | Source     | Description |
 |-------------|----------|------------|-------------|
@@ -931,7 +934,7 @@ Performs a function call. Pops the target directive index from the stack, saves 
 
 **Preconditions:**
 - `len(stack) >= sizeof(U32)` (for target address)
-- `len(stack) + sizeof(U32) + sizeof(StackSizeType) <= max_stack_size` (space for return address and frame pointer)
+- After popping target: `len(stack) + sizeof(U32) + sizeof(StackSizeType) <= max_stack_size` (space for return address and frame pointer)
 - `0 <= target <= statement_count` (validated before jump)
 
 **Semantics (in order):**
@@ -950,8 +953,8 @@ Performs a function call. Pops the target directive index from the stack, saves 
 ```
 
 **Error Conditions:**
-- If `len(stack) < sizeof(U32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
-- If `len(stack) + sizeof(U32) + sizeof(StackSizeType) > max_stack_size`: `STACK_OVERFLOW`
+- If `len(stack) < sizeof(U32)`: `STACK_UNDERFLOW`
+- If `len(stack) + sizeof(U32) + sizeof(StackSizeType) > max_stack_size` (after popping target): `STACK_OVERFLOW`
 - If `target > statement_count`: `STMT_OUT_OF_BOUNDS`
 
 **Note:** Function arguments must be pushed to the stack before the target address. The callee accesses arguments using negative `lvar_offset` values in LOAD_REL (e.g., `lvar_offset = -(STACK_FRAME_HEADER_SIZE + arg_size)` where `STACK_FRAME_HEADER_SIZE = sizeof(U32) + sizeof(StackSizeType)`).
@@ -995,10 +998,13 @@ stack_frame_start (restored)         stack top
 ```
 
 **Error Conditions:**
-- If `len(stack) < return_val_size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < return_val_size`: `STACK_UNDERFLOW`
 - If `stack_frame_start > len(stack)`: `FRAME_START_OUT_OF_BOUNDS` (corrupt frame)
-- If remaining stack after truncation `< sizeof(StackSizeType) + sizeof(U32)`: `STACK_ACCESS_OUT_OF_BOUNDS`
-- If remaining stack after header pop `< call_args_size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If remaining stack after truncation `< sizeof(StackSizeType) + sizeof(U32)`: `STACK_UNDERFLOW`
+- If the saved frame pointer `> len(stack)` (after header pop): `FRAME_START_OUT_OF_BOUNDS`
+- If the return address `> statement_count`: `STMT_OUT_OF_BOUNDS`
+- If remaining stack after header pop `< call_args_size`: `STACK_UNDERFLOW`
+- If `len(stack) + return_val_size > max_stack_size` (after discarding arguments): `STACK_OVERFLOW`
 
 | Arg Name        | Arg Type | Source     | Description |
 |-----------------|----------|------------|-------------|
@@ -1042,7 +1048,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 
 **Preconditions:**
 - `len(stack) >= size + sizeof(StackSizeType)` (value bytes + offset)
-- After popping offset: `global_offset + size <= len(stack)`
+- After popping offset and value: `global_offset + size <= len(stack)`
 
 **Semantics:**
 1. Pop a StackSizeType `global_offset` from the stack (big-endian).
@@ -1051,8 +1057,8 @@ Stores a value to an absolute address in the stack (used for global variables), 
 4. Write `value` to `stack[global_offset .. global_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size + sizeof(StackSizeType)`: `STACK_ACCESS_OUT_OF_BOUNDS`
-- If `global_offset + size > len(stack)` (after popping offset, before popping value): `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size + sizeof(StackSizeType)`: `STACK_UNDERFLOW`
+- If `global_offset + size > len(stack)` (after popping offset and value): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |
 |---------------|----------|------------|-------------|
@@ -1067,7 +1073,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 
 **Preconditions:**
 - `len(stack) >= size`
-- `global_offset + size <= len(stack)`
+- After popping value: `global_offset + size <= len(stack)`
 
 **Semantics:**
 1. Let `value` be the top `size` bytes of the stack.
@@ -1075,7 +1081,7 @@ Stores a value to an absolute address in the stack (used for global variables), 
 3. Write `value` to `stack[global_offset .. global_offset + size)`.
 
 **Error Conditions:**
-- If `len(stack) < size`: `STACK_ACCESS_OUT_OF_BOUNDS`
+- If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `global_offset + size > len(stack)` (after pop): `STACK_ACCESS_OUT_OF_BOUNDS`
 
 | Arg Name      | Arg Type | Source     | Description |
@@ -1095,9 +1101,9 @@ Pops a message size, message, and severity from the stack and emits an F Prime e
 
 **Semantics:**
 1. Pop `StackSizeType` from the stack — this is `message_size`.
-2. Pop `message_size` bytes from the stack — this is the UTF-8 encoded message.
+2. Pop `message_size` bytes from the stack — this is the UTF-8 encoded message. Only the first `FW_LOG_STRING_MAX_SIZE - 1` bytes are kept; excess bytes at the end of the message are discarded, and the message ends at the first zero byte.
 3. Pop `Fw.LogSeverity` (rep type U8) from the stack — this is the severity.
-4. The runtime raises an F Prime event whose severity is determined by the popped value and whose payload is the popped message bytes.
+4. The runtime raises an F Prime event whose severity is determined by the popped value and whose payload is the kept message bytes.
 
 **Severity values:**
 | Value | FPP Severity   |
@@ -1145,7 +1151,7 @@ If this is called without the seed being manually set beforehand, then the seed 
 Pops `size` bytes of serialized data from the stack and sends them to an external component via the sequencer's `serialOut` output port array.
 
 **Preconditions:**
-- `port_index < MAX_SERIAL_PORTS` (from the `Svc.Fpy.SerialPortIndex` enum in `FpySequencerCfg`)
+- `0 <= port_index < MAX_SERIAL_PORTS` (from the `Svc.Fpy.SerialPortIndex` enum in `FpySequencerCfg`)
 - `serialOut[port_index]` is connected to a target component
 - `len(stack) >= size`
 
@@ -1158,7 +1164,7 @@ Pops `size` bytes of serialized data from the stack and sends them to an externa
    so a failure in step 4 leaves the stack unchanged.
 
 **Error Conditions:**
-- If `port_index >= MAX_SERIAL_PORTS`: `SERIAL_PORT_INVALID_INDEX`
+- If `port_index < 0` or `port_index >= MAX_SERIAL_PORTS`: `SERIAL_PORT_INVALID_INDEX`
 - If `serialOut[port_index]` is not connected: `SERIAL_PORT_NOT_CONNECTED`
 - If `len(stack) < size`: `STACK_UNDERFLOW`
 - If `serialOut[port_index]` is connected to a typed input port and the bytes fail to deserialize
@@ -1183,7 +1189,7 @@ Pops `size` bytes of serialized data from the stack and sends them to an externa
 **Requirement:** FPY-SEQ-019
 
 ## FFLOOR (79)
-Floors an `F64` toward negative infinity (the IEEE 754 `roundToIntegralTowardNegative` operation), pushes result to stack. A zero, infinite, or NaN value passes through unchanged; the sign of a zero is preserved (`-0.0` floors to `-0.0`). A NaN result is a quiet NaN; its sign and payload are unspecified. A value in `(0, 1)` floors to `0.0`; a value in `(-1, 0)` floors to `-1.0`. Never raises an error. Used to lower float floor division (`//`).
+Floors an `F64` toward negative infinity (the IEEE 754 `roundToIntegralTowardNegative` operation), pushes result to stack. A zero or infinite value passes through unchanged; the sign of a zero is preserved (`-0.0` floors to `-0.0`). A NaN result is a quiet NaN; its sign and payload are unspecified. A value in `(0, 1)` floors to `0.0`; a value in `(-1, 0)` floors to `-1.0`. The value itself never raises an error; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`. Used to lower float floor division (`//`).
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value to floor |
@@ -1207,7 +1213,7 @@ Pops a signed `I64`, pushes its absolute value to the stack: the value itself if
 **Requirement:**  FPY-SEQ-002
 
 ## FABS (81)
-Pops an `F64`, clears its sign bit, and pushes the result to the stack (the IEEE 754 `abs` operation, matching `llvm.fabs` and wasm's `f64.abs`). No bits other than the sign bit change: `-0.0` becomes `0.0`, `-inf` becomes `inf`, and a NaN keeps its payload and signaling bit. Never raises an error or floating-point exception.
+Pops an `F64`, clears its sign bit, and pushes the result to the stack (the IEEE 754 `abs` operation, matching `llvm.fabs` and wasm's `f64.abs`). No bits other than the sign bit change: `-0.0` becomes `0.0`, `-inf` becomes `inf`, and a NaN keeps its payload and signaling bit. The value itself never raises an error or floating-point exception; a stack shorter than 8 bytes yields `STACK_UNDERFLOW`.
 | Arg Name | Arg Type | Source | Description |
 |----------|----------|--------|-------------|
 | value    | F64      | stack  | Value to take the absolute value of |

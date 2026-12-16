@@ -265,7 +265,7 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
     };
 
     struct PktSendCounters {
-        U32 prevSentCounter = std::numeric_limits<U32>::max();  // Prevent Start up spam
+        U32 ticksSincePrevSend = std::numeric_limits<U32>::max();  // Prevent Start up spam
         UpdateFlag updateFlag = UpdateFlag::NEVER_UPDATED;
     } m_packetFlags[TelemetrySection::NUM_SECTIONS][MAX_PACKETIZER_PACKETS]{};
 

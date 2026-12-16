@@ -20,6 +20,8 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -49,8 +51,21 @@ jobs:
           target_ref: ${{ needs.get-branch.outputs.target-branch }}
           stage: build
       - name: "Build Binary (Pico 2)"
+        id: build-pico2
         run: |
           CCACHE_DISABLE=1 fprime-ci -c ./lib/fprime-zephyr/ci/sample-configs/pico2.yml --add-stage build
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment, pico2)"
+        if: always()
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build-pico2.outcome }}
+          project: ./lib/fprime
+          root: "."
+          name: ZephyrReference-pico2
+          platform: pico2
+          topology: ReferenceDeployment.ReferenceDeployment
       - name: "Archive Results (Pico 2)"
         uses: actions/upload-artifact@v7
         with:
@@ -59,8 +74,21 @@ jobs:
       - name: "Clean archive between boards"
         run: rm -f ./archive.tar.gz
       - name: "Build Binary (Teensy 4.1)"
+        id: build-teensy41
         run: |
           CCACHE_DISABLE=1 fprime-ci -c ./lib/fprime-zephyr/ci/sample-configs/teensy41.yml --add-stage build
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment, teensy41)"
+        if: always()
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build-teensy41.outcome }}
+          project: ./lib/fprime
+          root: "."
+          name: ZephyrReference-teensy41
+          platform: teensy41
+          topology: ReferenceDeployment.ReferenceDeployment
       - name: "Archive Results (Teensy 4.1)"
         uses: actions/upload-artifact@v7
         with:
@@ -100,5 +128,15 @@ jobs:
         with:
           name: archive-${{ matrix.board }}.tar.gz
       - name: "Integration tests"
+        id: integration
         run: |
           fprime-ci -c ${CI_CONFIG_FILE} --skip-stage build
+      # Checklist 5.3: the deployment built above ran on hardware
+      - name: "Checklist evidence (hardware)"
+        if: always() && steps.integration.outcome != 'skipped'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: hardware
+          status: ${{ steps.integration.outcome }}
+          name: ZephyrReference-${{ matrix.board }}
+          platform: ${{ matrix.board }}

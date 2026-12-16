@@ -90,6 +90,37 @@ void PosixUartDriverTester ::testInvalidBaudRate(I32 baud) {
         "Assert: .*PosixUartDriver");
 }
 
+void PosixUartDriverTester ::testParity(PosixUartDriver::UartParity parity) {
+    this->createPseudoTerminal();
+    if (parity == PosixUartDriver::PARITY_NONE) {
+        this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW, parity);
+    } else {
+        // A pseudo-terminal has no parity. Some C libraries report the dropped parity enable as a failed
+        // configuration; the driver must then refuse the port with ConfigError.
+        this->clearHistory();
+        const bool opened = this->component.open(this->m_device, PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW,
+                                                 parity, DEFAULT_ALLOCATION_SIZE);
+        ASSERT_EVENTS_SIZE(1);
+        if (not opened) {
+            ASSERT_EVENTS_ConfigError_SIZE(1);
+            const EventEntry_ConfigError& event = this->eventHistory_ConfigError->at(0);
+            ASSERT_STREQ(event.device.toChar(), this->m_device);
+            ASSERT_EQ(event.step, PosixUartDriver_ConfigStep::SET_LINE_SETTINGS);
+            ASSERT_NE(event.error, 0);
+            ASSERT_from_ready_SIZE(0);
+            return;
+        }
+        ASSERT_EVENTS_PortOpened_SIZE(1);
+    }
+
+    struct termios settings;
+    this->readDeviceSettings(settings);
+    // Odd parity is selected for PARITY_ODD only. Parity enable (PARENB) is not checked: a pseudo-terminal
+    // clears it whatever is requested, so PARITY_EVEN and PARITY_NONE read back alike.
+    const bool oddSelected = (settings.c_cflag & static_cast<tcflag_t>(PARODD)) != 0U;
+    ASSERT_EQ(oddSelected, parity == PosixUartDriver::PARITY_ODD);
+}
+
 void PosixUartDriverTester ::testInvalidParity() {
     this->createPseudoTerminal();
     ASSERT_DEATH_IF_SUPPORTED(
@@ -191,7 +222,17 @@ void PosixUartDriverTester ::testOpenNotATerminal() {
     const int fd = ::open(device, O_RDWR | O_CREAT | O_TRUNC, 0600);
     ASSERT_NE(fd, -1) << strerror(errno);
     (void)::close(fd);
-    this->checkOpenError(device, ENOTTY);
+    // The device opens but refuses the terminal configuration
+    this->clearHistory();
+    ASSERT_FALSE(this->component.open(device, PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW,
+                                      PosixUartDriver::PARITY_NONE, DEFAULT_ALLOCATION_SIZE));
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_ConfigError_SIZE(1);
+    ASSERT_EVENTS_ConfigError(0, device, PosixUartDriver_ConfigStep::GET_ATTRIBUTES, ENOTTY);
+    ASSERT_from_ready_SIZE(0);
+    // The driver stays closed: sends are refused
+    U8 data[] = {1};
+    this->sendData(data, sizeof(data), ByteStreamStatus::OTHER_ERROR);
     ASSERT_EQ(::remove(device), 0) << strerror(errno);
 }
 
