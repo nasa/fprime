@@ -13,9 +13,9 @@
 # hardware runs, the clang-tidy scan) and publishes checklist.md and
 # checklist.json under each module on the baseline branch.  On devel it
 # therefore starts when the last of the workflows listed under workflow_run
-# has finished for the head commit (each must have a finished run).  GitHub
-# may skip a schedule, so a late cron is the backstop: it runs only when no
-# such run has published for the commit.
+# has finished for the head commit, and only if each of them has a finished
+# run of it: nightly.yml starts them all, so the record is published for
+# the whole set or waits for the next night.
 #
 # See nasa/fprime-actions/component-checks/README.md for input
 # documentation.
@@ -41,8 +41,6 @@ on:
       - "External Repo: Vorago Reference"
     types: [completed]
     branches: [ devel ]
-  schedule:
-    - cron: "0 1 * * *"  # Backstop, 4 hours after the nightly workflows start
   push:
     branches: [ release/** ]
     tags:     [ 'v*' ]
@@ -59,6 +57,13 @@ permissions:
 jobs:
   gate:
     name: "All evidence in?"
+    # A finished workflow counts only as a run of devel's head commit in this
+    # repository; a pull request's never starts the run-for-record.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (github.event.workflow_run.event != 'pull_request'
+          && github.event.workflow_run.head_repository.full_name == github.repository
+          && github.event.workflow_run.head_sha == github.sha)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -66,44 +71,17 @@ jobs:
     steps:
       - name: "Every evidence workflow of the commit finished"
         id: done
-        # Runs of devel's head commit in this repository only; never a pull request's
-        if: >-
-          github.event_name == 'workflow_run'
-          && github.event.workflow_run.event != 'pull_request'
-          && github.event.workflow_run.head_repository.full_name == github.repository
-          && github.event.workflow_run.head_sha == github.sha
+        if: github.event_name == 'workflow_run'
         uses: nasa/fprime-actions/workflows-done@devel
         with:
           commit: ${{ github.sha }}
-          events: "push,schedule,workflow_dispatch"
+          events: "push,workflow_dispatch"
           require-all: "true"
       - name: "Decide"
         id: decide
-        uses: actions/github-script@v7
         env:
-          DONE: ${{ steps.done.outputs.done }}
-        with:
-          script: |
-            let run = true;
-            if (context.eventName === 'workflow_run') {
-              run = process.env.DONE === 'true';
-            } else if (context.eventName === 'schedule') {
-              // Backstop: skip when a workflow_run start already published this commit
-              const { owner, repo } = context.repo;
-              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-                owner, repo, workflow_id: 'component-checks.yml', head_sha: context.sha,
-                event: 'workflow_run', status: 'success', per_page: 100 });
-              for (const r of runs) {
-                const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun,
-                  { owner, repo, run_id: r.id, per_page: 100 });
-                if (jobs.some(j => j.name.startsWith('Component Checks') && j.conclusion === 'success')) {
-                  core.notice(`Already published for ${context.sha.slice(0, 12)} by run ${r.id}.`);
-                  run = false;
-                  break;
-                }
-              }
-            }
-            core.setOutput('run', String(run));
+          RUN: ${{ github.event_name != 'workflow_run' || steps.done.outputs.done == 'true' }}
+        run: echo "run=$RUN" >> "$GITHUB_OUTPUT"
   component-checks:
     name: "Component Checks [push]"
     needs: gate

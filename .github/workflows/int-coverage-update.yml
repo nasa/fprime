@@ -12,8 +12,6 @@
 name: "Integration Coverage Update"
 
 on:
-  schedule:
-    - cron: "0 22 * * *"  # Nightly at 3:00 PM US/Pacific (PDT)
   workflow_dispatch:
 
 permissions:

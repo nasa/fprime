@@ -1,0 +1,71 @@
+# The one nightly schedule.
+#
+# Starts every nightly workflow on devel by workflow_dispatch, so the night
+# either starts as a whole or (when GitHub skips the schedule) not at all.
+# Component Checks publishes the checklist record when the last evidence
+# workflow started here has finished (see component-checks.yml).
+#
+# A workflow added here needs a workflow_dispatch trigger.
+
+name: "Nightly"
+
+on:
+  schedule:
+    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
+  workflow_dispatch:
+
+permissions:
+  actions: write  # start the workflows
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    name: "Start the nightly workflows"
+    if: github.repository == 'nasa/fprime' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: "Dispatch"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref_name }}
+          WORKFLOWS: |
+            build-test-rhel8.yml                        # CI [RHEL8]
+            cmake-test.yml                              # CMake Test
+            codeql-jpl-standard.yml                     # Code Scan: JPL Coding Standard
+            codeql-query-tests.yml                      # Code Scan: JPL Coding Standard Query Tests
+            codeql-security-scan.yml                    # Code Scan: CodeQL Security
+            config-test.yml                             # Config Test
+            coverage-update.yml                         # Coverage Update
+            cppcheck-scan.yml                           # Code Scan: CppCheck
+            ext-aarch64-linux-led-blinker.yml           # External Repo: AArch64 Linux LedBlinker
+            ext-build-examples-repo.yml                 # External Repo: fprime-examples
+            ext-cookiecutters-test.yml                  # External Repo: Cookiecutters Tests
+            ext-fprime-cfs-reference.yml                # External Repo: cFS Reference
+            ext-fprime-samd-reference.yml               # External Repo: SAMD Reference
+            ext-fprime-vorago-reference.yml             # External Repo: Vorago Reference
+            ext-fprime-zephyr-reference.yml             # External Repo: Zephyr Reference
+            ext-mlpack-reference.yml                    # External Repo: mlpack Reference
+            ext-raspberry-led-blinker.yml               # External Repo: RPI LedBlinker
+            format-check.yml                            # Code Format Check
+            fpp-tests.yml                               # FppTest
+            int-coverage-update.yml                     # Integration Coverage Update
+            markdown-link-check.yml                     # Check Markdown links
+            python-format.yml                           # Format Python
+            framework.yml                               # Framework
+            ref.yml                                     # Ref
+        run: |
+          failed=0
+          while read -r workflow _; do
+            [ -n "$workflow" ] || continue
+            if gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$REF"; then
+              echo "started $workflow"
+            else
+              echo "::error::could not start $workflow"
+              failed=1
+            fi
+          done <<< "$WORKFLOWS"
+          exit "$failed"
