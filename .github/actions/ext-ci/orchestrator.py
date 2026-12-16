@@ -690,7 +690,8 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 def download_artifact(repository: str, artifact_id: int) -> bytes:
     """The zip of one artifact of an external repo, at most EVIDENCE_MAX_BYTES.
 
-    The API answers with a redirect to a signed URL, which is fetched without the token."""
+    The API answers with a redirect to a signed URL, which is fetched without the token.
+    """
     if not ext.token:
         raise ApiError("DISPATCH_TOKEN token missing")
     req = urllib.request.Request(
@@ -711,7 +712,9 @@ def download_artifact(repository: str, artifact_id: int) -> bytes:
     with urllib.request.urlopen(location, timeout=120) as res:
         data = res.read(EVIDENCE_MAX_BYTES + 1)
     if len(data) > EVIDENCE_MAX_BYTES:
-        raise ApiError(f"artifact {artifact_id}: larger than {EVIDENCE_MAX_BYTES} bytes")
+        raise ApiError(
+            f"artifact {artifact_id}: larger than {EVIDENCE_MAX_BYTES} bytes"
+        )
     return data
 
 
@@ -753,7 +756,9 @@ def relayed_records(blob: bytes, target: dict, s: dict) -> list[dict]:
                 record = {
                     "schema": 1,
                     "kind": doc["kind"],
-                    "status": "pass" if passed and doc.get("status") == "pass" else "fail",
+                    "status": (
+                        "pass" if passed and doc.get("status") == "pass" else "fail"
+                    ),
                     "deployment": f"{s['id']}.{name}",
                     "sha": target["head_sha"].lower(),
                     "source": {
@@ -777,7 +782,8 @@ def relay_evidence(target: dict, state: dict) -> None:
     workflow uploads as `checklist-evidence-relay-<commit>`: the checklist actions find the
     records of a commit there, since this run itself belongs to the default branch.
 
-    Never raises: evidence that cannot be relayed leaves the checklist rows undecided."""
+    Never raises: evidence that cannot be relayed leaves the checklist rows undecided.
+    """
     count = 0
     for s in state["repos"].values():
         if not s.get("remote_run_id") or not s.get("remote_conclusion"):
@@ -794,7 +800,9 @@ def relay_evidence(target: dict, state: dict) -> None:
             ]
             for a in wanted[:EVIDENCE_MAX_ARTIFACTS]:
                 if a.get("size_in_bytes", 0) > EVIDENCE_MAX_BYTES:
-                    log(f"::warning::[{s['id']}] evidence artifact {a['name']} is too large")
+                    log(
+                        f"::warning::[{s['id']}] evidence artifact {a['name']} is too large"
+                    )
                     continue
                 records += relayed_records(
                     download_artifact(s["repository"], a["id"]), target, s
@@ -810,7 +818,9 @@ def relay_evidence(target: dict, state: dict) -> None:
             log(f"::warning::[{s['id']}] checklist evidence not relayed: {e}")
     if count and env.get("GITHUB_OUTPUT"):
         with open(env["GITHUB_OUTPUT"], "a") as f:
-            f.write(f"evidence_artifact={EVIDENCE_PREFIX}relay-{target['head_sha'].lower()}\n")
+            f.write(
+                f"evidence_artifact={EVIDENCE_PREFIX}relay-{target['head_sha'].lower()}\n"
+            )
 
 
 # ---------------------------------------------------------------- modes
