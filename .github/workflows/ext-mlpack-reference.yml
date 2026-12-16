@@ -16,6 +16,8 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
   workflow_dispatch:
 
 # Cancel in-progress runs if a newer run is started on a given PR
@@ -41,6 +43,8 @@ jobs:
     with:
       target_repository: fprime-community/fprime-mlpack-reference
       build_location: ExampleDeployment
+      deployment_name: MlpackExampleDeployment
+      deployment_topology: ExampleDeployment.ExampleDeployment
       run_unit_tests: false  # No UTs; just checking compilation is sufficient.
       target_ref: ${{ needs.get-branch.outputs.target-branch }}
       fprime_location: ./lib/fprime

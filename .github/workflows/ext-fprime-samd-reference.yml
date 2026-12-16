@@ -18,6 +18,9 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
+  workflow_dispatch:
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -48,8 +51,21 @@ jobs:
           target_ref: ${{ needs.get-branch.outputs.target-branch }}
           stage: build
       - name: "Build Binary (Curiosity Nano)"
+        id: build
         run: |
           CCACHE_DISABLE=1 fprime-ci -c ./lib/fprime-samd/ci/sample-configs/samd21g17.yml --add-stage build
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment, samd21g17)"
+        if: always()
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: ./lib/fprime
+          root: "."
+          name: CuriosityReference-samd21g17
+          platform: samd21g17
+          topology: CuriosityReference.Top
       - name: "Archive Results"
         uses: actions/upload-artifact@v7
         with:
@@ -81,5 +97,15 @@ jobs:
         with:
           name: archive-samd21g17.tar.gz
       - name: "Integration tests"
+        id: integration
         run: |
           fprime-ci -c ${CI_CONFIG_FILE} --skip-stage build
+      # Checklist 5.3: the deployment built above ran on hardware
+      - name: "Checklist evidence (hardware)"
+        if: always() && steps.integration.outcome != 'skipped'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: hardware
+          status: ${{ steps.integration.outcome }}
+          name: CuriosityReference-samd21g17
+          platform: samd21g17

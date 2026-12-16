@@ -7,6 +7,14 @@
 # "Checks" badge column to the checklist landing page next to the coverage
 # and CodeQL badges.
 #
+# Run-for-record: it also fills every component's development checklist
+# with fprime-auto-checklist from the evidence this commit's other workflow
+# runs uploaded (unit tests, leak check, coverage, deployment builds,
+# hardware runs, the clang-tidy scan) and publishes checklist.md and
+# checklist.json under each module on the baseline branch.  Evidence that
+# has not arrived leaves its rows UNCHECKED, so this runs an hour after the
+# other nightly workflows start.
+#
 # See nasa/fprime-actions/component-checks/README.md for input
 # documentation.
 
@@ -14,7 +22,7 @@ name: "Component Checks"
 
 on:
   schedule:
-    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
+    - cron: "0 22 * * *"  # Nightly at 3:00 PM US/Pacific (PDT), after the workflows that supply evidence
   push:
     branches: [ release/** ]
     tags:     [ 'v*' ]
@@ -22,6 +30,8 @@ on:
 
 permissions:
   contents: write
+  actions: read   # download the evidence of this commit's other runs
+  checks: read    # checklist 5.5: CI passes on the commit
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -44,5 +54,29 @@ jobs:
         with:
           fetch-depth: 0
           filter: blob:none
+          submodules: true
+      - name: "Setup F' Tools"
+        uses: nasa/fprime-actions/setup@devel
+        with:
+          location: ${{ github.workspace }}
+          ccache: "false"
       - name: "Component checks"
         uses: nasa/fprime-actions/component-checks@devel
+        with:
+          checklist: "true"
+          # Every deployment the nightly builds.  With all of them reported, a
+          # component none instantiates is NO on "built into a deployment".
+          evidence-deployments: |
+            Ref
+            ExamplesDeployment
+            MlpackExampleDeployment
+            CfsReference
+            BreadboardGds-va416x0
+            LedBlinker-raspberrypi
+            LedBlinker-aarch64-linux
+            ZephyrReference-pico2
+            ZephyrReference-teensy41
+            CuriosityReference-samd21g17
+          # CodeQL is fed in only where it is shown to find more than clang-tidy
+          feed-artifact-prefix: "codeql-jpl-sarif-"
+          feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"

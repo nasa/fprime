@@ -14,6 +14,8 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -47,10 +49,19 @@ jobs:
           fprime-util generate --ut 2>&1 | output-cleaner
         shell: bash
       - name: "Build UTs"
+        id: build
         working-directory: ./FppTestProject/FppTest
         run: |
           fprime-util build --ut 2>&1 | output-cleaner
         shell: bash
+      # Checklist 2.17: the FPP of these modules generated auto-code that compiled
+      - name: "Checklist evidence (auto-code)"
+        if: always()
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: autocode
+          status: ${{ steps.build.outcome }}
+          build-cache: FppTestProject/build-fprime-automatic-native-ut
       - name: "Run UTs"
         working-directory: ./FppTestProject/FppTest
         run: |

@@ -2,6 +2,7 @@
 
 ## 1. Introduction
 
+`Svc::BufferRepeater` is a passive component.
 The BufferRepeater component is designed to take in an `Fw::buffer` port call and repeat it to multiple output ports.
 New memory is allocated from a `Svc::BufferManager` and the data is copied to ensure that each downstream component has
 full ownership of its data. The original buffer is deallocated.  Users call `configure` to set the response of the
@@ -16,43 +17,41 @@ component when allocation requests fail.
 | BUFFER_REPEATER_03 | The buffer repeater shall only send a copy to connected components            | Unit Test  |
 | BUFFER_REPEATER_04 | The buffer repeater shall have a configurable response to allocation failures | Unit Test  |
 
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
+
 ## 3. Design
 
 The buffer repeater has a single `portIn` port of type `Fw.BufferSend` and an array of `portOut` ports of the same type.
 Each port call received on `portIn` is repeated to each connected `portOut` port. These repetitions emit a copy of the
 `Fw::Buffer` data.
 
-## 3.1 Ports
+### 3.1. Component Diagram
+
+![Component Svc.BufferRepeater](img/BufferRepeater.svg)
+
+### 3.2. Ports
 
 `Svc::BufferRepeater` has the following ports:
 
-| Kind         | Name         | Port Type                                   | Usage                                 |
-|--------------|--------------|---------------------------------------------|---------------------------------------|
-| `sync input` | `portIn`     | `Fw.BufferSend`                             | Port for receiving initial Fw::Buffer |
-| `output`     | `portOut`    | `[BufferRepeaterOutputPorts] Fw.BufferSend` | Port array for repeating Fw::Buffers  |
-| `output`     | `deallocate` | `Fw.BufferSend`                             | Deallocate the original buffer        |
-| `output`     | `allocate`   | `Fw.BufferGet`                              | Port for allocating new memory        |
-| `event`      | `Log`        | `Fw.Log`                                    | Port for emitting events              |
-| `text event` | `LogText`    | `Fw.LogText`                                | Port for emitting text events         |
-| `time get`   | `Time`       | `Fw.Time`                                   | Port for getting the time             |
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `portIn` | `sync input` | `Fw.BufferSend` | Port for receiving initial Fw::Buffer | BUFFER_REPEATER_01 |
+| `portOut` | `output [BufferRepeaterOutputPorts]` | `Fw.BufferSend` | Port array for repeating Fw::Buffers | BUFFER_REPEATER_02, BUFFER_REPEATER_03 |
+| `deallocate` | `output` | `Fw.BufferSend` | Deallocate the original buffer | - |
+| `allocate` | `output` | `Fw.BufferGet` | Port for allocating new memory | BUFFER_REPEATER_02 |
+| `Log` | `event` | `Fw.Log` | Port for emitting events | BUFFER_REPEATER_04 |
+| `LogText` | `text event` | `Fw.LogText` | Port for emitting text events | - |
+| `Time` | `time get` | `Fw.Time` | Port for getting the time | - |
 
-#### 3.1.1 portIn handler
+### 3.3. State
 
-The `portIn` port handler receives an `Fw::Buffer` data type and a port number. For each connected `portOut` port it
-allocates new memory large enough to hold a copy of the `Fw::Buffer` data via the `allocate` port, copies the data to
-the new invocation, and sends it to the active `portOut` port. This continues until each `portOut` port has been tried
-and at the end it returns the original buffer via `deallocate`.
+State is held in the member variables declared in [`BufferRepeater.hpp`](../BufferRepeater.hpp).
 
-Should an allocation fail, `portOut` is not called and an event may be emitted (see below).
-
-### 3.2 Events
-
-| Name                  | Description                                                                          |
-|-----------------------|--------------------------------------------------------------------------------------|
-| AllocationSoftFailure | WARNING_HI indicating allocation failure when configured to WARNING_ON_OUT_OF_MEMORY |
-| AllocationHardFailure | FATAL indicating allocation failure when configured to FATAL_ON_OUT_OF_MEMORY        |
-
-## 4. Configuration
+### 3.4. Configuration and Setup
 
 Buffer repeater maximum output ports are configured using `AcConstants.fpp` as shown below:
 
@@ -73,3 +72,72 @@ initialization. Possible values include:
 bufferRepeater.configure(Svc::BufferRepeater::FATAL_ON_OUT_OF_MEMORY);
 ```
 
+### 3.5. Port Handlers
+
+#### portIn handler
+
+The `portIn` port handler receives an `Fw::Buffer` data type and a port number. For each connected `portOut` port it
+allocates new memory large enough to hold a copy of the `Fw::Buffer` data via the `allocate` port, copies the data to
+the new invocation, and sends it to the active `portOut` port. This continues until each `portOut` port has been tried
+and at the end it returns the original buffer via `deallocate`.
+
+Should an allocation fail, `portOut` is not called and an event may be emitted (see below).
+
+## 4. Ground Interface
+
+### 4.1. Commands
+
+This component has no commands.
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
+This component has no telemetry.
+
+### 4.4. Events
+
+| Event | Description | Requirements |
+|---|---|---|
+| `AllocationSoftFailure` | WARNING_HI indicating allocation failure when configured to WARNING_ON_OUT_OF_MEMORY | BUFFER_REPEATER_04 |
+| `AllocationHardFailure` | FATAL indicating allocation failure when configured to FATAL_ON_OUT_OF_MEMORY | BUFFER_REPEATER_04 |
+
+## 5. Example Uses
+
+The sequence below shows one `portIn` call repeated to the connected `portOut` ports.
+
+```mermaid
+sequenceDiagram
+    participant Source as Buffer source
+    participant BufferRepeater
+    participant Mgr as Buffer manager
+    participant Consumer as portOut consumers
+    Source->>BufferRepeater: portIn (buffer)
+    loop each connected portOut index
+        BufferRepeater->>Mgr: allocate (buffer size)
+        Mgr-->>BufferRepeater: new Fw::Buffer
+        alt allocation valid
+            BufferRepeater->>Consumer: portOut[i] (copy of buffer)
+        else allocation failed
+            Note over BufferRepeater: no event, AllocationSoftFailure or AllocationHardFailure, as set by configure()
+            opt allocation non-null but too small
+                BufferRepeater->>Mgr: deallocate (new buffer)
+            end
+        end
+    end
+    BufferRepeater->>Mgr: deallocate (original buffer)
+```
+
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
+
+Unit tests are in [`test/ut`](../test/ut).
+
+Component Development Checklist: [checklist.md](checklist.md)

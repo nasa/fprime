@@ -1,5 +1,9 @@
 # Svc::Ccsds::TcDeframer
 
+## 1. Introduction
+
+`Svc::Ccsds::TcDeframer` is a passive component.
+
 The `Svc::Ccsds::TcDeframer` is an implementation of the [DeframerInterface](../../../Interfaces/docs/sdd.md) for the CCSDS [TC Space Data Link Protocol](https://ccsds.org/Pubs/232x0b4e1c1.pdf). 
 
 It receives payload data (such as a Space Packet or a VCA_SDU) on input and produces a TC frame on its output port as a result. Please refer to the CCSDS [TC specification (CCSDS 232.0-B-4)](https://ccsds.org/Pubs/232x0b4e1c1.pdf) for details on the frame format and protocol.
@@ -8,41 +12,7 @@ The `Svc::Ccsds::TcDeframer` is designed to work in the common F Prime telemetry
 
 The TcDeframer currently functions only in the "Expedited Service" mode, for Type-B Frames. This means that should Type-A frames be received, no FARM checks would be performed on board.
 
-## Configuration
-
-The `TcDeframer` component can be configured with a specific Virtual Channel ID (VCID) and Spacecraft ID. By default, it uses the spacecraft ID from `config/ComCfg.fpp` and accepts all VCIDs.
-
-```cpp
-void configure(U16 vcId, U16 spacecraftId, bool acceptAllVcid);
-```
-
-- `vcId`: The virtual channel ID to accept. This is only used if `acceptAllVcid` is `false`.
-- `spacecraftId`: The spacecraft ID to accept.
-- `acceptAllVcid`: If `true`, the deframer accepts all VCIDs. If `false`, it only accepts the `vcId` specified.
-
-When the spacecraft ID is set at runtime, the `Svc::FrameDetectors::CcsdsTcFrameDetector` used by the upstream `Svc::FrameAccumulator` must be given the same value with its `configure(U16 spacecraftId)` method. Otherwise, the frame accumulator drops frames that do not carry the `config/ComCfg.fpp` spacecraft ID before they reach the deframer.
-
-## Port Descriptions
-
-| Kind | Name | Port Type | Description |
-|---|---|---|---|
-| Input (guarded) | dataIn | Svc.ComDataWithContext | Port to receive framed data |
-| Output | dataOut | Svc.ComDataWithContext | Port to output deframed data. The emitted `ComCfg.FrameContext` carries the frame's Virtual Channel ID in its `vcId` field. |
-| Output | dataReturnOut | Svc.ComDataWithContext | Port for returning ownership of received buffers to deframe |
-| Input (sync) | dataReturnIn | Svc.ComDataWithContext | Port receiving back ownership of sent buffers |
-| Output | errorNotify | Ccsds.ErrorNotify | Port to send notification of deframing errors |
-
-## Events
-
-| Name | Severity | Description |
-|---|---|---|
-| InvalidPacket | `warning low` | Received buffer is no larger than a TC header plus trailer, so it cannot hold a frame; the buffer is returned and `TC_INVALID_LENGTH` is sent on `errorNotify` |
-| InvalidSpacecraftId | `warning low` | Deframing received an invalid SCID |
-| InvalidFrameLength | `warning high` | Deframing received an invalid frame length |
-| InvalidVcId | `activity low` | Deframing received an invalid VCID |
-| InvalidCrc | `warning high` | Deframing received an invalid checksum |
-
-## Requirements
+## 2. Requirements
 
 | Name | Description | Validation |
 |---|---|---|
@@ -57,3 +27,128 @@ When the spacecraft ID is set at runtime, the `Svc::FrameDetectors::CcsdsTcFrame
 | SVC-CCSDS-TC-DEFRAMER-009 | The TcDeframer shall provide an input port (`dataIn`) to receive framed data, and emit deframed data packets on its `dataOut` output port. | Unit Test |
 | SVC-CCSDS-TC-DEFRAMER-010 | The TcDeframer shall emit notifications on its `errorNotify` port when deframing errors occur. | Unit Test |
 | SVC-CCSDS-TC-DEFRAMER-011 | The TcDeframer shall record the received frame's Virtual Channel ID in the `vcId` field of the `ComCfg.FrameContext` emitted on `dataOut`. | Unit Test |
+| SVC-CCSDS-TC-DEFRAMER-012 | The TcDeframer shall deframe TC Transfer Frames per CCSDS 232.0-B-4 (TC Space Data Link Protocol), subject to the deviations listed under Idiosyncrasies. | Inspection |
+
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| [TC Space Data Link Protocol](https://ccsds.org/Pubs/232x0b4e1c1.pdf) | CCSDS 232.0-B-4 (October 2021, with Technical Corrigendum 1) | Standard | TC Transfer Frame format and receiving-end procedures (Section 4) |
+
+## 3. Design
+
+### 3.1. Component Diagram
+
+![Component Svc.Ccsds.TcDeframer](img/TcDeframer.svg)
+
+Special ports: `timeCaller` (time get), `logTextOut` (text event), `logOut` (event), `tlmOut` (telemetry), `prmGetOut` (param get), `prmSetOut` (param set).
+
+### 3.2. Ports
+
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `dataIn` | `guarded input` | `Svc.ComDataWithContext` | Port to receive framed data | SVC-CCSDS-TC-DEFRAMER-001, SVC-CCSDS-TC-DEFRAMER-002, SVC-CCSDS-TC-DEFRAMER-009, SVC-CCSDS-TC-DEFRAMER-012 |
+| `dataOut` | `output` | `Svc.ComDataWithContext` | Port to output deframed data. The emitted `ComCfg.FrameContext` carries the frame's Virtual Channel ID in its `vcId` field. | SVC-CCSDS-TC-DEFRAMER-001, SVC-CCSDS-TC-DEFRAMER-009, SVC-CCSDS-TC-DEFRAMER-011, SVC-CCSDS-TC-DEFRAMER-012 |
+| `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Port for returning ownership of received buffers to deframe | - |
+| `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Port receiving back ownership of sent buffers | - |
+| `errorNotify` | `output` | `Ccsds.ErrorNotify` | Port to send notification of deframing errors | SVC-CCSDS-TC-DEFRAMER-010 |
+| `timeCaller` | `time get` | `Fw.Time` | Port to get time for events | - |
+| `logTextOut` | `text event` | `Fw.LogText` | Port to emit text events | - |
+| `logOut` | `event` | `Fw.Log` | Port to emit events | SVC-CCSDS-TC-DEFRAMER-005, SVC-CCSDS-TC-DEFRAMER-006, SVC-CCSDS-TC-DEFRAMER-007, SVC-CCSDS-TC-DEFRAMER-008 |
+| `tlmOut` | `telemetry` | `Fw.Tlm` | Port to emit telemetry | - |
+| `prmGetOut` | `param get` | `Fw.PrmGet` | Port to get parameter values | - |
+| `prmSetOut` | `param set` | `Fw.PrmSet` | Port to set parameter values | - |
+
+### 3.3. State
+
+State is held in the member variables declared in [`TcDeframer.hpp`](../TcDeframer.hpp).
+
+### 3.4. Configuration and Setup
+
+The `TcDeframer` component can be configured with a specific Virtual Channel ID (VCID) and Spacecraft ID. By default, it uses the spacecraft ID from `config/ComCfg.fpp` and accepts all VCIDs.
+
+```cpp
+void configure(U16 vcId, U16 spacecraftId, bool acceptAllVcid);
+```
+
+- `vcId`: The virtual channel ID to accept. This is only used if `acceptAllVcid` is `false`.
+- `spacecraftId`: The spacecraft ID to accept.
+- `acceptAllVcid`: If `true`, the deframer accepts all VCIDs. If `false`, it only accepts the `vcId` specified.
+
+When the spacecraft ID is set at runtime, the `Svc::FrameDetectors::CcsdsTcFrameDetector` used by the upstream `Svc::FrameAccumulator` must be given the same value with its `configure(U16 spacecraftId)` method. Otherwise, the frame accumulator drops frames that do not carry the `config/ComCfg.fpp` spacecraft ID before they reach the deframer.
+
+The setup behavior traces to the requirements as follows:
+
+| Setup item | Behavior | Requirements |
+|---|---|---|
+| `configure()` `spacecraftId` | Spacecraft ID accepted | SVC-CCSDS-TC-DEFRAMER-003 |
+| `configure()` `vcId`, `acceptAllVcid` | One accepted VCID, or all | SVC-CCSDS-TC-DEFRAMER-004 |
+
+### 3.5. Port Handlers
+
+The Ports table states what each handler does.
+
+## 4. Ground Interface
+
+### 4.1. Commands
+
+This component has no commands.
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
+This component has no telemetry.
+
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `InvalidPacket` | `warning low` | Received buffer is no larger than a TC header plus trailer, so it cannot hold a frame; the buffer is returned and `TC_INVALID_LENGTH` is sent on `errorNotify` | - |
+| `InvalidSpacecraftId` | `warning low` | Deframing received an invalid SCID | SVC-CCSDS-TC-DEFRAMER-005 |
+| `InvalidFrameLength` | `warning high` | Deframing received an invalid frame length | SVC-CCSDS-TC-DEFRAMER-006 |
+| `InvalidVcId` | `activity low` | Deframing received an invalid VCID | SVC-CCSDS-TC-DEFRAMER-007 |
+| `InvalidCrc` | `warning high` | Deframing received an invalid checksum | SVC-CCSDS-TC-DEFRAMER-008 |
+
+## 5. Example Uses
+
+The diagram shows a valid frame being deframed and its buffer returned, then a frame that fails the CRC check:
+
+```mermaid
+sequenceDiagram
+    participant Up as Upstream
+    participant Tc as TcDeframer
+    participant Down as Downstream
+    participant Err as Error listener
+    Up ->> Tc: dataIn (frame, context)
+    Note over Tc: check spacecraft ID, frame length, VCID, CRC
+    Tc ->> Down: dataOut (data field, context with vcId)
+    Down ->> Tc: dataReturnIn (buffer, context)
+    Tc ->> Up: dataReturnOut (buffer, context)
+    Up ->> Tc: dataIn (frame with bad CRC, context)
+    Note over Tc: event InvalidCrc
+    Tc ->> Err: errorNotify (TC_INVALID_CRC)
+    Tc ->> Up: dataReturnOut (frame, context)
+```
+
+## 6. Idiosyncrasies
+
+The table lists the violations, simplifications and assumptions of this component that may not be fully compliant with CCSDS 232.0-B-4.
+
+| Standard clause | Kind | Description | Code |
+|---|---|---|---|
+| 4.4.5, 4.4.6.1 | Violation | The FARM is not performed: Type-AD frames are delivered without Frame Acceptance Checks and no CLCW parameters are generated. | `TcDeframer.cpp:90-91`, `TcDeframer.cpp:113-122` |
+| 4.1.2.3, 4.4.5.3 | Violation | The Bypass and Control Command Flags are not read: a Type-BC frame is not executed as a Control Command and its data field is emitted on `dataOut`. | `TcDeframer.cpp:64-66`, `TcDeframer.cpp:113-122` |
+| 4.4.9.3.3 a), 4.1.2.2.2 | Violation | The Transfer Frame Version Number is not checked. | `TcDeframer.cpp:64-73` |
+| 4.4.9.3.3 c), 4.1.2.4.2 | Violation | The Reserved Spare bits are not checked. | `TcDeframer.cpp:64-73` |
+| 4.1.4.1.1 | Assumption | The optional Frame Error Control Field is always expected; frames without it fail the CRC check. | `TcDeframer.cpp:53`, `TcDeframer.cpp:97-111` |
+| 4.1.3.2.2, 4.4.1–4.4.3 | Simplification | The Segment Header and MAP functions are not supported; a Segment Header, when present, is emitted as part of the data field. | `TcDeframer.cpp:113-116` |
+| 4.4.9.2.4 | Assumption | Each buffer on `dataIn` holds one frame starting at its first byte; bytes after the Frame Length are dropped. | `TcDeframer.cpp:61-64`, `TcDeframer.cpp:113-116` |
+
+## 7. Tests
+
+Unit tests are in [`test/ut`](../test/ut).
+
+Component Development Checklist: [checklist.md](checklist.md)

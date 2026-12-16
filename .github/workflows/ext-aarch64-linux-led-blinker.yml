@@ -17,6 +17,9 @@ on:
       - ".github/actions/spelling/**"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/agents/**"
+      - ".agents/**"
+      - ".claude/**"
+  workflow_dispatch:
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -73,9 +76,22 @@ jobs:
           fprime-util generate aarch64-linux 2>&1 | output-cleaner
         shell: bash
       - name: "Build AArch64 Linux"
+        id: build
         run: |
           fprime-util build aarch64-linux 2>&1 | output-cleaner
         shell: bash
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment)"
+        if: always()
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: ${{ env.FPRIME_LOCATION }}
+          root: "."
+          name: LedBlinker-aarch64-linux
+          platform: aarch64-linux
+          topology: LedBlinker.LedBlinkerDeployment
       - name: "Prepare artifacts"
         run: |
           mkdir -p aarch64-linux-artifacts
@@ -116,6 +132,7 @@ jobs:
         with:
           name: aarch64-linux-artifacts
       - name: Run Integration Tests
+        id: integration
         run: |
           DEPLOYMENT=LedBlinker_LedBlinkerDeployment
           . venv/bin/activate
@@ -124,6 +141,15 @@ jobs:
           fprime-gds --ip-client -d ./build-artifacts/aarch64-linux/${DEPLOYMENT} --logs ./ci-logs &
           sleep 10
           pytest --dictionary ./build-artifacts/aarch64-linux/${DEPLOYMENT}/dict/LedBlinkerDeploymentTopologyDictionary.json ./int/led_integration_tests.py
+      # Checklist 5.3: the deployment built above ran on hardware
+      - name: "Checklist evidence (hardware)"
+        if: always() && steps.integration.outcome != 'skipped'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: hardware
+          status: ${{ steps.integration.outcome }}
+          name: LedBlinker-aarch64-linux
+          platform: aarch64-linux
       - name: "Archive logs"
         uses: actions/upload-artifact@v7
         if: always()

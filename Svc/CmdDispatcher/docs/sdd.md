@@ -2,6 +2,8 @@
 
 ## 1. Introduction
 
+`Svc::CommandDispatcher` is an active component.
+
 The `Svc::CmdDispatcher` is responsible for dispatching incoming commands to the components that implement those commands. The commands are sent in encoded `Fw::Com` form from an external sender like a ground system or a sequencer. The dispatcher decodes the packet and extracts the opcode. This opcode is looked up in a table and dispatched to the component via a port indicated in the table. The output port for each opcode is set by a call to a registration port.
 
 ## 2. Requirements
@@ -18,41 +20,77 @@ CD-005 | The `Svc::CmdDispatcher` component shall drop incoming commands to aver
 CD-006 | The `Svc::CmdDispatcher` component shall count every dropped command, including drops occurring concurrently on multiple caller threads, and report the count in the `CommandsDropped` telemetry channel. | Unit Test
 CD-007 | The `Svc::CmdDispatcher` component shall not dispatch a command that it cannot track in the pending command table, unless configured to do so, in which case it shall dispatch the command and report that the command is untracked. | Unit Test
 
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
+
+
 ## 3. Design
 
-### 3.1 Context
-
-#### 3.1.1 Component Diagram
+### 3.1. Component Diagram
 
 The `Svc::CmdDispatcher` component has the following component diagram:
 
 ![`Svc::CmdDispatcher` Diagram](img/CommandDispatcherBDD.jpg "Svc::CmdDispatcher")
 
-#### 3.1.2 Ports
+![Component Svc.CommandDispatcher](img/CommandDispatcher.svg)
+
+### 3.2. Ports
 
 The `Svc::CmdDispatcher` component uses the following port types:
 
-Port Data Type | Name | Direction | Kind | Usage
--------------- | ---- | --------- | ---- | -----
-[`Fw::Cmd`](../../../Fw/Cmd/docs/sdd.md) | compCmdSend | Output | n/a | Send commands to components
-[`Fw::CmdResponse`](../../../Fw/Cmd/docs/sdd.md) | compCmdStat | Input | Asynchronous | Port for components to report command status
-[`Fw::CmdResponse`](../../../Fw/Cmd/docs/sdd.md) | seqCmdStatus | Output | n/a | Send command status to command buffer source
-[`Fw::Com`](../../../Fw/Com/docs/sdd.md) | seqCmdBuff | Input | Asynchronous (`hook` overflow behavior) | Receive command buffer
-[`Fw::CmdReg`](../../../Fw/Cmd/docs/sdd.md) | compCmdReg | Input | Guarded | Command Registration
-[`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn | Input | Asynchronous | Ping input from health checker
-[`Svc::Ping`](../../Ping/docs/sdd.md) | pingOut | Output | n/a | Ping response to health checker
-[`Svc::Sched`](../../Sched/docs/sdd.md) | run | Input | Synchronous | Report telemetry
-n/a | runInternal | Internal | Asynchronous (`hook` overflow behavior) | Performs the `run` work on the component thread; at most one message queued
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `compCmdSend` | `output [CmdDispatcherComponentCommandPorts]` | [`Fw.Cmd`](../../../Fw/Cmd/docs/sdd.md) | Send commands to components | CD-002, CD-007 |
+| `compCmdStat` | `async input` | [`Fw.CmdResponse`](../../../Fw/Cmd/docs/sdd.md) | Port for components to report command status | CD-004 |
+| `seqCmdStatus` | `output [CmdDispatcherSequencePorts]` | [`Fw.CmdResponse`](../../../Fw/Cmd/docs/sdd.md) | Send command status to command buffer source | CD-004, CD-007 |
+| `seqCmdBuff` | `async input [CmdDispatcherSequencePorts]` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Receive command buffer (`hook` overflow behavior) | CD-001, CD-005, CD-006, CD-007 |
+| `compCmdReg` | `guarded input [CmdDispatcherComponentCommandPorts]` | [`Fw.CmdReg`](../../../Fw/Cmd/docs/sdd.md) | Command Registration | CD-003 |
+| `pingIn` | `async input` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Ping input from health checker | - |
+| `pingOut` | `output` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Ping response to health checker | - |
+| `run` | `sync input` | [`Svc.Sched`](../../Sched/docs/sdd.md) | Report telemetry | CD-006 |
+| `runInternal` | `internal` | - | Performs the `run` work on the component thread; at most one message queued (`hook` overflow behavior) | CD-006 |
+| `CmdDisp` | `command recv` | [`Fw.Cmd`](../../../Fw/Cmd/docs/sdd.md) | Receive the dispatcher's own commands | - |
+| `CmdReg` | `command reg` | [`Fw.CmdReg`](../../../Fw/Cmd/docs/sdd.md) | Register the dispatcher's own commands | - |
+| `CmdStatus` | `command resp` | [`Fw.CmdResponse`](../../../Fw/Cmd/docs/sdd.md) | Report status of the dispatcher's own commands | - |
+| `Log` | `event` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | Emit events | CD-005, CD-007 |
+| `LogText` | `text event` | [`Fw.LogText`](../../../Fw/Log/docs/sdd.md) | Emit text events | - |
+| `Time` | `time get` | [`Fw.Time`](../../../Fw/Time/docs/sdd.md) | Get time tags for events and telemetry | - |
+| `Tlm` | `telemetry` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Emit telemetry channels | CD-006 |
 
-### 3.2 Functional Description
+Array sizes: `compCmdSend` and `compCmdReg` are arrays of `CmdDispatcherComponentCommandPorts` ports; `seqCmdStatus` and `seqCmdBuff` are arrays of `CmdDispatcherSequencePorts` ports.
+
+### 3.3. State
+
+`Svc::CmdDispatcher` has no state machines.
+
+The dropped-command counter backing the `CommandsDropped` channel is incremented by the `seqCmdBuff` overflow hook, which runs on the thread of each caller when the queue is full. The counter is therefore an atomic (`std::atomic<U32>`) so concurrent drops are never lost and the value read by `run` is never torn.
+
+### 3.4. Configuration and Setup
+
+`CommandDispatcherImplCfg.hpp` provides the following compile-time settings:
+
+Constant | Description
+-------- | -----------
+`CMD_DISPATCHER_DISPATCH_TABLE_SIZE` | The size of the table holding opcodes to dispatch.
+`CMD_DISPATCHER_SEQUENCER_TABLE_SIZE` | The size of the pending command table holding commands in progress.
+`Svc::CmdDispatcherCfg::IncludeCommandOpcodesInEvents` | When `false`, events containing command opcodes remain enabled, but their opcode fields are set to the maximum `FwOpcodeType` value. Default: `true`.
+`Svc::CmdDispatcherCfg::getEventOpcode(FwOpcodeType)` | Maps a command opcode to the value reported in events. Every command opcode emitted in an event by `Svc::CmdDispatcher`, `Svc::CmdSequencer`, `Svc::FpySequencer`, and `Svc::WasmSequencer` passes through it. The default honors `IncludeCommandOpcodesInEvents`; projects may supply a more elaborate mapping (e.g. a lookup table) in their copy of the header.
+`Svc::CmdDispatcherCfg::EXECUTE_WHEN_SEQUENCE_TABLE_FULL_DEFAULT` | Default behavior when a command cannot be tracked because the pending sequence command table is full; overridden per instance by `CommandDispatcherImpl::configure(bool)`. See Note #5 in section 3.2.2. Default: `false`.
+
+### 3.5. Port Handlers
+
+#### Functional Description
 
 The `Svc::CmdDispatcher` component provides command dispatching. The architecture autocoder generates port instances for components that specify commands that implement the commanding pattern. `Svc::CommandDispatcher` implements the command decoding and dispatching to supply the components with commands.
 
-#### 3.2.1 Command Registration
+##### Command Registration
 
 An autogenerated function on components create a public function `regCommands` that tells components to register the set of op codes that are implemented by the component. The autogenerated port is connected to the `compCmdReg` input port on `Svc::CmdDispatcher` that corresponds to the number of the `compCmdSend` port used to dispatch commands. The port handler inserts the opcode into a dispatch table (a red-black tree map keyed by opcode), mapping the opcode to the dispatch port number corresponding to the registration port number. Re-registering an already-registered opcode is accepted and emits an `OpCodeReregistered` diagnostic event.
 
-#### 3.2.2 Command Dispatch
+##### Command Dispatch
 
 When the command dispatcher receives a command buffer, it decodes the opcode. It searches the dispatch table for the opcode, then assigns a sequence number to the command and stores the opcode, sequence number, context value and source port in a pending command table. The command is then dispatched to the component that implements the command. When the component completes execution of the command, it reports the status back via the `compCmdStat` port. The sequence number is matched to the entry in the pending command table, and the `seqCmdStatus` output port corresponding to the source port is called (if it is connected) with the status and the context value.
 Note #1: this requires that the component sending the command buffer have connections to the same `seqCmdBuff` and `seqCmdStatus` port numbers.
@@ -61,9 +99,55 @@ Note #3: the `CMD_CLEAR_TRACKING` command empties the pending command table. Bef
 Note #4: sequence numbers are assigned from a monotonically increasing `U32` counter. Once the counter has wrapped around, the dispatcher checks the pending command table before assigning a sequence number and skips any value still associated with an outstanding command, so a wrapped counter cannot overwrite a pending entry. No such check is performed before the first wraparound, since a monotonic counter cannot collide with a pending entry.
 Note #5: the pending sequence command table is a fixed-size table (`CMD_DISPATCHER_SEQUENCER_TABLE_SIZE`), and it is only consulted when the `seqCmdStatus` output port for the calling port is connected. When a command arrives, that port is connected, and the table is full, the dispatcher's behavior is selected by `CommandDispatcherImpl::configure(bool)`, which defaults to `Svc::CmdDispatcherCfg::EXECUTE_WHEN_SEQUENCE_TABLE_FULL_DEFAULT`. When `false` (the default), the command is not dispatched: a `TooManyCommands` warning is emitted and the caller receives `Fw::CmdResponse::EXECUTION_ERROR`. When `true`, the command is dispatched, a `TooManyCommands` warning is emitted, and the caller receives `Fw::CmdResponse::DISPATCHED_UNTRACKED`, indicating that the command is executing but that its completion status cannot be matched back to the caller and will never be reported. Note that the stock sequencers do not treat `DISPATCHED_UNTRACKED` as success: `Svc::CmdSequencer` fails and cancels the sequence on any non-`OK` response, `Svc::WasmSequencer` counts it as a failed command, and `Svc::FpySequencer` pushes the raw response value for the sequence to branch on.
 
-### 3.3 Scenarios
+### 3.6. Algorithms
 
-#### 3.3.1 Command Registration
+`Svc::CmdDispatcher` has no significant algorithms.
+
+## 4. Ground Interface
+
+### 4.1. Commands
+
+| Command | Kind | Description | Requirements |
+|---|---|---|---|
+| `CMD_NO_OP` | async | No-op command | - |
+| `CMD_NO_OP_STRING` | async | No-op string command | - |
+| `CMD_TEST_CMD_1` | async | No-op command | - |
+| `CMD_CLEAR_TRACKING` | async | Clear command tracking info to recover from components not returning status | - |
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
+| Channel | Type | Description | Requirements |
+|---|---|---|---|
+| `CommandsDispatched` | U32 | Number of commands dispatched | - |
+| `CommandErrors` | U32 | Number of command errors | - |
+| `CommandsDropped` | U32 | Number of commands drooped due to buffer overflow | CD-006 |
+
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `OpCodeRegistered` | diagnostic | Opcode registered to a port and dispatch slot | - |
+| `OpCodeDispatched` | command | Op code dispatched event | - |
+| `OpCodeCompleted` | command | Op code completed event | - |
+| `OpCodeError` | command | Op code completed with error event | - |
+| `MalformedCommand` | warning high | Received a malformed command packet | - |
+| `InvalidCommand` | warning high | Received an invalid opcode | - |
+| `TooManyCommands` | warning high | Exceeded the number of commands that can be simultaneously executed | CD-007 |
+| `NoOpReceived` | activity high | The command dispatcher has successfully received a NO-OP command | - |
+| `NoOpStringReceived` | activity high | The command dispatcher has successfully received a NO-OP command from GUI with a string | - |
+| `TestCmd1Args` | activity high | This log event message returns the TEST_CMD_1 arguments. | - |
+| `OpCodeReregistered` | diagnostic | Op code reregistered event | - |
+| `CommandDroppedQueueOverflow` | warning high | This log event reports the Command Sequence Buffer port queue has overflowed. | CD-005 |
+
+## 5. Example Uses
+
+### Scenarios
+
+#### Command Registration
 
 The `Svc::CmdDispatcher` component accepts command registration from other components:
 
@@ -84,7 +168,7 @@ sequenceDiagram
     deactivate Component
 ```
 
-#### 3.3.1 Dispatch Commands
+#### Dispatch Commands
 
 The `Svc::CmdDispatcher` component dispatches commands to other components:
 
@@ -102,29 +186,15 @@ sequenceDiagram
     deactivate Command Buffer Source
 ```
 
-### 3.4 State
+## 6. Idiosyncrasies
 
-`Svc::CmdDispatcher` has no state machines.
+| Documented | Observed |
+|---|---|
+| None | None |
 
-The dropped-command counter backing the `CommandsDropped` channel is incremented by the `seqCmdBuff` overflow hook, which runs on the thread of each caller when the queue is full. The counter is therefore an atomic (`std::atomic<U32>`) so concurrent drops are never lost and the value read by `run` is never torn.
+## 7. Tests
 
-### 3.5 Algorithms
-
-`Svc::CmdDispatcher` has no significant algorithms.
-
-### 3.6 Configuration
-
-`CommandDispatcherImplCfg.hpp` provides the following compile-time settings:
-
-Constant | Description
--------- | -----------
-`CMD_DISPATCHER_DISPATCH_TABLE_SIZE` | The size of the table holding opcodes to dispatch.
-`CMD_DISPATCHER_SEQUENCER_TABLE_SIZE` | The size of the pending command table holding commands in progress.
-`Svc::CmdDispatcherCfg::IncludeCommandOpcodesInEvents` | When `false`, events containing command opcodes remain enabled, but their opcode fields are set to the maximum `FwOpcodeType` value. Default: `true`.
-`Svc::CmdDispatcherCfg::getEventOpcode(FwOpcodeType)` | Maps a command opcode to the value reported in events. Every command opcode emitted in an event by `Svc::CmdDispatcher`, `Svc::CmdSequencer`, `Svc::FpySequencer`, and `Svc::WasmSequencer` passes through it. The default honors `IncludeCommandOpcodesInEvents`; projects may supply a more elaborate mapping (e.g. a lookup table) in their copy of the header.
-`Svc::CmdDispatcherCfg::EXECUTE_WHEN_SEQUENCE_TABLE_FULL_DEFAULT` | Default behavior when a command cannot be tracked because the pending sequence command table is full; overridden per instance by `CommandDispatcherImpl::configure(bool)`. See Note #5 in section 3.2.2. Default: `false`.
-
-## 4. Module Checklists
+### Module Checklists
 
 Checklist |
 -------- |
@@ -132,11 +202,11 @@ Checklist |
 [Code](Checklist_Code.xlsx) |
 [Unit Test](Checklist_Unit_Test.xls) |
 
-## 5. Unit Testing
+### Unit Testing
 
 To see unit test coverage run `fprime-util check --coverage`
 
-## 6. Change Log
+## Change Log
 
 Date | Description
 ---- | -----------
@@ -151,5 +221,4 @@ Date | Description
 9/14/2026 | Dropped-command counter made atomic; added CD-006
 9/20/2026 | Added `EXECUTE_WHEN_SEQUENCE_TABLE_FULL_DEFAULT`, `configure()`, and `Fw::CmdResponse::DISPATCHED_UNTRACKED`; added CD-007 and section 3.6
 
-
-
+Component Development Checklist: [checklist.md](checklist.md)

@@ -1,0 +1,53 @@
+# Component checklist summary for pull requests.
+#
+# Posts one sticky comment telling the developer what the pull request does
+# to the component checklists: rows that turned YES to NO or NO to YES
+# against the published checklists of the base branch, the NO rows of the
+# components the pull request changes, and coverage drops of more than one
+# point.  It replaces the coverage comment.
+#
+# The jobs of the workflows listed below upload their results as artifacts
+# (nasa/fprime-actions/checklist-evidence, clang-tidy-scan, checklist-run);
+# this workflow runs as each completes and rebuilds the comment from what
+# has arrived, so rows whose job is still running read UNCHECKED until then.
+#
+# It runs under the base repository's token (pull-requests: write) and
+# therefore never checks out or runs pull-request code: artifacts are read
+# as data only.  See nasa/fprime-actions/checklist-summary/README.md.
+
+name: "Checklist Summary"
+
+on:
+  workflow_run:
+    workflows:
+      - "Framework"
+      - "Coverage Check"
+      - "Ref"
+      - "Code Scan: JPL Coding Standard"
+      - "External Repo: RPI LedBlinker"
+      - "External Repo: AArch64 Linux LedBlinker"
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: read           # list + download artifacts of the pull request's runs
+  pull-requests: write    # upsert the sticky comment
+
+concurrency:
+  # One at a time per pull-request commit; the last to run sees every artifact.
+  group: ${{ github.workflow }}-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  checklist-summary:
+    name: "Post checklist summary"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event.workflow_run.event == 'pull_request'
+    steps:
+      - name: "Post sticky checklist summary"
+        uses: nasa/fprime-actions/checklist-summary@devel
+        with:
+          # CodeQL is fed in only where it is shown to find more than clang-tidy
+          feed-artifact-prefix: "codeql-jpl-sarif-"
+          feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
