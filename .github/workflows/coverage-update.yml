@@ -70,6 +70,10 @@ jobs:
         uses: nasa/fprime-actions/coverage-common@devel
         with:
           working-directory: ${{ github.workspace }}
+      - name: "Checklist evidence (coverage)"
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: coverage
       - name: "Coverage update"
         uses: nasa/fprime-actions/coverage-update@devel
         with:

@@ -1,22 +1,22 @@
-# Per-module + global code coverage check for pull requests.
+# Per-module code coverage for pull requests.
 #
-# Generates coverage for every module that calls register_fprime_module(),
-# compares against the matching coverage/<base_ref> baseline branch, and
-# uploads the resulting comment body as a workflow artifact.  The
-# sticky PR comment itself is posted by a separate workflow_run job
-# (.github/workflows/coverage-comment.yml) that runs with
-# pull-requests: write under the base repo's token.
+# Generates coverage for every module that calls register_fprime_module()
+# and uploads the per-module line coverage as checklist evidence (row 4.5).
+# The pull request's sticky comment is posted by the workflow_run job in
+# .github/workflows/checklist-summary.yml, which runs with
+# pull-requests: write under the base repo's token, compares the figures
+# with the coverage/<base_ref> baseline branch and lists the drops of more
+# than one point.
 #
 # This two-stage split is the GitHub-recommended pattern for
 # commenting on PRs opened from forks: GitHub strips write permissions
 # from GITHUB_TOKEN on fork-triggered pull_request events, so this
 # workflow (which runs on fork content) only ever needs read access.
-# See nasa/fprime-actions/coverage-comment/README.md for the rationale.
 #
 # The push-side counterpart that writes the baseline branch lives in
 # .github/workflows/coverage-update.yml and runs with contents: write.
 #
-# See nasa/fprime-actions/coverage-check/README.md for input documentation.
+# See nasa/fprime-actions/checklist-evidence/README.md for input documentation.
 
 name: "Coverage Check"
 
@@ -75,8 +75,8 @@ jobs:
         if: always()
         shell: bash
         run: ccache -s
-      - name: "Coverage check"
-        uses: nasa/fprime-actions/coverage-check@devel
+      # Checklist 4.5; the checklist summary reports coverage drops on the pull request
+      - name: "Checklist evidence (coverage)"
+        uses: nasa/fprime-actions/checklist-evidence@devel
         with:
-          working-directory: ${{ github.workspace }}
-          modules-jsonl: ${{ steps.cov.outputs.modules-jsonl }}
+          kind: coverage
