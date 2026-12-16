@@ -26,7 +26,7 @@ jobs:
     name: "Start the nightly workflows"
     if: github.repository == 'nasa/fprime' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - name: "Dispatch"
         env:
@@ -58,13 +58,27 @@ jobs:
             framework.yml                               # Framework
             ref.yml                                     # Ref
         run: |
+          # Up to 5 attempts per workflow, waiting 10, 20, 40 then 80 seconds between them
           failed=0
           while read -r workflow _; do
             [ -n "$workflow" ] || continue
-            if gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$REF"; then
+            started=0
+            delay=10
+            for attempt in 1 2 3 4 5; do
+              if gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$REF"; then
+                started=1
+                break
+              fi
+              if [ "$attempt" -lt 5 ]; then
+                echo "::warning::attempt $attempt to start $workflow failed; retrying in ${delay}s"
+                sleep "$delay"
+                delay=$((delay * 2))
+              fi
+            done
+            if [ "$started" -eq 1 ]; then
               echo "started $workflow"
             else
-              echo "::error::could not start $workflow"
+              echo "::error::could not start $workflow after 5 attempts"
               failed=1
             fi
           done <<< "$WORKFLOWS"
