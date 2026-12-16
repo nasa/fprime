@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `TestDeploymentsProject/Ref/SignalGen` at `61a345ae9318`. 🟢 YES 28, 🟠 NO 3, ⚪ N/A 6, 🔵 REVIEW 0, ⚫ UNCHECKED 36._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `TestDeploymentsProject/Ref/SignalGen` at `61a345ae9318`. 🟢 YES 29, 🟠 NO 2, ⚪ N/A 6, 🔵 REVIEW 0, ⚫ UNCHECKED 36._
 _Section fingerprints (inputs each section judges): 1=918cd6e818b6 2=45ba0df1cd88 3=49ea77dc3812 4=6c247962729f 5=cce2d620b5fa_
 
 ## Status Legend
@@ -126,4 +126,4 @@ _clang-tidy did not run: the scan analysed no translation unit of TestDeployment
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @61a345ae9318 | C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49885682689)]) |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @61a345ae9318 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @61a345ae9318 | D7 pass (1 port(s) checked)<br>D8 pass (23 dictionary item(s) checked)<br>D9 pass (external references table: None (declared))<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |

@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `Svc/TlmPacketizer` at `61a345ae9318`. 🟢 YES 58, 🟠 NO 7, ⚪ N/A 6, 🔵 REVIEW 0, ⚫ UNCHECKED 2._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `Svc/TlmPacketizer` at `61a345ae9318`. 🟢 YES 59, 🟠 NO 6, ⚪ N/A 6, 🔵 REVIEW 0, ⚫ UNCHECKED 2._
 _Section fingerprints (inputs each section judges): 1=7046de9617c5 2=a0da8ac64b01 3=71cfca2c7287 4=774d9b4f9c36 5=0b6bcad13363_
 
 ## Status Legend
@@ -126,4 +126,4 @@ _clang-tidy: 45 rules run; 201 finding(s) in autocoded files were set aside (aut
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚫ UNCHECKED @61a345ae9318 | C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component<br>Override dropped: a reviewer had overridden this row to YES at d9a99225831d; the component changed since then, so the tool's verdict stands. Override again if it still applies. |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @61a345ae9318 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)<br>Override dropped: a reviewer had overridden this row to YES at d9a99225831d; the component changed since then, so the tool's verdict stands. Override again if it still applies. |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @61a345ae9318 | D7 pass (14 port(s) checked)<br>D8 pass (29 dictionary item(s) checked)<br>D9 pass (external references table: None (declared))<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |

@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `Svc/Types/EventSeverityFilter` at `61a345ae9318`. 🟢 YES 41, 🟠 NO 8, ⚪ N/A 5, 🔵 REVIEW 11, ⚫ UNCHECKED 8._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `Svc/Types/EventSeverityFilter` at `61a345ae9318`. 🟢 YES 42, 🟠 NO 7, ⚪ N/A 5, 🔵 REVIEW 11, ⚫ UNCHECKED 8._
 _Section fingerprints (inputs each section judges): 1=b6abf550677a 2=b6abf550677a 3=7085a99a77b7 4=28c3000d5b08 5=a4f96fdcbd6b_
 
 ## Status Legend
@@ -126,7 +126,7 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚫ UNCHECKED @61a345ae9318 | C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @61a345ae9318 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @61a345ae9318 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |
 
 ## Hand-off
 

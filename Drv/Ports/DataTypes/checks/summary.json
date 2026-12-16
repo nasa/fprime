@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:53:35Z",
+  "generated_at": "2026-12-16T19:58:30Z",
   "ref": "devel",
   "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
-  "passed": 3,
-  "failed": 4,
+  "passed": 4,
+  "failed": 3,
   "skipped": 20,
   "checks": [
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Drv/Ports/DataTypes",
-      "status": "fail",
-      "failures": [
-        "check 'Component Checks [push]' has not completed (in_progress)"
-      ],
-      "detail": "48 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "49 check run(s)"
     },
     {
       "id": "D1",
@@ -261,13 +259,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 35,
-      "NO": 10,
+      "YES": 36,
+      "NO": 9,
       "N/A": 11,
       "REVIEW": 11,
       "UNCHECKED": 6
     },
-    "tool_version": "0.3.2",
+    "tool_version": "0.3.3",
     "items": [
       {
         "id": "1.1",
@@ -703,7 +701,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

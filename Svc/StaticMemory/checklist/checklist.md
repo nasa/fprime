@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `Svc/StaticMemory` at `61a345ae9318`. 🟢 YES 59, 🟠 NO 2, ⚪ N/A 11, 🔵 REVIEW 0, ⚫ UNCHECKED 1._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `Svc/StaticMemory` at `61a345ae9318`. 🟢 YES 60, 🟠 NO 1, ⚪ N/A 11, 🔵 REVIEW 0, ⚫ UNCHECKED 1._
 _Section fingerprints (inputs each section judges): 1=f3d4749e1211 2=8cccf16cb80a 3=5d384cd713e3 4=efd3f1bdf5b4 5=010c4dd26df1_
 
 ## Status Legend
@@ -126,4 +126,4 @@ _clang-tidy: 45 rules run; 5 finding(s) in autocoded files were set aside (autoc
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @61a345ae9318 | C1 pass (CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/49885912041)]) |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @61a345ae9318 | C2 pass (CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49885912041)])<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @61a345ae9318 | D7 pass (2 port(s) checked)<br>D8: FPP model declares no dictionary items<br>D9 pass (external references table: None (declared))<br>SDD pass (tier silver) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |

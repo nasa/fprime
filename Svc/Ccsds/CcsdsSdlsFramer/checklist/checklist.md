@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `Svc/Ccsds/CcsdsSdlsFramer` at `61a345ae9318`. 🟢 YES 56, 🟠 NO 5, ⚪ N/A 10, 🔵 REVIEW 0, ⚫ UNCHECKED 2._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `Svc/Ccsds/CcsdsSdlsFramer` at `61a345ae9318`. 🟢 YES 57, 🟠 NO 4, ⚪ N/A 10, 🔵 REVIEW 0, ⚫ UNCHECKED 2._
 _Section fingerprints (inputs each section judges): 1=e88e6c67cbbe 2=92bdfb11c426 3=6ec939b7ad57 4=c7d591c53423 5=8e969ebd3ee9_
 
 ## Status Legend
@@ -126,4 +126,4 @@ _clang-tidy: 45 rules run; 47 finding(s) in autocoded files were set aside (auto
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚫ UNCHECKED @61a345ae9318 | C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @61a345ae9318 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @61a345ae9318 | D7 pass (12 port(s) checked)<br>D8 pass (3 dictionary item(s) checked)<br>D9 pass (external references table: Standard CCSDS 355.0-B-2 (Issue 2, July 2022): [Space Data Link Security Protocol](https://ccsds.org/Pubs/355x0b2.pdf))<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |

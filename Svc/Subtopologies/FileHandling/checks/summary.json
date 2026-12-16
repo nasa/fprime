@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:53:35Z",
+  "generated_at": "2026-12-16T19:58:30Z",
   "ref": "devel",
   "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
-  "passed": 4,
-  "failed": 5,
+  "passed": 5,
+  "failed": 4,
   "skipped": 18,
   "checks": [
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandling",
-      "status": "fail",
-      "failures": [
-        "check 'Component Checks [push]' has not completed (in_progress)"
-      ],
-      "detail": "48 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "49 check run(s)"
     },
     {
       "id": "D1",
@@ -281,13 +279,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 7,
-      "NO": 6,
+      "YES": 8,
+      "NO": 5,
       "N/A": 11,
       "REVIEW": 11,
       "UNCHECKED": 38
     },
-    "tool_version": "0.3.2",
+    "tool_version": "0.3.3",
     "items": [
       {
         "id": "1.1",
@@ -723,7 +721,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

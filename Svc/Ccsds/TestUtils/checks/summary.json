@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T19:53:35Z",
+  "generated_at": "2026-12-16T19:58:30Z",
   "ref": "devel",
   "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
-  "passed": 4,
-  "failed": 5,
+  "passed": 5,
+  "failed": 4,
   "skipped": 21,
   "checks": [
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/TestUtils",
-      "status": "fail",
-      "failures": [
-        "check 'Component Checks [push]' has not completed (in_progress)"
-      ],
-      "detail": "48 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "49 check run(s)"
     },
     {
       "id": "D1",
@@ -290,13 +288,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 5,
-      "NO": 11,
+      "YES": 6,
+      "NO": 10,
       "N/A": 6,
       "REVIEW": 11,
       "UNCHECKED": 40
     },
-    "tool_version": "0.3.2",
+    "tool_version": "0.3.3",
     "items": [
       {
         "id": "1.1",
@@ -732,7 +730,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

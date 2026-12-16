@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `Drv/LinuxGpioDriver` at `61a345ae9318`. 🟢 YES 60, 🟠 NO 4, ⚪ N/A 8, 🔵 REVIEW 0, ⚫ UNCHECKED 1._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `Drv/LinuxGpioDriver` at `61a345ae9318`. 🟢 YES 61, 🟠 NO 3, ⚪ N/A 8, 🔵 REVIEW 0, ⚫ UNCHECKED 1._
 _Section fingerprints (inputs each section judges): 1=2b3716a6cb5b 2=ba37d7e643a0 3=d4002471cdf7 4=ef21509c3c68 5=a27663599d75_
 
 ## Status Legend
@@ -126,4 +126,4 @@ _clang-tidy: 45 rules run; 50 finding(s) in autocoded files were set aside (auto
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @61a345ae9318 | C1 pass (CI: deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49885900739)]; deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49885904148)]) |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @61a345ae9318 | C2 pass (CI: deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49885900739)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49885904148)])<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @61a345ae9318 | D7 pass (3 port(s) checked)<br>D8 pass (6 dictionary item(s) checked)<br>D9 pass (external references table: None (declared))<br>SDD pass (tier platinum) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |

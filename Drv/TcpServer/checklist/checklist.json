@@ -2,7 +2,7 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.3.2"
+    "version": "0.3.3"
   },
   "checklist_version": "1.2.0",
   "module": "Drv/TcpServer",
@@ -207,8 +207,8 @@
     }
   ],
   "summary": {
-    "YES": 61,
-    "NO": 3,
+    "YES": 62,
+    "NO": 2,
     "N/A": 8,
     "REVIEW": 0,
     "UNCHECKED": 1
@@ -1308,15 +1308,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+        "C3 pass (49 check run(s))"
       ],
       "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+        "C3 pass (49 check run(s))"
       ]
     }
   ],
@@ -1599,11 +1599,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Drv/TcpServer",
-      "status": "fail",
-      "failures": [
-        "check 'Component Checks [push]' has not completed (in_progress)"
-      ],
-      "detail": "48 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "49 check run(s)"
     },
     "SDD": {
       "id": "SDD",

@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-16  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.3.2 for `cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent` at `61a345ae9318`. 🟢 YES 4, 🟠 NO 14, ⚪ N/A 7, 🔵 REVIEW 11, ⚫ UNCHECKED 37._
+_Pre-filled by fprime-auto-checklist 0.3.3 for `cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent` at `61a345ae9318`. 🟢 YES 5, 🟠 NO 13, ⚪ N/A 7, 🔵 REVIEW 11, ⚫ UNCHECKED 37._
 _Section fingerprints (inputs each section judges): 1=e7085961c546 2=28f3ebe937ef 3=19ceb4965c0b 4=28f3ebe937ef 5=19ceb4965c0b_
 
 ## Status Legend
@@ -126,7 +126,7 @@ _clang-tidy did not run: the scan analysed no translation unit of cmake/test/dat
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚫ UNCHECKED @61a345ae9318 | C1 not run: not done yet: no CI evidence of a deployment build that instantiates the component |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @61a345ae9318 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @61a345ae9318 | D7: no docs/sdd.md found<br>D8: FPP model declares no dictionary items<br>D9: no docs/sdd.md found<br>SDD: docs/sdd.md graded bronze; silver or better required (filled intro + sections) |
-| 5.5 | Validate that CI passes. | 🟠 NO @61a345ae9318 | C3: check 'Component Checks [push]' has not completed (in_progress) |
+| 5.5 | Validate that CI passes. | 🟢 YES @61a345ae9318 | C3 pass (49 check run(s)) |
 
 ## Hand-off
 

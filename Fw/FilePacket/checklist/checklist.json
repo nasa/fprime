@@ -2,7 +2,7 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.3.2"
+    "version": "0.3.3"
   },
   "checklist_version": "1.2.0",
   "module": "Fw/FilePacket",
@@ -77,8 +77,8 @@
     }
   ],
   "summary": {
-    "YES": 41,
-    "NO": 8,
+    "YES": 42,
+    "NO": 7,
     "N/A": 5,
     "REVIEW": 11,
     "UNCHECKED": 8
@@ -1198,15 +1198,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+        "C3 pass (49 check run(s))"
       ],
       "commit": "61a345ae9318516ca424b9e51ab6334f01de63f2",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Component Checks [push]' has not completed (in_progress)"
+        "C3 pass (49 check run(s))"
       ]
     }
   ],
@@ -1475,11 +1475,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket",
-      "status": "fail",
-      "failures": [
-        "check 'Component Checks [push]' has not completed (in_progress)"
-      ],
-      "detail": "48 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "49 check run(s)"
     },
     "SDD": {
       "id": "SDD",
