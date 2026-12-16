@@ -18,6 +18,7 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/FileWorker.cpp"
   DEPENDS
     Utils
+    Utils_Hash
 )
 
 register_fprime_ut(
@@ -30,6 +31,7 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Support.cpp"
   DEPENDS
     STest
+    Utils_Hash
   UT_AUTO_HELPERS
   WORKING_DIRECTORY
     "${CMAKE_CURRENT_LIST_DIR}"

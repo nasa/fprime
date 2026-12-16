@@ -2,7 +2,7 @@
 
 ## 1. Introduction
 
-The `Svc::PrmDb` Component is used to store parameter values used by other components. The values are stored in serialized form. During initialization, `Svc::PrmDb` loads a set of parameters from a file, and stores the values in a table based on the parameter ID. Components that need parameters request their values during initialization after they have been loaded. Components occasionally receive updates to parameter values via a command, and the new values will be sent to `Svc::PrmDb`. A command will save the copy in memory back to the file.
+`Svc::PrmDb` is an active component. The `Svc::PrmDb` Component is used to store parameter values used by other components. The values are stored in serialized form. During initialization, `Svc::PrmDb` loads a set of parameters from a file, and stores the values in a table based on the parameter ID. Components that need parameters request their values during initialization after they have been loaded. Components occasionally receive updates to parameter values via a command, and the new values will be sent to `Svc::PrmDb`. A command will save the copy in memory back to the file.
 
 ## 2. Requirements
 
@@ -17,38 +17,51 @@ PRMDB-004 | The `Svc::PrmDb` component shall provide a command to save the curre
 PRMDB-005 | The `Svc::PrmDb` component shall reject a `PRM_LOAD_FILE` command with an empty file name with a `VALIDATION_ERROR` response and a `PrmDbFileLoadFailed` event, without asserting or altering the staging database | Unit Test, Integration Test
 PRMDB-006 | The `Svc::PrmDb` component shall report the outcome of the most recent parameter file load, and the number of records it read, as telemetry | Unit Test
 
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
+
 ## 3. Design
 
-### 3.1 Context
-
-#### 3.1.1 Component Diagram
+### 3.1. Component Diagram
 
 The `Svc::PrmDb` component has the following component diagram:
 
 ![Svc::PrmDb Diagram](img/PrmDbBDD.jpg "Svc::TlmChan")
 
-#### 3.1.2 Ports
+![Component Svc.PrmDb](img/PrmDb.svg)
+
+### 3.2. Ports
 
 The `Svc::PrmDb` component uses the following port types:
 
-Port | Name | Direction | Type | Usage
----- | ---- | --------- | ---- | -----
-[`Fw::PrmGet`](../../../Fw/Prm/docs/sdd.md) | getPrm | Input | Synchronous | Get a parameter
-[`Fw::PrmSet`](../../../Fw/Prm/docs/sdd.md) | setPrm | Input | Asynchronous | Update a parameter
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `getPrm` | `guarded input` | [`Fw.PrmGet`](../../../Fw/Prm/docs/sdd.md) | Get a parameter | PRMDB-002 |
+| `setPrm` | `async input` | [`Fw.PrmSet`](../../../Fw/Prm/docs/sdd.md) | Update a parameter | PRMDB-003 |
+| `pingIn` | `async input` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Ping input from health checker (`drop` overflow behavior) | - |
+| `pingOut` | `output` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Ping response to health checker | - |
+| `CmdDisp` | `command recv` | [`Fw.Cmd`](../../../Fw/Cmd/docs/sdd.md) | Receive the parameter database commands | PRMDB-001, PRMDB-004, PRMDB-005 |
+| `CmdReg` | `command reg` | [`Fw.CmdReg`](../../../Fw/Cmd/docs/sdd.md) | Register the parameter database commands | - |
+| `CmdStatus` | `command resp` | [`Fw.CmdResponse`](../../../Fw/Cmd/docs/sdd.md) | Report command status | PRMDB-001, PRMDB-004, PRMDB-005 |
+| `Log` | `event` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | Emit events | PRMDB-005 |
+| `LogText` | `text event` | [`Fw.LogText`](../../../Fw/Log/docs/sdd.md) | Emit text events | - |
+| `Time` | `time get` | [`Fw.Time`](../../../Fw/Time/docs/sdd.md) | Get time tags for events | - |
+| `Tlm` | `telemetry` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Telemetry port | PRMDB-006 |
 
-#### 3.2 Functional Description
+### 3.3. State
 
-The `Svc::PrmDb` component stores parameter values in a table by parameter ID. The table is mutex protected to prevent reading and writing from occurring at the same time. When the parameter file is read, the ID and serialized value are extracted and placed in the table. If an error occurs during the file load, any entries not successfully loaded will return a status to the `getPrm` port of `PARAM_INVALID` will be returned, otherwise `PARAM_OK`. 
+`Svc::PrmDb` uses the `PrmDbFileLoadState` state machine:
 
-When a new parameter value is written to the `setPrm` port, the table in memory is updated, and the flag indicating a valid value is set.
+- `IDLE` transitions to `LOADING_FILE_UPDATES` when `PRM_LOAD_FILE` is accepted.
+- A successful load transitions to `FILE_UPDATES_STAGED`.
+- A failed load clears the staging database, emits `PrmDbFileLoadFailed`, returns `EXECUTION_ERROR`, and transitions to `IDLE`.
+- `FILE_UPDATES_STAGED` transitions to `IDLE` on `PRM_COMMIT_STAGED`, which swaps the active and staging databases and emits `PrmDbCommitComplete`.
+- In any non-`IDLE` state, `setPrm` is rejected with `PrmDbFileLoadInvalidAction`; `PRM_SAVE_FILE` and `PRM_LOAD_FILE` are rejected with that event and `BUSY`. `PRM_COMMIT_STAGED` outside `FILE_UPDATES_STAGED` emits `PrmDbFileLoadInvalidAction` and returns `VALIDATION_ERROR`.
 
-When the component receives the `PRM_SAVE_FILE` command, it saves the entire table to the file, overwriting the old values. Unless the file is written, any parameter updates will be lost when the software is restarted.
-
-The `PRM_LOAD_FILE` command loads a parameter file from an operator-supplied path into the staging database. Paths rejected by the sandbox emit a `PrmFileReadError` event with an `OPEN` stage. An empty file name is rejected before the load begins: the command emits `PrmDbFileLoadFailed`, returns `VALIDATION_ERROR`, and leaves the staging database and load state unchanged.
-
-A parameter file holds at most `PRMDB_NUM_DB_ENTRIES` records. A file with data after that many records emits a `PrmFileReadError` event with a `RECORD_COUNT` stage: a `PRM_LOAD_FILE` command fails and clears the staging database, while the startup read keeps the records already read.
-
-The `PrmIdNotFound` event is throttled. The `CLEAR_EVENT_THROTTLE` command clears the throttle, so that the event is reported again, and emits `PrmDbEventThrottleCleared`.
+### 3.4. Configuration and Setup
 
 > [!WARNING]
 > All `PrmDb` file access — the startup `readParamFile` read, `PRM_SAVE_FILE` writes, and
@@ -63,6 +76,20 @@ The `PrmIdNotFound` event is throttled. The `CLEAR_EVENT_THROTTLE` command clear
 > topology setup code with a restricted directory, after which `../` traversal and absolute paths
 > outside it are rejected. `configure(file)` sets the store-file name only and is **not** a sandbox.
 
+### 3.5. Port Handlers
+
+The `Svc::PrmDb` component stores parameter values in a table by parameter ID. The table is mutex protected to prevent reading and writing from occurring at the same time. When the parameter file is read, the ID and serialized value are extracted and placed in the table. If an error occurs during the file load, any entries not successfully loaded will return a status to the `getPrm` port of `PARAM_INVALID` will be returned, otherwise `PARAM_OK`. 
+
+When a new parameter value is written to the `setPrm` port, the table in memory is updated, and the flag indicating a valid value is set.
+
+When the component receives the `PRM_SAVE_FILE` command, it saves the entire table to the file, overwriting the old values. Unless the file is written, any parameter updates will be lost when the software is restarted.
+
+The `PRM_LOAD_FILE` command loads a parameter file from an operator-supplied path into the staging database. Paths rejected by the sandbox emit a `PrmFileReadError` event with an `OPEN` stage. An empty file name is rejected before the load begins: the command emits `PrmDbFileLoadFailed`, returns `VALIDATION_ERROR`, and leaves the staging database and load state unchanged.
+
+A parameter file holds at most `PRMDB_NUM_DB_ENTRIES` records. A file with data after that many records emits a `PrmFileReadError` event with a `RECORD_COUNT` stage: a `PRM_LOAD_FILE` command fails and clears the staging database, while the startup read keeps the records already read.
+
+The `PrmIdNotFound` event is throttled. The `CLEAR_EVENT_THROTTLE` command clears the throttle, so that the event is reported again, and emits `PrmDbEventThrottleCleared`.
+
 The parameter file begins with a CRC32 followed by the serialized parameter records. The CRC is written as a placeholder, then overwritten after all records are written, and is computed over all record bytes.
 
 Description | Size (in bytes) | Value
@@ -73,50 +100,111 @@ Record Size | 4 | Id type size + number of bytes in parameter value
 Parameter ID | Size of FwPrmIdType | Value of parameter ID
 Parameter value | number of bytes in parameter | serialized bytes of value
 
+### 3.6. Algorithms
+
+`Svc::PrmDb` has no significant algorithms.
+
+## 4. Ground Interface
+
+### 4.1. Commands
+
+| Command | Kind | Description | Requirements |
+|---|---|---|---|
+| `PRM_SAVE_FILE` | async | Command to save parameter image to file. Uses file name passed to `configure` | PRMDB-004 |
+| `PRM_LOAD_FILE` | async | Loads a file from storage into the staging database. The file could have selective IDs and not the whole set. | PRMDB-001, PRMDB-005 |
+| `PRM_COMMIT_STAGED` | async | Commits the backup database to become the prime (active) database | - |
+| `CLEAR_EVENT_THROTTLE` | async | Clear event throttling | - |
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
 Each parameter file load, at startup (`readParamFile()`) or by the `PRM_LOAD_FILE` command, writes two telemetry channels:
 
-Channel | Type | Description
-------- | ---- | -----------
-PrmFileLoadStatus | PrmFileLoadStatus | Outcome of the most recent load: `LOADED` (every record loaded), `FAILED` (no record from the file kept), or `PARTIAL` (the startup load failed after records were loaded into the active database; those records stay in use).
-PrmFileLoadRecords | U32 | Number of records read from the file by the most recent load, including records read before a failure.
+| Channel | Type | Description | Requirements |
+|---|---|---|---|
+| `PrmFileLoadStatus` | `PrmFileLoadStatus` | Outcome of the most recent load: `LOADED` (every record loaded), `FAILED` (no record from the file kept), or `PARTIAL` (the startup load failed after records were loaded into the active database; those records stay in use). | PRMDB-006 |
+| `PrmFileLoadRecords` | U32 | Number of records read from the file by the most recent load, including records read before a failure. | PRMDB-006 |
 
 A failed `PRM_LOAD_FILE` clears the staging database, so it reports `FAILED`, never `PARTIAL`.
 
-### 3.3 Scenarios
+### 4.4. Events
 
-#### 3.3.1 Parameter Load Scenario
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `PrmIdNotFound` | warning low | Parameter ID not found in database. | - |
+| `PrmIdUpdated` | activity high | Parameter ID updated in database | - |
+| `PrmDbFull` | warning high | Parameter database is full | - |
+| `PrmIdAdded` | activity high | Parameter ID added to database | - |
+| `PrmFileWriteError` | warning high | Failed to write parameter file | - |
+| `PrmFileSaveComplete` | activity high | Save of parameter file completed | - |
+| `PrmFileReadError` | warning high | Failed to read parameter file | - |
+| `PrmFileLoadComplete` | activity high | Load of parameter file completed | - |
+| `PrmDbCommitComplete` | activity high | Committed staged parameter updates | - |
+| `PrmDbCopyAllComplete` | activity high | All parameters Copied from one DB to another | - |
+| `PrmDbFileLoadFailed` | warning high | Parameter file load failed, not staging any update | PRMDB-005 |
+| `PrmDbFileLoadInvalidAction` | warning low | Invalid Action during parameter file load | - |
+| `PrmFileBadCrc` | warning high | parameter file failed CRC | - |
+| `PrmDbEventThrottleCleared` | activity high | Event throttling was cleared by command | - |
+
+## 5. Example Uses
+
+### Parameter Load Scenario
 
 This diagram shows the scenario where parameters are loaded from a file.
 
 ![External User Scenario](img/ParameterLoadScenario.jpg) 
 
-#### 3.3.2 Parameter Get/Set Scenario
+### Parameter Get/Set Scenario
 
 This diagram shows the scenario where parameters are retrieved and updated by components.
 
 ![External User Scenario](img/ParameterGetSetScenario.jpg) 
 
-#### 3.3.3 Parameter Save Scenario
+### Parameter Save Scenario
 
 This diagram shows the scenario where parameters are saved to a file.
 
 ![External User Scenario](img/ParameterSaveScenario.jpg) 
 
-### 3.4 State
+### Parameter Get, Set and Save Sequence
 
-`Svc::PrmDb` uses the `PrmDbFileLoadState` state machine:
+This diagram shows a component reading and updating a parameter, followed by a save to file.
 
-- `IDLE` transitions to `LOADING_FILE_UPDATES` when `PRM_LOAD_FILE` is accepted.
-- A successful load transitions to `FILE_UPDATES_STAGED`.
-- A failed load clears the staging database, emits `PrmDbFileLoadFailed`, returns `EXECUTION_ERROR`, and transitions to `IDLE`.
-- `FILE_UPDATES_STAGED` transitions to `IDLE` on `PRM_COMMIT_STAGED`, which swaps the active and staging databases and emits `PrmDbCommitComplete`.
-- In any non-`IDLE` state, `setPrm` is rejected with `PrmDbFileLoadInvalidAction`; `PRM_SAVE_FILE` and `PRM_LOAD_FILE` are rejected with that event and `BUSY`. `PRM_COMMIT_STAGED` outside `FILE_UPDATES_STAGED` emits `PrmDbFileLoadInvalidAction` and returns `VALIDATION_ERROR`.
+```mermaid
+sequenceDiagram
+    participant Comp as Component
+    participant Prm as Svc.PrmDb
+    participant Gnd as Ground
+    participant File as Parameter file
+    Comp->>Prm: getPrm (id)
+    Prm-->>Comp: Fw::ParamValid and value
+    Comp-)Prm: setPrm (id, value)
+    Note over Prm: State IDLE, update active database
+    Prm->>Gnd: event PrmIdUpdated (PrmIdAdded when the id is new)
+    Gnd-)Prm: command PRM_SAVE_FILE
+    Prm->>File: open, write CRC placeholder
+    loop for each entry in the active database
+        Prm->>File: write delimiter, record size, id, value
+    end
+    Prm->>File: seek to start, write CRC, seek back
+    Prm->>Gnd: event PrmFileSaveComplete
+    Prm->>Gnd: CmdStatus (OK)
+```
 
-### 3.5 Algorithms
+## 6. Idiosyncrasies
 
-`Svc::PrmDb` has no significant algorithms.
+| Documented | Observed |
+|---|---|
+| `PRM_SAVE_FILE` saves the table to the file | In the `IDLE` state the command asserts when no file name was set with `configure(file)`; in any other state it is rejected with `BUSY` first |
 
-## 4. Module Checklists
+## 7. Tests
+
+To see unit test coverage run fprime-util check --coverage
+
+### Module Checklists
 
 Checklist |
 -------- |
@@ -124,18 +212,12 @@ Checklist |
 [Code](Checklist_Code.xlsx) |
 [Unit Test](Checklist_Unit_Test.xls) |
 
-## 5. Dictionary
-
-TBD
-
-## 6. Unit Testing
-
-To see unit test coverage run fprime-util check --coverage
-
-## 7. Change Log
+## Change Log
 
 Date | Description
 ---- | -----------
 7/15/2015 | Design review edits
 10/6/2015 | Unit test review edits 
 11/23/2026 | Added the `PrmFileLoadStatus` and `PrmFileLoadRecords` telemetry channels
+
+Component Development Checklist: [checklist.md](checklist.md)

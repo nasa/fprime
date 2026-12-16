@@ -200,7 +200,9 @@ Numbered sections, in this order and nothing more:
    diagram (wiring is the deployment's SDD).
 7. **Idiosyncrasies** (if any) — a documented-vs-observed table of
    hardware deviations and the out-of-scope table (failure, owner),
-   one SHORT line each. No error-handling narrative.
+   one SHORT line each. No error-handling narrative. A row states the
+   observable difference in one sentence that holds on every path;
+   guards, orderings and branch detail stay in the code.
 8. **Tests** — the system-test table (ID, title, requirements, pass
    rule) and the unit-test list.
 
@@ -217,6 +219,11 @@ tracked `docs/design-notes.md` (the F Prime lead removes such files
 from PRs). No change history ("was/now", revision table) and no
 Waivers subsection. A subtopology is written up in
 `Subtopology/docs/sdd.md`, not in the component SDD.
+
+Reviewing an SDD: a must-fix is a statement that is false against the
+model or code, never a statement that could say more. Fix a false
+statement by narrowing or shortening it, not by adding cases; added
+length counts against the text.
 
 Mermaid: `;` ends a statement, so never use it inside a label, message
 or `loop` title; render every block with mermaid-cli (`mmdc`) before
