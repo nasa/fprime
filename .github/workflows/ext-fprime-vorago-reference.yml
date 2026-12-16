@@ -3,8 +3,7 @@
 name: "External Repo: Vorago Reference"
 
 on:
-  schedule:
-    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
+  workflow_dispatch:  # started nightly by nightly.yml
   push:
     branches: [ release/** ]
   pull_request:

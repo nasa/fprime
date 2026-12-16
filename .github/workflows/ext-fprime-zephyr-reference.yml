@@ -7,8 +7,6 @@
 name: "External Repo: Zephyr Reference"
 
 on:
-  schedule:
-    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
   push:
     branches: [ release/** ]
   pull_request:

@@ -1,4 +1,4 @@
-# Component checklist checks for pushes / tags.
+# Component checklist checks: the nightly record of devel, and pushes / tags.
 #
 # Runs the static component checklist gate scripts (requirements
 # traceability, design, implementation, and unit-test source checks) for
@@ -11,9 +11,11 @@
 # with fprime-auto-checklist from the evidence this commit's other workflow
 # runs uploaded (unit tests, leak check, coverage, deployment builds,
 # hardware runs, the clang-tidy scan) and publishes checklist.md and
-# checklist.json under each module on the baseline branch.  Evidence that
-# has not arrived leaves its rows UNCHECKED, so this runs an hour after the
-# other nightly workflows start.
+# checklist.json under each module on the baseline branch.  On devel it
+# therefore starts when the last of the workflows listed under workflow_run
+# has finished for the head commit, and only if each of them has a finished
+# run of it: nightly.yml starts them all, so the record is published for
+# the whole set or waits for the next night.
 #
 # See nasa/fprime-actions/component-checks/README.md for input
 # documentation.
@@ -21,8 +23,37 @@
 name: "Component Checks"
 
 on:
-  schedule:
-    - cron: "0 22 * * *"  # Nightly at 3:00 PM US/Pacific (PDT), after the workflows that supply evidence
+  workflow_run:
+    # Every workflow the Nightly starts (nightly.yml); all must finish for the
+    # commit: they supply the evidence and are the CI of checklist row 5.5
+    workflows:
+      - "CI [RHEL8]"
+      - "CMake Test"
+      - "Code Scan: JPL Coding Standard"
+      - "Code Scan: JPL Coding Standard Query Tests"
+      - "Code Scan: CodeQL Security"
+      - "Config Test"
+      - "Coverage Update"
+      - "Code Scan: CppCheck"
+      - "External Repo: AArch64 Linux LedBlinker"
+      - "External Repo: fprime-examples"
+      - "External Repo: Cookiecutters Tests"
+      - "External Repo: cFS Reference"
+      - "External Repo: SAMD Reference"
+      - "External Repo: Vorago Reference"
+      - "External Repo: Zephyr Reference"
+      - "External Repo: mlpack Reference"
+      - "External Repo: RPI LedBlinker"
+      - "Code Format Check"
+      - "FppTest"
+      - "Integration Coverage Update"
+      - "Check Markdown links"
+      - "Format Python"
+      - "External CI"
+      - "Framework"
+      - "Ref"
+    types: [completed]
+    branches: [ devel ]
   push:
     branches: [ release/** ]
     tags:     [ 'v*' ]
@@ -33,13 +64,45 @@ permissions:
   actions: read   # download the evidence of this commit's other runs
   checks: read    # checklist 5.5: CI passes on the commit
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# No workflow-level concurrency: a start that the gate turns away must not
+# cancel a publish in progress.  The publishing job has its own group.
 
 jobs:
+  gate:
+    name: "All evidence in?"
+    # A finished workflow counts only as a run of devel's head commit in this
+    # repository; a pull request's never starts the run-for-record.
+    if: >-
+      github.event_name != 'workflow_run'
+      || (contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+          && github.event.workflow_run.head_repository.full_name == github.repository
+          && github.event.workflow_run.head_sha == github.sha)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+      workflows: ${{ steps.done.outputs.workflows }}
+    steps:
+      - name: "Every Nightly workflow of the commit finished"
+        id: done
+        # A push (release/** and tags) has only its own runs; a manual run is held to the Nightly's
+        if: github.event_name != 'push'
+        uses: nasa/fprime-actions/workflows-done@devel
+        with:
+          commit: ${{ github.sha }}
+          events: "push,workflow_dispatch"
+          require-all: "true"
+          # Tonight's runs only: an unchanged commit also has last night's
+          max-age-hours: "12"
+      - name: "Decide"
+        id: decide
+        env:
+          RUN: ${{ github.event_name != 'workflow_run' || steps.done.outputs.done == 'true' }}
+        run: echo "run=$RUN" >> "$GITHUB_OUTPUT"
   component-checks:
-    name: "Component Checks [push]"
+    name: "Component Checks [publish]"
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     # One publish per publisher and ref; a newer run supersedes (cancels) an
     # older one.  Cross-publisher races on coverage/<ref> are handled by the
     # fetch-and-retry push loop in the shared publish helper.
@@ -77,6 +140,11 @@ jobs:
             ZephyrReference-pico2
             ZephyrReference-teensy41
             CuriosityReference-samd21g17
+          # "CI passes" is what a push or the Nightly started; a workflow on its
+          # own schedule (the soak tests) is not part of it
+          ci-events: "push,workflow_dispatch"
+          # In the nightly record, the workflows the Nightly starts: each must have run
+          ci-workflows: ${{ needs.gate.outputs.workflows }}
           # CodeQL is fed in only where it is shown to find more than clang-tidy
           feed-artifact-prefix: "codeql-jpl-sarif-"
           feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
