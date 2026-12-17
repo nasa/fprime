@@ -18,6 +18,7 @@ sequence's symbol file, and must name the source line that made the call: the li
 carrying the matching `// backtrace: <KIND>...` marker in the sequence's source.
 """
 
+import json
 import os
 import re
 import shutil
@@ -347,6 +348,28 @@ def test_exits(fprime_test_api, dictionary):
         assert not run.named(fault), f"Unexpected {fault}\n{run.describe()}"
 
     await_channel(fprime_test_api, run, "SequencesFailed")
+
+
+def test_base_id(fprime_test_api, dictionary):
+    """A sequence finds the sequencer running it by its base ID, and commands it
+
+    The base ID it reports must be Ref.wasmSeq's, and the CONTINUE it sends through the
+    engine it found must reach Ref.wasmSeq.
+    """
+    run = run_sequence(fprime_test_api, "base_id")
+    assert run.succeeded, f"base_id failed\n{run.describe()}"
+
+    instances = json.loads(Path(dictionary).read_text())["componentInstances"]
+    base_id = next(i["baseId"] for i in instances if i["name"] == SEQUENCER)
+    assert any(
+        logged.get_args()[0].val == f"running on base id {base_id:#x}"
+        for logged in run.named("LogActivityHi")
+    ), f"No base id {base_id:#x} reported\n{run.describe()}"
+
+    continue_opcode = fprime_test_api.translate_command_name(f"{SEQUENCER}.CONTINUE")
+    assert [
+        completed.get_args()[0].val for completed in run.named("CommandComplete")
+    ] == [continue_opcode], run.describe()
 
 
 def test_run_missing_file(fprime_test_api):
