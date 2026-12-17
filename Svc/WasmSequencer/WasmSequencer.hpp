@@ -752,6 +752,15 @@ class WasmSequencer final : public WasmSequencerComponentBase {
         I32 value                                                  //!< The value
         ) override;
 
+    //! Implementation for action resumeI64 of state machine Svc_WasmSequencer_InterpreterStateMachine
+    //!
+    //! spacewasm_engine_resume_some(I64(value))
+    void Svc_WasmSequencer_InterpreterStateMachine_action_resumeI64(
+        SmId smId,                                                 //!< The state machine id
+        Svc_WasmSequencer_InterpreterStateMachine::Signal signal,  //!< The signal
+        I64 value                                                  //!< The value
+        ) override;
+
     //! Implementation for action checkSleepTimers of state machine Svc_WasmSequencer_InterpreterStateMachine
     //!
     //! A periodic check on the pending timer to see if we can wake up
@@ -1195,6 +1204,10 @@ class WasmSequencer final : public WasmSequencerComponentBase {
                 Svc::BlockState::T blockingType;
             } serialRecv;
 
+            // BASE_ID: get the base id of the WasmSequencer executing with module.
+            struct {
+            } baseId;
+
             Args() : command{0, 0} {}
         } u;
     };
@@ -1302,6 +1315,11 @@ class WasmSequencer final : public WasmSequencerComponentBase {
                                                size_t n_params,
                                                struct spacewasm_value_t* out_result);
 
+    spacewasm_hostcall_result_t wasmBaseId(struct spacewasm_caller_t* caller,
+                                           const struct spacewasm_value_t* params,
+                                           size_t n_params,
+                                           struct spacewasm_value_t* out_result);
+
     //! COMMAND: forward an encoded command from guest memory to the command dispatcher.
     void dispatchCommand();
 
@@ -1328,6 +1346,9 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     //! SERIAL_RECV: check the serial input queue and either resume or block awaiting a message.
     void dispatchSerialRecv();
+
+    //! BASE_ID: get the base id of the WasmSequencer executing with module.
+    void dispatchBaseId();
 
     // A global static lock. This is needed to allow the global allocator in spacewasm
     // to not require to pass context to fine grained context to allocations.
