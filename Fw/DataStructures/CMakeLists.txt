@@ -67,4 +67,5 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/StackTest.cpp"
   DEPENDS
     STest
+    Fw_Buffer
 )
