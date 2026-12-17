@@ -152,11 +152,13 @@ state machine InterpreterStateMachine {
     @ spacewasm_engine_resume
     action resume
 
-    @ Signal to AWAITING_RESPONSE to resume the interpreter with a return value
+    # Signal to AWAITING_RESPONSE to resume the interpreter with a return value
+
     signal hostResumeI32: I32
     signal hostResumeI64: I64
 
-    @ spacewasm_engine_resume_some(I32(value)/I64(value))
+    # spacewasm_engine_resume_some(I32(value)/I64(value))
+
     action resumeI32: I32
     action resumeI64: I64
 

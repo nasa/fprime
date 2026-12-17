@@ -1204,10 +1204,6 @@ class WasmSequencer final : public WasmSequencerComponentBase {
                 Svc::BlockState::T blockingType;
             } serialRecv;
 
-            // BASE_ID: get the base id of the WasmSequencer executing with module.
-            struct {
-            } baseId;
-
             Args() : command{0, 0} {}
         } u;
     };
@@ -1347,7 +1343,7 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     //! SERIAL_RECV: check the serial input queue and either resume or block awaiting a message.
     void dispatchSerialRecv();
 
-    //! BASE_ID: get the base id of the WasmSequencer executing with module.
+    //! BASE_ID: resume the guest with the ID base of this sequencer instance.
     void dispatchBaseId();
 
     // A global static lock. This is needed to allow the global allocator in spacewasm

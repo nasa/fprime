@@ -193,7 +193,7 @@ extern FprimeQueueStatus fprime_wasm_serial_receive(I32 index,
 
 /// @brief Get the base ID of the WasmSequencer executing this module
 WASM_IMPORT(WASM_MODULE_NAME, "base_id")
-extern I64 fprime_wasm_base_id();
+extern I64 fprime_wasm_base_id(void);
 
 #ifdef __cplusplus
 }  // extern "C"

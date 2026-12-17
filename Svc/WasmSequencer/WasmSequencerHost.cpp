@@ -553,8 +553,6 @@ spacewasm_hostcall_result_t WasmSequencer ::wasmBaseId(spacewasm_caller_t* calle
                                                        size_t n_params,
                                                        spacewasm_value_t*) {
     FW_ASSERT(!this->m_pendingHostFunction.isPending());
-    // These are automatically validated by spacewasm so it should be safe to assert them
-    FW_ASSERT(params != nullptr);
     FW_ASSERT(n_params == 0, static_cast<FwAssertArgType>(n_params));
 
     this->m_pendingHostFunction.kind = WasmSequencer_HostFunction::BASE_ID;
