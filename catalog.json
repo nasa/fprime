@@ -2,8 +2,8 @@
   "schema": 7,
   "ref": "devel",
   "ref_type": "branch",
-  "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
-  "generated_at": "2026-12-17T18:31:33Z",
+  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
+  "generated_at": "2026-12-17T18:52:44Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -23,14 +23,14 @@
     "tier": "gold"
   },
   "overall_int": {
-    "line_pct": 47.92,
-    "line_covered": 10429,
+    "line_pct": 47.88,
+    "line_covered": 10420,
     "line_total": 21764,
-    "function_pct": 58.47,
-    "function_covered": 1768,
+    "function_pct": 58.43,
+    "function_covered": 1767,
     "function_total": 3024,
-    "branch_pct": 37.2,
-    "branch_covered": 3789,
+    "branch_pct": 37.13,
+    "branch_covered": 3782,
     "branch_total": 10185,
     "report": "int-coverage/coverage-all.html",
     "graded": false
@@ -1642,11 +1642,11 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 70.59,
-        "line_covered": 84,
+        "line_pct": 68.07,
+        "line_covered": 81,
         "line_total": 119,
-        "function_pct": 78.79,
-        "function_covered": 26,
+        "function_pct": 75.76,
+        "function_covered": 25,
         "function_total": 33,
         "branch_pct": 62.79,
         "branch_covered": 27,
@@ -2972,14 +2972,14 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 41.13,
-        "line_covered": 102,
+        "line_pct": 41.53,
+        "line_covered": 103,
         "line_total": 248,
         "function_pct": 40.68,
         "function_covered": 24,
         "function_total": 59,
-        "branch_pct": 32.74,
-        "branch_covered": 37,
+        "branch_pct": 33.63,
+        "branch_covered": 38,
         "branch_total": 113,
         "report": "Fw/Time/int-coverage/index.html",
         "graded": false
@@ -3186,8 +3186,8 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 37.8,
-        "line_covered": 544,
+        "line_pct": 37.87,
+        "line_covered": 545,
         "line_total": 1439,
         "function_pct": 34.83,
         "function_covered": 101,
@@ -3352,14 +3352,14 @@
         "tier": "bronze"
       },
       "int": {
-        "line_pct": 41.81,
-        "line_covered": 850,
+        "line_pct": 41.61,
+        "line_covered": 846,
         "line_total": 2033,
         "function_pct": 38.1,
         "function_covered": 112,
         "function_total": 294,
-        "branch_pct": 32.69,
-        "branch_covered": 303,
+        "branch_pct": 32.15,
+        "branch_covered": 298,
         "branch_total": 927,
         "report": "Os/int-coverage/index.html",
         "graded": false
@@ -3542,14 +3542,14 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 52.04,
-        "line_covered": 230,
+        "line_pct": 51.81,
+        "line_covered": 229,
         "line_total": 442,
         "function_pct": 57.5,
         "function_covered": 23,
         "function_total": 40,
-        "branch_pct": 42.16,
-        "branch_covered": 78,
+        "branch_pct": 40.0,
+        "branch_covered": 74,
         "branch_total": 185,
         "report": "Os/Generic/int-coverage/index.html",
         "graded": false
@@ -3655,8 +3655,8 @@
         "function_pct": 44.44,
         "function_covered": 12,
         "function_total": 27,
-        "branch_pct": 22.58,
-        "branch_covered": 21,
+        "branch_pct": 21.51,
+        "branch_covered": 20,
         "branch_total": 93,
         "report": "Os/Generic/Types/int-coverage/index.html",
         "graded": false
@@ -3839,14 +3839,14 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 49.26,
-        "line_covered": 368,
+        "line_pct": 48.86,
+        "line_covered": 365,
         "line_total": 747,
         "function_pct": 55.42,
         "function_covered": 46,
         "function_total": 83,
-        "branch_pct": 36.04,
-        "branch_covered": 120,
+        "branch_pct": 35.74,
+        "branch_covered": 119,
         "branch_total": 333,
         "report": "Os/Posix/int-coverage/index.html",
         "graded": false
