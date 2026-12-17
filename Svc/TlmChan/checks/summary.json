@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T06:12:49Z",
+  "generated_at": "2026-12-17T18:01:10Z",
   "ref": "devel",
-  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
-  "passed": 21,
-  "failed": 3,
+  "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
+  "passed": 22,
+  "failed": 2,
   "skipped": 6,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment MlpackExampleDeployment built on Linux [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/49987171129)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987174264)] (+11 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50112722512)]; deployment MlpackExampleDeployment built on Linux [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50112757440)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50112761470)] (+11 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49987174264)]",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50112722512)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/50112761470)]",
       "status": "pass"
     },
     {
@@ -94,7 +94,7 @@
       "category": "design",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50112801558)]",
       "status": "pass"
     },
     {
@@ -139,7 +139,7 @@
       "category": "implementation",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -148,7 +148,7 @@
       "category": "implementation",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -258,21 +258,17 @@
       "category": "unit-testing",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
       "id": "U3",
-      "name": "Unit-test dependencies in CMakeLists",
+      "name": "Unit-test dependencies listed in CMakeLists",
       "category": "unit-testing",
-      "module": "/home/runner/work/fprime/fprime/Svc/TlmChan",
-      "status": "fail",
-      "failures": [
-        "unit-test dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Fw/Time' (from #include \"Fw/Time/TimeInterval.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
-        "unit-test dependency 'Os' (from #include \"Os/Task.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
-      ],
-      "detail": "6 dependency module(s) checked; no build cache"
+      "module": "Svc/TlmChan",
+      "failures": [],
+      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "status": "pass"
     },
     {
       "id": "U4",
@@ -280,7 +276,7 @@
       "category": "unit-testing",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: 2 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 2 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -289,14 +285,14 @@
       "category": "unit-testing",
       "module": "Svc/TlmChan",
       "failures": [],
-      "detail": "CI: line coverage 98.46% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]",
+      "detail": "CI: line coverage 98.46% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50112712031)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 64,
-      "NO": 2,
+      "YES": 65,
+      "NO": 1,
       "N/A": 7,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -689,7 +685,7 @@
       },
       {
         "id": "4.2",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },

@@ -1,8 +1,8 @@
 {
-  "findings": 38,
+  "findings": 39,
   "by_severity": {
     "error": 0,
-    "medium": 12,
+    "medium": 13,
     "low": 26
   },
   "worst": "medium",

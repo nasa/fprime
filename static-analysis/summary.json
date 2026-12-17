@@ -1,9 +1,9 @@
 {
-  "findings": 608,
+  "findings": 620,
   "by_severity": {
     "error": 1,
-    "medium": 296,
-    "low": 311
+    "medium": 299,
+    "low": 320
   },
   "worst": "error",
   "tier": "silver",

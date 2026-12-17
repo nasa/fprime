@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T06:12:49Z",
+  "generated_at": "2026-12-17T18:01:10Z",
   "ref": "devel",
-  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
-  "passed": 19,
-  "failed": 3,
+  "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
+  "passed": 20,
+  "failed": 2,
   "skipped": 8,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/49987157870)]; deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/49987167820)] (+16 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50112722512)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/50112736996)]; deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50112752335)] (+16 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49987167820)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49987167820)] (+1 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50112722512)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/50112752335)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/50112752335)] (+1 more)",
       "status": "pass"
     },
     {
@@ -94,7 +94,7 @@
       "category": "design",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50112801558)]",
       "status": "pass"
     },
     {
@@ -139,7 +139,7 @@
       "category": "implementation",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -148,7 +148,7 @@
       "category": "implementation",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -257,19 +257,17 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
       "id": "U3",
-      "name": "Unit-test dependencies in CMakeLists",
+      "name": "Unit-test dependencies listed in CMakeLists",
       "category": "unit-testing",
-      "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/ApidManager",
-      "status": "fail",
-      "failures": [
-        "unit-test dependency 'TestUtils' (from #include \"TestUtils/RuleBasedTesting.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
-      ],
-      "detail": "4 dependency module(s) checked; no build cache"
+      "module": "Svc/Ccsds/ApidManager",
+      "failures": [],
+      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "status": "pass"
     },
     {
       "id": "U4",
@@ -277,7 +275,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -286,14 +284,14 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/ApidManager",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50112712031)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 61,
-      "NO": 2,
+      "YES": 62,
+      "NO": 1,
       "N/A": 10,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -686,7 +684,7 @@
       },
       {
         "id": "4.2",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },

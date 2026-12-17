@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
-  "generated_at": "2026-12-17T17:43:48Z",
+  "generated_at": "2026-12-17T18:01:10Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -36,11 +36,11 @@
     "graded": false
   },
   "overall_codeql": {
-    "findings": 608,
+    "findings": 620,
     "by_severity": {
       "error": 1,
-      "medium": 296,
-      "low": 311
+      "medium": 299,
+      "low": 320
     },
     "worst": "error",
     "tier": "silver",
@@ -77,11 +77,11 @@
       "graded": false
     },
     "static-analysis": {
-      "findings": 608,
+      "findings": 620,
       "by_severity": {
         "error": 1,
-        "medium": 296,
-        "low": 311
+        "medium": 299,
+        "low": 320
       },
       "worst": "error",
       "tier": "silver",
@@ -535,8 +535,8 @@
         }
       },
       "checks": {
-        "passed": 6,
-        "failed": 5,
+        "passed": 7,
+        "failed": 4,
         "skipped": 19,
         "tier": "silver",
         "report": "Drv/Ip/checks/index.html"
@@ -1105,8 +1105,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "silver",
         "report": "Drv/TcpClient/checks/index.html"
@@ -1200,8 +1200,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 2,
+        "passed": 19,
+        "failed": 1,
         "skipped": 10,
         "tier": "silver",
         "report": "Drv/TcpServer/checks/index.html"
@@ -1295,8 +1295,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "silver",
         "report": "Drv/Udp/checks/index.html"
@@ -1806,8 +1806,8 @@
         }
       },
       "checks": {
-        "passed": 7,
-        "failed": 4,
+        "passed": 8,
+        "failed": 3,
         "skipped": 19,
         "tier": "silver",
         "report": "Fw/DataStructures/checks/index.html"
@@ -1913,8 +1913,8 @@
         }
       },
       "checks": {
-        "passed": 9,
-        "failed": 3,
+        "passed": 10,
+        "failed": 2,
         "skipped": 18,
         "tier": "silver",
         "report": "Fw/Dp/checks/index.html"
@@ -2794,7 +2794,18 @@
       "has_coverage": false,
       "ut": null,
       "int": null,
-      "codeql": null,
+      "codeql": {
+        "findings": 0,
+        "by_severity": {
+          "error": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "worst": null,
+        "tier": "platinum",
+        "dismissed": 0,
+        "report": "Fw/Sm/static-analysis/index.html"
+      },
       "codeql_checks": {
         "codeql": {
           "findings": 0,
@@ -2824,7 +2835,20 @@
           "report": "Fw/Sm/codeql-jpl/index.html",
           "graded": false
         },
-        "static-analysis": null
+        "static-analysis": {
+          "findings": 0,
+          "by_severity": {
+            "error": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "worst": null,
+          "tier": "platinum",
+          "dismissed": 0,
+          "label": "Static Analysis (Checklist) [clang-tidy]",
+          "graded": true,
+          "report": "Fw/Sm/static-analysis/index.html"
+        }
       },
       "checks": {
         "passed": 3,
@@ -2842,7 +2866,7 @@
         "overall": "bronze",
         "ut": "bronze",
         "int": null,
-        "codeql": null,
+        "codeql": "platinum",
         "checks": "silver",
         "sdd": "bronze"
       }
@@ -3175,10 +3199,10 @@
         "graded": false
       },
       "codeql": {
-        "findings": 38,
+        "findings": 39,
         "by_severity": {
           "error": 0,
-          "medium": 12,
+          "medium": 13,
           "low": 26
         },
         "worst": "medium",
@@ -3216,10 +3240,10 @@
           "graded": false
         },
         "static-analysis": {
-          "findings": 38,
+          "findings": 39,
           "by_severity": {
             "error": 0,
-            "medium": 12,
+            "medium": 13,
             "low": 26
           },
           "worst": "medium",
@@ -3341,11 +3365,11 @@
         "graded": false
       },
       "codeql": {
-        "findings": 67,
+        "findings": 76,
         "by_severity": {
           "error": 0,
           "medium": 25,
-          "low": 42
+          "low": 51
         },
         "worst": "medium",
         "tier": "gold",
@@ -3382,11 +3406,11 @@
           "graded": false
         },
         "static-analysis": {
-          "findings": 67,
+          "findings": 76,
           "by_severity": {
             "error": 0,
             "medium": 25,
-            "low": 42
+            "low": 51
           },
           "worst": "medium",
           "tier": "gold",
@@ -3884,8 +3908,8 @@
         }
       },
       "checks": {
-        "passed": 6,
-        "failed": 6,
+        "passed": 7,
+        "failed": 5,
         "skipped": 18,
         "tier": "silver",
         "report": "Os/Posix/checks/index.html"
@@ -4086,10 +4110,10 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 4,
+        "passed": 20,
+        "failed": 3,
         "skipped": 7,
-        "tier": "silver",
+        "tier": "platinum",
         "report": "Svc/ActiveRateGroup/checks/index.html"
       },
       "sdd": {
@@ -4098,11 +4122,11 @@
         "report": "Svc/ActiveRateGroup/sdd/index.html"
       },
       "tiers": {
-        "overall": "silver",
+        "overall": "platinum",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "silver",
+        "checks": "platinum",
         "sdd": "platinum"
       }
     },
@@ -4181,8 +4205,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 4,
+        "passed": 17,
+        "failed": 3,
         "skipped": 10,
         "tier": "silver",
         "report": "Svc/ActiveTextLogger/checks/index.html"
@@ -4490,8 +4514,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 7,
+        "passed": 19,
+        "failed": 6,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/BufferLogger/checks/index.html"
@@ -4787,8 +4811,8 @@
         }
       },
       "checks": {
-        "passed": 15,
-        "failed": 5,
+        "passed": 17,
+        "failed": 3,
         "skipped": 10,
         "tier": "silver",
         "report": "Svc/Ccsds/AesGcmDecryptor/checks/index.html"
@@ -4882,8 +4906,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 5,
+        "passed": 19,
+        "failed": 3,
         "skipped": 8,
         "tier": "silver",
         "report": "Svc/Ccsds/AesGcmEncryptor/checks/index.html"
@@ -4977,8 +5001,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 5,
+        "passed": 20,
+        "failed": 3,
         "skipped": 7,
         "tier": "silver",
         "report": "Svc/Ccsds/AosDeframer/checks/index.html"
@@ -5179,8 +5203,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 3,
+        "passed": 20,
+        "failed": 2,
         "skipped": 8,
         "tier": "silver",
         "report": "Svc/Ccsds/ApidManager/checks/index.html"
@@ -5274,8 +5298,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 4,
+        "passed": 17,
+        "failed": 3,
         "skipped": 10,
         "tier": "silver",
         "report": "Svc/Ccsds/AsmFramer/checks/index.html"
@@ -5369,8 +5393,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 3,
+        "passed": 20,
+        "failed": 2,
         "skipped": 8,
         "tier": "silver",
         "report": "Svc/Ccsds/CcsdsSdlsDeframer/checks/index.html"
@@ -5464,8 +5488,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 3,
+        "passed": 21,
+        "failed": 2,
         "skipped": 7,
         "tier": "silver",
         "report": "Svc/Ccsds/CcsdsSdlsFramer/checks/index.html"
@@ -5559,8 +5583,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 9,
+        "passed": 18,
+        "failed": 8,
         "skipped": 4,
         "tier": "silver",
         "report": "Svc/Ccsds/CfdpManager/checks/index.html"
@@ -5654,8 +5678,8 @@
         }
       },
       "checks": {
-        "passed": 7,
-        "failed": 5,
+        "passed": 8,
+        "failed": 4,
         "skipped": 18,
         "tier": "silver",
         "report": "Svc/Ccsds/CfdpManager/Types/checks/index.html"
@@ -6034,8 +6058,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 4,
+        "passed": 19,
+        "failed": 3,
         "skipped": 8,
         "tier": "silver",
         "report": "Svc/Ccsds/SdlsSaRouter/checks/index.html"
@@ -6711,8 +6735,8 @@
         }
       },
       "checks": {
-        "passed": 3,
-        "failed": 7,
+        "passed": 4,
+        "failed": 6,
         "skipped": 20,
         "tier": "silver",
         "report": "Svc/Ccsds/Utils/checks/index.html"
@@ -6913,8 +6937,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/CmdDispatcher/checks/index.html"
@@ -7020,8 +7044,8 @@
         }
       },
       "checks": {
-        "passed": 21,
-        "failed": 4,
+        "passed": 22,
+        "failed": 3,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/CmdSequencer/checks/index.html"
@@ -7115,10 +7139,10 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
-        "tier": "silver",
+        "tier": "gold",
         "report": "Svc/CmdSplitter/checks/index.html"
       },
       "sdd": {
@@ -7127,11 +7151,11 @@
         "report": "Svc/CmdSplitter/sdd/index.html"
       },
       "tiers": {
-        "overall": "silver",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "silver",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -7317,8 +7341,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 6,
+        "passed": 19,
+        "failed": 5,
         "skipped": 6,
         "tier": "silver",
         "report": "Svc/ComLogger/checks/index.html"
@@ -7519,8 +7543,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/ComQueue/checks/index.html"
@@ -7709,8 +7733,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 4,
+        "passed": 17,
+        "failed": 3,
         "skipped": 10,
         "tier": "silver",
         "report": "Svc/ComSplitter/checks/index.html"
@@ -7923,8 +7947,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/DpCatalog/checks/index.html"
@@ -8018,8 +8042,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 8,
+        "passed": 18,
+        "failed": 7,
         "skipped": 4,
         "tier": "silver",
         "report": "Svc/DpCompressProc/checks/index.html"
@@ -8232,8 +8256,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/DpWriter/checks/index.html"
@@ -8327,8 +8351,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 6,
+        "passed": 18,
+        "failed": 5,
         "skipped": 7,
         "tier": "silver",
         "report": "Svc/DpZLibCompressor/checks/index.html"
@@ -8434,8 +8458,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/EventManager/checks/index.html"
@@ -8957,8 +8981,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 4,
+        "passed": 20,
+        "failed": 3,
         "skipped": 7,
         "tier": "silver",
         "report": "Svc/FileUplink/checks/index.html"
@@ -9052,8 +9076,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 5,
+        "passed": 18,
+        "failed": 4,
         "skipped": 8,
         "tier": "silver",
         "report": "Svc/FileWorker/checks/index.html"
@@ -9408,10 +9432,10 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 3,
+        "passed": 20,
+        "failed": 2,
         "skipped": 8,
-        "tier": "silver",
+        "tier": "platinum",
         "report": "Svc/FprimeRouter/checks/index.html"
       },
       "sdd": {
@@ -9420,11 +9444,11 @@
         "report": "Svc/FprimeRouter/sdd/index.html"
       },
       "tiers": {
-        "overall": "silver",
+        "overall": "platinum",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "silver",
+        "checks": "platinum",
         "sdd": "platinum"
       }
     },
@@ -9503,8 +9527,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 9,
+        "passed": 19,
+        "failed": 8,
         "skipped": 3,
         "tier": "silver",
         "report": "Svc/FpySequencer/checks/index.html"
@@ -10014,8 +10038,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 4,
+        "passed": 21,
+        "failed": 3,
         "skipped": 6,
         "tier": "silver",
         "report": "Svc/OsTime/checks/index.html"
@@ -10109,8 +10133,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 4,
+        "passed": 17,
+        "failed": 3,
         "skipped": 10,
         "tier": "silver",
         "report": "Svc/PassThroughRouter/checks/index.html"
@@ -10311,10 +10335,10 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 4,
+        "passed": 21,
+        "failed": 3,
         "skipped": 6,
-        "tier": "silver",
+        "tier": "gold",
         "report": "Svc/PassiveRateGroup/checks/index.html"
       },
       "sdd": {
@@ -10323,11 +10347,11 @@
         "report": "Svc/PassiveRateGroup/sdd/index.html"
       },
       "tiers": {
-        "overall": "silver",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "gold",
-        "checks": "silver",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -10620,8 +10644,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "silver",
         "report": "Svc/PrmDb/checks/index.html"
@@ -10727,8 +10751,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 2,
+        "passed": 19,
+        "failed": 1,
         "skipped": 10,
         "tier": "silver",
         "report": "Svc/RateGroupDriver/checks/index.html"
@@ -11118,8 +11142,8 @@
         "static-analysis": null
       },
       "checks": {
-        "passed": 6,
-        "failed": 7,
+        "passed": 5,
+        "failed": 8,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/ComCcsds/checks/index.html"
@@ -11236,8 +11260,8 @@
         "static-analysis": null
       },
       "checks": {
-        "passed": 5,
-        "failed": 8,
+        "passed": 4,
+        "failed": 9,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/ComFprime/checks/index.html"
@@ -11262,7 +11286,18 @@
       "has_coverage": false,
       "ut": null,
       "int": null,
-      "codeql": null,
+      "codeql": {
+        "findings": 0,
+        "by_severity": {
+          "error": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "worst": null,
+        "tier": "platinum",
+        "dismissed": 0,
+        "report": "Svc/Subtopologies/ComLoggerTee/static-analysis/index.html"
+      },
       "codeql_checks": {
         "codeql": {
           "findings": 0,
@@ -11292,7 +11327,20 @@
           "report": "Svc/Subtopologies/ComLoggerTee/codeql-jpl/index.html",
           "graded": false
         },
-        "static-analysis": null
+        "static-analysis": {
+          "findings": 0,
+          "by_severity": {
+            "error": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "worst": null,
+          "tier": "platinum",
+          "dismissed": 0,
+          "label": "Static Analysis (Checklist) [clang-tidy]",
+          "graded": true,
+          "report": "Svc/Subtopologies/ComLoggerTee/static-analysis/index.html"
+        }
       },
       "checks": {
         "passed": 3,
@@ -11310,7 +11358,7 @@
         "overall": "bronze",
         "ut": "bronze",
         "int": null,
-        "codeql": null,
+        "codeql": "platinum",
         "checks": "silver",
         "sdd": "bronze"
       }
@@ -11354,8 +11402,8 @@
         "static-analysis": null
       },
       "checks": {
-        "passed": 5,
-        "failed": 8,
+        "passed": 4,
+        "failed": 9,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/DataProducts/checks/index.html"
@@ -11413,8 +11461,8 @@
         "static-analysis": null
       },
       "checks": {
-        "passed": 5,
-        "failed": 8,
+        "passed": 4,
+        "failed": 9,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/DpCompression/checks/index.html"
@@ -11439,7 +11487,18 @@
       "has_coverage": false,
       "ut": null,
       "int": null,
-      "codeql": null,
+      "codeql": {
+        "findings": 0,
+        "by_severity": {
+          "error": 0,
+          "medium": 0,
+          "low": 0
+        },
+        "worst": null,
+        "tier": "platinum",
+        "dismissed": 0,
+        "report": "Svc/Subtopologies/FileHandling/static-analysis/index.html"
+      },
       "codeql_checks": {
         "codeql": {
           "findings": 0,
@@ -11469,7 +11528,20 @@
           "report": "Svc/Subtopologies/FileHandling/codeql-jpl/index.html",
           "graded": false
         },
-        "static-analysis": null
+        "static-analysis": {
+          "findings": 0,
+          "by_severity": {
+            "error": 0,
+            "medium": 0,
+            "low": 0
+          },
+          "worst": null,
+          "tier": "platinum",
+          "dismissed": 0,
+          "label": "Static Analysis (Checklist) [clang-tidy]",
+          "graded": true,
+          "report": "Svc/Subtopologies/FileHandling/static-analysis/index.html"
+        }
       },
       "checks": {
         "passed": 5,
@@ -11487,7 +11559,7 @@
         "overall": "bronze",
         "ut": "bronze",
         "int": null,
-        "codeql": null,
+        "codeql": "platinum",
         "checks": "silver",
         "sdd": "gold"
       }
@@ -11499,10 +11571,10 @@
       "ut": null,
       "int": null,
       "codeql": {
-        "findings": 2,
+        "findings": 3,
         "by_severity": {
           "error": 0,
-          "medium": 2,
+          "medium": 3,
           "low": 0
         },
         "worst": "medium",
@@ -11540,10 +11612,10 @@
           "graded": false
         },
         "static-analysis": {
-          "findings": 2,
+          "findings": 3,
           "by_severity": {
             "error": 0,
-            "medium": 2,
+            "medium": 3,
             "low": 0
           },
           "worst": "medium",
@@ -11582,10 +11654,10 @@
       "ut": null,
       "int": null,
       "codeql": {
-        "findings": 2,
+        "findings": 3,
         "by_severity": {
           "error": 0,
-          "medium": 2,
+          "medium": 3,
           "low": 0
         },
         "worst": "medium",
@@ -11623,10 +11695,10 @@
           "graded": false
         },
         "static-analysis": {
-          "findings": 2,
+          "findings": 3,
           "by_severity": {
             "error": 0,
-            "medium": 2,
+            "medium": 3,
             "low": 0
           },
           "worst": "medium",
@@ -11947,8 +12019,8 @@
         }
       },
       "checks": {
-        "passed": 21,
-        "failed": 3,
+        "passed": 22,
+        "failed": 2,
         "skipped": 6,
         "tier": "silver",
         "report": "Svc/TlmChan/checks/index.html"
@@ -12042,8 +12114,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 7,
+        "passed": 20,
+        "failed": 6,
         "skipped": 4,
         "tier": "silver",
         "report": "Svc/TlmPacketizer/checks/index.html"
@@ -12363,8 +12435,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 10,
+        "passed": 18,
+        "failed": 9,
         "skipped": 3,
         "tier": "silver",
         "report": "Svc/WasmSequencer/checks/index.html"
@@ -12684,8 +12756,8 @@
         }
       },
       "checks": {
-        "passed": 7,
-        "failed": 4,
+        "passed": 8,
+        "failed": 3,
         "skipped": 19,
         "tier": "silver",
         "report": "Utils/Types/checks/index.html"

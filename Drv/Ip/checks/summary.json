@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T06:12:49Z",
+  "generated_at": "2026-12-17T18:01:10Z",
   "ref": "devel",
-  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
-  "passed": 6,
-  "failed": 5,
+  "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
+  "passed": 7,
+  "failed": 4,
   "skipped": 19,
   "checks": [
     {
@@ -145,7 +145,7 @@
       "category": "implementation",
       "module": "Drv/Ip",
       "failures": [],
-      "detail": "CI: 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -154,7 +154,7 @@
       "category": "implementation",
       "module": "Drv/Ip",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -257,19 +257,17 @@
       "category": "unit-testing",
       "module": "Drv/Ip",
       "failures": [],
-      "detail": "CI: 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
       "id": "U3",
-      "name": "Unit-test dependencies in CMakeLists",
+      "name": "Unit-test dependencies listed in CMakeLists",
       "category": "unit-testing",
-      "module": "/home/runner/work/fprime/fprime/Drv/Ip",
-      "status": "fail",
-      "failures": [
-        "unit-test dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
-      ],
-      "detail": "5 dependency module(s) checked; no build cache"
+      "module": "Drv/Ip",
+      "failures": [],
+      "detail": "CI: 5 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 5 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "status": "pass"
     },
     {
       "id": "U4",
@@ -277,7 +275,7 @@
       "category": "unit-testing",
       "module": "Drv/Ip",
       "failures": [],
-      "detail": "CI: 2 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "detail": "CI: 2 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
       "status": "pass"
     },
     {
@@ -286,7 +284,7 @@
       "category": "unit-testing",
       "module": "Drv/Ip",
       "failures": [
-        "CI: line coverage 46.27% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]"
+        "CI: line coverage 46.27% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50112712031)]"
       ],
       "detail": "",
       "status": "fail"
@@ -294,8 +292,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 35,
-      "NO": 14,
+      "YES": 36,
+      "NO": 13,
       "N/A": 7,
       "REVIEW": 11,
       "UNCHECKED": 6
@@ -688,7 +686,7 @@
       },
       {
         "id": "4.2",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
