@@ -575,7 +575,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_resumeI32(
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal,
     I32 value) {
     FW_ASSERT(this->m_wasm != nullptr);
-    spacewasm_value_t return_val;
+    spacewasm_value_t return_val{};
     return_val.tag = SPACEWASM_I32;
     return_val.u.i32_ = value;
 
@@ -588,7 +588,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_resumeI64(
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal,
     I64 value) {
     FW_ASSERT(this->m_wasm != nullptr);
-    spacewasm_value_t return_val;
+    spacewasm_value_t return_val{};
     return_val.tag = SPACEWASM_I64;
     return_val.u.i64_ = value;
 
