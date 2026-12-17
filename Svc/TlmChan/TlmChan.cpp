@@ -163,6 +163,7 @@ void TlmChan::pingIn_handler(const FwIndexType portNum, U32 key) {
 void TlmChan::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->log_WARNING_HI_TlmChanBucketPoolExhausted_ThrottleClear();
     this->log_WARNING_HI_TlmChanEpochProcessingCapReached_ThrottleClear();
+    this->log_WARNING_HI_TlmChanValueTooLarge_ThrottleClear();
     this->log_ACTIVITY_HI_TlmChanEventThrottleCleared();
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
@@ -357,13 +358,20 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
             Fw::SerializeStatus stat = pkt.addValue(p_entry->id, p_entry->lastUpdate, p_entry->buffer);
 
             if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
-                this->PktSend_out(0, pkt.getBuffer(), 0);
-                resetStat = pkt.resetPktSer();
-                FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
-                stat = pkt.addValue(p_entry->id, p_entry->lastUpdate, p_entry->buffer);
-                // If a single channel doesn't fit in an empty packet the packet
-                // is misconfigured; assert so the error is visible immediately.
-                FW_ASSERT(Fw::FW_SERIALIZE_OK == stat, static_cast<FwAssertArgType>(stat));
+                // Send the packet filled so far and retry in an empty one
+                if (pkt.getNumEntries() > 0) {
+                    this->PktSend_out(0, pkt.getBuffer(), 0);
+                    resetStat = pkt.resetPktSer();
+                    FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
+                    stat = pkt.addValue(p_entry->id, p_entry->lastUpdate, p_entry->buffer);
+                }
+                if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
+                    // The value does not fit even in an empty packet: drop this sample
+                    this->log_WARNING_HI_TlmChanValueTooLarge(p_entry->id,
+                                                              static_cast<FwSizeType>(p_entry->buffer.getSize()));
+                } else {
+                    FW_ASSERT(Fw::FW_SERIALIZE_OK == stat, static_cast<FwAssertArgType>(stat));
+                }
             } else if (Fw::FW_SERIALIZE_OK == stat) {
                 // room available, continue filling packet
             } else {
