@@ -19,6 +19,8 @@ CD-004 | The `Svc::CmdDispatcher` component shall process command status from co
 CD-005 | The `Svc::CmdDispatcher` component shall drop incoming commands to avert a queue overflow (DOS attack). | Unit Test
 CD-006 | The `Svc::CmdDispatcher` component shall count every dropped command, including drops occurring concurrently on multiple caller threads, and report the count in the `CommandsDropped` telemetry channel. | Unit Test
 CD-007 | The `Svc::CmdDispatcher` component shall not dispatch a command that it cannot track in the pending command table, unless configured to do so, in which case it shall dispatch the command and report that the command is untracked. | Unit Test
+CD-008 | The `Svc::CmdDispatcher` component shall store registered commands and pending commands in tables of fixed size, set by `CMD_DISPATCHER_DISPATCH_TABLE_SIZE` and `CMD_DISPATCHER_SEQUENCER_TABLE_SIZE`, and shall not allocate memory after initialization. | Inspection, Unit Test
+CD-009 | The `Svc::CmdDispatcher` component shall bound opcode lookup by O(log N) in the dispatch table size and pending command lookup by O(N) in the pending command table size. | Inspection
 
 ### 2.1. External References
 
@@ -194,14 +196,6 @@ sequenceDiagram
 
 ## 7. Tests
 
-### Module Checklists
-
-Checklist |
--------- |
-[Design](Checklist_Design.xlsx) |
-[Code](Checklist_Code.xlsx) |
-[Unit Test](Checklist_Unit_Test.xls) |
-
 ### Unit Testing
 
 To see unit test coverage run `fprime-util check --coverage`
@@ -220,5 +214,6 @@ Date | Description
 9/03/2026 | Added a note about sequence number allocation after wraparound
 9/14/2026 | Dropped-command counter made atomic; added CD-006
 9/20/2026 | Added `EXECUTE_WHEN_SEQUENCE_TABLE_FULL_DEFAULT`, `configure()`, and `Fw::CmdResponse::DISPATCHED_UNTRACKED`; added CD-007 and section 3.6
+12/17/2026 | Added CD-008 (fixed-size tables) and CD-009 (lookup bounds)
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/CmdDispatcher/checks/index.html)
