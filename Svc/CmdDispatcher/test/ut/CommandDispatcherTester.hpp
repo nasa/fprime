@@ -29,8 +29,15 @@ class CommandDispatcherTester : public CommandDispatcherGTestBase {
     void runCommandQueueOverflow();
     void runConcurrentQueueOverflow();
     void runNonZeroPortDispatch();
+    void runDispatchTableLimit();
+    void runDispatchTableOverflow();
+    void runPing();
+    void runRunQueueOverflow();
 
     void registerBuiltinCommands();
+
+    //! Register opcodes on compCmdReg port 0 until the dispatch table is full; returns the last one registered
+    FwOpcodeType fillDispatchTable();
 
     void setSequenceNumber(U32 sequenceNumber) { this->m_impl.m_seq = sequenceNumber; }
 
@@ -58,7 +65,10 @@ class CommandDispatcherTester : public CommandDispatcherGTestBase {
 
     void from_pingOut_handler(const FwIndexType portNum, /*!< The port number*/
                               U32 key                    /*!< Value to return to pinger*/
-    );                                                   // store port call
+    );
+    bool m_pingRcvd;
+    U32 m_pingKey;
+    // store port call
     bool m_cmdSendRcvd;
     FwOpcodeType m_cmdSendOpCode;
     U32 m_cmdSendCmdSeq;
