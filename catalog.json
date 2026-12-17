@@ -2,8 +2,8 @@
   "schema": 7,
   "ref": "devel",
   "ref_type": "branch",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-  "generated_at": "2026-12-16T23:57:09Z",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
+  "generated_at": "2026-12-17T05:57:44Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -24,13 +24,13 @@
   },
   "overall_int": {
     "line_pct": 47.9,
-    "line_covered": 10426,
+    "line_covered": 10424,
     "line_total": 21764,
-    "function_pct": 58.47,
-    "function_covered": 1768,
+    "function_pct": 58.43,
+    "function_covered": 1767,
     "function_total": 3024,
-    "branch_pct": 37.2,
-    "branch_covered": 3789,
+    "branch_pct": 37.14,
+    "branch_covered": 3783,
     "branch_total": 10185,
     "report": "int-coverage/coverage-all.html",
     "graded": false
@@ -59,7 +59,8 @@
       "tier": "gold",
       "dismissed": 6,
       "label": "Static Analysis (Security) [CodeQL]",
-      "report": "codeql/index.html"
+      "report": "codeql/index.html",
+      "graded": true
     },
     "codeql-jpl": {
       "findings": 570,
@@ -72,7 +73,8 @@
       "tier": "silver",
       "dismissed": 96,
       "label": "Static Analysis (JPL) [CodeQL]",
-      "report": "codeql-jpl/index.html"
+      "report": "codeql-jpl/index.html",
+      "graded": true
     }
   },
   "modules": [
@@ -130,7 +132,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "CFDP/Checksum/codeql/index.html"
+          "report": "CFDP/Checksum/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -143,7 +146,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "CFDP/Checksum/codeql-jpl/index.html"
+          "report": "CFDP/Checksum/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -197,7 +201,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "CFDP/Checksum/GTest/codeql/index.html"
+          "report": "CFDP/Checksum/GTest/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -210,7 +215,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "CFDP/Checksum/GTest/codeql-jpl/index.html"
+          "report": "CFDP/Checksum/GTest/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -276,7 +282,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/AsyncByteStreamBufferAdapter/codeql/index.html"
+          "report": "Drv/AsyncByteStreamBufferAdapter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -289,7 +296,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/AsyncByteStreamBufferAdapter/codeql-jpl/index.html"
+          "report": "Drv/AsyncByteStreamBufferAdapter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -355,7 +363,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/ByteStreamBufferAdapter/codeql/index.html"
+          "report": "Drv/ByteStreamBufferAdapter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -368,7 +377,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/ByteStreamBufferAdapter/codeql-jpl/index.html"
+          "report": "Drv/ByteStreamBufferAdapter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -446,7 +456,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/Ip/codeql/index.html"
+          "report": "Drv/Ip/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 9,
@@ -459,7 +470,8 @@
           "tier": "gold",
           "dismissed": 4,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/Ip/codeql-jpl/index.html"
+          "report": "Drv/Ip/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -525,7 +537,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/LinuxGpioDriver/codeql/index.html"
+          "report": "Drv/LinuxGpioDriver/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 9,
@@ -538,7 +551,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/LinuxGpioDriver/codeql-jpl/index.html"
+          "report": "Drv/LinuxGpioDriver/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -604,7 +618,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/LinuxI2cDriver/codeql/index.html"
+          "report": "Drv/LinuxI2cDriver/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -617,7 +632,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/LinuxI2cDriver/codeql-jpl/index.html"
+          "report": "Drv/LinuxI2cDriver/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -683,7 +699,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/LinuxSpiDriver/codeql/index.html"
+          "report": "Drv/LinuxSpiDriver/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -696,7 +713,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/LinuxSpiDriver/codeql-jpl/index.html"
+          "report": "Drv/LinuxSpiDriver/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -750,7 +768,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/Ports/DataTypes/codeql/index.html"
+          "report": "Drv/Ports/DataTypes/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -763,7 +782,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/Ports/DataTypes/codeql-jpl/index.html"
+          "report": "Drv/Ports/DataTypes/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -829,7 +849,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/PosixUartDriver/codeql/index.html"
+          "report": "Drv/PosixUartDriver/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 11,
@@ -842,7 +863,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/PosixUartDriver/codeql-jpl/index.html"
+          "report": "Drv/PosixUartDriver/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -920,7 +942,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/TcpClient/codeql/index.html"
+          "report": "Drv/TcpClient/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -933,7 +956,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/TcpClient/codeql-jpl/index.html"
+          "report": "Drv/TcpClient/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -999,7 +1023,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/TcpServer/codeql/index.html"
+          "report": "Drv/TcpServer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -1012,7 +1037,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/TcpServer/codeql-jpl/index.html"
+          "report": "Drv/TcpServer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -1078,7 +1104,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Drv/Udp/codeql/index.html"
+          "report": "Drv/Udp/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -1091,7 +1118,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Drv/Udp/codeql-jpl/index.html"
+          "report": "Drv/Udp/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -1113,1882 +1141,6 @@
         "codeql": "platinum",
         "checks": "silver",
         "sdd": "platinum"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/array",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/array/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/array/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/array/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 4,
-        "skipped": 19,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/array/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/array/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/component/active",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/component/active/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/active/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/active/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 8,
-        "skipped": 14,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/component/active/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/component/active/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/component/empty",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/component/empty/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/empty/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/empty/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 4,
-        "skipped": 18,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/component/empty/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/component/empty/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/component/passive",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/component/passive/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/passive/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/passive/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 8,
-        "skipped": 14,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/component/passive/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/component/passive/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/component/queued",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/component/queued/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/queued/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/component/queued/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 8,
-        "skipped": 14,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/component/queued/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/component/queued/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/dp",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/dp/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/dp/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/dp/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 12,
-        "skipped": 10,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/dp/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/dp/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/enum",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/enum/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/enum/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/enum/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 4,
-        "skipped": 19,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/enum/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/enum/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/sizeof",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/sizeof/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/sizeof/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/sizeof/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 3,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/sizeof/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/sizeof/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/external_instance",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/external_instance/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/external_instance/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/external_instance/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 6,
-        "failed": 7,
-        "skipped": 14,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/external_instance/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/external_instance/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal/choice",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal/choice/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/choice/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/choice/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 3,
-        "skipped": 19,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal/choice/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal/choice/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal/harness",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal/harness/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/harness/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/harness/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 3,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal/harness/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal/harness/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal/initial",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal/initial/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/initial/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/initial/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 3,
-        "skipped": 19,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal/initial/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal/initial/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal/state",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal/state/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/state/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal/state/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 3,
-        "skipped": 19,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal/state/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal/state/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal_instance/choice",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/choice/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal_instance/choice/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal_instance/choice/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 7,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/choice/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/choice/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal_instance/initial",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/initial/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal_instance/initial/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal_instance/initial/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 7,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/initial/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/initial/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/state_machine/internal_instance/state",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/state/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal_instance/state/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/state_machine/internal_instance/state/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 7,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/state/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/state_machine/internal_instance/state/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/struct",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/struct/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/struct/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/struct/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 4,
-        "skipped": 19,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/struct/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/struct/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/async",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/async/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/async/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/async/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/async/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/async/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/components/Comp",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/components/Comp/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Comp/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Comp/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 16,
-        "skipped": 6,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/components/Comp/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/components/Comp/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/components/Framework",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/components/Framework/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Framework/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Framework/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 8,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/components/Framework/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/components/Framework/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/components/Receiver",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/components/Receiver/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Receiver/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Receiver/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 8,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/components/Receiver/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/components/Receiver/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/components/Sender",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/components/Sender/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Sender/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/components/Sender/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 5,
-        "failed": 7,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/components/Sender/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/components/Sender/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/guarded",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/guarded/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/guarded/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/guarded/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/guarded/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/guarded/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/main",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/main/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/main/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/main/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/main/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/main/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/special_ports",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/special_ports/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/special_ports/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/special_ports/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 6,
-        "skipped": 18,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/special_ports/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/special_ports/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/sync",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/sync/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/sync/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/sync/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/sync/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/sync/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/top_ports",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/top_ports/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/top_ports/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/top_ports/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/top_ports/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/top_ports/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "FppTestProject/FppTest/topology/types",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "FppTestProject/FppTest/topology/types/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/types/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "FppTestProject/FppTest/topology/types/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 3,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "FppTestProject/FppTest/topology/types/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "FppTestProject/FppTest/topology/types/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
       }
     },
     {
@@ -3045,7 +1197,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Buffer/codeql/index.html"
+          "report": "Fw/Buffer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -3058,7 +1211,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Buffer/codeql-jpl/index.html"
+          "report": "Fw/Buffer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3136,7 +1290,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Cmd/codeql/index.html"
+          "report": "Fw/Cmd/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3149,7 +1304,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Cmd/codeql-jpl/index.html"
+          "report": "Fw/Cmd/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3215,7 +1371,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Com/codeql/index.html"
+          "report": "Fw/Com/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3228,7 +1385,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Com/codeql-jpl/index.html"
+          "report": "Fw/Com/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3270,11 +1428,11 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 70.59,
-        "line_covered": 84,
+        "line_pct": 68.07,
+        "line_covered": 81,
         "line_total": 119,
-        "function_pct": 78.79,
-        "function_covered": 26,
+        "function_pct": 75.76,
+        "function_covered": 25,
         "function_total": 33,
         "branch_pct": 60.47,
         "branch_covered": 26,
@@ -3306,7 +1464,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Comp/codeql/index.html"
+          "report": "Fw/Comp/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3319,7 +1478,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Comp/codeql-jpl/index.html"
+          "report": "Fw/Comp/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3385,7 +1545,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/DataStructures/codeql/index.html"
+          "report": "Fw/DataStructures/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 22,
@@ -3398,7 +1559,8 @@
           "tier": "gold",
           "dismissed": 10,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/DataStructures/codeql-jpl/index.html"
+          "report": "Fw/DataStructures/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3476,7 +1638,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Dp/codeql/index.html"
+          "report": "Fw/Dp/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3489,7 +1652,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Dp/codeql-jpl/index.html"
+          "report": "Fw/Dp/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3567,7 +1731,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/FilePacket/codeql/index.html"
+          "report": "Fw/FilePacket/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3580,7 +1745,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/FilePacket/codeql-jpl/index.html"
+          "report": "Fw/FilePacket/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3634,7 +1800,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/FilePacket/GTest/codeql/index.html"
+          "report": "Fw/FilePacket/GTest/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3647,7 +1814,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/FilePacket/GTest/codeql-jpl/index.html"
+          "report": "Fw/FilePacket/GTest/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3725,7 +1893,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Fpy/codeql/index.html"
+          "report": "Fw/Fpy/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -3738,7 +1907,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Fpy/codeql-jpl/index.html"
+          "report": "Fw/Fpy/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3816,7 +1986,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Log/codeql/index.html"
+          "report": "Fw/Log/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3829,7 +2000,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Log/codeql-jpl/index.html"
+          "report": "Fw/Log/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3907,7 +2079,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Logger/codeql/index.html"
+          "report": "Fw/Logger/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3920,7 +2093,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Logger/codeql-jpl/index.html"
+          "report": "Fw/Logger/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -3986,7 +2160,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Obj/codeql/index.html"
+          "report": "Fw/Obj/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -3999,7 +2174,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Obj/codeql-jpl/index.html"
+          "report": "Fw/Obj/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4065,7 +2241,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Port/codeql/index.html"
+          "report": "Fw/Port/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -4078,7 +2255,8 @@
           "tier": "gold",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Port/codeql-jpl/index.html"
+          "report": "Fw/Port/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4132,7 +2310,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Prm/codeql/index.html"
+          "report": "Fw/Prm/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4145,7 +2324,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Prm/codeql-jpl/index.html"
+          "report": "Fw/Prm/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4211,7 +2391,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/SerializableFile/codeql/index.html"
+          "report": "Fw/SerializableFile/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4224,7 +2405,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/SerializableFile/codeql-jpl/index.html"
+          "report": "Fw/SerializableFile/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4278,7 +2460,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Sm/codeql/index.html"
+          "report": "Fw/Sm/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4291,7 +2474,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Sm/codeql-jpl/index.html"
+          "report": "Fw/Sm/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4345,7 +2529,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Test/codeql/index.html"
+          "report": "Fw/Test/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 5,
@@ -4358,7 +2543,8 @@
           "tier": "gold",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Test/codeql-jpl/index.html"
+          "report": "Fw/Test/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4400,14 +2586,14 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 41.53,
-        "line_covered": 103,
+        "line_pct": 42.34,
+        "line_covered": 105,
         "line_total": 248,
         "function_pct": 40.68,
         "function_covered": 24,
         "function_total": 59,
-        "branch_pct": 33.63,
-        "branch_covered": 38,
+        "branch_pct": 34.51,
+        "branch_covered": 39,
         "branch_total": 113,
         "report": "Fw/Time/int-coverage/index.html",
         "graded": false
@@ -4436,7 +2622,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Time/codeql/index.html"
+          "report": "Fw/Time/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4449,7 +2636,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Time/codeql-jpl/index.html"
+          "report": "Fw/Time/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4527,7 +2715,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Tlm/codeql/index.html"
+          "report": "Fw/Tlm/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4540,7 +2729,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Tlm/codeql-jpl/index.html"
+          "report": "Fw/Tlm/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4618,7 +2808,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Types/codeql/index.html"
+          "report": "Fw/Types/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 28,
@@ -4631,7 +2822,8 @@
           "tier": "gold",
           "dismissed": 27,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Types/codeql-jpl/index.html"
+          "report": "Fw/Types/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4685,7 +2877,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Fw/Types/GTest/codeql/index.html"
+          "report": "Fw/Types/GTest/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4698,7 +2891,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Fw/Types/GTest/codeql-jpl/index.html"
+          "report": "Fw/Types/GTest/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4740,14 +2934,14 @@
         "tier": "bronze"
       },
       "int": {
-        "line_pct": 41.66,
-        "line_covered": 847,
+        "line_pct": 41.61,
+        "line_covered": 846,
         "line_total": 2033,
         "function_pct": 38.1,
         "function_covered": 112,
         "function_total": 294,
-        "branch_pct": 32.47,
-        "branch_covered": 301,
+        "branch_pct": 32.15,
+        "branch_covered": 298,
         "branch_total": 927,
         "report": "Os/int-coverage/index.html",
         "graded": false
@@ -4776,7 +2970,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Os/codeql/index.html"
+          "report": "Os/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 24,
@@ -4789,7 +2984,8 @@
           "tier": "gold",
           "dismissed": 3,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Os/codeql-jpl/index.html"
+          "report": "Os/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4843,7 +3039,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Os/Darwin/codeql/index.html"
+          "report": "Os/Darwin/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -4856,7 +3053,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Os/Darwin/codeql-jpl/index.html"
+          "report": "Os/Darwin/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -4898,14 +3096,14 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 52.04,
-        "line_covered": 230,
+        "line_pct": 51.81,
+        "line_covered": 229,
         "line_total": 442,
         "function_pct": 57.5,
         "function_covered": 23,
         "function_total": 40,
-        "branch_pct": 41.62,
-        "branch_covered": 77,
+        "branch_pct": 40.0,
+        "branch_covered": 74,
         "branch_total": 185,
         "report": "Os/Generic/int-coverage/index.html",
         "graded": false
@@ -4934,7 +3132,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Os/Generic/codeql/index.html"
+          "report": "Os/Generic/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 10,
@@ -4947,7 +3146,8 @@
           "tier": "gold",
           "dismissed": 2,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Os/Generic/codeql-jpl/index.html"
+          "report": "Os/Generic/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5025,7 +3225,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Os/Generic/Types/codeql/index.html"
+          "report": "Os/Generic/Types/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 4,
@@ -5038,7 +3239,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Os/Generic/Types/codeql-jpl/index.html"
+          "report": "Os/Generic/Types/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5092,7 +3294,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Os/Models/codeql/index.html"
+          "report": "Os/Models/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5105,7 +3308,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Os/Models/codeql-jpl/index.html"
+          "report": "Os/Models/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5183,7 +3387,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Os/Posix/codeql/index.html"
+          "report": "Os/Posix/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -5196,7 +3401,8 @@
           "tier": "gold",
           "dismissed": 9,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Os/Posix/codeql-jpl/index.html"
+          "report": "Os/Posix/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5262,7 +3468,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ActivePhaser/codeql/index.html"
+          "report": "Svc/ActivePhaser/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5275,7 +3482,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ActivePhaser/codeql-jpl/index.html"
+          "report": "Svc/ActivePhaser/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5353,7 +3561,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ActiveRateGroup/codeql/index.html"
+          "report": "Svc/ActiveRateGroup/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5366,7 +3575,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ActiveRateGroup/codeql-jpl/index.html"
+          "report": "Svc/ActiveRateGroup/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5432,7 +3642,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ActiveTextLogger/codeql/index.html"
+          "report": "Svc/ActiveTextLogger/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5445,7 +3656,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ActiveTextLogger/codeql-jpl/index.html"
+          "report": "Svc/ActiveTextLogger/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5523,7 +3735,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/AssertFatalAdapter/codeql/index.html"
+          "report": "Svc/AssertFatalAdapter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -5536,7 +3749,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/AssertFatalAdapter/codeql-jpl/index.html"
+          "report": "Svc/AssertFatalAdapter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5614,7 +3828,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/BufferAccumulator/codeql/index.html"
+          "report": "Svc/BufferAccumulator/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5627,7 +3842,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/BufferAccumulator/codeql-jpl/index.html"
+          "report": "Svc/BufferAccumulator/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5693,7 +3909,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/BufferLogger/codeql/index.html"
+          "report": "Svc/BufferLogger/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5706,7 +3923,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/BufferLogger/codeql-jpl/index.html"
+          "report": "Svc/BufferLogger/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5784,7 +4002,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/BufferManager/codeql/index.html"
+          "report": "Svc/BufferManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -5797,7 +4016,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/BufferManager/codeql-jpl/index.html"
+          "report": "Svc/BufferManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5863,7 +4083,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/BufferRepeater/codeql/index.html"
+          "report": "Svc/BufferRepeater/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -5876,7 +4097,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/BufferRepeater/codeql-jpl/index.html"
+          "report": "Svc/BufferRepeater/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -5942,7 +4164,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/AesGcmDecryptor/codeql/index.html"
+          "report": "Svc/Ccsds/AesGcmDecryptor/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -5955,7 +4178,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/AesGcmDecryptor/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/AesGcmDecryptor/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6021,7 +4245,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/AesGcmEncryptor/codeql/index.html"
+          "report": "Svc/Ccsds/AesGcmEncryptor/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -6034,7 +4259,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/AesGcmEncryptor/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/AesGcmEncryptor/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6100,7 +4326,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/AosDeframer/codeql/index.html"
+          "report": "Svc/Ccsds/AosDeframer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 4,
@@ -6113,7 +4340,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/AosDeframer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/AosDeframer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6179,7 +4407,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/AosFramer/codeql/index.html"
+          "report": "Svc/Ccsds/AosFramer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -6192,7 +4421,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/AosFramer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/AosFramer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6270,7 +4500,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/ApidManager/codeql/index.html"
+          "report": "Svc/Ccsds/ApidManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6283,7 +4514,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/ApidManager/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/ApidManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6349,7 +4581,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/AsmFramer/codeql/index.html"
+          "report": "Svc/Ccsds/AsmFramer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6362,7 +4595,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/AsmFramer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/AsmFramer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6428,7 +4662,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/CcsdsSdlsDeframer/codeql/index.html"
+          "report": "Svc/Ccsds/CcsdsSdlsDeframer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6441,7 +4676,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/CcsdsSdlsDeframer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/CcsdsSdlsDeframer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6507,7 +4743,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/CcsdsSdlsFramer/codeql/index.html"
+          "report": "Svc/Ccsds/CcsdsSdlsFramer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6520,7 +4757,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/CcsdsSdlsFramer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/CcsdsSdlsFramer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6586,7 +4824,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/CfdpManager/codeql/index.html"
+          "report": "Svc/Ccsds/CfdpManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 227,
@@ -6599,7 +4838,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/CfdpManager/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/CfdpManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6665,7 +4905,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/CfdpManager/Types/codeql/index.html"
+          "report": "Svc/Ccsds/CfdpManager/Types/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 35,
@@ -6678,7 +4919,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/CfdpManager/Types/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/CfdpManager/Types/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6744,7 +4986,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/ClearTextDecryptor/codeql/index.html"
+          "report": "Svc/Ccsds/ClearTextDecryptor/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6757,7 +5000,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/ClearTextDecryptor/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/ClearTextDecryptor/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6823,7 +5067,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/ClearTextEncryptor/codeql/index.html"
+          "report": "Svc/Ccsds/ClearTextEncryptor/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6836,7 +5081,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/ClearTextEncryptor/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/ClearTextEncryptor/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6902,7 +5148,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/SdlsFileKeyManager/codeql/index.html"
+          "report": "Svc/Ccsds/SdlsFileKeyManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6915,7 +5162,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/SdlsFileKeyManager/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/SdlsFileKeyManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -6981,7 +5229,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/SdlsSaRouter/codeql/index.html"
+          "report": "Svc/Ccsds/SdlsSaRouter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -6994,7 +5243,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/SdlsSaRouter/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/SdlsSaRouter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7072,7 +5322,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/SpacePacketDeframer/codeql/index.html"
+          "report": "Svc/Ccsds/SpacePacketDeframer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -7085,7 +5336,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/SpacePacketDeframer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/SpacePacketDeframer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7163,7 +5415,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/SpacePacketFramer/codeql/index.html"
+          "report": "Svc/Ccsds/SpacePacketFramer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -7176,7 +5429,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/SpacePacketFramer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/SpacePacketFramer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7254,7 +5508,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/TcDeframer/codeql/index.html"
+          "report": "Svc/Ccsds/TcDeframer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -7267,7 +5522,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/TcDeframer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/TcDeframer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7333,7 +5589,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/TestUtils/codeql/index.html"
+          "report": "Svc/Ccsds/TestUtils/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -7346,7 +5603,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/TestUtils/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/TestUtils/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7424,7 +5682,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/TmFramer/codeql/index.html"
+          "report": "Svc/Ccsds/TmFramer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -7437,7 +5696,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/TmFramer/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/TmFramer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7491,7 +5751,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/Types/codeql/index.html"
+          "report": "Svc/Ccsds/Types/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -7504,7 +5765,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/Types/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/Types/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7570,7 +5832,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Ccsds/Utils/codeql/index.html"
+          "report": "Svc/Ccsds/Utils/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -7583,7 +5846,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Ccsds/Utils/codeql-jpl/index.html"
+          "report": "Svc/Ccsds/Utils/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7649,7 +5913,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ChronoTime/codeql/index.html"
+          "report": "Svc/ChronoTime/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -7662,7 +5927,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ChronoTime/codeql-jpl/index.html"
+          "report": "Svc/ChronoTime/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7740,7 +6006,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/CmdDispatcher/codeql/index.html"
+          "report": "Svc/CmdDispatcher/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -7753,7 +6020,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/CmdDispatcher/codeql-jpl/index.html"
+          "report": "Svc/CmdDispatcher/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7831,7 +6099,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/CmdSequencer/codeql/index.html"
+          "report": "Svc/CmdSequencer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -7844,7 +6113,8 @@
           "tier": "gold",
           "dismissed": 4,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/CmdSequencer/codeql-jpl/index.html"
+          "report": "Svc/CmdSequencer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7910,7 +6180,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/CmdSplitter/codeql/index.html"
+          "report": "Svc/CmdSplitter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -7923,7 +6194,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/CmdSplitter/codeql-jpl/index.html"
+          "report": "Svc/CmdSplitter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -7971,8 +6243,8 @@
         "function_pct": 92.86,
         "function_covered": 26,
         "function_total": 28,
-        "branch_pct": 55.56,
-        "branch_covered": 45,
+        "branch_pct": 54.32,
+        "branch_covered": 44,
         "branch_total": 81,
         "report": "Svc/ComAggregator/int-coverage/index.html",
         "graded": false
@@ -8001,7 +6273,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComAggregator/codeql/index.html"
+          "report": "Svc/ComAggregator/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -8014,7 +6287,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComAggregator/codeql-jpl/index.html"
+          "report": "Svc/ComAggregator/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8080,7 +6354,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComLogger/codeql/index.html"
+          "report": "Svc/ComLogger/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -8093,7 +6368,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComLogger/codeql-jpl/index.html"
+          "report": "Svc/ComLogger/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8159,7 +6435,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComLoggerDp/codeql/index.html"
+          "report": "Svc/ComLoggerDp/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -8172,7 +6449,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComLoggerDp/codeql-jpl/index.html"
+          "report": "Svc/ComLoggerDp/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8250,7 +6528,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComQueue/codeql/index.html"
+          "report": "Svc/ComQueue/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -8263,7 +6542,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComQueue/codeql-jpl/index.html"
+          "report": "Svc/ComQueue/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8329,7 +6609,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComRetry/codeql/index.html"
+          "report": "Svc/ComRetry/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -8342,7 +6623,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComRetry/codeql-jpl/index.html"
+          "report": "Svc/ComRetry/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8408,7 +6690,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComSplitter/codeql/index.html"
+          "report": "Svc/ComSplitter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -8421,7 +6704,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComSplitter/codeql-jpl/index.html"
+          "report": "Svc/ComSplitter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8499,7 +6783,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/ComStub/codeql/index.html"
+          "report": "Svc/ComStub/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -8512,7 +6797,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/ComStub/codeql-jpl/index.html"
+          "report": "Svc/ComStub/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8590,7 +6876,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/DpCatalog/codeql/index.html"
+          "report": "Svc/DpCatalog/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 8,
@@ -8603,7 +6890,8 @@
           "tier": "gold",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/DpCatalog/codeql-jpl/index.html"
+          "report": "Svc/DpCatalog/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8669,7 +6957,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/DpCompressProc/codeql/index.html"
+          "report": "Svc/DpCompressProc/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 7,
@@ -8682,7 +6971,8 @@
           "tier": "silver",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/DpCompressProc/codeql-jpl/index.html"
+          "report": "Svc/DpCompressProc/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8760,7 +7050,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/DpManager/codeql/index.html"
+          "report": "Svc/DpManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -8773,7 +7064,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/DpManager/codeql-jpl/index.html"
+          "report": "Svc/DpManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8851,7 +7143,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/DpWriter/codeql/index.html"
+          "report": "Svc/DpWriter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -8864,7 +7157,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/DpWriter/codeql-jpl/index.html"
+          "report": "Svc/DpWriter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -8930,7 +7224,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/DpZLibCompressor/codeql/index.html"
+          "report": "Svc/DpZLibCompressor/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -8943,7 +7238,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/DpZLibCompressor/codeql-jpl/index.html"
+          "report": "Svc/DpZLibCompressor/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9021,7 +7317,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/EventManager/codeql/index.html"
+          "report": "Svc/EventManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -9034,7 +7331,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/EventManager/codeql-jpl/index.html"
+          "report": "Svc/EventManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9112,7 +7410,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FatalHandler/codeql/index.html"
+          "report": "Svc/FatalHandler/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -9125,7 +7424,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FatalHandler/codeql-jpl/index.html"
+          "report": "Svc/FatalHandler/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9191,7 +7491,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FileDispatcher/codeql/index.html"
+          "report": "Svc/FileDispatcher/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -9204,7 +7505,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FileDispatcher/codeql-jpl/index.html"
+          "report": "Svc/FileDispatcher/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9282,7 +7584,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FileDownlink/codeql/index.html"
+          "report": "Svc/FileDownlink/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -9295,7 +7598,8 @@
           "tier": "gold",
           "dismissed": 3,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FileDownlink/codeql-jpl/index.html"
+          "report": "Svc/FileDownlink/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9373,7 +7677,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FileManager/codeql/index.html"
+          "report": "Svc/FileManager/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 12,
@@ -9386,7 +7691,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FileManager/codeql-jpl/index.html"
+          "report": "Svc/FileManager/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9464,7 +7770,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FileUplink/codeql/index.html"
+          "report": "Svc/FileUplink/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -9477,7 +7784,8 @@
           "tier": "platinum",
           "dismissed": 4,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FileUplink/codeql-jpl/index.html"
+          "report": "Svc/FileUplink/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9543,7 +7851,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FileWorker/codeql/index.html"
+          "report": "Svc/FileWorker/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -9556,7 +7865,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FileWorker/codeql-jpl/index.html"
+          "report": "Svc/FileWorker/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9610,7 +7920,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FileWorker/test/FileTester/codeql/index.html"
+          "report": "Svc/FileWorker/test/FileTester/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -9623,7 +7934,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FileWorker/test/FileTester/codeql-jpl/index.html"
+          "report": "Svc/FileWorker/test/FileTester/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9689,7 +8001,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FprimeDeframer/codeql/index.html"
+          "report": "Svc/FprimeDeframer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -9702,7 +8015,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FprimeDeframer/codeql-jpl/index.html"
+          "report": "Svc/FprimeDeframer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9768,7 +8082,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FprimeFramer/codeql/index.html"
+          "report": "Svc/FprimeFramer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -9781,7 +8096,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FprimeFramer/codeql-jpl/index.html"
+          "report": "Svc/FprimeFramer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9829,8 +8145,8 @@
         "function_pct": 100.0,
         "function_covered": 7,
         "function_total": 7,
-        "branch_pct": 58.33,
-        "branch_covered": 35,
+        "branch_pct": 53.33,
+        "branch_covered": 32,
         "branch_total": 60,
         "report": "Svc/FprimeRouter/int-coverage/index.html",
         "graded": false
@@ -9859,7 +8175,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FprimeRouter/codeql/index.html"
+          "report": "Svc/FprimeRouter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -9872,7 +8189,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FprimeRouter/codeql-jpl/index.html"
+          "report": "Svc/FprimeRouter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -9938,7 +8256,8 @@
           "tier": "platinum",
           "dismissed": 2,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FpySequencer/codeql/index.html"
+          "report": "Svc/FpySequencer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 16,
@@ -9951,7 +8270,8 @@
           "tier": "gold",
           "dismissed": 12,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FpySequencer/codeql-jpl/index.html"
+          "report": "Svc/FpySequencer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10029,7 +8349,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/FrameAccumulator/codeql/index.html"
+          "report": "Svc/FrameAccumulator/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -10042,7 +8363,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/FrameAccumulator/codeql-jpl/index.html"
+          "report": "Svc/FrameAccumulator/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10108,7 +8430,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/GenericHub/codeql/index.html"
+          "report": "Svc/GenericHub/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -10121,7 +8444,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/GenericHub/codeql-jpl/index.html"
+          "report": "Svc/GenericHub/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10199,7 +8523,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Health/codeql/index.html"
+          "report": "Svc/Health/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -10212,7 +8537,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Health/codeql-jpl/index.html"
+          "report": "Svc/Health/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10290,7 +8616,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/LinuxTimer/codeql/index.html"
+          "report": "Svc/LinuxTimer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -10303,7 +8630,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/LinuxTimer/codeql-jpl/index.html"
+          "report": "Svc/LinuxTimer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10369,7 +8697,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/OsTime/codeql/index.html"
+          "report": "Svc/OsTime/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -10382,7 +8711,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/OsTime/codeql-jpl/index.html"
+          "report": "Svc/OsTime/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10448,7 +8778,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/PassThroughRouter/codeql/index.html"
+          "report": "Svc/PassThroughRouter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -10461,7 +8792,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/PassThroughRouter/codeql-jpl/index.html"
+          "report": "Svc/PassThroughRouter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10539,7 +8871,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/PassiveConsoleTextLogger/codeql/index.html"
+          "report": "Svc/PassiveConsoleTextLogger/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -10552,7 +8885,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/PassiveConsoleTextLogger/codeql-jpl/index.html"
+          "report": "Svc/PassiveConsoleTextLogger/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10618,7 +8952,8 @@
           "tier": "platinum",
           "dismissed": 1,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/PassiveRateGroup/codeql/index.html"
+          "report": "Svc/PassiveRateGroup/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -10631,7 +8966,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/PassiveRateGroup/codeql-jpl/index.html"
+          "report": "Svc/PassiveRateGroup/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10697,7 +9033,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/PolyDb/codeql/index.html"
+          "report": "Svc/PolyDb/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 6,
@@ -10710,7 +9047,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/PolyDb/codeql-jpl/index.html"
+          "report": "Svc/PolyDb/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10788,7 +9126,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/PosixTime/codeql/index.html"
+          "report": "Svc/PosixTime/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -10801,7 +9140,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/PosixTime/codeql-jpl/index.html"
+          "report": "Svc/PosixTime/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10879,7 +9219,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/PrmDb/codeql/index.html"
+          "report": "Svc/PrmDb/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -10892,7 +9233,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/PrmDb/codeql-jpl/index.html"
+          "report": "Svc/PrmDb/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -10970,7 +9312,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/RateGroupDriver/codeql/index.html"
+          "report": "Svc/RateGroupDriver/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -10983,7 +9326,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/RateGroupDriver/codeql-jpl/index.html"
+          "report": "Svc/RateGroupDriver/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11037,7 +9381,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Seq/codeql/index.html"
+          "report": "Svc/Seq/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11050,7 +9395,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Seq/codeql-jpl/index.html"
+          "report": "Svc/Seq/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11116,7 +9462,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/SeqDispatcher/codeql/index.html"
+          "report": "Svc/SeqDispatcher/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -11129,7 +9476,8 @@
           "tier": "gold",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/SeqDispatcher/codeql-jpl/index.html"
+          "report": "Svc/SeqDispatcher/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11195,7 +9543,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/StaticMemory/codeql/index.html"
+          "report": "Svc/StaticMemory/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11208,7 +9557,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/StaticMemory/codeql-jpl/index.html"
+          "report": "Svc/StaticMemory/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11262,7 +9612,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/CdhCore/codeql/index.html"
+          "report": "Svc/Subtopologies/CdhCore/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11275,7 +9626,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/CdhCore/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/CdhCore/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11329,7 +9681,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/ComCcsds/codeql/index.html"
+          "report": "Svc/Subtopologies/ComCcsds/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11342,7 +9695,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/ComCcsds/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/ComCcsds/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11396,7 +9750,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/ComCcsdsSdls/codeql/index.html"
+          "report": "Svc/Subtopologies/ComCcsdsSdls/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11409,7 +9764,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/ComCcsdsSdls/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/ComCcsdsSdls/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11463,7 +9819,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/ComFprime/codeql/index.html"
+          "report": "Svc/Subtopologies/ComFprime/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11476,7 +9833,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/ComFprime/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/ComFprime/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11530,7 +9888,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/ComLoggerTee/codeql/index.html"
+          "report": "Svc/Subtopologies/ComLoggerTee/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11543,7 +9902,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/ComLoggerTee/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/ComLoggerTee/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11597,7 +9957,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/DataProducts/codeql/index.html"
+          "report": "Svc/Subtopologies/DataProducts/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11610,7 +9971,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/DataProducts/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/DataProducts/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11664,7 +10026,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/DpCompression/codeql/index.html"
+          "report": "Svc/Subtopologies/DpCompression/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11677,7 +10040,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/DpCompression/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/DpCompression/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11731,7 +10095,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/FileHandling/codeql/index.html"
+          "report": "Svc/Subtopologies/FileHandling/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11744,7 +10109,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/FileHandling/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/FileHandling/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11798,7 +10164,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/FileHandlingCfdp/codeql/index.html"
+          "report": "Svc/Subtopologies/FileHandlingCfdp/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -11811,7 +10178,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/FileHandlingCfdp/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/FileHandlingCfdp/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11865,7 +10233,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/codeql/index.html"
+          "report": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -11878,7 +10247,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/codeql-jpl/index.html"
+          "report": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -11956,7 +10326,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/SystemResources/codeql/index.html"
+          "report": "Svc/SystemResources/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -11969,7 +10340,8 @@
           "tier": "gold",
           "dismissed": 8,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/SystemResources/codeql-jpl/index.html"
+          "report": "Svc/SystemResources/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12035,7 +10407,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/TimeConverter/codeql/index.html"
+          "report": "Svc/TimeConverter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -12048,7 +10421,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/TimeConverter/codeql-jpl/index.html"
+          "report": "Svc/TimeConverter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12096,8 +10470,8 @@
         "function_pct": 75.0,
         "function_covered": 6,
         "function_total": 8,
-        "branch_pct": 49.59,
-        "branch_covered": 60,
+        "branch_pct": 48.76,
+        "branch_covered": 59,
         "branch_total": 121,
         "report": "Svc/TlmChan/int-coverage/index.html",
         "graded": false
@@ -12126,7 +10500,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/TlmChan/codeql/index.html"
+          "report": "Svc/TlmChan/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -12139,7 +10514,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/TlmChan/codeql-jpl/index.html"
+          "report": "Svc/TlmChan/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12205,7 +10581,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/TlmPacketizer/codeql/index.html"
+          "report": "Svc/TlmPacketizer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 11,
@@ -12218,7 +10595,8 @@
           "tier": "gold",
           "dismissed": 1,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/TlmPacketizer/codeql-jpl/index.html"
+          "report": "Svc/TlmPacketizer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12296,7 +10674,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Types/EventSeverityFilter/codeql/index.html"
+          "report": "Svc/Types/EventSeverityFilter/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 2,
@@ -12309,7 +10688,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Types/EventSeverityFilter/codeql-jpl/index.html"
+          "report": "Svc/Types/EventSeverityFilter/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12387,7 +10767,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/Version/codeql/index.html"
+          "report": "Svc/Version/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 3,
@@ -12400,7 +10781,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/Version/codeql-jpl/index.html"
+          "report": "Svc/Version/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12478,7 +10860,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Svc/WasmSequencer/codeql/index.html"
+          "report": "Svc/WasmSequencer/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 38,
@@ -12491,7 +10874,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Svc/WasmSequencer/codeql-jpl/index.html"
+          "report": "Svc/WasmSequencer/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12511,322 +10895,6 @@
         "ut": "platinum",
         "int": null,
         "codeql": "gold",
-        "checks": "silver",
-        "sdd": "platinum"
-      }
-    },
-    {
-      "path": "TestDeploymentsProject/Ref/DpDemo",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": {
-        "line_pct": 77.1,
-        "line_covered": 101,
-        "line_total": 131,
-        "function_pct": 71.43,
-        "function_covered": 5,
-        "function_total": 7,
-        "branch_pct": 59.59,
-        "branch_covered": 87,
-        "branch_total": 146,
-        "report": "TestDeploymentsProject/Ref/DpDemo/int-coverage/index.html",
-        "graded": false
-      },
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "TestDeploymentsProject/Ref/DpDemo/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/DpDemo/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/DpDemo/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 18,
-        "failed": 5,
-        "skipped": 4,
-        "tier": "silver",
-        "report": "TestDeploymentsProject/Ref/DpDemo/checks/index.html"
-      },
-      "sdd": {
-        "tier": "platinum",
-        "has_sdd": true,
-        "report": "TestDeploymentsProject/Ref/DpDemo/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "platinum"
-      }
-    },
-    {
-      "path": "TestDeploymentsProject/Ref/SignalGen",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": {
-        "line_pct": 48.75,
-        "line_covered": 78,
-        "line_total": 160,
-        "function_pct": 60.0,
-        "function_covered": 6,
-        "function_total": 10,
-        "branch_pct": 45.87,
-        "branch_covered": 50,
-        "branch_total": 109,
-        "report": "TestDeploymentsProject/Ref/SignalGen/int-coverage/index.html",
-        "graded": false
-      },
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "TestDeploymentsProject/Ref/SignalGen/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/SignalGen/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/SignalGen/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 18,
-        "failed": 6,
-        "skipped": 3,
-        "tier": "silver",
-        "report": "TestDeploymentsProject/Ref/SignalGen/checks/index.html"
-      },
-      "sdd": {
-        "tier": "platinum",
-        "has_sdd": true,
-        "report": "TestDeploymentsProject/Ref/SignalGen/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "platinum"
-      }
-    },
-    {
-      "path": "TestDeploymentsProject/Ref/Top",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": {
-        "line_pct": 44.61,
-        "line_covered": 2962,
-        "line_total": 6640,
-        "function_pct": 57.75,
-        "function_covered": 298,
-        "function_total": 516,
-        "branch_pct": 33.38,
-        "branch_covered": 478,
-        "branch_total": 1432,
-        "report": "TestDeploymentsProject/Ref/Top/int-coverage/index.html",
-        "graded": false
-      },
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "TestDeploymentsProject/Ref/Top/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/Top/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/Top/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 6,
-        "skipped": 18,
-        "tier": "silver",
-        "report": "TestDeploymentsProject/Ref/Top/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "TestDeploymentsProject/Ref/Top/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "TestDeploymentsProject/Ref/TypeDemo",
-      "has_ut": true,
-      "has_coverage": false,
-      "ut": null,
-      "int": {
-        "line_pct": 17.39,
-        "line_covered": 16,
-        "line_total": 92,
-        "function_pct": 28.57,
-        "function_covered": 4,
-        "function_total": 14,
-        "branch_pct": 9.45,
-        "branch_covered": 12,
-        "branch_total": 127,
-        "report": "TestDeploymentsProject/Ref/TypeDemo/int-coverage/index.html",
-        "graded": false
-      },
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "TestDeploymentsProject/Ref/TypeDemo/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/TypeDemo/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "TestDeploymentsProject/Ref/TypeDemo/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 12,
-        "failed": 6,
-        "skipped": 9,
-        "tier": "silver",
-        "report": "TestDeploymentsProject/Ref/TypeDemo/checks/index.html"
-      },
-      "sdd": {
-        "tier": "platinum",
-        "has_sdd": true,
-        "report": "TestDeploymentsProject/Ref/TypeDemo/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
         "checks": "silver",
         "sdd": "platinum"
       }
@@ -12885,7 +10953,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Utils/codeql/index.html"
+          "report": "Utils/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 5,
@@ -12898,7 +10967,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Utils/codeql-jpl/index.html"
+          "report": "Utils/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -12976,7 +11046,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Utils/Hash/codeql/index.html"
+          "report": "Utils/Hash/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 1,
@@ -12989,7 +11060,8 @@
           "tier": "gold",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Utils/Hash/codeql-jpl/index.html"
+          "report": "Utils/Hash/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -13067,7 +11139,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Security) [CodeQL]",
-          "report": "Utils/Types/codeql/index.html"
+          "report": "Utils/Types/codeql/index.html",
+          "graded": true
         },
         "codeql-jpl": {
           "findings": 0,
@@ -13080,7 +11153,8 @@
           "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "Utils/Types/codeql-jpl/index.html"
+          "report": "Utils/Types/codeql-jpl/index.html",
+          "graded": true
         }
       },
       "checks": {
@@ -13098,621 +11172,6 @@
       "tiers": {
         "overall": "bronze",
         "ut": "silver",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestConfigDeployment",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": {
-        "line_pct": 44.97,
-        "line_covered": 3193,
-        "line_total": 7100,
-        "function_pct": 57.19,
-        "function_covered": 318,
-        "function_total": 556,
-        "branch_pct": 34.92,
-        "branch_covered": 638,
-        "branch_total": 1827,
-        "report": "cmake/test/data/TestConfigDeployment/int-coverage/index.html",
-        "graded": false
-      },
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestConfigDeployment/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestConfigDeployment/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestConfigDeployment/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "cmake/test/data/TestConfigDeployment/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestConfigDeployment/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestDeployment/TestBuildAutocoder",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestDeployment/TestBuildAutocoder/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestBuildAutocoder/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestBuildAutocoder/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 3,
-        "skipped": 21,
-        "tier": "silver",
-        "report": "cmake/test/data/TestDeployment/TestBuildAutocoder/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestDeployment/TestBuildAutocoder/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestDeployment/TestDuplicateDirective",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestDeployment/TestDuplicateDirective/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestDuplicateDirective/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestDuplicateDirective/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 3,
-        "skipped": 21,
-        "tier": "silver",
-        "report": "cmake/test/data/TestDeployment/TestDuplicateDirective/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestDeployment/TestDuplicateDirective/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestDeployment/TestHeaderAutocoder",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestDeployment/TestHeaderAutocoder/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestHeaderAutocoder/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestHeaderAutocoder/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 3,
-        "skipped": 21,
-        "tier": "silver",
-        "report": "cmake/test/data/TestDeployment/TestHeaderAutocoder/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestDeployment/TestHeaderAutocoder/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestDeployment/TestLinkDepends",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestDeployment/TestLinkDepends/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestLinkDepends/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestLinkDepends/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 3,
-        "skipped": 21,
-        "tier": "silver",
-        "report": "cmake/test/data/TestDeployment/TestLinkDepends/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestDeployment/TestLinkDepends/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestDeployment/TestRelative",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestDeployment/TestRelative/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestRelative/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestDeployment/TestRelative/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "cmake/test/data/TestDeployment/TestRelative/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestDeployment/TestRelative/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/TestDictionaryCheck/Top",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/TestDictionaryCheck/Top/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/TestDictionaryCheck/Top/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/TestDictionaryCheck/Top/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 3,
-        "failed": 4,
-        "skipped": 20,
-        "tier": "silver",
-        "report": "cmake/test/data/TestDictionaryCheck/Top/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/TestDictionaryCheck/Top/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/test-fprime-library/TestLibrary/TestComponent",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/test-fprime-library/TestLibrary/TestComponent/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/test-fprime-library/TestLibrary/TestComponent/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/test-fprime-library/TestLibrary/TestComponent/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 8,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "cmake/test/data/test-fprime-library/TestLibrary/TestComponent/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/test-fprime-library/TestLibrary/TestComponent/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
-        "int": null,
-        "codeql": "platinum",
-        "checks": "silver",
-        "sdd": "bronze"
-      }
-    },
-    {
-      "path": "cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent",
-      "has_ut": false,
-      "has_coverage": false,
-      "ut": null,
-      "int": null,
-      "codeql": {
-        "findings": 0,
-        "by_severity": {
-          "error": 0,
-          "medium": 0,
-          "low": 0
-        },
-        "worst": null,
-        "tier": "platinum",
-        "dismissed": 0,
-        "report": "cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent/codeql/index.html"
-      },
-      "codeql_checks": {
-        "codeql": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (Security) [CodeQL]",
-          "report": "cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent/codeql/index.html"
-        },
-        "codeql-jpl": {
-          "findings": 0,
-          "by_severity": {
-            "error": 0,
-            "medium": 0,
-            "low": 0
-          },
-          "worst": null,
-          "tier": "platinum",
-          "dismissed": 0,
-          "label": "Static Analysis (JPL) [CodeQL]",
-          "report": "cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent/codeql-jpl/index.html"
-        }
-      },
-      "checks": {
-        "passed": 4,
-        "failed": 8,
-        "skipped": 15,
-        "tier": "silver",
-        "report": "cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent/checks/index.html"
-      },
-      "sdd": {
-        "tier": "bronze",
-        "has_sdd": false,
-        "report": "cmake/test/data/test-fprime-library2/TestLibrary2/TestComponent/sdd/index.html"
-      },
-      "tiers": {
-        "overall": "bronze",
-        "ut": "bronze",
         "int": null,
         "codeql": "platinum",
         "checks": "silver",

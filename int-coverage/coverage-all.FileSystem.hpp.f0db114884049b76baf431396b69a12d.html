@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-16 23:27:33</td>
+      <td>2026-12-17 05:56:43</td>
     </tr>
   </table>
 </div>
@@ -71,7 +71,7 @@
       <th>Block coverage</th>
     </tr>
     <tr><td><a href="#l318">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::FileSystemCommon() (line 318)</a></td><td>called 1 time</td><td>100.0%</td></tr>
-    <tr><td><a href="#l367">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::_getFreeSpace(char const*, unsigned long&amp;, unsigned long&amp;) (line 367)</a></td><td>called 202 times</td><td>80.0%</td></tr>
+    <tr><td><a href="#l367">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::_getFreeSpace(char const*, unsigned long&amp;, unsigned long&amp;) (line 367)</a></td><td>called 200 times</td><td>80.0%</td></tr>
     <tr><td><a href="#l348">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::_getPathType(char const*, Os::FileSystemUserInterface::PathType&amp;) (line 348)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l354">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::_getWorkingDirectory(char*, unsigned long) (line 354)</a></td><td>called 16 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l329">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::_removeDirectory(char const*) (line 329)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -83,9 +83,9 @@
     <tr><td><a href="#l427">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::createDirectory(char const*, bool) (line 427)</a></td><td>called 1 time</td><td>71.0%</td></tr>
     <tr><td><a href="#l467">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::exists(char const*) (line 467)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l552">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getFileSize(char const*, unsigned long&amp;) (line 552)</a></td><td>called 15 times</td><td>71.0%</td></tr>
-    <tr><td><a href="#l416">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getFreeSpace(char const*, unsigned long&amp;, unsigned long&amp;) (line 416)</a></td><td>called 202 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l416">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getFreeSpace(char const*, unsigned long&amp;, unsigned long&amp;) (line 416)</a></td><td>called 200 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l456">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getPathType(char const*) (line 456)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l381">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getSingleton() (line 381)</a></td><td>called 221 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l381">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getSingleton() (line 381)</a></td><td>called 219 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l406">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::getWorkingDirectory(char*, unsigned long) (line 406)</a></td><td>called 16 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l590">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::handleDirectoryError(Os::DirectoryUserInterface::Status) (line 590)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l570">Os::FileSystemCommon&lt;Os::Posix::FileSystem::PosixFileSystem&gt;::handleFileError(Os::FileUserInterface::Status) (line 570)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -2674,7 +2674,7 @@
       <td class="lineno"><a id="l367" href="#l367">367</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">202</td>
+      <td class="linecount coveredLine">200</td>
       <td class="src coveredLine"><span class="k">typename</span><span class="w"> </span><span class="nc">FileSystemCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">Status</span><span class="w"> </span><span class="n">FileSystemCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">_getFreeSpace</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">path</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -2695,14 +2695,14 @@
       <td class="lineno"><a id="l370" href="#l370">370</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">202</td>
+      <td class="linecount coveredLine">200</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">path</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l371" href="#l371">371</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">202</td>
+      <td class="linecount coveredLine">200</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">_getFreeSpace</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">totalBytes</span><span class="p">,</span><span class="w"> </span><span class="n">freeBytes</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -2772,7 +2772,7 @@
       <td class="lineno"><a id="l381" href="#l381">381</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">221</td>
+      <td class="linecount coveredLine">219</td>
       <td class="src coveredLine"><span class="n">FileSystemCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&amp;</span><span class="w"> </span><span class="n">FileSystemCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">getSingleton</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -2782,20 +2782,20 @@
           <summary class="linebranchSummary">3/4</summary>
           <div class="linebranchContents">
             <div class="takenBranch">&check; Branch 0 taken 1 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 220 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 218 times.</div>
             <div class="takenBranch">&check; Branch 3 taken 1 times.</div>
             <div class="notTakenBranch">&cross; Branch 4 not taken.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">221</td>
+      <td class="linecount partialCoveredLine">219</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">static</span><span class="w"> </span><span class="n">FileSystemCommon</span><span class="w"> </span><span class="n">s_singleton</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l383" href="#l383">383</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">221</td>
+      <td class="linecount coveredLine">219</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">s_singleton</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -3026,7 +3026,7 @@
       <td class="lineno"><a id="l416" href="#l416">416</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">202</td>
+      <td class="linecount coveredLine">200</td>
       <td class="src coveredLine"><span class="k">typename</span><span class="w"> </span><span class="nc">FileSystemCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">Status</span><span class="w"> </span><span class="n">FileSystemCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">getFreeSpace</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">path</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -3047,7 +3047,7 @@
       <td class="lineno"><a id="l419" href="#l419">419</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">202</td>
+      <td class="linecount coveredLine">200</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">FileSystemCommon</span><span class="o">::</span><span class="n">getSingleton</span><span class="p">().</span><span class="n">_getFreeSpace</span><span class="p">(</span><span class="n">path</span><span class="p">,</span><span class="w"> </span><span class="n">totalBytes</span><span class="p">,</span><span class="w"> </span><span class="n">freeBytes</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
