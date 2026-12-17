@@ -72,7 +72,7 @@ jobs:
       # Checklist 3.2 (compiles without warnings), recorded from the Linux build
       - name: "Checklist evidence (build)"
         if: always() && runner.os == 'Linux'
-        uses: nasa/fprime-actions/checklist-evidence@devel
+        uses: lestarch-autobot/fprime-actions/checklist-evidence@devin/macos-scan-test
         with:
           kind: build
           status: ${{ steps.build.outcome }}
@@ -81,9 +81,10 @@ jobs:
       # the checklists take the findings of this scan and of the Linux one (Quality) together
       - name: "Checklist scan (clang-tidy, macOS)"
         if: runner.os == 'macOS' && steps.build.outcome == 'success'
-        uses: nasa/fprime-actions/clang-tidy-scan@devel
+        uses: lestarch-autobot/fprime-actions/clang-tidy-scan@devin/macos-scan-test
         with:
           artifact-name: checklist-scan-macos
+          tool-version: devin/union-sarif
           # Alerts are posted from the Linux scan
           upload: "false"
 
@@ -119,7 +120,7 @@ jobs:
       # 4.4 (leak check: only the Linux run, under AddressSanitizer, is evidence of it)
       - name: "Checklist evidence (unit tests)"
         if: always()
-        uses: nasa/fprime-actions/checklist-evidence@devel
+        uses: lestarch-autobot/fprime-actions/checklist-evidence@devin/macos-scan-test
         with:
           kind: unit-tests
           build-cache: build-fprime-automatic-native-ut
@@ -188,10 +189,12 @@ jobs:
       # The component-checklist rules, over the build above; findings are posted like other static analysis
       - name: "Checklist scan (clang-tidy)"
         id: scan
-        uses: nasa/fprime-actions/clang-tidy-scan@devel
+        uses: lestarch-autobot/fprime-actions/clang-tidy-scan@devin/macos-scan-test
+        with:
+          tool-version: devin/union-sarif
       # Fills each component's checklist; the pull-request summary and the nightly record read the result
       - name: "Checklists"
-        uses: nasa/fprime-actions/checklist-run@devel
+        uses: lestarch-autobot/fprime-actions/checklist-run@devin/macos-scan-test
         with:
           sarif: ${{ steps.scan.outputs.sarif }}
 
