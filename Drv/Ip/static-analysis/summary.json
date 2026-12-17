@@ -1,0 +1,13 @@
+{
+  "findings": 14,
+  "by_severity": {
+    "error": 0,
+    "medium": 3,
+    "low": 11
+  },
+  "worst": "medium",
+  "tier": "gold",
+  "dismissed": 0,
+  "label": "Static Analysis (Checklist) [clang-tidy]",
+  "graded": true
+}

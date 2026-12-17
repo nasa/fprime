@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "passed": 6,
   "failed": 5,
   "skipped": 19,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Utils/Hash",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -143,10 +143,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Utils/Hash",
-      "status": "pass",
+      "module": "Utils/Hash",
       "failures": [],
-      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     {
       "id": "I2",
@@ -154,7 +154,7 @@
       "category": "implementation",
       "module": "Utils/Hash",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)] (+3 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -277,7 +277,7 @@
       "category": "unit-testing",
       "module": "Utils/Hash",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -287,7 +287,7 @@
       "module": "/home/runner/work/fprime/fprime/Utils/Hash",
       "status": "pass",
       "failures": [],
-      "detail": "0 dependency module(s) checked"
+      "detail": "0 dependency module(s) checked; no build cache"
     },
     {
       "id": "U4",
@@ -295,7 +295,7 @@
       "category": "unit-testing",
       "module": "Utils/Hash",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -304,7 +304,7 @@
       "category": "unit-testing",
       "module": "Utils/Hash",
       "failures": [
-        "CI: line coverage 35.54% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]"
+        "CI: line coverage 35.54% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]"
       ],
       "detail": "",
       "status": "fail"
@@ -312,13 +312,13 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 7,
-      "NO": 11,
+      "YES": 33,
+      "NO": 16,
       "N/A": 7,
       "REVIEW": 11,
-      "UNCHECKED": 37
+      "UNCHECKED": 6
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -484,55 +484,55 @@
       },
       {
         "id": "3.3",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.4",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.5",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.6",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.7",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.8",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.9",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.10",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.11",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -544,49 +544,49 @@
       },
       {
         "id": "3.13",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.14",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.15",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.16",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.17",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.18",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.19",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.20",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -598,7 +598,7 @@
       },
       {
         "id": "3.22",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -610,55 +610,55 @@
       },
       {
         "id": "3.24",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.25",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.26",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.27",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.28",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.29",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.30",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.31",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.32",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -670,19 +670,19 @@
       },
       {
         "id": "3.34",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.35",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.36",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -730,7 +730,7 @@
       },
       {
         "id": "5.1",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },

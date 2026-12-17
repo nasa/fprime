@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-  "passed": 16,
-  "failed": 4,
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
+  "passed": 18,
+  "failed": 2,
   "skipped": 10,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/49931116084)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/49931116084)]; deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/49931116084)] (+1 more)",
+      "detail": "CI: deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/49987318509)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/49987318509)]; deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/49987318509)] (+1 more)",
       "status": "pass"
     },
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -86,13 +86,9 @@
       "name": "Requirements mapped to design artifacts",
       "category": "design",
       "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
-      "status": "fail",
-      "failures": [
-        "requirement 'GENHUB-006' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:409) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)",
-        "requirement 'GENHUB-007' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:410) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)",
-        "requirement 'GENHUB-008' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:411) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
-      ],
-      "detail": "13 requirement(s) checked"
+      "status": "pass",
+      "failures": [],
+      "detail": "8 requirement(s) checked"
     },
     {
       "id": "D6",
@@ -100,7 +96,7 @@
       "category": "design",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -143,12 +139,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
-      "status": "fail",
-      "failures": [
-        "dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger)"
-      ],
-      "detail": "1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "module": "Svc/GenericHub",
+      "failures": [],
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     {
       "id": "I2",
@@ -156,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -229,7 +223,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
       "status": "pass",
       "failures": [],
-      "detail": "20 port(s) traced against 13 requirement(s); 20 covered by companion/SDD evidence"
+      "detail": "20 port(s) traced against 8 requirement(s); 20 covered by companion/SDD evidence"
     },
     {
       "id": "R7",
@@ -243,16 +237,11 @@
         "requirement 'GENHUB-003' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'GENHUB-004' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'GENHUB-005' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:44) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-001' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:404) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-002' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:405) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-003' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:406) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-004' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:407) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-005' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:408) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-006' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:409) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-007' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:410) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'GENHUB-008' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:411) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'GENHUB-006' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:45) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'GENHUB-007' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:46) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'GENHUB-008' (/home/runner/work/fprime/fprime/Svc/GenericHub/docs/sdd.md:47) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "13 requirement(s) checked"
+      "detail": "8 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -261,7 +250,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
       "status": "pass",
       "failures": [],
-      "detail": "13 requirement(s) checked"
+      "detail": "8 requirement(s) checked"
     },
     {
       "id": "U1",
@@ -269,7 +258,7 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -279,7 +268,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
       "status": "pass",
       "failures": [],
-      "detail": "3 dependency module(s) checked"
+      "detail": "3 dependency module(s) checked; no build cache"
     },
     {
       "id": "U4",
@@ -287,7 +276,7 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -296,19 +285,19 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 57,
-      "NO": 4,
+      "YES": 59,
+      "NO": 2,
       "N/A": 12,
       "REVIEW": 0,
       "UNCHECKED": 0
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -450,7 +439,7 @@
       },
       {
         "id": "2.16",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -462,7 +451,7 @@
       },
       {
         "id": "3.1",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },

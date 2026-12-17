@@ -2,13 +2,13 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.4.7"
+    "version": "0.5.0"
   },
   "checklist_version": "1.2.0",
   "module": "Drv/LinuxGpioDriver",
   "component": "LinuxGpioDriver",
   "project": "/home/runner/work/fprime/fprime",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "fingerprints": {
     "1": "2b3716a6cb5b",
     "2": "ba37d7e643a0",
@@ -24,25 +24,11 @@
       "status": "pass",
       "module": "Drv/LinuxGpioDriver",
       "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "push",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "autocode",
-      "status": "pass",
-      "module": "Drv/LinuxGpioDriver",
-      "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -52,25 +38,11 @@
       "status": "pass",
       "module": "Drv/LinuxGpioDriver",
       "detail": "built with -Werror in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "push",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "build",
-      "status": "pass",
-      "module": "Drv/LinuxGpioDriver",
-      "detail": "built with -Werror in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -80,11 +52,11 @@
       "status": "pass",
       "module": "Drv/LinuxGpioDriver",
       "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
-        "event": "push",
+        "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -94,11 +66,11 @@
       "status": "pass",
       "module": "Drv/LinuxGpioDriver",
       "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -108,25 +80,11 @@
       "status": "pass",
       "module": "Drv/LinuxGpioDriver",
       "detail": "1 test(s) passed under AddressSanitizer with leak detection",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "push",
-        "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "leak",
-      "status": "pass",
-      "module": "Drv/LinuxGpioDriver",
-      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -136,11 +94,11 @@
       "status": "fail",
       "module": "Drv/LinuxGpioDriver",
       "detail": "line coverage 14.06% is below the required threshold 80.00%",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "coverage-update",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930824032",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987142914",
         "workflow": "Coverage Update"
       },
       "percent": 14.06
@@ -149,11 +107,11 @@
       "schema": 1,
       "kind": "deployment",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "cross-compilation",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930831848",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987148962",
         "workflow": "External Repo: AArch64 Linux LedBlinker"
       },
       "modules": [
@@ -200,11 +158,11 @@
       "schema": 1,
       "kind": "deployment",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "cross-compilation",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930864050",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987174264",
         "workflow": "External Repo: RPI LedBlinker"
       },
       "modules": [
@@ -251,12 +209,12 @@
       "schema": 1,
       "kind": "deployment",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/49930887180",
-        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49931092287",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/49987192636",
+        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49987303233",
         "workflow": "External CI: fprime-community/fprime-workshop-led-blinker"
       },
       "modules": [
@@ -303,12 +261,12 @@
       "schema": 1,
       "kind": "deployment",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/49930887180",
-        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49931092287",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/49987192636",
+        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49987303233",
         "workflow": "External CI: fprime-community/fprime-workshop-led-blinker"
       },
       "modules": [
@@ -355,11 +313,11 @@
       "schema": 1,
       "kind": "hardware",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "aarch64-integration",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930831848",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987148962",
         "workflow": "External Repo: AArch64 Linux LedBlinker"
       },
       "deployment": "LedBlinker-aarch64-linux",
@@ -369,20 +327,34 @@
       "schema": 1,
       "kind": "hardware",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "RPI-integration",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930864050",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987174264",
         "workflow": "External Repo: RPI LedBlinker"
       },
       "deployment": "LedBlinker-raspberrypi",
       "platform": "raspberrypi"
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Drv/LinuxGpioDriver",
+      "detail": "1 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
+        "workflow": "Framework"
+      }
     }
   ],
   "summary": {
-    "YES": 62,
-    "NO": 3,
+    "YES": 59,
+    "NO": 6,
     "N/A": 8,
     "REVIEW": 0,
     "UNCHECKED": 0
@@ -478,7 +450,7 @@
       "notes": [
         "R8 pass (8 requirement(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -493,7 +465,7 @@
       "notes": [
         "D9 pass (external references table: None (declared))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -508,7 +480,7 @@
       "notes": [
         "SDD pass (tier platinum)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -523,7 +495,7 @@
       "notes": [
         "D9 pass (external references table: None (declared))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -538,7 +510,7 @@
       "notes": [
         "D7 pass (3 port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -553,7 +525,7 @@
       "notes": [
         "D10 pass (2 input port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -568,7 +540,7 @@
       "notes": [
         "D1 pass (2 input port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -583,7 +555,7 @@
       "notes": [
         "D2: no commands declared"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -598,7 +570,7 @@
       "notes": [
         "D9 pass (external references table: None (declared))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -613,7 +585,7 @@
       "notes": [
         "D9 pass (external references table: None (declared))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -628,7 +600,7 @@
       "notes": [
         "D3: no state machines declared"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -643,7 +615,7 @@
       "notes": [
         "D8 pass (6 dictionary item(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -658,7 +630,7 @@
       "notes": [
         "D8 pass (6 dictionary item(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -673,7 +645,7 @@
       "notes": [
         "D4: no data product containers declared"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -689,7 +661,7 @@
         "R6 pass (3 port(s) traced against 8 requirement(s); 3 covered by companion/SDD evidence)",
         "D10 pass (2 input port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -705,7 +677,7 @@
       "notes": [
         "D7 pass (3 port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -720,7 +692,7 @@
       "notes": [
         "D9 pass (external references table: None (declared))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -735,7 +707,7 @@
       "notes": [
         "D5 pass (8 requirement(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -748,32 +720,28 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
       "id": "3.1",
       "section": "3",
       "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "I1: dependency 'Fw/Time' (from #include \"Fw/Time/Time.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "I1: dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "I1: dependency 'Os/Posix' (from #include \"Os/Posix/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os_Posix)"
+        "I1 pass (CI: 1 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "I1: dependency 'Fw/Time' (from #include \"Fw/Time/Time.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "I1: dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "I1: dependency 'Os/Posix' (from #include \"Os/Posix/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os_Posix)"
+        "I1 pass (CI: 1 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -782,28 +750,28 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
       "id": "3.3",
       "section": "3",
       "text": "Are all loops properly terminated/bounded?",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "`cpp/fprime/jpl-c/loop-bounds` 0 findings"
+        "`cpp/fprime/jpl-c/loop-bounds` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:65 This loop does not have a fixed bound."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "`cpp/fprime/jpl-c/loop-bounds` 0 findings"
+        "`cpp/fprime/jpl-c/loop-bounds` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:65 This loop does not have a fixed bound."
       ]
     },
     {
@@ -814,7 +782,7 @@
       "notes": [
         "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -830,7 +798,7 @@
         "`cpp/fprime/switch-default` 0 findings",
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -846,7 +814,7 @@
       "notes": [
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -861,7 +829,7 @@
       "notes": [
         "`cpp/fprime/global-mutable-variable` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -876,7 +844,7 @@
       "notes": [
         "`cpp/fprime/public-data-member` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -891,7 +859,7 @@
       "notes": [
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -908,7 +876,7 @@
         "`cpp/fprime/float-loop-control` 0 findings",
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -926,7 +894,7 @@
         "`cpp/fprime/uninitialized-member` 0 findings",
         "`cpp/uninitialized-local` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -942,7 +910,7 @@
       "notes": [
         "I3: no data product containers declared"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -957,7 +925,7 @@
       "notes": [
         "`cpp/fprime/command-response` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -972,7 +940,7 @@
       "notes": [
         "`cpp/fprime/validation-failure-return` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -987,7 +955,7 @@
       "notes": [
         "`cpp/fprime/internal-port-invoke` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1002,7 +970,7 @@
       "notes": [
         "`cpp/fprime/checking-parameter-values` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1017,7 +985,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/use-of-assertions-density` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1032,7 +1000,7 @@
       "notes": [
         "`cpp/fprime/assert-on-untrusted-input` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1047,7 +1015,7 @@
       "notes": [
         "`cpp/fprime/no-float-in-isr` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1062,7 +1030,7 @@
       "notes": [
         "`cpp/fprime/isr-complexity` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1092,7 +1060,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-isr` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1122,7 +1090,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1137,7 +1105,7 @@
       "notes": [
         "`cpp/fprime/no-file-access-in-critical` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1152,7 +1120,7 @@
       "notes": [
         "`cpp/fprime/compound-statements` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1168,7 +1136,7 @@
         "`cpp/fprime/division-guard` 0 findings",
         "`cpp/fprime/float-division-guard` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1185,7 +1153,7 @@
         "`cpp/fprime/unchecked-array-index` 0 findings",
         "`cpp/fprime/checking-parameter-values` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1201,7 +1169,7 @@
       "notes": [
         "`cpp/fprime/no-function-decl-in-function` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1216,7 +1184,7 @@
       "notes": [
         "`cpp/fprime/for-header-flow-control` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1231,7 +1199,7 @@
       "notes": [
         "`cpp/fprime/signed-overflow` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1242,15 +1210,15 @@
       "id": "3.32",
       "section": "3",
       "text": "Verify return values are used or voided otherwise.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "`cpp/fprime/jpl-c/checking-return-values` 0 findings"
+        "`cpp/fprime/jpl-c/checking-return-values` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:66 The return value of non-void function delay is not checked."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "`cpp/fprime/jpl-c/checking-return-values` 0 findings"
+        "`cpp/fprime/jpl-c/checking-return-values` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:66 The return value of non-void function delay is not checked."
       ]
     },
     {
@@ -1275,7 +1243,7 @@
         "`cpp/fprime/magic-numbers` 0 findings",
         "`cpp/fprime/define-constant` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1291,7 +1259,7 @@
       "notes": [
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1302,32 +1270,44 @@
       "id": "3.36",
       "section": "3",
       "text": "Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)?",
-      "status": "YES",
+      "status": "NO",
       "notes": [
         "`cpp/fprime/jpl-c/basic-int-types` 1 suppressed in source: Drv/LinuxGpioDriver/LinuxGpioDriver.hpp:153 (API compliance, POSIX defines file descriptors as int)",
-        "`cpp/fprime/jpl-c/basic-int-types` 0 findings"
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:25 chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:29 fd uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:33 chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:37 fd uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:41 chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+        "... 1 more"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
         "`cpp/fprime/jpl-c/basic-int-types` 1 suppressed in source: Drv/LinuxGpioDriver/LinuxGpioDriver.hpp:153 (API compliance, POSIX defines file descriptors as int)",
-        "`cpp/fprime/jpl-c/basic-int-types` 0 findings"
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:25 chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:29 fd uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:33 chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:37 fd uses the basic integral type int rather than a typedef with size and signedness.",
+        "`cpp/fprime/jpl-c/basic-int-types` Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:41 chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+        "... 1 more"
       ]
     },
     {
       "id": "3.37",
       "section": "3",
       "text": "Does the component pass static analysis?",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "I4 pass (8 finding(s) in module; threshold medium; 1 suppressed in source)"
+        "I4: Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:66: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function delay is not checked.",
+        "I4: Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:65: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "I4 pass (8 finding(s) in module; threshold medium; 1 suppressed in source)"
+        "I4: Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:66: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function delay is not checked.",
+        "I4: Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:65: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound."
       ]
     },
     {
@@ -1349,13 +1329,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -1364,13 +1344,13 @@
       "text": "Are all component unit test source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "U3 pass (0 dependency module(s) checked)"
+        "U3 pass (0 dependency module(s) checked; no build cache)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U3 pass (0 dependency module(s) checked)"
+        "U3 pass (0 dependency module(s) checked; no build cache)"
       ]
     },
     {
@@ -1394,13 +1374,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -1409,13 +1389,13 @@
       "text": "Is there sufficient code coverage?",
       "status": "NO",
       "notes": [
-        "U5: CI: line coverage 14.06% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]"
+        "U5: CI: line coverage 14.06% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
-        "U5: CI: line coverage 14.06% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]"
+        "U5: CI: line coverage 14.06% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]"
       ]
     },
     {
@@ -1427,7 +1407,7 @@
         "`cpp/fprime/incomplete-code` 0 findings",
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1441,13 +1421,13 @@
       "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
       "status": "YES",
       "notes": [
-        "C1 pass (CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930864050)]; deployment led-blinker.LedBlinkerDeployment built on Linux [External CI: fprime-community/fprime-workshop-led-blinker / ci.yml (https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49931092287)] (+1 more))"
+        "C1 pass (CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987174264)]; deployment led-blinker.LedBlinkerDeployment built on Linux [External CI: fprime-community/fprime-workshop-led-blinker / ci.yml (https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49987303233)] (+1 more))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C1 pass (CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930864050)]; deployment led-blinker.LedBlinkerDeployment built on Linux [External CI: fprime-community/fprime-workshop-led-blinker / ci.yml (https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49931092287)] (+1 more))"
+        "C1 pass (CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987174264)]; deployment led-blinker.LedBlinkerDeployment built on Linux [External CI: fprime-community/fprime-workshop-led-blinker / ci.yml (https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49987303233)] (+1 more))"
       ]
     },
     {
@@ -1456,14 +1436,14 @@
       "text": "Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes.",
       "status": "YES",
       "notes": [
-        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49930864050)])",
+        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49987174264)])",
         "Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware)."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49930864050)])",
+        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49987174264)])",
         "Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware)."
       ]
     },
@@ -1478,7 +1458,7 @@
         "D9 pass (external references table: None (declared))",
         "SDD pass (tier platinum)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1494,13 +1474,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (135 check run(s))"
+        "C3 pass (83 check run(s))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (135 check run(s))"
+        "C3 pass (83 check run(s))"
       ]
     }
   ],
@@ -1679,14 +1659,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver",
-      "status": "fail",
-      "failures": [
-        "dependency 'Fw/Time' (from #include \"Fw/Time/Time.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "dependency 'Os/Posix' (from #include \"Os/Posix/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os_Posix)"
-      ],
-      "detail": "3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "module": "Drv/LinuxGpioDriver",
+      "failures": [],
+      "detail": "CI: 1 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     "I3": {
       "id": "I3",
@@ -1704,7 +1680,7 @@
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver",
       "status": "pass",
       "failures": [],
-      "detail": "0 dependency module(s) checked"
+      "detail": "0 dependency module(s) checked; no build cache"
     },
     "C2": {
       "id": "C2",
@@ -1712,7 +1688,7 @@
       "category": "close-out",
       "module": "Drv/LinuxGpioDriver",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49930864050)]",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/49987174264)]",
       "status": "pass"
     },
     "D6": {
@@ -1721,7 +1697,7 @@
       "category": "design",
       "module": "Drv/LinuxGpioDriver",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "I4": {
@@ -1729,9 +1705,12 @@
       "name": "Passes static analysis",
       "category": "implementation",
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver",
-      "status": "pass",
-      "failures": [],
-      "detail": "8 finding(s) in module; threshold medium; 1 suppressed in source"
+      "status": "fail",
+      "failures": [
+        "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:66: [medium] cpp/fprime/jpl-c/checking-return-values: The return value of non-void function delay is not checked.",
+        "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp:65: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound."
+      ],
+      "detail": "16 finding(s) in module; threshold medium; 1 suppressed in source"
     },
     "I2": {
       "id": "I2",
@@ -1739,7 +1718,7 @@
       "category": "implementation",
       "module": "Drv/LinuxGpioDriver",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "U5": {
@@ -1748,7 +1727,7 @@
       "category": "unit-testing",
       "module": "Drv/LinuxGpioDriver",
       "failures": [
-        "CI: line coverage 14.06% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]"
+        "CI: line coverage 14.06% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]"
       ],
       "detail": "",
       "status": "fail"
@@ -1759,7 +1738,7 @@
       "category": "unit-testing",
       "module": "Drv/LinuxGpioDriver",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "C1": {
@@ -1768,7 +1747,7 @@
       "category": "close-out",
       "module": "Drv/LinuxGpioDriver",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930864050)]; deployment led-blinker.LedBlinkerDeployment built on Linux [External CI: fprime-community/fprime-workshop-led-blinker / ci.yml (https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49931092287)] (+1 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987174264)]; deployment led-blinker.LedBlinkerDeployment built on Linux [External CI: fprime-community/fprime-workshop-led-blinker / ci.yml (https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/49987303233)] (+1 more)",
       "status": "pass"
     },
     "U1": {
@@ -1777,7 +1756,7 @@
       "category": "unit-testing",
       "module": "Drv/LinuxGpioDriver",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "C3": {
@@ -1787,7 +1766,7 @@
       "module": "/home/runner/work/fprime/fprime/Drv/LinuxGpioDriver",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     "SDD": {
       "id": "SDD",
@@ -1852,65 +1831,142 @@
     ],
     "autocode_findings": 50,
     "findings": {
+      "cpp/fprime/jpl-c/basic-int-types": [
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 25,
+          "message": "chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 29,
+          "message": "fd uses the basic integral type int rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 33,
+          "message": "chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 37,
+          "message": "fd uses the basic integral type int rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 41,
+          "message": "chip_descriptor uses the basic integral type int rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
+        },
+        {
+          "rule": "cpp/fprime/jpl-c/basic-int-types",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 44,
+          "message": "fd uses the basic integral type int rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
+        }
+      ],
+      "cpp/fprime/jpl-c/checking-return-values": [
+        {
+          "rule": "cpp/fprime/jpl-c/checking-return-values",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 66,
+          "message": "The return value of non-void function delay is not checked.",
+          "reason": null,
+          "severity": "medium"
+        }
+      ],
+      "cpp/fprime/jpl-c/loop-bounds": [
+        {
+          "rule": "cpp/fprime/jpl-c/loop-bounds",
+          "file": "Drv/LinuxGpioDriver/LinuxGpioDriverStub.cpp",
+          "line": 65,
+          "message": "This loop does not have a fixed bound.",
+          "reason": null,
+          "severity": "medium"
+        }
+      ],
       "cpp/fprime/jpl-c/preprocessor-use-ifdef": [
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 106,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 168,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 289,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 354,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 385,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 420,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 442,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/preprocessor-use-ifdef",
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.cpp",
           "line": 447,
           "message": "Use of conditional compilation must be kept to a minimum.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         }
       ],
-      "cpp/fprime/jpl-c/loop-bounds": [],
       "cpp/fprime/unthrottled-cyclic-event": [],
       "cpp/fprime/switch-default": [],
       "cpp/fprime/switch-case-fallthrough": [],
@@ -1939,11 +1995,9 @@
       "cpp/fprime/no-function-decl-in-function": [],
       "cpp/fprime/for-header-flow-control": [],
       "cpp/fprime/signed-overflow": [],
-      "cpp/fprime/jpl-c/checking-return-values": [],
       "cpp/fprime/magic-numbers": [],
       "cpp/fprime/define-constant": [],
       "cpp/fprime/no-printf": [],
-      "cpp/fprime/jpl-c/basic-int-types": [],
       "cpp/fprime/incomplete-code": []
     },
     "suppressed": {
@@ -1953,7 +2007,8 @@
           "file": "Drv/LinuxGpioDriver/LinuxGpioDriver.hpp",
           "line": 153,
           "message": "m_fd uses the basic integral type int rather than a typedef with size and signedness.",
-          "reason": "API compliance, POSIX defines file descriptors as int"
+          "reason": "API compliance, POSIX defines file descriptors as int",
+          "severity": "low"
         }
       ]
     }

@@ -42,6 +42,9 @@ provided that they implement the buffer-driver interfaces described below.
 | GENHUB-003 | The GenericHub shall deserialize incoming transport buffers to output port and buffer calls. | Unit test |
 | GENHUB-004 | The GenericHub shall work with another GenericHub to send port and buffer calls. | Unit test |
 | GENHUB-005 | The GenericHub shall forward command dispatches and command responses between deployments. | Unit test |
+| GENHUB-006 | The GenericHub shall drop a message, without asserting, when `allocate` returns a buffer that is invalid or too small for it. | Unit test |
+| GENHUB-007 | The GenericHub shall return a valid but too-small buffer through `deallocate`, and shall return a `bufferIn` buffer through `bufferInReturn` when its message is dropped. | Unit test |
+| GENHUB-008 | The GenericHub shall respond `EXECUTION_ERROR` on the matching `cmdRespOut` port when it drops a `cmdDispIn` command. | Unit test |
 
 ### 2.1. External References
 
@@ -79,11 +82,11 @@ The table below lists every port in the FPP model with its kind and array size. 
 | `tlmIn` | `sync input` | `Fw.Tlm` | Sends a telemetry value to the remote deployment. Use case: Send a telemetry value to the remote hub. | GENHUB-001, GENHUB-002 |
 | `serialIn` | `sync input [GenericHubCfg.NumSerialInputPorts]` | `serial` | Sends typed, by-value serialized port calls. Do not connect ports that emit `Fw.Buffer`; use `bufferIn` for those. Use case: Send a serialized port call to remote hub. | GENHUB-001, GENHUB-002 |
 | `bufferIn` | `sync input [GenericHubCfg.NumBufferInputPorts]` | `Fw.BufferSend` | Sends buffer data to the remote deployment. The hub copies the data and returns the incoming buffer. Use case: Send buffer data to the remote hub. | GENHUB-001, GENHUB-002 |
-| `bufferInReturn` | `output [GenericHubCfg.NumBufferInputPorts]` | `Fw.BufferSend` | Returns buffers received on `bufferIn` to their senders. It must match `bufferIn`. Use case: Return `bufferIn` buffers to their senders. | - |
+| `bufferInReturn` | `output [GenericHubCfg.NumBufferInputPorts]` | `Fw.BufferSend` | Returns buffers received on `bufferIn` to their senders. It must match `bufferIn`. Use case: Return `bufferIn` buffers to their senders. | GENHUB-007 |
 | `cmdDispIn` | `sync input [CmdDispatcherSequencePorts]` | `Fw.Com` | Accepts a command forwarded by a command splitter. Use case: Send a command to the remote hub. | GENHUB-001, GENHUB-002, GENHUB-005 |
-| `cmdRespOut` | `output [CmdDispatcherSequencePorts]` | `Fw.CmdResponse` | Emits a command response received from the remote hub. Use case: Emit a command response from remote hub. | GENHUB-005 |
-| `allocate` | `output` | `Fw.BufferGet` | Requests an output buffer from the buffer manager. Use case: Allocate a transport buffer per outgoing message. | GENHUB-002 |
-| `deallocate` | `output` | `Fw.BufferSend` | Returns an output buffer to the buffer manager. Use case: Deallocate transport buffers returned by the driver. | - |
+| `cmdRespOut` | `output [CmdDispatcherSequencePorts]` | `Fw.CmdResponse` | Emits a command response received from the remote hub. Use case: Emit a command response from remote hub. | GENHUB-005, GENHUB-008 |
+| `allocate` | `output` | `Fw.BufferGet` | Requests an output buffer from the buffer manager. Use case: Allocate a transport buffer per outgoing message. | GENHUB-002, GENHUB-006 |
+| `deallocate` | `output` | `Fw.BufferSend` | Returns an output buffer to the buffer manager. Use case: Deallocate transport buffers returned by the driver. | GENHUB-007 |
 | `toBufferDriver` | `output` | `Fw.BufferSend` | Sends a serialized message buffer to the driver. Use case: Send a serialized message to the driver. | GENHUB-002 |
 | `toBufferDriverReturn` | `sync input` | `Fw.BufferSend` | Receives ownership back when the driver returns a sent buffer. Use case: Take back buffers sent on `toBufferDriver`. | - |
 | `fromBufferDriver` | `sync input` | `Fw.BufferSend` | Receives a serialized message buffer from the driver. Use case: Receive a serialized message from the driver. | GENHUB-003 |
@@ -372,13 +375,13 @@ dropped without an event or telemetry.
 
 If `allocate` returns an invalid buffer (for example, `Svc::BufferManager` with
 no free buffer of sufficient size) or a buffer smaller than requested, the hub
-drops the message. It emits no event or telemetry of its own; with
+drops the message (GENHUB-006). It emits no event or telemetry of its own; with
 `Svc::BufferManager` the drop is visible through the `NoBuffsAvailable` event
 and the `NoBuffs` channel. A buffer that is valid but too small is returned
 through `deallocate`. A `bufferIn` buffer is still returned through
-`bufferInReturn`. A dropped `cmdDispIn` command is answered on the matching
+`bufferInReturn` (GENHUB-007). A dropped `cmdDispIn` command is answered on the matching
 `cmdRespOut` port with `EXECUTION_ERROR`, the command's opcode, and the
-dispatch context as the sequence number.
+dispatch context as the sequence number (GENHUB-008).
 
 Size the pool for the worst case: the capacity of every queue downstream of
 `toBufferDriver`, plus buffers held by the driver, plus one per thread that can
@@ -396,19 +399,6 @@ that does not allocate from it.
 The hub is not itself an event source or telemetry database. Its `eventOut`
 and `tlmOut` ports still need to be wired to the deployment's event manager and
 telemetry database, respectively.
-
-## Requirements
-
-| Name | Description | Validation |
-|---|---|---|
-| GENHUB-001 | The GenericHub shall receive incoming port and buffer calls. | Unit test |
-| GENHUB-002 | The GenericHub shall serialize incoming port and buffer calls to an output buffer-driver port. | Unit test |
-| GENHUB-003 | The GenericHub shall deserialize incoming transport buffers to output port and buffer calls. | Unit test |
-| GENHUB-004 | The GenericHub shall work with another GenericHub to send port and buffer calls. | Unit test |
-| GENHUB-005 | The GenericHub shall forward command dispatches and command responses between deployments. | Unit test |
-| GENHUB-006 | The GenericHub shall drop a message, without asserting, when `allocate` returns a buffer that is invalid or too small for it. | Unit test |
-| GENHUB-007 | The GenericHub shall return a valid but too-small buffer through `deallocate`, and shall return a `bufferIn` buffer through `bufferInReturn` when its message is dropped. | Unit test |
-| GENHUB-008 | The GenericHub shall respond `EXECUTION_ERROR` on the matching `cmdRespOut` port when it drops a `cmdDispIn` command. | Unit test |
 
 ## Example formations
 

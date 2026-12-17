@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "passed": 4,
-  "failed": 4,
+  "failed": 7,
   "skipped": 19,
   "checks": [
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -143,10 +143,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
-      "status": "pass",
+      "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "failures": [],
-      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     {
       "id": "I2",
@@ -154,7 +154,7 @@
       "category": "implementation",
       "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -251,6 +251,17 @@
       "detail": "no requirements found"
     },
     {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test results of this module (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
+    },
+    {
       "id": "U3",
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
@@ -258,17 +269,39 @@
       "status": "skip",
       "failures": [],
       "detail": "no unit-test sources found"
+    },
+    {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
+      "status": "fail",
+      "failures": [
+        "no CI job reported a leak check of this module's unit tests (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test coverage of this module (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
     }
   ],
   "checklist": {
     "rows": {
       "YES": 35,
-      "NO": 11,
+      "NO": 14,
       "N/A": 12,
       "REVIEW": 11,
-      "UNCHECKED": 4
+      "UNCHECKED": 1
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -650,7 +683,7 @@
       },
       {
         "id": "4.1",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
@@ -668,13 +701,13 @@
       },
       {
         "id": "4.4",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "4.5",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },

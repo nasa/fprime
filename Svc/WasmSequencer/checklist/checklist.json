@@ -2,13 +2,13 @@
   "schema_version": 2,
   "tool": {
     "name": "fprime-auto-checklist",
-    "version": "0.4.7"
+    "version": "0.5.0"
   },
   "checklist_version": "1.2.0",
   "module": "Svc/WasmSequencer",
   "component": "WasmSequencer",
   "project": "/home/runner/work/fprime/fprime",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "fingerprints": {
     "1": "1d71ddfb088c",
     "2": "e7048fd9f546",
@@ -24,11 +24,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "19 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
-        "event": "push",
+        "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -38,39 +38,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "19 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "push",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415769",
-        "workflow": "Ref"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "autocode",
-      "status": "pass",
-      "module": "Svc/WasmSequencer",
-      "detail": "19 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "autocode",
-      "status": "pass",
-      "module": "Svc/WasmSequencer",
-      "detail": "19 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930895298",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987198702",
         "workflow": "Ref"
       }
     },
@@ -80,25 +52,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "built with -Werror in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "push",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "build",
-      "status": "pass",
-      "module": "Svc/WasmSequencer",
-      "detail": "built with -Werror in build-fprime-automatic-native",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -108,11 +66,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
-        "event": "push",
+        "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -122,11 +80,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -136,25 +94,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "1 test(s) passed under AddressSanitizer with leak detection",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-      "source": {
-        "event": "push",
-        "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415638",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "leak",
-      "status": "pass",
-      "module": "Svc/WasmSequencer",
-      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930891375",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
         "workflow": "Framework"
       }
     },
@@ -164,11 +108,11 @@
       "status": "pass",
       "module": "Svc/WasmSequencer",
       "detail": "line coverage 96.63% (threshold 80.00%)",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "coverage-update",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930824032",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987142914",
         "workflow": "Coverage Update"
       },
       "percent": 96.63
@@ -177,11 +121,11 @@
       "schema": 1,
       "kind": "deployment",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
-        "event": "push",
+        "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930415769",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987198702",
         "workflow": "Ref"
       },
       "modules": [
@@ -229,62 +173,22 @@
     },
     {
       "schema": 1,
-      "kind": "deployment",
+      "kind": "dependencies",
       "status": "pass",
-      "sha": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "module": "Svc/WasmSequencer",
+      "detail": "0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/49930895298",
-        "workflow": "Ref"
-      },
-      "modules": [
-        "Drv/TcpClient",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PosixTime",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version",
-        "Svc/WasmSequencer",
-        "TestDeploymentsProject/Ref/DpDemo",
-        "TestDeploymentsProject/Ref/SignalGen",
-        "TestDeploymentsProject/Ref/TypeDemo"
-      ],
-      "deployment": "Ref",
-      "platform": "Linux"
+        "run_url": "https://github.com/nasa/fprime/actions/runs/49987195664",
+        "workflow": "Framework"
+      }
     }
   ],
   "summary": {
-    "YES": 51,
-    "NO": 17,
+    "YES": 52,
+    "NO": 16,
     "N/A": 5,
     "REVIEW": 0,
     "UNCHECKED": 0
@@ -378,7 +282,7 @@
       "notes": [
         "R8: requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: 'Not Implemented')"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -393,7 +297,7 @@
       "notes": [
         "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -408,7 +312,7 @@
       "notes": [
         "SDD pass (tier platinum)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -423,7 +327,7 @@
       "notes": [
         "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -438,7 +342,7 @@
       "notes": [
         "D7 pass (12 port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -453,7 +357,7 @@
       "notes": [
         "D10 pass (6 input port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -468,7 +372,7 @@
       "notes": [
         "D1 pass (6 input port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -483,7 +387,7 @@
       "notes": [
         "D2 pass (12 command(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -498,7 +402,7 @@
       "notes": [
         "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -513,7 +417,7 @@
       "notes": [
         "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -528,7 +432,7 @@
       "notes": [
         "D3 pass (51 action(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -543,7 +447,7 @@
       "notes": [
         "D8 pass (76 dictionary item(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -558,7 +462,7 @@
       "notes": [
         "D8 pass (76 dictionary item(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -573,7 +477,7 @@
       "notes": [
         "D4: no data product containers declared"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -589,7 +493,7 @@
         "R6 pass (12 port(s) traced against 27 requirement(s); 12 covered by companion/SDD evidence)",
         "D10 pass (6 input port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -605,7 +509,7 @@
       "notes": [
         "D7 pass (12 port(s) checked)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -620,7 +524,7 @@
       "notes": [
         "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -635,7 +539,7 @@
       "notes": [
         "D5: requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -648,38 +552,28 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)] (+1 more))"
+        "D6 pass (CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)] (+1 more))"
+        "D6 pass (CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)])"
       ]
     },
     {
       "id": "3.1",
       "section": "3",
       "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "I1: dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
-        "I1: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
-        "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
-        "I1: dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "I1: dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "I1: dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
+        "I1 pass (CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "I1: dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
-        "I1: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
-        "I1: dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
-        "I1: dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "I1: dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "I1: dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
+        "I1 pass (CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -688,13 +582,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -705,7 +599,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/loop-bounds` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709 This loop does not have a fixed bound."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -720,7 +614,7 @@
       "notes": [
         "`cpp/fprime/unthrottled-cyclic-event` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -736,7 +630,7 @@
         "`cpp/fprime/switch-default` 0 findings",
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -752,7 +646,7 @@
       "notes": [
         "`cpp/fprime/switch-case-fallthrough` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -767,7 +661,7 @@
       "notes": [
         "`cpp/fprime/global-mutable-variable` Svc/WasmSequencer/WasmSequencerHelpers.cpp:481 Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -782,7 +676,7 @@
       "notes": [
         "`cpp/fprime/public-data-member` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -797,7 +691,7 @@
       "notes": [
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -814,7 +708,7 @@
         "`cpp/fprime/float-loop-control` 0 findings",
         "`cpp/fprime/float-equality` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -832,7 +726,7 @@
         "`cpp/fprime/uninitialized-member` 0 findings",
         "`cpp/uninitialized-local` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -848,7 +742,7 @@
       "notes": [
         "I3: no data product containers declared"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "N/A",
       "tool_notes": [
@@ -863,7 +757,7 @@
       "notes": [
         "`cpp/fprime/command-response` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -878,7 +772,7 @@
       "notes": [
         "`cpp/fprime/validation-failure-return` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -893,7 +787,7 @@
       "notes": [
         "`cpp/fprime/internal-port-invoke` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -908,7 +802,7 @@
       "notes": [
         "`cpp/fprime/checking-parameter-values` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition)."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -929,7 +823,7 @@
         "`cpp/fprime/jpl-c/use-of-assertions-density` Svc/WasmSequencer/WasmSequencerHelpers.cpp:350 All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
         "... 2 more"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -950,7 +844,7 @@
       "notes": [
         "`cpp/fprime/assert-on-untrusted-input` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -965,7 +859,7 @@
       "notes": [
         "`cpp/fprime/no-float-in-isr` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -980,7 +874,7 @@
       "notes": [
         "`cpp/fprime/isr-complexity` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1010,7 +904,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-isr` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1040,7 +934,7 @@
       "notes": [
         "`cpp/fprime/no-blocking-in-sched-handler` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1055,7 +949,7 @@
       "notes": [
         "`cpp/fprime/no-file-access-in-critical` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1070,7 +964,7 @@
       "notes": [
         "`cpp/fprime/compound-statements` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1086,7 +980,7 @@
         "`cpp/fprime/division-guard` 0 findings",
         "`cpp/fprime/float-division-guard` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1103,7 +997,7 @@
         "`cpp/fprime/unchecked-array-index` Svc/WasmSequencer/WasmSequencerHelpers.cpp:443 Index n is not checked against the array bounds before this access.",
         "`cpp/fprime/checking-parameter-values` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition)."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1119,7 +1013,7 @@
       "notes": [
         "`cpp/fprime/no-function-decl-in-function` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1134,7 +1028,7 @@
       "notes": [
         "`cpp/fprime/for-header-flow-control` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1149,7 +1043,7 @@
       "notes": [
         "`cpp/fprime/signed-overflow` Svc/WasmSequencer/WasmSequencerHelpers.cpp:98 Signed long - may overflow; its operands are not range-checked beforehand."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1164,7 +1058,7 @@
       "notes": [
         "`cpp/fprime/jpl-c/checking-return-values` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1195,7 +1089,7 @@
         "`cpp/fprime/magic-numbers` 0 findings",
         "`cpp/fprime/define-constant` Svc/WasmSequencer/spacewasm_include/spacewasm.h:31 Numeric constant CustomSection_MAX_NAME_LENGTH is defined with #define; use a typed constant."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1211,7 +1105,7 @@
       "notes": [
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1224,13 +1118,13 @@
       "text": "Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)?",
       "status": "NO",
       "notes": [
-        "`cpp/fprime/jpl-c/basic-int-types` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:46 fuel uses the basic integral type unsigned long rather than a typedef with size and signedness."
+        "`cpp/fprime/jpl-c/basic-int-types` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:46 fuel uses the basic integral type unsigned long long rather than a typedef with size and signedness."
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
-        "`cpp/fprime/jpl-c/basic-int-types` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:46 fuel uses the basic integral type unsigned long rather than a typedef with size and signedness."
+        "`cpp/fprime/jpl-c/basic-int-types` Svc/WasmSequencer/WasmSequencerInterpreter.cpp:46 fuel uses the basic integral type unsigned long long rather than a typedef with size and signedness."
       ]
     },
     {
@@ -1247,7 +1141,7 @@
         "I4: Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
         "... 1 more"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1281,13 +1175,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -1299,7 +1193,7 @@
         "U3: unit-test dependency 'Fw/Port' (from #include \"Fw/Port/InputPortBase.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "U3: unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1328,13 +1222,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)])"
       ]
     },
     {
@@ -1343,13 +1237,13 @@
       "text": "Is there sufficient code coverage?",
       "status": "YES",
       "notes": [
-        "U5 pass (CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)])"
+        "U5 pass (CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U5 pass (CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)])"
+        "U5 pass (CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)])"
       ]
     },
     {
@@ -1361,7 +1255,7 @@
         "`cpp/fprime/incomplete-code` 0 findings",
         "`cpp/fprime/no-printf` 0 findings"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1375,13 +1269,13 @@
       "text": "Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets.",
       "status": "YES",
       "notes": [
-        "C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930895298)])"
+        "C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)])"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930895298)])"
+        "C1 pass (CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)])"
       ]
     },
     {
@@ -1393,7 +1287,7 @@
         "Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).",
         "C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
@@ -1412,7 +1306,7 @@
         "D9 pass (external references table: Standard -: [WebAssembly](https://webassembly.org/); Software library -: [spacewasm](https://github.com/nasa/spacewasm))",
         "SDD pass (tier platinum)"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
@@ -1428,13 +1322,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (135 check run(s))"
+        "C3 pass (83 check run(s))"
       ],
-      "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+      "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (135 check run(s))"
+        "C3 pass (83 check run(s))"
       ]
     }
   ],
@@ -1696,17 +1590,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
-      "status": "fail",
-      "failures": [
-        "dependency 'Fw/Com' (from #include \"Fw/Com/ComPacket.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Com)",
-        "dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/FifoQueue.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures)",
-        "dependency 'Fw/Prm' (from #include \"Fw/Prm/ParamValid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Prm)",
-        "dependency 'Fw/Time' (from #include \"Fw/Time/TimeConstants.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Time)",
-        "dependency 'Os' (from #include \"Os/File.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "dependency 'Svc/Seq' (from #include \"Svc/Seq/SeqCmdUid.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Seq)"
-      ],
-      "detail": "7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "module": "Svc/WasmSequencer",
+      "failures": [],
+      "detail": "CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     "I3": {
       "id": "I3",
@@ -1727,7 +1614,7 @@
         "unit-test dependency 'Fw/Port' (from #include \"Fw/Port/InputPortBase.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)",
         "unit-test dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "2 dependency module(s) checked"
+      "detail": "2 dependency module(s) checked; no build cache"
     },
     "C2": {
       "id": "C2",
@@ -1746,7 +1633,7 @@
       "category": "design",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)] (+1 more)",
+      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)]",
       "status": "pass"
     },
     "I4": {
@@ -1772,7 +1659,7 @@
       "category": "implementation",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "U5": {
@@ -1781,7 +1668,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]",
+      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]",
       "status": "pass"
     },
     "U4": {
@@ -1790,7 +1677,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "C1": {
@@ -1799,7 +1686,7 @@
       "category": "close-out",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930895298)]",
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)]",
       "status": "pass"
     },
     "U1": {
@@ -1808,7 +1695,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     "C3": {
@@ -1818,7 +1705,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     "SDD": {
       "id": "SDD",
@@ -1889,7 +1776,8 @@
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 98,
           "message": "Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         }
       ],
       "cpp/fprime/define-constant": [
@@ -1898,7 +1786,8 @@
           "file": "Svc/WasmSequencer/spacewasm_include/spacewasm.h",
           "line": 31,
           "message": "Numeric constant CustomSection_MAX_NAME_LENGTH is defined with #define; use a typed constant.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         }
       ],
       "cpp/fprime/global-mutable-variable": [
@@ -1907,7 +1796,8 @@
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 481,
           "message": "Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         }
       ],
       "cpp/fprime/jpl-c/basic-int-types": [
@@ -1915,8 +1805,9 @@
           "rule": "cpp/fprime/jpl-c/basic-int-types",
           "file": "Svc/WasmSequencer/WasmSequencerInterpreter.cpp",
           "line": 46,
-          "message": "fuel uses the basic integral type unsigned long rather than a typedef with size and signedness.",
-          "reason": null
+          "message": "fuel uses the basic integral type unsigned long long rather than a typedef with size and signedness.",
+          "reason": null,
+          "severity": "low"
         }
       ],
       "cpp/fprime/jpl-c/loop-bounds": [
@@ -1925,7 +1816,8 @@
           "file": "Svc/WasmSequencer/WasmSequencerInterpreter.cpp",
           "line": 709,
           "message": "This loop does not have a fixed bound.",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         }
       ],
       "cpp/fprime/jpl-c/no-boolean-side-effects": [
@@ -1934,14 +1826,16 @@
           "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
           "line": 337,
           "message": "This Boolean expression is not side-effect free.",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         },
         {
           "rule": "cpp/fprime/jpl-c/no-boolean-side-effects",
           "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
           "line": 375,
           "message": "This Boolean expression is not side-effect free.",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         }
       ],
       "cpp/fprime/jpl-c/non-const-function-pointer": [
@@ -1950,7 +1844,8 @@
           "file": "Svc/WasmSequencer/WasmSequencerHost.cpp",
           "line": 91,
           "message": "This call does not go through a const function pointer.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         }
       ],
       "cpp/fprime/jpl-c/use-of-assertions-density": [
@@ -1959,56 +1854,64 @@
           "file": "Svc/WasmSequencer/WasmSequencer.cpp",
           "line": 164,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
           "line": 292,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
           "line": 373,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerController.cpp",
           "line": 548,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 66,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 350,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 407,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         },
         {
           "rule": "cpp/fprime/jpl-c/use-of-assertions-density",
           "file": "Svc/WasmSequencer/WasmSequencerInterpreter.cpp",
           "line": 415,
           "message": "All functions of more than 10 lines should have at least one assertion, unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event.",
-          "reason": null
+          "reason": null,
+          "severity": "low"
         }
       ],
       "cpp/fprime/signed-overflow": [
@@ -2017,7 +1920,8 @@
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 98,
           "message": "Signed long - may overflow; its operands are not range-checked beforehand.",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         }
       ],
       "cpp/fprime/unchecked-array-index": [
@@ -2026,7 +1930,8 @@
           "file": "Svc/WasmSequencer/WasmSequencerHelpers.cpp",
           "line": 443,
           "message": "Index n is not checked against the array bounds before this access.",
-          "reason": null
+          "reason": null,
+          "severity": "medium"
         }
       ],
       "cpp/fprime/unthrottled-cyclic-event": [],

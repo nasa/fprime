@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-  "passed": 4,
-  "failed": 6,
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
+  "passed": 5,
+  "failed": 8,
   "skipped": 17,
   "checks": [
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -145,13 +145,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts",
-      "status": "fail",
-      "failures": [
-        "dependency 'Os' (from #include \"Os/FileSystem.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)",
-        "dependency 'Svc/BufferManager' (from #include \"Svc/BufferManager/BufferManager.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_BufferManager)"
-      ],
-      "detail": "2 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "module": "Svc/Subtopologies/DataProducts",
+      "failures": [],
+      "detail": "CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     {
       "id": "I2",
@@ -273,6 +270,17 @@
       "detail": "12 requirement(s) checked"
     },
     {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Svc/Subtopologies/DataProducts",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test results of this module (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
+    },
+    {
       "id": "U3",
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
@@ -280,17 +288,39 @@
       "status": "skip",
       "failures": [],
       "detail": "no unit-test sources found"
+    },
+    {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Svc/Subtopologies/DataProducts",
+      "status": "fail",
+      "failures": [
+        "no CI job reported a leak check of this module's unit tests (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Svc/Subtopologies/DataProducts",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test coverage of this module (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 7,
-      "NO": 7,
+      "YES": 8,
+      "NO": 9,
       "N/A": 12,
       "REVIEW": 11,
-      "UNCHECKED": 36
+      "UNCHECKED": 33
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -444,7 +474,7 @@
       },
       {
         "id": "3.1",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -672,7 +702,7 @@
       },
       {
         "id": "4.1",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
@@ -690,13 +720,13 @@
       },
       {
         "id": "4.4",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "4.5",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },

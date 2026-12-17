@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "passed": 18,
   "failed": 4,
   "skipped": 8,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/49930835808)] (+18 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/49987151792)]; deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/49987161713)] (+17 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49930831848)]; deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49930847126)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49930854916)] (+2 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/49987148962)]; deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49987161713)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/49987167820)] (+2 more)",
       "status": "pass"
     },
     {
@@ -32,7 +32,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FrameAccumulator",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -94,7 +94,7 @@
       "category": "design",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)] (+1 more)",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)]",
       "status": "pass"
     },
     {
@@ -137,13 +137,12 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Svc/FrameAccumulator",
-      "status": "fail",
+      "module": "Svc/FrameAccumulator",
       "failures": [
-        "dependency 'Fw/Buffer' (from #include \"Fw/Buffer/Buffer.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Buffer)",
-        "dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils)"
+        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]"
       ],
-      "detail": "4 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "detail": "",
+      "status": "fail"
     },
     {
       "id": "I2",
@@ -151,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)] (+1 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -259,7 +258,7 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -271,7 +270,7 @@
       "failures": [
         "unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS)"
       ],
-      "detail": "4 dependency module(s) checked"
+      "detail": "4 dependency module(s) checked; no build cache"
     },
     {
       "id": "U4",
@@ -279,7 +278,7 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -288,7 +287,7 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]",
+      "detail": "CI: line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]",
       "status": "pass"
     }
   ],
@@ -300,7 +299,7 @@
       "REVIEW": 0,
       "UNCHECKED": 0
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",

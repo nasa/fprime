@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "passed": 8,
-  "failed": 2,
+  "failed": 3,
   "skipped": 19,
   "checks": [
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Prm",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Fw/Prm",
       "failures": [],
-      "detail": "CI: 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49930415769)]; 3 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/49930871881)] (+2 more)",
+      "detail": "CI: 3 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/49987180254)]; 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]; 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/49987198702)]",
       "status": "pass"
     },
     {
@@ -142,10 +142,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Fw/Prm",
-      "status": "pass",
+      "module": "Fw/Prm",
       "failures": [],
-      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     {
       "id": "I2",
@@ -252,7 +252,7 @@
       "category": "unit-testing",
       "module": "Fw/Prm",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -262,7 +262,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Prm",
       "status": "pass",
       "failures": [],
-      "detail": "0 dependency module(s) checked"
+      "detail": "0 dependency module(s) checked; no build cache"
     },
     {
       "id": "U4",
@@ -270,19 +270,30 @@
       "category": "unit-testing",
       "module": "Fw/Prm",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Fw/Prm",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test coverage of this module"
+      ],
+      "detail": ""
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 12,
-      "NO": 5,
+      "YES": 43,
+      "NO": 6,
       "N/A": 11,
       "REVIEW": 11,
-      "UNCHECKED": 34
+      "UNCHECKED": 2
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -448,55 +459,55 @@
       },
       {
         "id": "3.3",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.4",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.5",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.6",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.7",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.8",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.9",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.10",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.11",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -508,49 +519,49 @@
       },
       {
         "id": "3.13",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.14",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.15",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.16",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.17",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.18",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.19",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.20",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -562,7 +573,7 @@
       },
       {
         "id": "3.22",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -574,55 +585,55 @@
       },
       {
         "id": "3.24",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.25",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.26",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.27",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.28",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.29",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.30",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.31",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.32",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -634,19 +645,19 @@
       },
       {
         "id": "3.34",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.35",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "3.36",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -688,13 +699,13 @@
       },
       {
         "id": "4.5",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "5.1",
-        "status": "UNCHECKED",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },

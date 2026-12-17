@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
   "passed": 3,
-  "failed": 3,
+  "failed": 6,
   "skipped": 21,
   "checks": [
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket/GTest",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -146,7 +146,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket/GTest",
       "status": "pass",
       "failures": [],
-      "detail": "2 dependency module(s) checked"
+      "detail": "2 dependency module(s) checked; no build cache"
     },
     {
       "id": "I2",
@@ -248,6 +248,17 @@
       "detail": "no requirements found"
     },
     {
+      "id": "U1",
+      "name": "Unit-test results published",
+      "category": "unit-testing",
+      "module": "Fw/FilePacket/GTest",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test results of this module (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
+    },
+    {
       "id": "U3",
       "name": "Unit-test dependencies in CMakeLists",
       "category": "unit-testing",
@@ -255,17 +266,39 @@
       "status": "skip",
       "failures": [],
       "detail": "no unit-test sources found"
+    },
+    {
+      "id": "U4",
+      "name": "Unit tests pass a memory leak check",
+      "category": "unit-testing",
+      "module": "Fw/FilePacket/GTest",
+      "status": "fail",
+      "failures": [
+        "no CI job reported a leak check of this module's unit tests (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
+    },
+    {
+      "id": "U5",
+      "name": "Sufficient code coverage",
+      "category": "unit-testing",
+      "module": "Fw/FilePacket/GTest",
+      "status": "fail",
+      "failures": [
+        "no CI job reported unit-test coverage of this module (it has C++ sources and no unit tests)"
+      ],
+      "detail": ""
     }
   ],
   "checklist": {
     "rows": {
       "YES": 4,
-      "NO": 9,
+      "NO": 12,
       "N/A": 8,
       "REVIEW": 11,
-      "UNCHECKED": 41
+      "UNCHECKED": 38
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -647,7 +680,7 @@
       },
       {
         "id": "4.1",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
@@ -665,13 +698,13 @@
       },
       {
         "id": "4.4",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },
       {
         "id": "4.5",
-        "status": "UNCHECKED",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       },

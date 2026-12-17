@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T23:57:09Z",
+  "generated_at": "2026-12-17T06:12:49Z",
   "ref": "devel",
-  "commit": "61c5fc2333dec7e8e45e1ba13ced36d9b4291440",
-  "passed": 7,
-  "failed": 7,
+  "commit": "85508948fe9a7763b9dabfde9aa472d6f7ad2ac1",
+  "passed": 8,
+  "failed": 6,
   "skipped": 16,
   "checks": [
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Os/Generic",
       "status": "pass",
       "failures": [],
-      "detail": "135 check run(s)"
+      "detail": "83 check run(s)"
     },
     {
       "id": "D1",
@@ -179,12 +179,10 @@
       "id": "I1",
       "name": "Source dependencies listed in CMakeLists",
       "category": "implementation",
-      "module": "/home/runner/work/fprime/fprime/Os/Generic",
-      "status": "fail",
-      "failures": [
-        "dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger)"
-      ],
-      "detail": "3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies"
+      "module": "Os/Generic",
+      "failures": [],
+      "detail": "CI: 2 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
+      "status": "pass"
     },
     {
       "id": "I2",
@@ -192,7 +190,7 @@
       "category": "implementation",
       "module": "Os/Generic",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930415638)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -211,10 +209,10 @@
       "module": "/home/runner/work/fprime/fprime/Os/Generic",
       "status": "fail",
       "failures": [
-        "Os/Generic/Types/AtomicQueue.cpp:172: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
-        "Os/Generic/Types/AtomicQueue.cpp:181: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
-        "Os/Generic/Types/AtomicQueue.cpp:275: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
-        "Os/Generic/Types/AtomicQueue.cpp:339: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand."
+        "Os/Generic/Types/AtomicQueue.cpp:172: [medium] cpp/fprime/signed-overflow: Signed long long - may overflow; its operands are not range-checked beforehand.",
+        "Os/Generic/Types/AtomicQueue.cpp:181: [medium] cpp/fprime/signed-overflow: Signed long long - may overflow; its operands are not range-checked beforehand.",
+        "Os/Generic/Types/AtomicQueue.cpp:275: [medium] cpp/fprime/signed-overflow: Signed long long - may overflow; its operands are not range-checked beforehand.",
+        "Os/Generic/Types/AtomicQueue.cpp:339: [medium] cpp/fprime/signed-overflow: Signed long long - may overflow; its operands are not range-checked beforehand."
       ],
       "detail": "11 finding(s) in module; threshold medium"
     },
@@ -333,7 +331,7 @@
       "category": "unit-testing",
       "module": "Os/Generic",
       "failures": [],
-      "detail": "CI: 4 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 4 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 4 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]; 4 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -343,7 +341,7 @@
       "module": "/home/runner/work/fprime/fprime/Os/Generic",
       "status": "pass",
       "failures": [],
-      "detail": "5 dependency module(s) checked"
+      "detail": "4 dependency module(s) checked; no build cache"
     },
     {
       "id": "U4",
@@ -351,7 +349,7 @@
       "category": "unit-testing",
       "module": "Os/Generic",
       "failures": [],
-      "detail": "CI: 4 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930415638)]; 4 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49930891375)]",
+      "detail": "CI: 4 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/49987195664)]",
       "status": "pass"
     },
     {
@@ -360,19 +358,19 @@
       "category": "unit-testing",
       "module": "Os/Generic",
       "failures": [],
-      "detail": "CI: line coverage 90.39% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49930824032)]",
+      "detail": "CI: line coverage 90.39% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/49987142914)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 37,
-      "NO": 12,
+      "YES": 38,
+      "NO": 11,
       "N/A": 7,
       "REVIEW": 11,
       "UNCHECKED": 6
     },
-    "tool_version": "0.4.7",
+    "tool_version": "0.5.0",
     "items": [
       {
         "id": "1.1",
@@ -526,7 +524,7 @@
       },
       {
         "id": "3.1",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
