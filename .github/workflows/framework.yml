@@ -4,7 +4,8 @@ name: "Framework"
 
 on:
   push:
-    branches: [ devel, release/** ]
+    # devel is built by the Nightly (nightly.yml), not on each merge
+    branches: [ release/** ]
   pull_request:
     branches: [ devel, release/** ]
     paths-ignore:
@@ -76,6 +77,15 @@ jobs:
           kind: build
           status: ${{ steps.build.outcome }}
           build-cache: build-fprime-automatic-native
+      # The checklist rules over what only macOS builds (Os/Darwin) and what it builds differently;
+      # the checklists take the findings of this scan and of the Linux one (Quality) together
+      - name: "Checklist scan (clang-tidy, macOS)"
+        if: runner.os == 'macOS' && steps.build.outcome == 'success'
+        uses: nasa/fprime-actions/clang-tidy-scan@devel
+        with:
+          artifact-name: checklist-scan-macos
+          # Alerts are posted from the Linux scan
+          upload: "false"
 
   unit-tests:
     name: "UTs [${{ matrix.runner }}]"
@@ -89,6 +99,9 @@ jobs:
             jobs: "4"
     timeout-minutes: 30
     runs-on: ${{ github.event.inputs.runner || matrix.runner }}
+    env:
+      # The checklist evidence step reads the unit-test dependencies (4.2) from the compile commands
+      CMAKE_EXPORT_COMPILE_COMMANDS: "ON"
     steps:
       - name: "Checkout F' Repository"
         uses: actions/checkout@v4
@@ -105,9 +118,10 @@ jobs:
         with:
           jobs: ${{ github.event.inputs.jobs || matrix.jobs }}
           junit-output: ${{ runner.temp }}/unit-tests.xml
-      # Checklist 4.1 (unit tests run) and 4.4 (leak check: the Linux run is under AddressSanitizer)
+      # Checklist 4.1 (unit tests run, on both platforms: Os/Darwin's only run on macOS) and
+      # 4.4 (leak check: only the Linux run, under AddressSanitizer, is evidence of it)
       - name: "Checklist evidence (unit tests)"
-        if: always() && runner.os == 'Linux'
+        if: always()
         uses: nasa/fprime-actions/checklist-evidence@devel
         with:
           kind: unit-tests

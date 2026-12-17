@@ -201,4 +201,4 @@ Known violations, simplifications and assumptions relative to CCSDS 132.0-B-3 an
 
 Unit tests are in [`test/ut`](../test/ut).
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ComAggregator/checks/index.html)

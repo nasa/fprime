@@ -200,4 +200,4 @@ Unit tests are in [`test/ut`](../test/ut).
 | 10/14/26 | Added `schedIn` scheduled port for periodic version re-emission without events |
 | 11/09/26 | Raised the custom version slot maximum from 10 to 32 (`CustomVersion11`-`CustomVersion32`) |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html)

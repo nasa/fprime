@@ -4,7 +4,7 @@ description: >-
   C++ implementation phase of F Prime component development. Guides
   the agent through implementing handler functions generated from the
   FPP model. Must follow fprime-cpp-design rules (CPP-1 through
-  CPP-37). Trigger when the FPP model is confirmed and the next step
+  CPP-39). Trigger when the FPP model is confirmed and the next step
   is to write the C++ implementation. Keywords: F Prime, C++,
   implementation, handler, component, flight software, autocoded.
 ---
@@ -37,7 +37,7 @@ for naming and code style.
 
 The FPP model must be confirmed (see
 `fprime-component-design-fpp`) and C++ design rules
-(`fprime-cpp-design`, CPP-1 through CPP-37) are mandatory.
+(`fprime-cpp-design`, CPP-1 through CPP-39) are mandatory.
 The confirmed requirements and FPP model should provide all the
 information needed for implementation.
 
@@ -91,6 +91,9 @@ Key rules to follow during implementation:
 - **One event emission per call site** (CPP-36) — never emit the
   same event with the same argument set from two places; use a
   distinct event or a site-identifying argument.
+- **Serialization** — write and read stored or transferred data with
+  the generated serializers of the FPP types and
+  `Fw::SerializeBufferBase` (CPP-38, CPP-39)
 - **Mark copy/move as deleted** for components (CPP-17)
 
 ### Step 3 — Build and Fix Errors
@@ -107,7 +110,7 @@ Iterate until compilation succeeds. Common issues:
 ### Step 4 — Review Against C++ Design Rules
 
 Before considering implementation complete, verify compliance with
-`fprime-cpp-design` (CPP-1 through CPP-37).
+`fprime-cpp-design` (CPP-1 through CPP-39).
 
 ---
 
@@ -119,6 +122,8 @@ Before considering implementation complete, verify compliance with
   (CPP-37)
 - The same event emitted from several sites with indistinguishable
   arguments (CPP-36)
+- Byte-shift or `memcpy` field packing, or a local endianness helper
+  (CPP-38)
 - Using `new`/`delete` in handler code
 - Using `std::string`, `std::vector`, or other STL containers
 - Leaving member variables uninitialized

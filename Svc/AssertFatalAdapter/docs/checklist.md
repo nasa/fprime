@@ -6,7 +6,9 @@
 **Review Date:** 2026-12-14  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/AssertFatalAdapter` at `d9a99225831d`. 🟢 YES 55, 🟠 NO 1, ⚪ N/A 14, 🔵 REVIEW 0, ⚫ UNCHECKED 3._
+_Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/AssertFatalAdapter` at `d9a99225831d`. 🟢 YES 4, 🟠 NO 1, ⚪ N/A 6, 🔵 REVIEW 0, ⚫ UNCHECKED 62._
+
+_This file records reviewer decisions only. Rows a tool decides are filled in by CI every night: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html)._
 _Section fingerprints (inputs each section judges): 1=d0afb69e9f9e 2=39cc315d508d 3=1d25bb343005 4=593cdc2c59c9 5=026a9442bcdb_
 _Stage: **closeout** (close-out); sections due: 1, 2, 3, 4, 5_
 
@@ -41,93 +43,93 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | ⚪ N/A @d9a99225831d by review | Memory requirements are not required for this core F Prime component (RAM-heavy components are tracked in lestarch-autobot/fprime#511, this one is not listed); the component holds only a counter and a hook pointer. |
 | 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @d9a99225831d by review | No hardware port or driver in AssertFatalAdapter.fpp; the component has only the Log, LogText and Time ports (sdd.md:43-45). |
 | 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | ⚪ N/A @d9a99225831d by review | Runtime-performance requirements are not required for this core F Prime component (timing-heavy components are tracked in lestarch-autobot/fprime#511, this one is not listed); the current SDD states none. |
-| 1.7 | Does every requirement specify a verification method? | 🟢 YES @d9a99225831d | R8 pass (7 requirement(s) checked) |
-| 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | 🟢 YES @d9a99225831d | D9 pass (external references table: None (declared)) |
+| 1.7 | Does every requirement specify a verification method? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 
 ## 2. Design
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 2.1 | Is the high level component functionality documented/described in the SDD? | 🟢 YES @d9a99225831d | SDD pass (tier platinum) |
-| 2.2 | Is the component block diagram documented in the SDD and consistent with the FPP model? | 🟢 YES @d9a99225831d | D9 pass (external references table: None (declared)) |
-| 2.3 | Is the component port table documented in the SDD and consistent with the FPP model? | ⚪ N/A @d9a99225831d | D7: no typed ports in FPP model |
-| 2.4 | Are the component input port behaviors described in the SDD? | ⚪ N/A @d9a99225831d | D10: no typed input ports in FPP model |
-| 2.5 | Are the component input port handlers defined? | ⚪ N/A @d9a99225831d | D1: no typed input ports declared |
-| 2.6 | Are the component command handlers defined? | ⚪ N/A @d9a99225831d | D2: no commands declared |
-| 2.7 | Are the component sequence diagrams documented? | 🟢 YES @d9a99225831d | D9 pass (external references table: None (declared)) |
-| 2.8 | Are component state machines and use-cases described in the SDD? | 🟢 YES @d9a99225831d | D9 pass (external references table: None (declared)) |
-| 2.9 | Are the state machine actions defined? | ⚪ N/A @d9a99225831d | D3: no state machines declared |
-| 2.10 | Are component commands, telemetry, events and parameters documented in the SDD (and consistent with the FPP model)? | 🟢 YES @d9a99225831d | D8 pass (8 dictionary item(s) checked) |
-| 2.11 | Are component data products documented and consistent with the FPP model? | 🟢 YES @d9a99225831d | D8 pass (8 dictionary item(s) checked) |
-| 2.12 | Are all data product containers assigned a default priority? | ⚪ N/A @d9a99225831d | D4: no data product containers declared |
-| 2.13 | Does each component port in the FPP model have a known/planned use-case? | ⚫ UNCHECKED @d9a99225831d | R6 not run: no ports declared in the FPP model<br>D10: no typed input ports in FPP model |
-| 2.14 | Are port directions and types as expected? | ⚪ N/A @d9a99225831d | D7: no typed ports in FPP model |
-| 2.15 | Is the component type as expected (passive, queued or active)? | 🟢 YES @d9a99225831d | D9 pass (external references table: None (declared)) |
-| 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟢 YES @d9a99225831d | D5 pass (7 requirement(s) checked) |
-| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @d9a99225831d | D6 pass (2 FPP file(s) checked) |
+| 2.1 | Is the high level component functionality documented/described in the SDD? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.2 | Is the component block diagram documented in the SDD and consistent with the FPP model? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.3 | Is the component port table documented in the SDD and consistent with the FPP model? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.4 | Are the component input port behaviors described in the SDD? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.5 | Are the component input port handlers defined? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.6 | Are the component command handlers defined? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.7 | Are the component sequence diagrams documented? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.8 | Are component state machines and use-cases described in the SDD? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.9 | Are the state machine actions defined? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.10 | Are component commands, telemetry, events and parameters documented in the SDD (and consistent with the FPP model)? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.11 | Are component data products documented and consistent with the FPP model? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.12 | Are all data product containers assigned a default priority? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.13 | Does each component port in the FPP model have a known/planned use-case? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.14 | Are port directions and types as expected? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.15 | Is the component type as expected (passive, queued or active)? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.16 | Are all the component requirements mapped to design description and/or artifacts? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 2.17 | Does the component FPP compile and generate auto-code? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 
 ## 3. Implementation
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @d9a99225831d | I1 pass (0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies) |
-| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @d9a99225831d | I2 pass (1 target(s) built) |
-| 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @d9a99225831d | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
-| 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @d9a99225831d | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
-| 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @d9a99225831d | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
-| 3.6 | Verify all non-empty case statements that fall through to the following case statement are explicitly commented as such | 🟢 YES @d9a99225831d | `cpp/fprime/switch-case-fallthrough` 0 findings |
-| 3.7 | Are all variables locally defined unless global or specific visibility is required? | 🟢 YES @d9a99225831d | `cpp/fprime/global-mutable-variable` 0 findings |
-| 3.8 | Are all class members defined appropriately using private, public and protected keywords? | 🟢 YES @d9a99225831d | `cpp/fprime/public-data-member` 0 findings |
-| 3.9 | Verify that no floating point expressions are tested for equality/inequality | 🟢 YES @d9a99225831d | `cpp/fprime/float-equality` 0 findings |
-| 3.10 | Is the precision of floating point numbers sufficient to ensure accuracy and floating-point equivalence is evaluated with margin (i.e. safe floating-point usage), and is not used in a loop control? | 🟢 YES @d9a99225831d | `cpp/fprime/float-narrowing` 0 findings<br>`cpp/fprime/float-loop-control` 0 findings<br>`cpp/fprime/float-equality` 0 findings |
-| 3.11 | Are all variables initialized before use? | 🟢 YES @d9a99225831d | `cpp/fprime/uninitialized-member` 0 findings<br>`cpp/uninitialized-local` 0 findings |
-| 3.12 | Are the priorities of all data products produced by the component configurable via command(s) or parameter(s)? | ⚪ N/A @d9a99225831d | I3: no data product containers declared |
-| 3.13 | Are all commands acknowledged with success/failure? | 🟢 YES @d9a99225831d | `cpp/fprime/command-response` 0 findings |
-| 3.14 | Do all validation failure cases for port and command handlers include a return statement to avoid unintended code execution beyond validation failures? | 🟢 YES @d9a99225831d | `cpp/fprime/validation-failure-return` 0 findings |
-| 3.15 | Are all internal port interfaces invoked via the auto-coded internal port invoke() function? | 🟢 YES @d9a99225831d | `cpp/fprime/internal-port-invoke` 0 findings |
-| 3.16 | All pointer arguments to functions are checked to be not nullptr using FW_ASSERT | 🟢 YES @d9a99225831d | `cpp/fprime/checking-parameter-values` 0 findings |
-| 3.17 | Assumptions on software state are validated using FW_ASSERT. | 🟢 YES @d9a99225831d | `cpp/fprime/jpl-c/use-of-assertions-density` 0 findings |
-| 3.18 | Assertions shall not be used to validate state that could be dependent on hardware or user input. | 🟢 YES @d9a99225831d | `cpp/fprime/assert-on-untrusted-input` 0 findings |
-| 3.19 | Verify all ISR code is free of floating point operations | 🟢 YES @d9a99225831d | `cpp/fprime/no-float-in-isr` 0 findings |
-| 3.20 | Has the ISR code been optimized to minimize length/execution time? | 🟢 YES @d9a99225831d | `cpp/fprime/isr-complexity` 0 findings |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.2 | Does the component compile without warnings for all required targets? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.3 | Are all loops properly terminated/bounded? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.5 | Do all switch statements have a break after each case and terminate with a default case? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.6 | Verify all non-empty case statements that fall through to the following case statement are explicitly commented as such | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.7 | Are all variables locally defined unless global or specific visibility is required? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.8 | Are all class members defined appropriately using private, public and protected keywords? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.9 | Verify that no floating point expressions are tested for equality/inequality | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.10 | Is the precision of floating point numbers sufficient to ensure accuracy and floating-point equivalence is evaluated with margin (i.e. safe floating-point usage), and is not used in a loop control? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.11 | Are all variables initialized before use? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.12 | Are the priorities of all data products produced by the component configurable via command(s) or parameter(s)? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.13 | Are all commands acknowledged with success/failure? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.14 | Do all validation failure cases for port and command handlers include a return statement to avoid unintended code execution beyond validation failures? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.15 | Are all internal port interfaces invoked via the auto-coded internal port invoke() function? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.16 | All pointer arguments to functions are checked to be not nullptr using FW_ASSERT | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.17 | Assumptions on software state are validated using FW_ASSERT. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.18 | Assertions shall not be used to validate state that could be dependent on hardware or user input. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.19 | Verify all ISR code is free of floating point operations | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.20 | Has the ISR code been optimized to minimize length/execution time? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 | 3.21 | Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger. | ⚪ N/A @d9a99225831d by review | No ISR-named function and no interrupt enable in AssertFatalAdapterComponentImpl.cpp/.hpp. |
-| 3.22 | Verify there are no blocking operations in ISRs | 🟢 YES @d9a99225831d | `cpp/fprime/no-blocking-in-isr` 0 findings |
+| 3.22 | Verify there are no blocking operations in ISRs | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 | 3.23 | Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed. | ⚪ N/A @d9a99225831d by review | The constructor (AssertFatalAdapterComponentImpl.cpp:43-51) registers the assert hook and zeroes m_assertCount; no interrupt enable or mask operation exists. |
-| 3.24 | Are RateGroup schedule calls non-blocking? | 🟢 YES @d9a99225831d | `cpp/fprime/no-blocking-in-sched-handler` 0 findings |
-| 3.25 | Verify no synchronous file access is done within a critical region (e.g. SchedIn) | 🟢 YES @d9a99225831d | `cpp/fprime/no-file-access-in-critical` 0 findings |
-| 3.26 | Verify that all loops and if/else statements are compound statements (i.e. always use brackets {}) | 🟢 YES @d9a99225831d | `cpp/fprime/compound-statements` 0 findings |
-| 3.27 | Verify that all divisions first check for small numbers (including zero) | 🟢 YES @d9a99225831d | `cpp/fprime/division-guard` 0 findings<br>`cpp/fprime/float-division-guard` 0 findings |
-| 3.28 | Verify all array accesses are checked to be within array index bounds | 🟢 YES @d9a99225831d | `cpp/fprime/unchecked-array-index` 0 findings<br>`cpp/fprime/checking-parameter-values` 0 findings |
-| 3.29 | Verify there are no function declarations within a function. | 🟢 YES @d9a99225831d | `cpp/fprime/no-function-decl-in-function` 0 findings |
-| 3.30 | Verify that the three expressions in all for statements only concern flow control | 🟢 YES @d9a99225831d | `cpp/fprime/for-header-flow-control` 0 findings |
-| 3.31 | Verify that there are no dependencies on signed integer overflow behavior | 🟢 YES @d9a99225831d | `cpp/fprime/signed-overflow` 0 findings |
-| 3.32 | Verify return values are used or voided otherwise. | 🟢 YES @d9a99225831d | `cpp/fprime/jpl-c/checking-return-values` 0 findings |
+| 3.24 | Are RateGroup schedule calls non-blocking? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.25 | Verify no synchronous file access is done within a critical region (e.g. SchedIn) | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.26 | Verify that all loops and if/else statements are compound statements (i.e. always use brackets {}) | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.27 | Verify that all divisions first check for small numbers (including zero) | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.28 | Verify all array accesses are checked to be within array index bounds | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.29 | Verify there are no function declarations within a function. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.30 | Verify that the three expressions in all for statements only concern flow control | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.31 | Verify that there are no dependencies on signed integer overflow behavior | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.32 | Verify return values are used or voided otherwise. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 | 3.33 | Verify units are incorporated into variable name, where applicable | ⚪ N/A @d9a99225831d by review | No variable or event argument carries a physical quantity; lineNo, numArgs and the assert arguments are plain numbers and outputSize is a character count. |
-| 3.34 | Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant. | 🟢 YES @d9a99225831d | `cpp/fprime/magic-numbers` 0 findings<br>`cpp/fprime/define-constant` 0 findings |
-| 3.35 | Verify no use of printf | 🟢 YES @d9a99225831d | `cpp/fprime/no-printf` 0 findings |
-| 3.36 | Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)? | 🟢 YES @d9a99225831d | `cpp/fprime/jpl-c/basic-int-types` 0 findings |
-| 3.37 | Does the component pass static analysis? | 🟢 YES @d9a99225831d | I4 pass (1 finding(s) in module; threshold medium) |
+| 3.34 | Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.35 | Verify no use of printf | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.36 | Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 3.37 | Does the component pass static analysis? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 | 3.38 | Does the implementation address all component requirements and remains consistent with the documented design? | 🟢 YES @d9a99225831d by review |  |
 
 ## 4. Unit Testing
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 4.1 | Have all test output/results been published? | ⚫ UNCHECKED @d9a99225831d | U1 not run: not done yet: no published unit-test artifacts given (--artifacts-dir) |
-| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @d9a99225831d | U3 pass (0 dependency module(s) checked) |
+| 4.1 | Have all test output/results been published? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 | 4.3 | Have input data ranges been tested for boundary conditions? | 🟠 NO @d9a99225831d by review | File path length: exact and longer in Nominal.FilePathTruncation (test/ut/AssertFatalAdapterTester.cpp:173, :202); numArgs: 6 and 10 in Nominal.NominalInit (:131, :146); untested: FW_ASSERT_COUNT_MAX bound on asserts in progress (AssertFatalAdapterComponentImpl.cpp:118, requirement AF-007) has neither limit nor past test. testAsserts read, testTruncation partially read. |
-| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @d9a99225831d | U4 pass (1 unit test executable(s) rebuilt and run directly, clean under LeakSanitizer: Svc_AssertFatalAdapter_ut_exe) |
-| 4.5 | Is there sufficient code coverage? | 🟢 YES @d9a99225831d | U5 pass (line coverage 93.10% (threshold 80.00%)) |
+| 4.4 | Do the unit tests pass a memory leak check? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 4.5 | Is there sufficient code coverage? | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 
 ## 5. Close-Out
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 5.1 | Verify no TBDs, TODOs or printfs in the code (no incomplete code). | 🟢 YES @d9a99225831d | `cpp/fprime/incomplete-code` 0 findings<br>`cpp/fprime/no-printf` 0 findings |
-| 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @d9a99225831d | C1 pass (instance CdhCore.fatalAdapter through CdhCore.Subtopology in deployment Ref, built by nasa/fprime workflow ref.yml (+6 more); not built by this run)<br>Override dropped: a reviewer had overridden this row to YES at 8b0bab515a37; the component changed since then, so the tool's verdict stands. Override again if it still applies. |
-| 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @d9a99225831d | C2 pass (instance CdhCore.fatalAdapter through CdhCore.Subtopology in deployment LedBlinker of fprime-community/fprime-workshop-led-blinker, built by nasa/fprime workflow ext-aarch64-linux-led-blinker.yml, ext-raspberry-led-blinker.yml and run on hardware (aarch64 Linux and Raspberry Pi))<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
-| 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @d9a99225831d | D7: no typed ports in FPP model<br>D8 pass (8 dictionary item(s) checked)<br>D9 pass (external references table: None (declared))<br>SDD pass (tier platinum) |
-| 5.5 | Validate that CI passes. | ⚫ UNCHECKED @d9a99225831d | C3 not run: not done yet: CI status not consulted (needs the repository, the commit and GITHUB_TOKEN) |
+| 5.1 | Verify no TBDs, TODOs or printfs in the code (no incomplete code). | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html).<br>Override dropped: a reviewer had overridden this row to YES at 8b0bab515a37; the component changed since then, so the tool's verdict stands. Override again if it still applies. |
+| 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
+| 5.5 | Validate that CI passes. | ⚫ UNCHECKED @d9a99225831d | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/AssertFatalAdapter/checks/index.html). |
 
 ## Hand-off
 

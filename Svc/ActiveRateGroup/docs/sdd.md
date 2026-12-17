@@ -167,4 +167,4 @@ Date | Description
 8/31/2015 | Unit test review updates
 10/29/2026 | Cycle-started flag made atomic (nasa/fprime#6040 items 1 and 3)
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ActiveRateGroup/checks/index.html)

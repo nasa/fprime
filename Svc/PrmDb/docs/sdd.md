@@ -220,4 +220,4 @@ Date | Description
 10/6/2015 | Unit test review edits 
 11/23/2026 | Added the `PrmFileLoadStatus` and `PrmFileLoadRecords` telemetry channels
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/PrmDb/checks/index.html)

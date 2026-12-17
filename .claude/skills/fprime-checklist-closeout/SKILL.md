@@ -95,6 +95,8 @@ The rendered table is read by people; keep it sparse.
 ## Rules
 - `docs/checklist.md` stays beside `docs/sdd.md`; the SDD's last line is
   `Component Development Checklist: [checklist.md](checklist.md)` — restore it if an SDD edit dropped it.
+  Where CI publishes the component's checklist, that line links the published page instead
+  (in nasa/fprime: `https://nasa.github.io/fprime/<Path/To/Component>/checks/index.html`); leave it so.
 
 - Reading a row does not re-run the analysis to make a finding disappear. Fix
   the code or the document and re-run the tool; an override lapses by itself

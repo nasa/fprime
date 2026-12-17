@@ -205,6 +205,26 @@ action can be reconstructed from the event log alone. The
 `Fw::CmdResponse` returned via `cmdResponse_out` does not satisfy
 this rule; it reports success or failure, not what was done.
 
+#### CPP-38 — Serialize through the F Prime serialization interface
+
+Bytes written to or read from a file, buffer, or link are produced by
+`Fw::Serializable` types and `Fw::SerializeBufferBase` (for example
+`Fw::ExternalSerializeBuffer`, `Fw::SerialBuffer`). Do not write
+byte-shift, byte-swap, or `memcpy` field packing in a component, and
+do not add local endianness helpers. Exception: a format fixed by an
+external standard or device, cited in the SDD. Check every status
+returned (CPP-32).
+
+#### CPP-39 — Stored and transferred data structures are FPP modeled types
+
+A file, table, record, or message a component writes or reads is
+declared in FPP (struct, array, enum) and written with its generated
+serializer; the model, not hand-written C++, defines the layout.
+Framework types (e.g. `Utils::Hash` digests) are used as they are.
+Strings use the standard F Prime string serialization. Fixed-size or
+padded fields need a requirement that states why. Exception as
+CPP-38. Extends CPP-23 beyond the ground interface.
+
 #### CPP-24 — Prefer `Fw::String` over `char*`
 
 `Fw::String` is fixed-size, bounded, and tracks length explicitly.
@@ -530,6 +550,8 @@ linked in §4 is authoritative. F Prime adopts it where applicable.
 | CPP-35 | `cpp-bool-status-where-enum-fits` | Outcome/status values only; not binary facts. |
 | CPP-36 | `cpp-event-not-uniquely-traceable` | Same event, indistinguishable arguments, two or more emission sites. |
 | CPP-37 | `cpp-command-without-event` | Command handler with no event describing the action taken. |
+| CPP-38 | `cpp-hand-rolled-serialization` | Includes local endianness helpers. |
+| CPP-39 | `cpp-non-fpp-modeled-data-format` | Files, tables, records, messages. |
 
 Finding-class names are stable strings: they appear in the inline
 comment HTML footer (`finding-key` hash inputs). Renaming a class
@@ -550,7 +572,7 @@ is authoritative; this section narrows the decision per cluster.
   Never `**could fix**`.
 - **Asserts on untrusted inputs (CPP-4):** always `**must fix**`.
   Mirrors `security-review`'s framing.
-- **F Prime type idioms (CPP-3, 21, 22, 23, 24, 28, 35, 36, 37):** default
+- **F Prime type idioms (CPP-3, 21, 22, 23, 24, 28, 35, 36, 37, 38, 39):** default
   `**suggestion**` with a fenced suggestion block. Upgrade to
   `**must fix**` when the violation is on a ground-facing interface
   (CPP-23) — the autocoded FPP type is the ground-system contract —
@@ -558,6 +580,9 @@ is authoritative; this section narrows the decision per cluster.
   (CPP-35). CPP-36 is always `**must fix**`: an event that cannot be
   traced to one call site cannot be diagnosed from the ground.
   CPP-37 is `**must fix**` for a new or changed command handler.
+  CPP-38 and CPP-39 are `**must fix**` for new or changed code,
+  unless the SDD cites the external standard or device that fixes
+  the format.
 - **Language subset (CPP-5–16, 18, 25):** default `**suggestion**`
   or `**could fix**`. Upgrade to `**must fix**` when:
   - CPP-25 introduces an exception or RTTI dependency.

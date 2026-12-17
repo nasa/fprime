@@ -181,4 +181,4 @@ sequenceDiagram
 
 Unit tests are in [`test/ut`](../test/ut).
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/FileWorker/checks/index.html)
