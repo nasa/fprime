@@ -4,7 +4,8 @@ name: "Framework"
 
 on:
   push:
-    branches: [ devel, release/** ]
+    # devel is built by the Nightly (nightly.yml), not on each merge
+    branches: [ release/** ]
   pull_request:
     branches: [ devel, release/** ]
     paths-ignore:
