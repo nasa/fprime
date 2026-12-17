@@ -142,6 +142,13 @@ Lessons from SunCamMgr (externally powered device):
 - A setting whose push re-settles the device (resolution) must be
   handled in every activity that can push it (setup, apply, dirty push).
 
+Model every data structure the component stores or transfers (table
+file, data-product record, message) as an FPP struct, array, or enum
+(CPP-39). Include only the fields the stored form needs. Use the
+standard serialization of each type, strings included; a fixed-size
+or padded field needs a requirement stating why. Ask the user before
+defining any layout by hand.
+
 ### Step 4 — Build and Verify
 
 ```bash
@@ -206,9 +213,11 @@ Numbered sections, in this order and nothing more:
      `DEPENDS`; a new module is part of the design diff. When two
      components are designed together, compare their handler
      sections for the same operation before the review does.
-4. **Data Product Format** (if any) — tables only: container / record
-   id / type / count; struct fields (name, type, value); byte layout
-   of any raw record. No container-size calculations, no buffer-bin
+4. **Data Product and File Formats** (if any) — tables only:
+   container / record id / type / count; the FPP type of each file
+   part and its fields (name, type, value). A byte layout appears
+   only for a format fixed by an external standard or device, which
+   is cited. No container-size calculations, no buffer-bin
    advice, no sequence diagram here.
 5. **Ground Interface** — Commands, Parameters, Telemetry, Events
    tables, one row each; a table that is empty is one sentence.
@@ -283,6 +292,9 @@ If a requirement needs a port type that doesn't exist:
 - Guessing port types — always check existing ports first and ask
 - Specifying the same helper in two components with no shared
   library named (`design-missed-reuse`, CPP-33)
+- A file or record layout defined in C++ or prose and not in FPP
+  (CPP-39)
+- Fixed-size or padded fields with no requirement that needs them
 - Using `async` ports for cyclic/deadline work
 - Omitting time get port when telemetry or events are defined
 - One event emitted from several sites with indistinguishable
