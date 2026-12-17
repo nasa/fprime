@@ -254,4 +254,4 @@ Checklist |
 [Code](Checklist/code.xlsx) |
 [Unit Test](Checklist/unit_test.xls) |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/FileDownlink/checks/index.html)

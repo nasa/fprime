@@ -14,7 +14,7 @@ name: "Nightly"
 
 on:
   schedule:
-    - cron: "0 21 * * *"  # 21:00 UTC: 2:00 PM PDT, 1:00 PM PST
+    - cron: "0 9 * * *"  # 09:00 UTC: 2:00 AM PDT, 1:00 AM PST, when nobody merges
   workflow_dispatch:
 
 permissions:
@@ -150,7 +150,7 @@ jobs:
             else
               echo "::warning::could not list the runs; trying again"
             fi
-            sleep 300
+            sleep 60
           done
           # Component Checks reads the head of the branch: a newer commit has none of tonight's evidence
           head=""

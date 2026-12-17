@@ -123,4 +123,4 @@ Unit tests are in [`test/ut`](../test/ut).
 |---|---|
 | 2020-12-21 | Initial Draft |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/StaticMemory/checks/index.html)

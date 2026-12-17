@@ -151,4 +151,4 @@ Add unit test descriptions in the chart below
 |testCancelAllNoneRunning|Tests that CANCEL_ALL with no running sequences succeeds and cancels nothing|
 |testRunArgsOnePastMaxSize|Tests that RUN_ARGS with an argument size one past `SequenceArgumentsMaxSize` is forwarded to the sequencer unchanged|
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/SeqDispatcher/checks/index.html)

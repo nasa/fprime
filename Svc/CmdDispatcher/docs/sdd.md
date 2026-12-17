@@ -221,4 +221,4 @@ Date | Description
 9/14/2026 | Dropped-command counter made atomic; added CD-006
 9/20/2026 | Added `EXECUTE_WHEN_SEQUENCE_TABLE_FULL_DEFAULT`, `configure()`, and `Fw::CmdResponse::DISPATCHED_UNTRACKED`; added CD-007 and section 3.6
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/CmdDispatcher/checks/index.html)

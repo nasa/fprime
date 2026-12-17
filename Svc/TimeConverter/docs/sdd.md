@@ -221,4 +221,4 @@ Date | Description
 ---- | -----------
 9/13/2026 | Initial version
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/TimeConverter/checks/index.html)

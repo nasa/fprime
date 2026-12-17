@@ -120,4 +120,4 @@ Unit tests are in [`test/ut`](../test/ut).
 | 2026-08-10 | Initial SDD |
 | 2026-12-04 | Interrupted timerfd read no longer emits a tick |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/LinuxTimer/checks/index.html)

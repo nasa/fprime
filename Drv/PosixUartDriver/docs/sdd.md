@@ -292,4 +292,4 @@ sequenceDiagram
 
 This component has no unit tests.
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Drv/PosixUartDriver/checks/index.html)

@@ -434,4 +434,4 @@ Unit tests are located in `test/ut/`. Each test case that validates a requiremen
 |---|---|
 | 2026-09-23 | Initial implementation with commands, ports, events, telemetry, and comprehensive unit tests |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ComLoggerDp/checks/index.html)

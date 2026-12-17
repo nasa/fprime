@@ -230,4 +230,4 @@ This fixed size is never exceeded by the outstanding allocations.
 
 Unit tests are in [`test/ut`](../test/ut).
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/BufferManager/checks/index.html)

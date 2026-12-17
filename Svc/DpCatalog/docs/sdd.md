@@ -376,4 +376,4 @@ The design of `DpCatalog` assumes the following:
 
 Unit tests are located in `Svc/DpCatalog/test/ut`.
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/DpCatalog/checks/index.html)
