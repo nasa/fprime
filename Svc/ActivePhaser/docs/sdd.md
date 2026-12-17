@@ -162,4 +162,4 @@ sequenceDiagram
 
 To see unit test coverage run fprime-util check --coverage
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ActivePhaser/checks/index.html)

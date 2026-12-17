@@ -153,4 +153,4 @@ Rule-based testing (STest) with rules covering both SA selection paths, both err
 - [`Svc/Ccsds/CcsdsSdlsDeframer`](../../CcsdsSdlsDeframer/docs/sdd.md)
 - [`Svc/Ccsds/SdlsSaRouter`](../../SdlsSaRouter/docs/sdd.md)
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/Ccsds/CcsdsSdlsFramer/checks/index.html)

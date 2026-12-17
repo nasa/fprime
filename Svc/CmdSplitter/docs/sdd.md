@@ -124,4 +124,4 @@ To see unit test coverage run `fprime-util check --coverage` in the `Svc::CmdSpl
 | 2023-06-12 | Initial                         |
 | 2023-09-27 | Support multiple command inputs |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/CmdSplitter/checks/index.html)

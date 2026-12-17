@@ -150,4 +150,4 @@ Date | Description
 ---- | -----------
 5/11/2017 | Initial SDD
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ActiveTextLogger/checks/index.html)

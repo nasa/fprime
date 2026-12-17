@@ -89,6 +89,8 @@ The rendered table is read by people; keep it sparse.
 ## Rules
 - `docs/checklist.md` stays beside `docs/sdd.md`; the SDD's last line is
   `Component Development Checklist: [checklist.md](checklist.md)` — restore it if an SDD edit dropped it.
+  Where CI publishes the component's checklist, that line links the published page instead
+  (in nasa/fprime: `https://nasa.github.io/fprime/<Path/To/Component>/checks/index.html`); leave it so.
 
 - Decide only queued rows; the tool's NO/UNCHECKED rows are read at close-out.
 - A `STALE` row is re-read in full, not re-confirmed from its old note.

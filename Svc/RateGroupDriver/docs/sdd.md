@@ -164,4 +164,4 @@ Date | Description
 9/2/2015| Unit test updates
 2026-09-24 | Updated rollover computation to use least common multiple (LCM) rather than product to prevent integer overflow (#5987)
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/RateGroupDriver/checks/index.html)

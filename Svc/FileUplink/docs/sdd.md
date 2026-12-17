@@ -308,4 +308,4 @@ Unit tests are located in `Svc/FileUplink/test/ut`. To run them:
 fprime-util check
 ```
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/FileUplink/checks/index.html)

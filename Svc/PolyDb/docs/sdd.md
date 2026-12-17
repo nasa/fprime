@@ -123,4 +123,4 @@ Date | Description
 7/22/2015 | Design review actions 
 9/15.2015 | Unit Test actions
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/PolyDb/checks/index.html)

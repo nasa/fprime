@@ -895,4 +895,4 @@ To run the unit tests with coverage:
 fprime-util check --coverage
 ```
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/WasmSequencer/checks/index.html)

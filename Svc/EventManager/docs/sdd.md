@@ -222,4 +222,4 @@ Date | Description
 6/27/2026 | Added EventsDropped telemetry channel and rate group port
 12/7/2026 | Added FatalAnnounceWithArgs port carrying the FATAL event arguments
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/EventManager/checks/index.html)

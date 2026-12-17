@@ -147,4 +147,4 @@ Date | Description
 11/23/2026 | Added the `CycleSlips` telemetry channel counting cycles started while the previous cycle was still executing.
 12/11/2026 | Bounded the maximum-time and high-water-mark compare-exchange retries at 8 attempts; under sustained contention an update can be skipped for that cycle.
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/PassiveRateGroup/checks/index.html)

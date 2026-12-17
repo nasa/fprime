@@ -106,4 +106,4 @@ Date | Description
 10/12/2023 | Reworked into `Svc::PosixTime` 
 8/14/2026  | Added settable time context
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/PosixTime/checks/index.html)

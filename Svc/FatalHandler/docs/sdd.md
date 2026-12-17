@@ -120,4 +120,4 @@ Date | Description
 ---- | -----------
 9/26/2016 | Design review edits
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/FatalHandler/checks/index.html)

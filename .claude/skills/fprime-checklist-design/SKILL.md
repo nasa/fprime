@@ -73,7 +73,7 @@ run coverage, or touch the component.
    nothing after it:
 
    ```bash
-   grep -qxF 'Component Development Checklist: [checklist.md](checklist.md)' <Path/To/Component>/docs/sdd.md || \
+   grep -q '^Component Development Checklist: ' <Path/To/Component>/docs/sdd.md || \
        printf '\nComponent Development Checklist: [checklist.md](checklist.md)\n' >> <Path/To/Component>/docs/sdd.md
    ```
 

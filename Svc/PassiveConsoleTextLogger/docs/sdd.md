@@ -111,4 +111,4 @@ Date | Description
 4/20/2017 | Initial Version
 2026 | Added severity filtering documentation, requirements, and unit tests
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/PassiveConsoleTextLogger/checks/index.html)
