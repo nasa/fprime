@@ -138,6 +138,10 @@ class of bug the PR is risking. Examples:
 - Bypassing the `Fw::Buffer` ownership contract (see
   `.claude/skills/fprime-cpp-design/SKILL.md` CPP-2 for the C++ side
   of the same concern).
+- Defining the layout of a stored or transferred data structure
+  (file, table, record, message) in C++ or prose rather than as an
+  FPP type, or giving it fixed-size or padded fields that trace to
+  no requirement (CPP-39).
 - Choosing a component kind (active / passive / queued) or port
   kind (sync / async / guarded) that doesn't match the work being
   performed — cyclic vs. event-driven vs. background. See

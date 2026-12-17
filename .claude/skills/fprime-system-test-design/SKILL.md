@@ -168,6 +168,17 @@ Rules:
   planted-fault-disjoint test carries an explicit waiver in its
   `requirements` entry: `verification` text naming no test (e.g. `UT
   only`, `Inspection`) and a `note` saying why.
+- **Each covering test shows the requirement alone.** A test is in a
+  requirement's `tests` only if one of its named checks would fail
+  were that requirement unmet, with every other covering test
+  removed. The check names the requirement's subject (the row, file,
+  channel or instance it speaks of), not a total the subject is part
+  of: "row 1 is `PENDING`" by index, not "14 rows pending". A
+  requirement about waiting or staying also shows the release (the
+  row runs once the condition holds), or "held" and "never looked
+  at" read the same. The requirement's `note` names that check per
+  test. A reused test that cannot carry such a check does not count
+  toward redundancy; add the check, add a test, or waive.
 - Prefer EVR sequences a human can check off (start → progress →
   complete with counts); telemetry strips when counters are the
   evidence; never prose from the runner.

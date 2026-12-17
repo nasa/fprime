@@ -41,6 +41,15 @@ Over the unit-test list, when given:
    model's mechanics (a port exists, a command dispatches) rather than
    of the requirement's observable outcome?
 
+For each requirement with system-test coverage ask:
+
+7. Remove each covering test in turn. Does a named check of each
+   remaining test, alone, fail if the requirement is unmet, and does
+   it name the requirement's subject? Coverage shown only by a total
+   or by inference from other checks is `must fix`: disjoint planted
+   fault sets do not make a second test evidence
+   (`fprime-system-test-design` §3).
+
 Output `review-plan-round-N.md`: `must fix` (plan would mislead the
 human) / `could fix` (weaker than it should be) with a concrete
 rewrite each, and the running disagreement log. Three rounds by

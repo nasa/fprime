@@ -119,7 +119,7 @@ is in use, its §0 approval precedes all of it, Phase 1 included; the
 
 ## 6. Standing rules for every phase
 
-- All C++ complies with `fprime-cpp-design` (CPP-1 through CPP-37);
+- All C++ complies with `fprime-cpp-design` (CPP-1 through CPP-39);
   consult it before writing code. Design-level expectations are in
   `jpl-design-principles`.
 - Work that modifies pre-existing code also follows
