@@ -104,6 +104,22 @@ void WasmSequencerTester ::removeFile(const char* name) {
     (void)Os::FileSystem::removeFile(name);
 }
 
+void WasmSequencerTester ::setBothIdBases(FwIdType idBase) {
+    this->component.setIdBase(idBase);
+    this->setIdBase(idBase);
+}
+
+void WasmSequencerTester ::assertBaseIdGlobal(I64 expected, U32 cmdSeq, U32 eventIndex, U32 responseIndex) {
+    this->sendCmd_GLOBAL_GET(0, cmdSeq, Fw::CmdStringArg(""), Fw::CmdStringArg("g_base_id"));
+    this->dispatchAll();
+
+    ASSERT_EVENTS_GlobalValueI64_SIZE(eventIndex + 1);
+    ASSERT_EVENTS_GlobalValueI64(eventIndex, "", "g_base_id", expected);
+    ASSERT_EVENTS_GlobalGetFailed_SIZE(0);
+    // The component replies with the global opcode, its ID base included.
+    ASSERT_CMD_RESPONSE(responseIndex, OPCODE_GLOBAL_GET + this->getIdBase(), cmdSeq, Fw::CmdResponse::OK);
+}
+
 void WasmSequencerTester ::flushTelemetry() {
     // The writeTelemetry port delegates to an internal message; drive it and dispatch so the
     // handler runs and every tlmWrite_* lands in the tester history.
