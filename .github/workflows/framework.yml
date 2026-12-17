@@ -99,6 +99,9 @@ jobs:
             jobs: "4"
     timeout-minutes: 30
     runs-on: ${{ github.event.inputs.runner || matrix.runner }}
+    env:
+      # The checklist evidence step reads the unit-test dependencies (4.2) from the compile commands
+      CMAKE_EXPORT_COMPILE_COMMANDS: "ON"
     steps:
       - name: "Checkout F' Repository"
         uses: actions/checkout@v4
