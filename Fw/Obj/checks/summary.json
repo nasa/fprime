@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T18:01:10Z",
+  "generated_at": "2026-12-17T19:06:32Z",
   "ref": "devel",
-  "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
+  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
   "passed": 5,
   "failed": 5,
   "skipped": 20,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Obj",
       "status": "pass",
       "failures": [],
-      "detail": "83 check run(s)"
+      "detail": "90 check run(s)"
     },
     {
       "id": "D1",
@@ -146,7 +146,7 @@
       "category": "implementation",
       "module": "Fw/Obj",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -155,7 +155,7 @@
       "category": "implementation",
       "module": "Fw/Obj",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {

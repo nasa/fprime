@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T18:01:10Z",
+  "generated_at": "2026-12-17T19:06:32Z",
   "ref": "devel",
-  "commit": "93b672bac7ebe329a6776f6053aedeb52f9cdd70",
+  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
   "passed": 18,
   "failed": 4,
   "skipped": 8,
@@ -36,7 +36,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FileWorker",
       "status": "pass",
       "failures": [],
-      "detail": "83 check run(s)"
+      "detail": "90 check run(s)"
     },
     {
       "id": "D1",
@@ -98,7 +98,7 @@
       "category": "design",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -143,7 +143,7 @@
       "category": "implementation",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: 1 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -152,7 +152,7 @@
       "category": "implementation",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -277,7 +277,7 @@
       "category": "unit-testing",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 2 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -286,7 +286,7 @@
       "category": "unit-testing",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -295,7 +295,7 @@
       "category": "unit-testing",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: 2 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50112797009)]",
+      "detail": "CI: 2 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
       "status": "pass"
     },
     {
@@ -304,7 +304,7 @@
       "category": "unit-testing",
       "module": "Svc/FileWorker",
       "failures": [],
-      "detail": "CI: line coverage 93.86% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50112712031)]",
+      "detail": "CI: line coverage 93.86% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50130116803)]",
       "status": "pass"
     }
   ],
