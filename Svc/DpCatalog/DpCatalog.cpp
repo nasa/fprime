@@ -18,6 +18,10 @@
 namespace Svc {
 static_assert(DP_MAX_DIRECTORIES > 0, "Configuration DP_MAX_DIRECTORIES must be positive");
 static_assert(DP_MAX_FILES > 0, "Configuration DP_MAX_FILES must be positive");
+
+// State file records read per record slot. A rewrite leaves at most one record per slot, and each
+// transmission completed before the next rewrite appends one more.
+static const FwSizeType STATE_FILE_MAX_RECORDS_PER_SLOT = 1024;
 // ----------------------------------------------------------------------
 // Component construction and destruction
 // ----------------------------------------------------------------------
@@ -106,6 +110,11 @@ void DpCatalog::resetStateFileData() {
     this->m_stateFileEntries = 0;
 }
 
+FwSizeType DpCatalog::maxStateFileSize() const {
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    return this->m_numDpSlots * STATE_FILE_MAX_RECORDS_PER_SLOT * recordSize;
+}
+
 Fw::CmdResponse DpCatalog::loadStateFile() {
     FW_ASSERT(this->m_stateFileData != nullptr);
 
@@ -137,6 +146,14 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
     stat = stateFile.size(fileSize);
     if (stat != Os::File::OP_OK) {
         this->log_WARNING_HI_StateFileReadError(this->m_stateFile, stat, 0);
+        stateFile.close();
+        return Fw::CmdResponse::EXECUTION_ERROR;
+    }
+
+    // The file is read to its end on this thread, so refuse one larger than normal operation produces
+    const FwSizeType maxFileSize = this->maxStateFileSize();
+    if (fileSize > maxFileSize) {
+        this->log_WARNING_HI_StateFileTooLarge(this->m_stateFile, fileSize, maxFileSize);
         stateFile.close();
         return Fw::CmdResponse::EXECUTION_ERROR;
     }

@@ -2779,6 +2779,57 @@ void DpCatalogTester ::writeStateFileRecords(Fw::FileNameString& stateFile,
     file.close();
 }
 
+void DpCatalogTester ::test_LoadStateFileTooLarge() {
+    Fw::FileNameString dir("./DpTest_StateTooLarge");
+    Fw::FileNameString stateFile("./DpTest_StateTooLarge/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    const U8 zero = 0;
+    FwSizeType size = 0;
+    this->makeDpDir(dir.toChar());
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+    Fw::MallocAllocator alloc;
+    this->component.configure(Fw::ExternalArray<Fw::FileNameString>(&dir, 1), stateFile, 100, alloc);
+    const FwSizeType maxSize = this->component.maxStateFileSize();
+    ASSERT_GT(maxSize, recordSize);
+
+    // One record past the limit, then exactly at the limit. The files are sparse: only the last byte is written
+    const FwSizeType fileSizes[2] = {maxSize + recordSize, maxSize};
+    for (U32 build = 0; build < 2; build++) {
+        Os::File file;
+        ASSERT_EQ(file.open(stateFile.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE), Os::File::OP_OK);
+        ASSERT_EQ(file.seek(static_cast<FwSignedSizeType>(fileSizes[build] - 1), Os::File::SeekType::ABSOLUTE),
+                  Os::File::OP_OK);
+        FwSizeType writeSize = sizeof(zero);
+        ASSERT_EQ(file.write(&zero, writeSize), Os::File::OP_OK);
+        file.close();
+        ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+        ASSERT_EQ(size, fileSizes[build]);
+
+        this->clearHistory();
+        this->sendCmd_BUILD_CATALOG(0, 10 + build);
+        this->component.doDispatch();
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+        if (build == 0) {
+            // refused: the build fails and the file is left as it was
+            ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10 + build, Fw::CmdResponse::EXECUTION_ERROR);
+            ASSERT_EVENTS_SIZE(1);
+            ASSERT_EVENTS_StateFileTooLarge_SIZE(1);
+            ASSERT_EVENTS_StateFileTooLarge(0, stateFile.toChar(), fileSizes[build], maxSize);
+            ASSERT_EQ(size, fileSizes[build]);
+            ASSERT_FALSE(this->component.m_catalogBuilt);
+        } else {
+            // read: the build completes and rewrites the state file without the records of absent products
+            ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10 + build, Fw::CmdResponse::OK);
+            ASSERT_EVENTS_StateFileTooLarge_SIZE(0);
+            ASSERT_EVENTS_CatalogBuildComplete_SIZE(1);
+            ASSERT_EQ(size, 0);
+        }
+    }
+    this->component.shutdown();
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
 void DpCatalogTester ::test_LoadStateFileDirectoryInvalid() {
     Fw::FileNameString dir("./DpTest_StateDirInvalid");
     Fw::FileNameString stateFile("./DpTest_StateDirInvalid/dpState.dat");
