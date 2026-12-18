@@ -111,6 +111,16 @@ TEST(TlmChanTest, BucketPoolExhaustionThrottleClearTest) {
     tester.runBucketPoolExhaustionThrottleClear();
 }
 
+TEST(TlmChanTest, ValueTooLargeTest) {
+    REQUIREMENT("TLC-007");
+    COMMENT("Verify a value that does not fit in an empty packet is dropped with a warning event, not an assert.");
+
+    Svc::TlmChanTester tester;
+
+    // run test
+    tester.runValueTooLarge();
+}
+
 // ============================================================================
 // doHash() cyber-security tests  (107.4.x)
 //

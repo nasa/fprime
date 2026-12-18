@@ -454,6 +454,50 @@ void TlmChanTester ::from_pingOut_handler(const FwIndexType portNum, U32 key) {
 // Helper methods
 // ----------------------------------------------------------------------
 
+void TlmChanTester::runValueTooLarge() {
+    // Largest value that fits in an empty packet with its channel ID and time tag
+    const FwSizeType maxSize =
+        FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType) - sizeof(FwChanIdType) - Fw::Time::SERIALIZED_SIZE;
+    ASSERT_LT(maxSize, static_cast<FwSizeType>(FW_TLM_BUFFER_MAX_SIZE));
+    const FwChanIdType smallId = 0x10;
+    const FwChanIdType largeId = 0x20;
+    const U32 smallVal = 0xABCD;
+    const U8 data[FW_TLM_BUFFER_MAX_SIZE] = {};
+    Fw::Time timeTag;
+    Fw::TlmBuffer buff;
+
+    // One byte too large: the value is dropped and the other channel is still downlinked
+    this->clearBuffs();
+    this->sendBuff(smallId, smallVal);
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, maxSize + 1, Fw::Serialization::OMIT_LENGTH));
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    this->doRun(true);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
+    ASSERT_EQ(1u, this->m_numBuffs);
+    this->checkBuff(0, 1, smallId, smallVal);
+
+    // Alone in a cycle: the value is dropped again and no empty packet is sent
+    this->clearHistory();
+    this->clearBuffs();
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    this->doRun(false);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
+    ASSERT_EQ(0u, this->m_numBuffs);
+
+    // The largest value that fits is downlinked in a packet of its own
+    this->clearHistory();
+    buff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, maxSize, Fw::Serialization::OMIT_LENGTH));
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    this->doRun(true);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EQ(1u, this->m_numBuffs);
+    ASSERT_EQ(static_cast<FwSizeType>(FW_COM_BUFFER_MAX_SIZE), this->m_rcvdBuffer[0].getSize());
+}
+
 bool TlmChanTester::doRun(bool check) {
     // execute run port to send packet
     this->invoke_to_Run(0, 0);

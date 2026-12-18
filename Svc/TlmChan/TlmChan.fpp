@@ -25,6 +25,14 @@ module Svc {
     severity activity high \
     format "Event throttling cleared"
 
+    @ A telemetry value does not fit in a telemetry packet; the value was dropped
+    event TlmChanValueTooLarge(
+        Id: FwChanIdType @< The telemetry ID whose value was dropped
+        valueSize: FwSizeType @< Size of the dropped value in bytes
+    ) severity warning high \
+    format "TlmChan dropped telemetry ID 0x{x}: {} byte value does not fit in a telemetry packet" \
+    throttle 10
+
 #-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 #Commands
 #-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
