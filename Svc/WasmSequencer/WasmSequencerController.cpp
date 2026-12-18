@@ -290,6 +290,7 @@ struct WasmFileReader {
 
     //! Read+hash the left-over bytes in the file.
     void readToEnd() {
+        FW_ASSERT(this->m_loadFile.isOpen());
         if (this->m_state != State::HASHING) {
             return;
         }
@@ -300,7 +301,6 @@ struct WasmFileReader {
             return;
         }
 
-        static_assert(Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE > 0, "Read chunk must hold at least one byte");
         const FwSizeType maxReads = (fileSize / sizeof(this->m_readBuf)) + 2;
         for (FwSizeType i = 0; (i < maxReads) && (this->m_state == State::HASHING); i++) {
             (void)this->readNext();
