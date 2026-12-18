@@ -3,6 +3,7 @@
 // \brief tests for posix implementation for Os::File
 // ======================================================================
 #include <gtest/gtest.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <config/FppConstantsAc.hpp>
 #include <csignal>
@@ -162,6 +163,96 @@ std::unique_ptr<Os::Test::FileTest::Tester> get_tester_implementation() {
 // through the public Os::File API and assert it is surfaced as a non-OP_OK
 // status rather than a false success.
 // ======================================================================
+
+// ======================================================================
+// OPEN_READ of a path that is not a regular file
+//
+// Reading a FIFO or a device can block the caller or never reach the end of
+// the file, so PosixFile::open refuses one in OPEN_READ mode.
+// ======================================================================
+
+//! A FIFO with no writer: without the check this open blocks forever
+TEST(PosixFileOpenRead, FifoRefusedWithoutBlocking) {
+    char dir_template[] = "/tmp/fprime-os-file-fifo-XXXXXX";
+    ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
+    const std::string fifo_path = std::string(dir_template) + "/fifo";
+    ASSERT_EQ(::mkfifo(fifo_path.c_str(), 0600), 0) << "Failed to create FIFO: " << ::strerror(errno);
+
+    Os::File file;
+    EXPECT_EQ(file.open(fifo_path.c_str(), Os::File::OPEN_READ), Os::File::Status::INVALID_ARGUMENT);
+    EXPECT_FALSE(file.isOpen());
+
+    // The refusal follows a symbolic link to the FIFO
+    const std::string link_path = std::string(dir_template) + "/link";
+    ASSERT_EQ(::symlink(fifo_path.c_str(), link_path.c_str()), 0);
+    EXPECT_EQ(file.open(link_path.c_str(), Os::File::OPEN_READ), Os::File::Status::INVALID_ARGUMENT);
+    EXPECT_FALSE(file.isOpen());
+
+    (void)::unlink(link_path.c_str());
+    (void)::unlink(fifo_path.c_str());
+    (void)::rmdir(dir_template);
+}
+
+//! A character device that never reports the end of the file
+TEST(PosixFileOpenRead, DeviceRefused) {
+    if (::access("/dev/zero", R_OK) != 0) {
+        GTEST_SKIP() << "/dev/zero not available on this platform";
+    }
+    Os::File file;
+    EXPECT_EQ(file.open("/dev/zero", Os::File::OPEN_READ), Os::File::Status::INVALID_ARGUMENT);
+    EXPECT_FALSE(file.isOpen());
+}
+
+//! A regular file, directly and through a symbolic link, still opens and reads to its end
+TEST(PosixFileOpenRead, RegularFileAndLinkStillOpen) {
+    char dir_template[] = "/tmp/fprime-os-file-regular-XXXXXX";
+    ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
+    const std::string file_path = std::string(dir_template) + "/file";
+    const std::string link_path = std::string(dir_template) + "/link";
+    const U8 data[4] = {1, 2, 3, 4};
+
+    Os::File file;
+    ASSERT_EQ(file.open(file_path.c_str(), Os::File::OPEN_CREATE), Os::File::Status::OP_OK);
+    FwSizeType size = sizeof(data);
+    ASSERT_EQ(file.write(data, size), Os::File::Status::OP_OK);
+    file.close();
+    ASSERT_EQ(::symlink(file_path.c_str(), link_path.c_str()), 0);
+
+    const char* const paths[2] = {file_path.c_str(), link_path.c_str()};
+    for (U32 i = 0; i < 2; i++) {
+        U8 buffer[8] = {0};
+        ASSERT_EQ(file.open(paths[i], Os::File::OPEN_READ), Os::File::Status::OP_OK) << paths[i];
+        size = sizeof(buffer);
+        EXPECT_EQ(file.read(buffer, size, Os::File::WaitType::NO_WAIT), Os::File::Status::OP_OK);
+        EXPECT_EQ(size, sizeof(data));
+        // At the end of the file a read returns no data and does not report an error
+        size = sizeof(buffer);
+        EXPECT_EQ(file.read(buffer, size, Os::File::WaitType::NO_WAIT), Os::File::Status::OP_OK);
+        EXPECT_EQ(size, 0u);
+        file.close();
+    }
+
+    (void)::unlink(link_path.c_str());
+    (void)::unlink(file_path.c_str());
+    (void)::rmdir(dir_template);
+}
+
+//! A directory still opens for reading, as it did before the check
+TEST(PosixFileOpenRead, DirectoryStillOpens) {
+    Os::File file;
+    EXPECT_EQ(file.open("/tmp", Os::File::OPEN_READ), Os::File::Status::OP_OK);
+    file.close();
+}
+
+//! The write modes do not make the check: a device still opens for writing
+TEST(PosixFileOpenRead, WriteModeNotChecked) {
+    if (::access("/dev/null", W_OK) != 0) {
+        GTEST_SKIP() << "/dev/null not available on this platform";
+    }
+    Os::File file;
+    EXPECT_EQ(file.open("/dev/null", Os::File::OPEN_WRITE), Os::File::Status::OP_OK);
+    file.close();
+}
 
 //! Force a non-EINTR write error (ENOSPC) using /dev/full, which always
 //! fails writes with ENOSPC on Linux. This is the direct analogue of the

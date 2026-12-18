@@ -76,6 +76,11 @@ TEST(Test, calculateCrcSucceed) {
     tester.calculateCrcSucceed();
 }
 
+TEST(Test, readCommandsRefuseFifo) {
+    Svc::FileManagerTester tester;
+    tester.readCommandsRefuseFifo();
+}
+
 TEST(Test, listDirectorySucceed) {
     Svc::FileManagerTester tester;
     tester.listDirectorySucceed();

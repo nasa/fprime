@@ -10,6 +10,7 @@
 //
 // ======================================================================
 
+#include <sys/stat.h>
 #include <cstring>
 #include <fstream>
 #include <string>
@@ -356,6 +357,39 @@ void FileManagerTester ::calculateCrcSucceed() {
     ASSERT_EVENTS_CalculateCrcSucceeded(0, fileName, expectedCrc);
 
     this->system("rm -f crc_test_file");
+#else
+    FAIL();  // Commands not implemented for this OS
+#endif
+}
+
+void FileManagerTester ::readCommandsRefuseFifo() {
+#if defined(TGT_OS_TYPE_LINUX) || defined(TGT_OS_TYPE_DARWIN)
+    // A FIFO with no writer: opening it for reading would block this thread forever
+    const char* const fifoName = "read_cmd_test_fifo";
+    this->system("rm -f read_cmd_test_fifo");
+    ASSERT_EQ(0, ::mkfifo(fifoName, 0600));
+    Fw::CmdStringArg cmdStringFile(fifoName);
+
+    this->sendCmd_CalculateCrc(INSTANCE, CMD_SEQ, cmdStringFile);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_CALCULATECRC, CMD_SEQ, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_CalculateCrcStarted(0, fifoName);
+    ASSERT_EVENTS_CalculateCrcFailed(0, fifoName, Os::File::INVALID_ARGUMENT);
+
+    this->clearHistory();
+    this->resetDpState();
+    this->sendCmd_GenerateDp(INSTANCE, CMD_SEQ, cmdStringFile, 32, 0, 0, 0, FileManager_GenerateDpMode::PACED);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_GENERATEDP, CMD_SEQ, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_GenerateDpFailed_SIZE(1);
+    ASSERT_EVENTS_GenerateDpFailed(0, fifoName, FileManager_GenerateDpStage::OPEN,
+                                   static_cast<U32>(Os::File::INVALID_ARGUMENT));
+    ASSERT_EQ(0u, this->m_dpSendCount);
+
+    this->system("rm -f read_cmd_test_fifo");
 #else
     FAIL();  // Commands not implemented for this OS
 #endif

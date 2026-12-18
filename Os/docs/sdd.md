@@ -26,7 +26,7 @@ Core services are those that directly wrap OS primitives and are implemented by 
 
 | Service | Purpose |
 |---|---|
-| **File** | Open, read, write, seek, flush, and CRC computation on files. |
+| **File** | Open, read, write, seek, flush, and CRC computation on files. The Posix backend opens only regular files for reading; see [Reading Non-Regular Files on POSIX](#61-reading-non-regular-files-on-posix). |
 | **Directory** | Open, iterate, and create directory entries. |
 | **FileSystem** | Higher-level operations: remove, move/rename, copy, stat, query free space, and working-directory management. |
 
@@ -152,6 +152,20 @@ The following OSAL implementations are available in the core F´ repository:
 Additional OSAL implementations are available through platform support packages. For more information, see [Supported Platforms](../../docs/user-manual/framework/supported-platforms.md) or search for a platform support package in the [fprime-community](https://github.com/fprime-community) GitHub organization.
 
 OSAL selection is made with `CHOOSES_IMPLEMENTATIONS` in the configuration modules of the platform and project; the CMake build system brings the module of each chosen implementation into the link and places its `config/<Service>Selection.hpp` header (see [Compile-Time Selection](#52-compile-time-selection)).
+
+### 6.1 Reading Non-Regular Files on POSIX
+
+The Posix `Os::File` implementation opens only regular files in `OPEN_READ` mode. A path that names a FIFO, a device or a socket is refused: `open()` returns `INVALID_ARGUMENT`, the file is left closed, and the call does not block.
+
+The check exists because components open files named by commands and by received data, on threads that must keep running. Opening a FIFO that has no writer blocks until one appears, and a device such as `/dev/zero` never reports the end of the file, so a read-to-end loop such as `calculateCrc()` never finishes.
+
+| Path names | `OPEN_READ` |
+|---|---|
+| Regular file, or a symbolic link to one | Opens |
+| Directory | Opens; reads fail, as before this check was added |
+| FIFO, character or block device, socket | Refused with `INVALID_ARGUMENT`, without blocking |
+
+The file is opened without blocking and its type is taken from the open descriptor, so a path that changes between a check and the open cannot bypass it. The write modes (`OPEN_WRITE`, `OPEN_SYNC_WRITE`, `OPEN_CREATE`, `OPEN_APPEND`) do not make this check. Code that must read a device or a FIFO should use the platform's interface directly and not `Os::File`. Other `Os::File` implementations define their own behavior for such paths.
 
 ## 7. Resources
 
