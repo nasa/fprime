@@ -148,9 +148,7 @@ class FileChecksumRulesTester {
     }
 
     //! Whether the checksum file can be read as a whole checksum
-    bool sumReadable() const {
-        return (this->m_sum == Sum::VALID) || (this->m_sum == Sum::WRONG) || (this->m_sum == Sum::FULL);
-    }
+    bool sumReadable() const { return (this->m_sum == Sum::VALID) || (this->m_sum == Sum::WRONG); }
 
     //! Whether the checksum file can be written
     bool sumWritable() const {
@@ -184,6 +182,8 @@ class FileChecksumRulesTester {
         switch (this->m_sum) {
             case Sum::MISSING:
             case Sum::UNREADABLE:
+            case Sum::FULL:
+                // A device is not opened for reading
                 return Utils::FAILED_FILE_CRC_OPEN;
             case Sum::SHORT:
             case Sum::DIRECTORY:
@@ -317,7 +317,7 @@ void FileChecksumRulesTester::Files__ArrangeChecksum__action() {
             ASSERT_EQ(0, mkdir(this->m_sumFile.c_str(), 0700));
             break;
         case Sum::FULL:
-            // Reads as zeros; every write fails for lack of space
+            // Not opened for reading; every write fails for lack of space
             ASSERT_EQ(0, symlink(FULL_DEVICE, this->m_sumFile.c_str()));
             this->m_stored = 0;
             break;
@@ -403,6 +403,7 @@ void FileChecksumRulesTester::Files__Validate__action() {
             expected = Os::ValidateFile::VALIDATION_FILE_BAD_SIZE;
             break;
         case Sum::DIRECTORY:
+        case Sum::FULL:
             expected = Os::ValidateFile::OTHER_ERROR;
             break;
         default:

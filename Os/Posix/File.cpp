@@ -3,6 +3,7 @@
 // \brief posix implementation for Os::File
 // ======================================================================
 #include <fcntl.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <cerrno>
 #include <limits>
@@ -105,7 +106,8 @@ PosixFile::Status PosixFile::open(const char* filepath,
     Status status = OP_OK;
     switch (requested_mode) {
         case OPEN_READ:
-            mode_flags = O_RDONLY;
+            // O_NONBLOCK makes the open of a FIFO with no writer return instead of blocking
+            mode_flags = O_RDONLY | O_NONBLOCK;
             break;
         case OPEN_WRITE:
             mode_flags = O_WRONLY | O_CREAT;
@@ -128,6 +130,27 @@ PosixFile::Status PosixFile::open(const char* filepath,
     if (PosixFileHandle::INVALID_FILE_DESCRIPTOR == descriptor) {
         int errno_store = errno;
         status = Os::Posix::errno_to_file_status(errno_store);
+    } else if (OPEN_READ == requested_mode) {
+        // Reading a FIFO or a device can block the caller or never reach the end of the file, so
+        // only a regular file is opened for reading. A directory still opens, and fails when read.
+        struct stat file_stat;
+        if (::fstat(descriptor, &file_stat) != 0) {
+            int errno_store = errno;
+            status = Os::Posix::errno_to_file_status(errno_store);
+        } else if (!S_ISREG(file_stat.st_mode) && !S_ISDIR(file_stat.st_mode)) {
+            status = INVALID_ARGUMENT;
+        } else {
+            // Reads of the opened file behave as they did without O_NONBLOCK
+            const int status_flags = ::fcntl(descriptor, F_GETFL);
+            if ((-1 == status_flags) || (-1 == ::fcntl(descriptor, F_SETFL, status_flags & ~O_NONBLOCK))) {
+                int errno_store = errno;
+                status = Os::Posix::errno_to_file_status(errno_store);
+            }
+        }
+        if (OP_OK != status) {
+            (void)::close(descriptor);
+            descriptor = PosixFileHandle::INVALID_FILE_DESCRIPTOR;
+        }
     }
     this->m_handle.m_file_descriptor = descriptor;
     return status;

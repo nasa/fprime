@@ -523,6 +523,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test SendFile command with nonexistent file
     void testSendFileNonExistent();
 
+    //! Test SendFile command with a FIFO as the source: the open is refused and the thread is not blocked
+    void testSendFileFifo();
+
     //! Test SendFile command with a source larger than Cfdp::FileSize can represent:
     //! refused before any PDU, and not removed under DELETE retention
     void testSendFileTooLarge();

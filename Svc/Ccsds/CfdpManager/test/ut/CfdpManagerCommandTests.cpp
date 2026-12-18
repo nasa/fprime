@@ -148,6 +148,37 @@ void CfdpManagerTester::testSendFileNonExistent() {
                                    Os::File::DOESNT_EXIST);
 }
 
+void CfdpManagerTester::testSendFileFifo() {
+    // A FIFO with no writer: opening it for reading would block the component thread forever
+    const char* fifoFile = "test/ut/output/src_fifo";
+    const char* dstFile = "test/ut/output/dst_file.bin";
+    (void)::unlink(fifoFile);
+    ASSERT_EQ(0, ::mkfifo(fifoFile, 0600));
+
+    Fw::String srcFilename(fifoFile);
+    Fw::String dstFilename(dstFile);
+    this->clearHistory();
+    this->sendCmd_SendFile(0,  // Instance
+                           0,  // cmdSeq
+                           0, 2, Cfdp::Class::CLASS_1, Cfdp::Keep::KEEP,
+                           0,  // priority
+                           srcFilename, dstFilename);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CfdpManagerComponentBase::OPCODE_SENDFILE, 0, Fw::CmdResponse::OK);
+
+    for (U32 i = 0; i < 10; i++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+
+    // The transaction fails as for a source that cannot be opened
+    ASSERT_EVENTS_TxFileOpenFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileOpenFailed(0, Cfdp::Class::CLASS_1, this->component.getLocalEidParam(), 1, fifoFile,
+                                   Os::File::INVALID_ARGUMENT);
+    (void)::unlink(fifoFile);
+}
+
 void CfdpManagerTester::testSendFileTooLarge() {
     // A source larger than the configured Cfdp::FileSize can represent must be rejected before
     // any PDU is sent. Before the fix the size was narrowed with a static_cast, so a source of
