@@ -310,6 +310,9 @@ const std::string& DpCatalogTester::rulesProductName(U32 index) const {
 //! Forget what the component sent, and what the model expects it to send
 void DpCatalogTester::rulesBegin() {
     this->clearHistory();
+    // The model does not move the test time: each step starts with fresh per-file event throttles
+    // (DpCatalogCfg.FILE_EVENT_THROTTLE), as if their period had passed since the step before
+    this->clearFileEventThrottles();
     this->m_rulesExpectAdded = 0;
     this->m_rulesExpectSkipped = 0;
     this->m_rulesExpectSends = 0;
@@ -321,8 +324,9 @@ void DpCatalogTester::rulesBegin() {
 
 //! Check what the component sent against what the model expects
 void DpCatalogTester::rulesCheck() {
-    ASSERT_EVENTS_DpFileAdded_SIZE(this->m_rulesExpectAdded);
-    ASSERT_EVENTS_DpFileSkipped_SIZE(this->m_rulesExpectSkipped);
+    // A step can process more files than the per-file event throttle lets through
+    ASSERT_EVENTS_DpFileAdded_SIZE(expectedFileEvents(this->m_rulesExpectAdded));
+    ASSERT_EVENTS_DpFileSkipped_SIZE(expectedFileEvents(this->m_rulesExpectSkipped));
     ASSERT_EVENTS_SendingProduct_SIZE(this->m_rulesExpectSends);
     ASSERT_from_fileOut_SIZE(this->m_rulesExpectSends);
     ASSERT_EVENTS_ProductComplete_SIZE(this->m_rulesExpectCompleted);
@@ -551,7 +555,7 @@ void DpCatalogTester::Catalog__Build__action() {
         ASSERT_EVENTS_ProcessingDirectoryComplete(dir, this->m_rulesDirs[dir].c_str(), total, this->m_rulesPendingFiles,
                                                   this->m_rulesPendingBytes);
     }
-    ASSERT_EVENTS_ProcessingFile_SIZE(files);
+    ASSERT_EVENTS_ProcessingFile_SIZE(expectedFileEvents(files));
     ASSERT_EVENTS_CatalogBuildComplete_SIZE(1);
     this->rulesExpectResponse(OP_BUILD, seq, Fw::CmdResponse::OK);
     this->rulesCheck();

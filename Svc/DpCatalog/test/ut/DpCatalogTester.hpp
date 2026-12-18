@@ -81,6 +81,17 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! Verify transmitted state is preserved across catalog rebuilds
     void stateFileSkipsTransmitted();
 
+    //! Advance the test time by one per-file event throttle period, so that the next per-file event
+    //! (ProcessingFile, DpFileAdded, DpFileSkipped) starts a new period
+    void advanceFileEventThrottlePeriod();
+
+    //! Clear the per-file event throttles, so that a component reused across builds starts each one with a
+    //! fresh budget instead of one an earlier build may have used up
+    void clearFileEventThrottles();
+
+    //! Number of per-file events of one kind expected from processing count files within one throttle period
+    static FwSizeType expectedFileEvents(FwSizeType count);
+
     //! configure the component on one directory and build the catalog as the first command
     void configureAndBuild(Fw::FileNameString& dir, Fw::FileNameString& stateFile, U32 cmdSeq, Fw::MemAllocator& alloc);
 
@@ -150,6 +161,9 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! When true, from_fileOut_handler invokes a successful fileDone automatically
     bool m_autoFileDone = true;
 
+    //! Seconds of the test time, advanced by advanceFileEventThrottlePeriod
+    U32 m_testSeconds = 0;
+
     //! Context handed back by from_fileOut_handler for each send, as FileDownlink does
     U32 m_nextContext = 1;
 
@@ -189,6 +203,11 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void test_TruncatedDpRejected();
     void test_NonCanonicalDpRejected();
     void test_BadHeaderHashRejected();
+    //! Per-file events are throttled within a period and reported again in the next one (SVC-DPCAT-029)
+    void test_FileEventsThrottled();
+    //! CLEAR_EVENT_THROTTLE lets the three per-file events be reported again within the same period
+    void test_ClearEventThrottleRearmsFileEvents();
+
     void test_NonDpFilesDoNotConsumeSlots();
     void test_InsertIntoEmptyBuiltCatalog();
     void test_InsertDuringTransmitInPriorityOrder();
