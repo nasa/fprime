@@ -98,7 +98,7 @@ class WasmSequencer final : public WasmSequencerComponentBase {
         //!
         //! This size is in units of 32-bit words.
         //! The Wasm stack will be allocated from the heap memory pool
-        FwSizeType stackSize = 1024;
+        FwSizeType stackSizeWords = 1024;
 
         //! Allocates an empty list of pointers into the heap (i.e. sizeof(void*) * maxCodePages capacity).
         //! A fixed capacity for holding decoded Wasm executable instructions in units of _Code Pages_.
@@ -1333,6 +1333,9 @@ class WasmSequencer final : public WasmSequencerComponentBase {
     // to not require to pass context to fine grained context to allocations.
     // Read more about this in the SDD.
     static Os::Mutex* getGlobalAllocatorLock();
+
+    //! Process-wide lock serializing access to the spacewasm global-allocator registry
+    static Os::Mutex s_globalAllocatorLock;
 };
 
 }  // namespace Svc

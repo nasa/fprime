@@ -43,7 +43,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_spin(
     Fw::ParamValid prmValid;
     const auto fuelParam = this->paramGet_INSTRUCTION_FUEL(prmValid);
     // Min of 1 so we don't spin the component queue forever
-    const auto fuel = (fuelParam == 0) ? 1 : fuelParam;
+    const FwSizeType fuel = (fuelParam == 0) ? 1 : fuelParam;
 
     spacewasm_trap_t trap = SPACEWASM_TRAP_NONE;
     const spacewasm_run_status_t runStatus = spacewasm_run(this->m_wasm, fuel, &trap);
@@ -236,7 +236,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             this->dispatchSerialRecv();
             break;
         default:
-            FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind));
+            FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind.e));
             break;
     }
 }
@@ -413,6 +413,8 @@ void WasmSequencer ::dispatchEvent() {
 }
 
 void WasmSequencer ::dispatchRelativeSleep() {
+    FW_ASSERT(this->m_pendingHostFunction.kind == WasmSequencer_HostFunction::RSLEEP,
+              static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind));
     const U32 seconds =
         static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us / Fw::TimeConstants::USECONDS_PER_SECOND);
     const U32 useconds =
@@ -705,32 +707,31 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dequeueSer
     U8 scratch[CHUNK_SIZE];
 
     // Pull all the full chunks off the queue
-    U32 queueOffset = queuePayloadStart;
-    for (; (queueOffset + CHUNK_SIZE) <= dataSize; queueOffset += CHUNK_SIZE) {
-        status = queue.peek(scratch, CHUNK_SIZE, queueOffset);
+    const U32 fullChunks = msgSize / CHUNK_SIZE;
+    for (U32 chunk = 0; chunk < fullChunks; chunk++) {
+        const U32 payloadOffset = chunk * CHUNK_SIZE;
+        status = queue.peek(scratch, CHUNK_SIZE, queuePayloadStart + payloadOffset);
         FW_ASSERT(status == Fw::FW_SERIALIZE_OK, status);
 
         // Copy the data into the guest memory
         if (this->writeGuestMemory(Svc::WasmSequencer_HostFunction::SERIAL_RECV,
-                                   this->m_pendingHostFunction.u.serialRecv.dataPtr + (queueOffset - queuePayloadStart),
-                                   scratch, CHUNK_SIZE) != Fw::Success::SUCCESS) {
+                                   this->m_pendingHostFunction.u.serialRecv.dataPtr + payloadOffset, scratch,
+                                   CHUNK_SIZE) != Fw::Success::SUCCESS) {
             return;
         }
     }
 
     // Pull out the final partial chunk
-    if (queueOffset < dataSize) {
-        const U32 remaining = dataSize - queueOffset;
-        FW_ASSERT(remaining < CHUNK_SIZE, static_cast<FwAssertArgType>(dataSize),
-                  static_cast<FwAssertArgType>(queueOffset), CHUNK_SIZE);
-
-        status = queue.peek(scratch, remaining, queueOffset);
+    const U32 remaining = msgSize % CHUNK_SIZE;
+    if (remaining > 0) {
+        const U32 payloadOffset = fullChunks * CHUNK_SIZE;
+        status = queue.peek(scratch, remaining, queuePayloadStart + payloadOffset);
         FW_ASSERT(status == Fw::FW_SERIALIZE_OK, status);
 
         // Copy the data into the guest memory
         if (this->writeGuestMemory(Svc::WasmSequencer_HostFunction::SERIAL_RECV,
-                                   this->m_pendingHostFunction.u.serialRecv.dataPtr + (queueOffset - queuePayloadStart),
-                                   scratch, remaining) != Fw::Success::SUCCESS) {
+                                   this->m_pendingHostFunction.u.serialRecv.dataPtr + payloadOffset, scratch,
+                                   remaining) != Fw::Success::SUCCESS) {
             return;
         }
     }
