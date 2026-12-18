@@ -124,6 +124,15 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
         Fw::String m_file;
     };
 
+    //! Give the component and the tester the same ID base. The tester adds its own ID base to
+    //! the opcodes it sends and subtracts it from the event ids it receives, so the two must match.
+    void setBothIdBases(FwIdType idBase);
+
+    //! Read the base_id fixtures' exported i64 global `g_base_id` from the unnamed module with
+    //! GLOBAL_GET and assert it holds `expected`. Event `eventIndex` of the GlobalValueI64
+    //! history and command response `responseIndex` are the ones this read produces.
+    void assertBaseIdGlobal(I64 expected, U32 cmdSeq, U32 eventIndex, U32 responseIndex);
+
     //! Drive the writeTelemetry scheduler tick and dispatch it, flushing every
     //! telemetry channel into the tester history so ASSERT_TLM_* can read them.
     void flushTelemetry();

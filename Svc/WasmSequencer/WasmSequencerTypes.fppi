@@ -10,6 +10,7 @@ enum HostFunction : U8 {
     TIME
     SERIAL_OUT
     SERIAL_RECV
+    BASE_ID
 }
 
 @ Which phase of a module's execution a sequence-completion event refers to
