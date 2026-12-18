@@ -39,6 +39,9 @@ class DpCompressProcTester : public DpCompressProcGTestBase {
     void uncompress_data(Fw::Buffer container_buf, const FwSizeStoreType chunk_size, std::vector<U8>& out_vec);
 
     void test_chunks(const FwSizeStoreType chunk_size, std::vector<AbstractState::Chunk> chunks);
+    void test_chunks_helper(const FwSizeStoreType chunk_size,
+                            std::vector<AbstractState::Chunk> chunks,
+                            Fw::Buffer container_buf);
 
     void test_chunks_disabled(const FwSizeStoreType chunk_size, std::vector<AbstractState::Chunk> chunks);
 
@@ -61,10 +64,6 @@ class DpCompressProcTester : public DpCompressProcGTestBase {
     // ----------------------------------------------------------------------
 
   private:
-    void test_chunks_helper(const FwSizeStoreType chunk_size,
-                            std::vector<AbstractState::Chunk> chunks,
-                            Fw::Buffer container_buf);
-
     // ----------------------------------------------------------------------
     // Helper functions
     // ----------------------------------------------------------------------
