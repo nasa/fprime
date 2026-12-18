@@ -191,6 +191,41 @@ void FileUplinkTester ::fileWriteError() {
     ASSERT_EVENTS_FileWriteError(0, destPath);
 }
 
+void FileUplinkTester ::packetOffsetBeyondSignedRange() {
+    const char* const sourcePath = "source.bin";
+    const char* const destPath = "dest.bin";
+    U8 packetData[] = {0, 1, 2, 3, 4};
+
+    // The offset is above the largest value FwSignedSizeType can represent. Passing it to a
+    // signed absolute seek would make it negative and trip the assertion in Os::File::seek().
+    constexpr size_t signedMax = static_cast<size_t>(std::numeric_limits<FwSignedSizeType>::max());
+    if (signedMax >= std::numeric_limits<U32>::max()) {
+        GTEST_SKIP() << "U32 offsets cannot exceed the range of FwSignedSizeType in this configuration";
+    }
+    const size_t byteOffset = signedMax + 1U;
+    const size_t fileSize = byteOffset + PACKET_SIZE;
+
+    this->sendStartPacket(sourcePath, destPath, fileSize);
+    ASSERT_TLM_SIZE(1);
+    ASSERT_TLM_PacketsReceived(0, ++this->expectedPacketsReceived);
+    ASSERT_EVENTS_SIZE(0);
+
+    // sendFilePacket() clears the history, so each packet is checked against its own output
+    this->sendDataPacket(byteOffset, packetData);
+    ASSERT_TLM_PacketsReceived(0, ++this->expectedPacketsReceived);
+    if (this->tlmHistory_Warnings->size() > 0) {
+        // The file system cannot represent the offset: the failure arrives as FileWriteError,
+        // a normal status path, and the channel is written alongside PacketsReceived
+        ASSERT_TLM_SIZE(2);
+        ASSERT_TLM_Warnings(0, 1);
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_FileWriteError(0, destPath);
+    } else {
+        // The offset was written: only PacketsReceived is written
+        ASSERT_TLM_SIZE(1);
+    }
+}
+
 void FileUplinkTester ::startPacketInDataMode() {
     const char* const sourcePath = "source.bin";
     const char* const destPath = "dest.bin";

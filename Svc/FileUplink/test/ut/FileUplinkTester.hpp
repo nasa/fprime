@@ -52,6 +52,11 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //!
     void badChecksum();
 
+    //! Test that a DATA packet offset beyond the range of FwSignedSizeType does not trip the
+    //! absolute-seek assertion in Os::File::seek(); the write either succeeds or fails through
+    //! the normal status path, never through fatal handling.
+    void packetOffsetBeyondSignedRange();
+
     //! Cause a file open error
     //!
     void fileOpenError();

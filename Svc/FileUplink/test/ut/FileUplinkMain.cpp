@@ -25,6 +25,11 @@ TEST(FileUplink, FileOpenError) {
     tester.fileOpenError();
 }
 
+TEST(FileUplink, PacketOffsetBeyondSignedRange) {
+    Svc::FileUplinkTester tester;
+    tester.packetOffsetBeyondSignedRange();
+}
+
 TEST(FileUplink, FileWriteError) {
     REQUIREMENT("FPRIME-FU-001");
     Svc::FileUplinkTester tester;

@@ -83,6 +83,10 @@ Os::FileInterface::Status SandboxedFile::seek(FwSignedSizeType offset, Os::FileI
     return m_file.seek(offset, seekType);
 }
 
+Os::FileInterface::Status SandboxedFile::seek_absolute(FwSizeType offset) {
+    return m_file.seek_absolute(offset);
+}
+
 Os::FileInterface::Status SandboxedFile::flush() {
     return m_file.flush();
 }
