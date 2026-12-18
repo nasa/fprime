@@ -29,7 +29,8 @@ BufferLogger::File ::File(BufferLogger& bufferLogger)
       m_maxSize(0),
       m_sizeOfSize(0),
       m_mode(Mode::CLOSED),
-      m_bytesWritten(0) {}
+      m_bytesWritten(0),
+      m_numLoggedBuffers(0) {}
 
 BufferLogger::File ::~File() {
     this->close();
@@ -80,8 +81,8 @@ void BufferLogger::File ::logBuffer(const U8* const data, const FwSizeType size)
     // Write to the file if it is open
     if (this->m_mode == File::Mode::OPEN) {
         if (this->writeBuffer(data, size)) {
-            this->m_bufferLogger.m_numLoggedBuffers++;
-            this->m_bufferLogger.tlmWrite_BufferLogger_NumLoggedBuffers(this->m_bufferLogger.m_numLoggedBuffers);
+            this->m_numLoggedBuffers++;
+            this->m_bufferLogger.tlmWrite_BufferLogger_NumLoggedBuffers(this->m_numLoggedBuffers);
         }
     }
 }
