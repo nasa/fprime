@@ -72,4 +72,5 @@ paths-ignore:
   - "**/_deps/**"
   # Vendored third-party code is not maintained to the JPL standard
   - "Utils/Hash/libcrc/**"
+  - "Svc/WasmSequencer/spacewasm_include/**"
   - "fprime-venv/**"

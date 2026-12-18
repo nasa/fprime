@@ -67,7 +67,7 @@ WasmSequencer::Config WasmSequencerTester ::standardConfig() const {
     WasmSequencer::Config cfg;
     cfg.heapPages = DYNAMIC_POOL_PAGES;
     cfg.guestMemorySize = GUEST_POOL_SIZE;
-    cfg.stackSize = WASM_STACK_SIZE;
+    cfg.stackSizeWords = WASM_STACK_SIZE;
     cfg.serialOutMax = SERIAL_OUT_MAX_SIZE;
     // maxGuestModules is left at Config's default (8), which matches the tester's standard sizing.
     for (FwIndexType i = 0; i < WasmSequencer::NUM_SERIALIN_INPUT_PORTS; i++) {
