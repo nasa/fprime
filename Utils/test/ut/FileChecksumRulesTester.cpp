@@ -148,9 +148,7 @@ class FileChecksumRulesTester {
     }
 
     //! Whether the checksum file can be read as a whole checksum
-    bool sumReadable() const {
-        return (this->m_sum == Sum::VALID) || (this->m_sum == Sum::WRONG);
-    }
+    bool sumReadable() const { return (this->m_sum == Sum::VALID) || (this->m_sum == Sum::WRONG); }
 
     //! Whether the checksum file can be written
     bool sumWritable() const {
