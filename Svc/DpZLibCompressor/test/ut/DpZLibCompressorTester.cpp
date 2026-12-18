@@ -72,17 +72,13 @@ void DpZLibCompressorTester ::compress(const std::vector<U8>& data,
     } else {
         ASSERT_EQ(memcmp(uncomp_buffer.getData(), data.data(), data.size()), 0);
 
-        if (!do_alloc_compression_buffer_) {
+        if (!do_alloc_compression_buffer_ || min_compression == 0) {
             ASSERT_EVENTS_ZLibCompressionBadBuffer_SIZE(1);
-            ASSERT_EVENTS_ZLibCompressionBadBuffer(0, buffer_data.size());
-        }
-
-        if (!do_alloc_zlib_buffer_) {
+            ASSERT_EVENTS_ZLibCompressionBadBuffer(0, min_compression);
+        } else if (!do_alloc_zlib_buffer_ || zlib_alloc_size == 0) {
             ASSERT_EVENTS_ZLibAllocBadBuffer_SIZE(1);
             ASSERT_EVENTS_ZLibAllocBadBuffer(0, zlib_alloc_size);
-        }
-
-        if (do_alloc_compression_buffer_ && do_alloc_zlib_buffer_) {
+        } else if (do_alloc_compression_buffer_) {
             ASSERT_EVENTS_ZLibNoCompression_SIZE(1);
             ASSERT_EVENTS_ZLibNoCompression(0, uncomp_buffer.getSize(), min_compression);
         }
