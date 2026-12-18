@@ -175,10 +175,18 @@ module Svc {
     @ A processing override mask was rejected
     event ProcOverrideInvalid(
                                procTypes: U8 @< The requested bit mask of processing types
-                               allowed: U8 @< The bit mask of processing types that have a processing port
+                               allowed: U8 @< The bit mask of processing types that have a connected processing port
                              ) \
       severity warning low \
-      format "Processing override rejected: processing types {x} exceed configured {x}"
+      format "Processing override rejected: processing types {x} exceed connected {x}"
+
+    @ A requested processing port is not connected
+    event ProcPortNotConnected(
+                                portNum: FwIndexType @< The unconnected processing port index
+                              ) \
+      severity warning high \
+      format "Requested processing port {} is not connected" \
+      throttle 10
 
     @ File written
     event FileWritten(
