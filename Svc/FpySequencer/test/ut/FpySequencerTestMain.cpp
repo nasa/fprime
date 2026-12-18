@@ -2219,6 +2219,25 @@ TEST_F(FpySequencerTester, memCmp) {
     result = tester_memCmp_directiveHandler(directive, err);
     ASSERT_EQ(result, Signal::stmtResponse_failure);
     ASSERT_EQ(err, DirectiveError::STACK_UNDERFLOW);
+
+    // Zero-size MEMCMP pops 0 bytes and pushes 1 byte;
+    // at MAX_STACK_SIZE it must report STACK_OVERFLOW instead of asserting
+    err = DirectiveError::NO_ERROR;
+    directive.set_size(0);
+    tester_get_m_runtime_ptr()->stack.size = Fpy::MAX_STACK_SIZE;
+    result = tester_memCmp_directiveHandler(directive, err);
+    ASSERT_EQ(result, Signal::stmtResponse_failure);
+    ASSERT_EQ(err, DirectiveError::STACK_OVERFLOW);
+    ASSERT_EQ(tester_get_m_runtime_ptr()->stack.size, Fpy::MAX_STACK_SIZE);
+
+    // At MAX_STACK_SIZE - 1, zero-size MEMCMP fits exactly and pushes FW_SERIALIZE_TRUE_VALUE
+    err = DirectiveError::NO_ERROR;
+    tester_get_m_runtime_ptr()->stack.size = Fpy::MAX_STACK_SIZE - 1;
+    result = tester_memCmp_directiveHandler(directive, err);
+    ASSERT_EQ(result, Signal::stmtResponse_success);
+    ASSERT_EQ(err, DirectiveError::NO_ERROR);
+    ASSERT_EQ(tester_get_m_runtime_ptr()->stack.size, Fpy::MAX_STACK_SIZE);
+    ASSERT_EQ(tester_pop<U8>(), FW_SERIALIZE_TRUE_VALUE);
 }
 
 TEST_F(FpySequencerTester, pushTime) {
