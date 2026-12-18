@@ -140,4 +140,4 @@ Unit tests are in [`test/ut`](../test/ut).
 |---|---|
 |04/14/2026| Initial Draft |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/DpZLibCompressor/checks/index.html)

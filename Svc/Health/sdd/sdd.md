@@ -253,4 +253,4 @@ Date | Description
 ---- | -----------
 1/11/2016 | Edits for design review
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html)

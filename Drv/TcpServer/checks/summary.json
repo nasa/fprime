@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T19:06:32Z",
+  "generated_at": "2026-12-18T09:29:30Z",
   "ref": "devel",
-  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
+  "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
   "passed": 19,
   "failed": 1,
   "skipped": 10,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50130127066)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50130164872)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50130588741)] (+5 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50263575340)]; deployment LedBlinker-raspberrypi built on raspberrypi [External Repo: RPI LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50263606634)]; deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50264016721)] (+5 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50130127066)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/50130164872)]",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50263575340)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/50263606634)]",
       "status": "pass"
     },
     {
@@ -32,7 +32,7 @@
       "module": "/home/runner/work/fprime/fprime/Drv/TcpServer",
       "status": "pass",
       "failures": [],
-      "detail": "90 check run(s)"
+      "detail": "214 check run(s)"
     },
     {
       "id": "D1",
@@ -94,7 +94,7 @@
       "category": "design",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -139,7 +139,7 @@
       "category": "implementation",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -148,7 +148,7 @@
       "category": "implementation",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -265,7 +265,7 @@
       "category": "unit-testing",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -274,7 +274,7 @@
       "category": "unit-testing",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -283,7 +283,7 @@
       "category": "unit-testing",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -292,7 +292,7 @@
       "category": "unit-testing",
       "module": "Drv/TcpServer",
       "failures": [],
-      "detail": "CI: line coverage 85.53% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50130116803)]",
+      "detail": "CI: line coverage 85.53% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50263567663)]",
       "status": "pass"
     }
   ],
@@ -309,37 +309,37 @@
       {
         "id": "1.1",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.2",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.3",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.4",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.5",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.6",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {

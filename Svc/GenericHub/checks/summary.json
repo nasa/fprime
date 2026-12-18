@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T19:06:32Z",
+  "generated_at": "2026-12-18T09:29:30Z",
   "ref": "devel",
-  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
+  "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
   "passed": 18,
   "failed": 2,
   "skipped": 10,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50130588741)]; deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50130588741)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50130588741)] (+1 more)",
+      "detail": "CI: deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50264016721)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50264016721)]; deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/50264016721)] (+1 more)",
       "status": "pass"
     },
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/GenericHub",
       "status": "pass",
       "failures": [],
-      "detail": "90 check run(s)"
+      "detail": "214 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -141,7 +141,7 @@
       "category": "implementation",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -150,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -258,7 +258,7 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -267,7 +267,7 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -276,7 +276,7 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -285,7 +285,7 @@
       "category": "unit-testing",
       "module": "Svc/GenericHub",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50130116803)]",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50263567663)]",
       "status": "pass"
     }
   ],

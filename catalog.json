@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
-  "generated_at": "2026-12-18T09:19:48Z",
+  "generated_at": "2026-12-18T09:29:31Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -36,11 +36,11 @@
     "graded": false
   },
   "overall_codeql": {
-    "findings": 620,
+    "findings": 619,
     "by_severity": {
       "error": 1,
       "medium": 299,
-      "low": 320
+      "low": 319
     },
     "worst": "error",
     "tier": "silver",
@@ -77,11 +77,11 @@
       "graded": false
     },
     "static-analysis": {
-      "findings": 620,
+      "findings": 619,
       "by_severity": {
         "error": 1,
         "medium": 299,
-        "low": 320
+        "low": 319
       },
       "worst": "error",
       "tier": "silver",
@@ -3908,8 +3908,8 @@
         }
       },
       "checks": {
-        "passed": 7,
-        "failed": 5,
+        "passed": 8,
+        "failed": 4,
         "skipped": 18,
         "tier": "silver",
         "report": "Os/Posix/checks/index.html"
@@ -4113,7 +4113,7 @@
         "passed": 20,
         "failed": 3,
         "skipped": 7,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/ActiveRateGroup/checks/index.html"
       },
       "sdd": {
@@ -4122,11 +4122,11 @@
         "report": "Svc/ActiveRateGroup/sdd/index.html"
       },
       "tiers": {
-        "overall": "platinum",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -6168,7 +6168,7 @@
         "passed": 21,
         "failed": 1,
         "skipped": 8,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/Ccsds/SpacePacketDeframer/checks/index.html"
       },
       "sdd": {
@@ -6181,7 +6181,7 @@
         "ut": "gold",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -6275,7 +6275,7 @@
         "passed": 20,
         "failed": 2,
         "skipped": 8,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/Ccsds/SpacePacketFramer/checks/index.html"
       },
       "sdd": {
@@ -6284,11 +6284,11 @@
         "report": "Svc/Ccsds/SpacePacketFramer/sdd/index.html"
       },
       "tiers": {
-        "overall": "platinum",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -6833,7 +6833,7 @@
         "passed": 19,
         "failed": 1,
         "skipped": 10,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/ChronoTime/checks/index.html"
       },
       "sdd": {
@@ -6842,11 +6842,11 @@
         "report": "Svc/ChronoTime/sdd/index.html"
       },
       "tiers": {
-        "overall": "platinum",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -6881,14 +6881,14 @@
         "graded": false
       },
       "codeql": {
-        "findings": 1,
+        "findings": 0,
         "by_severity": {
           "error": 0,
           "medium": 0,
-          "low": 1
+          "low": 0
         },
-        "worst": "low",
-        "tier": "gold",
+        "worst": null,
+        "tier": "platinum",
         "dismissed": 0,
         "report": "Svc/CmdDispatcher/static-analysis/index.html"
       },
@@ -6922,14 +6922,14 @@
           "graded": false
         },
         "static-analysis": {
-          "findings": 1,
+          "findings": 0,
           "by_severity": {
             "error": 0,
             "medium": 0,
-            "low": 1
+            "low": 0
           },
-          "worst": "low",
-          "tier": "gold",
+          "worst": null,
+          "tier": "platinum",
           "dismissed": 0,
           "label": "Static Analysis (Checklist) [clang-tidy]",
           "graded": true,
@@ -6940,7 +6940,7 @@
         "passed": 21,
         "failed": 4,
         "skipped": 5,
-        "tier": "silver",
+        "tier": "platinum",
         "report": "Svc/CmdDispatcher/checks/index.html"
       },
       "sdd": {
@@ -6949,11 +6949,11 @@
         "report": "Svc/CmdDispatcher/sdd/index.html"
       },
       "tiers": {
-        "overall": "silver",
+        "overall": "platinum",
         "ut": "platinum",
         "int": null,
-        "codeql": "gold",
-        "checks": "silver",
+        "codeql": "platinum",
+        "checks": "platinum",
         "sdd": "platinum"
       }
     },
@@ -8152,7 +8152,7 @@
         "passed": 21,
         "failed": 4,
         "skipped": 5,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/DpManager/checks/index.html"
       },
       "sdd": {
@@ -8165,7 +8165,7 @@
         "ut": "gold",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -8568,7 +8568,7 @@
         "passed": 19,
         "failed": 1,
         "skipped": 10,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/FatalHandler/checks/index.html"
       },
       "sdd": {
@@ -8577,11 +8577,11 @@
         "report": "Svc/FatalHandler/sdd/index.html"
       },
       "tiers": {
-        "overall": "platinum",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -9435,7 +9435,7 @@
         "passed": 20,
         "failed": 2,
         "skipped": 8,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/FprimeRouter/checks/index.html"
       },
       "sdd": {
@@ -9444,11 +9444,11 @@
         "report": "Svc/FprimeRouter/sdd/index.html"
       },
       "tiers": {
-        "overall": "platinum",
+        "overall": "gold",
         "ut": "platinum",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -10243,7 +10243,7 @@
         "passed": 19,
         "failed": 1,
         "skipped": 10,
-        "tier": "platinum",
+        "tier": "gold",
         "report": "Svc/PassiveConsoleTextLogger/checks/index.html"
       },
       "sdd": {
@@ -10256,7 +10256,7 @@
         "ut": "gold",
         "int": null,
         "codeql": "platinum",
-        "checks": "platinum",
+        "checks": "gold",
         "sdd": "platinum"
       }
     },
@@ -11083,8 +11083,8 @@
         "static-analysis": null
       },
       "checks": {
-        "passed": 5,
-        "failed": 8,
+        "passed": 6,
+        "failed": 7,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/CdhCore/checks/index.html"
@@ -11402,8 +11402,8 @@
         "static-analysis": null
       },
       "checks": {
-        "passed": 4,
-        "failed": 9,
+        "passed": 5,
+        "failed": 8,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/DataProducts/checks/index.html"
@@ -11544,8 +11544,8 @@
         }
       },
       "checks": {
-        "passed": 5,
-        "failed": 8,
+        "passed": 6,
+        "failed": 7,
         "skipped": 17,
         "tier": "silver",
         "report": "Svc/Subtopologies/FileHandling/checks/index.html"

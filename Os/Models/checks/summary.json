@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T19:06:32Z",
+  "generated_at": "2026-12-18T09:29:30Z",
   "ref": "devel",
-  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
+  "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
   "passed": 5,
   "failed": 6,
   "skipped": 19,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Os/Models",
       "status": "pass",
       "failures": [],
-      "detail": "90 check run(s)"
+      "detail": "214 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50130174164)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50130202637)]",
+      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50263613973)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50263635429)]",
       "status": "pass"
     },
     {
@@ -145,7 +145,7 @@
       "category": "implementation",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -154,7 +154,7 @@
       "category": "implementation",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {

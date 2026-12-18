@@ -148,4 +148,4 @@ Direct tests covering the frame layout and AAD, IV freshness, both key-error pat
 - [`Svc/Ccsds/CcsdsSdlsFramer`](../../CcsdsSdlsFramer/docs/sdd.md)
 - [`Svc/Ccsds/SdlsSaRouter`](../../SdlsSaRouter/docs/sdd.md)
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/Ccsds/AesGcmEncryptor/checks/index.html)

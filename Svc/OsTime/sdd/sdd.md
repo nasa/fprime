@@ -115,4 +115,4 @@ Date | Description
 ---- | -----------
 3/10/2025  | Initial Version
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/OsTime/checks/index.html)

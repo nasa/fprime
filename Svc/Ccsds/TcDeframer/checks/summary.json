@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T19:06:32Z",
+  "generated_at": "2026-12-18T09:29:30Z",
   "ref": "devel",
-  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
+  "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
   "passed": 18,
   "failed": 4,
   "skipped": 8,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50130127066)]; deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50130155563)]; deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50130155563)] (+15 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50263575340)]; deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50263598711)]; deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50263598711)] (+15 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50130127066)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/50130155563)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/50130155563)] (+1 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50263575340)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/50263598711)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/50263598711)] (+1 more)",
       "status": "pass"
     },
     {
@@ -32,7 +32,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/TcDeframer",
       "status": "pass",
       "failures": [],
-      "detail": "90 check run(s)"
+      "detail": "214 check run(s)"
     },
     {
       "id": "D1",
@@ -94,7 +94,7 @@
       "category": "design",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50130202637)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50263635429)]",
       "status": "pass"
     },
     {
@@ -139,7 +139,7 @@
       "category": "implementation",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [
-        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]"
+        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]"
       ],
       "detail": "",
       "status": "fail"
@@ -150,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -264,7 +264,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -273,8 +273,8 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [
-        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
-        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]"
+        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
+        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]"
       ],
       "detail": "",
       "status": "fail"
@@ -285,7 +285,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -294,7 +294,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TcDeframer",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50130116803)]",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50263567663)]",
       "status": "pass"
     }
   ],
@@ -311,37 +311,37 @@
       {
         "id": "1.1",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.2",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.3",
         "status": "YES",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.4",
         "status": "N/A",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.5",
         "status": "N/A",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
         "id": "1.6",
         "status": "N/A",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {

@@ -159,4 +159,4 @@ sequenceDiagram
 |---|---|
 |12/10/2025| Initial Draft |
 
-Component Development Checklist: [checklist.md](checklist.md)
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/FileDispatcher/checks/index.html)

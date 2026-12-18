@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-17T19:06:32Z",
+  "generated_at": "2026-12-18T09:29:30Z",
   "ref": "devel",
-  "commit": "d7dddcf99eb8f80bce12e385702091d8f4bbdf75",
-  "passed": 7,
-  "failed": 5,
+  "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
+  "passed": 8,
+  "failed": 4,
   "skipped": 18,
   "checks": [
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Os/Posix",
       "status": "pass",
       "failures": [],
-      "detail": "90 check run(s)"
+      "detail": "214 check run(s)"
     },
     {
       "id": "D1",
@@ -95,11 +95,9 @@
       "name": "FPP compiles and generates auto-code",
       "category": "design",
       "module": "Os/Posix",
-      "status": "fail",
-      "failures": [
-        "no CI build reported auto-code generated from the FPP of this directory"
-      ],
-      "detail": ""
+      "failures": [],
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50263613973)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50263635429)]",
+      "status": "pass"
     },
     {
       "id": "D7",
@@ -147,7 +145,7 @@
       "category": "implementation",
       "module": "Os/Posix",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -156,7 +154,7 @@
       "category": "implementation",
       "module": "Os/Posix",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -258,7 +256,7 @@
       "category": "unit-testing",
       "module": "Os/Posix",
       "failures": [],
-      "detail": "CI: 10 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 9 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 10 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 9 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -267,7 +265,7 @@
       "category": "unit-testing",
       "module": "Os/Posix",
       "failures": [],
-      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -276,7 +274,7 @@
       "category": "unit-testing",
       "module": "Os/Posix",
       "failures": [],
-      "detail": "CI: 10 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50130198254)]",
+      "detail": "CI: 10 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
       "status": "pass"
     },
     {
@@ -285,14 +283,14 @@
       "category": "unit-testing",
       "module": "Os/Posix",
       "failures": [],
-      "detail": "CI: line coverage 83.09% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50130116803)]",
+      "detail": "CI: line coverage 82.96% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50263567663)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 36,
-      "NO": 14,
+      "YES": 37,
+      "NO": 13,
       "N/A": 11,
       "REVIEW": 11,
       "UNCHECKED": 1
@@ -445,7 +443,7 @@
       },
       {
         "id": "2.17",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
