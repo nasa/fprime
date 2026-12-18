@@ -371,6 +371,9 @@ Status::T Transaction::sSendFileData(FileSize foffs, FileSize bytes_to_read, U8 
 
     // Limited by: bytes_to_read, outgoing_file_chunk_size, and maxDataCapacity
     FileSize outgoing_file_chunk_size = this->m_cfdpManager->getOutgoingFileChunkSizeParam();
+    if ((outgoing_file_chunk_size == 0) && (bytes_to_read > 0)) {
+        status = Cfdp::Status::ERROR;
+    }
     FileSize max_data_bytes = bytes_to_read;
     if (max_data_bytes > outgoing_file_chunk_size) {
         max_data_bytes = outgoing_file_chunk_size;
@@ -386,6 +389,8 @@ Status::T Transaction::sSendFileData(FileSize foffs, FileSize bytes_to_read, U8 
             Os::File::Status fileStatus = this->m_fd.seek(foffs, Os::File::SeekType::ABSOLUTE);
             if (fileStatus != Os::File::OP_OK) {
                 status = Cfdp::Status::ERROR;
+            } else {
+                this->m_state_data.send.cached_pos = foffs;
             }
         }
     }
