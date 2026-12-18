@@ -2811,7 +2811,8 @@ void DpCatalogTester ::test_LoadStateFileTooLarge() {
         ASSERT_CMD_RESPONSE_SIZE(1);
         ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
         if (build == 0) {
-            // refused: the build fails and the file is left as it was
+            // refused: the build fails, the records read are discarded and the file is left as it was
+            ASSERT_EQ(this->component.m_stateFileEntries, 0);
             ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10 + build, Fw::CmdResponse::EXECUTION_ERROR);
             ASSERT_EVENTS_SIZE(1);
             ASSERT_EVENTS_StateFileTooLarge_SIZE(1);

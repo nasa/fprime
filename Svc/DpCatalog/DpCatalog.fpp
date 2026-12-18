@@ -675,7 +675,7 @@ module Svc {
       id 65 \
       format "Event throttling cleared"
 
-    @ The state file is larger than the largest state file that is read; it is not read and the catalog is not built
+    @ The state file holds more records than are read; its records are not applied and the catalog is not built
     event StateFileTooLarge(
                              file: string size FileNameStringSize @< The state file
                              fileSize: FwSizeType @< The size of the state file in bytes
@@ -683,7 +683,7 @@ module Svc {
                            ) \
       severity warning high \
       id 66 \
-      format "State file {} size {} is larger than the maximum {}; not read"
+      format "State file {} size {} is larger than the maximum {}; not loaded"
 
 
     # ----------------------------------------------------------------------

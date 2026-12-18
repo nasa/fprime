@@ -150,21 +150,17 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
         return Fw::CmdResponse::EXECUTION_ERROR;
     }
 
-    // The file is read to its end on this thread, so refuse one larger than normal operation produces
-    const FwSizeType maxFileSize = this->maxStateFileSize();
-    if (fileSize > maxFileSize) {
-        this->log_WARNING_HI_StateFileTooLarge(this->m_stateFile, fileSize, maxFileSize);
-        stateFile.close();
-        return Fw::CmdResponse::EXECUTION_ERROR;
-    }
-
     FwSizeType fileLoc = 0;
     this->m_stateFileEntries = 0;
     this->log_WARNING_HI_StateFileDirectoryInvalid_ThrottleClear();
 
     // A product may have several records (a priority change, then its completion); the last one
     // read wins, so the walk is bounded by the record count rather than the slot count
-    const FwSizeType maxRecords = fileSize / static_cast<FwSizeType>(sizeof(buffer)) + 1;
+    const FwSizeType fileRecords = fileSize / static_cast<FwSizeType>(sizeof(buffer)) + 1;
+    // The file is read on this thread, so the number of records read is also limited, whatever size
+    // the file reports. One read past the limit tells a file that ends there from a larger one.
+    const FwSizeType recordLimit = this->m_numDpSlots * STATE_FILE_MAX_RECORDS_PER_SLOT;
+    const FwSizeType maxRecords = (fileRecords <= recordLimit) ? fileRecords : (recordLimit + 1);
     for (FwSizeType record = 0; record < maxRecords; record++) {
         FwSizeType size = static_cast<FwSizeType>(sizeof(buffer));
         // read the directory index
@@ -178,6 +174,13 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
         if (0 == size) {
             // no more entries
             break;
+        }
+
+        if (record == recordLimit) {
+            // the file holds data past the last record that is read
+            this->log_WARNING_HI_StateFileTooLarge(this->m_stateFile, fileSize, this->maxStateFileSize());
+            stateFile.close();
+            return Fw::CmdResponse::EXECUTION_ERROR;
         }
 
         // check to see if the full entry was read. If not,
