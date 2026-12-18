@@ -133,6 +133,12 @@ void BufferLoggerTester ::LogFileWrite() {
     for (int i = 1; i < 4; i++) {
         ASSERT_EVENTS_BL_LogFileWriteError(i, Os::File::NOT_OPENED, 0, sizeof(SIZE_TYPE), fileName.toChar());
     }
+
+    // Only the 4 buffers that were written are counted
+    ASSERT_TLM_BufferLogger_NumLoggedBuffers_SIZE(4);
+    for (U32 i = 0; i < 4; i++) {
+        ASSERT_TLM_BufferLogger_NumLoggedBuffers(i, i + 1);
+    }
 }
 
 void BufferLoggerTester ::LogFileValidation() {

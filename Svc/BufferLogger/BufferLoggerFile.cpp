@@ -79,7 +79,10 @@ void BufferLogger::File ::logBuffer(const U8* const data, const FwSizeType size)
     }
     // Write to the file if it is open
     if (this->m_mode == File::Mode::OPEN) {
-        (void)this->writeBuffer(data, size);
+        if (this->writeBuffer(data, size)) {
+            this->m_bufferLogger.m_numLoggedBuffers++;
+            this->m_bufferLogger.tlmWrite_BufferLogger_NumLoggedBuffers(this->m_bufferLogger.m_numLoggedBuffers);
+        }
     }
 }
 

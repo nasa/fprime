@@ -20,7 +20,7 @@ typedef BufferLogger_LogState LogState;
 // ----------------------------------------------------------------------
 
 BufferLogger ::BufferLogger(const char* const compName)
-    : BufferLoggerComponentBase(compName), m_state(LogState::LOGGING_ON), m_file(*this) {}
+    : BufferLoggerComponentBase(compName), m_state(LogState::LOGGING_ON), m_numLoggedBuffers(0), m_file(*this) {}
 
 // ----------------------------------------------------------------------
 // Public methods

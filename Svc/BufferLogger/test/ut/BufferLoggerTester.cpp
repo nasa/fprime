@@ -58,6 +58,8 @@ void BufferLoggerTester ::LogNoInit() {
     this->sendComBuffers(3);
     ASSERT_EVENTS_SIZE(3);
     ASSERT_EVENTS_BL_NoLogFileOpenInitError_SIZE(3);
+    // No file was open, so no buffer was logged
+    ASSERT_TLM_SIZE(0);
 }
 
 // ----------------------------------------------------------------------

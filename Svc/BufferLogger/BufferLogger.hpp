@@ -243,6 +243,9 @@ class BufferLogger final : public BufferLoggerComponentBase {
     //! The logging state
     BufferLogger_LogState m_state;
 
+    //! The number of buffers written to a log file, reported as BufferLogger_NumLoggedBuffers
+    U32 m_numLoggedBuffers;
+
     //! The file
     File m_file;
 };
