@@ -1,6 +1,7 @@
 # Cancels in-flight workflow runs for a PR once it is closed or merged;
 # concurrency groups alone never cancel on PR close.  pull_request_target
-# provides a write token for fork PRs and executes no PR code.
+# provides a write token for fork PRs and executes no PR code.  This run is
+# of the same commit and is left out, or it would cancel itself first.
 
 name: "Cancel Merged PR Runs"
 
@@ -31,6 +32,7 @@ jobs:
             exit 0
           fi
           for run_id in ${run_ids}; do
+            [ "${run_id}" != "${GITHUB_RUN_ID}" ] || continue
             echo "Canceling run ${run_id}"
             gh api -X POST "repos/${REPO}/actions/runs/${run_id}/cancel" || true
           done

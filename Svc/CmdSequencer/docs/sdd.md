@@ -1,10 +1,12 @@
 # Svc::CmdSequencer Component
 
-## 1 Introduction
+## 1. Introduction
+
+`Svc::CmdSequencer` is an active component.
 
 The command sequencer is a component that iterates through a set of commands contained in binary form in a file located in a file system available to the sequencer. A command to the sequencer specifies the file to execute. The file can contain commands that execute immediately, after a delay, or at an absolute time. The sequence will abort if any given command in the sequence returns a failed status.
 
-## 2 Requirements
+## 2. Requirements
 
 The requirements for `Svc::CmdSequencer` are as follows:
 
@@ -16,70 +18,133 @@ ISF-CMDS-003 | The `Svc::CmdSequencer` component shall provide a command to vali
 ISF-CMDS-004 | The `Svc::CmdSequencer` component shall cancel the sequence upon receiving a failed command status. | Unit Test | A sequence should not continue if a command fails since subsequent commands may depend on the outcome
 ISF-CMDS-005 | The `Svc::CmdSequencer` component shall provide a command to cancel the existing sequence | Unit Test | Operator should be able to cancel the sequence if it is hung or needs to be stopped.
 ISF-CMDS-006 | The `Svc::CmdSequencer` component shall provide a per-command timeout that restarts for each dispatched command. | Unit Test | Sequencer should quit if a component fails to send a command response
+ISF-CMDS-007 | The component shall send each record's command buffer on `comCmdOut` with context 0 once its time tag is reached. | Unit Test | Defines the command data sent for dispatch.
+ISF-CMDS-008 | The component shall emit `CS_CommandComplete` and increment `CS_CommandsExecuted` for each `OK` command response received while a sequence runs. | Unit Test | Operators track sequence progress.
+ISF-CMDS-009 | The component shall emit `CS_SequenceComplete`, increment `CS_SequencesCompleted` and send `OK` on `seqDone` when the last command completes. | Unit Test | Callers and operators learn that the sequence succeeded.
+ISF-CMDS-010 | The component shall send `EXECUTION_ERROR` on `seqDone` when a sequence is cancelled, times out or has a failed command. | Unit Test | Callers learn that the sequence did not complete.
+ISF-CMDS-011 | The component shall emit `CS_SequenceLoaded` and increment `CS_LoadCommands` for each sequence file loaded. | Unit Test (event), Inspection (channel) | Operators confirm which file was loaded.
+ISF-CMDS-012 | The component shall increment `CS_CancelCommands` for each cancel request received while a sequence runs. | Inspection | Operators count cancellations.
+ISF-CMDS-013 | The component shall increment `CS_Errors` with each `CS_CommandError` and each sequence file event mapped to this requirement in the Events table. | Unit Test (`CS_CommandError`), Inspection (file events) | Operators see a single error count.
+ISF-CMDS-014 | The component shall report the running file in `CS_CurrentSequence` and `<no seq>` when the sequence completes. | Unit Test | Operators see which sequence is running.
 
-## 3 Design
+### 2.1. External References
 
-### 3.1 Component Context
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
+
+## 3. Design
+
+### 3.1. Component Diagram
+
+#### Component Context
 
 ![Component IBD](img/CmdSequencerIBD.jpg)
 
-### 3.2 Component Interface
+#### Component Interface
 
 ![Component BDD](img/CmdSequencerBDD.jpg)
 
-#### 3.2.1 Port description table
+![Component Svc.CmdSequencer](img/CmdSequencer.svg)
 
-Port Name|Type|Direction|Usage
----------|----|---------|-----
-cmdRegOut|Fw::CmdReg|output|Framework command registration
-cmdIn|Fw::Cmd|input|Framework command input port
-cmdResponseOut|Fw::CmdResponse|output|Framework command status port
-logOut|Fw::Log|output|Framework binary log output port
-LogText|Fw::LogText|output|Framework text log output port
-tlmOut|Fw::Tlm|output|Framework telemetry port
-timeCaller|Fw::Time|output|Framework time port
-pingIn|Svc::Ping|async input|Input ping call
-pingOut|Svc::Ping|output|Reply for ping
-schedIn|Svc::Sched|async input|Scheduler input - timed commands will be checked
-comCmdOut|Fw::Com|output|Sends command buffers for each command in sequence
-cmdResponseIn|Fw::CmdResponse|async input|Received status of last dispatched command
-seqRunIn|Svc::CmdSeqIn|async input|Receives requests for running sequences from other components
-seqDispatchIn|Svc::FileDispatch|async input|Receives file dispatches to run sequences
-seqCancelIn|Svc::CmdSeqCancel|async input|Receives requests to cancel the running sequence
-seqStartOut|Svc::CmdSeqIn|output|Notifies that a sequence has started running
-seqDone|Fw::CmdResponse|output|outputs status of sequence run; meant to be used with `seqRunIn`
+### 3.2. Ports
 
-#### 3.2.2 Command Handlers
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `cmdRegOut` | `command reg` | `Fw.CmdReg` | Framework command registration | - |
+| `cmdIn` | `command recv` | `Fw.Cmd` | Framework command input port | ISF-CMDS-001, ISF-CMDS-002, ISF-CMDS-003, ISF-CMDS-005 |
+| `cmdResponseOut` | `command resp` | `Fw.CmdResponse` | Framework command status port | ISF-CMDS-001, ISF-CMDS-002, ISF-CMDS-003, ISF-CMDS-005 |
+| `logOut` | `event` | `Fw.Log` | Framework binary log output port | ISF-CMDS-002, ISF-CMDS-003, ISF-CMDS-004, ISF-CMDS-005, ISF-CMDS-006, ISF-CMDS-008, ISF-CMDS-009, ISF-CMDS-011 |
+| `LogText` | `text event` | `Fw.LogText` | Framework text log output port | - |
+| `tlmOut` | `telemetry` | `Fw.Tlm` | Framework telemetry port | ISF-CMDS-008, ISF-CMDS-009, ISF-CMDS-011, ISF-CMDS-012, ISF-CMDS-013, ISF-CMDS-014 |
+| `timeCaller` | `time get` | `Fw.Time` | Framework time port | - |
+| `pingIn` | `async input` | `Svc.Ping` | Input ping call | - |
+| `pingOut` | `output` | `Svc.Ping` | Reply for ping | - |
+| `schedIn` | `async input` | `Svc.Sched` | Scheduler input - timed commands will be checked | ISF-CMDS-006 |
+| `comCmdOut` | `output` | `Fw.Com` | Sends command buffers for each command in sequence | ISF-CMDS-007 |
+| `cmdResponseIn` | `async input` | `Fw.CmdResponse` | Received status of last dispatched command | ISF-CMDS-004 |
+| `seqRunIn` | `async input` | `Svc.CmdSeqIn` | Receives requests for running sequences from other components | ISF-CMDS-001, ISF-CMDS-002 |
+| `seqDispatchIn` | `async input` | `Svc.FileDispatch` | Receives file dispatches to run sequences | ISF-CMDS-001, ISF-CMDS-002 |
+| `seqCancelIn` | `async input` | `Svc.CmdSeqCancel` | Receives requests to cancel the running sequence | - |
+| `seqStartOut` | `output` | `Svc.CmdSeqIn` | Notifies that a sequence has started running | - |
+| `seqDone` | `output` | `Fw.CmdResponse` | outputs status of sequence run; meant to be used with `seqRunIn` | ISF-CMDS-009, ISF-CMDS-010 |
 
-##### 3.2.2.1 CS_Validate
-The `CS_Validate` command will validate that the format and checksum of a sequence file are correct without executing any commands in the file. This allows operators to validate a file prior to executing it.
-##### 3.2.2.2 CS_Run
-The `CS_Run` command will execute a sequence. If a prior sequence is still running, the command is rejected with an execution error; the running sequence must complete or be canceled first. If a command returns a failed status, the sequence will be aborted.
-##### 3.2.2.3 CS_Cancel
-The `CS_Cancel` command will cancel an existing sequence. If there is no sequence currently executing, the command will emit a warning event but not fail.
-##### 3.2.2.4 CS_Manual
-The `CS_Manual` command will put the sequencer in a manual stepping mode, where the commands will be advanced by the `CS_Step` command. After entering this mode, the operator should issue a `CS_Run` command to load the sequence. In this mode, the sequence will be validated and loaded, but will not execute any commands until receiving the `CS_Start` command
-##### 3.2.2.5 CS_Start
-The `CS_Start` command will execute the first command in the sequence in manual mode.
-##### 3.2.2.6 CS_Step
-The `CS_Step` command will execute subsequent commands after receiving the `CS_Start` command. If the previously stepped command is a timed command still waiting for its time tag, the command is rejected with an execution error and the `CS_StepRecordPending` event, which reports the pending time tag; the pending command is kept and dispatched by `schedIn` when its time is reached, after which `CS_Step` is accepted again. Until then the sequence cannot be stepped past the pending record; the only way to abandon the wait is `CS_Cancel` (or `seqCancelIn`), which resets the sequence to its first record, so a subsequent `CS_Start` re-issues the commands already stepped.
-##### 3.2.2.7 CS_Auto
-The `CS_Auto` command will change the sequencing mode from manual to automatic, which means that the sequencer will automatically execute commands upon loading. This command can only be run when there are no currently executing sequences. If a sequence is executing, a `CS_Cancel` followed by a `CS_Auto` will get the sequencer back to executing sequences automatically.
-##### 3.2.2.8 CS_JOIN_WAIT
-The `CS_JOIN_WAIT` command waits for the running sequence to finish before returning its command response. It is intended for use after a `CS_RUN` issued in `NO_BLOCK` mode. If no sequence is running, it emits a warning event and returns OK immediately. If a completion response is already owed to a BLOCK-mode `CS_RUN` caller or a previous `CS_JOIN_WAIT` caller, the command is rejected with an execution error.
+### 3.3. State
 
-#### 3.2.3 Port Handlers
+#### Component State
 
-##### 3.2.3.1 schedIn
+The `CmdSequencer` does not have any significant state machines.
+
+### 3.4. Configuration and Setup
+
+#### Configuration
+
+##### setTimeout (Optional)
+
+The `setTimeout()` public method sets the command timeout value. When a command is being executed by a component, this value specifies a timeout in seconds that will abort the sequence if exceeded. The default value of zero means that there will be no timeout.
+
+##### setSequenceFormat (Optional)
+
+This function has a single argument of type [`CmdSequencer::Sequence&`](#Sequence).
+By default, `CmdSequencer` uses an instance of
+[`FPrimeSequence`](#F_Prime_Sequence) to load and run binary sequences
+conforming to the specification given in
+[**F Prime Sequence Format**](#F_Prime_Sequence_Format).
+After you call `setSequenceFormat`, `CmdSequencer` uses the object
+passed in as its argument to load and run sequences.
+By defining a suitable subclass of [`CmdSequencer::Sequence&`](#Sequence)
+and passing in an instance of this subclass,
+you can use a project-specific sequence format. You can also change
+the internal representation for the sequence: for example, you can have
+the `Sequence` subclass read the next record from the disk instead of loading
+the entire sequence into memory (in this case, the `loadFile` operation would load
+just the fixed-length header).
+
+##### allocateBuffer
+
+The `allocateBuffer()` public method passes a memory allocator to provide memory for the sequence buffer needed by `cmdSequencer`. The user will provide an instance of a sub-class of `Fw::MemAllocator` that implements memory allocation. An example of this using the heap can be found in `Fw/Types/MallocAllocator.hpp`. The buffer capacity is the size actually granted by the allocator, which may be smaller than the request. Allocation must return a non-null buffer large enough for a sequence header; otherwise initialization asserts. Files larger than the granted capacity are rejected by the existing file-size checks.
+
+<a name="loadSequence"></a>
+##### loadSequence (Optional)
+
+This function takes a single argument `fileName` of type `Fw::String`.
+When you call this function, `CmdSequencer` loads the sequence file `fileName`
+into its buffer so that you can execute it later by calling
+[`seqRunIn`](#seqRunIn). `fileName` can be at most `FileNameStringSize`
+characters long.
+
+This function issues events, so you must connect the event topology before
+calling this function.
+
+##### deallocateBuffer
+
+The `deallocateBuffer()` method is used to deallocate the buffer supplied in `allocateBuffer()` method. It should be called before the destructor.
+
+##### configureSandbox (Optional)
+
+The `configureSandbox()` public method restricts sequence file loads to a directory, in the same way as the
+`Os::SandboxedFile` sandboxes of the file-handling components. The directory may be absolute or relative to the
+current working directory. Once configured, every load (`CS_VALIDATE`, `CS_RUN`, `seqRunIn`, `seqDispatchIn` and
+[`loadSequence`](#loadSequence)) whose file name resolves outside the directory, for example through `..` segments
+or an absolute path elsewhere, is rejected with the `CS_FileOutsideSandbox` event before the file is opened. The
+check runs before the sequence format opens the file, so it applies to every format, including one set with
+`setSequenceFormat`.
+
+Until `configureSandbox()` is called, any path is allowed, which keeps existing deployments unchanged. Call it from
+topology setup code. Path checking is textual and does not follow symbolic links (see `Os::SandboxedFile`).
+
+### 3.5. Port Handlers
+
+#### schedIn
 
 The `schedIn` port checks to see if there is a timed command pending. If the timer for a pending command has expired, the command is dispatched. If there is a command being executed, the command timeout timer is also checked. If it has expired, a warning event is emitted and the sequence is aborted.
 
-##### 3.2.3.2 cmdResponseIn
+#### cmdResponseIn
 
 The `cmdResponseIn` port is called when a command in a sequence is completed. If the command status is successful, the next command in the sequence is executed.
 
 <a name="seqRunIn"></a>
-##### 3.2.3.3 seqRunIn
+#### seqRunIn
 
 This port takes two arguments: `filename`, the sequence file name, and
 `args` of type `Svc.SeqArgs` (currently unused by this component). In
@@ -109,13 +174,32 @@ sequence buffer, without loading a sequence first. In order for this to work:
 * You must not have validated or run any sequences since calling `loadSequence`, since
 these operations clear the buffer.
 
-##### 3.2.3.4 pingIn
+#### pingIn
 
 The `pingIn` port is called by the `Svc::Health` component to verify that the `CmdSequencer` thread is still functional. The handler simply takes the provided code and calls the `pingOut` port.
 
-### 3.3 Component Structure
+#### Command Handlers
 
-#### 3.3.1 Types
+##### CS_Validate
+The `CS_Validate` command will validate that the format and checksum of a sequence file are correct without executing any commands in the file. This allows operators to validate a file prior to executing it.
+##### CS_Run
+The `CS_Run` command will execute a sequence. If a prior sequence is still running, the command is rejected with an execution error; the running sequence must complete or be canceled first. If a command returns a failed status, the sequence will be aborted.
+##### CS_Cancel
+The `CS_Cancel` command will cancel an existing sequence. If there is no sequence currently executing, the command will emit a warning event but not fail.
+##### CS_Manual
+The `CS_Manual` command will put the sequencer in a manual stepping mode, where the commands will be advanced by the `CS_Step` command. After entering this mode, the operator should issue a `CS_Run` command with `NO_BLOCK` to load the sequence (`CS_Run` with `BLOCK` is rejected with `CS_InvalidMode` in manual mode). In this mode, the sequence will be validated and loaded, but will not execute any commands until receiving the `CS_Start` command
+##### CS_Start
+The `CS_Start` command will execute the first command in the sequence in manual mode.
+##### CS_Step
+The `CS_Step` command will execute subsequent commands after receiving the `CS_Start` command. If the previously stepped command is a timed command still waiting for its time tag, the command is rejected with an execution error and the `CS_StepRecordPending` event, which reports the pending time tag; the pending command is kept and dispatched by `schedIn` when its time is reached, after which `CS_Step` is accepted again. Until then the sequence cannot be stepped past the pending record; the only way to abandon the wait is `CS_Cancel` (or `seqCancelIn`), which resets the sequence to its first record, so a subsequent `CS_Start` re-issues the commands already stepped.
+##### CS_Auto
+The `CS_Auto` command will change the sequencing mode from manual to automatic, which means that the sequencer will automatically execute commands upon loading. This command can only be run when there are no currently executing sequences. If a sequence is executing, a `CS_Cancel` followed by a `CS_Auto` will get the sequencer back to executing sequences automatically.
+##### CS_JOIN_WAIT
+The `CS_JOIN_WAIT` command waits for the running sequence to finish before returning its command response. It is intended for use after a `CS_RUN` issued in `NO_BLOCK` mode. If no sequence is running, it emits a warning event and returns OK immediately. If a completion response is already owed to a BLOCK-mode `CS_RUN` caller or a previous `CS_JOIN_WAIT` caller, the command is rejected with an execution error.
+
+### 3.6. Component Structure
+
+#### Types
 
 The `CmdSequencer` class defines the following types:
 
@@ -176,66 +260,10 @@ in the serial buffer.
 
     * `clear`: Reset *B* for serialization.
 
-#### 3.3.2 Configuration
-
-##### 3.3.2.1 setTimeout (Optional)
-
-The `setTimeout()` public method sets the command timeout value. When a command is being executed by a component, this value specifies a timeout in seconds that will abort the sequence if exceeded. The default value of zero means that there will be no timeout.
-
-##### 3.3.2.2 setSequenceFormat (Optional)
-
-This function has a single argument of type [`CmdSequencer::Sequence&`](#Sequence).
-By default, `CmdSequencer` uses an instance of
-[`FPrimeSequence`](#F_Prime_Sequence) to load and run binary sequences
-conforming to the specification given in
-[**F Prime Sequence Format**](#F_Prime_Sequence_Format).
-After you call `setSequenceFormat`, `CmdSequencer` uses the object
-passed in as its argument to load and run sequences.
-By defining a suitable subclass of [`CmdSequencer::Sequence&`](#Sequence)
-and passing in an instance of this subclass,
-you can use a project-specific sequence format. You can also change
-the internal representation for the sequence: for example, you can have
-the `Sequence` subclass read the next record from the disk instead of loading
-the entire sequence into memory (in this case, the `loadFile` operation would load
-just the fixed-length header).
-
-##### 3.3.2.3 allocateBuffer
-
-The `allocateBuffer()` public method passes a memory allocator to provide memory for the sequence buffer needed by `cmdSequencer`. The user will provide an instance of a sub-class of `Fw::MemAllocator` that implements memory allocation. An example of this using the heap can be found in `Fw/Types/MallocAllocator.hpp`. The buffer capacity is the size actually granted by the allocator, which may be smaller than the request. Allocation must return a non-null buffer large enough for a sequence header; otherwise initialization asserts. Files larger than the granted capacity are rejected by the existing file-size checks.
-
-<a name="loadSequence"></a>
-##### 3.3.2.4 loadSequence (Optional)
-
-This function takes a single argument `fileName` of type `Fw::String`.
-When you call this function, `CmdSequencer` loads the sequence file `fileName`
-into its buffer so that you can execute it later by calling
-[`seqRunIn`](#seqRunIn). `fileName` can be at most `FileNameStringSize`
-characters long.
-
-This function issues events, so you must connect the event topology before
-calling this function.
-
-##### 3.3.2.5 deallocateBuffer
-
-The `deallocateBuffer()` method is used to deallocate the buffer supplied in `allocateBuffer()` method. It should be called before the destructor.
-
-##### 3.3.2.6 configureSandbox (Optional)
-
-The `configureSandbox()` public method restricts sequence file loads to a directory, in the same way as the
-`Os::SandboxedFile` sandboxes of the file-handling components. The directory may be absolute or relative to the
-current working directory. Once configured, every load (`CS_VALIDATE`, `CS_RUN`, `seqRunIn`, `seqDispatchIn` and
-[`loadSequence`](#loadSequence)) whose file name resolves outside the directory, for example through `..` segments
-or an absolute path elsewhere, is rejected with the `CS_FileOutsideSandbox` event before the file is opened. The
-check runs before the sequence format opens the file, so it applies to every format, including one set with
-`setSequenceFormat`.
-
-Until `configureSandbox()` is called, any path is allowed, which keeps existing deployments unchanged. Call it from
-topology setup code. Path checking is textual and does not follow symbolic links (see `Os::SandboxedFile`).
-
-#### 3.3.3 Data formats
+#### Data formats
 
 <a name="F_Prime_Sequence_Format"></a>
-##### 3.3.3.1 F Prime Sequence Format
+##### F Prime Sequence Format
 
 An F Prime sequence file consists of a header followed by a list of records and a CRC value.
 
@@ -244,7 +272,7 @@ The format for the header is as follows. All numbers must be stored in big-endia
 
 Header Field | Size (bytes) | Description
 ------------ | ------------ | -----------
-File Size | 4 | Size of command record buffer following header
+File Size | 4 | Size of command record buffer following header, including the 4-byte CRC
 Number of records | 4 | Number of records in the file
 Time Base | 2 | Time Base for sequence (0xFFFF = don't care)
 Context | 1 | Context for sequence (project specific) 0xFF = don't care
@@ -262,7 +290,7 @@ Command Buffer | >= 4 | Buffer containing command packet descriptor, command opc
 **CRC value:**
 The last 4 bytes of the file is a CRC of the entire file as computed by Utils/Hash.hpp
 
-##### 3.3.3.2 Sequence File Generator
+##### Sequence File Generator
 
 A utility is provided that will convert a text file listing of commands and their argument to a binary sequence file.
 
@@ -341,19 +369,124 @@ Note that the time is encoded in UTC with an epoch of 1/1/1970.
 
 An example can be seen in the F´ GDS repository under `examples/`: https://github.com/fprime-community/fprime-gds/tree/devel/examples
 
-### 3.4 Component State
+## 4. Ground Interface
 
-The `CmdSequencer` does not have any significant state machines.
+### 4.1. Commands
 
-### 3.5 Component Dictionary
+| Command | Kind | Description | Requirements |
+|---|---|---|---|
+| `CS_RUN` | async | Run a command sequence file | ISF-CMDS-001, ISF-CMDS-002 |
+| `CS_VALIDATE` | async | Validate a command sequence file | ISF-CMDS-001, ISF-CMDS-002, ISF-CMDS-003 |
+| `CS_CANCEL` | async | Cancel a command sequence | ISF-CMDS-005 |
+| `CS_START` | async | Start running a command sequence | - |
+| `CS_STEP` | async | Perform one step in a command sequence. Valid only if CmdSequencer is in MANUAL run mode. | - |
+| `CS_AUTO` | async | Set the run mode to AUTO. | - |
+| `CS_MANUAL` | async | Set the run mode to MANUAL. | - |
+| `CS_JOIN_WAIT` | async | Wait for sequences that are running to finish. Allow user to run multiple seq files in SEQ_NO_BLOCK mode then wait for them to finish before allowing more seq run request. | - |
 
-TBD
+### 4.2. Parameters
 
-### 3.6 Component Sequences
+This component has no parameters.
+
+### 4.3. Telemetry
+
+| Channel | Type | Description | Requirements |
+|---|---|---|---|
+| `CS_LoadCommands` | U32 | The number of Load commands executed | ISF-CMDS-011 |
+| `CS_CancelCommands` | U32 | The number of Cancel commands executed | ISF-CMDS-012 |
+| `CS_Errors` | U32 | The number of errors that have occurred | ISF-CMDS-013 |
+| `CS_CommandsExecuted` | U32 | The number of commands executed across all sequences. | ISF-CMDS-008 |
+| `CS_SequencesCompleted` | U32 | The number of sequences completed. | ISF-CMDS-009 |
+| `CS_CurrentSequence` | string size FileNameStringSize | The sequence file currently executing | ISF-CMDS-014 |
+
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `CS_SequenceLoaded` | activity low | Sequence file was successfully loaded. | ISF-CMDS-011 |
+| `CS_SequenceCanceled` | activity high | A command sequence was successfully canceled. | ISF-CMDS-005 |
+| `CS_FileReadError` | warning high | The Sequence File Loader could not read the sequence file. | ISF-CMDS-013 |
+| `CS_FileInvalid` | warning high | The sequence file format was invalid. | ISF-CMDS-013 |
+| `CS_RecordInvalid` | warning high | The format of a command record was invalid. | ISF-CMDS-013 |
+| `CS_FileSizeError` | warning high | The sequence file was too large. | ISF-CMDS-013 |
+| `CS_FileNotFound` | warning high | The sequence file was not found | ISF-CMDS-013 |
+| `CS_FileCrcFailure` | warning high | The sequence file validation failed | ISF-CMDS-002, ISF-CMDS-013 |
+| `CS_CommandComplete` | activity low | The Command Sequencer issued a command and received a success status in return. | ISF-CMDS-008 |
+| `CS_SequenceComplete` | activity high | A command sequence successfully completed. | ISF-CMDS-009 |
+| `CS_CommandError` | warning high | The Command Sequencer issued a command and received an error status in return. | ISF-CMDS-004, ISF-CMDS-013 |
+| `CS_InvalidMode` | warning high | The Command Sequencer received a command that was invalid for its current mode. | - |
+| `CS_RecordMismatch` | warning high | Number of records in header doesn't match number in file | - |
+| `CS_TimeBaseMismatch` | warning high | The running time base doesn't match the time base in the sequence files | ISF-CMDS-013 |
+| `CS_TimeContextMismatch` | warning high | The running time base doesn't match the time base in the sequence files | ISF-CMDS-013 |
+| `CS_PortSequenceStarted` | activity high | A local port request to run a sequence was started | - |
+| `CS_UnexpectedCompletion` | warning high | A command status came back when no sequence was running | - |
+| `CS_ModeSwitched` | activity high | Switched step mode | - |
+| `CS_NoSequenceActive` | warning low | A sequence related command came with no active sequence | - |
+| `CS_SequenceValid` | activity high | A sequence passed validation | ISF-CMDS-003 |
+| `CS_SequenceTimeout` | warning high | A sequence passed validation | ISF-CMDS-006 |
+| `CS_CmdStepped` | activity high | A command in a sequence was stepped through | - |
+| `CS_CmdStarted` | activity high | A manual sequence was started | - |
+| `CS_JoinWaiting` | activity high | Wait for the current running sequence file complete | - |
+| `CS_JoinWaitingNotComplete` | warning high | Cannot run new sequence when current sequence file is still running. | - |
+| `CS_NoRecords` | warning low | The sequence file contains no command records. | ISF-CMDS-013 |
+| `CS_StepRecordPending` | warning low | CS_STEP was rejected because the previously stepped command is still waiting for its time tag; the step can be retried once schedIn has dispatched that command | - |
+| `CS_FileOutsideSandbox` | warning high | A sequence file name resolved outside the directory set with configureSandbox | ISF-CMDS-013 |
+
+## 5. Example Uses
+
+### Component Sequences
 
 ![Execute Sequence](img/SequenceExecution.jpg)
 
-## 4 Module Checklists
+The following sequence diagram shows a sequence run by the `CS_RUN` command with `block` set to `BLOCK` while the sequencer is in `AUTO` mode:
+
+```mermaid
+sequenceDiagram
+    participant D as Svc.CmdDispatcher
+    participant R as Svc.ActiveRateGroup
+    participant S as Svc.CmdSequencer
+    participant X as seqStartOut and seqDone receiver
+    participant T as Svc.TlmChan
+    participant E as Svc.EventManager
+    D->>S: cmdIn (CS_RUN)
+    Note over S: Check sandbox, load and validate the sequence file
+    S->>E: logOut (CS_SequenceLoaded)
+    S->>T: tlmOut (CS_LoadCommands)
+    S->>T: tlmOut (CS_CurrentSequence)
+    opt seqStartOut connected
+        S->>X: seqStartOut
+    end
+    loop each command record of the sequence
+        alt time tag of the record reached
+            S->>D: comCmdOut
+        else time tag in the future
+            Note over S: Set the command timer
+            R->>S: schedIn (command timer expired)
+            S->>D: comCmdOut
+        end
+        D->>S: cmdResponseIn (OK)
+        S->>E: logOut (CS_CommandComplete)
+        S->>T: tlmOut (CS_CommandsExecuted)
+    end
+    S->>E: logOut (CS_SequenceComplete)
+    S->>T: tlmOut (CS_SequencesCompleted)
+    opt seqDone connected
+        S->>X: seqDone (OK)
+    end
+    S->>D: cmdResponseOut (OK)
+    S->>T: tlmOut (CS_CurrentSequence)
+```
+
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| ISF-CMDS-006: a per-command timeout restarts for each dispatched command | The timeout is armed only in AUTO step mode; a command dispatched by `CS_Start` or `CS_Step` in MANUAL mode never times out |
+| ISF-CMDS-013: `CS_Errors` counts `CS_CommandError` and the mapped sequence file events | `CS_NoSequenceActive` raised by a port-invoked run with no sequence loaded also increments `CS_Errors` |
+
+## 7. Tests
+
+### Module Checklists
 
 Checklist |
 -------- |
@@ -361,11 +494,12 @@ Checklist |
 [Code](Checklist_Code.xlsx) |
 [Unit Test](Checklist_Unit_Test.xls) |
 
-## 5 Unit Testing
+### Unit Testing
 
 To see unit test coverage run fprime-util check --coverage
 
-## 6 Change log
+## Change Log
+
 Date | Change Description
 ---- | ------------------
 2/26/2017|Version for Design/Code Review
@@ -374,3 +508,5 @@ Date | Change Description
 09/24/2026|Reject invalid time-tag microseconds and zero-record AMPCS files during validation (#5891)
 09/30/2026|Keep sequence file names up to `FileNameStringSize` characters; reject AMPCS file names that leave no room for `.CRC32` (#5892)
 10/12/2026|Guard `seqDone` on rejected port runs; reject `CS_Step` with `CS_StepRecordPending` while a timed record is pending (#5899)
+
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/CmdSequencer/checks/index.html)

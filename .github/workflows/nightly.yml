@@ -1,0 +1,183 @@
+# The one nightly schedule.
+#
+# Starts every nightly workflow on devel by workflow_dispatch, so the night
+# either starts as a whole or (when GitHub skips the schedule) not at all.
+# When the last of them has finished, the "record" job starts Component
+# Checks, which publishes the checklist record (see component-checks.yml).
+# It has to be started from here: GitHub fires no workflow_run event for
+# runs started with the Actions token, as these are.
+#
+# A workflow added here needs a workflow_dispatch trigger, and its name
+# goes in the workflow_run list of component-checks.yml.
+
+name: "Nightly"
+
+on:
+  schedule:
+    - cron: "0 9 * * *"  # 09:00 UTC: 2:00 AM PDT, 1:00 AM PST, when nobody merges
+  workflow_dispatch:
+
+permissions:
+  actions: write  # start the workflows
+  contents: read  # the External CI manifest
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+env:
+  WORKFLOWS: |
+    build-test-rhel8.yml                        # CI [RHEL8]
+    cmake-test.yml                              # CMake Test
+    codeql-jpl-standard.yml                     # Code Scan: JPL Coding Standard
+    codeql-query-tests.yml                      # Code Scan: JPL Coding Standard Query Tests
+    codeql-security-scan.yml                    # Code Scan: CodeQL Security
+    config-test.yml                             # Config Test
+    coverage-update.yml                         # Coverage Update
+    cppcheck-scan.yml                           # Code Scan: CppCheck
+    ext-aarch64-linux-led-blinker.yml           # External Repo: AArch64 Linux LedBlinker
+    ext-build-examples-repo.yml                 # External Repo: fprime-examples
+    ext-cookiecutters-test.yml                  # External Repo: Cookiecutters Tests
+    ext-fprime-cfs-reference.yml                # External Repo: cFS Reference
+    ext-fprime-samd-reference.yml               # External Repo: SAMD Reference
+    ext-fprime-vorago-reference.yml             # External Repo: Vorago Reference
+    ext-fprime-zephyr-reference.yml             # External Repo: Zephyr Reference
+    ext-mlpack-reference.yml                    # External Repo: mlpack Reference
+    ext-raspberry-led-blinker.yml               # External Repo: RPI LedBlinker
+    format-check.yml                            # Code Format Check
+    fpp-tests.yml                               # FppTest
+    int-coverage-update.yml                     # Integration Coverage Update
+    markdown-link-check.yml                     # Check Markdown links
+    python-format.yml                           # Format Python
+    external-ci.yml                             # External CI (the fprime-community repositories that block a PR)
+    framework.yml                               # Framework
+    ref.yml                                     # Ref
+
+jobs:
+  dispatch:
+    name: "Start the nightly workflows"
+    if: github.repository == 'nasa/fprime' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75  # 25 workflows, each up to 150 s of retries
+    outputs:
+      since: ${{ steps.since.outputs.since }}
+    steps:
+      - name: "Start time"
+        id: since
+        # A minute early: the runner's clock is compared with GitHub's
+        run: echo "since=$(date -u -d '1 minute ago' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+      - name: "Dispatch"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref_name }}
+        run: |
+          case "$REF" in
+            devel|release/*) ;;
+            *) echo "::error::Nightly runs on devel or release/**, not $REF"; exit 1 ;;
+          esac
+          # Up to 5 attempts per workflow, waiting 10, 20, 40 then 80 seconds between them
+          # External CI: only the repositories whose failure blocks a pull request are part of the night
+          EXT_REPOS=""
+          delay=10
+          for attempt in 1 2 3 4 5; do
+            EXT_REPOS="$(gh api -H "Accept: application/vnd.github.raw" \
+              "repos/$GITHUB_REPOSITORY/contents/.github/actions/ext-ci/manifest.json?ref=$REF" \
+              | jq -r '[.repos[] | select((.failure_policy // "block") == "block") | .id] | join(",")' || true)"
+            [ -z "$EXT_REPOS" ] || break
+            if [ "$attempt" -lt 5 ]; then
+              sleep "$delay"
+              delay=$((delay * 2))
+            fi
+          done
+          failed=0
+          while read -r workflow _; do
+            [ -n "$workflow" ] || continue
+            inputs=()
+            if [ "$workflow" = external-ci.yml ]; then
+              if [ -z "$EXT_REPOS" ]; then
+                echo "::error::could not read the External CI manifest; $workflow not started"
+                failed=1
+                continue
+              fi
+              inputs=(-f "repos=$EXT_REPOS")
+            fi
+            started=0
+            delay=10
+            for attempt in 1 2 3 4 5; do
+              if gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$REF" "${inputs[@]}"; then
+                started=1
+                break
+              fi
+              if [ "$attempt" -lt 5 ]; then
+                echo "::warning::attempt $attempt to start $workflow failed; retrying in ${delay}s"
+                sleep "$delay"
+                delay=$((delay * 2))
+              fi
+            done
+            if [ "$started" -eq 1 ]; then
+              echo "started $workflow"
+            else
+              echo "::error::could not start $workflow after 5 attempts"
+              failed=1
+            fi
+          done <<< "$WORKFLOWS"
+          exit "$failed"
+
+  record:
+    name: "Wait for them, then start Component Checks"
+    needs: dispatch  # not all started: no record tonight
+    runs-on: ubuntu-latest
+    timeout-minutes: 330  # not all finished by then: no record tonight
+    steps:
+      - name: "Wait and start"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref_name }}
+          SINCE: ${{ needs.dispatch.outputs.since }}
+        run: |
+          wanted="$(awk 'NF {print ".github/workflows/" $1}' <<< "$WORKFLOWS")"
+          while :; do
+            # Every run of each workflow started tonight on this commit: "path completed" when all have finished
+            if list="$(gh api --paginate \
+                "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&created=>=$SINCE&per_page=100" \
+                --jq '.workflow_runs[] | [.path, .status] | @tsv')"; then
+              runs="$(awk -F '\t' '!($1 in s) || $2 != "completed" {s[$1] = $2} END {for (p in s) print p, s[p]}' <<< "$list")"
+              waiting="$(while read -r path; do
+                grep -qxF "$path completed" <<< "$runs" || echo "$path"
+              done <<< "$wanted")"
+              [ -n "$waiting" ] || break
+              echo "waiting for $(wc -l <<< "$waiting") of $(wc -l <<< "$wanted"): $(tr '\n' ' ' <<< "$waiting")"
+            else
+              echo "::warning::could not list the runs; trying again"
+            fi
+            sleep 60
+          done
+          # Component Checks reads the head of the branch: a newer commit has none of tonight's evidence
+          head=""
+          delay=10
+          for attempt in 1 2 3 4 5; do
+            head="$(gh api "repos/$GITHUB_REPOSITORY/commits/$REF" --jq .sha || true)"
+            [ -z "$head" ] || break
+            if [ "$attempt" -lt 5 ]; then
+              sleep "$delay"
+              delay=$((delay * 2))
+            fi
+          done
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::error::$REF is at '$head', not $GITHUB_SHA (moved during the night, or unreadable); no record tonight"
+            exit 1
+          fi
+          delay=10
+          for attempt in 1 2 3 4 5; do
+            if gh workflow run component-checks.yml --repo "$GITHUB_REPOSITORY" --ref "$REF"; then
+              echo "started component-checks.yml"
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              echo "::warning::attempt $attempt to start component-checks.yml failed; retrying in ${delay}s"
+              sleep "$delay"
+              delay=$((delay * 2))
+            fi
+          done
+          echo "::error::could not start component-checks.yml after 5 attempts"
+          exit 1

@@ -4,7 +4,8 @@ name: "Ref"
 
 on:
   push:
-    branches: [devel, release/**]
+    # devel is built by the Nightly (nightly.yml), not on each merge
+    branches: [release/**]
   pull_request:
     branches: [devel, release/**]
     paths-ignore:
@@ -13,6 +14,8 @@ on:
       - ".github/actions/spelling/**"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/agents/**"
+      - ".agents/**"
+      - ".claude/**"
   workflow_dispatch:
     inputs:
       runner:
@@ -60,10 +63,30 @@ jobs:
           # Bare pip, as users install: keeps the documented install path tested
           installer: pip
       - name: "Build Ref"
+        id: build
         uses: nasa/fprime-actions/build@devel
         with:
           working-directory: "TestDeploymentsProject"
           jobs: ${{ github.event.inputs.jobs || matrix.jobs }}
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment)"
+        if: always() && runner.os == 'Linux'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          name: Ref
+          platform: Linux
+          root: TestDeploymentsProject
+          topology: Ref.Ref
+      # Checklist 2.17: the FPP of these modules generated auto-code that compiled
+      - name: "Checklist evidence (auto-code)"
+        if: always() && runner.os == 'Linux'
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: autocode
+          status: ${{ steps.build.outcome }}
+          build-cache: TestDeploymentsProject/build-fprime-automatic-native
       - name: "Archive Build Artifacts"
         uses: actions/upload-artifact@v7
         with:

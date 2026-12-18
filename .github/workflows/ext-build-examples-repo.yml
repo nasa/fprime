@@ -4,8 +4,6 @@ name: "External Repo: fprime-examples"
 
 on:
   
-  schedule:
-    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
   push:
     branches: [ release/** ]
   pull_request:
@@ -18,6 +16,8 @@ on:
       - '.github/ISSUE_TEMPLATE/**'
       - '.gitignore'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
   workflow_dispatch:
 # Cancel in-progress runs if a newer run is started on a given PR
   
@@ -42,6 +42,9 @@ jobs:
     with:
       target_repository: nasa/fprime-examples
       build_location: FlightExamples
+      deployment_name: ExamplesDeployment
+      deployment_root: FlightExamples
+      deployment_topology: ExamplesDeployment.ExamplesDeployment
       run_unit_tests: true # unit tests being run through the reusable workflow
       target_ref: ${{ needs.get-branch.outputs.target-branch }}
       fprime_location: ./FlightExamples/lib/fprime

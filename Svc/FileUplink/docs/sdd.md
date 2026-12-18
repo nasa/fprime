@@ -1,75 +1,47 @@
 # Svc::FileUplink Component
 
-## 1 Introduction
+## 1. Introduction
 
+`Svc::FileUplink` is an active component.
 `FileUplink` is an active F Prime component.
 It manages uplink of files to the software deployment.
 
-## 2 Requirements
+## 2. Requirements
 
 Requirement | Description | Rationale | Verification Method
 ---- | ---- | ---- | ----
 FPRIME-FU-001 | `FileUplink` shall receive file packets, assemble them into files, and store the files in the on-board non-volatile storage. | This requirement provides the capability to uplink files to the spacecraft. | Unit Test, System Test
 FPRIME-FU-002 | `FileUplink` shall announce the completion of uplinked files.| This requirement provides the capability to inform other components of newly uplinked files | Unit Test, System Test
 
-## 3 Design
+### 2.1. External References
 
-### 3.1 Assumptions
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| [CCSDS File Delivery Protocol (CFDP) Recommended Standard](https://public.ccsds.org/Pubs/727x0b4s.pdf) | CCSDS 727.0-B-4 | Standard | Checksum computation (&sect; 4.1.2) |
 
-The design of `FileUplink` assumes the following:
+## 3. Design
 
-1. File uplink occurs by dividing files into packets
-of type [`Fw::FilePacket`](../../../Fw/FilePacket/docs/sdd.md).
-
-2. File access is sandboxed to a directory configured via `configure(directory)`.
-All uplinked file paths are validated against the sandbox directory before writing.
-
-   > [!WARNING]
-   > The sandbox is **fail-closed**: until `configure(directory)` is called, every open is
-   > rejected with `OUTSIDE_SANDBOX` — an unconfigured `FileUplink` cannot write anywhere.
-   > A deployment **must** call `configure(directory)` during topology setup to enable uplink
-   > writes and to select the allowed base directory. Note that the stock `FileHandling`
-   > subtopology configures the sandbox to `"/"` for backwards compatibility, which permits
-   > writing to **any absolute path accessible to the process**. Security-conscious deployments
-   > using that subtopology **must** call `configure(directory)` again from topology setup code
-   > with a restricted directory; paths that resolve outside it — `../` traversal and absolute
-   > paths — are then rejected.
-
-3. In the nominal case of file uplink
-
-    a. Files are received one at a time.
-All packets of one file are received before receiving any
-packets of the next file.
-
-    b. Within a file, packets are received in order.
-
-    c. When the file is successfully uplinked (including verification of a valid set of packets), the file name is announced via the `fileAnnounce` port.
-
-### 3.2 Block Description Diagram (BDD)
+### 3.1. Component Diagram
 
 ![`FileUplink` BDD](img/FileUplink.drawio.png "FileUplink")
 
-### 3.3 Ports
+![Component Svc.FileUplink](img/FileUplink.svg)
 
-#### 3.3.1 Role Ports
+### 3.2. Ports
 
-Name | Type | Role
------| ---- | ----
-`timeCaller` | `Fw::Time` | TimeGet
-`tlmOut` | [`Fw::Tlm`](../../../Fw/Tlm/docs/sdd.md) | Telemetry
-`eventOut` | [`Fw::LogEvent`](../../../Fw/Log/docs/sdd.md) | LogEvent
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `timeCaller` | `time get` | `Fw.Time` | TimeGet | - |
+| `tlmOut` | `telemetry` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Telemetry | - |
+| `eventOut` | `event` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | LogEvent | - |
+| `LogText` | `text event` | [`Fw.LogText`](../../../Fw/Log/docs/sdd.md) | TextEvent | - |
+| `bufferSendIn` | `async input` | [`Fw.BufferSend`](../../../Fw/Buffer/docs/sdd.md) | <a name="bufferSendIn"></a>Receives buffers containing file packets. | FPRIME-FU-001 |
+| `bufferSendOut` | `output` | [`Fw.BufferSend`](../../../Fw/Buffer/docs/sdd.md) | <a name="bufferSendOut"></a>Returns buffers for deallocation. | - |
+| `pingIn` | `async input` | [`Svc.Ping`](../../../Svc/Ping/docs/sdd.md) | <a name="pingIn"></a>Receives ping calls from [`Svc::Health`](../../../Svc/Health/docs/sdd.md) for aliveness check | - |
+| `pingOut` | `output` | [`Svc.Ping`](../../../Svc/Ping/docs/sdd.md) | <a name="pingOut"></a>Returns ping request to [`Svc::Health`](../../../Svc/Health/docs/sdd.md) to respond to liveness check | - |
+| `fileAnnounce` | `output` | [`Svc.FileAnnounce`](../../../Svc/Ports/FilePorts/FileAnnounce.fpp) | <a name="fileAnnounce"></a>Announces the receipt of an uplinked file | FPRIME-FU-002 |
 
-#### 3.3.2 Component-Specific Ports
-
-Name | Type | Kind | Purpose
----- | ---- | ---- | ----
-<a name="bufferSendIn">`bufferSendIn`</a> | [`Fw::BufferSend`](../../../Fw/Buffer/docs/sdd.md) | async input | Receives buffers containing file packets.
-<a name="bufferSendOut">`bufferSendOut`</a> | [`Fw::BufferSend`](../../../Fw/Buffer/docs/sdd.md) | output | Returns buffers for deallocation.
-<a name="pingIn">`pingIn`</a> | [`Svc::Ping`](../../../Svc/Ping/docs/sdd.md) | async input | Receives ping calls from [`Svc::Health`](../../../Svc/Health/docs/sdd.md) for aliveness check
-<a name="pingOut">`pingOut`</a> | [`Svc::Ping`](../../../Svc/Ping/docs/sdd.md) | output | Returns ping request to [`Svc::Health`](../../../Svc/Health/docs/sdd.md) to respond to liveness check
-<a name="fileAnnounce">`fileAnnounce`</a> | [`Svc::FileAnnounce`](../../../Svc/Ports/FilePorts/FileAnnounce.fpp) | output | Announces the receipt of an uplinked file
-
-### 3.4 State
+### 3.3. State
 
 `FileUplink` maintains the following state:
 
@@ -91,7 +63,17 @@ write locations to a configured sandbox directory.
 The status of the last file write, used when deciding whether a
 duplicate packet may be skipped.
 
-### 3.5 The bufferSendIn Port
+### 3.4. Configuration and Setup
+
+The setup function `configure` sets the sandbox directory (see [Idiosyncrasies](#6-idiosyncrasies)):
+
+```
+void configure(const char* directory);
+```
+
+### 3.5. Port Handlers
+
+#### The bufferSendIn Port
 
 `FileUplink` asynchronously receives buffers on
 [`bufferSendIn`](#bufferSendIn).
@@ -102,9 +84,16 @@ specified in section below corresponding to the packet type; and (c)
 invokes [`bufferSendOut`](#bufferSendOut)
 to return the buffer for deallocation.
 
-#### 3.5.1 START Packets
+A buffer is rejected before step (b), and still returned on `bufferSendOut`, in three cases:
+a buffer no longer than the packet descriptor and a buffer whose descriptor is not the file
+packet type each issue an *InvalidPacketReceived* warning; a file packet that fails to decode
+issues a *DecodeError* warning.
 
-Upon receipt of a START packet, `FileUplink` does the following:
+#### START Packets
+
+Upon receipt of a START packet, `FileUplink` first clears the throttles of its
+*FileWriteError*, *InvalidReceiveMode*, *PacketOutOfBounds*, *PacketOutOfOrder* and
+*PacketDuplicate* events, and then does the following:
 
 1. If [*receiveMode*](#receiveMode) is not START,
 then close
@@ -118,7 +107,7 @@ and issue an *InvalidReceiveMode* warning.
 to zero and go to DATA mode; otherwise issue a
 *FileOpenError* warning and go to START mode.
 
-#### 3.5.2 DATA Packets
+#### DATA Packets
 
 Upon receipt of a DATA packet *P*, `FileUplink` does the following,
 where *I* is the 
@@ -127,8 +116,8 @@ of *P*:
 
 1. If 
 [*receiveMode*](#receiveMode)
-is not DATA, then issue an *InvalidReceiveMode* warning 
-and go to START mode.
+is not DATA, then issue an *InvalidReceiveMode* warning
+and discard the packet; *receiveMode*, *file* and *lastSequenceIndex* are unchanged.
 
 2. Otherwise
 
@@ -151,7 +140,7 @@ packet at offset specified in the packet.
 
     d. Otherwise issue a *PacketOutOfBounds* warning.
 
-#### 3.5.3 END Packets
+#### END Packets
 
 Upon receipt of an END packet *P*, `FileUplink` does the following:
 
@@ -183,24 +172,127 @@ if connected, the `fileAnnounce` output, and increment the
 
 3. Set *lastSequenceIndex* to zero and go to START mode.
 
-#### 3.5.4 CANCEL Packets
+#### CANCEL Packets
 
 Upon receipt of a cancel packet *P*, `FileUplink` does the following:
 
 1. Set *lastSequenceIndex* to zero.
 
-2. If *receiveMode* is not START, then close
-[*file*](#writeFileDescriptor).
+2. Close [*file*](#writeFileDescriptor).
 
 3. Issue an *UplinkCanceled* event.
 
 4. Go to START mode.
 
-## 4 Dictionary
+## 4. Ground Interface
 
 See [FileUplink.fpp](../FileUplink.fpp) for a list of events and telemetry.
 
-## 5 Checklists
+### 4.1. Commands
+
+This component has no commands.
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
+| Channel | Type | Description | Requirements |
+|---|---|---|---|
+| `FilesReceived` | `U32` | The total number of complete files received | - |
+| `PacketsReceived` | `U32` | The total number of packets received | - |
+| `Warnings` | `U32` | The total number of warnings issued | - |
+| `FilesReceivedFailed` | `U32` | The total number of files rejected because the computed checksum did not match the value in the END packet | - |
+
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `BadChecksum` | warning high | During receipt of a file, the computed checksum value did not match the stored value | - |
+| `FileOpenError` | warning high | An error occurred opening a file | - |
+| `FileReceived` | activity high | The File Uplink component successfully received a file | - |
+| `FileWriteError` | warning high | An error occurred writing to a file | - |
+| `InvalidReceiveMode` | warning high | The File Uplink component received a packet with a type that was invalid for the current receive mode | - |
+| `PacketOutOfBounds` | warning high | During receipt of a file, the File Uplink component encountered a packet with offset and size out of bounds for the current file | - |
+| `PacketOutOfOrder` | warning high | The File Uplink component encountered an out-of-order packet during file receipt | - |
+| `PacketDuplicate` | warning high | The File Uplink component encountered a duplicate packet during file receipt | - |
+| `UplinkCanceled` | activity high | The File Uplink component received a CANCEL packet | - |
+| `DecodeError` | warning high | Error decoding file packet | - |
+| `InvalidPacketReceived` | warning high | Invalid packet received | - |
+
+## 5. Example Uses
+
+Nominal uplink of one file:
+
+```mermaid
+sequenceDiagram
+    participant Src as Packet source
+    participant FU as FileUplink
+    participant FS as File system
+    participant Dst as File consumer
+    Src->>FU: bufferSendIn (START packet)
+    Note over FU: telemetry PacketsReceived
+    FU->>FS: open file
+    FU->>Src: bufferSendOut
+    loop each DATA packet
+        Src->>FU: bufferSendIn (DATA packet)
+        Note over FU: telemetry PacketsReceived
+        FU->>FS: write data at byte offset
+        FU->>Src: bufferSendOut
+    end
+    Src->>FU: bufferSendIn (END packet)
+    Note over FU: telemetry PacketsReceived
+    Note over FU: checksum matches
+    Note over FU: telemetry FilesReceived
+    Note over FU: event FileReceived
+    opt fileAnnounce is connected
+        FU->>Dst: fileAnnounce
+    end
+    FU->>FS: close file
+    FU->>Src: bufferSendOut
+```
+
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| `Warnings`: the total number of warnings issued | `InvalidPacketReceived` and `DecodeError` are warning events that do not increment the channel |
+
+### Assumptions
+
+The design of `FileUplink` assumes the following:
+
+1. File uplink occurs by dividing files into packets
+of type [`Fw::FilePacket`](../../../Fw/FilePacket/docs/sdd.md).
+
+2. File access is sandboxed to a directory configured via `configure(directory)`.
+All uplinked file paths are validated against the sandbox directory before writing.
+
+   > [!WARNING]
+   > The sandbox is **fail-closed**: until `configure(directory)` is called, every open is
+   > rejected with `OUTSIDE_SANDBOX` — an unconfigured `FileUplink` cannot write anywhere.
+   > A deployment **must** call `configure(directory)` during topology setup to enable uplink
+   > writes and to select the allowed base directory. Note that the stock `FileHandling`
+   > subtopology configures the sandbox to `"/"` for backwards compatibility, which permits
+   > writing to **any absolute path accessible to the process**. Security-conscious deployments
+   > using that subtopology **must** call `configure(directory)` again from topology setup code
+   > with a restricted directory; paths that resolve outside it — `../` traversal and absolute
+   > paths — are then rejected.
+
+3. In the nominal case of file uplink
+
+    a. Files are received one at a time.
+All packets of one file are received before receiving any
+packets of the next file.
+
+    b. Within a file, packets are received in order.
+
+    c. When the file is successfully uplinked (including verification of a valid set of packets), the file name is announced via the `fileAnnounce` port.
+
+## 7. Tests
+
+### Checklists
 
 Checklist |
 -------- |
@@ -208,7 +300,7 @@ Checklist |
 [Code](Checklist/code.xlsx) |
 [Unit Test](Checklist/unit_test.xls) |
 
-## 6 Unit Testing
+### Unit Testing
 
 Unit tests are located in `Svc/FileUplink/test/ut`. To run them:
 
@@ -216,3 +308,4 @@ Unit tests are located in `Svc/FileUplink/test/ut`. To run them:
 fprime-util check
 ```
 
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/FileUplink/checks/index.html)
