@@ -2220,7 +2220,8 @@ TEST_F(FpySequencerTester, memCmp) {
     ASSERT_EQ(result, Signal::stmtResponse_failure);
     ASSERT_EQ(err, DirectiveError::STACK_UNDERFLOW);
 
-    // Zero-size MEMCMP pops 0 bytes and pushes 1 byte; at MAX_STACK_SIZE it must report STACK_OVERFLOW instead of asserting
+    // Zero-size MEMCMP pops 0 bytes and pushes 1 byte;
+    // at MAX_STACK_SIZE it must report STACK_OVERFLOW instead of asserting
     err = DirectiveError::NO_ERROR;
     directive.set_size(0);
     tester_get_m_runtime_ptr()->stack.size = Fpy::MAX_STACK_SIZE;
