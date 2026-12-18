@@ -143,6 +143,14 @@ class SendBuffersTester : public Logging::BufferLoggerTester {
             ASSERT_EVENTS_BL_LogFileClosed_SIZE(i);
         }
 
+        // Every buffer was written, so each one updated the count
+        const U32 numBuffers = 1 + numFiles * MAX_ENTRIES_PER_FILE;
+        ASSERT_TLM_SIZE(numBuffers);
+        ASSERT_TLM_BufferLogger_NumLoggedBuffers_SIZE(numBuffers);
+        for (U32 i = 0; i < numBuffers; ++i) {
+            ASSERT_TLM_BufferLogger_NumLoggedBuffers(i, i + 1);
+        }
+
         // Close the last file
         this->sendCmd_BL_CloseFile(0, 0);
         this->dispatchOne();
@@ -251,6 +259,7 @@ class OnOffTester : Logging::BufferLoggerTester {
         this->setState(BufferLogger_LogState::LOGGING_OFF);
         this->sendData();
         ASSERT_EVENTS_SIZE(0);
+        ASSERT_TLM_SIZE(0);
         this->setState(BufferLogger_LogState::LOGGING_ON);
     }
 };
