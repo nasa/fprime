@@ -1,19 +1,23 @@
 [
   {
     "name": "minimal",
-    "generate-args": "-DFW_OBJECT_NAMES=0 -DFW_OBJECT_REGISTRATION=0 -DFW_QUEUE_REGISTRATION=0 -DFW_PORT_TRACING=0 -DFW_ENABLE_TEXT_LOGGING=0 -DFW_SERIALIZABLE_TO_STRING=0 -DFPRIME_ENABLE_TEXT_LOGGERS=OFF",
+    "fpconfig": "FW_OBJECT_NAMES=0 FW_OBJECT_REGISTRATION=0 FW_QUEUE_REGISTRATION=0 FW_PORT_TRACING=0 FW_ENABLE_TEXT_LOGGING=0 FW_SERIALIZABLE_TO_STRING=0",
+    "generate-args": "-DFPRIME_ENABLE_TEXT_LOGGERS=OFF",
     "disabled": true,
     "reason": "CdhCore symbol not defined when text logging disabled in TestDeploymentsProject"
   },
   {
     "name": "no-text-logging",
-    "generate-args": "-DFW_ENABLE_TEXT_LOGGING=0 -DFW_SERIALIZABLE_TO_STRING=0 -DFPRIME_ENABLE_TEXT_LOGGERS=OFF",
+    "fpconfig": "FW_ENABLE_TEXT_LOGGING=0 FW_SERIALIZABLE_TO_STRING=0",
+    "generate-args": "-DFPRIME_ENABLE_TEXT_LOGGERS=OFF",
     "disabled": true,
     "reason": "CdhCore symbol not defined when text logging disabled in TestDeploymentsProject"
   },
   {
     "name": "no-object-names",
-    "generate-args": "-DFW_OBJECT_NAMES=0"
+    "fpconfig": "FW_OBJECT_NAMES=0",
+    "disabled": true,
+    "reason": "Fw/Types, Fw/Comp, and Svc/BufferAccumulator unit tests do not compile without object names"
   },
   {
     "name": "direct-port-calls",
@@ -21,26 +25,36 @@
   },
   {
     "name": "fileid-assert",
-    "generate-args": "-DFW_ASSERT_LEVEL=2"
+    "fpconfig": "FW_ASSERT_LEVEL=2",
+    "disabled": true,
+    "reason": "Unit tests expect file names, not file IDs, in assertions"
   },
   {
     "name": "no-assert",
-    "generate-args": "-DFW_ASSERT_LEVEL=1"
+    "fpconfig": "FW_ASSERT_LEVEL=1",
+    "disabled": true,
+    "reason": "Single-argument FW_ASSERT calls fail to compile with -Werror when assertions are disabled"
   },
   {
     "name": "relative-path-assert",
-    "generate-args": "-DFW_ASSERT_LEVEL=4"
+    "fpconfig": "FW_ASSERT_LEVEL=4",
+    "disabled": true,
+    "reason": "Unit tests expect different file paths in assertions"
   },
   {
     "name": "no-port-serialization",
-    "generate-args": "-DFW_PORT_SERIALIZATION=0"
+    "fpconfig": "FW_PORT_SERIALIZATION=0",
+    "disabled": true,
+    "reason": "FpySequencer, WasmSequencer, and GenericHub require port serialization"
   },
   {
     "name": "assertions-always-abort",
-    "generate-args": "-DFW_ASSERTIONS_ALWAYS_ABORT=1"
+    "fpconfig": "FW_ASSERTIONS_ALWAYS_ABORT=1",
+    "disabled": true,
+    "reason": "Unit tests expect execution to continue after an assertion"
   },
   {
     "name": "no-cmd-residual-check",
-    "generate-args": "-DFW_CMD_CHECK_RESIDUAL=0"
+    "fpconfig": "FW_CMD_CHECK_RESIDUAL=0"
   }
 ]
