@@ -76,6 +76,9 @@ jobs:
           location: ${{ github.workspace }}
           ccache-key-suffix: -${{ matrix.name }}
 
+      - name: "Set FpConfig.h [${{ matrix.name }}]"
+        run: bash ci/set-fpconfig.sh ${{ matrix.fpconfig }}
+
       - name: "Build Framework [${{ matrix.name }}]"
         uses: nasa/fprime-actions/build@devel
         with:
@@ -115,6 +118,9 @@ jobs:
         with:
           location: ${{ github.workspace }}
           ccache-key-suffix: -${{ matrix.name }}
+
+      - name: "Set FpConfig.h [${{ matrix.name }}]"
+        run: bash ci/set-fpconfig.sh ${{ matrix.fpconfig }}
 
       - name: "Run Framework UTs [${{ matrix.name }}]"
         uses: nasa/fprime-actions/run-unit-tests@devel
