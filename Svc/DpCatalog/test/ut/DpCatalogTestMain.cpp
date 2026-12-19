@@ -620,6 +620,12 @@ TEST(StateFile, DirectoryInvalid) {
     tester.test_LoadStateFileDirectoryInvalid();
 }
 
+TEST(StateFile, TooLarge) {
+    REQUIREMENT("SVC-DPCAT-029");
+    Svc::DpCatalogTester tester;
+    tester.test_LoadStateFileTooLarge();
+}
+
 TEST(SetPriority, NotInit) {
     REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;

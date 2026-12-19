@@ -250,6 +250,10 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! with an event at its offset, the valid record still applies, and the event throttle is reset per load
     void test_LoadStateFileDirectoryInvalid();
 
+    //! loadStateFile with a state file one record larger than the largest one loaded: the build fails with an
+    //! event and the file is left as it was; a file of exactly that size is loaded
+    void test_LoadStateFileTooLarge();
+
     //! SET_DP_PRIORITY before configure
     void test_SetPriorityNotInit();
 

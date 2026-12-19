@@ -54,6 +54,7 @@ SVC-DPCAT-025 | `DpCatalog` shall implement a command that reschedules one trans
 SVC-DPCAT-026 | `DpCatalog` shall reject a retransmit request with an event naming the reason and a failed command response when the catalog is not built, the product is being transmitted or is pending, no file of the product exists in a managed directory, or the file cannot be cataloged | The operator must learn why nothing was rescheduled; a pending or in-flight product is sent anyway | Test
 SVC-DPCAT-027 | A product rescheduled for retransmission shall be downlinked as a product inserted at runtime is: by the transmission in progress, by resuming a finished or stopped transmission under `remainActive`, or by the next transmit command | Retransmission reuses the existing downlink scheduling rather than adding a second path | Test
 SVC-DPCAT-028 | `DpCatalog` shall skip, with an event, a state file record whose directory index is not in the configured directory list | The directory list can change across a restart, and a corrupt record must not index past the directory list | Test
+SVC-DPCAT-029 | `DpCatalog` shall read at most 1024 records per record slot from the state file and, when the file holds more, shall report it with an event, fail the catalog build and leave the file unchanged | The state file is read to its end on the component thread, so a file the component did not write must not hold that thread for an unbounded time | Test
 
 ### 2.1. External References
 
@@ -155,6 +156,8 @@ When data products are downlinked, entries are retrieved in priority order by it
 #### 3.6.5 State File
 
 When a data product is downlinked, its entry is removed from the catalog and it is recorded `TRANSMITTED` in the state file data, unless the state file data has no slot for it (3.6.8); the state is also written to a file so that downlinked state is preserved across restarts of the software. When the catalog is built, the state file is first read into a data structure in memory. A record whose directory index is not in the configured directory list (the list changed across a restart, or the file is corrupt) names a file this configuration cannot locate: it is skipped with `StateFileDirectoryInvalid` (`WARNING_HI`, id 63, throttled per load) and not loaded (SVC-DPCAT-028), so every record in the state file data has a valid directory index. The next state file rewrite leaves the skipped record out.
+
+The state file is read on the component's thread, so the number of records read is limited (SVC-DPCAT-029). A rewrite leaves at most one record per record slot, and each transmission completed before the next rewrite appends one more. At most 1024 records per record slot are read (about 4 MB with the default `DP_MAX_FILES` of 127 and a 31-byte record), which is more than normal operation produces. When the file holds data past that limit, `StateFileTooLarge` (`WARNING_HI`, id 66) reports its size and the limit, the records already read are discarded, `BUILD_CATALOG` fails with `EXECUTION_ERROR`, and the file is left as it is, as for a state file that cannot be opened or read. The limit counts the records read and does not depend on the size the file system reports, so a state file path that cannot be read, such as a directory, still fails with `StateFileReadError`. Removing the file lets the next `BUILD_CATALOG` complete, with no transmit state to apply.
 Entries whose state-file record is `TRANSMITTED` are skipped during catalog build, emit a `DpFileSkipped` event, and are not counted as pending.
 
 #### 3.6.6 FileDone Handling
@@ -325,6 +328,7 @@ This component has no parameters.
 | `StateFileDirectoryInvalid` | warning high | A state file record names a directory index that is not in the configured directory list; the record is skipped | SVC-DPCAT-028 |
 | `FilePathTooLong` | warning high | The path of a file is too long to name a data product file; the file is not cataloged | - |
 | `EventThrottleCleared` | activity high | Event throttling was cleared by command | - |
+| `StateFileTooLarge` | warning high | The state file holds more records than are read; its records are not applied and the catalog is not built | SVC-DPCAT-029 |
 
 ## 5. Example Uses
 

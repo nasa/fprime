@@ -275,6 +275,10 @@ class DpCatalog final : public DpCatalogComponentBase {
     /// @brief load state data from file
     Fw::CmdResponse loadStateFile();
 
+    /// @brief the size of the largest state file that loadStateFile loads
+    /// @return the size in bytes
+    FwSizeType maxStateFileSize() const;
+
     /// @brief get file state from the stored state file
     /// @param entry entry to add to state file
     void appendFileState(const DpStateEntry& entry);

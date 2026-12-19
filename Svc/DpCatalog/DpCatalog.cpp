@@ -18,6 +18,10 @@
 namespace Svc {
 static_assert(DP_MAX_DIRECTORIES > 0, "Configuration DP_MAX_DIRECTORIES must be positive");
 static_assert(DP_MAX_FILES > 0, "Configuration DP_MAX_FILES must be positive");
+
+// State file records read per record slot. A rewrite leaves at most one record per slot, and each
+// transmission completed before the next rewrite appends one more.
+static const FwSizeType STATE_FILE_MAX_RECORDS_PER_SLOT = 1024;
 // ----------------------------------------------------------------------
 // Component construction and destruction
 // ----------------------------------------------------------------------
@@ -106,6 +110,11 @@ void DpCatalog::resetStateFileData() {
     this->m_stateFileEntries = 0;
 }
 
+FwSizeType DpCatalog::maxStateFileSize() const {
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    return this->m_numDpSlots * STATE_FILE_MAX_RECORDS_PER_SLOT * recordSize;
+}
+
 Fw::CmdResponse DpCatalog::loadStateFile() {
     FW_ASSERT(this->m_stateFileData != nullptr);
 
@@ -147,7 +156,11 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
 
     // A product may have several records (a priority change, then its completion); the last one
     // read wins, so the walk is bounded by the record count rather than the slot count
-    const FwSizeType maxRecords = fileSize / static_cast<FwSizeType>(sizeof(buffer)) + 1;
+    const FwSizeType fileRecords = fileSize / static_cast<FwSizeType>(sizeof(buffer)) + 1;
+    // The file is read on this thread, so the number of records read is also limited, whatever size
+    // the file reports. One read past the limit tells a file that ends there from a larger one.
+    const FwSizeType recordLimit = this->m_numDpSlots * STATE_FILE_MAX_RECORDS_PER_SLOT;
+    const FwSizeType maxRecords = (fileRecords <= recordLimit) ? fileRecords : (recordLimit + 1);
     for (FwSizeType record = 0; record < maxRecords; record++) {
         FwSizeType size = static_cast<FwSizeType>(sizeof(buffer));
         // read the directory index
@@ -161,6 +174,13 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
         if (0 == size) {
             // no more entries
             break;
+        }
+
+        if (record == recordLimit) {
+            // the file holds data past the last record that is read
+            this->log_WARNING_HI_StateFileTooLarge(this->m_stateFile, fileSize, this->maxStateFileSize());
+            stateFile.close();
+            return Fw::CmdResponse::EXECUTION_ERROR;
         }
 
         // check to see if the full entry was read. If not,
