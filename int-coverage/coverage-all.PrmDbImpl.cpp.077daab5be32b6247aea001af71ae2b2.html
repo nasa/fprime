@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-18 09:16:10</td>
+      <td>2026-12-19 09:15:37</td>
     </tr>
   </table>
 </div>
@@ -40,21 +40,21 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>169</td>
+      <td>192</td>
       <td>354</td>
-      <td class="coverage-low">47.7%</td>
+      <td class="coverage-low">54.2%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>17</td>
+      <td>19</td>
       <td>22</td>
-      <td class="coverage-medium">77.3%</td>
+      <td class="coverage-medium">86.4%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>130</td>
+      <td>144</td>
       <td>357</td>
-      <td class="coverage-low">36.4%</td>
+      <td class="coverage-low">40.3%</td>
     </tr>
   </table>
 </div>
@@ -81,14 +81,14 @@
     <tr><td><a href="#l48">Svc::PrmDbImpl::configure(char const*) (line 48)</a></td><td>called 1 time</td><td>75.0%</td></tr>
     <tr><td><a href="#l53">Svc::PrmDbImpl::configureSandbox(char const*) (line 53)</a></td><td>called 2 times</td><td>75.0%</td></tr>
     <tr><td><a href="#l642">Svc::PrmDbImpl::dbCopy(Svc::PrmDb_PrmDbType, Svc::PrmDb_PrmDbType) (line 642)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l647">Svc::PrmDbImpl::getDbPtr(Svc::PrmDb_PrmDbType) (line 647)</a></td><td>called 9 times</td><td>90.0%</td></tr>
+    <tr><td><a href="#l647">Svc::PrmDbImpl::getDbPtr(Svc::PrmDb_PrmDbType) (line 647)</a></td><td>called 14 times</td><td>90.0%</td></tr>
     <tr><td><a href="#l655">Svc::PrmDbImpl::getDbString(Svc::PrmDb_PrmDbType) (line 655)</a></td><td>called 3 times</td><td>90.0%</td></tr>
-    <tr><td><a href="#l92">Svc::PrmDbImpl::getPrm_handler(short, unsigned int, Fw::LinearBufferTemplate&lt;506ul&gt;&amp;) (line 92)</a></td><td>called 10 times</td><td>56.0%</td></tr>
-    <tr><td><a href="#l129">Svc::PrmDbImpl::pingIn_handler(short, unsigned int) (line 129)</a></td><td>called 51 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l92">Svc::PrmDbImpl::getPrm_handler(short, unsigned int, Fw::LinearBufferTemplate&lt;506ul&gt;&amp;) (line 92)</a></td><td>called 15 times</td><td>69.0%</td></tr>
+    <tr><td><a href="#l129">Svc::PrmDbImpl::pingIn_handler(short, unsigned int) (line 129)</a></td><td>called 78 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l65">Svc::PrmDbImpl::readParamFile() (line 65)</a></td><td>called 1 time</td><td>58.0%</td></tr>
     <tr><td><a href="#l393">Svc::PrmDbImpl::readParamFileImpl(Fw::StringBase const&amp;, Svc::PrmDb_PrmDbType, unsigned int&amp;) (line 393)</a></td><td>called 3 times</td><td>21.0%</td></tr>
-    <tr><td><a href="#l109">Svc::PrmDbImpl::setPrm_handler(short, unsigned int, Fw::LinearBufferTemplate&lt;506ul&gt;&amp;) (line 109)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l605">Svc::PrmDbImpl::updateAddPrmImpl(unsigned int, Fw::LinearBufferTemplate&lt;506ul&gt;&amp;, Svc::PrmDb_PrmDbType) (line 605)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l109">Svc::PrmDbImpl::setPrm_handler(short, unsigned int, Fw::LinearBufferTemplate&lt;506ul&gt;&amp;) (line 109)</a></td><td>called 5 times</td><td>52.0%</td></tr>
+    <tr><td><a href="#l605">Svc::PrmDbImpl::updateAddPrmImpl(unsigned int, Fw::LinearBufferTemplate&lt;506ul&gt;&amp;, Svc::PrmDb_PrmDbType) (line 605)</a></td><td>called 5 times</td><td>74.0%</td></tr>
     <tr><td><a href="#l388">Svc::PrmDbImpl::writeLoadTlm(Svc::PrmDb_PrmFileLoadStatus, unsigned int) (line 388)</a></td><td>called 3 times</td><td>62.0%</td></tr>
     <tr><td><a href="#l273">Svc::PrmDbImpl::writeSaveFileChunk(Os::SandboxedFile&amp;, unsigned char const*, unsigned long, Svc::PrmDb_PrmWriteError::T, Svc::PrmDb_PrmWriteError::T, unsigned int, unsigned int, unsigned int, Utils::Hash&amp;) (line 273)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l46">Svc::PrmDbImpl::~PrmDbImpl() (line 46)</a></td><td>called 1 time</td><td>100.0%</td></tr>
@@ -826,7 +826,7 @@
       <td class="lineno"><a id="l92" href="#l92">92</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">10</td>
+      <td class="linecount coveredLine">15</td>
       <td class="src coveredLine"><span class="n">Fw</span><span class="o">::</span><span class="n">ParamValid</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">getPrm_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -842,11 +842,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 10 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 15 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">10</td>
+      <td class="linecount coveredLine">15</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">success</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_activeDb</span><span class="o">-&gt;</span><span class="n">find</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -860,15 +860,15 @@
       <td class="lineno"><a id="l96" href="#l96">96</a></td>
       <td class="linebranch">
         <details class="linebranchDetails">
-          <summary class="linebranchSummary">1/3</summary>
+          <summary class="linebranchSummary">2/3</summary>
           <div class="linebranchContents">
             <div class="takenBranch">&check; Branch 0 taken 10 times.</div>
-            <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
             <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">10</td>
+      <td class="linecount partialCoveredLine">15</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">success</span><span class="p">.</span><span class="n">e</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -915,15 +915,21 @@
       <td class="lineno"><a id="l101" href="#l101">101</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">Success</span><span class="o">::</span><span class="no">SUCCESS</span><span class="p">:</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">Success</span><span class="o">::</span><span class="no">SUCCESS</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l102" href="#l102">102</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">1/1</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamValid</span><span class="o">::</span><span class="n">VALID</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">            </span><span class="k">return</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamValid</span><span class="o">::</span><span class="n">VALID</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l103" href="#l103">103</a></td>
@@ -957,7 +963,7 @@
       <td class="lineno"><a id="l107" href="#l107">107</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">10</td>
+      <td class="linecount coveredLine">15</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -971,8 +977,8 @@
       <td class="lineno"><a id="l109" href="#l109">109</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">setPrm_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">setPrm_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l110" href="#l110">110</a></td>
@@ -984,9 +990,16 @@
     <tr class="source-line">
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">1/2</summary>
+          <div class="linebranchContents">
+            <div class="notTakenBranch">&cross; Branch 1 not taken.</div>
+            <div class="takenBranch">&check; Branch 2 taken 5 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_state</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">PrmDbFileLoadState</span><span class="o">::</span><span class="n">IDLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount partialCoveredLine">5</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">m_state</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">PrmDbFileLoadState</span><span class="o">::</span><span class="n">IDLE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l112" href="#l112">112</a></td>
@@ -1026,9 +1039,16 @@
     <tr class="source-line">
       <td class="lineno"><a id="l117" href="#l117">117</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/2</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 5 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="n">PrmUpdateType</span><span class="w"> </span><span class="n">update_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">updateAddPrmImpl</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">PrmDbType</span><span class="o">::</span><span class="n">DB_ACTIVE</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">PrmUpdateType</span><span class="w"> </span><span class="n">update_status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">updateAddPrmImpl</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">PrmDbType</span><span class="o">::</span><span class="n">DB_ACTIVE</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l118" href="#l118">118</a></td>
@@ -1047,23 +1067,37 @@
     <tr class="source-line">
       <td class="lineno"><a id="l120" href="#l120">120</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/2</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 0 taken 3 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">update_status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PARAM_UPDATED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">update_status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PARAM_UPDATED</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l121" href="#l121">121</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">log_ACTIVITY_HI_PrmIdUpdated</span><span class="p">(</span><span class="n">id</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">3</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">log_ACTIVITY_HI_PrmIdUpdated</span><span class="p">(</span><span class="n">id</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l122" href="#l122">122</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">1/2</summary>
+          <div class="linebranchContents">
+            <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
+            <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">update_status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">NO_SLOTS</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount partialCoveredLine">2</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">update_status</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">NO_SLOTS</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l123" href="#l123">123</a></td>
@@ -1083,8 +1117,8 @@
       <td class="lineno"><a id="l125" href="#l125">125</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">log_ACTIVITY_HI_PrmIdAdded</span><span class="p">(</span><span class="n">id</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">2</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">log_ACTIVITY_HI_PrmIdAdded</span><span class="p">(</span><span class="n">id</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l126" href="#l126">126</a></td>
@@ -1111,7 +1145,7 @@
       <td class="lineno"><a id="l129" href="#l129">129</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">51</td>
+      <td class="linecount coveredLine">78</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">pingIn_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">U32</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -1125,14 +1159,14 @@
       <td class="lineno"><a id="l131" href="#l131">131</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">51</td>
+      <td class="linecount coveredLine">78</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">pingOut_out</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l132" href="#l132">132</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">51</td>
+      <td class="linecount coveredLine">78</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -4933,15 +4967,22 @@
       <td class="lineno"><a id="l605" href="#l605">605</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">PrmUpdateType</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">updateAddPrmImpl</span><span class="p">(</span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">PrmDbType</span><span class="w"> </span><span class="n">prmDbType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">PrmUpdateType</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">updateAddPrmImpl</span><span class="p">(</span><span class="n">FwPrmIdType</span><span class="w"> </span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ParamBuffer</span><span class="o">&amp;</span><span class="w"> </span><span class="n">val</span><span class="p">,</span><span class="w"> </span><span class="n">PrmDbType</span><span class="w"> </span><span class="n">prmDbType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l606" href="#l606">606</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/2</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 5 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getDbPtr</span><span class="p">(</span><span class="n">prmDbType</span><span class="p">);</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">auto</span><span class="o">*</span><span class="w"> </span><span class="n">db</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">getDbPtr</span><span class="p">(</span><span class="n">prmDbType</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l607" href="#l607">607</a></td>
@@ -4954,8 +4995,8 @@
       <td class="lineno"><a id="l608" href="#l608">608</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="n">PrmUpdateType</span><span class="w"> </span><span class="n">updateStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NO_SLOTS</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">PrmUpdateType</span><span class="w"> </span><span class="n">updateStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NO_SLOTS</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l609" href="#l609">609</a></td>
@@ -4968,8 +5009,8 @@
       <td class="lineno"><a id="l610" href="#l610">610</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">lock</span><span class="p">();</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">lock</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l611" href="#l611">611</a></td>
@@ -4982,15 +5023,24 @@
       <td class="lineno"><a id="l612" href="#l612">612</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">prevSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="o">-&gt;</span><span class="n">getSize</span><span class="p">();</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">auto</span><span class="w"> </span><span class="n">prevSize</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">db</span><span class="o">-&gt;</span><span class="n">getSize</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l613" href="#l613">613</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/4</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 1 taken 5 times.</div>
+            <div class="notTakenBranch">&cross; Branch 5 not taken.</div>
+            <div class="takenBranch">&check; Branch 6 taken 5 times.</div>
+            <div class="notTakenBranch">&cross; Branch 7 not taken.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">db</span><span class="o">-&gt;</span><span class="n">insert</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount partialCoveredLine">5</td>
+      <td class="src partialCoveredLine"><span class="w">    </span><span class="k">switch</span><span class="w"> </span><span class="p">(</span><span class="n">db</span><span class="o">-&gt;</span><span class="n">insert</span><span class="p">(</span><span class="n">id</span><span class="p">,</span><span class="w"> </span><span class="n">val</span><span class="p">))</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l614" href="#l614">614</a></td>
@@ -5017,22 +5067,29 @@
       <td class="lineno"><a id="l617" href="#l617">617</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">Success</span><span class="o">::</span><span class="no">SUCCESS</span><span class="p">:</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">case</span><span class="w"> </span><span class="no">Fw</span><span class="o">::</span><span class="no">Success</span><span class="o">::</span><span class="no">SUCCESS</span><span class="p">:</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l618" href="#l618">618</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/2</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 3 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">prevSize</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">db</span><span class="o">-&gt;</span><span class="n">getSize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">prevSize</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">db</span><span class="o">-&gt;</span><span class="n">getSize</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l619" href="#l619">619</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                </span><span class="n">updateStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PARAM_ADDED</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">2</td>
+      <td class="src coveredLine"><span class="w">                </span><span class="n">updateStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PARAM_ADDED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l620" href="#l620">620</a></td>
@@ -5045,8 +5102,8 @@
       <td class="lineno"><a id="l621" href="#l621">621</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">prevSize</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">db</span><span class="o">-&gt;</span><span class="n">getSize</span><span class="p">(),</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">prevSize</span><span class="p">),</span></td>
+      <td class="linecount coveredLine">3</td>
+      <td class="src coveredLine"><span class="w">                </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">prevSize</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">db</span><span class="o">-&gt;</span><span class="n">getSize</span><span class="p">(),</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">prevSize</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l622" href="#l622">622</a></td>
@@ -5059,8 +5116,8 @@
       <td class="lineno"><a id="l623" href="#l623">623</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">                </span><span class="n">updateStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PARAM_UPDATED</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">3</td>
+      <td class="src coveredLine"><span class="w">                </span><span class="n">updateStatus</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PARAM_UPDATED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l624" href="#l624">624</a></td>
@@ -5073,8 +5130,8 @@
       <td class="lineno"><a id="l625" href="#l625">625</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">            </span><span class="k">break</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l626" href="#l626">626</a></td>
@@ -5108,15 +5165,15 @@
       <td class="lineno"><a id="l630" href="#l630">630</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">unLock</span><span class="p">();</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">unLock</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l631" href="#l631">631</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">updateStatus</span><span class="p">;</span></td>
+      <td class="linecount coveredLine">5</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">updateStatus</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l632" href="#l632">632</a></td>
@@ -5235,14 +5292,14 @@
       <td class="lineno"><a id="l647" href="#l647">647</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">PrmDbStore</span><span class="o">*</span><span class="w"> </span><span class="n">PrmDbImpl</span><span class="o">::</span><span class="n">getDbPtr</span><span class="p">(</span><span class="n">PrmDbType</span><span class="w"> </span><span class="n">dbType</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l648" href="#l648">648</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">dbType</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PrmDbType</span><span class="o">::</span><span class="n">DB_ACTIVE</span><span class="w"> </span><span class="k">or</span><span class="w"> </span><span class="n">dbType</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PrmDbType</span><span class="o">::</span><span class="n">DB_STAGING</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -5251,19 +5308,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 3 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 8 times.</div>
             <div class="takenBranch">&check; Branch 2 taken 6 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">dbType</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">PrmDbType</span><span class="o">::</span><span class="n">DB_ACTIVE</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l650" href="#l650">650</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3</td>
+      <td class="linecount coveredLine">8</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="n">m_activeDb</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">

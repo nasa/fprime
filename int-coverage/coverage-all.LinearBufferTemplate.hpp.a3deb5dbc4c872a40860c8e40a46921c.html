@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-18 09:16:10</td>
+      <td>2026-12-19 09:15:37</td>
     </tr>
   </table>
 </div>
@@ -40,21 +40,21 @@
     </tr>
     <tr>
       <th scope="row">Lines:</th>
-      <td>7</td>
+      <td>11</td>
       <td>12</td>
-      <td class="coverage-low">58.3%</td>
+      <td class="coverage-high">91.7%</td>
     </tr>
     <tr>
       <th scope="row">Functions:</th>
-      <td>5</td>
+      <td>8</td>
       <td>11</td>
-      <td class="coverage-low">45.5%</td>
+      <td class="coverage-low">72.7%</td>
     </tr>
     <tr>
       <th scope="row">Branches:</th>
-      <td>1</td>
+      <td>3</td>
       <td>4</td>
-      <td class="coverage-low">25.0%</td>
+      <td class="coverage-medium">75.0%</td>
     </tr>
   </table>
 </div>
@@ -70,17 +70,17 @@
       <th>Call count</th>
       <th>Block coverage</th>
     </tr>
-    <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;11ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;11ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>not called</td><td>0.0%</td></tr>
+    <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;11ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>called 32 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;11ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>called 32 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;4ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;4ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;506ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>called 5152 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l39">Fw::LinearBufferTemplate&lt;506ul&gt;::LinearBufferTemplate(Fw::LinearBufferTemplate&lt;506ul&gt; const&amp;) (line 39)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l46">Fw::LinearBufferTemplate&lt;506ul&gt;::operator=(Fw::LinearBufferTemplate&lt;506ul&gt; const&amp;) (line 46)</a></td><td>called 3113 times</td><td>75.0%</td></tr>
-    <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;506ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>called 5153 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;512ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>called 1280 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;506ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>called 7376 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l39">Fw::LinearBufferTemplate&lt;506ul&gt;::LinearBufferTemplate(Fw::LinearBufferTemplate&lt;506ul&gt; const&amp;) (line 39)</a></td><td>called 2 times</td><td>75.0%</td></tr>
+    <tr><td><a href="#l46">Fw::LinearBufferTemplate&lt;506ul&gt;::operator=(Fw::LinearBufferTemplate&lt;506ul&gt; const&amp;) (line 46)</a></td><td>called 4879 times</td><td>75.0%</td></tr>
+    <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;506ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>called 7378 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l30">Fw::LinearBufferTemplate&lt;512ul&gt;::LinearBufferTemplate() (line 30)</a></td><td>called 1968 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l46">Fw::LinearBufferTemplate&lt;512ul&gt;::operator=(Fw::LinearBufferTemplate&lt;512ul&gt; const&amp;) (line 46)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;512ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>called 1280 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l44">Fw::LinearBufferTemplate&lt;512ul&gt;::~LinearBufferTemplate() (line 44)</a></td><td>called 1968 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -301,7 +301,7 @@
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">6432</td>
+      <td class="linecount coveredLine">9408</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">LinearBufferTemplate</span><span class="p">()</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">LinearBufferBase</span><span class="p">(</span><span class="n">m_bufferData</span><span class="p">,</span><span class="w"> </span><span class="n">MaxSize</span><span class="p">)</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
@@ -364,29 +364,36 @@
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="n">LinearBufferTemplate</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">LinearBufferTemplate</span><span class="o">&amp;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">LinearBufferBase</span><span class="p">(</span><span class="n">m_bufferData</span><span class="p">,</span><span class="w"> </span><span class="n">MaxSize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
+      <td class="linecount coveredLine">2</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="n">LinearBufferTemplate</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">LinearBufferTemplate</span><span class="o">&amp;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="o">:</span><span class="w"> </span><span class="n">LinearBufferBase</span><span class="p">(</span><span class="n">m_bufferData</span><span class="p">,</span><span class="w"> </span><span class="n">MaxSize</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l40" href="#l40">40</a></td>
       <td class="linebranch">
+        <details class="linebranchDetails">
+          <summary class="linebranchSummary">2/2</summary>
+          <div class="linebranchContents">
+            <div class="takenBranch">&check; Branch 1 taken 2 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 2 times.</div>
+          </div>
+        </details>
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">stat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">setBuff</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="n">m_bufferData</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="n">getSize</span><span class="p">());</span></td>
+      <td class="linecount coveredLine">2</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">stat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">setBuff</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="n">m_bufferData</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="n">getSize</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">        </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">FW_SERIALIZE_OK</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">stat</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">stat</span><span class="p">));</span></td>
+      <td class="linecount coveredLine">2</td>
+      <td class="src coveredLine"><span class="w">        </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">FW_SERIALIZE_OK</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">stat</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">stat</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount uncoveredLine">&cross;</td>
-      <td class="src uncoveredLine"><span class="w">    </span><span class="p">}</span></td>
+      <td class="linecount coveredLine">2</td>
+      <td class="src coveredLine"><span class="w">    </span><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
@@ -399,7 +406,7 @@
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12866</td>
+      <td class="linecount coveredLine">18756</td>
       <td class="src coveredLine"><span class="w">    </span><span class="o">~</span><span class="n">LinearBufferTemplate</span><span class="p">()</span><span class="w"> </span><span class="k">override</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">default</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -413,7 +420,7 @@
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3113</td>
+      <td class="linecount coveredLine">4879</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">LinearBufferTemplate</span><span class="o">&amp;</span><span class="w"> </span><span class="k">operator</span><span class="o">=</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">LinearBufferTemplate</span><span class="o">&amp;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -423,11 +430,11 @@
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 0 not taken.</div>
-            <div class="takenBranch">&check; Branch 1 taken 3113 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 4879 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">3113</td>
+      <td class="linecount partialCoveredLine">4879</td>
       <td class="src partialCoveredLine"><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">this</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="o">&amp;</span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -448,21 +455,21 @@
       <td class="lineno"><a id="l50" href="#l50">50</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3113</td>
+      <td class="linecount coveredLine">4879</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">const</span><span class="w"> </span><span class="n">SerializeStatus</span><span class="w"> </span><span class="n">stat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">setBuff</span><span class="p">(</span><span class="n">other</span><span class="p">.</span><span class="n">m_bufferData</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">.</span><span class="n">getSize</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3113</td>
+      <td class="linecount coveredLine">4880</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">FW_SERIALIZE_OK</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="n">stat</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwAssertArgType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">stat</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">3113</td>
+      <td class="linecount coveredLine">4880</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="o">*</span><span class="k">this</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
