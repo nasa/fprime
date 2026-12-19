@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-18T09:29:30Z",
+  "generated_at": "2026-12-19T09:27:42Z",
   "ref": "devel",
-  "commit": "2f19f8444051b1414abd369a1125db139c6dd441",
+  "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
   "passed": 18,
   "failed": 9,
   "skipped": 3,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/50263635429)]",
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)]",
       "status": "pass"
     },
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "pass",
       "failures": [],
-      "detail": "214 check run(s)"
+      "detail": "95 check run(s)"
     },
     {
       "id": "D1",
@@ -70,7 +70,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "pass",
       "failures": [],
-      "detail": "51 action(s) checked"
+      "detail": "52 action(s) checked"
     },
     {
       "id": "D4",
@@ -88,9 +88,10 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "fail",
       "failures": [
-        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
+        "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)",
+        "requirement 'WASM-SEQ-028' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:44) is not mapped to any design artifact (list it in the Requirements column of a design table -- ports, commands, telemetry, events, parameters, data products -- or reference it in a design section)"
       ],
-      "detail": "27 requirement(s) checked"
+      "detail": "28 requirement(s) checked"
     },
     {
       "id": "D6",
@@ -98,7 +99,7 @@
       "category": "design",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50263635429)]",
+      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)]",
       "status": "pass"
     },
     {
@@ -143,7 +144,7 @@
       "category": "implementation",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
+      "detail": "CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
       "status": "pass"
     },
     {
@@ -152,7 +153,7 @@
       "category": "implementation",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50263632030)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
       "status": "pass"
     },
     {
@@ -173,7 +174,7 @@
       "failures": [
         "Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/checking-parameter-values: Parameter ptr is dereferenced without first being checked (e.g. with FW_ASSERT or a condition).",
         "Svc/WasmSequencer/WasmSequencerHelpers.cpp:481: [medium] cpp/fprime/global-mutable-variable: Function-static variable s_globalAllocatorLock is mutable; declare it local or as a member.",
-        "Svc/WasmSequencer/WasmSequencerInterpreter.cpp:709: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
+        "Svc/WasmSequencer/WasmSequencerInterpreter.cpp:729: [medium] cpp/fprime/jpl-c/loop-bounds: This loop does not have a fixed bound.",
         "Svc/WasmSequencer/WasmSequencerController.cpp:337: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
         "Svc/WasmSequencer/WasmSequencerController.cpp:375: [medium] cpp/fprime/jpl-c/no-boolean-side-effects: This Boolean expression is not side-effect free.",
         "Svc/WasmSequencer/WasmSequencerHelpers.cpp:98: [medium] cpp/fprime/signed-overflow: Signed long - may overflow; its operands are not range-checked beforehand.",
@@ -196,7 +197,7 @@
         "command 'GLOBAL_SET_F64' has no requirement referencing it (add a requirement mentioning 'GLOBAL_SET_F64')",
         "command 'GLOBAL_GET' has no requirement referencing it (add a requirement mentioning 'GLOBAL_GET')"
       ],
-      "detail": "12 command(s) traced against 27 requirement(s)"
+      "detail": "12 command(s) traced against 28 requirement(s)"
     },
     {
       "id": "R2",
@@ -215,7 +216,7 @@
         "telemetry channel 'LastTrapReason' has no requirement referencing it (add a requirement mentioning 'LastTrapReason')",
         "telemetry channel 'SeqName' has no requirement referencing it (add a requirement mentioning 'SeqName')"
       ],
-      "detail": "9 telemetry channel(s) traced against 27 requirement(s)"
+      "detail": "9 telemetry channel(s) traced against 28 requirement(s)"
     },
     {
       "id": "R3",
@@ -269,7 +270,7 @@
         "event 'LogActivityLo' has no requirement referencing it (add a requirement mentioning 'LogActivityLo')",
         "event 'LogDiagnostic' has no requirement referencing it (add a requirement mentioning 'LogDiagnostic')"
       ],
-      "detail": "50 event(s) traced against 27 requirement(s)"
+      "detail": "50 event(s) traced against 28 requirement(s)"
     },
     {
       "id": "R4",
@@ -282,7 +283,7 @@
         "parameter 'INSTRUCTION_FUEL' has no requirement referencing it (add a requirement mentioning 'INSTRUCTION_FUEL')",
         "parameter 'SEQ_BASE_DIR' has no requirement referencing it (add a requirement mentioning 'SEQ_BASE_DIR')"
       ],
-      "detail": "5 parameter(s) traced against 27 requirement(s)"
+      "detail": "5 parameter(s) traced against 28 requirement(s)"
     },
     {
       "id": "R5",
@@ -300,7 +301,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "pass",
       "failures": [],
-      "detail": "12 port(s) traced against 27 requirement(s); 12 covered by companion/SDD evidence"
+      "detail": "12 port(s) traced against 28 requirement(s); 12 covered by companion/SDD evidence"
     },
     {
       "id": "R7",
@@ -335,9 +336,10 @@
         "requirement 'WASM-SEQ-024' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:40) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'WASM-SEQ-025' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:41) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'WASM-SEQ-026' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:42) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'WASM-SEQ-027' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'WASM-SEQ-027' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:43) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'WASM-SEQ-028' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:44) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "27 requirement(s) checked"
+      "detail": "28 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -348,7 +350,7 @@
       "failures": [
         "requirement 'WASM-SEQ-005' (/home/runner/work/fprime/fprime/Svc/WasmSequencer/docs/sdd.md:21) has no verification method (expected one of Test/Analysis/Inspection/Demonstration, got: 'Not Implemented')"
       ],
-      "detail": "27 requirement(s) checked"
+      "detail": "28 requirement(s) checked"
     },
     {
       "id": "U1",
@@ -356,7 +358,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
       "status": "pass"
     },
     {
@@ -365,7 +367,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
+      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
       "status": "pass"
     },
     {
@@ -374,7 +376,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50263632030)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
       "status": "pass"
     },
     {
@@ -383,7 +385,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: line coverage 96.63% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50263567663)]",
+      "detail": "CI: line coverage 96.68% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
       "status": "pass"
     }
   ],
@@ -670,7 +672,7 @@
       {
         "id": "3.21",
         "status": "N/A",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
@@ -682,7 +684,7 @@
       {
         "id": "3.23",
         "status": "N/A",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
@@ -742,7 +744,7 @@
       {
         "id": "3.33",
         "status": "NO",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
@@ -772,7 +774,7 @@
       {
         "id": "3.38",
         "status": "NO",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
@@ -790,7 +792,7 @@
       {
         "id": "4.3",
         "status": "NO",
-        "stale": false,
+        "stale": true,
         "kind": "review"
       },
       {
