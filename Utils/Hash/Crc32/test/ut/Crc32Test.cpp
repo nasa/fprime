@@ -16,6 +16,7 @@
 
 #include <Utils/Hash/Hash.hpp>
 #include <algorithm>
+#include "STest/Random/Random.hpp"
 #include "gtest/gtest.h"
 
 TEST(Crc32Test, testEmptyInput) {
@@ -218,5 +219,6 @@ TEST(Crc32Test, testVeryLargeInput) {
 
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
+    STest::Random::seed();
     return RUN_ALL_TESTS();
 }
