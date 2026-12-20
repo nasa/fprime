@@ -15,6 +15,14 @@ namespace Svc {
 // this size.
 static const FwIndexType DP_MAX_DIRECTORIES = 2;
 static const FwIndexType DP_MAX_FILES = 127;
+// Sets the maximum number of state file records read
+// per record slot when the catalog is built. A state
+// file that holds more records is not loaded and the
+// catalog build fails. A rewrite of the state file
+// leaves at most one record per slot, and each
+// transmission completed before the next rewrite
+// appends one more.
+static const FwSizeType DP_STATE_FILE_MAX_RECORDS_PER_SLOT = 1024;
 }  // namespace Svc
 
 #endif /* SVC_DPCATALOG_CONFIG_HPP_ */
