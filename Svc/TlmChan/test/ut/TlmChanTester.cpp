@@ -428,6 +428,95 @@ void TlmChanTester::runBucketPoolExhaustionThrottleClear() {
     }
 }
 
+void TlmChanTester::runValueTooLarge() {
+    // Largest value that fits in an empty packet with its channel ID and time tag
+    const FwSizeType maxSize =
+        FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType) - sizeof(FwChanIdType) - Fw::Time::SERIALIZED_SIZE;
+    ASSERT_LT(maxSize, static_cast<FwSizeType>(FW_TLM_BUFFER_MAX_SIZE));
+    const U32 throttle = TlmChanComponentBase::EVENTID_TLMCHANVALUETOOLARGE_THROTTLE;
+    const U32 cmdSeq = 21;
+    const FwChanIdType smallId = 0x10;
+    const FwChanIdType largeId = 0x20;
+    const FwChanIdType otherId = 0x30;
+    const U32 smallVal = 0xABCD;
+    const U32 otherVal = 0x1234;
+    const U8 data[FW_TLM_BUFFER_MAX_SIZE] = {};
+    Fw::Time timeTag;
+    Fw::TlmBuffer buff;
+    Fw::TlmBuffer readBack;
+
+    // One byte too large, between two other channels: the value is dropped and the other two are
+    // downlinked together, so the drop does not send the packet being filled
+    this->clearBuffs();
+    this->sendBuff(smallId, smallVal);
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, maxSize + 1, Fw::Serialization::OMIT_LENGTH));
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    this->sendBuff(otherId, otherVal);
+    this->doRun(true);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
+    ASSERT_from_PktSend_SIZE(1);
+    ASSERT_EQ(1u, this->m_numBuffs);
+    this->checkBuff(0, 2, smallId, smallVal);
+    this->checkBuff(1, 2, otherId, otherVal);
+
+    // The dropped value stays readable
+    ASSERT_EQ(Fw::TlmValid::VALID, this->invoke_to_TlmGet(0, largeId, timeTag, readBack));
+    ASSERT_EQ(maxSize + 1, static_cast<FwSizeType>(readBack.getSize()));
+
+    // Alone in a cycle: the value is dropped again and no empty packet is sent
+    this->clearHistory();
+    this->clearBuffs();
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    this->doRun(false);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
+    ASSERT_from_PktSend_SIZE(0);
+    ASSERT_EQ(0u, this->m_numBuffs);
+
+    // The warning stops at its throttle: two were emitted above
+    ASSERT_GT(throttle, 2u);
+    this->clearHistory();
+    for (U32 n = 0; n < throttle + 5; n++) {
+        this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+        this->doRun(false);
+    }
+    ASSERT_EVENTS_SIZE(throttle - 2);
+    ASSERT_EVENTS_TlmChanValueTooLarge_SIZE(throttle - 2);
+    ASSERT_from_PktSend_SIZE(0);
+
+    // CLEAR_EVENT_THROTTLE lets the warning be emitted again, up to the throttle
+    this->connect_to_cmdIn(0, this->component.get_cmdIn_InputPort(0));
+    this->component.set_cmdResponseOut_OutputPort(0, this->get_from_cmdResponseOut(0));
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, cmdSeq);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->component.doDispatch());
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmChanComponentBase::OPCODE_CLEAR_EVENT_THROTTLE, cmdSeq, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_TlmChanEventThrottleCleared_SIZE(1);
+    this->clearHistory();
+    for (U32 n = 0; n < throttle + 5; n++) {
+        this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+        this->doRun(false);
+    }
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_TlmChanValueTooLarge_SIZE(throttle);
+    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
+
+    // The largest value that fits is downlinked in a packet of its own
+    this->clearHistory();
+    this->clearBuffs();
+    buff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, maxSize, Fw::Serialization::OMIT_LENGTH));
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    this->doRun(true);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EQ(1u, this->m_numBuffs);
+    ASSERT_EQ(static_cast<FwSizeType>(FW_COM_BUFFER_MAX_SIZE), this->m_rcvdBuffer[0].getSize());
+}
+
 void TlmChanTester ::from_PktSend_handler(const FwIndexType portNum, Fw::ComBuffer& data, U32 context) {
     if (this->m_packetSendGateArmed.tryWait() == Os::CountingSemaphore::Status::OP_OK) {
         (void)this->m_packetSendEntered.post();
@@ -453,50 +542,6 @@ void TlmChanTester ::from_pingOut_handler(const FwIndexType portNum, U32 key) {
 // ----------------------------------------------------------------------
 // Helper methods
 // ----------------------------------------------------------------------
-
-void TlmChanTester::runValueTooLarge() {
-    // Largest value that fits in an empty packet with its channel ID and time tag
-    const FwSizeType maxSize =
-        FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType) - sizeof(FwChanIdType) - Fw::Time::SERIALIZED_SIZE;
-    ASSERT_LT(maxSize, static_cast<FwSizeType>(FW_TLM_BUFFER_MAX_SIZE));
-    const FwChanIdType smallId = 0x10;
-    const FwChanIdType largeId = 0x20;
-    const U32 smallVal = 0xABCD;
-    const U8 data[FW_TLM_BUFFER_MAX_SIZE] = {};
-    Fw::Time timeTag;
-    Fw::TlmBuffer buff;
-
-    // One byte too large: the value is dropped and the other channel is still downlinked
-    this->clearBuffs();
-    this->sendBuff(smallId, smallVal);
-    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, maxSize + 1, Fw::Serialization::OMIT_LENGTH));
-    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
-    this->doRun(true);
-    ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_TlmChanValueTooLarge_SIZE(1);
-    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
-    ASSERT_EQ(1u, this->m_numBuffs);
-    this->checkBuff(0, 1, smallId, smallVal);
-
-    // Alone in a cycle: the value is dropped again and no empty packet is sent
-    this->clearHistory();
-    this->clearBuffs();
-    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
-    this->doRun(false);
-    ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, maxSize + 1);
-    ASSERT_EQ(0u, this->m_numBuffs);
-
-    // The largest value that fits is downlinked in a packet of its own
-    this->clearHistory();
-    buff.resetSer();
-    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, maxSize, Fw::Serialization::OMIT_LENGTH));
-    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
-    this->doRun(true);
-    ASSERT_EVENTS_SIZE(0);
-    ASSERT_EQ(1u, this->m_numBuffs);
-    ASSERT_EQ(static_cast<FwSizeType>(FW_COM_BUFFER_MAX_SIZE), this->m_rcvdBuffer[0].getSize());
-}
 
 bool TlmChanTester::doRun(bool check) {
     // execute run port to send packet

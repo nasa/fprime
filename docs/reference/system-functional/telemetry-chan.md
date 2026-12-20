@@ -34,4 +34,5 @@ Telemetry channels with numeric types can specify limit ranges at three severity
 ### Off Nominal
 
 - If the channel table is full, additional channels cannot be stored and a warning is issued.
+- If a channel value does not fit in a telemetry packet, the value is dropped for that cycle and a warning is issued.
 - If the send cycle takes longer than the scheduling period, channels may be stale by the time they are transmitted.

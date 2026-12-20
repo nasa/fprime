@@ -42,14 +42,14 @@ The `Svc::TlmChan` component uses the following port types:
 
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
-| `Run` | `async input` | [`Svc.Sched`](../../Sched/docs/sdd.md) | Execute a cycle to write changed telemetry channels | TLC-003, TLC-004, TLC-005 |
+| `Run` | `async input` | [`Svc.Sched`](../../Sched/docs/sdd.md) | Execute a cycle to write changed telemetry channels | TLC-003, TLC-004, TLC-005, TLC-007 |
 | `TlmRecv` | `guarded input` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Update a telemetry channel | TLC-001 |
 | `TlmGet` | `guarded input` | [`Fw.TlmGet`](../../../Fw/Tlm/docs/sdd.md) | Read a telemetry channel | TLC-002 |
 | `PktSend` | `output` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Write a set of packets with updated telemetry | TLC-004 |
 | `pingIn` | `async input` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Receive a ping to verify liveness | - |
 | `pingOut` | `output` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Return ping response | - |
 | `timeCaller` | `time get` | `Fw.Time` | Retrieve current time for event time stamps | - |
-| `eventOut` | `event` | `Fw.Log` | Emit structured events (e.g. processing cap warning) | TLC-006 |
+| `eventOut` | `event` | `Fw.Log` | Emit structured events (e.g. processing cap warning) | TLC-006, TLC-007 |
 | `eventOutText` | `text event` | `Fw.LogText` | Emit text-form events for ground display | - |
 | `cmdIn` | `command recv` | `Fw.Cmd` | Receive commands | - |
 | `cmdRegOut` | `command reg` | `Fw.CmdReg` | Register commands | - |
@@ -94,7 +94,9 @@ The default value of `TLMCHAN_MAX_ENTRIES_PER_RUN` is `TLMCHAN_HASH_BUCKETS`, wh
 
 Each value is written to a telemetry packet with its channel ID and time tag. A packet is one `Fw::ComBuffer`, so the largest value that fits is `FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType) - sizeof(FwChanIdType) - Fw::Time::SERIALIZED_SIZE` bytes. This is smaller than the capacity of `Fw::TlmBuffer` (`FW_TLM_BUFFER_MAX_SIZE`), which does not reserve room for the time tag.
 
-When the `Run` handler finds an updated value that does not fit in an empty packet, it drops that sample, emits the `WARNING_HI` event `TlmChanValueTooLarge` with the channel ID and the value size, and continues with the remaining channels. The value stays readable through `TlmGet`. The event is throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command.
+When the `Run` handler finds an updated value that does not fit in an empty packet, it drops that sample, emits the `WARNING_HI` event `TlmChanValueTooLarge` with the channel ID and the value size, and continues with the remaining channels. The packet being filled is not sent early because of the drop. The value stays readable through `TlmGet`, and the dropped sample counts toward `TLMCHAN_MAX_ENTRIES_PER_RUN`.
+
+The event is throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command. The throttle is shared by all channels: once it is reached, further drops are not reported for any channel, including a channel that had not been dropped before, and the only indication on the ground is a channel that stops updating. Send `CLEAR_EVENT_THROTTLE` after the reported channel has been noted or corrected so that later drops are reported.
 
 ### 3.6. Algorithms
 

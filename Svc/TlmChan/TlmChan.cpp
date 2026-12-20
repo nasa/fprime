@@ -323,8 +323,10 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     // -----------------------------------------------------------------------
     // CPU processing guard
     //
-    // entriesProcessed — updated entries serialized into downlink packets this
-    //                    invocation.  Hard-capped at TLMCHAN_MAX_ENTRIES_PER_RUN.
+    // entriesProcessed — updated entries serialized into downlink packets, or
+    //                    dropped because the value does not fit in a packet,
+    //                    this invocation.  Hard-capped at
+    //                    TLMCHAN_MAX_ENTRIES_PER_RUN.
     // entriesDeferred  — updated entries skipped because the cap was already
     //                    reached.  These samples are dropped for this cycle.
     //                    A non-zero value means the system is producing
@@ -336,6 +338,8 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
     Fw::TlmPacket pkt;
     Fw::SerializeStatus resetStat = pkt.resetPktSer();
     FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
+    // Room left in a packet that holds only its descriptor
+    const FwSizeType emptyPktRoom = pkt.getBuffer().getCapacity() - pkt.getBuffer().getSize();
 
     for (U32 entry = 0; entry < TLMCHAN_HASH_BUCKETS; entry++) {
         TlmEntry* p_entry = &this->m_tlmEntries[1 - activeBuffer].buckets[entry];
@@ -355,27 +359,24 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
                 continue;
             }
 
-            Fw::SerializeStatus stat = pkt.addValue(p_entry->id, p_entry->lastUpdate, p_entry->buffer);
-
-            if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
-                // Send the packet filled so far and retry in an empty one
-                if (pkt.getNumEntries() > 0) {
+            // Size of the value in a packet, with its channel ID and time tag, as Fw::TlmPacket::addValue counts it
+            const FwSizeType valueSize = static_cast<FwSizeType>(sizeof(FwChanIdType)) + Fw::Time::SERIALIZED_SIZE +
+                                         static_cast<FwSizeType>(p_entry->buffer.getSize());
+            if (valueSize > emptyPktRoom) {
+                // The value does not fit even in an empty packet: drop this sample without sending the
+                // packet filled so far. It still counts as processed toward TLMCHAN_MAX_ENTRIES_PER_RUN below.
+                this->log_WARNING_HI_TlmChanValueTooLarge(p_entry->id,
+                                                          static_cast<FwSizeType>(p_entry->buffer.getSize()));
+            } else {
+                Fw::SerializeStatus stat = pkt.addValue(p_entry->id, p_entry->lastUpdate, p_entry->buffer);
+                if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
+                    // Send the packet filled so far and add the value to an empty one, where it fits
                     this->PktSend_out(0, pkt.getBuffer(), 0);
                     resetStat = pkt.resetPktSer();
                     FW_ASSERT(Fw::FW_SERIALIZE_OK == resetStat, static_cast<FwAssertArgType>(resetStat));
                     stat = pkt.addValue(p_entry->id, p_entry->lastUpdate, p_entry->buffer);
                 }
-                if (Fw::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
-                    // The value does not fit even in an empty packet: drop this sample
-                    this->log_WARNING_HI_TlmChanValueTooLarge(p_entry->id,
-                                                              static_cast<FwSizeType>(p_entry->buffer.getSize()));
-                } else {
-                    FW_ASSERT(Fw::FW_SERIALIZE_OK == stat, static_cast<FwAssertArgType>(stat));
-                }
-            } else if (Fw::FW_SERIALIZE_OK == stat) {
-                // room available, continue filling packet
-            } else {
-                FW_ASSERT(false, static_cast<FwAssertArgType>(stat));
+                FW_ASSERT(Fw::FW_SERIALIZE_OK == stat, static_cast<FwAssertArgType>(stat));
             }
 
             this->lock();
