@@ -31,7 +31,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/Comp/PassiveComponentBase.cpp
                                               24      14    58%   12-13,16-20,27-28,30
 /home/runner/work/fprime/fprime/Fw/Comp/QueuedComponentBase.cpp
-                                              35      17    48%   23,25-28,31-32,53-55,57-63,66
+                                              35      20    57%   23,25-28,31-32,57-63,66
 /home/runner/work/fprime/fprime/Fw/DataStructures/Array.hpp
                                               14      11    78%   77,79-80
 /home/runner/work/fprime/fprime/Fw/DataStructures/ArrayMap.hpp
@@ -71,7 +71,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Fw/DataStructures/RedBlackTreeSet.hpp
                                               13      10    76%   87,89,94
 /home/runner/work/fprime/fprime/Fw/DataStructures/RedBlackTreeSetOrMapImpl.hpp
-                                             332     254    76%   176,321,347-348,378,783,787,789-790,817,844-846,871-873,912,946-951,986,1028,1062-1064,1106,1148,1182-1183,1185-1186,1228-1229,1231,1265,1290-1292,1326,1359,1384-1388,1422-1423,1457-1460,1494-1495,1497-1498,1549,1551,1555,1560-1567,1570,1575-1579,1609,1630-1631
+                                             332     253    76%   176,321,347-348,378,783,787,789-790,817,844-846,871-873,912,946-951,986,1028,1062-1064,1106,1148,1182-1183,1185-1186,1228-1229,1231,1265,1290-1292,1326,1359,1384-1388,1422-1423,1457-1460,1494-1495,1497-1498,1549,1551,1555,1560-1567,1570,1575-1579,1603,1609,1630-1631
 /home/runner/work/fprime/fprime/Fw/DataStructures/SetBase.hpp
                                                2       2   100%
 /home/runner/work/fprime/fprime/Fw/DataStructures/SetConstIterator.hpp
@@ -197,7 +197,7 @@ File                                       Lines    Exec  Cover   Missing
 /home/runner/work/fprime/fprime/Os/FileSystem.hpp
                                              172      43    25%   329-331,341-344,348-350,391-392,401-402,437,456-457,459-461,463,467-468,472-479,481-483,486-489,492,494-495,498,501-502,505-507,510-512,514-516,519,521-524,527,529-530,533-534,537,540-543,545,548,556,560,570-571,573-584,586,590-591,593-607,609,613,620-621,624-625,628-629,633-637,640-641,643-646,649-650,652,656-657,660
 /home/runner/work/fprime/fprime/Os/Generic/PriorityQueue.cpp
-                                             163     129    79%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193,199,204,226,256,258-260,262-263
+                                             163     130    79%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193,204,226,256,258-260,262-263
 /home/runner/work/fprime/fprime/Os/Generic/PriorityQueue.hpp
                                                1       1   100%
 /home/runner/work/fprime/fprime/Os/Generic/Types/AtomicQueue.cpp
@@ -461,5 +461,5 @@ Ref/TypeDemo/TypeDemo.hpp                      1       1   100%
 /home/runner/work/fprime/fprime/Utils/Types/Queue.cpp
                                              104      39    37%   36-38,40-41,44,46-48,52-54,57,61,72-74,78-80,83,98-100,102,105,107-109,111,114-116,118-121,123,136,141-143,145-148,150,162-165,167-169,171,175-176,178-180,182,185-186,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      21786   11356    52%
+TOTAL                                      21786   11359    52%
 ------------------------------------------------------------------------------

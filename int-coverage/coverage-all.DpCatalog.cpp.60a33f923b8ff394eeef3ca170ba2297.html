@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-19 09:15:37</td>
+      <td>2026-12-20 09:17:38</td>
     </tr>
   </table>
 </div>
@@ -75,12 +75,12 @@
     <tr><td><a href="#l1315">Svc::DpCatalog::CLEAR_EVENT_THROTTLE_cmdHandler(unsigned int, unsigned int) (line 1315)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l1232">Svc::DpCatalog::DELETE_DP_cmdHandler(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) (line 1232)</a></td><td>called 3 times</td><td>71.0%</td></tr>
     <tr><td><a href="#l25">Svc::DpCatalog::DpCatalog(char const*) (line 25)</a></td><td>called 1 time</td><td>40.0%</td></tr>
-    <tr><td><a href="#l721">Svc::DpCatalog::DpStateEntry::compareEntries(Svc::DpCatalog::DpStateEntry const&amp;, Svc::DpCatalog::DpStateEntry const&amp;) (line 721)</a></td><td>called 24 times</td><td>82.0%</td></tr>
+    <tr><td><a href="#l721">Svc::DpCatalog::DpStateEntry::compareEntries(Svc::DpCatalog::DpStateEntry const&amp;, Svc::DpCatalog::DpStateEntry const&amp;) (line 721)</a></td><td>called 26 times</td><td>82.0%</td></tr>
     <tr><td><a href="#l764">Svc::DpCatalog::DpStateEntry::hasIdentity(unsigned int, unsigned int, unsigned int) const (line 764)</a></td><td>called 63 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l768">Svc::DpCatalog::DpStateEntry::isSameProduct(Svc::DpCatalog::DpStateEntry const&amp;) const (line 768)</a></td><td>called 56 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l776">Svc::DpCatalog::DpStateEntry::operator!=(Svc::DpCatalog::DpStateEntry const&amp;) const (line 776)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l783">Svc::DpCatalog::DpStateEntry::operator&lt;(Svc::DpCatalog::DpStateEntry const&amp;) const (line 783)</a></td><td>called 9 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l773">Svc::DpCatalog::DpStateEntry::operator==(Svc::DpCatalog::DpStateEntry const&amp;) const (line 773)</a></td><td>called 15 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l783">Svc::DpCatalog::DpStateEntry::operator&lt;(Svc::DpCatalog::DpStateEntry const&amp;) const (line 783)</a></td><td>called 10 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l773">Svc::DpCatalog::DpStateEntry::operator==(Svc::DpCatalog::DpStateEntry const&amp;) const (line 773)</a></td><td>called 16 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l780">Svc::DpCatalog::DpStateEntry::operator&gt;(Svc::DpCatalog::DpStateEntry const&amp;) const (line 780)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l1311">Svc::DpCatalog::RETRANSMIT_DP_cmdHandler(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) (line 1311)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l1165">Svc::DpCatalog::SET_DP_PRIORITY_cmdHandler(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int) (line 1165)</a></td><td>not called</td><td>0.0%</td></tr>
@@ -109,7 +109,7 @@
     <tr><td><a href="#l229">Svc::DpCatalog::getFileState(Svc::DpCatalog::DpStateEntry&amp;) (line 229)</a></td><td>called 15 times</td><td>92.0%</td></tr>
     <tr><td><a href="#l787">Svc::DpCatalog::insertEntry(Svc::DpCatalog::DpStateEntry&amp;) (line 787)</a></td><td>called 10 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l109">Svc::DpCatalog::loadStateFile() (line 109)</a></td><td>called 4 times</td><td>56.0%</td></tr>
-    <tr><td><a href="#l945">Svc::DpCatalog::pingIn_handler(short, unsigned int) (line 945)</a></td><td>called 78 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l945">Svc::DpCatalog::pingIn_handler(short, unsigned int) (line 945)</a></td><td>called 79 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l565">Svc::DpCatalog::processFile(Fw::StringTemplate&lt;256ul&gt; const&amp;, unsigned long) (line 565)</a></td><td>called 15 times</td><td>53.0%</td></tr>
     <tr><td><a href="#l291">Svc::DpCatalog::pruneAndWriteStateFile() (line 291)</a></td><td>called 4 times</td><td>65.0%</td></tr>
     <tr><td><a href="#l87">Svc::DpCatalog::resetCatalog() (line 87)</a></td><td>called 8 times</td><td>100.0%</td></tr>
@@ -6228,7 +6228,7 @@
       <td class="lineno"><a id="l721" href="#l721">721</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">24</td>
+      <td class="linecount coveredLine">26</td>
       <td class="src coveredLine"><span class="n">I8</span><span class="w"> </span><span class="nf">DpCatalog::DpStateEntry::compareEntries</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">DpStateEntry</span><span class="o">&amp;</span><span class="w"> </span><span class="n">left</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">DpStateEntry</span><span class="o">&amp;</span><span class="w"> </span><span class="n">right</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -6245,11 +6245,11 @@
           <summary class="linebranchSummary">1/2</summary>
           <div class="linebranchContents">
             <div class="notTakenBranch">&cross; Branch 2 not taken.</div>
-            <div class="takenBranch">&check; Branch 3 taken 24 times.</div>
+            <div class="takenBranch">&check; Branch 3 taken 26 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">24</td>
+      <td class="linecount partialCoveredLine">26</td>
       <td class="src partialCoveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_priority</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_priority</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -6266,11 +6266,11 @@
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
             <div class="takenBranch">&check; Branch 2 taken 6 times.</div>
-            <div class="takenBranch">&check; Branch 3 taken 18 times.</div>
+            <div class="takenBranch">&check; Branch 3 taken 20 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">24</td>
+      <td class="linecount coveredLine">26</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_priority</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_priority</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -6307,19 +6307,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 2 taken 4 times.</div>
-            <div class="takenBranch">&check; Branch 3 taken 14 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 12 times.</div>
+            <div class="takenBranch">&check; Branch 3 taken 8 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">18</td>
+      <td class="linecount coveredLine">20</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_tSec</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_tSec</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l731" href="#l731">731</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4</td>
+      <td class="linecount coveredLine">12</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">-1</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -6328,19 +6328,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 2 taken 8 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 2 times.</div>
             <div class="takenBranch">&check; Branch 3 taken 6 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">14</td>
+      <td class="linecount coveredLine">8</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">left</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_tSec</span><span class="p">()</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="n">right</span><span class="p">.</span><span class="n">record</span><span class="p">.</span><span class="n">get_tSec</span><span class="p">())</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l733" href="#l733">733</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">8</td>
+      <td class="linecount coveredLine">2</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -6682,14 +6682,14 @@
       <td class="lineno"><a id="l773" href="#l773">773</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">15</td>
+      <td class="linecount coveredLine">16</td>
       <td class="src coveredLine"><span class="kt">bool</span><span class="w"> </span><span class="n">DpCatalog</span><span class="o">::</span><span class="n">DpStateEntry</span><span class="o">::</span><span class="k">operator</span><span class="o">==</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">DpStateEntry</span><span class="o">&amp;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l774" href="#l774">774</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">15</td>
+      <td class="linecount coveredLine">16</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">compareEntries</span><span class="p">(</span><span class="o">*</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -6752,14 +6752,14 @@
       <td class="lineno"><a id="l783" href="#l783">783</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="kt">bool</span><span class="w"> </span><span class="n">DpCatalog</span><span class="o">::</span><span class="n">DpStateEntry</span><span class="o">::</span><span class="k">operator</span><span class="o">&lt;</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">DpStateEntry</span><span class="o">&amp;</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l784" href="#l784">784</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">9</td>
+      <td class="linecount coveredLine">10</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="n">compareEntries</span><span class="p">(</span><span class="o">*</span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">other</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -8117,7 +8117,7 @@
       <td class="lineno"><a id="l945" href="#l945">945</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">78</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">DpCatalog</span><span class="w"> </span><span class="nf">::pingIn_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="n">U32</span><span class="w"> </span><span class="n">key</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -8131,14 +8131,14 @@
       <td class="lineno"><a id="l947" href="#l947">947</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">78</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">pingOut_out</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="n">key</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l948" href="#l948">948</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">78</td>
+      <td class="linecount coveredLine">79</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">

@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
-  "generated_at": "2026-12-20T09:18:40Z",
+  "generated_at": "2026-12-20T09:19:05Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -23,11 +23,11 @@
     "tier": "gold"
   },
   "overall_int": {
-    "line_pct": 52.13,
-    "line_covered": 11356,
+    "line_pct": 52.14,
+    "line_covered": 11359,
     "line_total": 21786,
-    "function_pct": 62.85,
-    "function_covered": 1903,
+    "function_pct": 62.88,
+    "function_covered": 1904,
     "function_total": 3028,
     "branch_pct": 41.34,
     "branch_covered": 4212,
@@ -1642,14 +1642,14 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 68.07,
-        "line_covered": 81,
+        "line_pct": 70.59,
+        "line_covered": 84,
         "line_total": 119,
-        "function_pct": 75.76,
-        "function_covered": 25,
+        "function_pct": 78.79,
+        "function_covered": 26,
         "function_total": 33,
-        "branch_pct": 62.79,
-        "branch_covered": 27,
+        "branch_pct": 60.47,
+        "branch_covered": 26,
         "branch_total": 43,
         "report": "Fw/Comp/int-coverage/index.html",
         "graded": false
@@ -3352,14 +3352,14 @@
         "tier": "bronze"
       },
       "int": {
-        "line_pct": 41.61,
-        "line_covered": 846,
+        "line_pct": 41.66,
+        "line_covered": 847,
         "line_total": 2033,
         "function_pct": 38.1,
         "function_covered": 112,
         "function_total": 294,
-        "branch_pct": 32.04,
-        "branch_covered": 297,
+        "branch_pct": 32.47,
+        "branch_covered": 301,
         "branch_total": 927,
         "report": "Os/int-coverage/index.html",
         "graded": false
@@ -3542,14 +3542,14 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 51.81,
-        "line_covered": 229,
+        "line_pct": 52.04,
+        "line_covered": 230,
         "line_total": 442,
         "function_pct": 57.5,
         "function_covered": 23,
         "function_total": 40,
-        "branch_pct": 39.46,
-        "branch_covered": 73,
+        "branch_pct": 41.08,
+        "branch_covered": 76,
         "branch_total": 185,
         "report": "Os/Generic/int-coverage/index.html",
         "graded": false
@@ -3845,8 +3845,8 @@
         "function_pct": 55.42,
         "function_covered": 46,
         "function_total": 83,
-        "branch_pct": 35.74,
-        "branch_covered": 119,
+        "branch_pct": 36.04,
+        "branch_covered": 120,
         "branch_total": 333,
         "report": "Os/Posix/int-coverage/index.html",
         "graded": false
