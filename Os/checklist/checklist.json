@@ -62,6 +62,48 @@
     },
     {
       "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Os",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Os/Linux",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Os/Stub",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "unit-test",
       "status": "pass",
       "module": "Os",
@@ -80,6 +122,48 @@
       "status": "pass",
       "module": "Os",
       "detail": "3 test(s) ran; results in the CTest report of the run",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50469069428",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Os",
+      "detail": "3 test(s) ran; results in the CTest report of the run",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Os",
+      "detail": "3 test(s) ran; results in the CTest report of the run",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "leak",
+      "status": "pass",
+      "module": "Os",
+      "detail": "3 test(s) passed under AddressSanitizer with leak detection",
       "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "source": {
         "event": "workflow_dispatch",
@@ -98,7 +182,7 @@
       "source": {
         "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/50469069428",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
         "workflow": "Framework"
       }
     },
@@ -119,6 +203,21 @@
     },
     {
       "schema": 1,
+      "kind": "coverage",
+      "status": "fail",
+      "module": "Os",
+      "detail": "line coverage 20.12% is below the required threshold 80.00%",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "coverage-update",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605771391",
+        "workflow": "Coverage Update"
+      },
+      "percent": 20.12
+    },
+    {
+      "schema": 1,
       "kind": "dependencies",
       "status": "pass",
       "module": "Os",
@@ -128,6 +227,43 @@
         "event": "workflow_dispatch",
         "job": "build",
         "run_url": "https://github.com/nasa/fprime/actions/runs/50469069428",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/DataStructures",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Linux",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Os",
+      "detail": "7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
         "workflow": "Framework"
       },
       "modules": [
@@ -203,6 +339,82 @@
         "event": "workflow_dispatch",
         "job": "unit-tests",
         "run_url": "https://github.com/nasa/fprime/actions/runs/50469069428",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/DataStructures",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os/Darwin",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config",
+        "googletest/googletest"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "ut-dependencies",
+      "status": "pass",
+      "module": "Os",
+      "detail": "9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/DataStructures",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Linux",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config",
+        "googletest/googletest"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "ut-dependencies",
+      "status": "pass",
+      "module": "Os",
+      "detail": "9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
         "workflow": "Framework"
       },
       "modules": [
@@ -623,13 +835,13 @@
       "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "I1 pass (CI: 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "I1 pass (CI: 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I1 pass (CI: 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "I1 pass (CI: 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ]
     },
     {
@@ -638,13 +850,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)] (+3 more))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)] (+3 more))"
       ]
     },
     {
@@ -1289,13 +1501,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U1 pass (CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U1 pass (CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more))"
       ]
     },
     {
@@ -1304,13 +1516,13 @@
       "text": "Are all component unit test source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "U3 pass (CI: 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U3 pass (CI: 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U3 pass (CI: 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U3 pass (CI: 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ]
     },
     {
@@ -1334,13 +1546,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U4 pass (CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U4 pass (CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ]
     },
     {
@@ -1349,13 +1561,15 @@
       "text": "Is there sufficient code coverage?",
       "status": "NO",
       "notes": [
-        "U5: CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]"
+        "U5: CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+        "U5: CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
-        "U5: CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]"
+        "U5: CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+        "U5: CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]"
       ]
     },
     {
@@ -1438,13 +1652,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (95 check run(s))"
+        "C3 pass (243 check run(s))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (95 check run(s))"
+        "C3 pass (243 check run(s))"
       ]
     }
   ],
@@ -1613,7 +1827,7 @@
       "category": "implementation",
       "module": "Os",
       "failures": [],
-      "detail": "CI: 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 7 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     "I3": {
@@ -1631,7 +1845,7 @@
       "category": "unit-testing",
       "module": "Os",
       "failures": [],
-      "detail": "CI: 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 9 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     "C2": {
@@ -1697,7 +1911,7 @@
       "category": "implementation",
       "module": "Os",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)] (+3 more)",
       "status": "pass"
     },
     "U5": {
@@ -1706,7 +1920,8 @@
       "category": "unit-testing",
       "module": "Os",
       "failures": [
-        "CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]"
+        "CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+        "CI: line coverage 20.12% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]"
       ],
       "detail": "",
       "status": "fail"
@@ -1717,7 +1932,7 @@
       "category": "unit-testing",
       "module": "Os",
       "failures": [],
-      "detail": "CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     "C1": {
@@ -1735,7 +1950,7 @@
       "category": "unit-testing",
       "module": "Os",
       "failures": [],
-      "detail": "CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more)",
       "status": "pass"
     },
     "C3": {
@@ -1745,7 +1960,7 @@
       "module": "/home/runner/work/fprime/fprime/Os",
       "status": "pass",
       "failures": [],
-      "detail": "95 check run(s)"
+      "detail": "243 check run(s)"
     },
     "SDD": {
       "id": "SDD",

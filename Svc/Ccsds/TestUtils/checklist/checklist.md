@@ -3,7 +3,7 @@
 **Component Name:** TestUtils  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-19  
+**Review Date:** 2026-12-20  
 **Checklist Version:** 1.2.0
 
 _Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Ccsds/TestUtils` at `921de8e2bc81`. 🟢 YES 5, 🟠 NO 10, ⚪ N/A 40, 🔵 REVIEW 11, ⚫ UNCHECKED 7._
@@ -112,11 +112,11 @@ _clang-tidy does not apply: the module is built only for unit tests (BUILD_TESTI
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 4.1 | Have all test output/results been published? | 🟢 YES @921de8e2bc81 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
+| 4.1 | Have all test output/results been published? | 🟢 YES @921de8e2bc81 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more)) |
 | 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | ⚪ N/A @921de8e2bc81 | U3: no unit-test sources found |
 | 4.3 | Have input data ranges been tested for boundary conditions? | 🔵 REVIEW @921de8e2bc81 | CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it. |
-| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @921de8e2bc81 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
-| 4.5 | Is there sufficient code coverage? | 🟠 NO @921de8e2bc81 | U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)] |
+| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @921de8e2bc81 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
+| 4.5 | Is there sufficient code coverage? | 🟠 NO @921de8e2bc81 | U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]<br>U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)] |
 
 ## 5. Close-Out
 
@@ -126,7 +126,7 @@ _clang-tidy does not apply: the module is built only for unit tests (BUILD_TESTI
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @921de8e2bc81 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @921de8e2bc81 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @921de8e2bc81 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no docs/sdd.md found<br>SDD: docs/sdd.md graded bronze; silver or better required (filled intro + sections) |
-| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (95 check run(s)) |
+| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (243 check run(s)) |
 
 ## Hand-off
 

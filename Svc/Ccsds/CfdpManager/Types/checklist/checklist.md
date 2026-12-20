@@ -3,7 +3,7 @@
 **Component Name:** Types  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-19  
+**Review Date:** 2026-12-20  
 **Checklist Version:** 1.2.0
 
 _Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Ccsds/CfdpManager/Types` at `921de8e2bc81`. 🟢 YES 37, 🟠 NO 13, ⚪ N/A 11, 🔵 REVIEW 11, ⚫ UNCHECKED 1._
@@ -63,14 +63,14 @@ _clang-tidy: 45 rules run; 148 finding(s) in autocoded files were set aside (aut
 | 2.14 | Are port directions and types as expected? | ⚪ N/A @921de8e2bc81 | D7: no typed ports in FPP model |
 | 2.15 | Is the component type as expected (passive, queued or active)? | 🟠 NO @921de8e2bc81 | D9: no docs/sdd.md found |
 | 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟠 NO @921de8e2bc81 | D5: no requirements found |
-| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: 12 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
+| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: 12 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 12 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
 
 ## 3. Implementation
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
-| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @921de8e2bc81 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
+| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @921de8e2bc81 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
 | 3.3 | Are all loops properly terminated/bounded? | 🟠 NO @921de8e2bc81 | `cpp/fprime/jpl-c/loop-bounds` Svc/Ccsds/CfdpManager/Types/Tlv.cpp:241 This loop does not have a fixed bound. |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @921de8e2bc81 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
 | 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @921de8e2bc81 | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
@@ -112,11 +112,11 @@ _clang-tidy: 45 rules run; 148 finding(s) in autocoded files were set aside (aut
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 4.1 | Have all test output/results been published? | 🟢 YES @921de8e2bc81 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
-| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | U3 pass (CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
+| 4.1 | Have all test output/results been published? | 🟢 YES @921de8e2bc81 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more)) |
+| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | U3 pass (CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
 | 4.3 | Have input data ranges been tested for boundary conditions? | 🔵 REVIEW @921de8e2bc81 | CL-5: Boundary tests (4.3): for each bounded quantity (array sizes, FW_ASSERT limits, configuration constants, command-argument ranges, queue depths) a unit test must exercise the limit value and one past it. |
-| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @921de8e2bc81 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
-| 4.5 | Is there sufficient code coverage? | 🟢 YES @921de8e2bc81 | U5 pass (CI: line coverage 81.16% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]) |
+| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @921de8e2bc81 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
+| 4.5 | Is there sufficient code coverage? | 🟢 YES @921de8e2bc81 | U5 pass (CI: line coverage 81.16% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]; line coverage 81.16% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]) |
 
 ## 5. Close-Out
 
@@ -126,7 +126,7 @@ _clang-tidy: 45 rules run; 148 finding(s) in autocoded files were set aside (aut
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @921de8e2bc81 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @921de8e2bc81 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @921de8e2bc81 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no docs/sdd.md found<br>SDD: docs/sdd.md graded bronze; silver or better required (filled intro + sections) |
-| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (95 check run(s)) |
+| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (243 check run(s)) |
 
 ## Hand-off
 

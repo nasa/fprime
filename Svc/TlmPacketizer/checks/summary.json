@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-19T09:27:42Z",
+  "generated_at": "2026-12-20T09:31:23Z",
   "ref": "devel",
   "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
   "passed": 20,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/50469046873)]",
+      "detail": "CI: deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/50469046873)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/50605779939)]",
       "status": "pass"
     },
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/TlmPacketizer",
       "status": "pass",
       "failures": [],
-      "detail": "95 check run(s)"
+      "detail": "243 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     {
@@ -141,7 +141,7 @@
       "category": "implementation",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     {
@@ -150,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     {
@@ -296,7 +296,7 @@
       "category": "unit-testing",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more)",
       "status": "pass"
     },
     {
@@ -305,7 +305,7 @@
       "category": "unit-testing",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     {
@@ -314,7 +314,7 @@
       "category": "unit-testing",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     {
@@ -323,7 +323,7 @@
       "category": "unit-testing",
       "module": "Svc/TlmPacketizer",
       "failures": [],
-      "detail": "CI: line coverage 96.44% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+      "detail": "CI: line coverage 96.44% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]; line coverage 96.44% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]",
       "status": "pass"
     }
   ],

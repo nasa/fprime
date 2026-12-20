@@ -3,7 +3,7 @@
 **Component Name:** Com  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-19  
+**Review Date:** 2026-12-20  
 **Checklist Version:** 1.2.0
 
 _Pre-filled by fprime-auto-checklist 0.5.0 for `Fw/Com` at `921de8e2bc81`. 🟢 YES 41, 🟠 NO 8, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 1._
@@ -63,14 +63,14 @@ _clang-tidy: 45 rules run; 2 finding(s) in autocoded files were set aside (autoc
 | 2.14 | Are port directions and types as expected? | ⚪ N/A @921de8e2bc81 | D7: no typed ports in FPP model |
 | 2.15 | Is the component type as expected (passive, queued or active)? | 🟢 YES @921de8e2bc81 | D9 pass (no failures concern this item) |
 | 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟠 NO @921de8e2bc81 | D5: no requirements found |
-| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50469060243)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)]) |
+| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50469060243)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)] (+3 more)) |
 
 ## 3. Implementation
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
-| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @921de8e2bc81 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
+| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @921de8e2bc81 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
 | 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @921de8e2bc81 | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @921de8e2bc81 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
 | 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @921de8e2bc81 | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
@@ -126,7 +126,7 @@ _clang-tidy: 45 rules run; 2 finding(s) in autocoded files were set aside (autoc
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @921de8e2bc81 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @921de8e2bc81 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @921de8e2bc81 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>SDD pass (tier silver) |
-| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (95 check run(s)) |
+| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (243 check run(s)) |
 
 ## Hand-off
 

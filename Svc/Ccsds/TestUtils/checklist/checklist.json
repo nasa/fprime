@@ -48,6 +48,34 @@
     },
     {
       "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Svc/Ccsds/TestUtils",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Svc/Ccsds/TestUtils",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "leak",
       "status": "pass",
       "module": "Svc/Ccsds/TestUtils",
@@ -62,6 +90,20 @@
     },
     {
       "schema": 1,
+      "kind": "leak",
+      "status": "pass",
+      "module": "Svc/Ccsds/TestUtils",
+      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "coverage",
       "status": "fail",
       "module": "Svc/Ccsds/TestUtils",
@@ -71,6 +113,21 @@
         "event": "workflow_dispatch",
         "job": "coverage-update",
         "run_url": "https://github.com/nasa/fprime/actions/runs/50469037383",
+        "workflow": "Coverage Update"
+      },
+      "percent": 11.76
+    },
+    {
+      "schema": 1,
+      "kind": "coverage",
+      "status": "fail",
+      "module": "Svc/Ccsds/TestUtils",
+      "detail": "line coverage 11.76% is below the required threshold 80.00%",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "coverage-update",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50605771391",
         "workflow": "Coverage Update"
       },
       "percent": 11.76
@@ -1051,13 +1108,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more))"
       ]
     },
     {
@@ -1096,13 +1153,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)])"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)])"
       ]
     },
     {
@@ -1111,13 +1168,15 @@
       "text": "Is there sufficient code coverage?",
       "status": "NO",
       "notes": [
-        "U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]"
+        "U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+        "U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
-        "U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]"
+        "U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+        "U5: CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]"
       ]
     },
     {
@@ -1196,13 +1255,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (95 check run(s))"
+        "C3 pass (243 check run(s))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (95 check run(s))"
+        "C3 pass (243 check run(s))"
       ]
     }
   ],
@@ -1434,7 +1493,8 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TestUtils",
       "failures": [
-        "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]"
+        "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]",
+        "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]"
       ],
       "detail": "",
       "status": "fail"
@@ -1445,7 +1505,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TestUtils",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
       "status": "pass"
     },
     "C1": {
@@ -1463,7 +1523,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TestUtils",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+1 more)",
       "status": "pass"
     },
     "C3": {
@@ -1473,7 +1533,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/TestUtils",
       "status": "pass",
       "failures": [],
-      "detail": "95 check run(s)"
+      "detail": "243 check run(s)"
     },
     "SDD": {
       "id": "SDD",
