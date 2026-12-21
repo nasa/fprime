@@ -155,7 +155,7 @@ OSAL selection is made with `CHOOSES_IMPLEMENTATIONS` in the configuration modul
 
 ### 6.1 Reading Non-Regular Files on POSIX
 
-The Posix `Os::File` implementation opens only regular files in `OPEN_READ` mode. A path that names a FIFO, a device or a socket is refused: `open()` returns `INVALID_ARGUMENT`, the file is left closed, and the call does not block.
+The Posix `Os::File` implementation opens only regular files in `OPEN_READ` mode. A path that names a FIFO or a device is refused: `open()` returns `INVALID_ARGUMENT`, the file is left closed, and the call does not block. A path that names a socket is not opened either, and the call does not block, but the status is different: the system `open` fails before the file type is checked, so `open()` returns the status mapped from that error (`OTHER_ERROR` on Linux).
 
 The check exists because components open files named by commands and by received data, on threads that must keep running. Opening a FIFO that has no writer blocks until one appears, and a device such as `/dev/zero` never reports the end of the file, so a read-to-end loop such as `calculateCrc()` never finishes.
 
@@ -163,7 +163,8 @@ The check exists because components open files named by commands and by received
 |---|---|
 | Regular file, or a symbolic link to one | Opens |
 | Directory | Opens; reads fail, as before this check was added |
-| FIFO, character or block device, socket | Refused with `INVALID_ARGUMENT`, without blocking |
+| FIFO, character or block device | Refused with `INVALID_ARGUMENT`, without blocking |
+| Socket | Not opened; the system `open` fails without blocking and its mapped status is returned (`OTHER_ERROR` on Linux) |
 
 The file is opened without blocking and its type is taken from the open descriptor, so a path that changes between a check and the open cannot bypass it. The write modes (`OPEN_WRITE`, `OPEN_SYNC_WRITE`, `OPEN_CREATE`, `OPEN_APPEND`) do not make this check. Code that must read a device or a FIFO should use the platform's interface directly and not `Os::File`. Other `Os::File` implementations define their own behavior for such paths.
 

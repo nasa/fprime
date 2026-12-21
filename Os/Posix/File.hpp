@@ -55,10 +55,12 @@ class PosixFile : public FileInterface {
     //! The status of the open request is returned from the function call. Delegates to the chosen
     //! implementation's `open` function.
     //!
-    //! In OPEN_READ mode only a regular file is opened. A path that names a FIFO, a device or a
-    //! socket is refused with INVALID_ARGUMENT and the call does not block, because reading one
-    //! can block the caller or never reach the end of the file. A directory still opens, and
-    //! fails when it is read. The write modes do not make this check.
+    //! In OPEN_READ mode only a regular file is opened. A path that names a FIFO or a device is
+    //! refused with INVALID_ARGUMENT and the call does not block, because reading one can block
+    //! the caller or never reach the end of the file. A path that names a socket fails in the
+    //! system open, before this check, and returns the status mapped from that error
+    //! (OTHER_ERROR on Linux). A directory still opens, and fails when it is read. The write
+    //! modes do not make this check.
     //!
     //! It is invalid to send `nullptr` as the path.
     //! It is invalid to supply `mode` as a non-enumerated value.

@@ -3,7 +3,9 @@
 // \brief tests for posix implementation for Os::File
 // ======================================================================
 #include <gtest/gtest.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/un.h>
 #include <unistd.h>
 #include <config/FppConstantsAc.hpp>
 #include <csignal>
@@ -201,6 +203,37 @@ TEST(PosixFileOpenRead, DeviceRefused) {
     Os::File file;
     EXPECT_EQ(file.open("/dev/zero", Os::File::OPEN_READ), Os::File::Status::INVALID_ARGUMENT);
     EXPECT_FALSE(file.isOpen());
+}
+
+//! A socket: the system open fails before the file type is checked, so the status is the one
+//! mapped from that error and not INVALID_ARGUMENT
+TEST(PosixFileOpenRead, SocketNotOpened) {
+    char dir_template[] = "/tmp/fprime-os-file-sock-XXXXXX";
+    ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
+    const std::string socket_path = std::string(dir_template) + "/sock";
+    struct sockaddr_un address;
+    (void)::memset(&address, 0, sizeof(address));
+    address.sun_family = AF_UNIX;
+    ASSERT_LT(socket_path.size(), sizeof(address.sun_path));
+    (void)::strncpy(address.sun_path, socket_path.c_str(), sizeof(address.sun_path) - 1);
+    const int socket_fd = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    ASSERT_GE(socket_fd, 0) << "Failed to create socket: " << ::strerror(errno);
+    ASSERT_EQ(::bind(socket_fd, reinterpret_cast<struct sockaddr*>(&address), sizeof(address)), 0)
+        << "Failed to bind socket: " << ::strerror(errno);
+
+    Os::File file;
+    const Os::File::Status status = file.open(socket_path.c_str(), Os::File::OPEN_READ);
+    EXPECT_NE(status, Os::File::Status::OP_OK);
+    EXPECT_NE(status, Os::File::Status::INVALID_ARGUMENT);
+#if defined(__linux__)
+    // ENXIO from the system open
+    EXPECT_EQ(status, Os::File::Status::OTHER_ERROR);
+#endif
+    EXPECT_FALSE(file.isOpen());
+
+    (void)::close(socket_fd);
+    (void)::unlink(socket_path.c_str());
+    (void)::rmdir(dir_template);
 }
 
 //! A regular file, directly and through a symbolic link, still opens and reads to its end
