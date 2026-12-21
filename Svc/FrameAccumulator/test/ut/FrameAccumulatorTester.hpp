@@ -79,8 +79,8 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     //! partial frame timeout, and is kept up to the timeout
     void testPartialFrameTimeout();
 
-    //! Test that with no parameter loaded the partial frame timeout is disabled, and that it applies once
-    //! it is enabled
+    //! Test that the partial frame timeout is disabled unless configure() enables it, the values configure()
+    //! stores, and a timeout of zero
     void testPartialFrameTimeoutDefaultDisabled();
 
     //! Test that the partial frame timeout does nothing when it is disabled, when time does not move forward
@@ -104,7 +104,7 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     //! (output) frame_size and buffer_count are updated with the size of the frame and the number of buffers sent
     void mockAccumulateFullFrame(U32& frame_size, U32& buffer_count);
 
-    //! Set the parameters that enable the partial frame timeout with the given time, and load them
+    //! Enable the partial frame timeout of the component under test with the given time
     void enablePartialFrameTimeout(U32 seconds);
 
     //! Connect ports

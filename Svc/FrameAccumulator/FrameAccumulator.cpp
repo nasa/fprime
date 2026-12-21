@@ -21,14 +21,18 @@ FrameAccumulator ::FrameAccumulator(const char* const compName)
       m_memoryAllocator(nullptr),
       m_memory(nullptr),
       m_allocatorId(0),
-      m_lastDataTime() {}
+      m_lastDataTime(),
+      m_partialFrameTimeoutEnable(Fw::Enabled::DISABLED),
+      m_partialFrameTimeoutSeconds(DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS) {}
 
 FrameAccumulator ::~FrameAccumulator() {}
 
 void FrameAccumulator ::configure(const FrameDetector& detector,
                                   FwEnumStoreType allocationId,
                                   Fw::MemAllocator& allocator,
-                                  FwSizeType store_size) {
+                                  FwSizeType store_size,
+                                  Fw::Enabled partialFrameTimeoutEnable,
+                                  U32 partialFrameTimeoutSeconds) {
     bool recoverable = false;
     U8* const data = static_cast<U8*>(allocator.allocate(allocationId, store_size, recoverable));
     FW_ASSERT(data != nullptr);
@@ -38,6 +42,8 @@ void FrameAccumulator ::configure(const FrameDetector& detector,
     this->m_allocatorId = allocationId;
     this->m_memoryAllocator = &allocator;
     this->m_memory = data;
+    this->m_partialFrameTimeoutEnable = partialFrameTimeoutEnable;
+    this->m_partialFrameTimeoutSeconds = partialFrameTimeoutSeconds;
 }
 
 void FrameAccumulator ::cleanup() {
@@ -103,14 +109,7 @@ void FrameAccumulator ::discardStaleData(const Fw::Time& now, const ComCfg::Fram
     if (pending == 0) {
         return;
     }
-    // Before the parameters are loaded neither value is valid, and the timeout is not applied
-    Fw::ParamValid enabledValid = Fw::ParamValid::INVALID;
-    const Fw::Enabled enabled = this->paramGet_PARTIAL_FRAME_TIMEOUT_ENABLE(enabledValid);
-    Fw::ParamValid timeoutValid = Fw::ParamValid::INVALID;
-    const U32 timeoutSeconds = this->paramGet_PARTIAL_FRAME_TIMEOUT(timeoutValid);
-    const bool enabledUsable = (enabledValid == Fw::ParamValid::VALID) || (enabledValid == Fw::ParamValid::DEFAULT);
-    const bool timeoutUsable = (timeoutValid == Fw::ParamValid::VALID) || (timeoutValid == Fw::ParamValid::DEFAULT);
-    if ((not enabledUsable) || (not timeoutUsable) || (enabled != Fw::Enabled::ENABLED)) {
+    if (this->m_partialFrameTimeoutEnable != Fw::Enabled::ENABLED) {
         return;
     }
     // The elapsed time is defined only when time moved forward in the same time base. Otherwise (time was
@@ -119,7 +118,7 @@ void FrameAccumulator ::discardStaleData(const Fw::Time& now, const ComCfg::Fram
         return;
     }
     const Fw::TimeInterval elapsed(this->m_lastDataTime, now);
-    if (elapsed <= Fw::TimeInterval(timeoutSeconds, 0)) {
+    if (elapsed <= Fw::TimeInterval(this->m_partialFrameTimeoutSeconds, 0)) {
         return;
     }
     // Everything in the ring is older than the timeout. Process it first: a frame that only waited for an
