@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
-  "generated_at": "2026-12-21T09:20:59Z",
+  "generated_at": "2026-12-21T09:22:59Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -23,14 +23,14 @@
     "tier": "gold"
   },
   "overall_int": {
-    "line_pct": 52.14,
-    "line_covered": 11359,
+    "line_pct": 52.12,
+    "line_covered": 11354,
     "line_total": 21786,
-    "function_pct": 62.88,
-    "function_covered": 1904,
+    "function_pct": 62.85,
+    "function_covered": 1903,
     "function_total": 3028,
-    "branch_pct": 41.34,
-    "branch_covered": 4212,
+    "branch_pct": 41.32,
+    "branch_covered": 4210,
     "branch_total": 10188,
     "report": "int-coverage/coverage-all.html",
     "graded": false
@@ -1642,11 +1642,11 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 70.59,
-        "line_covered": 84,
+        "line_pct": 68.07,
+        "line_covered": 81,
         "line_total": 119,
-        "function_pct": 78.79,
-        "function_covered": 26,
+        "function_pct": 75.76,
+        "function_covered": 25,
         "function_total": 33,
         "branch_pct": 60.47,
         "branch_covered": 26,
@@ -2972,14 +2972,14 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 41.94,
-        "line_covered": 104,
+        "line_pct": 42.74,
+        "line_covered": 106,
         "line_total": 248,
         "function_pct": 40.68,
         "function_covered": 24,
         "function_total": 59,
-        "branch_pct": 34.51,
-        "branch_covered": 39,
+        "branch_pct": 35.4,
+        "branch_covered": 40,
         "branch_total": 113,
         "report": "Fw/Time/int-coverage/index.html",
         "graded": false
@@ -3352,14 +3352,14 @@
         "tier": "bronze"
       },
       "int": {
-        "line_pct": 41.66,
-        "line_covered": 847,
+        "line_pct": 41.61,
+        "line_covered": 846,
         "line_total": 2033,
         "function_pct": 38.1,
         "function_covered": 112,
         "function_total": 294,
-        "branch_pct": 32.47,
-        "branch_covered": 301,
+        "branch_pct": 32.15,
+        "branch_covered": 298,
         "branch_total": 927,
         "report": "Os/int-coverage/index.html",
         "graded": false
@@ -3542,14 +3542,14 @@
         "tier": "gold"
       },
       "int": {
-        "line_pct": 52.04,
-        "line_covered": 230,
+        "line_pct": 51.81,
+        "line_covered": 229,
         "line_total": 442,
         "function_pct": 57.5,
         "function_covered": 23,
         "function_total": 40,
-        "branch_pct": 41.08,
-        "branch_covered": 76,
+        "branch_pct": 39.46,
+        "branch_covered": 73,
         "branch_total": 185,
         "report": "Os/Generic/int-coverage/index.html",
         "graded": false
@@ -11950,14 +11950,14 @@
         "tier": "platinum"
       },
       "int": {
-        "line_pct": 77.44,
-        "line_covered": 151,
+        "line_pct": 75.38,
+        "line_covered": 147,
         "line_total": 195,
         "function_pct": 87.5,
         "function_covered": 7,
         "function_total": 8,
-        "branch_pct": 68.6,
-        "branch_covered": 83,
+        "branch_pct": 66.12,
+        "branch_covered": 80,
         "branch_total": 121,
         "report": "Svc/TlmChan/int-coverage/index.html",
         "graded": false
