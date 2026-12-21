@@ -275,13 +275,24 @@ class DpCatalog final : public DpCatalogComponentBase {
     /// @brief load state data from file
     Fw::CmdResponse loadStateFile();
 
+    /// @brief the largest number of records in a state file that loadStateFile loads
+    /// @return the number of records
+    FwSizeType maxStateFileRecords() const;
+
     /// @brief the size of the largest state file that loadStateFile loads
     /// @return the size in bytes
     FwSizeType maxStateFileSize() const;
 
-    /// @brief get file state from the stored state file
+    /// @brief append the state of an entry to the state file
     /// @param entry entry to add to state file
     void appendFileState(const DpStateEntry& entry);
+
+    /// @brief write the state of a transmitted entry to the state file, keeping the file loadable
+    ///
+    /// Appends the entry, or rewrites the state file when it already holds maxStateFileRecords() records.
+    /// @param entry entry to record; already applied to the state file data
+    /// @param updateStatus result of applying the entry to the state file data
+    void recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUpdateStatus updateStatus);
 
     /// @brief send the next entry to file downlink
     void sendNextEntry();
@@ -411,6 +422,7 @@ class DpCatalog final : public DpCatalogComponentBase {
     Fw::FileNameString m_stateFile;                //!< file to store transmit state
     DpDstateFileEntry* m_stateFileData = nullptr;  //!< DP state loaded from file
     FwSizeType m_stateFileEntries = 0;             //!< size of state file data
+    FwSizeType m_stateFileRecords = 0;             //!< records in the state file since it was last read or rewritten
 
     FwSizeType m_memSize = 0;                 //!< size of allocated buffer
     void* m_memPtr = nullptr;                 //!< stored for shutdown

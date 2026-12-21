@@ -254,6 +254,10 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! event and the file is left as it was; a file of exactly that size is loaded
     void test_LoadStateFileTooLarge();
 
+    //! A completed transmission that would take the state file past the largest one loaded rewrites the file
+    //! instead of appending to it, so the next build loads it
+    void test_StateFileRewrittenAtLimit();
+
     //! SET_DP_PRIORITY before configure
     void test_SetPriorityNotInit();
 

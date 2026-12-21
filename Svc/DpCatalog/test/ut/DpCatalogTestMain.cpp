@@ -626,6 +626,12 @@ TEST(StateFile, TooLarge) {
     tester.test_LoadStateFileTooLarge();
 }
 
+TEST(StateFile, RewrittenAtLimit) {
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileRewrittenAtLimit();
+}
+
 TEST(SetPriority, NotInit) {
     REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;
