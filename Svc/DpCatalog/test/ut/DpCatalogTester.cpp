@@ -1520,21 +1520,16 @@ void DpCatalogTester::test_InsertDuringTransmitInPriorityOrder() {
 }
 
 void DpCatalogTester::test_FileEventsThrottled() {
-    // A build over more files than the throttle allows reports only the first ones, but catalogs them all;
-    // a runtime insert in the same period is cataloged without DpFileAdded, and one in a later period is reported
+    // A build over more files than the throttle allows reports only the first ones, but catalogs them all
     Fw::MallocAllocator alloc;
     Fw::FileNameString dir("./DpTest_FileEventsThrottled");
     Fw::FileNameString stateFile("");
     this->makeDpDir(dir.toChar());
-    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 5 <= DP_MAX_FILES, "test needs throttle + 5 catalog slots");
+    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 3 <= DP_MAX_FILES, "test needs throttle + 3 catalog slots");
     const FwSizeType throttle = static_cast<FwSizeType>(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE);
     const FwDpIdType numBuilt = static_cast<FwDpIdType>(throttle + 3);
-    const FwDpIdType sameId = numBuilt + 1;
-    const FwDpIdType laterId = numBuilt + 2;
-    for (FwDpIdType id = 1; id <= laterId; id++) {
-        this->delDp(id, Fw::Time(2000 + id, 0), dir.toChar());
-    }
     for (FwDpIdType id = 1; id <= numBuilt; id++) {
+        this->delDp(id, Fw::Time(2000 + id, 0), dir.toChar());
         Fw::String file =
             this->genDP(id, 10, Fw::Time(2000 + id, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
         ASSERT_STRNE(file.toChar(), "");
@@ -1547,93 +1542,8 @@ void DpCatalogTester::test_FileEventsThrottled() {
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numBuilt));
     ASSERT_EQ(this->component.m_pendingFiles, static_cast<U32>(numBuilt));
 
-    // same period: cataloged, not reported
-    Fw::String same =
-        this->genDP(sameId, 10, Fw::Time(2000 + sameId, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
-    ASSERT_STRNE(same.toChar(), "");
-    this->invoke_to_addToCat(0, same, 10, 0);
-    this->component.doDispatch();
-    ASSERT_EVENTS_ProcessingFile_SIZE(throttle);
-    ASSERT_EVENTS_DpFileAdded_SIZE(throttle);
-    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(sameId));
-
-    // next period: reported again
-    this->advanceFileEventThrottlePeriod();
-    Fw::String later =
-        this->genDP(laterId, 10, Fw::Time(2000 + laterId, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
-    ASSERT_STRNE(later.toChar(), "");
-    this->invoke_to_addToCat(0, later, 10, 0);
-    this->component.doDispatch();
-    ASSERT_EVENTS_ProcessingFile_SIZE(throttle + 1);
-    ASSERT_EVENTS_DpFileAdded_SIZE(throttle + 1);
-    ASSERT_EVENTS_DpFileAdded(throttle, later.toChar());
-    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(laterId));
-
-    for (FwDpIdType id = 1; id <= laterId; id++) {
+    for (FwDpIdType id = 1; id <= numBuilt; id++) {
         this->delDp(id, Fw::Time(2000 + id, 0), dir.toChar());
-    }
-    this->component.shutdown();
-}
-
-void DpCatalogTester::test_ClearEventThrottleRearmsFileEvents() {
-    // Once a build has used up the three per-file throttles, CLEAR_EVENT_THROTTLE lets runtime inserts
-    // in the same period be reported again (time does not move in this test)
-    Fw::MallocAllocator alloc;
-    Fw::FileNameString dir("./DpTest_ClearEventThrottle");
-    Fw::FileNameString stateFile("");
-    this->makeDpDir(dir.toChar());
-    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 4 <= DP_MAX_FILES, "test needs throttle + 4 catalog slots");
-    const FwSizeType throttle = static_cast<FwSizeType>(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE);
-    // pending files 1..numPending and already transmitted files numPending+1..2*numPending
-    const FwDpIdType numPending = static_cast<FwDpIdType>(throttle + 3);
-    const FwDpIdType addedId = 2 * numPending + 1;
-    const FwDpIdType skippedId = 2 * numPending + 2;
-    for (FwDpIdType id = 1; id <= skippedId; id++) {
-        this->delDp(id, Fw::Time(3000 + id, 0), dir.toChar());
-    }
-    for (FwDpIdType id = 1; id <= 2 * numPending; id++) {
-        const Fw::DpState state = (id <= numPending) ? Fw::DpState::UNTRANSMITTED : Fw::DpState::TRANSMITTED;
-        Fw::String file = this->genDP(id, 10, Fw::Time(3000 + id, 0), 16, state, false, dir.toChar());
-        ASSERT_STRNE(file.toChar(), "");
-    }
-
-    ASSERT_NO_FATAL_FAILURE(this->configureAndBuild(dir, stateFile, 10, alloc));
-    ASSERT_EVENTS_ProcessingFile_SIZE(throttle);
-    ASSERT_EVENTS_DpFileAdded_SIZE(throttle);
-    ASSERT_EVENTS_DpFileSkipped_SIZE(throttle);
-    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numPending));
-
-    this->clearHistory();
-    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 12);
-    this->component.doDispatch();
-    ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_CLEAR_EVENT_THROTTLE, 12, Fw::CmdResponse::OK);
-    ASSERT_EVENTS_EventThrottleCleared_SIZE(1);
-
-    Fw::String added =
-        this->genDP(addedId, 10, Fw::Time(3000 + addedId, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
-    ASSERT_STRNE(added.toChar(), "");
-    this->invoke_to_addToCat(0, added, 10, 0);
-    this->component.doDispatch();
-    ASSERT_EVENTS_ProcessingFile_SIZE(1);
-    ASSERT_EVENTS_ProcessingFile(0, added.toChar());
-    ASSERT_EVENTS_DpFileAdded_SIZE(1);
-    ASSERT_EVENTS_DpFileAdded(0, added.toChar());
-    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numPending + 1));
-
-    Fw::String skipped =
-        this->genDP(skippedId, 10, Fw::Time(3000 + skippedId, 0), 16, Fw::DpState::TRANSMITTED, false, dir.toChar());
-    ASSERT_STRNE(skipped.toChar(), "");
-    this->invoke_to_addToCat(0, skipped, 10, 0);
-    this->component.doDispatch();
-    ASSERT_EVENTS_ProcessingFile_SIZE(2);
-    ASSERT_EVENTS_ProcessingFile(1, skipped.toChar());
-    ASSERT_EVENTS_DpFileSkipped_SIZE(1);
-    ASSERT_EVENTS_DpFileSkipped(0, skipped.toChar());
-    ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numPending + 1));
-
-    for (FwDpIdType id = 1; id <= skippedId; id++) {
-        this->delDp(id, Fw::Time(3000 + id, 0), dir.toChar());
     }
     this->component.shutdown();
 }

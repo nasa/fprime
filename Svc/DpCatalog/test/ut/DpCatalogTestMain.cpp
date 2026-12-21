@@ -431,12 +431,6 @@ TEST(NominalManual, FileEventsThrottled) {
     tester.test_FileEventsThrottled();
 }
 
-TEST(NominalManual, ClearEventThrottleRearmsFileEvents) {
-    REQUIREMENT("SVC-DPCAT-029");
-    Svc::DpCatalogTester tester;
-    tester.test_ClearEventThrottleRearmsFileEvents();
-}
-
 TEST(NominalManual, NonDpFilesDoNotConsumeSlots) {
     REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;

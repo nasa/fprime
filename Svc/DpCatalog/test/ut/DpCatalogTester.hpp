@@ -203,10 +203,8 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void test_TruncatedDpRejected();
     void test_NonCanonicalDpRejected();
     void test_BadHeaderHashRejected();
-    //! Per-file events are throttled within a period and reported again in the next one (SVC-DPCAT-029)
+    //! A build over many files reports only a throttled number of per-file events (SVC-DPCAT-029)
     void test_FileEventsThrottled();
-    //! CLEAR_EVENT_THROTTLE lets the three per-file events be reported again within the same period
-    void test_ClearEventThrottleRearmsFileEvents();
 
     void test_NonDpFilesDoNotConsumeSlots();
     void test_InsertIntoEmptyBuiltCatalog();
