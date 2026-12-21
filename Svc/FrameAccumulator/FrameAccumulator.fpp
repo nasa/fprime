@@ -29,14 +29,39 @@ module Svc {
             severity warning high \
             format "A valid frame was detected but dropped"
 
+        @ Data waiting for the rest of a frame was discarded because no further data
+        @ arrived within PARTIAL_FRAME_TIMEOUT
+        event PartialFrameDiscarded(
+            pendingSize: FwSizeType @< Bytes that were waiting in the accumulation buffer
+        ) \
+            severity warning high \
+            format "Incomplete frame discarded after the partial frame timeout; {} bytes were waiting"
+
+        @ Whether data waiting for the rest of a frame is discarded when no further data
+        @ arrives within PARTIAL_FRAME_TIMEOUT
+        param PARTIAL_FRAME_TIMEOUT_ENABLE: Fw.Enabled default Fw.Enabled.DISABLED
+
+        @ Time without new data, in seconds, after which data waiting for the rest of a
+        @ frame is discarded. Used when PARTIAL_FRAME_TIMEOUT_ENABLE is ENABLED.
+        param PARTIAL_FRAME_TIMEOUT: U32 default 5
+
         ###############################################################################
-        # Standard AC Ports for Events 
+        # Standard AC Ports for Events, Commands and Parameters
         ###############################################################################
         @ Port for requesting the current time
         time get port timeCaller
 
         @ Ports for logging events
         import Fw.Event
+
+        @ Ports for the commands that set and save the parameters
+        import Fw.Command
+
+        @ Port to return the value of a parameter
+        param get port prmGetOut
+
+        @ Port to set the value of a parameter
+        param set port prmSetOut
 
     }
 }

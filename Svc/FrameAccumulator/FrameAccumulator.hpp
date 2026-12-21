@@ -7,6 +7,7 @@
 #ifndef Svc_FrameAccumulator_HPP
 #define Svc_FrameAccumulator_HPP
 
+#include "Fw/Time/Time.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "Svc/FrameAccumulator/FrameAccumulatorComponentAc.hpp"
 #include "Svc/FrameAccumulator/FrameDetector.hpp"
@@ -67,7 +68,14 @@ class FrameAccumulator final : public FrameAccumulatorComponentBase {
     void processBuffer(Fw::Buffer& buffer, const ComCfg::FrameContext& context);
 
     //! \brief process circular buffer
-    void processRing(const ComCfg::FrameContext& context);
+    //! \return the status of the last detection, MORE_DATA_NEEDED when the detector waits for more data
+    FrameDetector::Status processRing(const ComCfg::FrameContext& context);
+
+    //! \brief discard data that has waited for the rest of a frame for longer than PARTIAL_FRAME_TIMEOUT
+    //!
+    //! Called before new data is accumulated. Does nothing unless PARTIAL_FRAME_TIMEOUT_ENABLE is ENABLED.
+    //! Frames that were held behind the incomplete frame are sent.
+    void discardStaleData(const Fw::Time& now, const ComCfg::FrameContext& context);
 
     //! Circular buffer for storing data
     Types::CircularBuffer m_inRing;
@@ -83,6 +91,9 @@ class FrameAccumulator final : public FrameAccumulatorComponentBase {
 
     //! Identification used with the memory allocator
     FwEnumStoreType m_allocatorId;
+
+    //! Time at which data was last accumulated
+    Fw::Time m_lastDataTime;
 };
 
 }  // namespace Svc

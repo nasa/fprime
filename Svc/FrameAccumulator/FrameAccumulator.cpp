@@ -6,6 +6,7 @@
 
 #include "Svc/FrameAccumulator/FrameAccumulator.hpp"
 #include "Fw/FPrimeBasicTypes.hpp"
+#include "Fw/Time/TimeInterval.hpp"
 #include "Fw/Types/Assert.hpp"
 
 namespace Svc {
@@ -19,7 +20,8 @@ FrameAccumulator ::FrameAccumulator(const char* const compName)
       m_detector(nullptr),
       m_memoryAllocator(nullptr),
       m_memory(nullptr),
-      m_allocatorId(0) {}
+      m_allocatorId(0),
+      m_lastDataTime() {}
 
 FrameAccumulator ::~FrameAccumulator() {}
 
@@ -53,7 +55,13 @@ void FrameAccumulator ::cleanup() {
 void FrameAccumulator ::dataIn_handler(FwIndexType portNum, Fw::Buffer& buffer, const ComCfg::FrameContext& context) {
     // Check whether there is data to process
     if (buffer.isValid()) {
+        const Fw::Time now = this->getTime();
+        // Data that has waited too long for the rest of a frame must not hold the data received now
+        this->discardStaleData(now, context);
         this->processBuffer(buffer, context);
+        if (buffer.getSize() > 0) {
+            this->m_lastDataTime = now;
+        }
     }
     // Return ownership of the incoming data
     this->dataReturnOut_out(0, buffer, context);
@@ -90,7 +98,50 @@ void FrameAccumulator ::processBuffer(Fw::Buffer& buffer, const ComCfg::FrameCon
     FW_ASSERT(remaining == 0 || this->m_inRing.get_free_size() == 0, static_cast<FwAssertArgType>(remaining));
 }
 
-void FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
+void FrameAccumulator ::discardStaleData(const Fw::Time& now, const ComCfg::FrameContext& context) {
+    const FwSizeType pending = this->m_inRing.get_allocated_size();
+    if (pending == 0) {
+        return;
+    }
+    // Before the parameters are loaded neither value is valid, and the timeout is not applied
+    Fw::ParamValid enabledValid = Fw::ParamValid::INVALID;
+    const Fw::Enabled enabled = this->paramGet_PARTIAL_FRAME_TIMEOUT_ENABLE(enabledValid);
+    Fw::ParamValid timeoutValid = Fw::ParamValid::INVALID;
+    const U32 timeoutSeconds = this->paramGet_PARTIAL_FRAME_TIMEOUT(timeoutValid);
+    const bool enabledUsable = (enabledValid == Fw::ParamValid::VALID) || (enabledValid == Fw::ParamValid::DEFAULT);
+    const bool timeoutUsable = (timeoutValid == Fw::ParamValid::VALID) || (timeoutValid == Fw::ParamValid::DEFAULT);
+    if ((not enabledUsable) || (not timeoutUsable) || (enabled != Fw::Enabled::ENABLED)) {
+        return;
+    }
+    // The elapsed time is defined only when time moved forward in the same time base. Otherwise (time was
+    // set back, or its base changed) nothing is discarded and the caller restarts the wait from now.
+    if (Fw::Time::compare(now, this->m_lastDataTime) != Fw::TimeComparison::GT) {
+        return;
+    }
+    const Fw::TimeInterval elapsed(this->m_lastDataTime, now);
+    if (elapsed <= Fw::TimeInterval(timeoutSeconds, 0)) {
+        return;
+    }
+    // Everything in the ring is older than the timeout. Process it first: a frame that only waited for an
+    // output buffer is sent, not discarded. While the detector still waits for more data, discard one byte
+    // and process again, which sends any complete frame held behind the incomplete one.
+    const FwSizeType ringCapacity = this->m_inRing.get_capacity();
+    FwSizeType discarded = 0;
+    FrameDetector::Status status = this->processRing(context);
+    for (FwSizeType i = 0; i < ringCapacity; i++) {
+        if ((this->m_inRing.get_allocated_size() == 0) || (status != FrameDetector::MORE_DATA_NEEDED)) {
+            break;
+        }
+        (void)this->m_inRing.rotate(1);
+        discarded++;
+        status = this->processRing(context);
+    }
+    if (discarded > 0) {
+        this->log_WARNING_HI_PartialFrameDiscarded(pending);
+    }
+}
+
+FrameDetector::Status FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
     FW_ASSERT(this->m_detector != nullptr);
 
     // The number of remaining bytes in the ring buffer
@@ -183,6 +234,7 @@ void FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
                       static_cast<FwAssertArgType>(remaining));
         }
     }
+    return status;
 }
 
 void FrameAccumulator ::dataReturnIn_handler(FwIndexType portNum,

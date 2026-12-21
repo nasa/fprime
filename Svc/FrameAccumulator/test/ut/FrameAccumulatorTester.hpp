@@ -75,6 +75,25 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     //! Test that the most recent context is forwarded when a frame is detected
     void testContextForwarded();
 
+    //! Test that data waiting for the rest of a frame is discarded once no data arrived for longer than the
+    //! partial frame timeout, and is kept up to the timeout
+    void testPartialFrameTimeout();
+
+    //! Test that with no parameter loaded the partial frame timeout is disabled, and that it applies once
+    //! it is enabled
+    void testPartialFrameTimeoutDefaultDisabled();
+
+    //! Test that the partial frame timeout does nothing when it is disabled, when time does not move forward
+    //! and when the time base changes
+    void testPartialFrameTimeoutNotApplied();
+
+    //! Test that a frame waiting for an output buffer is sent, not discarded, when the timeout expires
+    void testPartialFrameTimeoutKeepsDetectedFrame();
+
+    //! Test with the CCSDS TC detector that a valid frame held behind an incomplete frame is sent when the
+    //! timeout expires
+    void testPartialFrameTimeoutReleasesHeldFrame();
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions
@@ -84,6 +103,9 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     //! will be detected as a full frame by the MockDetector
     //! (output) frame_size and buffer_count are updated with the size of the frame and the number of buffers sent
     void mockAccumulateFullFrame(U32& frame_size, U32& buffer_count);
+
+    //! Set the parameters that enable the partial frame timeout with the given time, and load them
+    void enablePartialFrameTimeout(U32 seconds);
 
     //! Connect ports
     void connectPorts();
@@ -108,6 +130,9 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     class MockDetector : public FrameDetector {
       public:
         Status detect(const Types::CircularBuffer& data, FwSizeType& size_out) const override {
+            if (this->delegate != nullptr) {
+                return this->delegate->detect(data, size_out);
+            }
             size_out = this->next_size_out;
             return next_status;
         }
@@ -119,6 +144,8 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
 
         Status next_status = Status::FRAME_DETECTED;
         FwSizeType next_size_out = 0;
+        //! When set, detection is done by this detector and the mocked result is not used
+        const FrameDetector* delegate = nullptr;
     };
 
     //! Instances required by the component under test
