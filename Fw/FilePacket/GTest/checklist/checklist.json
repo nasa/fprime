@@ -1138,13 +1138,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (243 check run(s))"
+        "C3 pass (361 check run(s))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (243 check run(s))"
+        "C3 pass (361 check run(s))"
       ]
     }
   ],
@@ -1419,7 +1419,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/FilePacket/GTest",
       "status": "pass",
       "failures": [],
-      "detail": "243 check run(s)"
+      "detail": "361 check run(s)"
     },
     "SDD": {
       "id": "SDD",

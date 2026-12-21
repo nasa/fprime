@@ -3,7 +3,7 @@
 **Component Name:** ComCcsds  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-20  
+**Review Date:** 2026-12-21  
 **Checklist Version:** 1.2.0
 
 _Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/ComCcsds` at `921de8e2bc81`. 🟢 YES 9, 🟠 NO 8, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 33._
@@ -63,13 +63,13 @@ _clang-tidy did not run: the scan analysed no translation unit of Svc/Subtopolog
 | 2.14 | Are port directions and types as expected? | ⚪ N/A @921de8e2bc81 | D7: no typed ports in FPP model |
 | 2.15 | Is the component type as expected (passive, queued or active)? | 🟢 YES @921de8e2bc81 | D9 pass (no failures concern this item) |
 | 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟢 YES @921de8e2bc81 | D5 pass (14 requirement(s) checked) |
-| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ZephyrReference-pico2, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50469052816)]; topology imported by deployment ZephyrReference-teensy41, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50469052816)] (+11 more)) |
+| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ZephyrReference-pico2, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50469052816)]; topology imported by deployment ZephyrReference-teensy41, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50469052816)] (+18 more)) |
 
 ## 3. Implementation
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]) |
 | 3.2 | Does the component compile without warnings for all required targets? | ⚫ UNCHECKED @921de8e2bc81 | I2 not run: not done yet: no build output to scan (the module was not built by this run) |
 | 3.3 | Are all loops properly terminated/bounded? | ⚫ UNCHECKED @921de8e2bc81 | clang-tidy `cpp/fprime/jpl-c/loop-bounds` not run: the scan analysed no translation unit of Svc/Subtopologies/ComCcsds; build the module first |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | ⚫ UNCHECKED @921de8e2bc81 | clang-tidy `cpp/fprime/unthrottled-cyclic-event` not run: the scan analysed no translation unit of Svc/Subtopologies/ComCcsds; build the module first |
@@ -126,7 +126,7 @@ _clang-tidy did not run: the scan analysed no translation unit of Svc/Subtopolog
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @921de8e2bc81 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @921de8e2bc81 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @921de8e2bc81 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (243 check run(s)) |
+| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (361 check run(s)) |
 
 ## Hand-off
 

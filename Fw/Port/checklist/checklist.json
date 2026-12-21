@@ -48,6 +48,20 @@
     },
     {
       "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Fw/Port",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767571969",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "dependencies",
       "status": "fail",
       "module": "Fw/Port",
@@ -82,6 +96,31 @@
         "event": "workflow_dispatch",
         "job": "build",
         "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Types",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ],
+      "failures": [
+        "dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp)",
+        "dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os)"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "fail",
+      "module": "Fw/Port",
+      "detail": "4 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767571969",
         "workflow": "Framework"
       },
       "modules": [
@@ -491,7 +530,9 @@
         "I1: CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
         "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
         "I1: CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
-        "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]"
+        "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+        "I1: CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
+        "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
@@ -500,7 +541,9 @@
         "I1: CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
         "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
         "I1: CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
-        "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]"
+        "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+        "I1: CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
+        "I1: CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]"
       ]
     },
     {
@@ -509,13 +552,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)])"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)])"
       ]
     },
     {
@@ -1229,13 +1272,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (243 check run(s))"
+        "C3 pass (361 check run(s))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (243 check run(s))"
+        "C3 pass (361 check run(s))"
       ]
     }
   ],
@@ -1408,7 +1451,9 @@
         "CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
         "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
         "CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
-        "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]"
+        "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+        "CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
+        "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]"
       ],
       "detail": "",
       "status": "fail"
@@ -1466,7 +1511,7 @@
       "category": "implementation",
       "module": "Fw/Port",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
       "status": "pass"
     },
     "U5": {
@@ -1518,7 +1563,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Port",
       "status": "pass",
       "failures": [],
-      "detail": "243 check run(s)"
+      "detail": "361 check run(s)"
     },
     "SDD": {
       "id": "SDD",

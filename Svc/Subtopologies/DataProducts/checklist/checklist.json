@@ -160,6 +160,76 @@
     },
     {
       "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DataProducts",
+      "detail": "topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "cross-compilation",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767509456",
+        "workflow": "External Repo: AArch64 Linux LedBlinker"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DataProducts",
+      "detail": "topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767513717",
+        "workflow": "External Repo: fprime-examples"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DataProducts",
+      "detail": "topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767537527",
+        "workflow": "External Repo: mlpack Reference"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DataProducts",
+      "detail": "topology imported by deployment LedBlinker-raspberrypi, whose build generated and compiled its auto-code",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "cross-compilation",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767541813",
+        "workflow": "External Repo: RPI LedBlinker"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DataProducts",
+      "detail": "topology imported by deployment Ref, whose build generated and compiled its auto-code",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767576199",
+        "workflow": "Ref"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "dependencies",
       "status": "pass",
       "module": "Svc/Subtopologies/DataProducts",
@@ -219,6 +289,56 @@
         "event": "workflow_dispatch",
         "job": "build",
         "run_url": "https://github.com/nasa/fprime/actions/runs/50605803286",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Comp",
+        "Fw/DataStructures",
+        "Fw/Dp",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Linux",
+        "Os/Models",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpPorts",
+        "Svc/DpWriter",
+        "Svc/FileDownlinkPorts",
+        "Svc/Ping",
+        "Svc/Sched",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DataProducts",
+      "detail": "0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/50767571969",
         "workflow": "Framework"
       },
       "modules": [
@@ -645,13 +765,13 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/50469042854)]; topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50469054587)] (+7 more))"
+        "D6 pass (CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/50469042854)]; topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50469054587)] (+12 more))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/50469042854)]; topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50469054587)] (+7 more))"
+        "D6 pass (CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/50469042854)]; topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50469054587)] (+12 more))"
       ]
     },
     {
@@ -660,13 +780,13 @@
       "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "I1 pass (CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)])"
+        "I1 pass (CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)])"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I1 pass (CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)])"
+        "I1 pass (CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)])"
       ]
     },
     {
@@ -1393,13 +1513,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (243 check run(s))"
+        "C3 pass (361 check run(s))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (243 check run(s))"
+        "C3 pass (361 check run(s))"
       ]
     }
   ],
@@ -1588,7 +1708,7 @@
       "category": "implementation",
       "module": "Svc/Subtopologies/DataProducts",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+      "detail": "CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
       "status": "pass"
     },
     "I3": {
@@ -1626,7 +1746,7 @@
       "category": "design",
       "module": "Svc/Subtopologies/DataProducts",
       "failures": [],
-      "detail": "CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/50469042854)]; topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50469054587)] (+7 more)",
+      "detail": "CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/50469042854)]; topology imported by deployment MlpackExampleDeployment, whose build generated and compiled its auto-code [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/50469054587)] (+12 more)",
       "status": "pass"
     },
     "I4": {
@@ -1698,7 +1818,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DataProducts",
       "status": "pass",
       "failures": [],
-      "detail": "243 check run(s)"
+      "detail": "361 check run(s)"
     },
     "SDD": {
       "id": "SDD",
