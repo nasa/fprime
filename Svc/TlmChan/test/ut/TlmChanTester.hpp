@@ -63,6 +63,10 @@ class TlmChanTester : public TlmChanGTestBase {
     //! downlinks a value of the largest size that fits.
     void runValueTooLarge();
 
+    //! Verify that a dropped value counts toward TLMCHAN_MAX_ENTRIES_PER_RUN: with one oversized
+    //! channel among one update more than the cap, one other channel is deferred.
+    void runValueTooLargeWithCap();
+
     // ----------------------------------------------------------------------
     // doHash() cyber-security tests
     //

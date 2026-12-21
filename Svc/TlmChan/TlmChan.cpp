@@ -359,10 +359,11 @@ void TlmChan::Run_handler(FwIndexType portNum, U32 context) {
                 continue;
             }
 
-            // Size of the value in a packet, with its channel ID and time tag, as Fw::TlmPacket::addValue counts it
-            const FwSizeType valueSize = static_cast<FwSizeType>(sizeof(FwChanIdType)) + Fw::Time::SERIALIZED_SIZE +
+            // Size of the entry in a packet: the value with its channel ID and time tag, as
+            // Fw::TlmPacket::addValue counts it
+            const FwSizeType entrySize = static_cast<FwSizeType>(sizeof(FwChanIdType)) + Fw::Time::SERIALIZED_SIZE +
                                          static_cast<FwSizeType>(p_entry->buffer.getSize());
-            if (valueSize > emptyPktRoom) {
+            if (entrySize > emptyPktRoom) {
                 // The value does not fit even in an empty packet: drop this sample without sending the
                 // packet filled so far. It still counts as processed toward TLMCHAN_MAX_ENTRIES_PER_RUN below.
                 this->log_WARNING_HI_TlmChanValueTooLarge(p_entry->id,

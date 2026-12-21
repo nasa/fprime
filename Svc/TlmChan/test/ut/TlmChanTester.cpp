@@ -517,6 +517,42 @@ void TlmChanTester::runValueTooLarge() {
     ASSERT_EQ(static_cast<FwSizeType>(FW_COM_BUFFER_MAX_SIZE), this->m_rcvdBuffer[0].getSize());
 }
 
+void TlmChanTester::runValueTooLargeWithCap() {
+    // Like runProcGuard, this needs a per-run cap below the bucket count: the capped test executable
+    if (TLMCHAN_MAX_ENTRIES_PER_RUN >= TLMCHAN_HASH_BUCKETS) {
+        GTEST_SKIP() << "TLMCHAN_MAX_ENTRIES_PER_RUN (" << TLMCHAN_MAX_ENTRIES_PER_RUN << ") >= TLMCHAN_HASH_BUCKETS ("
+                     << TLMCHAN_HASH_BUCKETS << "); run by the capped test";
+    }
+    const U32 cap = TLMCHAN_MAX_ENTRIES_PER_RUN;
+    ASSERT_GT(cap, 1u);
+    // One byte more than the largest value that fits in an empty packet
+    const FwSizeType largeSize =
+        FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType) - sizeof(FwChanIdType) - Fw::Time::SERIALIZED_SIZE + 1;
+    ASSERT_LE(largeSize, static_cast<FwSizeType>(FW_TLM_BUFFER_MAX_SIZE));
+    const FwChanIdType largeId = 0x20;
+    const U8 data[FW_TLM_BUFFER_MAX_SIZE] = {};
+    Fw::Time timeTag;
+    Fw::TlmBuffer buff;
+
+    // One oversized channel, processed first, and as many other channels as the cap: one update more
+    // than the cap. The dropped value takes one place under the cap, so one other channel is deferred.
+    this->clearBuffs();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(data, largeSize, Fw::Serialization::OMIT_LENGTH));
+    this->invoke_to_TlmRecv(0, largeId, timeTag, buff);
+    for (U32 n = 0; n < cap; n++) {
+        this->sendBuff(static_cast<FwChanIdType>(0x3000u + n), n);
+    }
+    this->clearHistory();
+    this->doRun(true);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_TlmChanValueTooLarge_SIZE(1);
+    ASSERT_EVENTS_TlmChanValueTooLarge(0, largeId, largeSize);
+    ASSERT_EVENTS_TlmChanEpochProcessingCapReached_SIZE(1);
+    ASSERT_EVENTS_TlmChanEpochProcessingCapReached(0, 1u, 1u);
+    ASSERT_EQ(1u, this->component.m_procCapCount);
+    ASSERT_EQ(static_cast<FwChanIdType>(INTEGER_DIVISION_ROUNDED_UP(cap - 1, CHANS_PER_COMBUFFER)), this->m_numBuffs);
+}
+
 void TlmChanTester ::from_PktSend_handler(const FwIndexType portNum, Fw::ComBuffer& data, U32 context) {
     if (this->m_packetSendGateArmed.tryWait() == Os::CountingSemaphore::Status::OP_OK) {
         (void)this->m_packetSendEntered.post();
