@@ -64,7 +64,7 @@ on:
 
 permissions:
   contents: write
-  actions: write  # download the evidence of this commit's other runs; start site-publish.yml
+  actions: read   # download the evidence of this commit's other runs
   checks: read    # checklist 5.5: CI passes on the commit
 
 # No workflow-level concurrency: a start that the gate turns away must not
@@ -106,6 +106,10 @@ jobs:
     name: "Component Checks [publish]"
     needs: gate
     if: needs.gate.outputs.run == 'true'
+    permissions:
+      contents: write
+      actions: write  # as the workflow's, and start site-publish.yml
+      checks: read
     # One publish per publisher and ref; a newer run supersedes (cancels) an
     # older one.  Cross-publisher races on coverage/<ref> are handled by the
     # fetch-and-retry push loop in the shared publish helper.
