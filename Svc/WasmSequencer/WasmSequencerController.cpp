@@ -202,8 +202,9 @@ bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::Str
     const char* const separator = (baseLen > 0 && baseDir.toChar()[baseLen - 1] == '/') ? "" : "/";
 
     const Fw::FormatStatus fmtStatus = filePath.format("%s%s%s", baseDir.toChar(), separator, fileName.toChar());
-    if (fmtStatus != Fw::FormatStatus::SUCCESS) {
-        FW_ASSERT(fmtStatus == Fw::FormatStatus::OVERFLOWED, static_cast<FwAssertArgType>(fmtStatus));
+    if ((fmtStatus != Fw::FormatStatus::SUCCESS) || (filePath.length() > static_cast<FwSizeType>(FileNameStringSize))) {
+        FW_ASSERT((fmtStatus == Fw::FormatStatus::SUCCESS) || (fmtStatus == Fw::FormatStatus::OVERFLOWED),
+                  static_cast<FwAssertArgType>(fmtStatus));
         this->log_WARNING_HI_SequenceFilePathTooLong(baseDir, fileName);
         return false;
     }
