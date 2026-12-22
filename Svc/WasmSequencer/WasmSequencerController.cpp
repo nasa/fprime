@@ -290,6 +290,7 @@ struct WasmFileReader {
 
     //! Read+hash the left-over bytes in the file.
     void readToEnd() {
+        FW_ASSERT(this->m_loadFile.isOpen());
         if (this->m_state != State::HASHING) {
             return;
         }
@@ -334,10 +335,13 @@ struct WasmFileReader {
                       "Read chunk must be at least as large as the Wasm header+fp1 section");
 
         FwSizeType size = HEADER_SIZE;
-        if (this->m_loadFile.read(this->m_readBuf, size, Os::File::WaitType::WAIT) != Os::File::Status::OP_OK) {
+        const Os::File::Status readStatus = this->m_loadFile.read(this->m_readBuf, size, Os::File::WaitType::WAIT);
+        if (readStatus != Os::File::Status::OP_OK) {
             this->m_state = State::READ_ERROR;
             return 0;
         }
+
+        FW_ASSERT(size <= HEADER_SIZE, static_cast<FwAssertArgType>(size));
 
         // A file too short to hold the whole fp1 section has none
         if ((size == HEADER_SIZE) &&
@@ -372,10 +376,13 @@ struct WasmFileReader {
     //! \return the number of bytes read: none at the end of the file
     FwSizeType readNext() {
         FwSizeType size = sizeof(this->m_readBuf);
-        if (this->m_loadFile.read(this->m_readBuf, size) != Os::File::Status::OP_OK) {
+        const Os::File::Status readStatus = this->m_loadFile.read(this->m_readBuf, size);
+        if (readStatus != Os::File::Status::OP_OK) {
             this->m_state = State::READ_ERROR;
             return 0;
         }
+
+        FW_ASSERT(size <= sizeof(this->m_readBuf), static_cast<FwAssertArgType>(size));
 
         if (this->m_state == State::HASHING) {
             if (size == 0) {
@@ -549,6 +556,7 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_reportModul
     SmId smId,
     Svc_WasmSequencer_ControllerStateMachine::Signal signal,
     const Svc::WasmSequencer_RequestContext& value) {
+    FW_ASSERT(this->m_wasm != nullptr);
     this->log_ACTIVITY_HI_SequenceStarting(value.get_moduleIdx(), this->m_tlm.sequenceName);
     if (value.get_source() == Svc::WasmSequencer_SignalSource::COMMAND_RUN ||
         value.get_source() == Svc::WasmSequencer_SignalSource::PORT_RUN) {

@@ -1594,8 +1594,8 @@ TEST_F(WasmSequencerTester, ParameterUndersizedRequestFails) {
 // Host functions: ARGS (deprecated no-op)
 // ----------------------------------------------------------------------
 
+// Requirement: none (the deprecated `args` import is kept for link compatibility; WASM-SEQ-005 was withdrawn)
 TEST_F(WasmSequencerTester, ArgsAlwaysReportsZeroBytes) {
-    REQUIREMENT("WASM-SEQ-005");
     // The sequencer does not pass arguments to a sequence. The `args` import is retained
     // only so guests built against the old header keep linking, and it must behave as a
     // strict no-op: args_deprecated.wasm poisons the destination byte, calls args() with an
@@ -2137,6 +2137,27 @@ TEST_F(WasmSequencerTester, CommandTooBigTraps) {
     this->assertSequenceFailureCount(1);
     this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, CommandMaxPayloadDispatches) {
+    REQUIREMENT("WASM-SEQ-013");
+    REQUIREMENT("WASM-SEQ-019");
+    // Boundary of CommandTooBigTraps: a payload of exactly FW_COM_BUFFER_MAX_SIZE minus the packet
+    // descriptor is the largest the host accepts, so it is dispatched whole rather than trapped.
+    constexpr FwSizeType maxPayload = FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType);
+    static_assert(maxPayload == 510, "cmd_maxlen.wasm sends 510 bytes: rebuild it for this configuration");
+    StagedAsset file_asset(*this, "cmd_maxlen.wasm");
+    this->sendCmd_RUN(0, 92, file_asset.file(), BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
+
+    ASSERT_EVENTS_BufferTooLarge_SIZE(0);
+    ASSERT_from_cmdOut_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_cmdOut->at(0).data.getSize(), static_cast<FwSizeType>(FW_COM_BUFFER_MAX_SIZE));
+
+    this->invoke_to_cmdResponseIn(0, 0, this->lastCmdContext(), Fw::CmdResponse::OK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 92, Fw::CmdResponse::OK);
 }
 
 TEST_F(WasmSequencerTester, UnexpectedCmdResponseFromIdle) {
@@ -2916,8 +2937,8 @@ TEST_F(WasmSequencerTester, InvokeDoesNotEmitSeqStartOrDone) {
 }
 
 TEST_F(WasmSequencerTester, SeqRunInPortRunsSequence) {
-    REQUIREMENT("WASM-SEQ-005");
     REQUIREMENT("WASM-SEQ-018");
+    REQUIREMENT("WASM-SEQ-025");
 
     StagedAsset file_asset(*this, "empty.wasm");
     const Fw::String& file = file_asset.file();
@@ -4672,6 +4693,53 @@ TEST_F(WasmSequencerConfigTester, LoadStandardPageModule) {
     ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(65536));
 }
 
+TEST_F(WasmSequencerConfigTester, ConfigureMaxDynamicPages) {
+    REQUIREMENT("WASM-SEQ-003");
+    // Boundary of ConfigureTooManyDynamicPagesAsserts: exactly SPACEWASM_MAX_PAGES heap pages is
+    // accepted, and a sequence runs on the resulting store.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.heapPages = Svc::WasmSequencerConfig::SPACEWASM_MAX_PAGES;
+    this->configureWith(cfg);
+    ASSERT_EVENTS_StoreAllocationSucceeded_SIZE(1);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "empty.wasm");
+    this->sendCmd_RUN(0, 520, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 520, Fw::CmdResponse::OK);
+}
+
+TEST_F(WasmSequencerConfigTester, LoadUpToMaxGuestModules) {
+    REQUIREMENT("WASM-SEQ-002");
+    REQUIREMENT("WASM-SEQ-003");
+    // A store holds maxGuestModules modules: that many named LOADs succeed, and one more is refused
+    // (ModuleLoadFailed) and resets the store.
+    constexpr U8 MAX_MODULES = 2;
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxGuestModules = MAX_MODULES;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "empty.wasm");
+    const char* const names[MAX_MODULES + 1] = {"m0", "m1", "m2"};
+    for (U32 i = 0; i < MAX_MODULES; i++) {
+        this->sendCmd_LOAD(0, 530 + i, file_asset.file(), Fw::CmdStringArg(names[i]));
+        this->dispatchAll();
+        ASSERT_CMD_RESPONSE(i, OPCODE_LOAD, 530 + i, Fw::CmdResponse::OK);
+    }
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+
+    this->sendCmd_LOAD(0, 530 + MAX_MODULES, file_asset.file(), Fw::CmdStringArg(names[MAX_MODULES]));
+    this->dispatchAll();
+    ASSERT_CMD_RESPONSE(MAX_MODULES, OPCODE_LOAD, 530 + MAX_MODULES, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_CAPACITY, WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+}
+
 // Requirement: none (harness / non-requirement robustness check)
 TEST_F(WasmSequencerConfigTester, ConfigureTwiceAsserts) {
     // configure() is one-shot: a second call (which would leak the first pools and rebind a live
@@ -4694,7 +4762,7 @@ TEST_F(WasmSequencerConfigTester, ConfigureStackTooLargeForPoolAsserts) {
     // A Wasm stack far larger than the dynamic pool can back makes store creation fail, tripping
     // the "dynamic memory too small" assertion in createStore().
     WasmSequencer::Config cfg = this->standardConfig();
-    cfg.stackSize = 1u << 20;  // 1 MiB stack vs a 4-page (32 KiB) dynamic pool
+    cfg.stackSizeWords = 1u << 20;  // 1 MiB stack vs a 4-page (32 KiB) dynamic pool
     ASSERT_DEATH_IF_SUPPORTED(this->configureWith(cfg), "Assert: ");
 }
 

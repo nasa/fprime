@@ -18,7 +18,6 @@ The component integrates a [WebAssembly interpreter](https://github.com/nasa/spa
 | WASM-SEQ-002 | The sequencer shall support loading multiple named modules so that the exports of one module may be referenced by another.                                                                     | Larger sequences are composed from reusable library modules; naming lets inter-module imports and exports resolve within a single store.                                                                                                                                                       | Unit Test       |
 | WASM-SEQ-003 | The sequencer shall allocate its module store for a fixed, configured capacity and shall reset it on a failed load.                                                                            | Flight software forbids heap fragmentation; a fixed-capacity store with a full reset on failure keeps allocation deterministic and returns to a known-good state.                                                                                                                              | Unit Test       |
 | WASM-SEQ-004 | The sequencer shall resolve sequence file paths relative to a configurable base directory.                                                                                                     | Onboard sequence storage varies by deployment; a parameterized base directory avoids hard-coding filesystem layout into the flight software.                                                                                                                                                   | Unit Test       |
-| WASM-SEQ-005 | The sequencer shall support running sequences with arguments.                                                                                                                                  | Passing arguments at dispatch time lets a single sequence binary be parameterized, so operators can reuse one module across scenarios instead of rebuilding per run.                                                                                                                           | Not Implemented |
 | WASM-SEQ-006 | The sequencer shall support invoking a previously loaded module's entry point on demand.                                                                                                       | Decoupling load from invoke lets a module be validated and staged ahead of time, then executed without re-reading the file.                                                                                                                                                                    | Unit Test       |
 | WASM-SEQ-007 | The sequencer shall support both blocking and non-blocking sequence execution.                                                                                                                 | Blocking lets a controlling sequence or operator wait for completion; non-blocking allows fire-and-forget dispatch. Both are needed depending on the caller's intent.                                                                                                                          | Unit Test       |
 | WASM-SEQ-008 | The sequencer shall bound the number of interpreter instructions executed per cycle.                                                                                                           | Fuelling the interpreter keeps a long-running or malicious guest from starving the component thread and preserves responsiveness to pause and cancellation.                                                                                                                                    | Unit Test       |
@@ -205,7 +204,7 @@ struct SerialInQueueConfig {
 struct Config {
     FwSizeType heapPages       = 8;      // interpreter-heap pages to allocate (<= SPACEWASM_MAX_PAGES)
     FwSizeType guestMemorySize = 8192;   // bytes for the shared guest linear-memory pool
-    FwSizeType stackSize       = 1024;   // Wasm operand-stack size in 32-bit words (carved from the heap pool)
+    FwSizeType stackSizeWords  = 1024;   // Wasm operand-stack size in 32-bit words (carved from the heap pool)
     FwSizeType maxCodePages    = 256;    // capacity of the code-page pointer table (see below)
     U8         maxGuestModules = 8;      // max modules loadable into the store (<= 255)
     FwSizeType maxDecoderControlFrames = 64;  // validator control frames (max block nesting per function)
@@ -230,7 +229,7 @@ instance wasmSeq: Svc.WasmSequencer base id 0x10007000 \
             Svc::WasmSequencer::Config& wasmConfig = ConfigObjects::MyTopology_wasmSeq::wasmConfig;
             wasmConfig.heapPages       = 4;
             wasmConfig.guestMemorySize = 1024 * 8;
-            wasmConfig.stackSize       = 1024 * 2;   // 32-bit words
+            wasmConfig.stackSizeWords  = 1024 * 2;   // 32-bit words
             wasmConfig.serialOutMax    = 0;
             // serialIn queues left at their defaults (all sizes 0)
             wasmSeq.configure(wasmConfig, memAllocator);
@@ -257,7 +256,7 @@ instance wasmSeq: Svc.WasmSequencer base id 0x10007000 \
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `heapPages`               | Number of `SPACEWASM_PAGE_SIZE` pages for the interpreter heap (store + compiled IR). Must be `> 0` and `<= SPACEWASM_MAX_PAGES`.                                                                                                                                                                                                                                                            |
 | `guestMemorySize`         | Size in bytes of the guest linear-memory pool, shared by every loaded module (see [Guest Memory](#310-guest-memory)).                                                                                                                                                                                                                                                                            |
-| `stackSize`               | Wasm operand-stack size in 32-bit words, carved from the heap pool when the store is created.                                                                                                                                                                                                                                                                                                |
+| `stackSizeWords`          | Wasm operand-stack size in 32-bit words, carved from the heap pool when the store is created.                                                                                                                                                                                                                                                                                                |
 | `maxCodePages`            | Capacity of the compiled-code-page pointer table across all loaded modules. Costs `maxCodePages * sizeof(void*)` in the heap pool up front; the code pages themselves (512 bytes each) are allocated lazily.                                                                                                                                                                                 |
 | `maxGuestModules`         | Maximum number of modules loadable into the store. The store's per-module bookkeeping is allocated from the heap pool when the store is created, so a larger value needs a larger heap pool. Capped at `255` by its `U8` type (SpaceWasm addresses modules with a single byte).                                                                                                              |
 | `maxDecoderControlFrames` | Validator control-frame capacity lent to spacewasm for each module load; bounds the `block`/`loop`/`if` nesting depth of any one function (the function body counts as one frame). A deeper function fails to load with `ERR_OUT_OF_MEMORY`. Must be `> 0` (asserted in `configure()`). Allocated once in `configure()` (`12` bytes per frame).                                              |
@@ -533,7 +532,7 @@ A running sequence reaches the host through a single Wasm import module, `fprime
 Guest arguments are validated on every call; invalid input (bad pointers, oversized/undersized buffers, out-of-range or unconnected ports, reserved event severities) fails or traps the sequence and emits a warning event rather than faulting the host (WASM-SEQ-019).
 
 > [!WARNING]
-> An `args` function also exists backwards compatibility but will always return 0 bytes.
+> An `args` function also exists for backwards compatibility but always returns 0 bytes. The sequencer support arguments to be passed to the sequence: the `args` of a `seqRunIn` request are ignored, and `WASM-SEQ-005` (run sequences with arguments) was withdrawn.
 
 ### 3.14. Timeouts
 
@@ -632,7 +631,7 @@ instance voSeq: Svc.WasmSequencer base id 0x10007000 \
             Svc::WasmSequencer::Config& wasmConfig = ConfigObjects::AwesomeTopology_voSeq::wasmConfig;
             wasmConfig.heapPages       = Svc::WasmSequencerConfig::SPACEWASM_MAX_PAGES;
             wasmConfig.guestMemorySize = ImageData::SERIALIZED_SIZE + 4096;  // an image plus guest scratch
-            wasmConfig.stackSize       = 256;   // 32-bit words
+            wasmConfig.stackSizeWords  = 256;   // 32-bit words
             wasmConfig.serialOutMax    = 256;
             // Size the REPLY_IMAGE queue to hold a single image plus its 4-byte length frame,
             // and keep the latest image if an unprocessed one is still queued.
@@ -658,7 +657,7 @@ instance fpSeq: Svc.WasmSequencer base id 0x10008000 \
             Svc::WasmSequencer::Config& wasmConfig = ConfigObjects::AwesomeTopology_fpSeq::wasmConfig;
             wasmConfig.heapPages       = Svc::WasmSequencerConfig::SPACEWASM_MAX_PAGES;
             wasmConfig.guestMemorySize = 4096;
-            wasmConfig.stackSize       = 256;   // 32-bit words
+            wasmConfig.stackSizeWords  = 256;   // 32-bit words
             wasmConfig.serialOutMax    = 0;     // fpSeq only receives faults; no serialOut
             // Hold up to 10 FaultAnnouncement messages (each with its 4-byte length frame),
             // and assert if we don't process them fast enough!
