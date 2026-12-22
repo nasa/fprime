@@ -68,6 +68,19 @@ TEST(Transaction, Class2TxNack) {
     tester.testClass2TxNack();
 }
 
+TEST(Transaction, Class2TxInFlightMultiSegmentNakOffsets) {
+    REQUIREMENT("CFDP-002");
+    REQUIREMENT("CFDP-003");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInFlightMultiSegmentNakOffsets();
+}
+
+TEST(Transaction, TxZeroOutgoingChunkSizeFailsCleanly) {
+    REQUIREMENT("CFDP-001");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testTxZeroOutgoingChunkSizeFailsCleanly();
+}
+
 TEST(Transaction, Class2TxLateFinAck) {
     REQUIREMENT("CFDP-002");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
