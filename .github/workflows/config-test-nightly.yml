@@ -1,6 +1,7 @@
 # Verify that F' builds and passes unit tests under non-default configuration
-# parameter settings.  Each "profile" in ci/config-profiles.json defines a set
-# of -D compile-definition overrides applied via generate-args.
+# parameter settings.  Each "profile" in ci/config-profiles.json defines
+# FpConfig.h toggles (fpconfig, applied by ci/set-fpconfig.sh) and CMake options
+# (generate-args).
 #
 # This workflow runs the full profile matrix nightly.  Pull requests run only
 # the "minimal" profile via the "Config Test" workflow.
@@ -94,6 +95,11 @@ jobs:
           location: ${{ github.workspace }}
           ccache-key-suffix: -${{ matrix.name }}
 
+      - name: "Set FpConfig.h [${{ matrix.name }}]"
+        env:
+          FPCONFIG: ${{ matrix.fpconfig }}
+        run: bash ci/set-fpconfig.sh ${FPCONFIG}
+
       - name: "Build Framework [${{ matrix.name }}]"
         uses: nasa/fprime-actions/build@devel
         with:
@@ -132,6 +138,11 @@ jobs:
         with:
           location: ${{ github.workspace }}
           ccache-key-suffix: -${{ matrix.name }}
+
+      - name: "Set FpConfig.h [${{ matrix.name }}]"
+        env:
+          FPCONFIG: ${{ matrix.fpconfig }}
+        run: bash ci/set-fpconfig.sh ${FPCONFIG}
 
       - name: "Run Framework UTs [${{ matrix.name }}]"
         uses: nasa/fprime-actions/run-unit-tests@devel
