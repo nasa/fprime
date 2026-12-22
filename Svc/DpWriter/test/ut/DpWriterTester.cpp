@@ -157,9 +157,10 @@ void DpWriterTester::doDispatch() {
 }
 
 void DpWriterTester::disconnectProcPort(FwIndexType portNum) {
-    this->component.m_procBufferSendOut_OutputPort[portNum].~OutputBufferSendPort();
-    new (&this->component.m_procBufferSendOut_OutputPort[portNum]) Fw::OutputBufferSendPort();
-    this->component.m_procBufferSendOut_OutputPort[portNum].init();
+    Fw::OutputBufferSendPort& port = this->component.m_procBufferSendOut_OutputPort[portNum];
+    port.~OutputBufferSendPort();
+    new (&port) Fw::OutputBufferSendPort();
+    port.init();
 }
 
 FwIndexType DpWriterTester::getBufferTooSmallForDataThrottleCount() {
@@ -188,10 +189,6 @@ FwIndexType DpWriterTester::getInvalidHeaderHashThrottleCount() {
 
 FwIndexType DpWriterTester::getInvalidHeaderThrottleCount() {
     return this->component.DpWriterComponentBase::m_InvalidHeaderThrottle;
-}
-
-FwIndexType DpWriterTester::getProcPortNotConnectedThrottleCount() {
-    return this->component.DpWriterComponentBase::m_ProcPortNotConnectedThrottle;
 }
 
 }  // namespace Svc

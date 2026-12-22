@@ -520,113 +520,24 @@ void TestState::testRoutingPorts() {
     }
 }
 
-void TestState::testUnconnectedProcPorts() {
-    this->disconnectProcPort(1);
-    const U8 expectedConnectedMask = static_cast<U8>(AbstractState::getAllProcMask() & static_cast<U8>(~0x02U));
-
-    // Reject SET_PROC_OVERRIDE_MASK selecting unconnected port 1
-    this->clearHistory();
-    this->sendCmd_SET_PROC_OVERRIDE_MASK(0, 10, 0x02);
-    this->doDispatch();
-    ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, DpWriterTester::getOpCodeSetProcOverrideMask(), 10, Fw::CmdResponse::VALIDATION_ERROR);
-    ASSERT_EVENTS_ProcOverrideInvalid_SIZE(1);
-    ASSERT_EVENTS_ProcOverrideInvalid(0, 0x02, expectedConnectedMask);
-
-    // Reject ADD_PROC_OVERRIDE selecting unconnected port 1
-    this->clearHistory();
-    this->sendCmd_ADD_PROC_OVERRIDE(0, 11, Fw::DpCfg::ProcType::PROC_TYPE_ONE);
-    this->doDispatch();
-    ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, DpWriterTester::getOpCodeAddProcOverride(), 11, Fw::CmdResponse::VALIDATION_ERROR);
-    ASSERT_EVENTS_ProcOverrideInvalid_SIZE(1);
-    ASSERT_EVENTS_ProcOverrideInvalid(0, 0x02, expectedConnectedMask);
-
-    // Mixed mask 0x03 (port 0 connected, port 1 unconnected): port 0 runs, port 1 is skipped and cleared
+void TestState::checkWriteWithUnconnectedPort(Fw::DpCfg::ProcType::SerialType selected,
+                                              Fw::DpCfg::ProcType::SerialType invoked) {
     this->clearHistory();
     this->abstractState.m_procTypes = 0;
-    DpWriterTestFile::data.pointer = 0;
-    this->abstractState.setDataSize(32);
     Fw::Buffer buffer = this->abstractState.getDpBufferWithProc(0x03);
     this->invoke_to_bufferSendIn(0, buffer);
     this->doDispatch();
 
-    ASSERT_from_procBufferSendOut_SIZE(1);
-    ASSERT_EQ(this->abstractState.m_procTypes, 0x01);
-    ASSERT_EVENTS_ProcPortNotConnected_SIZE(1);
-    ASSERT_EVENTS_ProcPortNotConnected(0, 1);
-    ASSERT_EQ(this->getProcPortNotConnectedThrottleCount(), 1);
+    ASSERT_from_procBufferSendOut_SIZE(invoked == 0 ? 0 : 1);
+    ASSERT_EQ(this->abstractState.m_procTypes, invoked);
     ASSERT_EVENTS_FileWritten_SIZE(1);
     ASSERT_from_deallocBufferSendOut_SIZE(1);
-
-    Fw::DpContainer outContainer;
-    outContainer.setBuffer(buffer);
-    ASSERT_EQ(outContainer.deserializeHeader(), Fw::FW_SERIALIZE_OK);
-    ASSERT_EQ(outContainer.getProcTypes(), 0x01);
-    Utils::HashBuffer storedHash;
-    Utils::HashBuffer computedHash;
-    ASSERT_EQ(outContainer.checkHeaderHash(storedHash, computedHash), Fw::Success::SUCCESS);
-
-    this->invoke_to_schedIn(0, 0);
-    this->doDispatch();
-    ASSERT_TLM_NumErrors_SIZE(1);
-    ASSERT_TLM_NumErrors(0, 1);
-    ASSERT_TLM_NumSuccessfulWrites_SIZE(1);
-    ASSERT_TLM_NumSuccessfulWrites(0, 1);
-
-    // Only-unconnected mask 0x02 (did_process == false) across the ProcPortNotConnected throttle limit
-    const FwSizeType throttle = DpWriterTester::getProcPortNotConnectedThrottle();
-    for (FwSizeType i = 1; i < throttle + 2; ++i) {
-        this->clearHistory();
-        this->abstractState.m_procTypes = 0;
-        DpWriterTestFile::data.pointer = 0;
-        Fw::Buffer unconnectedOnlyBuffer = this->abstractState.getDpBufferWithProc(0x02);
-        this->invoke_to_bufferSendIn(0, unconnectedOnlyBuffer);
-        this->doDispatch();
-
-        ASSERT_from_procBufferSendOut_SIZE(0);
-        if (i < throttle) {
-            ASSERT_EVENTS_ProcPortNotConnected_SIZE(1);
-            ASSERT_EVENTS_ProcPortNotConnected(0, 1);
-            ASSERT_EQ(this->getProcPortNotConnectedThrottleCount(), static_cast<FwIndexType>(i + 1));
-        } else {
-            ASSERT_EVENTS_ProcPortNotConnected_SIZE(0);
-            ASSERT_EQ(this->getProcPortNotConnectedThrottleCount(), static_cast<FwIndexType>(throttle));
-        }
-        ASSERT_EVENTS_FileWritten_SIZE(1);
-        ASSERT_from_deallocBufferSendOut_SIZE(1);
-
-        Fw::DpContainer skippedContainer;
-        skippedContainer.setBuffer(unconnectedOnlyBuffer);
-        ASSERT_EQ(skippedContainer.deserializeHeader(), Fw::FW_SERIALIZE_OK);
-        ASSERT_EQ(skippedContainer.getProcTypes(), 0x00);
-        ASSERT_EQ(skippedContainer.checkHeaderHash(storedHash, computedHash), Fw::Success::SUCCESS);
-    }
-
-    // Verify NumErrors increments on every skipped port even after ProcPortNotConnected is throttled
-    this->clearHistory();
-    this->invoke_to_schedIn(0, 0);
-    this->doDispatch();
-    ASSERT_TLM_NumErrors_SIZE(1);
-    ASSERT_TLM_NumErrors(0, static_cast<U32>(throttle + 2));
-    ASSERT_TLM_NumSuccessfulWrites_SIZE(1);
-    ASSERT_TLM_NumSuccessfulWrites(0, static_cast<U32>(throttle + 2));
-
-    // Clear event throttle and confirm ProcPortNotConnected throttle counter resets and fires again
-    this->action__CLEAR_EVENT_THROTTLE__OK();
-
-    this->clearHistory();
-    this->abstractState.m_procTypes = 0;
-    DpWriterTestFile::data.pointer = 0;
-    Fw::Buffer postClearBuffer = this->abstractState.getDpBufferWithProc(0x02);
-    this->invoke_to_bufferSendIn(0, postClearBuffer);
-    this->doDispatch();
-
-    ASSERT_from_procBufferSendOut_SIZE(0);
-    ASSERT_EVENTS_ProcPortNotConnected_SIZE(1);
-    ASSERT_EVENTS_ProcPortNotConnected(0, 1);
-    ASSERT_EQ(this->getProcPortNotConnectedThrottleCount(), 1);
-    ASSERT_EVENTS_FileWritten_SIZE(1);
+    ASSERT_from_deallocBufferSendOut(0, buffer);
+    ASSERT_EQ(DpWriterTestFile::data.pointer, buffer.getSize());
+    Fw::DpContainer container;
+    container.setBuffer(buffer);
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(container.getProcTypes(), selected);
 }
 
 namespace BufferSendIn {
@@ -693,7 +604,16 @@ void Tester::RoutingPorts() {
 }
 
 void Tester::UnconnectedProcPorts() {
-    this->testState.testUnconnectedProcPorts();
+    // The header selects ports 0 and 1. Only port 1 is connected.
+    this->testState.disconnectProcPort(0);
+    this->testState.checkWriteWithUnconnectedPort(0x03, 0x02);
+
+    // The override selects only the unconnected port.
+    this->testState.setNextProcOverrideMask(0x01);
+    this->testState.action__ProcOverride__MaskOK();
+    this->testState.setNextProcOverrideState(Fw::Enabled::ENABLED);
+    this->testState.action__ProcOverride__State();
+    this->testState.checkWriteWithUnconnectedPort(0x01, 0x00);
     this->testState.printEvents();
 }
 

@@ -487,12 +487,12 @@ it writes: a set bit forces that processing on, a clear bit forces it off, and a
 shuts all processing off. `DISABLED` restores header-controlled processing (the mask is
 kept, so it can be edited before enabling). This lets an operator turn on compression for
 a whole deployment, or shut processing off, without every producing component supporting
-a per-container setting. A mask selecting a processing type with no connected processing
-port is rejected with a `ProcOverrideInvalid` warning.
-`DpWriter` records the effective mask it applied in the `ProcTypes`
-field of the written container header (clearing any bit whose processing port is not
-connected when the override is `DISABLED`), so ground tools show the processing applied
-rather than overridden or unconnected types the producer requested. The override is
+a per-container setting. A mask selecting a processing type with no configured processing
+port is rejected with a `ProcOverrideInvalid` warning. When processing a product,
+`DpWriter` skips any selected port that is unconnected and continues the write.
+`DpWriter` records the mask it applied in the `ProcTypes`
+field of the written container header, so ground tools show the override mask rather
+than the types the producer requested. The override is
 volatile (it is cleared by a reset) and forced processing runs on the `DpWriter`
 thread for every product, so it lowers write throughput for all producers. Because the
 mask is `0x00` after every reset, send the mask command(s) before
