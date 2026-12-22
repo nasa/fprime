@@ -1,3 +1,4 @@
+#include <cmath>
 #include <config/CommandDispatcherImplCfg.hpp>
 #include <new>
 #include "Fw/Com/ComPacket.hpp"
@@ -713,7 +714,8 @@ Signal FpySequencer::checkShouldWake() {
 Signal FpySequencer::checkStatementTimeout() {
     Fw::ParamValid valid;
     F32 timeoutSecs = this->paramGet_STATEMENT_TIMEOUT_SECS(valid);
-    if (timeoutSecs <= 0 || timeoutSecs > static_cast<F32>(std::numeric_limits<U32>::max())) {
+    if (!std::isfinite(timeoutSecs) || timeoutSecs <= 0 ||
+        timeoutSecs > static_cast<F32>(std::numeric_limits<U32>::max())) {
         // no timeout
         return Signal::result_checkStatementTimeout_noTimeout;
     }

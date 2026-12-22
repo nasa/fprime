@@ -14,6 +14,7 @@ little of the dictionary as possible: the sequencer instance itself, the command
 dispatcher, and framework types that every F Prime dictionary carries.
 """
 
+import importlib.util
 import shutil
 import subprocess
 import tempfile
@@ -24,10 +25,17 @@ import pytest
 from fprime_gds.common.testing_fw import predicates
 
 # fprime-fpyc emits no `fp1` header, and Ref.wasmSeq refuses a module without one
-# (REQUIRE_CRC defaults to true), so fprime-wasm adds it
-pytestmark = pytest.mark.skipif(
-    shutil.which("fprime-wasm") is None, reason="fprime-wasm is not installed"
-)
+# (REQUIRE_CRC defaults to true), so fprime-wasm adds it. Compiling to wasm needs the
+# compiler's wasm extra (`pip install fprime-fpy[wasm]`: llvmlite for LLVM, ziglang for wasm-ld).
+pytestmark = [
+    pytest.mark.skipif(
+        shutil.which("fprime-wasm") is None, reason="fprime-wasm is not installed"
+    ),
+    pytest.mark.skipif(
+        any(importlib.util.find_spec(m) is None for m in ("llvmlite", "ziglang")),
+        reason="the fprime-fpy[wasm] extra is not installed",
+    ),
+]
 
 SEQUENCER = "Ref.wasmSeq"
 SEQUENCE_SOURCE = Path(__file__).parent / "test_fpy.fpy"

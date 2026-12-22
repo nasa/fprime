@@ -55,6 +55,9 @@ U32 CommandDispatcherImpl::allocateSequenceNumber() {
             }
             this->advanceSequenceNumber();
         }
+        // The scan passed every tracked key it could meet, so the number it stopped on is free
+        FW_ASSERT(this->m_sequenceTracker.find(this->m_seq, trackedCmd) != Fw::Success::SUCCESS,
+                  static_cast<FwAssertArgType>(this->m_seq));
     }
 
     const U32 sequenceNumber = this->m_seq;
@@ -130,11 +133,7 @@ void CommandDispatcherImpl::seqCmdBuff_handler(FwIndexType portNum, Fw::ComBuffe
 
         // register command in command tracker only if response port is connect
         if (portIsConnected) {
-            SequenceTrackerEntry pendingCmd;
-            pendingCmd.opCode = cmdPkt.getOpCode();
-            pendingCmd.context = context;
-            pendingCmd.callerPort = portNum;
-
+            const SequenceTrackerEntry pendingCmd = {cmdPkt.getOpCode(), context, portNum};
             pendingInsertStatus = this->m_sequenceTracker.insert(sequenceNumber, pendingCmd);
 
             // if sequence table is full, reject here unless configured to dispatch untracked
