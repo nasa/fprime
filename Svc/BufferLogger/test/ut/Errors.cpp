@@ -164,6 +164,56 @@ void BufferLoggerTester ::LogFileValidation() {
     (void)system("chmod +w buf");
 }
 
+void BufferLoggerTester ::PathTraversalAndInvalidBuffer() {
+    this->component.initLog("buf/", ".buf", static_cast<U32>(MAX_BYTES_PER_FILE), sizeof(SIZE_TYPE));
+
+    this->clearHistory();
+    this->sendCmd_BL_OpenFile(0, 1, Fw::CmdStringArg("../outside_target"));
+    this->dispatchOne();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 1, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EQ(BufferLogger::File::Mode::CLOSED, this->component.m_file.m_mode);
+
+    this->clearHistory();
+    this->sendCmd_BL_OpenFile(0, 2, Fw::CmdStringArg("valid.base"));
+    this->dispatchOne();
+    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 2, Fw::CmdResponse::OK);
+    ASSERT_EQ(BufferLogger::File::Mode::OPEN, this->component.m_file.m_mode);
+
+    // Rejected names must leave the current log open and unchanged.
+    const char* const invalidNames[] = {"", "sub/file", "file/", "sub\\file", "..", "a..b"};
+    for (const char* name : invalidNames) {
+        SCOPED_TRACE(name);
+        this->clearHistory();
+        this->sendCmd_BL_OpenFile(0, 3, Fw::CmdStringArg(name));
+        this->dispatchOne();
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 3, Fw::CmdResponse::VALIDATION_ERROR);
+        ASSERT_EQ(BufferLogger::File::Mode::OPEN, this->component.m_file.m_mode);
+        ASSERT_STREQ("valid.base", this->component.m_file.m_baseName.toChar());
+        ASSERT_EVENTS_BL_LogFileClosed_SIZE(0);
+    }
+
+    this->clearHistory();
+    Fw::Buffer emptyBuf;
+    this->invoke_to_bufferSendIn(0, emptyBuf);
+    this->dispatchOne();
+    ASSERT_from_bufferSendOut_SIZE(1);
+
+    // Close active file and test prefix + baseName + suffix exceeding FileNameStringSize (240) but <= 255
+    this->sendCmd_BL_CloseFile(0, 4);
+    this->dispatchOne();
+    char longPrefix[221];
+    memset(longPrefix, 'p', 220);
+    longPrefix[220] = '\0';
+    this->component.initLog(longPrefix, ".buf", static_cast<U32>(MAX_BYTES_PER_FILE), sizeof(SIZE_TYPE));
+    this->clearHistory();
+    this->sendCmd_BL_OpenFile(0, 5, Fw::CmdStringArg("123456789012345678901"));  // 220 + 21 + 4 = 245 > 240
+    this->dispatchOne();
+    ASSERT_EVENTS_BL_LogFileNameError_SIZE(1);
+    ASSERT_EQ(BufferLogger::File::Mode::CLOSED, this->component.m_file.m_mode);
+}
+
 }  // namespace Errors
 
 }  // namespace Svc

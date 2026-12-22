@@ -11,6 +11,8 @@
 // ======================================================================
 
 #include "Svc/BufferLogger/BufferLogger.hpp"
+#include "Fw/Types/StringUtils.hpp"
+#include "Os/FilePathUtils.hpp"
 
 namespace Svc {
 
@@ -38,7 +40,7 @@ void BufferLogger ::initLog(const char* const logFilePrefix,
 // ----------------------------------------------------------------------
 
 void BufferLogger ::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& fwBuffer) {
-    if (m_state == LogState::LOGGING_ON) {
+    if ((m_state == LogState::LOGGING_ON) && fwBuffer.isValid()) {
         const U8* const addr = fwBuffer.getData();
         const FwSizeType size = fwBuffer.getSize();
         m_file.logBuffer(addr, size);
@@ -63,6 +65,14 @@ void BufferLogger ::pingIn_handler(FwIndexType portNum, U32 key) {
 // ----------------------------------------------------------------------
 
 void BufferLogger ::BL_OpenFile_cmdHandler(const FwOpcodeType opCode, const U32 cmdSeq, const Fw::CmdStringArg& file) {
+    // Require the entire argument to be a base name. Reject paths instead of stripping directories.
+    Fw::String baseName;
+    if ((Os::FilePathUtils::baseName(file, baseName) != Os::FilePathUtils::VALID) || (baseName != file) ||
+        (Fw::StringUtils::substring_find(file.toChar(), file.length(), "\\", 1) >= 0) ||
+        (Fw::StringUtils::substring_find(file.toChar(), file.length(), "..", 2) >= 0)) {
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
+        return;
+    }
     m_file.setBaseName(file);
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }

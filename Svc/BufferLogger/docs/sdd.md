@@ -79,6 +79,7 @@ The Ports table states what each handler does.
 * File names have the form `<prefix><baseName><suffix>` for the first file after `BL_OpenFile`, and `<prefix><baseName><counter><suffix>` for subsequent files, where the counter increments on every successful file open (a file filling up, or data arriving after `BL_CloseFile` or after logging was switched off and on).
 * Each logged buffer is written as a size field (of `sizeOfSize` bytes, configured via `initLog`) followed by the buffer data.
 * When a write would exceed the configured maximum file size, the current file is closed and a new one is opened.
+* `BL_OpenFile` accepts a nonempty base name. If the name is empty or contains `/`, `\`, or `..`, the command returns `VALIDATION_ERROR` and leaves the current log unchanged.
 * New log files truncate any existing file at the same path.
 * On close, a companion hash file is written for ground-side validation (see `Utils::Hash`); failures produce `BL_LogFileValidationError`.
 * Logging before any `BL_OpenFile` command has set a base name produces `BL_NoLogFileOpenInitError`.
