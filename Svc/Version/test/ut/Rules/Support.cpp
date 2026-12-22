@@ -261,9 +261,14 @@ void VersionTester::runSlotLimit() {
 
     // One past the limit: there is no such slot to set or get
     // The enumeration type rejects the value itself, so it is stored directly to reach the component.
-    // The cast is in the range of the enumeration for the default slot count only.
+    // When the slot count is a power of two the enumeration cannot hold the value at all, and there
+    // is nothing to test.
+    U32 onePastSlot = NUM_SLOTS;
+    if ((onePastSlot & (onePastSlot - 1)) == 0) {
+        return;
+    }
     Svc::VersionCfg::VersionEnum onePast;
-    onePast.e = static_cast<Svc::VersionCfg::VersionEnum::T>(NUM_SLOTS);
+    onePast.e = static_cast<Svc::VersionCfg::VersionEnum::T>(onePastSlot);
     // The component guards the slot with a validity assert followed by a range assert. Both report the
     // rejected identifier, and the validity assert fires first: the test covers the pair, not each one.
     const std::string slotAssert = "Version\\.cpp:[0-9]+\" " + std::to_string(NUM_SLOTS) + "\n";

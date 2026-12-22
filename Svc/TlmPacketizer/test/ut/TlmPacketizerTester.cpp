@@ -2312,6 +2312,44 @@ void TlmPacketizerTester::oversizedPacketTest() {
                               "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(FW_COM_BUFFER_MAX_SIZE + 1) + " 0");
 }
 
+void TlmPacketizerTester::packetLevelLimitTest() {
+    this->stockConfiguration();
+    TlmPacketizerChannelEntry channelList[] = {{10, 4}};
+    TlmPacketizerPacket packet = {channelList, 31, MAX_CONFIGURABLE_TLMPACKETIZER_GROUP + 1,
+                                  FW_NUM_ARRAY_ELEMENTS(channelList)};
+    TlmPacketizerPacketList onePacketList = {{&packet}, 1};
+    // One level past the highest configurable group trips the configuration-time assert on the maximum level
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST, 1),
+        "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP + 1) + "\n");
+
+    // The highest configurable group is accepted
+    packet.level = MAX_CONFIGURABLE_TLMPACKETIZER_GROUP;
+    this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST, 1);
+    ASSERT_EQ(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP, this->component.m_fillBuffers[0].level);
+}
+
+void TlmPacketizerTester::setLevelLimitTest() {
+    this->stockConfiguration();
+    // packetList2 contains four packets at levels 1, 2, 2, 3
+    this->component.setPacketList(packetList2, IGNORE_OMIT_LIST, 3);
+
+    // The highest configurable group is a valid level and enables every group
+    const FwChanIdType limit = static_cast<FwChanIdType>(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP);
+    this->sendCmd_SET_LEVEL(0, 1, limit);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmPacketizerComponentBase::OPCODE_SET_LEVEL, 1, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_LevelSet(0, limit);
+    for (FwSizeType section = 0; section < Svc::TelemetrySection::NUM_SECTIONS; section++) {
+        for (FwChanIdType group = 0; group <= limit; group++) {
+            ASSERT_EQ(Svc::TlmSendState::INHERIT_FROM_PARENT,
+                      this->component.m_groupConfigs[section][group].get_sendState());
+        }
+    }
+}
+
 void TlmPacketizerTester::duplicateChannelIdConflictingSizeTest() {
     this->stockConfiguration();
     // Conflicting size for the same channel ID must trip the configuration-time assert.

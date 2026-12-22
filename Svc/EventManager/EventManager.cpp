@@ -71,6 +71,8 @@ void EventManager::loqQueue_internalInterfaceHandler(FwEventIdType id,
                                                      const Fw::Time& timeTag,
                                                      const Fw::LogSeverity& severity,
                                                      const Fw::LogBuffer& args) {
+    // LogRecv queues only events whose severity it validated
+    FW_ASSERT(severity.isValid(), static_cast<FwAssertArgType>(severity.e));
     // Serialize event
     this->m_logPacket.setId(id);
     this->m_logPacket.setTimeTag(timeTag);
@@ -110,6 +112,8 @@ void EventManager::SET_EVENT_FILTER_cmdHandler(FwOpcodeType opCode,
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
+    // No filter level maps to FATAL: FATAL events are never filtered
+    FW_ASSERT(logSeverity != Fw::LogSeverity::FATAL, static_cast<FwAssertArgType>(filterLevel.e));
     this->m_severityFilter.setFilter(logSeverity, filterEnable.e == Enabled::ENABLED);
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }

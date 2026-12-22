@@ -18,6 +18,8 @@
 namespace Svc {
 
 class AssertFatalAdapterComponentImpl final : public AssertFatalAdapterComponentBase {
+    friend class AssertFatalAdapterTester;
+
   public:
     // ----------------------------------------------------------------------
     // Construction, initialization, and destruction
@@ -44,6 +46,12 @@ class AssertFatalAdapterComponentImpl final : public AssertFatalAdapterComponent
                       FwAssertArgType arg6);
 
   private:
+    //! Format the file argument of the events from a file ID (FW_FILEID_ASSERT)
+    static void formatFileArg(U32 fileId, Fw::LogStringArg& fileArg);
+
+    //! Format the file argument of the events from a file name: its last AssertFatalAdapterEventFileSize characters
+    static void formatFileArg(const CHAR* fileName, Fw::LogStringArg& fileArg);
+
     class AssertFatalAdapter : public Fw::AssertHook {
       public:
         AssertFatalAdapter();

@@ -157,6 +157,26 @@ void PassiveConsoleTextLoggerTester::testSeverityFilterDisableAll() {
 // Helper methods
 // ----------------------------------------------------------------------
 
+void PassiveConsoleTextLoggerTester::testInvalidSeverity() {
+    TestLogger logger;
+    Fw::Logger::registerLogger(&logger);
+
+    // Zero is below the first severity of the enumeration
+    Fw::LogSeverity invalid;
+    invalid.e = static_cast<Fw::LogSeverity::T>(0);
+    ASSERT_FALSE(invalid.isValid());
+
+    Fw::Time timeTag(TimeBase::TB_NONE, 1, 0);
+    Fw::TextLogString text("Unknown severity");
+    this->invoke_to_TextLogger(0, 1, timeTag, invalid, text);
+
+    // The event is printed, labeled as a severity error
+    ASSERT_EQ(1U, logger.m_count);
+    ASSERT_NE(nullptr, strstr(logger.m_messages[0], "SEVERITY ERROR: Unknown severity"));
+
+    Fw::Logger::registerLogger(nullptr);
+}
+
 void PassiveConsoleTextLoggerTester::testIdFilterLimits() {
     TestLogger logger;
     Fw::Logger::registerLogger(&logger);

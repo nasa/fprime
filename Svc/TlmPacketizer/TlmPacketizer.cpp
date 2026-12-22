@@ -504,6 +504,8 @@ void TlmPacketizer ::SEND_PKT_cmdHandler(const FwOpcodeType opCode,
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
+    FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+              static_cast<FwAssertArgType>(this->m_numPackets));
 
     {
         Os::ScopeLock lock(this->m_lock);
@@ -569,6 +571,8 @@ void TlmPacketizer ::GET_PACKET_CONFIG_cmdHandler(FwOpcodeType opCode,
     FwChanIdType pkt = 0;
     const PacketStatus status = this->resolvePacket(section, packetId, pkt);
     if (status == PacketStatus::OK) {
+        FW_ASSERT(pkt < this->m_numPackets, static_cast<FwAssertArgType>(pkt),
+                  static_cast<FwAssertArgType>(this->m_numPackets));
         const FwSizeType sectionIndex = static_cast<FwSizeType>(section.e);
         this->log_ACTIVITY_HI_PacketConfigReport(section, packetId, this->m_packetOverrides[sectionIndex][pkt],
                                                  this->effectiveConfig(static_cast<FwIndexType>(section.e), pkt));
@@ -683,7 +687,7 @@ bool TlmPacketizer::sendAllowed(const Svc::TlmSendState& sendState, FwIndexType 
         case Svc::TlmSendState::INHERIT_FROM_PARENT:
             return this->m_sectionEnabled[static_cast<FwSizeType>(section)] == Fw::Enabled::ENABLED;
         default:
-            FW_ASSERT(0, static_cast<FwAssertArgType>(sendState.e));
+            FW_ASSERT(false, static_cast<FwAssertArgType>(sendState.e));
             return false;
     }
 }

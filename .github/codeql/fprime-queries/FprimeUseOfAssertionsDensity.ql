@@ -78,6 +78,51 @@ predicate assertInfrastructure(Function f) {
  */
 predicate boolReturning(Function f) { f.getType().getUnspecifiedType() instanceof BoolType }
 
+/**
+ * A command response that can reject the command: its response argument is
+ * anything other than the constant `OK` (a failure constant such as
+ * `VALIDATION_ERROR`, or a computed response).
+ */
+predicate rejectingResponse(FunctionCall c) {
+  c.getTarget().getName() = "cmdResponse_out" and
+  not (
+    exists(EnumConstantAccess eca | eca.getParent*() = c.getArgument(2) |
+      eca.getTarget().getName() = "OK"
+    ) and
+    not exists(EnumConstantAccess eca | eca.getParent*() = c.getArgument(2) |
+      eca.getTarget().getName() != "OK"
+    )
+  )
+}
+
+/**
+ * Holds if the function exits right after the response `c`: nothing written
+ * in the source executes between the response and the end of the function
+ * other than a `return`. Only then is the response a binding check, as an
+ * assertion is: the inputs are good, or the function is left.
+ */
+predicate exitsAfter(FunctionCall c) {
+  not exists(ControlFlowNode n | n = c.getASuccessor+() |
+    not n instanceof ReturnStmt and
+    not n instanceof Function and
+    not n.(Expr).isCompilerGenerated()
+  )
+}
+
+/**
+ * A function that reports failures through a rejecting command response.
+ * This is the command handler's form of a status return: the handler
+ * validates its ground-supplied arguments and answers the dispatcher with a
+ * failure response (e.g. `Fw::CmdResponse::VALIDATION_ERROR`). A handler that
+ * only ever responds `OK` validates nothing and is not exempt. Neither is one
+ * that goes on after a rejecting response (a missing `return`, or any work
+ * between the response and the `return`): the rejection must end the function.
+ */
+predicate commandRejecting(Function f) {
+  exists(FunctionCall c | c.getEnclosingFunction() = f and rejectingResponse(c)) and
+  forall(FunctionCall c | c.getEnclosingFunction() = f and rejectingResponse(c) | exitsAfter(c))
+}
+
 from Function f
 where
   f.getMetrics().getNumberOfLinesOfCode() > 10 and
@@ -92,6 +137,7 @@ where
   not statusReturning(f) and
   not boolReturning(f) and
   not eventLogging(f) and
+  not commandRejecting(f) and
   not testAsserted(f) and
   not assertInfrastructure(f) and
   // Constructors and destructors are exempt: components may be globally
@@ -103,4 +149,4 @@ where
   not f instanceof Destructor
 select f,
   "All functions of more than 10 lines should have at least one assertion, " +
-    "unless they handle errors by returning a status enum or bool, or by emitting a WARNING/FATAL event."
+    "unless they handle errors by returning a status enum or bool, by emitting a WARNING/FATAL event, or by sending a rejecting command response and returning."

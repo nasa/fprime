@@ -130,6 +130,24 @@ TEST(EventManagerTest, InvalidCommands) {
     tester.runFilterInvalidCommands();
 }
 
+TEST(EventManagerTest, InvalidSeverity) {
+    REQUIREMENT("AL-001");
+    TEST_CASE(100.2.2, "Off-Nominal event with a severity outside the enumeration");
+
+    Svc::EventManager impl("EventManager");
+
+    impl.init(10, 0);
+
+    Svc::EventManagerTester tester(impl);
+
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runInvalidSeverity();
+}
+
 TEST(EventManagerTest, DroppedTelemetry) {
     TEST_CASE(100.3.1, "Dropped event telemetry via rate group");
 

@@ -3,13 +3,13 @@
 **Component Name:** Version  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-15  
+**Review Date:** 2026-12-22  
 **Checklist Version:** 1.2.0
 
 _Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/Version` at `f01e4e138608`. 🟢 YES 8, 🟠 NO 0, ⚪ N/A 5, 🔵 REVIEW 0, ⚫ UNCHECKED 60._
 
 _This file records reviewer decisions only. Rows a tool decides are filled in by CI every night: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html)._
-_Section fingerprints (inputs each section judges): 1=f5757618b838 2=02c0a01d8ff9 3=55e8fae4f75d 4=5ef5277e545f 5=b3feadeff7bd_
+_Section fingerprints (inputs each section judges): 1=76752f484568 2=d415b47893aa 3=2ece93b375a8 4=a9d9fd9b3ca1 5=f49a8978d893_
 _Stage: **closeout** (close-out); sections due: 1, 2, 3, 4, 5_
 
 ## Status Legend
@@ -37,12 +37,12 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 1.1 | Do requirements exist in the component SDD that define the component's expected operational behaviors? | 🟢 YES @f01e4e138608 by review |  |
-| 1.2 | Do requirements exist in the component SDD that define input data expected to be received and handled by the component? | 🟢 YES @f01e4e138608 by review |  |
-| 1.3 | Do requirements exist in the component SDD that define output data expected to be produced by the component? | 🟢 YES @f01e4e138608 by review |  |
-| 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | 🟢 YES @f01e4e138608 by review |  |
-| 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @f01e4e138608 by review | No hardware port or driver in the FPP model; ports are getVersion, setVersion, schedIn and the standard command, event and telemetry ports. |
-| 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | ⚪ N/A @f01e4e138608 by review | Core-component ruling: runtime-performance requirements are not required; sdd.md section 3.5 only notes that schedIn re-writes up to 44 channels. Timing-heavy components are tracked in lestarch-autobot/fprime#511. |
+| 1.1 | Do requirements exist in the component SDD that define the component's expected operational behaviors? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.2 | Do requirements exist in the component SDD that define input data expected to be received and handled by the component? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.3 | Do requirements exist in the component SDD that define output data expected to be produced by the component? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @d12bd601fe2d by review | No hardware port or driver in the FPP model; ports are getVersion, setVersion, schedIn and the standard command, event and telemetry ports. |
+| 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | ⚪ N/A @d12bd601fe2d by review | Runtime-performance requirements are not required for this core F Prime component (project direction); timing-heavy components are tracked in lestarch-autobot/fprime#511; schedIn is a guarded port that re-writes at most 44 channels (SVC-VERSION-016). |
 | 1.7 | Does every requirement specify a verification method? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 
@@ -92,9 +92,9 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 3.18 | Assertions shall not be used to validate state that could be dependent on hardware or user input. | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.19 | Verify all ISR code is free of floating point operations | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.20 | Has the ISR code been optimized to minimize length/execution time? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
-| 3.21 | Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger. | ⚪ N/A @d9a99225831d by review | No ISR-named function and no interrupt enable or mask operation in the component sources (grep isr, interrupt, irq on this branch finds none). |
+| 3.21 | Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger. | ⚪ N/A @d12bd601fe2d by review | No ISR-named function and no interrupt enable or mask operation in the component sources. |
 | 3.22 | Verify there are no blocking operations in ISRs | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
-| 3.23 | Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed. | ⚪ N/A @d9a99225831d by review | No interrupt enable or mask operation in the constructor or setup code; nothing to clear or re-enable. |
+| 3.23 | Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed. | ⚪ N/A @d12bd601fe2d by review | No interrupt enable or mask operation in the constructor or setup code; nothing to clear or re-enable. |
 | 3.24 | Are RateGroup schedule calls non-blocking? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.25 | Verify no synchronous file access is done within a critical region (e.g. SchedIn) | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.26 | Verify that all loops and if/else statements are compound statements (i.e. always use brackets {}) | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
@@ -104,12 +104,12 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 3.30 | Verify that the three expressions in all for statements only concern flow control | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.31 | Verify that there are no dependencies on signed integer overflow behavior | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.32 | Verify return values are used or voided otherwise. | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
-| 3.33 | Verify units are incorporated into variable name, where applicable | ⚪ N/A @d9a99225831d by review | No argument, channel or member carries a physical quantity; all are version strings, enumerations and status values (Version.fpp). |
+| 3.33 | Verify units are incorporated into variable name, where applicable | ⚪ N/A @d12bd601fe2d by review | No argument, channel or member carries a physical quantity; all are version strings, enumerations and status values (Version.fpp). |
 | 3.34 | Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant. | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.35 | Verify no use of printf | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.36 | Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 3.37 | Does the component pass static analysis? | 🟢 YES @d9a99225831d overridden by reviewer | I4: Svc/Version/Version.cpp:55: [medium] cpp/fprime/unchecked-array-index: Index version_slot is not checked against the array bounds before this access.<br>I4: Svc/Version/Version.cpp:56: [medium] cpp/fprime/unchecked-array-index: Index version_slot is not checked against the array bounds before this access.<br>Reviewed: the only findings are the 3.28 index reports at Version.cpp:55-56, false positives (version_id.e is asserted below NUM_CONSTANTS at :50-52). |
-| 3.38 | Does the implementation address all component requirements and remains consistent with the documented design? | 🟢 YES @f01e4e138608 by review |  |
+| 3.38 | Does the implementation address all component requirements and remains consistent with the documented design? | 🟢 YES @d12bd601fe2d by review |  |
 
 ## 4. Unit Testing
 
@@ -117,7 +117,7 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 |---|------|--------|-------|
 | 4.1 | Have all test output/results been published? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
-| 4.3 | Have input data ranges been tested for boundary conditions? | 🟢 YES @d9a99225831d by review |  |
+| 4.3 | Have input data ranges been tested for boundary conditions? | 🟢 YES @d12bd601fe2d by review |  |
 | 4.4 | Do the unit tests pass a memory leak check? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 | 4.5 | Is there sufficient code coverage? | ⚫ UNCHECKED @f01e4e138608 | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Version/checks/index.html). |
 
