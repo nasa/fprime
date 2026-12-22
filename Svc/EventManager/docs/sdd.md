@@ -18,6 +18,8 @@ AL-001 | The `Svc::EventManager` component shall receive events and compose them
 AL-002 | The `Svc::EventManager` component shall have commands to filter events based on event severity. | Unit Test
 AL-003 | The `Svc::EventManager` component shall have commands to filter events based on the event ID. | Unit Test 
 AL-004 | The `Svc::EventManager` component shall call the `FatalAnnounce` port when a FATAL event is received | Inspection; Unit Test
+AL-005 | The `Svc::EventManager` component shall store filtered event IDs in a table of fixed size, set by `TELEM_ID_FILTER_SIZE`, and shall not allocate memory after initialization. | Inspection; Unit Test
+AL-006 | The `Svc::EventManager` component shall bound the severity filter lookup by O(1) and the event ID filter lookup by O(N) in the event ID filter table size. | Inspection
 
 ### 2.1. External References
 
@@ -221,5 +223,6 @@ Date | Description
 12/1/2020 | Removed event buffers and post-filter
 6/27/2026 | Added EventsDropped telemetry channel and rate group port
 12/7/2026 | Added FatalAnnounceWithArgs port carrying the FATAL event arguments
+12/17/2026 | Added AL-005 (fixed-size ID filter table) and AL-006 (lookup bounds)
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/EventManager/checks/index.html)

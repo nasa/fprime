@@ -41,6 +41,7 @@ class HealthTester : public HealthGTestBase {
     void warningTlm();
     void faultTlm();
     void equalWarnFatalCycles();
+    void pingEntryLimits();
     void disableAllMonitoring();
     void disableOneMonitoring();
     void updatePingTimeout();

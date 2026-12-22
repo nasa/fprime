@@ -57,6 +57,9 @@ class VersionTester : public VersionGTestBase {
     //! test all commands
     void test_commands();
 
+    //! Test the VERSION command handler with a version type outside the enumeration
+    void test_invalidVersionType();
+
     //! test get version
     void test_getVer();
     //! test set version

@@ -20,6 +20,7 @@ class PassiveConsoleTextLoggerTester : public PassiveTextLoggerGTestBase {
     void testSeverityFilterFatalNeverFiltered();
     void testSeverityFilterDisableAll();
     void testIdFilterLimits();
+    void testInvalidSeverity();
 
   private:
     void connectPorts();
