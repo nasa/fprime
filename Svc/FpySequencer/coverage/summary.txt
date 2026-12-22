@@ -9,12 +9,12 @@ Svc/FpySequencer/FpySequencer.hpp              2       2   100%
 Svc/FpySequencer/FpySequencerDirectives.cpp
                                             1236    1213    98%   29-30,51,55,59,523-524,547-548,614,1403-1405,1583-1584,1589,1713-1714,1842-1843,1907-1908,1910
 Svc/FpySequencer/FpySequencerRunState.cpp
-                                             435     418    96%   169,171-172,180-182,303,305-306,314-316,502,504-505,688,741
+                                             436     419    96%   170,172-173,181-183,304,306-307,315-317,503,505-506,689,743
 Svc/FpySequencer/FpySequencerStack.cpp        88      88   100%
 Svc/FpySequencer/FpySequencerStateMachine.cpp
                                              160     154    96%   136-137,255-256,282-283
 Svc/FpySequencer/FpySequencerValidationState.cpp
                                              141     134    95%   97-98,104-105,114-116
 ------------------------------------------------------------------------------
-TOTAL                                       2352    2293    97%
+TOTAL                                       2353    2294    97%
 ------------------------------------------------------------------------------
