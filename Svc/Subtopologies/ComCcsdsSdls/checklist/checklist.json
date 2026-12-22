@@ -233,6 +233,78 @@
         "cmake/platform/unix/Platform",
         "default/config"
       ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Svc/Subtopologies/ComCcsdsSdls",
+      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51018914814",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Drv/ByteStreamDriverModel",
+        "Drv/Interfaces",
+        "Drv/Ports",
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Comp",
+        "Fw/DataStructures",
+        "Fw/Dp",
+        "Fw/Fpy",
+        "Fw/Interfaces",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Ports/SuccessCondition",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Linux",
+        "Os/Models",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/CcsdsSdlsDeframer",
+        "Svc/Ccsds/CcsdsSdlsFramer",
+        "Svc/Ccsds/Interfaces",
+        "Svc/Ccsds/Ports",
+        "Svc/Ccsds/SdlsSaRouter",
+        "Svc/Ccsds/SdlsSaRouter/config/SdlsSaRouterConfig",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/Ccsds/Types",
+        "Svc/Ccsds/Types/config/SdlsKeyConfig",
+        "Svc/Ccsds/Utils",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/Cycle",
+        "Svc/FprimeProtocol",
+        "Svc/FrameAccumulator",
+        "Svc/Interfaces",
+        "Svc/Ports/CommsPorts",
+        "Svc/Sched",
+        "Svc/Subtopologies/ComCcsds",
+        "Utils/Hash",
+        "Utils/Types",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
     }
   ],
   "summary": {
@@ -1369,13 +1441,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (361 check run(s))"
+        "C3 pass (574 check run(s))"
       ],
       "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (361 check run(s))"
+        "C3 pass (574 check run(s))"
       ]
     }
   ],
@@ -1669,7 +1741,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComCcsdsSdls",
       "status": "pass",
       "failures": [],
-      "detail": "361 check run(s)"
+      "detail": "574 check run(s)"
     },
     "SDD": {
       "id": "SDD",

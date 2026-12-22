@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-21T09:36:29Z",
+  "generated_at": "2026-12-22T09:44:57Z",
   "ref": "devel",
   "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
   "passed": 5,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComCcsdsSdls",
       "status": "pass",
       "failures": [],
-      "detail": "361 check run(s)"
+      "detail": "574 check run(s)"
     },
     {
       "id": "D1",

@@ -3,7 +3,7 @@
 **Component Name:** ComLoggerTee  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-21  
+**Review Date:** 2026-12-22  
 **Checklist Version:** 1.2.0
 
 _Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/ComLoggerTee` at `921de8e2bc81`. 🟢 YES 35, 🟠 NO 13, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 2._
@@ -126,7 +126,7 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @921de8e2bc81 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @921de8e2bc81 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @921de8e2bc81 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no docs/sdd.md found<br>SDD: docs/sdd.md graded bronze; silver or better required (filled intro + sections) |
-| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (361 check run(s)) |
+| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (574 check run(s)) |
 
 ## Hand-off
 

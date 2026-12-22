@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-21T09:36:29Z",
+  "generated_at": "2026-12-22T09:44:57Z",
   "ref": "devel",
   "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
   "passed": 4,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/Types",
       "status": "pass",
       "failures": [],
-      "detail": "361 check run(s)"
+      "detail": "574 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Svc/Ccsds/Types",
       "failures": [],
-      "detail": "CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50469060243)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)] (+6 more)",
+      "detail": "CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50469060243)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)] (+9 more)",
       "status": "pass"
     },
     {
