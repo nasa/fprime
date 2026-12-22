@@ -37,9 +37,8 @@ permissions:
   pages: write      # deploy to GitHub Pages
   id-token: write   # prove the deployment's origin to GitHub Pages
 
-concurrency:
-  group: site-publish
-  cancel-in-progress: false
+# No workflow-level concurrency: a start that the job's condition turns away
+# must not take the place of a publish waiting in the group.
 
 jobs:
   site-publish:
@@ -50,6 +49,9 @@ jobs:
           || (github.event.workflow_run.event == 'push'
               && github.event.workflow_run.conclusion == 'success'
               && github.event.workflow_run.head_repository.full_name == github.repository))
+    concurrency:
+      group: site-publish
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment:
