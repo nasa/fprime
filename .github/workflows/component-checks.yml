@@ -156,13 +156,14 @@ jobs:
           feed-artifact-prefix: "codeql-jpl-sarif-"
           feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
       - name: "Publish site"
-        if: github.event.repository.fork == false
+        if: github.event.repository.fork == false && github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        # The baseline is published either way: a start that fails leaves
-        # the site to the next publisher and does not fail this run.
+        # On a push site-publish.yml follows this run by itself (workflow_run).
+        # The record is published either way: a start that fails leaves the
+        # site to the next night and does not fail this run.
         run: |
           delay=10
           for attempt in 1 2 3 4 5; do

@@ -140,8 +140,6 @@ jobs:
     runs-on: ubuntu-22.04
     permissions:
       contents: write
-      # Start site-publish.yml
-      actions: write
       # Read dismissed code-scanning alerts so UI dismissals are excluded
       # from the published findings tables.
       security-events: read
@@ -167,24 +165,3 @@ jobs:
             sarif-results/jpl-standard-pack-2.sarif
             sarif-results/jpl-standard-pack-3.sarif
             sarif-results/jpl-standard-known-autocode-issues.sarif
-      - name: "Publish site"
-        if: github.event.repository.fork == false
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        # The baseline is published either way: a start that fails leaves
-        # the site to the next publisher and does not fail this run.
-        run: |
-          delay=10
-          for attempt in 1 2 3 4 5; do
-            if gh workflow run site-publish.yml --repo "$REPO" --ref "$DEFAULT_BRANCH"; then
-              exit 0
-            fi
-            if [ "$attempt" -lt 5 ]; then
-              echo "::warning::attempt $attempt to start site-publish.yml failed; retrying in ${delay}s"
-              sleep "$delay"
-              delay=$((delay * 2))
-            fi
-          done
-          echo "::warning::could not start site-publish.yml after 5 attempts; the site is not refreshed"
