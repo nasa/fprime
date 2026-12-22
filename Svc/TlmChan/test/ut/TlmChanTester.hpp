@@ -58,6 +58,15 @@ class TlmChanTester : public TlmChanGTestBase {
     //! CLEAR_EVENT_THROTTLE lets it be emitted again.
     void runBucketPoolExhaustionThrottleClear();
 
+    //! Verify that Run drops a value that does not fit in an empty packet with a
+    //! TlmChanValueTooLarge WARNING_HI event, still downlinks the other channels, and
+    //! downlinks a value of the largest size that fits.
+    void runValueTooLarge();
+
+    //! Verify that a dropped value counts toward TLMCHAN_MAX_ENTRIES_PER_RUN: with one oversized
+    //! channel among one update more than the cap, one other channel is deferred.
+    void runValueTooLargeWithCap();
+
     // ----------------------------------------------------------------------
     // doHash() cyber-security tests
     //

@@ -18,6 +18,7 @@ TLC-003 | The `Svc::TlmChan` component shall provide an interface to run periodi
 TLC-004 | The `Svc::TlmChan` component shall write changed telemetry channels when invoked by the run port | Unit Test
 TLC-005 | The `Svc::TlmChan` component shall limit the number of telemetry entries processed per `Run` invocation to `TLMCHAN_MAX_ENTRIES_PER_RUN` | Unit Test
 TLC-006 | The `Svc::TlmChan` component shall emit a `WARNING_HI` event when the per-run processing cap is reached, throttled after 5 events until cleared by the `CLEAR_EVENT_THROTTLE` command | Unit Test
+TLC-007 | The `Svc::TlmChan` component shall drop a telemetry value that does not fit in an empty telemetry packet and emit a `WARNING_HI` event, throttled after 10 events until cleared by the `CLEAR_EVENT_THROTTLE` command | Unit Test
 
 ### 2.1. External References
 
@@ -41,14 +42,14 @@ The `Svc::TlmChan` component uses the following port types:
 
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
-| `Run` | `async input` | [`Svc.Sched`](../../Sched/docs/sdd.md) | Execute a cycle to write changed telemetry channels | TLC-003, TLC-004, TLC-005 |
+| `Run` | `async input` | [`Svc.Sched`](../../Sched/docs/sdd.md) | Execute a cycle to write changed telemetry channels | TLC-003, TLC-004, TLC-005, TLC-007 |
 | `TlmRecv` | `guarded input` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Update a telemetry channel | TLC-001 |
 | `TlmGet` | `guarded input` | [`Fw.TlmGet`](../../../Fw/Tlm/docs/sdd.md) | Read a telemetry channel | TLC-002 |
 | `PktSend` | `output` | [`Fw.Com`](../../../Fw/Com/docs/sdd.md) | Write a set of packets with updated telemetry | TLC-004 |
 | `pingIn` | `async input` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Receive a ping to verify liveness | - |
 | `pingOut` | `output` | [`Svc.Ping`](../../Ping/docs/sdd.md) | Return ping response | - |
 | `timeCaller` | `time get` | `Fw.Time` | Retrieve current time for event time stamps | - |
-| `eventOut` | `event` | `Fw.Log` | Emit structured events (e.g. processing cap warning) | TLC-006 |
+| `eventOut` | `event` | `Fw.Log` | Emit structured events (e.g. processing cap warning) | TLC-006, TLC-007 |
 | `eventOutText` | `text event` | `Fw.LogText` | Emit text-form events for ground display | - |
 | `cmdIn` | `command recv` | `Fw.Cmd` | Receive commands | - |
 | `cmdRegOut` | `command reg` | `Fw.CmdReg` | Register commands | - |
@@ -89,6 +90,14 @@ During each `Run` invocation:
 
 The default value of `TLMCHAN_MAX_ENTRIES_PER_RUN` is `TLMCHAN_HASH_BUCKETS`, which makes the cap a no-op and preserves identical behavior to prior versions. Deployments that need to bound `Run` handler execution time can lower this value.
 
+#### Values Too Large for a Packet
+
+Each value is written to a telemetry packet with its channel ID and time tag. A packet is one `Fw::ComBuffer`, so the largest value that fits is `FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType) - sizeof(FwChanIdType) - Fw::Time::SERIALIZED_SIZE` bytes. This is smaller than the capacity of `Fw::TlmBuffer` (`FW_TLM_BUFFER_MAX_SIZE`), which does not reserve room for the time tag.
+
+When the `Run` handler finds an updated value that does not fit in an empty packet, it drops that sample, emits the `WARNING_HI` event `TlmChanValueTooLarge` with the channel ID and the value size, and continues with the remaining channels. The packet being filled is not sent early because of the drop. The value stays readable through `TlmGet`, and the dropped sample counts toward `TLMCHAN_MAX_ENTRIES_PER_RUN`.
+
+The event is throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command. The throttle is shared by all channels: once it is reached, further drops are not reported for any channel, including a channel that had not been dropped before, and the only indication on the ground is a channel that stops updating. Send `CLEAR_EVENT_THROTTLE` after the reported channel has been noted or corrected so that later drops are reported.
+
 ### 3.6. Algorithms
 
 #### 3.6.1 Hash Function
@@ -117,7 +126,7 @@ Where the platform provides genuine boot-time entropy (a high-resolution clock t
 
 Command | Kind | Arguments | Description | Requirements
 ------- | ---- | --------- | ----------- | ------------
-`CLEAR_EVENT_THROTTLE` | Asynchronous | none | Clears the throttles of the `TlmChanBucketPoolExhausted` and `TlmChanEpochProcessingCapReached` events and emits `TlmChanEventThrottleCleared`. | -
+`CLEAR_EVENT_THROTTLE` | Asynchronous | none | Clears the throttles of the `TlmChanBucketPoolExhausted`, `TlmChanEpochProcessingCapReached` and `TlmChanValueTooLarge` events and emits `TlmChanEventThrottleCleared`. | -
 
 ### 4.2. Parameters
 
@@ -134,6 +143,7 @@ Event | Severity | Arguments | Description | Requirements
 `TlmChanEpochProcessingCapReached` | WARNING_HI | `numDeferred: U32`, `numTimesDeferredCountReached: U32` | Emitted when `Run_handler` reaches `TLMCHAN_MAX_ENTRIES_PER_RUN` before processing all updated entries. `numDeferred` is the count of entries dropped this cycle; `numTimesDeferredCountReached` is the cumulative count of invocations where the cap was reached. Throttled after 5 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command. | TLC-006
 `TlmChanBucketPoolExhausted` | WARNING_HI | `Id: FwChanIdType` | Emitted when the hash bucket pool is exhausted and a new telemetry channel is dropped. Throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command. | -
 `TlmChanEventThrottleCleared` | ACTIVITY_HI | none | Emitted when the `CLEAR_EVENT_THROTTLE` command clears event throttling. | -
+`TlmChanValueTooLarge` | WARNING_HI | `Id: FwChanIdType`, `valueSize: FwSizeType` | Emitted when `Run_handler` drops a value that does not fit in an empty telemetry packet. Throttled after 10 events until the throttle is cleared by the `CLEAR_EVENT_THROTTLE` command. | TLC-007
 
 ## 5. Example Uses
 
