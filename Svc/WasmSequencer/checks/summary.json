@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T09:44:57Z",
+  "generated_at": "2026-12-22T21:34:09Z",
   "ref": "devel",
-  "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
   "passed": 18,
   "failed": 9,
   "skipped": 3,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)]; deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/50605805051)]; deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/50767576199)] (+1 more)",
+      "detail": "CI: deployment Ref built on Linux [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]",
       "status": "pass"
     },
     {
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/WasmSequencer",
       "status": "pass",
       "failures": [],
-      "detail": "574 check run(s)"
+      "detail": "91 check run(s)"
     },
     {
       "id": "D1",
@@ -99,7 +99,7 @@
       "category": "design",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)] (+5 more)",
+      "detail": "CI: 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]; 19 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]",
       "status": "pass"
     },
     {
@@ -144,7 +144,7 @@
       "category": "implementation",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
+      "detail": "CI: 0 dependency module(s) checked; 8 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -153,7 +153,7 @@
       "category": "implementation",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)] (+1 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -358,7 +358,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+5 more)",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -367,7 +367,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -376,7 +376,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50767571969)] (+1 more)",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -385,7 +385,7 @@
       "category": "unit-testing",
       "module": "Svc/WasmSequencer",
       "failures": [],
-      "detail": "CI: line coverage 96.68% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]; line coverage 96.68% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]; line coverage 96.68% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50767495342)] (+1 more)",
+      "detail": "CI: line coverage 96.68% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]",
       "status": "pass"
     }
   ],

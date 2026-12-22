@@ -6,7 +6,7 @@
 **Review Date:** 2026-12-22  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Ccsds/TmFramer` at `921de8e2bc81`. 🟢 YES 61, 🟠 NO 1, ⚪ N/A 11, 🔵 REVIEW 0, ⚫ UNCHECKED 0._
+_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Ccsds/TmFramer` at `e13e0a397333`. 🟢 YES 61, 🟠 NO 1, ⚪ N/A 11, 🔵 REVIEW 0, ⚫ UNCHECKED 0._
 _Section fingerprints (inputs each section judges): 1=157be313e8fb 2=f2acee8ba2c8 3=cf7fe4afeee5 4=b47fe4ac240a 5=b93c28656203_
 
 ## Status Legend
@@ -40,90 +40,90 @@ _clang-tidy: 45 rules run; 24 finding(s) in autocoded files were set aside (auto
 | 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | 🟢 YES @f4ef61a6a23f by review | STALE: the SDD changed since f4ef61a6a23f; re-review. |
 | 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @f4ef61a6a23f by review | No hardware port or driver in TmFramer.fpp.<br>STALE: the SDD changed since f4ef61a6a23f; re-review. |
 | 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | ⚪ N/A @f4ef61a6a23f by review | Runtime-performance requirements are not required for this core F Prime component (project direction); timing-heavy components are tracked in lestarch-autobot/fprime#511. sdd.md states no timing requirement.<br>STALE: the SDD changed since f4ef61a6a23f; re-review. |
-| 1.7 | Does every requirement specify a verification method? | 🟢 YES @921de8e2bc81 | R8 pass (17 requirement(s) checked) |
-| 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | 🟢 YES @921de8e2bc81 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
+| 1.7 | Does every requirement specify a verification method? | 🟢 YES @e13e0a397333 | R8 pass (17 requirement(s) checked) |
+| 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | 🟢 YES @e13e0a397333 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
 
 ## 2. Design
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 2.1 | Is the high level component functionality documented/described in the SDD? | 🟢 YES @921de8e2bc81 | SDD pass (tier gold) |
-| 2.2 | Is the component block diagram documented in the SDD and consistent with the FPP model? | 🟢 YES @921de8e2bc81 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
-| 2.3 | Is the component port table documented in the SDD and consistent with the FPP model? | 🟢 YES @921de8e2bc81 | D7 pass (6 port(s) checked) |
-| 2.4 | Are the component input port behaviors described in the SDD? | 🟢 YES @921de8e2bc81 | D10 pass (3 input port(s) checked) |
-| 2.5 | Are the component input port handlers defined? | 🟢 YES @921de8e2bc81 | D1 pass (3 input port(s) checked) |
-| 2.6 | Are the component command handlers defined? | ⚪ N/A @921de8e2bc81 | D2: no commands declared |
-| 2.7 | Are the component sequence diagrams documented? | 🟢 YES @921de8e2bc81 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
-| 2.8 | Are component state machines and use-cases described in the SDD? | 🟢 YES @921de8e2bc81 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
-| 2.9 | Are the state machine actions defined? | ⚪ N/A @921de8e2bc81 | D3: no state machines declared |
-| 2.10 | Are component commands, telemetry, events and parameters documented in the SDD (and consistent with the FPP model)? | ⚪ N/A @921de8e2bc81 | D8: FPP model declares no dictionary items |
-| 2.11 | Are component data products documented and consistent with the FPP model? | ⚪ N/A @921de8e2bc81 | D8: FPP model declares no dictionary items |
-| 2.12 | Are all data product containers assigned a default priority? | ⚪ N/A @921de8e2bc81 | D4: no data product containers declared |
-| 2.13 | Does each component port in the FPP model have a known/planned use-case? | 🟢 YES @921de8e2bc81 | R6 pass (6 port(s) traced against 17 requirement(s); 6 covered by companion/SDD evidence)<br>D10 pass (3 input port(s) checked) |
-| 2.14 | Are port directions and types as expected? | 🟢 YES @921de8e2bc81 | D7 pass (6 port(s) checked) |
-| 2.15 | Is the component type as expected (passive, queued or active)? | 🟢 YES @921de8e2bc81 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
-| 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟢 YES @921de8e2bc81 | D5 pass (17 requirement(s) checked) |
-| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @921de8e2bc81 | D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)] (+5 more)) |
+| 2.1 | Is the high level component functionality documented/described in the SDD? | 🟢 YES @e13e0a397333 | SDD pass (tier gold) |
+| 2.2 | Is the component block diagram documented in the SDD and consistent with the FPP model? | 🟢 YES @e13e0a397333 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
+| 2.3 | Is the component port table documented in the SDD and consistent with the FPP model? | 🟢 YES @e13e0a397333 | D7 pass (6 port(s) checked) |
+| 2.4 | Are the component input port behaviors described in the SDD? | 🟢 YES @e13e0a397333 | D10 pass (3 input port(s) checked) |
+| 2.5 | Are the component input port handlers defined? | 🟢 YES @e13e0a397333 | D1 pass (3 input port(s) checked) |
+| 2.6 | Are the component command handlers defined? | ⚪ N/A @e13e0a397333 | D2: no commands declared |
+| 2.7 | Are the component sequence diagrams documented? | 🟢 YES @e13e0a397333 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
+| 2.8 | Are component state machines and use-cases described in the SDD? | 🟢 YES @e13e0a397333 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
+| 2.9 | Are the state machine actions defined? | ⚪ N/A @e13e0a397333 | D3: no state machines declared |
+| 2.10 | Are component commands, telemetry, events and parameters documented in the SDD (and consistent with the FPP model)? | ⚪ N/A @e13e0a397333 | D8: FPP model declares no dictionary items |
+| 2.11 | Are component data products documented and consistent with the FPP model? | ⚪ N/A @e13e0a397333 | D8: FPP model declares no dictionary items |
+| 2.12 | Are all data product containers assigned a default priority? | ⚪ N/A @e13e0a397333 | D4: no data product containers declared |
+| 2.13 | Does each component port in the FPP model have a known/planned use-case? | 🟢 YES @e13e0a397333 | R6 pass (6 port(s) traced against 17 requirement(s); 6 covered by companion/SDD evidence)<br>D10 pass (3 input port(s) checked) |
+| 2.14 | Are port directions and types as expected? | 🟢 YES @e13e0a397333 | D7 pass (6 port(s) checked) |
+| 2.15 | Is the component type as expected (passive, queued or active)? | 🟢 YES @e13e0a397333 | D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf)) |
+| 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟢 YES @e13e0a397333 | D5 pass (17 requirement(s) checked) |
+| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @e13e0a397333 | D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]) |
 
 ## 3. Implementation
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | I1 pass (CI: 1 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]) |
-| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @921de8e2bc81 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)] (+1 more)) |
-| 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @921de8e2bc81 | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
-| 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @921de8e2bc81 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
-| 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @921de8e2bc81 | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
-| 3.6 | Verify all non-empty case statements that fall through to the following case statement are explicitly commented as such | 🟢 YES @921de8e2bc81 | `cpp/fprime/switch-case-fallthrough` 0 findings |
-| 3.7 | Are all variables locally defined unless global or specific visibility is required? | 🟢 YES @921de8e2bc81 | `cpp/fprime/global-mutable-variable` 0 findings |
-| 3.8 | Are all class members defined appropriately using private, public and protected keywords? | 🟢 YES @921de8e2bc81 | `cpp/fprime/public-data-member` 0 findings |
-| 3.9 | Verify that no floating point expressions are tested for equality/inequality | 🟢 YES @921de8e2bc81 | `cpp/fprime/float-equality` 0 findings |
-| 3.10 | Is the precision of floating point numbers sufficient to ensure accuracy and floating-point equivalence is evaluated with margin (i.e. safe floating-point usage), and is not used in a loop control? | 🟢 YES @921de8e2bc81 | `cpp/fprime/float-narrowing` 0 findings<br>`cpp/fprime/float-loop-control` 0 findings<br>`cpp/fprime/float-equality` 0 findings |
-| 3.11 | Are all variables initialized before use? | 🟢 YES @921de8e2bc81 | `cpp/fprime/uninitialized-member` 0 findings<br>`cpp/uninitialized-local` 0 findings |
-| 3.12 | Are the priorities of all data products produced by the component configurable via command(s) or parameter(s)? | ⚪ N/A @921de8e2bc81 | I3: no data product containers declared |
-| 3.13 | Are all commands acknowledged with success/failure? | 🟢 YES @921de8e2bc81 | `cpp/fprime/command-response` 0 findings |
-| 3.14 | Do all validation failure cases for port and command handlers include a return statement to avoid unintended code execution beyond validation failures? | 🟢 YES @921de8e2bc81 | `cpp/fprime/validation-failure-return` 0 findings |
-| 3.15 | Are all internal port interfaces invoked via the auto-coded internal port invoke() function? | 🟢 YES @921de8e2bc81 | `cpp/fprime/internal-port-invoke` 0 findings |
-| 3.16 | All pointer arguments to functions are checked to be not nullptr using FW_ASSERT | 🟢 YES @921de8e2bc81 | `cpp/fprime/checking-parameter-values` 0 findings |
-| 3.17 | Assumptions on software state are validated using FW_ASSERT. | 🟢 YES @921de8e2bc81 | `cpp/fprime/jpl-c/use-of-assertions-density` 0 findings |
-| 3.18 | Assertions shall not be used to validate state that could be dependent on hardware or user input. | 🟢 YES @921de8e2bc81 | `cpp/fprime/assert-on-untrusted-input` 0 findings |
-| 3.19 | Verify all ISR code is free of floating point operations | 🟢 YES @921de8e2bc81 | `cpp/fprime/no-float-in-isr` 0 findings |
-| 3.20 | Has the ISR code been optimized to minimize length/execution time? | 🟢 YES @921de8e2bc81 | `cpp/fprime/isr-complexity` 0 findings |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @e13e0a397333 | I1 pass (CI: 1 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]) |
+| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @e13e0a397333 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]) |
+| 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @e13e0a397333 | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
+| 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @e13e0a397333 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
+| 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @e13e0a397333 | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
+| 3.6 | Verify all non-empty case statements that fall through to the following case statement are explicitly commented as such | 🟢 YES @e13e0a397333 | `cpp/fprime/switch-case-fallthrough` 0 findings |
+| 3.7 | Are all variables locally defined unless global or specific visibility is required? | 🟢 YES @e13e0a397333 | `cpp/fprime/global-mutable-variable` 0 findings |
+| 3.8 | Are all class members defined appropriately using private, public and protected keywords? | 🟢 YES @e13e0a397333 | `cpp/fprime/public-data-member` 0 findings |
+| 3.9 | Verify that no floating point expressions are tested for equality/inequality | 🟢 YES @e13e0a397333 | `cpp/fprime/float-equality` 0 findings |
+| 3.10 | Is the precision of floating point numbers sufficient to ensure accuracy and floating-point equivalence is evaluated with margin (i.e. safe floating-point usage), and is not used in a loop control? | 🟢 YES @e13e0a397333 | `cpp/fprime/float-narrowing` 0 findings<br>`cpp/fprime/float-loop-control` 0 findings<br>`cpp/fprime/float-equality` 0 findings |
+| 3.11 | Are all variables initialized before use? | 🟢 YES @e13e0a397333 | `cpp/fprime/uninitialized-member` 0 findings<br>`cpp/uninitialized-local` 0 findings |
+| 3.12 | Are the priorities of all data products produced by the component configurable via command(s) or parameter(s)? | ⚪ N/A @e13e0a397333 | I3: no data product containers declared |
+| 3.13 | Are all commands acknowledged with success/failure? | 🟢 YES @e13e0a397333 | `cpp/fprime/command-response` 0 findings |
+| 3.14 | Do all validation failure cases for port and command handlers include a return statement to avoid unintended code execution beyond validation failures? | 🟢 YES @e13e0a397333 | `cpp/fprime/validation-failure-return` 0 findings |
+| 3.15 | Are all internal port interfaces invoked via the auto-coded internal port invoke() function? | 🟢 YES @e13e0a397333 | `cpp/fprime/internal-port-invoke` 0 findings |
+| 3.16 | All pointer arguments to functions are checked to be not nullptr using FW_ASSERT | 🟢 YES @e13e0a397333 | `cpp/fprime/checking-parameter-values` 0 findings |
+| 3.17 | Assumptions on software state are validated using FW_ASSERT. | 🟢 YES @e13e0a397333 | `cpp/fprime/jpl-c/use-of-assertions-density` 0 findings |
+| 3.18 | Assertions shall not be used to validate state that could be dependent on hardware or user input. | 🟢 YES @e13e0a397333 | `cpp/fprime/assert-on-untrusted-input` 0 findings |
+| 3.19 | Verify all ISR code is free of floating point operations | 🟢 YES @e13e0a397333 | `cpp/fprime/no-float-in-isr` 0 findings |
+| 3.20 | Has the ISR code been optimized to minimize length/execution time? | 🟢 YES @e13e0a397333 | `cpp/fprime/isr-complexity` 0 findings |
 | 3.21 | Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger. | ⚪ N/A @f4ef61a6a23f by review | No ISR and no interrupt enable/mask operation in TmFramer.cpp/.hpp/.fpp (case-insensitive grep for isr, interrupt, irq: 0 hits). |
-| 3.22 | Verify there are no blocking operations in ISRs | 🟢 YES @921de8e2bc81 | `cpp/fprime/no-blocking-in-isr` 0 findings |
+| 3.22 | Verify there are no blocking operations in ISRs | 🟢 YES @e13e0a397333 | `cpp/fprime/no-blocking-in-isr` 0 findings |
 | 3.23 | Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed. | ⚪ N/A @f4ef61a6a23f by review | No ISR and no interrupt enable/mask operation in TmFramer.cpp/.hpp/.fpp (case-insensitive grep for isr, interrupt, irq: 0 hits). |
-| 3.24 | Are RateGroup schedule calls non-blocking? | 🟢 YES @921de8e2bc81 | `cpp/fprime/no-blocking-in-sched-handler` 0 findings |
-| 3.25 | Verify no synchronous file access is done within a critical region (e.g. SchedIn) | 🟢 YES @921de8e2bc81 | `cpp/fprime/no-file-access-in-critical` 0 findings |
-| 3.26 | Verify that all loops and if/else statements are compound statements (i.e. always use brackets {}) | 🟢 YES @921de8e2bc81 | `cpp/fprime/compound-statements` 0 findings |
-| 3.27 | Verify that all divisions first check for small numbers (including zero) | 🟢 YES @921de8e2bc81 | `cpp/fprime/division-guard` 0 findings<br>`cpp/fprime/float-division-guard` 0 findings |
-| 3.28 | Verify all array accesses are checked to be within array index bounds | 🟢 YES @921de8e2bc81 | `cpp/fprime/unchecked-array-index` 0 findings<br>`cpp/fprime/checking-parameter-values` 0 findings |
-| 3.29 | Verify there are no function declarations within a function. | 🟢 YES @921de8e2bc81 | `cpp/fprime/no-function-decl-in-function` 0 findings |
-| 3.30 | Verify that the three expressions in all for statements only concern flow control | 🟢 YES @921de8e2bc81 | `cpp/fprime/for-header-flow-control` 0 findings |
-| 3.31 | Verify that there are no dependencies on signed integer overflow behavior | 🟢 YES @921de8e2bc81 | `cpp/fprime/signed-overflow` 0 findings |
-| 3.32 | Verify return values are used or voided otherwise. | 🟢 YES @921de8e2bc81 | `cpp/fprime/jpl-c/checking-return-values` 0 findings |
+| 3.24 | Are RateGroup schedule calls non-blocking? | 🟢 YES @e13e0a397333 | `cpp/fprime/no-blocking-in-sched-handler` 0 findings |
+| 3.25 | Verify no synchronous file access is done within a critical region (e.g. SchedIn) | 🟢 YES @e13e0a397333 | `cpp/fprime/no-file-access-in-critical` 0 findings |
+| 3.26 | Verify that all loops and if/else statements are compound statements (i.e. always use brackets {}) | 🟢 YES @e13e0a397333 | `cpp/fprime/compound-statements` 0 findings |
+| 3.27 | Verify that all divisions first check for small numbers (including zero) | 🟢 YES @e13e0a397333 | `cpp/fprime/division-guard` 0 findings<br>`cpp/fprime/float-division-guard` 0 findings |
+| 3.28 | Verify all array accesses are checked to be within array index bounds | 🟢 YES @e13e0a397333 | `cpp/fprime/unchecked-array-index` 0 findings<br>`cpp/fprime/checking-parameter-values` 0 findings |
+| 3.29 | Verify there are no function declarations within a function. | 🟢 YES @e13e0a397333 | `cpp/fprime/no-function-decl-in-function` 0 findings |
+| 3.30 | Verify that the three expressions in all for statements only concern flow control | 🟢 YES @e13e0a397333 | `cpp/fprime/for-header-flow-control` 0 findings |
+| 3.31 | Verify that there are no dependencies on signed integer overflow behavior | 🟢 YES @e13e0a397333 | `cpp/fprime/signed-overflow` 0 findings |
+| 3.32 | Verify return values are used or voided otherwise. | 🟢 YES @e13e0a397333 | `cpp/fprime/jpl-c/checking-return-values` 0 findings |
 | 3.33 | Verify units are incorporated into variable name, where applicable | ⚪ N/A @f4ef61a6a23f by review | No member, argument or channel carries a physical quantity; frame counts, IDs, a byte buffer and an ownership state only. No telemetry or commands. |
-| 3.34 | Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant. | 🟢 YES @921de8e2bc81 | `cpp/fprime/magic-numbers` 0 findings<br>`cpp/fprime/define-constant` 0 findings |
-| 3.35 | Verify no use of printf | 🟢 YES @921de8e2bc81 | `cpp/fprime/no-printf` 0 findings |
-| 3.36 | Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)? | 🟢 YES @921de8e2bc81 | `cpp/fprime/jpl-c/basic-int-types` 0 findings |
-| 3.37 | Does the component pass static analysis? | 🟢 YES @921de8e2bc81 | I4 pass (0 finding(s) in module; threshold medium) |
+| 3.34 | Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant. | 🟢 YES @e13e0a397333 | `cpp/fprime/magic-numbers` 0 findings<br>`cpp/fprime/define-constant` 0 findings |
+| 3.35 | Verify no use of printf | 🟢 YES @e13e0a397333 | `cpp/fprime/no-printf` 0 findings |
+| 3.36 | Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)? | 🟢 YES @e13e0a397333 | `cpp/fprime/jpl-c/basic-int-types` 0 findings |
+| 3.37 | Does the component pass static analysis? | 🟢 YES @e13e0a397333 | I4 pass (0 finding(s) in module; threshold medium) |
 | 3.38 | Does the implementation address all component requirements and remains consistent with the documented design? | 🟢 YES @f4ef61a6a23f by review |  |
 
 ## 4. Unit Testing
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 4.1 | Have all test output/results been published? | 🟢 YES @921de8e2bc81 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+5 more)) |
-| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @921de8e2bc81 | U3 pass (CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]) |
+| 4.1 | Have all test output/results been published? | 🟢 YES @e13e0a397333 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]) |
+| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @e13e0a397333 | U3 pass (CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]) |
 | 4.3 | Have input data ranges been tested for boundary conditions? | 🟠 NO @f4ef61a6a23f by review | Returned frame-buffer start address is bounded below and above by m_frameBuffer (TmFramer.cpp:114 lower, :115 upper; array TmFramer.hpp:97). testDataReturn (test/ut/TmFramerTester.cpp:124-136) passes one unrelated stack buffer, so only one of the two bounds is violated and which one depends on stack layout; the accepted case is the array base only, so the upper limit is never exercised. configure() spacecraftId (TmFramer.cpp:25) has both: limit 0x3FF and past 0x400 (TmFramerTester.cpp:264-286). vcId and firstHeaderPointer limits remain tested. |
-| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @921de8e2bc81 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50767571969)] (+1 more)) |
-| 4.5 | Is there sufficient code coverage? | 🟢 YES @921de8e2bc81 | U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50767495342)] (+1 more)) |
+| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @e13e0a397333 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]) |
+| 4.5 | Is there sufficient code coverage? | 🟢 YES @e13e0a397333 | U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]) |
 
 ## 5. Close-Out
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 5.1 | Verify no TBDs, TODOs or printfs in the code (no incomplete code). | 🟢 YES @921de8e2bc81 | `cpp/fprime/incomplete-code` 0 findings<br>`cpp/fprime/no-printf` 0 findings |
-| 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @921de8e2bc81 | C1 pass (CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/50469041005)]; deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50469052816)]; deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/50469052816)] (+51 more))<br>Override dropped: a reviewer had overridden this row to YES at 88b6f4da6fd8; the component changed since then, so the tool's verdict stands. Override again if it still applies. |
-| 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @921de8e2bc81 | C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50469041005)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50605774712)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/50767509456)] (+13 more))<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
-| 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @921de8e2bc81 | D7 pass (6 port(s) checked)<br>D8: FPP model declares no dictionary items<br>D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf))<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟢 YES @921de8e2bc81 | C3 pass (574 check run(s)) |
+| 5.1 | Verify no TBDs, TODOs or printfs in the code (no incomplete code). | 🟢 YES @e13e0a397333 | `cpp/fprime/incomplete-code` 0 findings<br>`cpp/fprime/no-printf` 0 findings |
+| 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @e13e0a397333 | C1 pass (CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51171038170)]; deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51171068969)]; deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51171068969)] (+15 more))<br>Override dropped: a reviewer had overridden this row to YES at 88b6f4da6fd8; the component changed since then, so the tool's verdict stands. Override again if it still applies. |
+| 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @e13e0a397333 | C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51171038170)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171068969)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171068969)] (+1 more))<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
+| 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @e13e0a397333 | D7 pass (6 port(s) checked)<br>D8: FPP model declares no dictionary items<br>D9 pass (external references table: Standard CCSDS 132.0-B-3 (October 2021): [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf))<br>SDD pass (tier gold) |
+| 5.5 | Validate that CI passes. | 🟢 YES @e13e0a397333 | C3 pass (91 check run(s)) |

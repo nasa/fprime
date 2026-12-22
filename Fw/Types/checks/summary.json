@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T09:44:57Z",
+  "generated_at": "2026-12-22T21:34:09Z",
   "ref": "devel",
-  "commit": "921de8e2bc81d5d9ffd48bc35b1145ed1032a379",
+  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
   "passed": 8,
   "failed": 4,
   "skipped": 18,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Types",
       "status": "pass",
       "failures": [],
-      "detail": "574 check run(s)"
+      "detail": "91 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +96,7 @@
       "category": "design",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/50469060243)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/50469071204)] (+9 more)",
+      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51171088544)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]",
       "status": "pass"
     },
     {
@@ -146,14 +146,8 @@
       "category": "implementation",
       "module": "Fw/Types",
       "failures": [
-        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
-        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]",
-        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
-        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]",
-        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
-        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)]",
-        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/51018914814)]",
-        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/51018914814)]"
+        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]"
       ],
       "detail": "",
       "status": "fail"
@@ -164,7 +158,7 @@
       "category": "implementation",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50469069428)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50605803286)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/50767571969)] (+1 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -277,7 +271,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 7 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 6 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 7 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)] (+5 more)",
+      "detail": "CI: 7 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 6 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -286,7 +280,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]",
+      "detail": "CI: 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -295,7 +289,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 7 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50469069428)]; 7 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50605803286)]; 7 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/50767571969)] (+1 more)",
+      "detail": "CI: 7 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
       "status": "pass"
     },
     {
@@ -304,7 +298,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: line coverage 93.12% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50469037383)]; line coverage 93.12% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50605771391)]; line coverage 93.12% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/50767495342)] (+1 more)",
+      "detail": "CI: line coverage 93.12% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]",
       "status": "pass"
     }
   ],
