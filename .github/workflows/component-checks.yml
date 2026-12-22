@@ -64,7 +64,7 @@ on:
 
 permissions:
   contents: write
-  actions: read   # download the evidence of this commit's other runs
+  actions: write  # download the evidence of this commit's other runs; start site-publish.yml
   checks: read    # checklist 5.5: CI passes on the commit
 
 # No workflow-level concurrency: a start that the gate turns away must not
@@ -151,3 +151,10 @@ jobs:
           # CodeQL is fed in only where it is shown to find more than clang-tidy
           feed-artifact-prefix: "codeql-jpl-sarif-"
           feed-rules: "cpp/fprime/jpl-c/no-boolean-side-effects"
+      - name: "Publish site"
+        if: github.event.repository.fork == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run site-publish.yml --repo "$REPO" --ref "$DEFAULT_BRANCH"

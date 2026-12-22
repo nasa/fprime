@@ -24,7 +24,8 @@ on:
 
 permissions:
   contents: write
-  # Lets the ccache action delete the cache copies its own save supersedes
+  # Lets the ccache action delete the cache copies its own save supersedes,
+  # and starts site-publish.yml
   actions: write
 
 concurrency:
@@ -77,3 +78,10 @@ jobs:
         with:
           working-directory: ${{ github.workspace }}
           modules-jsonl: ${{ steps.cov.outputs.modules-jsonl }}
+      - name: "Publish site"
+        if: github.event.repository.fork == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run site-publish.yml --repo "$REPO" --ref "$DEFAULT_BRANCH"

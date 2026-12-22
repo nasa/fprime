@@ -1,0 +1,54 @@
+# Publishes the quality site to GitHub Pages, one sub-directory per version.
+#
+# Every baseline branch coverage/<ref-name> is published at <site>/<ref-name>/
+# (devel/, v4.4.0/, release/v4.4.x/, ...), <site>/latest/ is an alias of
+# devel/, and the site root is an index linking the versions.  A deep link
+# from before the versioned layout is redirected to devel/.
+#
+# Each baseline-branch publisher (UT coverage, integration coverage,
+# component checklist, and both CodeQL scans) starts this workflow as its
+# last step.  It has to be started that way: a push made with the Actions
+# token fires no event.  It always runs on the default branch, the only one
+# the github-pages environment accepts deployments from, and publishes every
+# version each time, so runs are interchangeable and queue behind one group.
+#
+# The repository's Pages source must be "GitHub Actions".
+#
+# See nasa/fprime-actions/site-assemble/README.md for input documentation.
+
+name: "Site Publish"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write      # deploy to GitHub Pages
+  id-token: write   # prove the deployment's origin to GitHub Pages
+
+concurrency:
+  group: site-publish
+  cancel-in-progress: false
+
+jobs:
+  site-publish:
+    name: "Site [publish]"
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: "Checkout F' Repository"
+        uses: actions/checkout@v4
+      - name: "Assemble site"
+        id: site
+        uses: nasa/fprime-actions/site-assemble@devel
+      - name: "Upload site"
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.site.outputs.path }}
+      - name: "Deploy site"
+        id: deploy
+        uses: actions/deploy-pages@v4

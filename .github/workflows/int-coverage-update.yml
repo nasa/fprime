@@ -8,6 +8,7 @@
 #
 # Top-level permissions are scoped to exactly what the action needs:
 #   contents: write          — push commits to the baseline branch
+#   actions: write           — start site-publish.yml
 
 name: "Integration Coverage Update"
 
@@ -16,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write  # start site-publish.yml
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -79,3 +81,10 @@ jobs:
           working-directory: ${{ github.workspace }}
           modules-jsonl: ${{ steps.cov.outputs.modules-jsonl }}
           artifact: "int"
+      - name: "Publish site"
+        if: github.event.repository.fork == false
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: gh workflow run site-publish.yml --repo "$REPO" --ref "$DEFAULT_BRANCH"
