@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-21 09:21:29</td>
+      <td>2026-12-22 09:17:47</td>
     </tr>
   </table>
 </div>
@@ -74,8 +74,8 @@
     <tr><td><a href="#l156">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::getSingleton() (line 156)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l150">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::init() (line 150)</a></td><td>called 1 time</td><td>100.0%</td></tr>
     <tr><td><a href="#l145">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::write(Fw::ConstStringBase const&amp;) (line 145)</a></td><td>not called</td><td>0.0%</td></tr>
-    <tr><td><a href="#l130">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::writeMessage(Fw::ConstStringBase const&amp;) (line 130)</a></td><td>called 887 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l124">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::writeMessage(char const*, unsigned long) (line 124)</a></td><td>called 887 times</td><td>60.0%</td></tr>
+    <tr><td><a href="#l130">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::writeMessage(Fw::ConstStringBase const&amp;) (line 130)</a></td><td>called 881 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l124">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::writeMessage(char const*, unsigned long) (line 124)</a></td><td>called 882 times</td><td>60.0%</td></tr>
     <tr><td><a href="#l110">Os::ConsoleCommon&lt;Os::Posix::Console::PosixConsole&gt;::~ConsoleCommon() (line 110)</a></td><td>called 1 time</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -955,21 +955,21 @@
       <td class="lineno"><a id="l124" href="#l124">124</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">887</td>
+      <td class="linecount coveredLine">882</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConsoleCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">writeMessage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">CHAR</span><span class="o">*</span><span class="w"> </span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l125" href="#l125">125</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">887</td>
+      <td class="linecount coveredLine">882</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">message</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="w"> </span><span class="o">||</span><span class="w"> </span><span class="n">size</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l126" href="#l126">126</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">887</td>
+      <td class="linecount coveredLine">882</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_delegate</span><span class="p">.</span><span class="n">writeMessage</span><span class="p">(</span><span class="n">message</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -997,14 +997,14 @@
       <td class="lineno"><a id="l130" href="#l130">130</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">887</td>
+      <td class="linecount coveredLine">881</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">ConsoleCommon</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;::</span><span class="n">writeMessage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ConstStringBase</span><span class="o">&amp;</span><span class="w"> </span><span class="n">message</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l131" href="#l131">131</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">887</td>
+      <td class="linecount coveredLine">881</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">writeMessage</span><span class="p">(</span><span class="n">message</span><span class="p">.</span><span class="n">toChar</span><span class="p">(),</span><span class="w"> </span><span class="n">message</span><span class="p">.</span><span class="n">length</span><span class="p">());</span></td>
     </tr>
     <tr class="source-line">
