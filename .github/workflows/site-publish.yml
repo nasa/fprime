@@ -5,7 +5,7 @@
 # devel/, and the site root is an index linking the versions.  A deep link
 # from before the versioned layout is redirected to devel/.
 #
-# Two starts, one per way the baseline branches are written:
+# Three starts, one per way the baseline branches are written:
 #
 # - The night: Component Checks is started last, when every Nightly workflow
 #   (the other publishers among them) has finished, and starts this workflow
@@ -14,7 +14,10 @@
 # - A push to release/** or a tag: each publisher runs on its own, in no
 #   order, so this workflow follows each of them through workflow_run.  That
 #   trigger is read from the default branch, so a release cut from a ref
-#   older than this workflow is published too.
+#   older than this workflow is published too.  A publisher that a person
+#   starts by hand is followed the same way.
+# - Site Regenerate starts the publishers with the Actions token, so it
+#   waits for them and starts this workflow itself.
 #
 # It always runs on the default branch, the only one the github-pages
 # environment accepts deployments from, and publishes every version each
@@ -31,6 +34,7 @@ on:
   workflow_run:
     workflows:
       - "Coverage Update"
+      - "Integration Coverage Update"
       - "Component Checks"
       - "Code Scan: JPL Coding Standard"
       - "Code Scan: CodeQL Security"
@@ -50,7 +54,8 @@ jobs:
     if: >-
       github.event.repository.fork == false
       && (github.event_name != 'workflow_run'
-          || (github.event.workflow_run.event == 'push'
+          || (contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+              && github.event.workflow_run.triggering_actor.login != 'github-actions[bot]'
               && github.event.workflow_run.conclusion == 'success'
               && github.event.workflow_run.head_repository.full_name == github.repository))
     concurrency:
