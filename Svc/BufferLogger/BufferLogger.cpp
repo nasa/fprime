@@ -11,6 +11,8 @@
 // ======================================================================
 
 #include "Svc/BufferLogger/BufferLogger.hpp"
+#include "Fw/Types/StringUtils.hpp"
+#include "Os/FilePathUtils.hpp"
 
 namespace Svc {
 
@@ -36,24 +38,6 @@ void BufferLogger ::initLog(const char* const logFilePrefix,
 // ----------------------------------------------------------------------
 // Handler implementations for user-defined typed input ports
 // ----------------------------------------------------------------------
-
-namespace {
-bool hasInvalidBaseName(const Fw::ConstStringBase& file) {
-    const char* const str = file.toChar();
-    if ((str == nullptr) || (str[0] == '\0')) {
-        return true;
-    }
-    for (FwSizeType i = 0; str[i] != '\0'; ++i) {
-        if ((str[i] == '/') || (str[i] == '\\')) {
-            return true;
-        }
-        if ((str[i] == '.') && (str[i + 1] == '.')) {
-            return true;
-        }
-    }
-    return false;
-}
-}  // namespace
 
 void BufferLogger ::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& fwBuffer) {
     if ((m_state == LogState::LOGGING_ON) && fwBuffer.isValid()) {
@@ -81,7 +65,11 @@ void BufferLogger ::pingIn_handler(FwIndexType portNum, U32 key) {
 // ----------------------------------------------------------------------
 
 void BufferLogger ::BL_OpenFile_cmdHandler(const FwOpcodeType opCode, const U32 cmdSeq, const Fw::CmdStringArg& file) {
-    if (hasInvalidBaseName(file)) {
+    // Require the entire argument to be a base name. Reject paths instead of stripping directories.
+    Fw::String baseName;
+    if ((Os::FilePathUtils::baseName(file, baseName) != Os::FilePathUtils::VALID) || (baseName != file) ||
+        (Fw::StringUtils::substring_find(file.toChar(), file.length(), "\\", 1) >= 0) ||
+        (Fw::StringUtils::substring_find(file.toChar(), file.length(), "..", 2) >= 0)) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }

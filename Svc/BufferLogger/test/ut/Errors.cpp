@@ -175,25 +175,24 @@ void BufferLoggerTester ::PathTraversalAndInvalidBuffer() {
     ASSERT_EQ(BufferLogger::File::Mode::CLOSED, this->component.m_file.m_mode);
 
     this->clearHistory();
-    this->sendCmd_BL_OpenFile(0, 2, Fw::CmdStringArg("sub/evil"));
+    this->sendCmd_BL_OpenFile(0, 2, Fw::CmdStringArg("valid.base"));
     this->dispatchOne();
-    ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 2, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 2, Fw::CmdResponse::OK);
+    ASSERT_EQ(BufferLogger::File::Mode::OPEN, this->component.m_file.m_mode);
 
-    this->clearHistory();
-    this->sendCmd_BL_OpenFile(0, 20, Fw::CmdStringArg("sub\\evil"));
-    this->dispatchOne();
-    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 20, Fw::CmdResponse::VALIDATION_ERROR);
-
-    this->clearHistory();
-    this->sendCmd_BL_OpenFile(0, 21, Fw::CmdStringArg(""));
-    this->dispatchOne();
-    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 21, Fw::CmdResponse::VALIDATION_ERROR);
-
-    this->clearHistory();
-    this->sendCmd_BL_OpenFile(0, 3, Fw::CmdStringArg("valid_base"));
-    this->dispatchOne();
-    ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 3, Fw::CmdResponse::OK);
+    // Rejected names must leave the current log open and unchanged.
+    const char* const invalidNames[] = {"", "sub/file", "file/", "sub\\file", "..", "a..b"};
+    for (const char* name : invalidNames) {
+        SCOPED_TRACE(name);
+        this->clearHistory();
+        this->sendCmd_BL_OpenFile(0, 3, Fw::CmdStringArg(name));
+        this->dispatchOne();
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, BufferLogger::OPCODE_BL_OPENFILE, 3, Fw::CmdResponse::VALIDATION_ERROR);
+        ASSERT_EQ(BufferLogger::File::Mode::OPEN, this->component.m_file.m_mode);
+        ASSERT_STREQ("valid.base", this->component.m_file.m_baseName.toChar());
+        ASSERT_EVENTS_BL_LogFileClosed_SIZE(0);
+    }
 
     this->clearHistory();
     Fw::Buffer emptyBuf;
