@@ -96,7 +96,9 @@ jobs:
           ccache-key-suffix: -${{ matrix.name }}
 
       - name: "Set FpConfig.h [${{ matrix.name }}]"
-        run: bash ci/set-fpconfig.sh ${{ matrix.fpconfig }}
+        env:
+          FPCONFIG: ${{ matrix.fpconfig }}
+        run: bash ci/set-fpconfig.sh ${FPCONFIG}
 
       - name: "Build Framework [${{ matrix.name }}]"
         uses: nasa/fprime-actions/build@devel
@@ -138,7 +140,9 @@ jobs:
           ccache-key-suffix: -${{ matrix.name }}
 
       - name: "Set FpConfig.h [${{ matrix.name }}]"
-        run: bash ci/set-fpconfig.sh ${{ matrix.fpconfig }}
+        env:
+          FPCONFIG: ${{ matrix.fpconfig }}
+        run: bash ci/set-fpconfig.sh ${FPCONFIG}
 
       - name: "Run Framework UTs [${{ matrix.name }}]"
         uses: nasa/fprime-actions/run-unit-tests@devel
