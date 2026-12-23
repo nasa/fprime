@@ -102,7 +102,10 @@ This component has no parameters.
 
 | Channel | Type | Description | Requirements |
 |---|---|---|---|
-| `BufferLogger_NumLoggedBuffers` | U32 | The number of buffers logged | - |
+| `BufferLogger_NumLoggedBuffers` | U32 | The number of buffers successfully written to a log file since startup (`bufferSendIn` and `comIn` combined); updated on each successful write, not reset when a file is opened, wraps to 0 after 2^32 writes | - |
+
+> [!WARNING]
+> If `comIn` logs packetized telemetry that includes this channel, each logged packet updates the channel, so the next telemetry packet carries it and is logged in turn. The log then grows by one packet per telemetry cycle even when the system is otherwise idle (86,400 records a day at 1 Hz). `BL_CloseFile` does not stop it, because the next packet opens a new file; only `BL_SetLogging` with `LOGGING_OFF` does.
 
 ### 4.4. Events
 
@@ -172,5 +175,6 @@ Unit tests are in [`test/ut`](../test/ut).
 | Date | Description |
 |---|---|
 | 2026-08-10 | Initial SDD |
+| 2026-12-18 | Described what `BufferLogger_NumLoggedBuffers` counts and warned about logging telemetry that carries it |
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/BufferLogger/checks/index.html)

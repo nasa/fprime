@@ -157,6 +157,9 @@ class BufferLogger final : public BufferLoggerComponentBase {
         //! The number of bytes written to the current file
         FwSizeType m_bytesWritten;
 
+        //! The number of buffers written to any log file, reported as BufferLogger_NumLoggedBuffers
+        U32 m_numLoggedBuffers;
+
         //! Running hash computed incrementally as data is written
         Utils::Hash m_hash;
 
