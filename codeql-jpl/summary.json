@@ -1,12 +1,12 @@
 {
-  "findings": 568,
+  "findings": 558,
   "by_severity": {
     "error": 6,
-    "medium": 286,
-    "low": 276
+    "medium": 284,
+    "low": 268
   },
   "worst": "error",
   "tier": "silver",
-  "dismissed": 96,
+  "dismissed": 95,
   "label": "Static Analysis (JPL) [CodeQL]"
 }
