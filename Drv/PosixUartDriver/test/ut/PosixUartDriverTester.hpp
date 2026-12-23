@@ -68,6 +68,12 @@ class PosixUartDriverTester final : public PosixUartDriverGTestBase {
     //! Open rejects a parity outside of the supported set
     void testInvalidParity();
 
+    //! Open without flow control turns off hardware flow control left enabled on the device
+    void testOpenClearsStaleFlowControl();
+
+    //! Open with even parity turns off odd parity left selected on the device
+    void testOpenClearsStaleOddParity();
+
     //! Sent data arrives on the serial line and is counted in telemetry
     void testSend();
 
@@ -143,6 +149,11 @@ class PosixUartDriverTester final : public PosixUartDriverGTestBase {
 
     //! Read the terminal settings applied to the pseudo-terminal
     void readDeviceSettings(struct termios& settings);
+
+    //! Set control flags on the device, as an earlier user of the port would leave them
+    void presetDeviceFlags(int device,     //!< An open file descriptor of the device
+                           tcflag_t flags  //!< The c_cflag bits to set
+    );
 
     //! Check that open failed with a single OpenError event carrying the expected error string
     void checkOpenError(const char* device, int expectedErrno);
