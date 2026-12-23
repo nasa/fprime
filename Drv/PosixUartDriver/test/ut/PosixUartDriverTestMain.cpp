@@ -151,6 +151,20 @@ TEST(Boundary, ReceiveSize) {
     tester.testReceiveSizeBoundary();
 }
 
+TEST(OffNominal, OpenClearsStaleFlowControl) {
+    REQUIREMENT("POSIX-UART-COMP-003");
+    COMMENT("NO_FLOW is applied to a device left with hardware flow control enabled");
+    Drv::PosixUartDriverTester tester;
+    tester.testOpenClearsStaleFlowControl();
+}
+
+TEST(OffNominal, OpenClearsStaleOddParity) {
+    REQUIREMENT("POSIX-UART-COMP-004");
+    COMMENT("PARITY_EVEN is applied to a device left with odd parity selected");
+    Drv::PosixUartDriverTester tester;
+    tester.testOpenClearsStaleOddParity();
+}
+
 TEST(OffNominal, OpenNonexistentDevice) {
     REQUIREMENT("POSIX-UART-COMP-007");
     Drv::PosixUartDriverTester tester;

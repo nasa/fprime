@@ -231,6 +231,12 @@ bool PosixUartDriver::open(const char* const device,
      */
     newtio.c_cflag |= CS8 | CLOCAL | CREAD;
 
+    // The device keeps the settings of its previous user: clear what the requested configuration does not set
+    newtio.c_cflag &= ~static_cast<tcflag_t>(PARENB | PARODD);
+    if (fc == NO_FLOW) {
+        newtio.c_cflag &= ~static_cast<tcflag_t>(CRTSCTS);
+    }
+
     switch (parity) {
         case PARITY_ODD:
             newtio.c_cflag |= (PARENB | PARODD);
@@ -239,7 +245,6 @@ bool PosixUartDriver::open(const char* const device,
             newtio.c_cflag |= PARENB;
             break;
         case PARITY_NONE:
-            newtio.c_cflag &= static_cast<unsigned int>(~PARENB);
             break;
         default:
             FW_ASSERT(false, parity);

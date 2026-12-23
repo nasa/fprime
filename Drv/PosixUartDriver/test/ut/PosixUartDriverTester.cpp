@@ -121,6 +121,38 @@ void PosixUartDriverTester ::testParity(PosixUartDriver::UartParity parity) {
     ASSERT_EQ(oddSelected, parity == PosixUartDriver::PARITY_ODD);
 }
 
+void PosixUartDriverTester ::testOpenClearsStaleFlowControl() {
+    this->createPseudoTerminal();
+    // Holding the device open keeps its settings until the driver opens it
+    const int device = ::open(this->m_device, O_RDWR | O_NOCTTY);
+    ASSERT_NE(device, -1) << strerror(errno);
+    this->presetDeviceFlags(device, CRTSCTS);
+
+    this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW, PosixUartDriver::PARITY_NONE);
+
+    struct termios settings;
+    this->readDeviceSettings(settings);
+    (void)::close(device);
+    ASSERT_EQ(settings.c_cflag & static_cast<tcflag_t>(CRTSCTS), 0U) << "NO_FLOW left hardware flow control enabled";
+}
+
+void PosixUartDriverTester ::testOpenClearsStaleOddParity() {
+    this->createPseudoTerminal();
+    const int device = ::open(this->m_device, O_RDWR | O_NOCTTY);
+    ASSERT_NE(device, -1) << strerror(errno);
+    this->presetDeviceFlags(device, PARODD);
+
+    // The return value is not checked: some C libraries refuse parity on a pseudo-terminal (see testParity), after
+    // the other line settings have been applied
+    (void)this->component.open(this->m_device, PosixUartDriver::BAUD_115K, PosixUartDriver::NO_FLOW,
+                               PosixUartDriver::PARITY_EVEN, DEFAULT_ALLOCATION_SIZE);
+
+    struct termios settings;
+    this->readDeviceSettings(settings);
+    (void)::close(device);
+    ASSERT_EQ(settings.c_cflag & static_cast<tcflag_t>(PARODD), 0U) << "PARITY_EVEN left odd parity selected";
+}
+
 void PosixUartDriverTester ::testInvalidParity() {
     this->createPseudoTerminal();
     ASSERT_DEATH_IF_SUPPORTED(
@@ -395,6 +427,15 @@ void PosixUartDriverTester ::openDevice(PosixUartDriver::UartBaudRate baud,
 void PosixUartDriverTester ::readDeviceSettings(struct termios& settings) {
     // Both sides of a pseudo-terminal share one set of terminal settings
     ASSERT_EQ(::tcgetattr(this->m_master, &settings), 0) << strerror(errno);
+}
+
+void PosixUartDriverTester ::presetDeviceFlags(int device, tcflag_t flags) {
+    struct termios settings;
+    ASSERT_EQ(::tcgetattr(device, &settings), 0) << strerror(errno);
+    settings.c_cflag |= flags;
+    ASSERT_EQ(::tcsetattr(device, TCSANOW, &settings), 0) << strerror(errno);
+    this->readDeviceSettings(settings);
+    ASSERT_EQ(settings.c_cflag & flags, flags) << "The pseudo-terminal did not keep the preset flags";
 }
 
 void PosixUartDriverTester ::checkOpenError(const char* device, int expectedErrno) {
