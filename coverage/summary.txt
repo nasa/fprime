@@ -42,7 +42,7 @@ Fw/DataStructures/Array.hpp                   46      46   100%
 Fw/DataStructures/ArrayMap.hpp                17      17   100%
 Fw/DataStructures/ArraySet.hpp                17      17   100%
 Fw/DataStructures/ArraySetOrMapImpl.hpp       96      95    99%   170
-Fw/DataStructures/CircularIndex.hpp           38      38   100%
+Fw/DataStructures/CircularIndex.hpp           38      37    97%   101
 Fw/DataStructures/ExternalArray.hpp           57      57   100%
 Fw/DataStructures/ExternalArrayMap.hpp        32      32   100%
 Fw/DataStructures/ExternalArraySet.hpp        34      34   100%
@@ -138,7 +138,7 @@ googletest/googletest/include/gtest/gtest-printers.h
 googletest/googletest/include/gtest/gtest-test-part.h
                                                1       1   100%
 googletest/googletest/include/gtest/gtest.h
-                                              47      27    57%   244,252,257-258,339,1338,1343,1407,1411-1413,1555-1557,1559-1561,1565-1566,1663
+                                              47      26    55%   244,252,257-258,339,1338,1343,1362,1407,1411-1413,1555-1557,1559-1561,1565-1566,1663
 googletest/googletest/include/gtest/internal/gtest-death-test-internal.h
                                                6       5    83%   96
 googletest/googletest/include/gtest/internal/gtest-internal.h
@@ -151,13 +151,13 @@ Os/Condition.hpp                              19      19   100%
 Os/Console.hpp                                31      28    90%   130-132
 Os/CountingSemaphore.hpp                      12      12   100%
 Os/Cpu.hpp                                    16      16   100%
-Os/Directory.hpp                              76      67    88%   233,237,250,256,267,271,282,284,290
+Os/Directory.hpp                              76      68    89%   233,237,250,256,267,271,284,290
 Os/File.hpp                                  182     158    86%   528,550,583-587,589-590,709-710,712-713,718-720,731-733,737-738,756-758
 Os/FilePathUtils.cpp                         167     159    95%   33,36,40,83,168,185,209,215
 Os/FileSystem.hpp                            191     160    83%   450,479,483,489,507,516,524,541-543,545,560,574-576,594-599,603-607,637,641,646,650,657
 Os/Generic/LocklessPriorityQueue.cpp         202     190    94%   128,130-131,147-149,151-154,368-369
 Os/Generic/LocklessPriorityQueue.hpp           1       1   100%
-Os/Generic/PriorityMemQueue.cpp              352     318    90%   79-80,110-111,123-124,190-192,196-197,213,219-220,223-224,228-230,232,235-236,238,246,424,434-435,460,485,531-532,601,766-767
+Os/Generic/PriorityMemQueue.cpp              352     319    90%   79-80,110-111,123-124,190-192,196-197,213,219-220,223-224,228-230,232,235-236,238,246,424,434-435,460,485,531-532,601,767
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
 Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
@@ -202,7 +202,7 @@ Os/Posix/FileSystem.hpp                        2       2   100%
 Os/Posix/Mutex.cpp                            23      23   100%
 Os/Posix/RawTime.cpp                          44      41    93%   65,77,81
 Os/Posix/RawTime.hpp                           2       2   100%
-Os/Posix/Task.cpp                            158     107    67%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,294-296,300-301,303
+Os/Posix/Task.cpp                            158     108    68%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,295-296,300-301,303
 Os/Posix/Task.hpp                              2       2   100%
 Os/Queue.hpp                                  70      68    97%   296,335
 Os/QueueString.hpp                            11      11   100%
@@ -242,7 +242,7 @@ Svc/ActiveTextLogger/ActiveTextLogger.cpp
                                               65      62    95%   93-95
 Svc/ActiveTextLogger/LogFile.cpp              51      50    98%   115
 Svc/AssertFatalAdapter/AssertFatalAdapterComponentImpl.cpp
-                                              58      54    93%   68-69,122-123
+                                              64      64   100%
 Svc/BufferAccumulator/ArrayFIFOBuffer.cpp
                                               36      32    88%   45,65,89-90
 Svc/BufferAccumulator/BufferAccumulator.cpp
@@ -269,7 +269,7 @@ Svc/Ccsds/CfdpManager/CfdpManager.cpp        404     395    97%   31,117-119,219
 Svc/Ccsds/CfdpManager/CfdpManager.hpp         99      99   100%
 Svc/Ccsds/CfdpManager/Channel.cpp            449     372    82%   287,346-347,350,359,483,509-510,517,519-520,523,526-529,558,560-561,566-567,578,580-582,584-586,588-590,592-594,596-597,602-603,610-612,616-625,628-630,744,762,845,873-874,876,878-879,881-882,885,902-905,953-954,993,999-1003
 Svc/Ccsds/CfdpManager/Channel.hpp             25      25   100%
-Svc/Ccsds/CfdpManager/Chunk.cpp              141     136    96%   91,188-189,295-296
+Svc/Ccsds/CfdpManager/Chunk.cpp              141     135    95%   91,188-189,295-296,309
 Svc/Ccsds/CfdpManager/Chunk.hpp                6       5    83%   65
 Svc/Ccsds/CfdpManager/Clist.cpp               95      94    98%   204
 Svc/Ccsds/CfdpManager/Clist.hpp                5       5   100%
@@ -318,7 +318,7 @@ Svc/Ccsds/TcDeframer/TcDeframer.cpp           62      62   100%
 Svc/Ccsds/TestUtils/main.cpp                   2       2   100%
 Svc/Ccsds/TestUtils/TestUtils.cpp             15      15   100%
 Svc/Ccsds/TmFramer/TmFramer.cpp               50      50   100%
-Svc/Ccsds/Utils/CRC16.hpp                     10      10   100%
+Svc/Ccsds/Utils/CRC16.hpp                      8       8   100%
 Svc/Ccsds/Utils/IdlePacket.cpp                13      13   100%
 Svc/Ccsds/Utils/SdlsAuthMask.hpp              12      12   100%
 Svc/ChronoTime/ChronoTime.cpp                  8       8   100%
@@ -348,7 +348,7 @@ Svc/DpZLibCompressor/DpZLibCompressor.cpp
                                               79      74    93%   104-106,127-128
 Svc/DpZLibCompressor/DpZLibCompressor.hpp
                                                2       2   100%
-Svc/EventManager/EventManager.cpp            105     100    95%   39-41,110-111
+Svc/EventManager/EventManager.cpp            107     105    98%   112-113
 Svc/FatalHandler/FatalHandlerComponentCommonImpl.cpp
                                                3       3   100%
 Svc/FatalHandler/FatalHandlerComponentLinuxImpl.cpp
@@ -391,7 +391,7 @@ Svc/LinuxTimer/LinuxTimerCommon.cpp            7       7   100%
 Svc/LinuxTimer/LinuxTimerFd.cpp               40      32    80%   31-32,45,53-55,79-80
 Svc/OsTime/OsTime.cpp                         50      48    96%   74,80
 Svc/PassiveConsoleTextLogger/ConsoleTextLoggerImplCommon.cpp
-                                              56      53    94%   78-80
+                                              56      56   100%
 Svc/PassiveRateGroup/PassiveRateGroup.cpp
                                               89      89   100%
 Svc/PassThroughRouter/PassThroughRouter.cpp
@@ -407,10 +407,10 @@ Svc/StaticMemory/StaticMemoryComponentImpl.cpp
 Svc/SystemResources/SystemResources.cpp       80      77    96%   37,109-110
 Svc/TimeConverter/TimeConverter.cpp          117     113    96%   106-108,212
 Svc/TlmChan/TlmChan.cpp                      195     192    98%   100-101,370
-Svc/TlmPacketizer/TlmPacketizer.cpp          505     487    96%   200,340,342-343,685-687,741-743,813,835,910-911,914,925-926,928
+Svc/TlmPacketizer/TlmPacketizer.cpp          507     489    96%   200,340,342-343,689-691,745-747,817,839,914-915,918,929-930,932
 Svc/Types/EventSeverityFilter/EventSeverityFilter.cpp
                                               46      45    97%   41
-Svc/Version/Version.cpp                      239     165    69%   100-101,127-129,259-325,327-328
+Svc/Version/Version.cpp                      241     235    97%   125-127,328,330-331
 Svc/WasmSequencer/WasmSequencer.cpp          346     333    96%   33,300-302,399-400,402-404,523-524,630-631
 Svc/WasmSequencer/WasmSequencer.hpp            7       7   100%
 Svc/WasmSequencer/WasmSequencerController.cpp
@@ -423,15 +423,15 @@ Svc/WasmSequencer/WasmSequencerInterpreter.cpp
 TestUtils/OnChangeChannel.hpp                  6       6   100%
 Utils/Algorithms.cpp                          15      15   100%
 Utils/CRCChecker.cpp                         119     113    95%   47,68-69,173,194-195
+Utils/Hash/Crc16/Crc16.cpp                     6       6   100%
 Utils/Hash/Crc32/Crc32.cpp                    18      18   100%
 Utils/Hash/Crc32/HashImpl.cpp                 33      33   100%
 Utils/Hash/HashBufferCommon.cpp               33      29    87%   26,36,45-46
 Utils/Hash/HashCommon.cpp                      6       6   100%
-Utils/Hash/libcrc/lib_crc.c                   76      17    22%   169,173-174,176-177,179-180,182,198,202,204,206,209,211,227,231,233,235-236,238,254,258,260,262-263,265,310,315,317-318,320,322-323,325,328,331,333,346,351,353-354,356,358-359,361,364,367,369,382,387,389-390,392,394-395,397,400,403,405
 Utils/RateLimiter.cpp                         73      72    98%   123
 Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      27236   25161    92%
+TOTAL                                      27176   25238    92%
 ------------------------------------------------------------------------------

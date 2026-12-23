@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-22 21:16:57</td>
+      <td>2026-12-23 09:16:36</td>
     </tr>
   </table>
 </div>
@@ -73,13 +73,13 @@
     <tr><td><a href="#l187">Svc::HealthImpl::HLTH_CHNG_PING_cmdHandler(unsigned int, unsigned int, Fw::StringTemplate&lt;40ul&gt; const&amp;, unsigned int, unsigned int) (line 187)</a></td><td>called 32 times</td><td>77.0%</td></tr>
     <tr><td><a href="#l151">Svc::HealthImpl::HLTH_ENABLE_cmdHandler(unsigned int, unsigned int, Fw::Enabled const&amp;) (line 151)</a></td><td>called 6 times</td><td>80.0%</td></tr>
     <tr><td><a href="#l161">Svc::HealthImpl::HLTH_PING_ENABLE_cmdHandler(unsigned int, unsigned int, Fw::StringTemplate&lt;40ul&gt; const&amp;, Fw::Enabled const&amp;) (line 161)</a></td><td>called 52 times</td><td>78.0%</td></tr>
-    <tr><td><a href="#l23">Svc::HealthImpl::HealthImpl(char const*) (line 23)</a></td><td>called 12 times</td><td>64.0%</td></tr>
+    <tr><td><a href="#l23">Svc::HealthImpl::HealthImpl(char const*) (line 23)</a></td><td>called 13 times</td><td>64.0%</td></tr>
     <tr><td><a href="#l73">Svc::HealthImpl::PingReturn_handler(short, unsigned int) (line 73)</a></td><td>called 1828 times</td><td>90.0%</td></tr>
     <tr><td><a href="#l86">Svc::HealthImpl::Run_handler(short, unsigned int) (line 86)</a></td><td>called 1085 times</td><td>92.0%</td></tr>
     <tr><td><a href="#l215">Svc::HealthImpl::findEntry(Fw::StringTemplate&lt;40ul&gt; const&amp;) (line 215)</a></td><td>called 84 times</td><td>90.0%</td></tr>
-    <tr><td><a href="#l41">Svc::HealthImpl::init(unsigned long, int) (line 41)</a></td><td>called 12 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l46">Svc::HealthImpl::setPingEntries(Svc::HealthImpl::PingEntry*, short, unsigned int) (line 46)</a></td><td>called 13 times</td><td>85.0%</td></tr>
-    <tr><td><a href="#l67">Svc::HealthImpl::~HealthImpl() (line 67)</a></td><td>called 12 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l41">Svc::HealthImpl::init(unsigned long, int) (line 41)</a></td><td>called 13 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l46">Svc::HealthImpl::setPingEntries(Svc::HealthImpl::PingEntry*, short, unsigned int) (line 46)</a></td><td>called 14 times</td><td>85.0%</td></tr>
+    <tr><td><a href="#l67">Svc::HealthImpl::~HealthImpl() (line 67)</a></td><td>called 13 times</td><td>100.0%</td></tr>
   </table>
 </details>
 
@@ -251,7 +251,7 @@
       <td class="lineno"><a id="l23" href="#l23">23</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="n">HealthImpl</span><span class="o">::</span><span class="n">HealthImpl</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">compName</span><span class="p">)</span></td>
     </tr>
     <tr class="source-line">
@@ -265,28 +265,28 @@
       <td class="lineno"><a id="l25" href="#l25">25</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">m_numPingEntries</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l26" href="#l26">26</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">m_key</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l27" href="#l27">27</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">m_watchDogCode</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">m_warnings</span><span class="p">(</span><span class="mi">0</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
@@ -295,11 +295,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 4 taken 12 times.</div>
+            <div class="takenBranch">&check; Branch 4 taken 13 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">      </span><span class="n">m_enabled</span><span class="p">(</span><span class="n">Fw</span><span class="o">::</span><span class="n">Enabled</span><span class="o">::</span><span class="n">ENABLED</span><span class="p">),</span></td>
     </tr>
     <tr class="source-line">
@@ -308,9 +308,9 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">3/9</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 9 taken 300 times.</div>
-            <div class="takenBranch">&check; Branch 12 taken 300 times.</div>
-            <div class="takenBranch">&check; Branch 13 taken 12 times.</div>
+            <div class="takenBranch">&check; Branch 9 taken 325 times.</div>
+            <div class="takenBranch">&check; Branch 12 taken 325 times.</div>
+            <div class="takenBranch">&check; Branch 13 taken 13 times.</div>
             <div class="notTakenBranch">&cross; Branch 19 not taken.</div>
             <div class="notTakenBranch">&cross; Branch 20 not taken.</div>
             <div class="notTakenBranch">&cross; Branch 22 not taken.</div>
@@ -320,7 +320,7 @@
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">324</td>
+      <td class="linecount partialCoveredLine">351</td>
       <td class="src partialCoveredLine"><span class="w">      </span><span class="n">queue_depth</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
@@ -357,12 +357,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 300 times.</div>
-            <div class="takenBranch">&check; Branch 2 taken 12 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 325 times.</div>
+            <div class="takenBranch">&check; Branch 2 taken 13 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">312</td>
+      <td class="linecount coveredLine">338</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">FwIndexType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">FW_NUM_ARRAY_ELEMENTS</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">));</span></td>
     </tr>
     <tr class="source-line">
@@ -376,7 +376,7 @@
       <td class="lineno"><a id="l37" href="#l37">37</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">300</td>
+      <td class="linecount coveredLine">325</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">Enabled</span><span class="o">::</span><span class="n">DISABLED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -390,7 +390,7 @@
       <td class="lineno"><a id="l39" href="#l39">39</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -404,28 +404,28 @@
       <td class="lineno"><a id="l41" href="#l41">41</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">HealthImpl</span><span class="o">::</span><span class="n">init</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">queueDepth</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">FwEnumStoreType</span><span class="w"> </span><span class="n">instance</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l42" href="#l42">42</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">HealthComponentBase</span><span class="o">::</span><span class="n">init</span><span class="p">(</span><span class="n">queueDepth</span><span class="p">,</span><span class="w"> </span><span class="n">instance</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l43" href="#l43">43</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">queue_depth</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">queueDepth</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l44" href="#l44">44</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">12</td>
+      <td class="linecount coveredLine">13</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -439,14 +439,14 @@
       <td class="lineno"><a id="l46" href="#l46">46</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">HealthImpl</span><span class="o">::</span><span class="n">setPingEntries</span><span class="p">(</span><span class="n">PingEntry</span><span class="o">*</span><span class="w"> </span><span class="n">pingEntries</span><span class="p">,</span><span class="w"> </span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">numPingEntries</span><span class="p">,</span><span class="w"> </span><span class="n">U32</span><span class="w"> </span><span class="n">watchDogCode</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l47" href="#l47">47</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">pingEntries</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -460,7 +460,7 @@
       <td class="lineno"><a id="l49" href="#l49">49</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">numPingEntries</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">NUM_PINGSEND_OUTPUT_PORTS</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -474,14 +474,14 @@
       <td class="lineno"><a id="l51" href="#l51">51</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_numPingEntries</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">numPingEntries</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l52" href="#l52">52</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_watchDogCode</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">watchDogCode</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -504,19 +504,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 325 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 13 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 350 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 14 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">338</td>
+      <td class="linecount coveredLine">364</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">entry</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">numPingEntries</span><span class="p">;</span><span class="w"> </span><span class="n">entry</span><span class="o">++</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l56" href="#l56">56</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">325</td>
+      <td class="linecount coveredLine">350</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">pingEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">warnCycles</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="n">pingEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">fatalCycles</span><span class="p">,</span></td>
     </tr>
     <tr class="source-line">
@@ -537,35 +537,35 @@
       <td class="lineno"><a id="l59" href="#l59">59</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">325</td>
+      <td class="linecount coveredLine">350</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">entry</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pingEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">];</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l60" href="#l60">60</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">325</td>
+      <td class="linecount coveredLine">350</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">cycleCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l61" href="#l61">61</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">325</td>
+      <td class="linecount coveredLine">350</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">fatalReported</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">false</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l62" href="#l62">62</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">325</td>
+      <td class="linecount coveredLine">350</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">Enabled</span><span class="o">::</span><span class="n">ENABLED</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l63" href="#l63">63</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">325</td>
+      <td class="linecount coveredLine">350</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_pingTrackerEntries</span><span class="p">[</span><span class="n">entry</span><span class="p">].</span><span class="n">key</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -579,7 +579,7 @@
       <td class="lineno"><a id="l65" href="#l65">65</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">13</td>
+      <td class="linecount coveredLine">14</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
@@ -595,14 +595,14 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">3/4</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 10 taken 12 times.</div>
+            <div class="takenBranch">&check; Branch 10 taken 13 times.</div>
             <div class="notTakenBranch">&cross; Branch 11 not taken.</div>
-            <div class="takenBranch">&check; Branch 17 taken 300 times.</div>
-            <div class="takenBranch">&check; Branch 18 taken 12 times.</div>
+            <div class="takenBranch">&check; Branch 17 taken 325 times.</div>
+            <div class="takenBranch">&check; Branch 18 taken 13 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount partialCoveredLine">624</td>
+      <td class="linecount partialCoveredLine">676</td>
       <td class="src partialCoveredLine"><span class="n">HealthImpl</span><span class="o">::~</span><span class="n">HealthImpl</span><span class="p">()</span><span class="w"> </span><span class="p">{}</span></td>
     </tr>
     <tr class="source-line">
