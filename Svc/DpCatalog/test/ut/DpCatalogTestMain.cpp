@@ -425,6 +425,12 @@ TEST(OffNominal, BadHeaderHashRejected) {
     tester.test_BadHeaderHashRejected();
 }
 
+TEST(NominalManual, FileEventsThrottled) {
+    REQUIREMENT("SVC-DPCAT-029");
+    Svc::DpCatalogTester tester;
+    tester.test_FileEventsThrottled();
+}
+
 TEST(NominalManual, NonDpFilesDoNotConsumeSlots) {
     REQUIREMENT("SVC-DPCAT-001");
     Svc::DpCatalogTester tester;
