@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T21:34:09Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
-  "passed": 21,
-  "failed": 4,
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+  "passed": 20,
+  "failed": 5,
   "skipped": 5,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51171038170)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51171043248)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/51171054004)] (+17 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51294670692)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/51294681692)] (+17 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51171038170)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171068969)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171068969)] (+1 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294696929)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294696929)] (+1 more)",
       "status": "pass"
     },
     {
@@ -30,9 +30,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/EventManager",
-      "status": "pass",
-      "failures": [],
-      "detail": "91 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
+      ],
+      "detail": "93 check run(s)"
     },
     {
       "id": "D1",
@@ -86,7 +88,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/EventManager",
       "status": "pass",
       "failures": [],
-      "detail": "4 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "D6",
@@ -94,7 +96,7 @@
       "category": "design",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]; 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]",
+      "detail": "CI: 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]",
       "status": "pass"
     },
     {
@@ -139,7 +141,7 @@
       "category": "implementation",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -148,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -167,7 +169,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/EventManager",
       "status": "pass",
       "failures": [],
-      "detail": "3 finding(s) in module; threshold medium"
+      "detail": "1 finding(s) in module; threshold medium"
     },
     {
       "id": "R1",
@@ -180,7 +182,7 @@
         "command 'SET_ID_FILTER' has no requirement referencing it (add a requirement mentioning 'SET_ID_FILTER')",
         "command 'DUMP_FILTER_STATE' has no requirement referencing it (add a requirement mentioning 'DUMP_FILTER_STATE')"
       ],
-      "detail": "3 command(s) traced against 4 requirement(s)"
+      "detail": "3 command(s) traced against 6 requirement(s)"
     },
     {
       "id": "R2",
@@ -191,7 +193,7 @@
       "failures": [
         "telemetry channel 'EventsDropped' has no requirement referencing it (add a requirement mentioning 'EventsDropped')"
       ],
-      "detail": "1 telemetry channel(s) traced against 4 requirement(s)"
+      "detail": "1 telemetry channel(s) traced against 6 requirement(s)"
     },
     {
       "id": "R3",
@@ -206,7 +208,7 @@
         "event 'ID_FILTER_REMOVED' has no requirement referencing it (add a requirement mentioning 'ID_FILTER_REMOVED')",
         "event 'ID_FILTER_NOT_FOUND' has no requirement referencing it (add a requirement mentioning 'ID_FILTER_NOT_FOUND')"
       ],
-      "detail": "5 event(s) traced against 4 requirement(s)"
+      "detail": "5 event(s) traced against 6 requirement(s)"
     },
     {
       "id": "R4",
@@ -233,7 +235,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/EventManager",
       "status": "pass",
       "failures": [],
-      "detail": "7 port(s) traced against 4 requirement(s); 7 covered by companion/SDD evidence"
+      "detail": "7 port(s) traced against 6 requirement(s); 7 covered by companion/SDD evidence"
     },
     {
       "id": "R7",
@@ -245,9 +247,11 @@
         "requirement 'AL-001' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:17) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'AL-002' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:18) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
         "requirement 'AL-003' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:19) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
-        "requirement 'AL-004' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:20) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
+        "requirement 'AL-004' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:20) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'AL-005' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:21) has no parent trace (add a Parent/Trace column entry linking a parent requirement)",
+        "requirement 'AL-006' (/home/runner/work/fprime/fprime/Svc/EventManager/docs/sdd.md:22) has no parent trace (add a Parent/Trace column entry linking a parent requirement)"
       ],
-      "detail": "4 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "R8",
@@ -256,7 +260,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/EventManager",
       "status": "pass",
       "failures": [],
-      "detail": "4 requirement(s) checked"
+      "detail": "6 requirement(s) checked"
     },
     {
       "id": "U1",
@@ -264,7 +268,7 @@
       "category": "unit-testing",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -273,7 +277,7 @@
       "category": "unit-testing",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -282,7 +286,7 @@
       "category": "unit-testing",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -291,14 +295,14 @@
       "category": "unit-testing",
       "module": "Svc/EventManager",
       "failures": [],
-      "detail": "CI: line coverage 95.24% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]",
+      "detail": "CI: line coverage 98.13% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 62,
-      "NO": 4,
+      "YES": 64,
+      "NO": 2,
       "N/A": 7,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -308,37 +312,37 @@
       {
         "id": "1.1",
         "status": "YES",
-        "stale": true,
+        "stale": false,
         "kind": "review"
       },
       {
         "id": "1.2",
         "status": "YES",
-        "stale": true,
+        "stale": false,
         "kind": "review"
       },
       {
         "id": "1.3",
         "status": "YES",
-        "stale": true,
+        "stale": false,
         "kind": "review"
       },
       {
         "id": "1.4",
-        "status": "NO",
-        "stale": true,
+        "status": "YES",
+        "stale": false,
         "kind": "review"
       },
       {
         "id": "1.5",
         "status": "N/A",
-        "stale": true,
+        "stale": false,
         "kind": "review"
       },
       {
         "id": "1.6",
-        "status": "NO",
-        "stale": true,
+        "status": "YES",
+        "stale": false,
         "kind": "review"
       },
       {
@@ -697,7 +701,7 @@
       },
       {
         "id": "4.3",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "review"
       },
@@ -739,7 +743,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

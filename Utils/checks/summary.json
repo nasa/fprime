@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T21:34:09Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
-  "passed": 6,
-  "failed": 5,
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+  "passed": 5,
+  "failed": 6,
   "skipped": 19,
   "checks": [
     {
@@ -32,9 +32,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Utils",
-      "status": "pass",
-      "failures": [],
-      "detail": "91 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
+      ],
+      "detail": "93 check run(s)"
     },
     {
       "id": "D1",
@@ -148,7 +150,7 @@
       "category": "implementation",
       "module": "Utils",
       "failures": [],
-      "detail": "CI: 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 3 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -157,7 +159,7 @@
       "category": "implementation",
       "module": "Utils",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -176,33 +178,11 @@
       "module": "/home/runner/work/fprime/fprime/Utils",
       "status": "fail",
       "failures": [
-        "Utils/Hash/libcrc/lib_crc.c:147: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:176: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:177: [medium] cpp/fprime/compound-statements: The body of this else clause is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:204: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:233: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:260: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:322: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:323: [medium] cpp/fprime/compound-statements: The body of this else clause is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:358: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:359: [medium] cpp/fprime/compound-statements: The body of this else clause is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:394: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:395: [medium] cpp/fprime/compound-statements: The body of this else clause is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:466: [medium] cpp/fprime/compound-statements: The body of this if statement is not a compound statement (missing braces).",
-        "Utils/Hash/libcrc/lib_crc.c:467: [medium] cpp/fprime/compound-statements: The body of this else clause is not a compound statement (missing braces).",
         "Utils/Algorithms.cpp:34: [medium] cpp/fprime/division-guard: The divisor g is not checked against zero before this / operation.",
-        "Utils/Hash/libcrc/lib_crc.c:91: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tab16_init is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:96: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tabccitt_init is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:97: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tabdnp_init is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:98: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tabkermit_init is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:100: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tab16 is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:105: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tabccitt is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:106: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tabdnp is mutable; declare it local or as a member.",
-        "Utils/Hash/libcrc/lib_crc.c:107: [medium] cpp/fprime/global-mutable-variable: Namespace-scope variable crc_tabkermit is mutable; declare it local or as a member.",
         "Utils/TokenBucket.cpp:82: [medium] cpp/fprime/jpl-c/loop-bounds: The loop counter m_tokens is not always incremented in the loop body.",
-        "Utils/Hash/libcrc/lib_crc.c:150: [medium] cpp/fprime/unchecked-array-index: Index tmp is not checked against the array bounds before this access."
+        "Utils/Hash/Crc16/Crc16.cpp:38: [medium] cpp/fprime/unchecked-array-index: Index index is not checked against the array bounds before this access."
       ],
-      "detail": "59 finding(s) in module; threshold medium"
+      "detail": "5 finding(s) in module; threshold medium"
     },
     {
       "id": "R1",
@@ -282,7 +262,7 @@
       "category": "unit-testing",
       "module": "Utils",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -291,7 +271,7 @@
       "category": "unit-testing",
       "module": "Utils",
       "failures": [],
-      "detail": "CI: 5 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 5 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 5 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 5 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -300,7 +280,7 @@
       "category": "unit-testing",
       "module": "Utils",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -309,7 +289,7 @@
       "category": "unit-testing",
       "module": "Utils",
       "failures": [
-        "CI: line coverage 48.89% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]"
+        "CI: line coverage 54.53% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]"
       ],
       "detail": "",
       "status": "fail"
@@ -317,8 +297,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 32,
-      "NO": 17,
+      "YES": 34,
+      "NO": 15,
       "N/A": 7,
       "REVIEW": 11,
       "UNCHECKED": 6
@@ -513,7 +493,7 @@
       },
       {
         "id": "3.7",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -573,7 +553,7 @@
       },
       {
         "id": "3.17",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -627,7 +607,7 @@
       },
       {
         "id": "3.26",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       },
@@ -759,7 +739,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T21:34:09Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
-  "passed": 20,
-  "failed": 3,
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+  "passed": 19,
+  "failed": 4,
   "skipped": 7,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51171038170)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51171043248)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/51171054004)] (+17 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51294670692)]; deployment CfsReference built on Linux [External Repo: cFS Reference / build-and-test (https://github.com/nasa/fprime/actions/runs/51294681692)] (+17 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51171038170)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171068969)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171068969)] (+1 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment ZephyrReference-pico2 run on hardware on pico2 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294696929)]; deployment ZephyrReference-teensy41 run on hardware on teensy41 [External Repo: Zephyr Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294696929)] (+1 more)",
       "status": "pass"
     },
     {
@@ -30,9 +30,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/BufferManager",
-      "status": "pass",
-      "failures": [],
-      "detail": "91 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
+      ],
+      "detail": "93 check run(s)"
     },
     {
       "id": "D1",
@@ -94,7 +96,7 @@
       "category": "design",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]",
       "status": "pass"
     },
     {
@@ -139,7 +141,7 @@
       "category": "implementation",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -148,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -264,7 +266,7 @@
       "category": "unit-testing",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -273,7 +275,7 @@
       "category": "unit-testing",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -282,7 +284,7 @@
       "category": "unit-testing",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -291,14 +293,14 @@
       "category": "unit-testing",
       "module": "Svc/BufferManager",
       "failures": [],
-      "detail": "CI: line coverage 99.10% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]",
+      "detail": "CI: line coverage 99.10% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 63,
-      "NO": 2,
+      "YES": 62,
+      "NO": 3,
       "N/A": 8,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -739,7 +741,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

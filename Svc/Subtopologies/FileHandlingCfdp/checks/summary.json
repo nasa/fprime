@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T21:34:09Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
-  "passed": 4,
-  "failed": 9,
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+  "passed": 3,
+  "failed": 10,
   "skipped": 17,
   "checks": [
     {
@@ -32,9 +32,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandlingCfdp",
-      "status": "pass",
-      "failures": [],
-      "detail": "91 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
+      ],
+      "detail": "93 check run(s)"
     },
     {
       "id": "D1",
@@ -147,7 +149,7 @@
       "category": "implementation",
       "module": "Svc/Subtopologies/FileHandlingCfdp",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -315,8 +317,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 37,
-      "NO": 11,
+      "YES": 36,
+      "NO": 12,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 2
@@ -757,7 +759,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

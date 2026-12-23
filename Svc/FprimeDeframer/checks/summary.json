@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T21:34:09Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
-  "passed": 20,
-  "failed": 2,
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+  "passed": 19,
+  "failed": 3,
   "skipped": 8,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51171058847)]",
+      "detail": "CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51294686855)]",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51171058847)]",
+      "detail": "CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294686855)]",
       "status": "pass"
     },
     {
@@ -30,9 +30,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/FprimeDeframer",
-      "status": "pass",
-      "failures": [],
-      "detail": "91 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
+      ],
+      "detail": "93 check run(s)"
     },
     {
       "id": "D1",
@@ -94,7 +96,7 @@
       "category": "design",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -139,7 +141,7 @@
       "category": "implementation",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -148,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -256,7 +258,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -265,7 +267,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -274,7 +276,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -283,14 +285,14 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 62,
-      "NO": 1,
+      "YES": 61,
+      "NO": 2,
       "N/A": 10,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -731,7 +733,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

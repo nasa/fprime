@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "artifact": "sdd",
-  "generated_at": "2026-12-22T21:34:10Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
   "tier": "bronze",
   "has_sdd": false,
   "doxygen": [

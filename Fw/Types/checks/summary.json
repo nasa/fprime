@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-22T21:34:09Z",
+  "generated_at": "2026-12-23T09:29:42Z",
   "ref": "devel",
-  "commit": "e13e0a397333e01a2eb357af48e930287e27e341",
-  "passed": 8,
-  "failed": 4,
+  "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+  "passed": 7,
+  "failed": 5,
   "skipped": 18,
   "checks": [
     {
@@ -32,9 +32,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/Types",
-      "status": "pass",
-      "failures": [],
-      "detail": "91 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
+      ],
+      "detail": "93 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +98,7 @@
       "category": "design",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51171088544)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51171119254)]",
+      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]",
       "status": "pass"
     },
     {
@@ -146,8 +148,8 @@
       "category": "implementation",
       "module": "Fw/Types",
       "failures": [
-        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
-        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]"
+        "CI: dependency 'Fw/DataStructures' (from #include \"Fw/DataStructures/RedBlackTreeMap.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_DataStructures) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+        "CI: dependency 'Fw/Logger' (from #include \"Fw/Logger/Logger.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Logger) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]"
       ],
       "detail": "",
       "status": "fail"
@@ -158,7 +160,7 @@
       "category": "implementation",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -183,7 +185,7 @@
         "Fw/Types/Serializable.cpp:700: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
         "Fw/Types/Serializable.cpp:746: [medium] cpp/fprime/jpl-c/use-of-assertions-non-boolean: Assertions should be defined as Boolean tests.",
         "Fw/Types/snprintf_format.cpp:38: [medium] cpp/fprime/no-printf: Call to vsnprintf; use F Prime events/logging instead.",
-        "Fw/Types/snprintf_format.cpp:38: [medium] cpp/fprime/suppression-format: NOLINT is not an accepted suppression for clang-analyzer-core.UndefinedBinaryOperatorResult and 47 other checks the tool runs; use `// NOLINTNEXTLINE(<check>): <reason>` on the line above the finding.",
+        "Fw/Types/snprintf_format.cpp:38: [medium] cpp/fprime/suppression-format: NOLINT is not an accepted suppression for clang-analyzer-core.UndefinedBinaryOperatorResult and 48 other checks the tool runs; use `// NOLINTNEXTLINE(<check>): <reason>` on the line above the finding.",
         "Fw/Types/LinearBufferTemplate.hpp:30: [medium] cpp/fprime/uninitialized-member: Constructor of LinearBufferTemplate does not initialize member m_bufferData.",
         "Fw/Types/LinearBufferTemplate.hpp:32: [medium] cpp/fprime/uninitialized-member: Constructor of LinearBufferTemplate does not initialize member m_bufferData.",
         "Fw/Types/Optional.hpp:58: [medium] cpp/fprime/uninitialized-member: Constructor of Optional does not initialize member m_engaged.",
@@ -271,7 +273,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 7 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 6 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 7 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 6 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -280,7 +282,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 4 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -289,7 +291,7 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: 7 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51171113239)]",
+      "detail": "CI: 7 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
       "status": "pass"
     },
     {
@@ -298,14 +300,14 @@
       "category": "unit-testing",
       "module": "Fw/Types",
       "failures": [],
-      "detail": "CI: line coverage 93.12% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51171027573)]",
+      "detail": "CI: line coverage 93.12% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 33,
-      "NO": 17,
+      "YES": 32,
+      "NO": 18,
       "N/A": 11,
       "REVIEW": 11,
       "UNCHECKED": 1
@@ -746,7 +748,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }
