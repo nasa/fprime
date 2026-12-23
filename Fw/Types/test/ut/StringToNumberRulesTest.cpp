@@ -414,6 +414,35 @@ TEST(StringToNumberRules, Limits) {
 #undef X
 }
 
+// A negative number is below the range of every unsigned type
+template <typename T>
+void checkNegativeUnsigned() {
+    // The last two wrap to 1 and overflow in strtoull
+    const char* const texts[] = {"-1", " \t-1", "-0x1", "-18446744073709551615", "-99999999999999999999"};
+    for (const char* const text : texts) {
+        T output = 5;
+        char* next = nullptr;
+        EXPECT_EQ(Fw::StringUtils::INVALID_RANGE,
+                  Fw::StringUtils::string_to_number(text, strlen(text) + 1, output, &next))
+            << "text '" << text << "'";
+        EXPECT_EQ(std::numeric_limits<T>::min(), output) << "text '" << text << "'";
+        EXPECT_EQ(text + strlen(text), next) << "text '" << text << "'";
+    }
+    // Negative zero is zero, and a sign after the number is not part of it
+    T output = 5;
+    EXPECT_EQ(Fw::StringUtils::SUCCESSFUL_CONVERSION, Fw::StringUtils::string_to_number("-0", 3, output, nullptr));
+    EXPECT_EQ(0U, output);
+    EXPECT_EQ(Fw::StringUtils::SUCCESSFUL_CONVERSION, Fw::StringUtils::string_to_number("12-3", 5, output, nullptr));
+    EXPECT_EQ(12U, output);
+}
+
+TEST(StringToNumberRules, NegativeUnsigned) {
+    checkNegativeUnsigned<U8>();
+    checkNegativeUnsigned<U16>();
+    checkNegativeUnsigned<U32>();
+    checkNegativeUnsigned<U64>();
+}
+
 // Each input error keeps its own status and clears the next pointer (nasa/fprime#6501)
 template <typename T>
 void checkInputErrorStatuses() {
