@@ -1525,7 +1525,7 @@ void DpCatalogTester::test_FileEventsThrottled() {
     Fw::FileNameString dir("./DpTest_FileEventsThrottled");
     Fw::FileNameString stateFile("");
     this->makeDpDir(dir.toChar());
-    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 3 <= DP_MAX_FILES, "test needs throttle + 3 catalog slots");
+    static_assert(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE + 4 <= DP_MAX_FILES, "test needs throttle + 4 catalog slots");
     const FwSizeType throttle = static_cast<FwSizeType>(Svc::DpCatalogCfg::FILE_EVENT_THROTTLE);
     const FwDpIdType numBuilt = static_cast<FwDpIdType>(throttle + 3);
     for (FwDpIdType id = 1; id <= numBuilt; id++) {
@@ -1542,7 +1542,25 @@ void DpCatalogTester::test_FileEventsThrottled() {
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), static_cast<FwSizeType>(numBuilt));
     ASSERT_EQ(this->component.m_pendingFiles, static_cast<U32>(numBuilt));
 
-    for (FwDpIdType id = 1; id <= numBuilt; id++) {
+    // CLEAR_EVENT_THROTTLE lets a runtime insert in the same period be reported (time does not move here)
+    const FwDpIdType addedId = numBuilt + 1;
+    this->delDp(addedId, Fw::Time(2000 + addedId, 0), dir.toChar());
+    this->clearHistory();
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 11);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_CLEAR_EVENT_THROTTLE, 11, Fw::CmdResponse::OK);
+    Fw::String added =
+        this->genDP(addedId, 10, Fw::Time(2000 + addedId, 0), 16, Fw::DpState::UNTRANSMITTED, false, dir.toChar());
+    ASSERT_STRNE(added.toChar(), "");
+    this->invoke_to_addToCat(0, added, 10, 0);
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProcessingFile_SIZE(1);
+    ASSERT_EVENTS_ProcessingFile(0, added.toChar());
+    ASSERT_EVENTS_DpFileAdded_SIZE(1);
+    ASSERT_EVENTS_DpFileAdded(0, added.toChar());
+
+    for (FwDpIdType id = 1; id <= addedId; id++) {
         this->delDp(id, Fw::Time(2000 + id, 0), dir.toChar());
     }
     this->component.shutdown();
