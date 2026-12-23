@@ -135,6 +135,8 @@ Pull-request review is performed by the multi-agent flow entered through
 `review-orchestrator`. Development work (components,
 topologies, build system) is entered through
 `fprime-development`, which sequences the skills above. A
+suspected defect is proven or dismissed before it is reported through
+`defect-reproduction`. A
 requirements set is reviewed before design through
 `requirements-review`, an FPP design and a test design
 through the reviewers named in
