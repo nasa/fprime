@@ -184,6 +184,55 @@ TEST(Ephemeral, TestEphemeralPorts) {
     receiver.close(recv_fd);
 }
 
+// Replies to the first sender, closes, reopens and replies again. A null send_address skips configureSend.
+void test_reopen_reply_to_sender(const char* const send_address) {
+    const U8 request[] = {0xDE, 0xAD, 0xBE, 0xEF};
+    const U8 reply[] = {0xC0, 0xFF, 0xEE};
+    Drv::UdpSocket responder;
+    Drv::SocketDescriptor responder_fd;
+    ASSERT_EQ(responder.configureRecv("127.0.0.1", 0), Drv::SOCK_SUCCESS);
+    if (send_address != nullptr) {
+        ASSERT_EQ(responder.configureSend(send_address, 0, 0, 100), Drv::SOCK_SUCCESS);
+    }
+    ASSERT_EQ(responder.open(responder_fd), Drv::SOCK_SUCCESS);
+    Drv::Test::force_recv_timeout(responder_fd.fd, responder);
+
+    Drv::UdpSocket peer;
+    Drv::SocketDescriptor peer_fd;
+    ASSERT_EQ(peer.configureSend("127.0.0.1", responder.getRecvPort(), 0, 100), Drv::SOCK_SUCCESS);
+    ASSERT_EQ(peer.configureRecv("127.0.0.1", 0), Drv::SOCK_SUCCESS);
+    ASSERT_EQ(peer.open(peer_fd), Drv::SOCK_SUCCESS);
+    Drv::Test::force_recv_timeout(peer_fd.fd, peer);
+
+    // The responder learns where to reply from the first datagram
+    U8 received[sizeof(request)] = {};
+    FwSizeType size = sizeof(received);
+    ASSERT_EQ(peer.send(peer_fd, request, sizeof(request)), Drv::SOCK_SUCCESS);
+    ASSERT_EQ(responder.recv(responder_fd, received, size), Drv::SOCK_SUCCESS);
+
+    responder.close(responder_fd);
+    ASSERT_EQ(responder.open(responder_fd), Drv::SOCK_SUCCESS) << "Could not reopen after learning the sender";
+
+    // Replies still go to that sender
+    EXPECT_EQ(responder.send(responder_fd, reply, sizeof(reply)), Drv::SOCK_SUCCESS);
+    size = sizeof(received);
+    EXPECT_EQ(peer.recv(peer_fd, received, size), Drv::SOCK_SUCCESS) << "The reply did not reach the sender";
+    EXPECT_EQ(size, sizeof(reply));
+    EXPECT_EQ(::memcmp(received, reply, sizeof(reply)), 0);
+
+    peer.close(peer_fd);
+    responder.close(responder_fd);
+}
+
+TEST(Ephemeral, TestReopenReplyToSenderReceiveOnly) {
+    test_reopen_reply_to_sender(nullptr);
+}
+
+TEST(Ephemeral, TestReopenReplyToSenderOtherSendAddress) {
+    // The sender is at 127.0.0.1, not at the address given to configureSend
+    test_reopen_reply_to_sender("127.0.0.2");
+}
+
 // Fails every send with the given errno; the zero-length datagram path classifies errors on its own
 class UdpSendTimeoutSocket final : public Drv::UdpSocket {
   public:

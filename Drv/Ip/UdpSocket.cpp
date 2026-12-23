@@ -223,9 +223,10 @@ FwSignedSizeType UdpSocket::recvProtocol(const SocketDescriptor& socketDescripto
                    reinterpret_cast<struct sockaddr*>(&sender_addr), &sender_addr_len));
     // If we have not configured a send port, set it to the source of the last received packet
     if (received >= 0 && this->m_addr_send.sin_port == 0) {
+        // m_port keeps the configured value of 0: openProtocol pairs a nonzero m_port with the configured address
         this->m_addr_send = sender_addr;
-        this->m_port = ntohs(sender_addr.sin_port);
-        Fw::Logger::log("Configured send port to %hu as specified by the last received packet.\n", this->m_port);
+        Fw::Logger::log("Configured send port to %hu as specified by the last received packet.\n",
+                        ntohs(sender_addr.sin_port));
     }
     return received;
 }
