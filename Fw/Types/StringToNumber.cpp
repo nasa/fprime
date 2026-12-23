@@ -1,6 +1,7 @@
 #include <Fw/Types/StringUtils.hpp>
 #include <cerrno>
 #include <cstdlib>
+#include <cstring>
 
 Fw::StringUtils::StringToNumberStatus string_to_helper_input_check(const CHAR* input, FwSizeType buffer_size, U8 base) {
     Fw::StringUtils::StringToNumberStatus status = Fw::StringUtils::StringToNumberStatus::SUCCESSFUL_CONVERSION;
@@ -67,6 +68,12 @@ Fw::StringUtils::StringToNumberStatus string_to_number_as_template(const CHAR* i
     Fw::StringUtils::StringToNumberStatus status = string_to_helper_input_check(input, buffer_size, base);
     if (status == Fw::StringUtils::SUCCESSFUL_CONVERSION) {
         Tinternal output_api = F(input, &output_next, base);
+        // strtoull accepts a minus sign and wraps the value; a sign can only be within the converted text
+        const bool negative = ::memchr(input, '-', static_cast<size_t>(output_next - input)) != nullptr;
+        if (!std::numeric_limits<T>::is_signed && negative && (output_api != 0)) {
+            status = Fw::StringUtils::StringToNumberStatus::INVALID_RANGE;
+            output_api = std::numeric_limits<T>::min();
+        }
         if (output_api > std::numeric_limits<T>::max()) {
             status = Fw::StringUtils::StringToNumberStatus::INVALID_RANGE;
             output_api = std::numeric_limits<T>::max();
