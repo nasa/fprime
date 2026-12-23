@@ -520,6 +520,26 @@ void TestState::testRoutingPorts() {
     }
 }
 
+void TestState::checkWriteWithUnconnectedPort(Fw::DpCfg::ProcType::SerialType selected,
+                                              Fw::DpCfg::ProcType::SerialType invoked) {
+    this->clearHistory();
+    this->abstractState.m_procTypes = 0;
+    Fw::Buffer buffer = this->abstractState.getDpBufferWithProc(0x03);
+    this->invoke_to_bufferSendIn(0, buffer);
+    this->doDispatch();
+
+    ASSERT_from_procBufferSendOut_SIZE(invoked == 0 ? 0 : 1);
+    ASSERT_EQ(this->abstractState.m_procTypes, invoked);
+    ASSERT_EVENTS_FileWritten_SIZE(1);
+    ASSERT_from_deallocBufferSendOut_SIZE(1);
+    ASSERT_from_deallocBufferSendOut(0, buffer);
+    ASSERT_EQ(DpWriterTestFile::data.pointer, buffer.getSize());
+    Fw::DpContainer container;
+    container.setBuffer(buffer);
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(container.getProcTypes(), selected);
+}
+
 namespace BufferSendIn {
 
 // ----------------------------------------------------------------------
@@ -580,6 +600,20 @@ void Tester::OKProcShrink() {
 
 void Tester::RoutingPorts() {
     this->testState.testRoutingPorts();
+    this->testState.printEvents();
+}
+
+void Tester::UnconnectedProcPorts() {
+    // The header selects ports 0 and 1. Only port 1 is connected.
+    this->testState.disconnectProcPort(0);
+    this->testState.checkWriteWithUnconnectedPort(0x03, 0x02);
+
+    // The override selects only the unconnected port.
+    this->testState.setNextProcOverrideMask(0x01);
+    this->testState.action__ProcOverride__MaskOK();
+    this->testState.setNextProcOverrideState(Fw::Enabled::ENABLED);
+    this->testState.action__ProcOverride__State();
+    this->testState.checkWriteWithUnconnectedPort(0x01, 0x00);
     this->testState.printEvents();
 }
 

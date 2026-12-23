@@ -6,6 +6,7 @@
 
 #include "DpWriterTester.hpp"
 #include <cstring>
+#include <new>
 namespace Svc {
 
 //! One instance serves all testers: several exist at once (see Rules/Testers.cpp) and only one interceptor may be
@@ -153,6 +154,13 @@ void DpWriterTester::checkTelemetry() {
 
 void DpWriterTester::doDispatch() {
     this->component.doDispatch();
+}
+
+void DpWriterTester::disconnectProcPort(FwIndexType portNum) {
+    Fw::OutputBufferSendPort& port = this->component.m_procBufferSendOut_OutputPort[portNum];
+    port.~OutputBufferSendPort();
+    new (&port) Fw::OutputBufferSendPort();
+    port.init();
 }
 
 FwIndexType DpWriterTester::getBufferTooSmallForDataThrottleCount() {

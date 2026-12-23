@@ -225,7 +225,7 @@ void DpWriter::performProcessing(Fw::DpContainer& container) {
     // Do the processing
     bool did_process = false;
     for (FwIndexType portNum = 0; portNum < NUM_PROCBUFFERSENDOUT_OUTPUT_PORTS; ++portNum) {
-        if ((procTypes & (1U << portNum)) != 0) {
+        if (((procTypes & (1U << portNum)) != 0) && this->isConnected_procBufferSendOut_OutputPort(portNum)) {
             this->procBufferSendOut_out(portNum, buffer);
             did_process = true;
         }

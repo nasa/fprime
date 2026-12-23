@@ -58,6 +58,10 @@ class TestState : public DpWriterTester {
     //! Test that all fused routing ports preserve the input port index
     void testRoutingPorts();
 
+    //! Check the selected and invoked processing masks when port 0 is unconnected
+    void checkWriteWithUnconnectedPort(Fw::DpCfg::ProcType::SerialType selected,
+                                       Fw::DpCfg::ProcType::SerialType invoked);
+
   public:
     // ----------------------------------------------------------------------
     // Test steering

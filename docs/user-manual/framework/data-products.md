@@ -483,21 +483,22 @@ types. `SET_PROC_OVERRIDE_STATE` enables or disables it; `ADD_PROC_OVERRIDE` and
 `REMOVE_PROC_OVERRIDE` edit one `Fw.DpCfg.ProcType` value in the mask, and
 `SET_PROC_OVERRIDE_MASK` sets the raw mask. While the override is `ENABLED`, the mask
 replaces the processing types requested in each container header for every data product
-it writes: a set bit forces that processing on, a clear bit forces it off, and a zero mask
-shuts all processing off. `DISABLED` restores header-controlled processing (the mask is
+it writes. Each set bit selects a processing type. A zero mask disables all
+processing. `DISABLED` restores header-controlled processing (the mask is
 kept, so it can be edited before enabling). This lets an operator turn on compression for
 a whole deployment, or shut processing off, without every producing component supporting
 a per-container setting. A mask selecting a processing type with no configured processing
-port is rejected with a `ProcOverrideInvalid` warning; whether a configured port is
-connected is not checked (see [nasa/fprime#6346](https://github.com/nasa/fprime/issues/6346)).
-`DpWriter` records the mask it applied in the `ProcTypes`
-field of the written container header, so ground tools show the override mask rather
-than the types the producer requested. The override is
-volatile (it is cleared by a reset) and forced processing runs on the `DpWriter`
-thread for every product, so it lowers write throughput for all producers. Because the
-mask is `0x00` after every reset, send the mask command(s) before
-`SET_PROC_OVERRIDE_STATE ENABLED`; enabling alone re-applies an empty mask and shuts all
-processing off for every product until the mask is re-sent. See the
+port is rejected with a `ProcOverrideInvalid` warning.
+
+The `ProcTypes` field in the written header records the selected processing types.
+If a selected port is unconnected, `DpWriter` skips it without an event or telemetry
+change and continues writing the product. The port's bit stays set, so a set bit
+alone cannot confirm that processing ran.
+
+Processing runs on the `DpWriter` thread and can reduce write throughput for
+all producers. A reset disables the override and clears the mask to `0x00`.
+Set the mask before sending `SET_PROC_OVERRIDE_STATE ENABLED`. Enabling the
+override with an empty mask disables processing for every product. See the
 [`Svc::DpWriter` SDD](../../../Svc/DpWriter/docs/sdd.md).
 
 **Processing data products:**

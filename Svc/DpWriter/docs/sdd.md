@@ -16,7 +16,7 @@ before reaching `DpWriter`.
 
 1. For each buffer _B_ received in step 1:
 
-   1. Perform any selected processing, such as data compression, on _B_.
+   1. Send _B_ to each selected, connected processing port for operations such as data compression.
 
    1. Write _B_ to disk.
 
@@ -31,7 +31,7 @@ Requirement | Description | Rationale | Verification Method
 ----------- | ----------- | ----------| -------------------
 SVC-DPWRITER-001 | `Svc::DpWriter` shall provide an array of ports for receiving `Fw::Buffer` objects pointing to filled data product containers. | The purpose of `DpWriter` is to write the data products to disk. The array permits the fusion of multiple logical writer components with separate routing paths into a single component. This fusion increases resource efficiency (it requires fewer component instances and threads), but it restricts concurrency by forcing sequential execution of all routing paths on the same thread. The component allows developers to manage this tradeoff. | Unit Test
 SVC-DPWRITER-002 | `Svc::DpWriter` shall provide an array of ports for sending `Fw::Buffer` objects for processing. | This requirement supports downstream processing of the data in the buffer. | Unit Test
-SVC-DPWRITER-003 | On receiving a data product container _C_, `Svc::DpWriter` shall use the processing type field of the header of _C_, as modified by the processing override (SVC-DPWRITER-009), to select zero or more processing ports to invoke, in port order. | The processing type field is a bit mask. A one in bit `2^n` in the bit mask selects port index `n`. | Unit Test
+SVC-DPWRITER-003 | On receiving a data product container _C_, `Svc::DpWriter` shall use the processing type field of the header of _C_, as modified by the processing override (SVC-DPWRITER-009), to select zero or more processing ports. It shall invoke only the selected ports that are connected, in port order. | The processing type field is a bit mask. A set bit at index `n` selects port `n`. | Unit Test
 SVC-DPWRITER-004 | On receiving an `Fw::Buffer` _B_, and after performing any selected processing on _B_, `Svc::DpWriter` shall write _B_ to disk. | The purpose of `DpWriter` is to write data products to the disk. | Unit Test
 SVC-DPWRITER-005 | `Svc::DpWriter` shall provide an array of ports for notifying other components that data products have been written. A notification shall use the same routing port index as the corresponding input buffer. | The notification output allows `Svc::DpCatalog` or a similar component to update a data product catalog in real time. It is possible to notify a single instance of `Svc::DpCatalog` of all outputs, by connecting all the output ports of `Svc::DpWriter` to that component. It is also possible to notify different components via the different output ports. The array preserves symmetry across the port behaviors of this component (input, buffer return, and notification). | Unit Test
 SVC-DPWRITER-006 | `Svc::DpWriter` shall provide telemetry that reports the number of buffers received, the number of data products written, the number of bytes written, the number of failed writes, and the number of errors. | This requirement establishes the telemetry interface for the component. | Unit test
@@ -39,7 +39,7 @@ SVC-DPWRITER-007 | On receiving an `Fw::Buffer` _B_, and after performing any se
 SVC-DPWRITER-008 | `Svc::DpWriter` shall return each valid received buffer on the `deallocBufferSendOut` port whose index matches the `bufferSendIn` port that received it. | Matching send and return paths allows a `DpWriter` instance to route buffers back toward the correct allocator. | Unit Test
 SVC-DPWRITER-009 | `Svc::DpWriter` shall provide commands that enable or disable a processing override and that set its bit mask of processing types, by adding one `Fw::DpCfg::ProcType` value, removing one, or setting the mask directly. While the override is `ENABLED`, the processing types in the mask, and only those, shall be selected for every received container in place of the types requested in its header. While it is `DISABLED`, the processing types requested in the header of each container shall be selected. | Processing such as compression is safe to apply to any data product, and operators need to turn it on or off for a whole deployment without every producing component supporting a per-container setting. The state says whether the override is in effect; the mask says which processing is selected while it is, so a set bit forces a type on and a clear bit forces it off. Add/remove commands edit one named type at a time for routine operations; the raw mask command sets the whole mask in one step. | Unit Test
 SVC-DPWRITER-010 | `Svc::DpWriter` shall reject, with a validation error and a warning event, a processing override mask that selects a processing type with no configured processing port, leaving the mask unchanged. | A bit above the configured number of processing ports can never select a port, so the command is a ground error. Whether a configured port is connected is a topology property and is not checked here (see [nasa/fprime#6346](https://github.com/nasa/fprime/issues/6346)). | Unit Test
-SVC-DPWRITER-011 | `Svc::DpWriter` shall record in the header of each written data product the effective processing types (the override mask while the override is `ENABLED`, otherwise the processing types requested in the header, unchanged) and shall report the current processing override state and mask in telemetry. | The data product file records which processing ports the product was sent to, and operators can confirm the override in effect. A processor that declines to process (for example `Svc::DpCompressProc` with `ENABLE = DISABLED`) leaves its bit set. | Unit Test
+SVC-DPWRITER-011 | `Svc::DpWriter` shall record in the header of each written data product the effective processing types (the override mask while the override is `ENABLED`, otherwise the processing types requested in the header, unchanged) and shall report the current processing override state and mask in telemetry. | The header records which processing types were selected. A bit stays set even if the port is unconnected or the processor declines to process the product (for example, `Svc::DpCompressProc` with `ENABLE = DISABLED`). | Unit Test
 
 ### 2.1. External References
 
@@ -177,9 +177,12 @@ It does the following:
       `m_procOverrideMask`; otherwise `M` is `R`.
 
    1. Visit the port numbers of `procBufferSendOut` in order.
-      For each port number `P`, if `P` is set in `M`, then invoke
+      For each port number `P`, if bit `P` is set in `M` and the port is connected, invoke
       `procBufferSendOut` at port number `P`, passing in `B`.
-      This step updates the memory pointed to by `B` in place.
+      A connected processor can update `B` in place.
+      If a selected port is unconnected, skip it and continue to the next port.
+      The skip emits no event and causes no telemetry change. The port's bit
+      stays set in the written header even though the processor did not run.
 
    1. If any port was invoked, re-parse the container header pointed to
       by `B`.
@@ -252,19 +255,18 @@ Given a requested mask `M`:
    `OK`. The new mask applies to every container received afterwards.
 
 While the state is `ENABLED`, the mask replaces the processing types requested
-in the header of every container: a set bit forces that processing type on and
-a clear bit forces it off, so `ENABLED` with a mask of `0x00` shuts all
-processing off. `DISABLED` restores header-controlled processing; the mask is
-retained and reported in telemetry but not applied, so it can be edited before
-the override is enabled. The override is held in volatile component state: it
-is `DISABLED`/`0x00` at startup and must be commanded again after a reset.
-While `ENABLED`, every received container is routed through the selected
-processing ports on the `DpWriter` thread before it is written, which lowers
-the write throughput for all producers; a processor that declines to process
-(for example `Svc::DpCompressProc` with `ENABLE = DISABLED`) leaves the
-forced bit set in the header of an unprocessed product. Selecting a processing
-type whose port is configured but not connected in the topology is not
-rejected (see [nasa/fprime#6346](https://github.com/nasa/fprime/issues/6346)).
+in the header of every container. Each set bit selects a processing type.
+A mask of `0x00` disables all processing. Setting the state to `DISABLED`
+restores header-controlled processing. The component retains the override
+mask and reports it in telemetry, so operators can edit it before enabling
+the override. A reset disables the override and clears the mask to `0x00`.
+
+With the override enabled, `DpWriter` invokes selected, connected ports
+on its own thread before writing each container. This can reduce write
+throughput for all producers. The mask command accepts a configured port
+even when it is unconnected. `DpWriter` skips that port during processing
+and leaves its bit set in the written header. A processor that declines to
+process a product also leaves its bit set.
 
 <a name="file_format"></a>
 ### 3.7. File Format
