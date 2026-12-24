@@ -4,6 +4,8 @@ Directory: ../../TestDeploymentsProject
 ------------------------------------------------------------------------------
 File                                       Lines    Exec  Cover   Missing
 ------------------------------------------------------------------------------
+/home/runner/work/fprime/fprime/Utils/Hash/Crc16/Crc16.cpp
+                                               6       6   100%
 /home/runner/work/fprime/fprime/Utils/Hash/Crc32/Crc32.cpp
                                               18      18   100%
 /home/runner/work/fprime/fprime/Utils/Hash/Crc32/HashImpl.cpp
@@ -12,8 +14,6 @@ File                                       Lines    Exec  Cover   Missing
                                               33      14    42%   19-22,26,36,41-42,45-46,49-56,58
 /home/runner/work/fprime/fprime/Utils/Hash/HashCommon.cpp
                                                6       0     0%   5-6,9-10,13,16
-/home/runner/work/fprime/fprime/Utils/Hash/libcrc/lib_crc.c
-                                              76      17    22%   169,173-174,176-177,179-180,182,198,202,204,206,209,211,227,231,233,235-236,238,254,258,260,262-263,265,310,315,317-318,320,322-323,325,328,331,333,346,351,353-354,356,358-359,361,364,367,369,382,387,389-390,392,394-395,397,400,403,405
 ------------------------------------------------------------------------------
-TOTAL                                        166      74    44%
+TOTAL                                         96      63    65%
 ------------------------------------------------------------------------------

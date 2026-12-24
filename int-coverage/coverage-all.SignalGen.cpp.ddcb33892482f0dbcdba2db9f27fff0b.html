@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-22 21:19:01</td>
+      <td>2026-12-24 09:18:45</td>
     </tr>
   </table>
 </div>
@@ -78,7 +78,7 @@
     <tr><td><a href="#l259">Ref::SignalGen::cleanupAndSendDp() (line 259)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l271">Ref::SignalGen::dpRecv_DataContainer_handler(Ref::SignalGenComponentBase::DpContainer&amp;, Fw::Success::T) (line 271)</a></td><td>not called</td><td>0.0%</td></tr>
     <tr><td><a href="#l53">Ref::SignalGen::generateSample(unsigned int) (line 53)</a></td><td>called 1 time</td><td>45.0%</td></tr>
-    <tr><td><a href="#l101">Ref::SignalGen::schedIn_handler(short, unsigned int) (line 101)</a></td><td>called 1005 times</td><td>51.0%</td></tr>
+    <tr><td><a href="#l101">Ref::SignalGen::schedIn_handler(short, unsigned int) (line 101)</a></td><td>called 1018 times</td><td>51.0%</td></tr>
     <tr><td><a href="#l47">Ref::SignalGen::~SignalGen() (line 47)</a></td><td>called 5 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -847,7 +847,7 @@
       <td class="lineno"><a id="l101" href="#l101">101</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1005</td>
+      <td class="linecount coveredLine">1018</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">SignalGen</span><span class="o">::</span><span class="n">schedIn_handler</span><span class="p">(</span><span class="n">FwIndexType</span><span class="w"> </span><span class="n">portNum</span><span class="p">,</span><span class="w"> </span><span class="cm">/*!&lt; The port number*/</span></td>
     </tr>
     <tr class="source-line">
@@ -868,7 +868,7 @@
       <td class="lineno"><a id="l104" href="#l104">104</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1005</td>
+      <td class="linecount coveredLine">1018</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">F32</span><span class="w"> </span><span class="n">value</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">0.0f</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -891,11 +891,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 1004 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 1019 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1005</td>
+      <td class="linecount coveredLine">1018</td>
       <td class="src coveredLine"><span class="w">    </span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">doDispatch</span><span class="p">();</span></td>
     </tr>
     <tr class="source-line">
@@ -918,19 +918,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 1003 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 1018 times.</div>
             <div class="takenBranch">&check; Branch 1 taken 1 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">1004</td>
+      <td class="linecount coveredLine">1019</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="k">not</span><span class="w"> </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">running</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l111" href="#l111">111</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">1003</td>
+      <td class="linecount coveredLine">1018</td>
       <td class="src coveredLine"><span class="w">        </span><span class="k">return</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
