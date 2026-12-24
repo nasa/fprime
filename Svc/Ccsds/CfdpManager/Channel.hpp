@@ -412,6 +412,14 @@ class Channel {
     inline void insertAfterInQueue(QueueId::T queueidx, CListNode* start, CListNode* after);
 
     /**
+     * @brief Insert a node at the front of a channel queue
+     *
+     * @param queueidx  Queue index
+     * @param node      Node to insert
+     */
+    inline void insertFrontInQueue(QueueId::T queueidx, CListNode* node);
+
+    /**
      * @brief Insert a node at the back of a channel queue
      *
      * @param queueidx  Queue index
@@ -541,6 +549,10 @@ inline void Channel::removeFromQueue(QueueId::T queueidx, CListNode* node) {
 
 inline void Channel::insertAfterInQueue(QueueId::T queueidx, CListNode* start, CListNode* after) {
     CfdpCListInsertAfter(&m_qs[queueidx], start, after);
+}
+
+inline void Channel::insertFrontInQueue(QueueId::T queueidx, CListNode* node) {
+    CfdpCListInsertFront(&m_qs[queueidx], node);
 }
 
 inline void Channel::insertBackInQueue(QueueId::T queueidx, CListNode* node) {

@@ -1217,6 +1217,13 @@ TEST(Coverage, PrioritySearchCallback) {
     tester.testPrioritySearchCallback();
 }
 
+TEST(Coverage, InsertSortPrioLowestNumberFront) {
+    COMMENT("Channel::insertSortPrio queues lowest numeric priority (highest urgency) at front");
+    REQUIREMENT("CFDP-001");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testInsertSortPrioLowestNumberFront();
+}
+
 namespace Svc {
 namespace Ccsds {
 namespace Cfdp {
