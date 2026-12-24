@@ -500,6 +500,10 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test ResetCounters command for all channels
     void testResetCountersAllChannels();
 
+    //! ResetCounters must clear the cumulative counters but keep the queue depths and the
+    //! active operation counters, which describe the queues and operations that exist now
+    void testResetCountersPreservesQueueDepths();
+
   public:
     // ----------------------------------------------------------------------
     // Parameter Tests

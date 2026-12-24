@@ -520,17 +520,50 @@ void CfdpManager ::AbandonTransaction_cmdHandler(FwOpcodeType opCode,
     this->cmdResponse_out(opCode, cmdSeq, rspStatus);
 }
 
+// Reset only the cumulative counters of a channel's telemetry. The queue depths and the
+// active operation counters are not cumulative: they describe the queues and operations that
+// exist now and are maintained incrementally by dequeueTransaction and moveTransaction, so
+// they are left untouched (nasa/fprime#6642).
+static void resetChannelCounters(Cfdp::ChannelTelemetry& tlm) {
+    tlm.set_recvErrors(0);
+    tlm.set_recvDropped(0);
+    tlm.set_recvSpurious(0);
+    tlm.set_recvFileDataBytes(0);
+    tlm.set_recvNakSegmentRequests(0);
+    tlm.set_recvPdu(0);
+    tlm.set_recvEofCanceled(0);
+
+    tlm.set_sentNakSegmentRequests(0);
+    tlm.set_sentFileDataBytes(0);
+    tlm.set_sentPdu(0);
+    tlm.set_sentEofCanceled(0);
+
+    tlm.set_faultAckLimit(0);
+    tlm.set_faultNakLimit(0);
+    tlm.set_faultInactivityTimer(0);
+    tlm.set_faultCrcMismatch(0);
+    tlm.set_faultFileSizeMismatch(0);
+    tlm.set_faultFileOpen(0);
+    tlm.set_faultFileRead(0);
+    tlm.set_faultFileWrite(0);
+    tlm.set_faultFileSeek(0);
+    tlm.set_faultFileRename(0);
+    tlm.set_faultDirectoryRead(0);
+    tlm.set_faultRxEofError(0);
+    tlm.set_faultTxEofError(0);
+}
+
 void CfdpManager ::ResetCounters_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, U8 channelId) {
     // 0xFF means reset all channels
     if (channelId == 0xFF) {
         for (U8 i = 0; i < Cfdp::NumChannels; i++) {
-            this->m_channelTelemetry[i] = Cfdp::ChannelTelemetry();
+            resetChannelCounters(this->m_channelTelemetry[i]);
         }
         this->log_ACTIVITY_HI_ResetCounters(0xFF);
     }
     // Otherwise reset specific channel
     else if (channelId < Cfdp::NumChannels) {
-        this->m_channelTelemetry[channelId] = Cfdp::ChannelTelemetry();
+        resetChannelCounters(this->m_channelTelemetry[channelId]);
         this->log_ACTIVITY_HI_ResetCounters(channelId);
     } else {
         // Invalid channel ID
