@@ -802,6 +802,7 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void testTxInvalidSegmentRequestsEvent();
     void testTxInactivityTimeoutEvent();
     void testTxAckLimitReachedEvent();
+    void testTxPostEofAckNaksDoNotHitAckLimit();
     void testMaxTxTransactionsReachedEvent();
 
     // File Management Events

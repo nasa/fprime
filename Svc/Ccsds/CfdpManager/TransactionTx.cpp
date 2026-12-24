@@ -144,6 +144,11 @@ void Transaction::sAckTimerTick() {
     if (this->m_ack_timer.getStatus() == Timer::Status::RUNNING) {
         this->m_ack_timer.run();
     } else if (this->m_state_data.send.sub_state == TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC) {
+        if (this->m_flags.tx.eof_ack_recv || this->m_flags.tx.fin_recv) {
+            this->m_flags.com.ack_timer_armed = false;
+            return;
+        }
+
         // Check limit and handle if needed
         ack_limit = this->m_cfdpManager->getAckLimitParam(this->m_chan_num);
         if (this->m_state_data.send.s2.acknak_count >= ack_limit) {
@@ -756,7 +761,9 @@ void Transaction::s2Nak(const Fw::Buffer& buffer) {
 }
 
 void Transaction::s2NakArm(const Fw::Buffer& buffer) {
-    this->m_engine->armAckTimer(this);
+    if (!this->m_flags.tx.eof_ack_recv && !this->m_flags.tx.fin_recv) {
+        this->m_engine->armAckTimer(this);
+    }
     this->s2Nak(buffer);
 }
 

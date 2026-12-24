@@ -2176,6 +2176,79 @@ void CfdpManagerTester::testTxAckLimitReachedEvent() {
     );
 }
 
+void CfdpManagerTester::testTxPostEofAckNaksDoNotHitAckLimit() {
+    U8 channelId = 0;
+    const char* srcFile = "test/ut/output/tx_post_eof_ack_nak.bin";
+    const char* dstFile = "/ground/tx_post_eof_ack_nak.bin";
+    Cfdp::FileSize fileSize = 500;
+    Cfdp::TransactionSeq transactionSeq = 3101;
+    U32 localEid = this->component.getLocalEidParam();
+    U8 ack_limit = this->component.getAckLimitParam(channelId);
+    U32 ack_timer = this->component.getAckTimerParam(channelId);
+
+    this->clearHistory();
+
+    Transaction* txn = setupTestTransaction(TxnState::TXN_STATE_S2, channelId, srcFile, dstFile, fileSize,
+                                            transactionSeq, TEST_GROUND_EID);
+    ASSERT_NE(txn, nullptr);
+    txn->m_history->src_eid = localEid;
+    txn->m_history->peer_eid = TEST_GROUND_EID;
+    txn->m_engine = this->component.m_engine;
+    Channel* chan = this->component.m_engine->m_channels[channelId];
+    ASSERT_NE(chan, nullptr);
+    txn->m_chunks = chan->findUnusedChunks(Direction::DIRECTION_TX);
+    ASSERT_NE(txn->m_chunks, nullptr);
+    txn->m_state_data.send.sub_state = TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC;
+    txn->m_flags.com.ack_timer_armed = true;
+    txn->m_ack_timer.setTimer(1);
+
+    // Deliver ACK(EOF) so no EOF response is pending.
+    this->sendAckPdu(channelId, localEid, TEST_GROUND_EID, transactionSeq,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+    this->component.doDispatch();
+    ASSERT_TRUE(txn->m_flags.tx.eof_ack_recv);
+    ASSERT_FALSE(txn->m_flags.com.ack_timer_armed);
+    ASSERT_EQ(0U, txn->m_state_data.send.s2.acknak_count);
+
+    this->clearEvents();
+
+    // Repeated NAK rounds past ack_limit must not arm ack_timer or abandon the send.
+    Cfdp::SegmentRequest seg = {0, 100};
+    for (U32 round = 0; round < static_cast<U32>(ack_limit) + 2U; ++round) {
+        this->sendNakPdu(channelId, localEid, TEST_GROUND_EID, transactionSeq, 0, fileSize, 1, &seg);
+        this->component.doDispatch();
+        EXPECT_FALSE(txn->m_flags.com.ack_timer_armed) << "round " << round;
+
+        for (U32 tick = 0; tick < ack_timer + 2U; ++tick) {
+            txn->sAckTimerTick();
+        }
+        EXPECT_EQ(0U, txn->m_state_data.send.s2.acknak_count) << "round " << round;
+        EXPECT_EQ(TxnState::TXN_STATE_S2, txn->m_state) << "round " << round;
+    }
+    ASSERT_EVENTS_TxAckLimitReached_SIZE(0);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+
+    // Defensive check: an already-armed timer after EOF-ACK disarms without counting or failing.
+    txn->m_flags.com.ack_timer_armed = true;
+    txn->m_state_data.send.s2.acknak_count = ack_limit;
+    txn->m_ack_timer.setTimer(1);
+    txn->sAckTimerTick();
+    txn->sAckTimerTick();
+    EXPECT_FALSE(txn->m_flags.com.ack_timer_armed);
+    EXPECT_EQ(ack_limit, txn->m_state_data.send.s2.acknak_count);
+    EXPECT_EQ(TxnState::TXN_STATE_S2, txn->m_state);
+    ASSERT_EVENTS_TxAckLimitReached_SIZE(0);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+
+    // FIN still closes the transaction cleanly.
+    this->sendFinPdu(channelId, localEid, TEST_GROUND_EID, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                     Cfdp::FinDeliveryCode::FIN_DELIVERY_CODE_COMPLETE, Cfdp::FinFileStatus::FIN_FILE_STATUS_RETAINED);
+    this->component.doDispatch();
+    EXPECT_TRUE(txn->m_flags.tx.fin_recv);
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, txn->m_state);
+}
+
 void CfdpManagerTester::testMaxTxTransactionsReachedEvent() {
     // MaxTxTransactionsReached emitted when commanded TX file limit reached
 
