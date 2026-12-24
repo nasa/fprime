@@ -957,6 +957,12 @@ Status::T Transaction::r2CalcCrcChunk() {
     // Process file in chunks
     if (ret == Cfdp::Status::SUCCESS) {
         rx_crc_calc_bytes_per_cycle = this->m_cfdpManager->getRxCrcCalcBytesPerCycleParam();
+        // A value of 0 would make the loop below never run, leaving the CRC calculation of
+        // every Class 2 reception unfinished (the Finished PDU is never sent). Treat 0 as a
+        // minimum of one chunk per cycle so progress always happens (nasa/fprime#6643).
+        if (rx_crc_calc_bytes_per_cycle == 0) {
+            rx_crc_calc_bytes_per_cycle = 1;
+        }
 
         while ((ret == Cfdp::Status::SUCCESS) && (count_bytes < rx_crc_calc_bytes_per_cycle) &&
                (this->m_state_data.receive.r2.rx_crc_calc_bytes < this->m_fsize)) {
