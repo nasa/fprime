@@ -32,7 +32,7 @@ SVC-FRAME-ACCUMULATOR-005 | `Svc::FrameAccumulator` shall, when enabled in `conf
 ```mermaid
 classDiagram
     class FrameAccumulator~PassiveComponent~ {
-        + void configure(const FrameDetector& detector, FwEnumStoreType allocationId, Fw::MemAllocator& allocator, FwSizeType store_size, Fw::Enabled partialFrameTimeoutEnable, U32 partialFrameTimeoutSeconds)
+        + void configure(const FrameDetector& detector, FwEnumStoreType allocationId, Fw::MemAllocator& allocator, FwSizeType store_size, Fw::Enabled partialFrameTimeoutEnable, const Fw::TimeInterval& partialFrameTimeout)
         + void dataIn_handler(FwIndexType portNum, Fw::Buffer& recvBuffer, const ComCfg::FrameContext& context)
         + void processBuffer(Fw::Buffer& buffer, const ComCfg::FrameContext& context)
         + FrameDetector::Status processRing(const ComCfg::FrameContext& context)
@@ -73,7 +73,7 @@ The uplink frames need not be aligned on the buffer boundaries, and each frame m
 | Argument | Type | Default | Description |
 |---|---|---|---|
 | `partialFrameTimeoutEnable` | `Fw::Enabled` | `DISABLED` | Whether data waiting for the rest of a frame is discarded when no further data arrives within the timeout |
-| `partialFrameTimeoutSeconds` | `U32` | 5 (`DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS`) | Time without new data, in seconds, after which waiting data is discarded. Used when the timeout is enabled. With 0, waiting data is discarded by the next buffer that arrives at a later time. |
+| `partialFrameTimeout` | `Fw::TimeInterval` | 5 seconds (`DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS`) | Time without new data after which waiting data is discarded. Used when the timeout is enabled. With a zero interval, waiting data is discarded by the next buffer that arrives at a later time. |
 
 A call that omits them leaves the timeout disabled. The values are fixed for the run: `configure()` is called once, and the component has no command or parameter that changes them.
 
@@ -100,7 +100,7 @@ When the loop ends, the `Svc::FrameAccumulator` returns ownership of the origina
 
 After `MORE_DATA_NEEDED`, the data at the head of the circular buffer waits for the rest of its frame, and every frame received after it waits behind it. If the rest never arrives, for example because the link dropped part-way through a frame or the bytes only looked like the start of a frame, those later frames would wait until enough bytes had been received to make up the length the incomplete frame declared (SVC-FRAME-ACCUMULATOR-005).
 
-The timeout is disabled by default, so a deployment that calls `configure()` without the timeout arguments behaves as described under [Frame detection](#frame-detection). Each time a valid buffer is received on `dataIn`, before it is accumulated, the component compares the current time with the time of the last buffer that held data. When the timeout is enabled, data is waiting in the circular buffer, and the gap is longer than `partialFrameTimeoutSeconds`, the waiting data is treated as stale:
+The timeout is disabled by default, so a deployment that calls `configure()` without the timeout arguments behaves as described under [Frame detection](#frame-detection). Each time a valid buffer is received on `dataIn`, before it is accumulated, the component compares the current time with the time of the last buffer that held data. When the timeout is enabled, data is waiting in the circular buffer, and the gap is longer than `partialFrameTimeout`, the waiting data is treated as stale:
 
 1. The circular buffer is processed once as it is, so that a detected frame that was only waiting for an output buffer is sent and not discarded.
 2. While the detector still reports `MORE_DATA_NEEDED`, one byte is discarded and the circular buffer is processed again. This sends each complete frame that was held behind the incomplete one and discards the rest.

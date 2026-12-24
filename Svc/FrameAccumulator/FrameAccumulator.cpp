@@ -6,7 +6,6 @@
 
 #include "Svc/FrameAccumulator/FrameAccumulator.hpp"
 #include "Fw/FPrimeBasicTypes.hpp"
-#include "Fw/Time/TimeInterval.hpp"
 #include "Fw/Types/Assert.hpp"
 
 namespace Svc {
@@ -23,7 +22,7 @@ FrameAccumulator ::FrameAccumulator(const char* const compName)
       m_allocatorId(0),
       m_lastDataTime(),
       m_partialFrameTimeoutEnable(Fw::Enabled::DISABLED),
-      m_partialFrameTimeoutSeconds(DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS) {}
+      m_partialFrameTimeout(DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS, 0) {}
 
 FrameAccumulator ::~FrameAccumulator() {}
 
@@ -32,7 +31,7 @@ void FrameAccumulator ::configure(const FrameDetector& detector,
                                   Fw::MemAllocator& allocator,
                                   FwSizeType store_size,
                                   Fw::Enabled partialFrameTimeoutEnable,
-                                  U32 partialFrameTimeoutSeconds) {
+                                  const Fw::TimeInterval& partialFrameTimeout) {
     bool recoverable = false;
     U8* const data = static_cast<U8*>(allocator.allocate(allocationId, store_size, recoverable));
     FW_ASSERT(data != nullptr);
@@ -43,7 +42,7 @@ void FrameAccumulator ::configure(const FrameDetector& detector,
     this->m_memoryAllocator = &allocator;
     this->m_memory = data;
     this->m_partialFrameTimeoutEnable = partialFrameTimeoutEnable;
-    this->m_partialFrameTimeoutSeconds = partialFrameTimeoutSeconds;
+    this->m_partialFrameTimeout = partialFrameTimeout;
 }
 
 void FrameAccumulator ::cleanup() {
@@ -118,7 +117,7 @@ void FrameAccumulator ::discardStaleData(const Fw::Time& now, const ComCfg::Fram
         return;
     }
     const Fw::TimeInterval elapsed(this->m_lastDataTime, now);
-    if (elapsed <= Fw::TimeInterval(this->m_partialFrameTimeoutSeconds, 0)) {
+    if (elapsed <= this->m_partialFrameTimeout) {
         return;
     }
     // Everything in the ring is older than the timeout. Process it first: a frame that only waited for an

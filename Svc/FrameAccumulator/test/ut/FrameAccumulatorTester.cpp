@@ -456,7 +456,7 @@ void FrameAccumulatorTester ::testPartialFrameTimeoutDefaultDisabled() {
 
     // configure() was called without the timeout arguments: the defaults are disabled and 5 seconds
     ASSERT_EQ(this->component.m_partialFrameTimeoutEnable, Fw::Enabled::DISABLED);
-    ASSERT_EQ(this->component.m_partialFrameTimeoutSeconds, 5u);
+    ASSERT_EQ(this->component.m_partialFrameTimeout, Fw::TimeInterval(5, 0));
     const U32 defaultSeconds = FrameAccumulator::DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS;
     ASSERT_EQ(defaultSeconds, 5u);
 
@@ -475,12 +475,13 @@ void FrameAccumulatorTester ::testPartialFrameTimeoutDefaultDisabled() {
         FrameAccumulator enabledDefault("enabledDefault");
         enabledDefault.configure(this->mockDetector, 2, this->mallocator, 64, Fw::Enabled::ENABLED);
         ASSERT_EQ(enabledDefault.m_partialFrameTimeoutEnable, Fw::Enabled::ENABLED);
-        ASSERT_EQ(enabledDefault.m_partialFrameTimeoutSeconds, 5u);
+        ASSERT_EQ(enabledDefault.m_partialFrameTimeout, Fw::TimeInterval(5, 0));
         enabledDefault.cleanup();
         FrameAccumulator enabledTime("enabledTime");
-        enabledTime.configure(this->mockDetector, 3, this->mallocator, 64, Fw::Enabled::ENABLED, 30);
+        enabledTime.configure(this->mockDetector, 3, this->mallocator, 64, Fw::Enabled::ENABLED,
+                              Fw::TimeInterval(30, 250000));
         ASSERT_EQ(enabledTime.m_partialFrameTimeoutEnable, Fw::Enabled::ENABLED);
-        ASSERT_EQ(enabledTime.m_partialFrameTimeoutSeconds, 30u);
+        ASSERT_EQ(enabledTime.m_partialFrameTimeout, Fw::TimeInterval(30, 250000));
         enabledTime.cleanup();
     }
 
@@ -507,6 +508,19 @@ void FrameAccumulatorTester ::testPartialFrameTimeoutDefaultDisabled() {
     ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer_size);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_PartialFrameDiscarded(0, 2 * buffer_size);
+
+    // A timeout below one second: data exactly 250 ms after the last is kept, one microsecond later discards
+    this->clearHistory();
+    this->component.m_partialFrameTimeout = Fw::TimeInterval(0, 250000);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100010, 250002));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 2 * buffer_size);
+    ASSERT_EVENTS_SIZE(0);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100010, 500003));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer_size);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded(0, 2 * buffer_size);
 }
 
 // ----------------------------------------------------------------------
@@ -517,7 +531,7 @@ void FrameAccumulatorTester ::enablePartialFrameTimeout(U32 seconds) {
     // configure() can be called once and the constructor called it with the defaults, so the values it
     // stores are set here; testPartialFrameTimeoutDefaultDisabled checks that configure() stores them
     this->component.m_partialFrameTimeoutEnable = Fw::Enabled::ENABLED;
-    this->component.m_partialFrameTimeoutSeconds = seconds;
+    this->component.m_partialFrameTimeout = Fw::TimeInterval(seconds, 0);
 }
 
 void FrameAccumulatorTester ::mockAccumulateFullFrame(U32& frame_size, U32& buffer_count) {

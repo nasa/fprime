@@ -8,6 +8,7 @@
 #define Svc_FrameAccumulator_HPP
 
 #include "Fw/Time/Time.hpp"
+#include "Fw/Time/TimeInterval.hpp"
 #include "Fw/Types/EnabledEnumAc.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "Svc/FrameAccumulator/FrameAccumulatorComponentAc.hpp"
@@ -49,9 +50,9 @@ class FrameAccumulator final : public FrameAccumulatorComponentBase {
         Fw::MemAllocator& allocator,    //!< Fw::MemAllocator used to acquire memory
         FwSizeType store_size,          //!< Size to request for circular buffer
         Fw::Enabled partialFrameTimeoutEnable = Fw::Enabled::DISABLED,  //!< Whether the partial frame timeout applies
-        U32 partialFrameTimeoutSeconds =
-            DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS  //!< Time without new data, in seconds, after which waiting data
-                                                   //!< is discarded; used when the timeout is enabled
+        const Fw::TimeInterval& partialFrameTimeout = Fw::TimeInterval(
+            DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS,
+            0)  //!< Time without new data after which waiting data is discarded; used when the timeout is enabled
     );
 
     //! \brief Deallocate internal resources (set up by configure() call)
@@ -112,8 +113,8 @@ class FrameAccumulator final : public FrameAccumulatorComponentBase {
     //! Whether the partial frame timeout applies
     Fw::Enabled m_partialFrameTimeoutEnable;
 
-    //! Time without new data, in seconds, after which waiting data is discarded
-    U32 m_partialFrameTimeoutSeconds;
+    //! Time without new data after which waiting data is discarded
+    Fw::TimeInterval m_partialFrameTimeout;
 };
 
 }  // namespace Svc
