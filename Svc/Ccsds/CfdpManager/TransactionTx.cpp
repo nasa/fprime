@@ -144,6 +144,13 @@ void Transaction::sAckTimerTick() {
     if (this->m_ack_timer.getStatus() == Timer::Status::RUNNING) {
         this->m_ack_timer.run();
     } else if (this->m_state_data.send.sub_state == TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC) {
+        // If the peer already acknowledged EOF or sent FIN (an implicit EOF ack),
+        // no EOF response is pending so do not count against ack_limit or retransmit.
+        if (this->m_flags.tx.eof_ack_recv || this->m_flags.tx.fin_recv) {
+            this->m_flags.com.ack_timer_armed = false;
+            return;
+        }
+
         // Check limit and handle if needed
         ack_limit = this->m_cfdpManager->getAckLimitParam(this->m_chan_num);
         if (this->m_state_data.send.s2.acknak_count >= ack_limit) {
@@ -156,18 +163,9 @@ void Transaction::sAckTimerTick() {
             this->m_engine->finishTransaction(this, true);
             this->m_flags.com.ack_timer_armed = false;
         } else {
-            // Increment acknak counter
+            // Increment acknak counter and queue EOF retransmission
             ++this->m_state_data.send.s2.acknak_count;
-
-            // If the peer sent FIN that is an implicit EOF ack, it is not supposed
-            // to send it before EOF unless an error occurs, and either way we do not
-            // re-transmit anything after FIN unless we get another FIN
-            if (!this->m_flags.tx.eof_ack_recv && !this->m_flags.tx.fin_recv) {
-                this->m_flags.tx.send_eof = true;
-            } else {
-                // no response is pending
-                this->m_flags.com.ack_timer_armed = false;
-            }
+            this->m_flags.tx.send_eof = true;
         }
 
         // reset the ack timer if still waiting on something
@@ -756,7 +754,9 @@ void Transaction::s2Nak(const Fw::Buffer& buffer) {
 }
 
 void Transaction::s2NakArm(const Fw::Buffer& buffer) {
-    this->m_engine->armAckTimer(this);
+    if (!this->m_flags.tx.eof_ack_recv && !this->m_flags.tx.fin_recv) {
+        this->m_engine->armAckTimer(this);
+    }
     this->s2Nak(buffer);
 }
 

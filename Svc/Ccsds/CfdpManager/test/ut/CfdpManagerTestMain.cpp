@@ -962,6 +962,13 @@ TEST(Event, TxAckLimitReached) {
     tester.testTxAckLimitReachedEvent();
 }
 
+TEST(Event, TxPostEofAckNaksDoNotHitAckLimit) {
+    COMMENT("NAKs received after ACK(EOF) do not arm ack_timer or count toward ack_limit");
+    REQUIREMENT("CFDP-008");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testTxPostEofAckNaksDoNotHitAckLimit();
+}
+
 TEST(Event, RxWriteFailed) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testRxWriteFailedEvent();
