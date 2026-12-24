@@ -1412,6 +1412,83 @@ void CfdpManagerTester::testResetCountersAllChannels() {
     ASSERT_EVENTS_ResetCounters(0, allChannelsId);
 }
 
+void CfdpManagerTester::testResetCountersPreservesQueueDepths() {
+    // ResetCounters clears the cumulative counters but must leave the queue depths and the
+    // active operation counters alone: they are maintained incrementally by
+    // dequeueTransaction and moveTransaction and describe the queues that exist now.
+    // Clearing them would make the depths disagree with the queues and wrap on the next
+    // removal (nasa/fprime#6642).
+    const U8 channelId = 0;
+    Cfdp::ChannelTelemetry& tlm = this->component.getChannelTelemetryRef(channelId);
+
+    // Put non-zero cumulative counters and non-zero queue depths/operation counters
+    tlm.set_recvPdu(5);
+    tlm.set_recvErrors(3);
+    tlm.set_sentPdu(7);
+    tlm.set_faultCrcMismatch(2);
+    tlm.set_queueFree(4);
+    tlm.set_queueTxActive(1);
+    tlm.set_queueTxWaiting(2);
+    tlm.set_queueRx(1);
+    tlm.set_queueHistory(3);
+    tlm.set_playbackCounter(1);
+    tlm.set_pollCounter(1);
+
+    this->clearHistory();
+    this->sendCmd_ResetCounters(0, 0, channelId);
+    this->component.doDispatch();
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CfdpManagerComponentBase::OPCODE_RESETCOUNTERS, 0, Fw::CmdResponse::OK);
+
+    // Cumulative counters are cleared
+    EXPECT_EQ(0, tlm.get_recvPdu());
+    EXPECT_EQ(0, tlm.get_recvErrors());
+    EXPECT_EQ(0, tlm.get_sentPdu());
+    EXPECT_EQ(0, tlm.get_faultCrcMismatch());
+
+    // Queue depths and active operation counters are preserved
+    EXPECT_EQ(4, tlm.get_queueFree());
+    EXPECT_EQ(1, tlm.get_queueTxActive());
+    EXPECT_EQ(2, tlm.get_queueTxWaiting());
+    EXPECT_EQ(1, tlm.get_queueRx());
+    EXPECT_EQ(3, tlm.get_queueHistory());
+    EXPECT_EQ(1, tlm.get_playbackCounter());
+    EXPECT_EQ(1, tlm.get_pollCounter());
+
+    // The all-channels path (0xFF) must preserve queue depths as well
+    for (U8 c = 0; c < Cfdp::NumChannels; c++) {
+        Cfdp::ChannelTelemetry& ctlm = this->component.getChannelTelemetryRef(c);
+        ctlm.set_recvPdu(5);
+        ctlm.set_queueFree(4);
+        ctlm.set_queueTxActive(1);
+        ctlm.set_queueTxWaiting(2);
+        ctlm.set_queueRx(1);
+        ctlm.set_queueHistory(3);
+        ctlm.set_playbackCounter(1);
+        ctlm.set_pollCounter(1);
+    }
+
+    this->clearHistory();
+    this->sendCmd_ResetCounters(0, 0, 0xFF);
+    this->component.doDispatch();
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CfdpManagerComponentBase::OPCODE_RESETCOUNTERS, 0, Fw::CmdResponse::OK);
+
+    for (U8 c = 0; c < Cfdp::NumChannels; c++) {
+        Cfdp::ChannelTelemetry& ctlm = this->component.getChannelTelemetryRef(c);
+        EXPECT_EQ(0, ctlm.get_recvPdu());
+        EXPECT_EQ(4, ctlm.get_queueFree());
+        EXPECT_EQ(1, ctlm.get_queueTxActive());
+        EXPECT_EQ(2, ctlm.get_queueTxWaiting());
+        EXPECT_EQ(1, ctlm.get_queueRx());
+        EXPECT_EQ(3, ctlm.get_queueHistory());
+        EXPECT_EQ(1, ctlm.get_playbackCounter());
+        EXPECT_EQ(1, ctlm.get_pollCounter());
+    }
+}
+
 // ----------------------------------------------------------------------
 // Port Tests
 // ----------------------------------------------------------------------

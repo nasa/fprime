@@ -585,6 +585,11 @@ TEST(Command, ResetCountersAllChannels) {
     tester.testResetCountersAllChannels();
 }
 
+TEST(Command, ResetCountersPreservesQueueDepths) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testResetCountersPreservesQueueDepths();
+}
+
 TEST(Parameter, LocalEidSetGet) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testParamLocalEidSetGet();
