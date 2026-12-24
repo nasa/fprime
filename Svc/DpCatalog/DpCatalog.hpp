@@ -289,7 +289,8 @@ class DpCatalog final : public DpCatalogComponentBase {
 
     /// @brief write the state of a transmitted entry to the state file, keeping the file loadable
     ///
-    /// Appends the entry, or rewrites the state file when it already holds maxStateFileRecords() records.
+    /// Appends the entry, or rewrites the state file when it already holds maxStateFileRecords() records or
+    /// the last rewrite left it incomplete. Only appends when the last load of the state file failed.
     /// @param entry entry to record; already applied to the state file data
     /// @param updateStatus result of applying the entry to the state file data
     void recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUpdateStatus updateStatus);
@@ -423,6 +424,8 @@ class DpCatalog final : public DpCatalogComponentBase {
     DpDstateFileEntry* m_stateFileData = nullptr;  //!< DP state loaded from file
     FwSizeType m_stateFileEntries = 0;             //!< size of state file data
     FwSizeType m_stateFileRecords = 0;             //!< records in the state file since it was last read or rewritten
+    bool m_stateFileLoaded = false;                //!< the last load of the state file succeeded
+    bool m_stateFileIncomplete = false;            //!< the last rewrite of the state file failed on a write
 
     FwSizeType m_memSize = 0;                 //!< size of allocated buffer
     void* m_memPtr = nullptr;                 //!< stored for shutdown

@@ -364,6 +364,8 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
             if (stat != Os::File::OP_OK) {
                 this->log_WARNING_HI_StateFileWriteError(this->m_stateFile, stat);
                 stateFile.close();
+                // the file holds only part of the state file data until it is rewritten
+                this->m_stateFileIncomplete = true;
                 return DpCatalog_StateFileWriteStatus::WRITE_ERROR;
             }
         }
@@ -371,6 +373,7 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
 
     // close the state file
     stateFile.close();
+    this->m_stateFileIncomplete = false;
     return DpCatalog_StateFileWriteStatus::WRITTEN;
 }
 
@@ -418,16 +421,26 @@ void DpCatalog::appendFileState(const DpStateEntry& entry) {
 }
 
 void DpCatalog::recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUpdateStatus updateStatus) {
+    // The last load of the state file failed (for example it was refused as too large), and this
+    // completion belongs to a catalog built earlier. The state file data does not describe the file, so
+    // the file is not rewritten from it: the record is appended, and the file is otherwise left as it is.
+    if (not this->m_stateFileLoaded) {
+        this->appendFileState(entry);
+        return;
+    }
     // loadStateFile refuses a file that holds more than maxStateFileRecords() records. Each completed
     // transmission appends a record, so the file is rewritten before an append would pass that limit:
-    // the component never writes a file that it would refuse to load.
-    if (this->m_stateFileRecords < this->maxStateFileRecords()) {
+    // the component never writes a file that it would refuse to load. The file is also rewritten when
+    // the last rewrite failed on a write and left only part of the state file data in it.
+    const bool atLimit = (this->m_stateFileRecords >= this->maxStateFileRecords());
+    if ((not atLimit) && (not this->m_stateFileIncomplete)) {
         this->appendFileState(entry);
         return;
     }
     // The rewrite holds one record per product in the state file data, so it holds this entry when the
-    // state file data has a slot for it. A failed rewrite is reported by event; nothing is appended, the
-    // state stays in the state file data, and the next completion tries the rewrite again.
+    // state file data has a slot for it. A failed rewrite is reported by event and nothing is appended;
+    // the state stays in the state file data, and the next completion tries the rewrite again: after a
+    // failed open the record count is unchanged, and after a failed write the file is marked incomplete.
     const DpCatalog_StateFileWriteStatus writeStatus = this->pruneAndWriteStateFile();
     if ((writeStatus == DpCatalog_StateFileWriteStatus::WRITTEN) &&
         (updateStatus == DpCatalog_StateFileUpdateStatus::FULL) &&
@@ -461,6 +474,9 @@ Fw::CmdResponse DpCatalog::doCatalogBuild() {
     // load state data from file; proceeding on a failed load would later
     // overwrite the state file and destroy the transmit state it records
     Fw::CmdResponse response = this->loadStateFile();
+    // After a failed load the state file data does not describe the file, so the file must not be
+    // rewritten from it when a transmission from a catalog built earlier completes (recordFileState)
+    this->m_stateFileLoaded = (response == Fw::CmdResponse::OK);
     if (response != Fw::CmdResponse::OK) {
         this->resetStateFileData();
         return response;

@@ -632,6 +632,13 @@ TEST(StateFile, RewrittenAtLimit) {
     tester.test_StateFileRewrittenAtLimit();
 }
 
+TEST(StateFile, KeptAfterRefusedLoad) {
+    REQUIREMENT("SVC-DPCAT-029");
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileKeptAfterRefusedLoad();
+}
+
 TEST(SetPriority, NotInit) {
     REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;
