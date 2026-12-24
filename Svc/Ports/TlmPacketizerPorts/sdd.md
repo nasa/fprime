@@ -8,8 +8,8 @@ The `Svc/Ports/TlmPacketizerPorts` directory has ports for the `Svc::TlmPacketiz
 
 Port Type | Purpose | Arguments
 ---- | ---- | ----
-[EnableSection](../TlmPacketizerPorts.fpp) | Enable / disable an output section | `section`, `enabled`
-[ConfigureGroupRate](../TlmPacketizerPorts.fpp) | Configure a section/group's rate logic and thresholds | `section`, `tlmGroup`, `rateLogic`, `minDelta`, `maxDelta`
+[EnableSection](TlmPacketizerPorts.fpp) | Enable / disable an output section | `section`, `enabled`
+[ConfigureGroupRate](TlmPacketizerPorts.fpp) | Configure a section/group's rate logic and thresholds | `section`, `tlmGroup`, `rateLogic`, `minDelta`, `maxDelta`
 
 The per-packet override record type `PacketConfigEntry` is defined with the component in [Svc/TlmPacketizer](../../TlmPacketizer/TlmPacketizer.fpp); see its [SDD](../../TlmPacketizer/docs/sdd.md) for the `packetOverrideOut`/`packetOverrideIn` exchange.
 
