@@ -86,6 +86,7 @@ For missions requiring standards-compliant space communication, the F Prime and 
 ### Off Nominal
 
 - Frame validation failures (bad CRC, malformed frames) cause the frame to be dropped with a warning event.
+- An incomplete frame holds the frames received after it until enough bytes arrive to make up its declared length. When the partial frame timeout of `FrameAccumulator` is enabled, the incomplete frame is discarded with a warning event once no data has arrived for the timeout and further data is received.
 - Queue overflow causes data to be dropped according to the queue's configured overflow behavior.
 - Communication adapter failures are reported upstream, and the retry mechanism (if present) attempts retransmission.
 - If the communication path is down, the communication queue will fill and begin dropping lower-priority data.

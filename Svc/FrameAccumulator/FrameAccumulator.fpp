@@ -29,6 +29,14 @@ module Svc {
             severity warning high \
             format "A valid frame was detected but dropped"
 
+        @ Data waiting for the rest of a frame was discarded because no further data
+        @ arrived within the partial frame timeout
+        event PartialFrameDiscarded(
+            pendingSize: FwSizeType @< Bytes that were waiting in the accumulation buffer
+        ) \
+            severity warning high \
+            format "Incomplete frame discarded after the partial frame timeout; {} bytes were waiting"
+
         ###############################################################################
         # Standard AC Ports for Events 
         ###############################################################################

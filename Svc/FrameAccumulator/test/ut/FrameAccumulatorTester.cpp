@@ -6,6 +6,7 @@
 
 #include "FrameAccumulatorTester.hpp"
 #include "STest/Random/Random.hpp"
+#include "Svc/FrameAccumulator/FrameDetector/CcsdsTcFrameDetector.hpp"
 #include "Utils/Types/test/ut/CircularBuffer/CircularBufferTester.hpp"
 
 namespace Svc {
@@ -273,9 +274,265 @@ void FrameAccumulatorTester ::testContextForwarded() {
     ASSERT_EQ(this->fromPortHistory_dataOut->at(0).context.get_vcId(), 3);
 }
 
+void FrameAccumulatorTester ::testPartialFrameTimeout() {
+    const U32 timeout = 7;
+    this->enablePartialFrameTimeout(timeout);
+    const Fw::Buffer::SizeType buffer1_size = 10;
+    const Fw::Buffer::SizeType buffer2_size = 20;
+    const Fw::Buffer::SizeType buffer3_size = 30;
+    U8 data1[buffer1_size] = {};
+    U8 data2[buffer2_size] = {};
+    U8 data3[buffer3_size] = {};
+    Fw::Buffer buffer1(data1, buffer1_size);
+    Fw::Buffer buffer2(data2, buffer2_size);
+    Fw::Buffer buffer3(data3, buffer3_size);
+    ComCfg::FrameContext context;
+    const FwSizeType more_than_all = buffer1_size + buffer2_size + buffer3_size + 1;
+
+    // Data waits for the rest of a frame
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100, 500));
+    this->mockDetector.set_next_result(FrameDetector::Status::MORE_DATA_NEEDED, more_than_all);
+    this->invoke_to_dataIn(0, buffer1, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer1_size);
+
+    // More data exactly at the timeout: the waiting data is kept
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100 + timeout, 500));
+    this->invoke_to_dataIn(0, buffer2, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer1_size + buffer2_size);
+    ASSERT_EVENTS_SIZE(0);
+
+    // More data one microsecond past the timeout, counted from the last data: the waiting data is discarded
+    // and the new data is accumulated
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100 + 2 * timeout, 501));
+    this->invoke_to_dataIn(0, buffer3, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer3_size);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded(0, buffer1_size + buffer2_size);
+    ASSERT_from_dataOut_SIZE(0);
+    ASSERT_from_dataReturnOut_SIZE(3);
+
+    // The new data forms a frame of its own once it is complete
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer3_size + buffer1_size);
+    this->invoke_to_dataIn(0, buffer1, context);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_dataOut->at(0).data.getSize(), buffer3_size + buffer1_size);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);
+    ASSERT_EVENTS_SIZE(1);
+
+    // With nothing waiting, a long gap discards nothing
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100 + 10 * timeout, 0));
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer2_size);
+    this->invoke_to_dataIn(0, buffer2, context);
+    ASSERT_from_dataOut_SIZE(2);
+    ASSERT_EVENTS_SIZE(1);
+}
+
+void FrameAccumulatorTester ::testPartialFrameTimeoutNotApplied() {
+    const U32 timeout = 3;
+    this->enablePartialFrameTimeout(timeout);
+    const Fw::Buffer::SizeType buffer_size = 10;
+    U8 data[buffer_size] = {};
+    Fw::Buffer buffer(data, buffer_size);
+    ComCfg::FrameContext context;
+    FwSizeType expected = 0;
+    this->mockDetector.set_next_result(FrameDetector::Status::MORE_DATA_NEEDED, 1000);
+
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 1000, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    expected += buffer_size;
+
+    // Time set back: nothing is discarded
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 10, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    expected += buffer_size;
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), expected);
+
+    // The wait restarted at the time that was set back: data exactly the timeout after that time is
+    // within the timeout, and nothing is discarded
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 10 + timeout, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    expected += buffer_size;
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), expected);
+
+    // Time base changed: the times cannot be compared, nothing is discarded
+    this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 100000, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    expected += buffer_size;
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), expected);
+
+    // Timeout disabled: nothing is discarded after any gap
+    this->component.m_partialFrameTimeoutEnable = Fw::Enabled::DISABLED;
+    this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 900000, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    expected += buffer_size;
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), expected);
+
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_from_dataOut_SIZE(0);
+}
+
+void FrameAccumulatorTester ::testPartialFrameTimeoutKeepsDetectedFrame() {
+    const U32 timeout = 4;
+    this->enablePartialFrameTimeout(timeout);
+    const Fw::Buffer::SizeType buffer_size = 16;
+    U8 data[buffer_size] = {};
+    Fw::Buffer buffer(data, buffer_size);
+    ComCfg::FrameContext context;
+
+    // A frame is detected but no buffer is available: it stays in the ring
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 50, 0));
+    this->m_failBufferAllocate = true;
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer_size);
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_from_dataOut_SIZE(0);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer_size);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_NoBufferAvailable_SIZE(1);
+
+    // After the timeout the waiting frame is sent, and so is the frame received now
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 50 + timeout + 1, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_from_dataOut_SIZE(2);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded_SIZE(0);
+}
+
+void FrameAccumulatorTester ::testPartialFrameTimeoutReleasesHeldFrame() {
+    const U32 timeout = 4;
+    this->enablePartialFrameTimeout(timeout);
+    // A TC frame header for the default spacecraft ID that declares a 1024-byte frame, and nothing more
+    U8 partial[] = {0x20, 0x44, 0x07, 0xFF, 0x00};
+    // A complete TC frame for the default spacecraft ID
+    U8 frame[] = {0x20, 0x44, 0x18, 0x12, 0x00, 0x10, 0x00, 0xC0, 0x00, 0x00,
+                  0x05, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x83};
+    U8 data[sizeof(partial) + sizeof(frame)];
+    (void)::memcpy(data, partial, sizeof(partial));
+    (void)::memcpy(&data[sizeof(partial)], frame, sizeof(frame));
+    Fw::Buffer partial_and_frame(data, sizeof(data));
+    Fw::Buffer frame_only(frame, sizeof(frame));
+    ComCfg::FrameContext context;
+    FrameDetectors::CcsdsTcFrameDetector detector;
+    this->mockDetector.delegate = &detector;
+
+    // The detector accepts the frame on its own
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 10, 0));
+    this->invoke_to_dataIn(0, frame_only, context);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_dataOut->at(0).data.getSize(), sizeof(frame));
+
+    // Behind an incomplete frame it is held
+    this->invoke_to_dataIn(0, partial_and_frame, context);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), sizeof(data));
+
+    // More data within the timeout: both frames are still held
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 10 + timeout, 0));
+    this->invoke_to_dataIn(0, frame_only, context);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), sizeof(data) + sizeof(frame));
+    ASSERT_EVENTS_SIZE(0);
+
+    // More data after the timeout: the incomplete frame is discarded, the two held frames are sent, and so
+    // is the frame received now
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 10 + 2 * timeout + 1, 0));
+    this->invoke_to_dataIn(0, frame_only, context);
+    ASSERT_from_dataOut_SIZE(4);
+    for (U32 i = 0; i < 4; i++) {
+        ASSERT_EQ(this->fromPortHistory_dataOut->at(i).data.getSize(), sizeof(frame));
+    }
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded(0, sizeof(data) + sizeof(frame));
+}
+
+void FrameAccumulatorTester ::testPartialFrameTimeoutDefaultDisabled() {
+    const Fw::Buffer::SizeType buffer_size = 10;
+    U8 data[buffer_size] = {};
+    Fw::Buffer buffer(data, buffer_size);
+    ComCfg::FrameContext context;
+
+    // configure() was called without the timeout arguments: the defaults are disabled and 5 seconds
+    ASSERT_EQ(this->component.m_partialFrameTimeoutEnable, Fw::Enabled::DISABLED);
+    ASSERT_EQ(this->component.m_partialFrameTimeout, Fw::TimeInterval(5, 0));
+    const U32 defaultSeconds = FrameAccumulator::DEFAULT_PARTIAL_FRAME_TIMEOUT_SECONDS;
+    ASSERT_EQ(defaultSeconds, 5u);
+
+    // With the defaults, data waiting for the rest of a frame is kept after any gap
+    this->mockDetector.set_next_result(FrameDetector::Status::MORE_DATA_NEEDED, 1000);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100000, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 2 * buffer_size);
+    ASSERT_EVENTS_SIZE(0);
+
+    // configure() with the timeout enabled and no time given keeps the default time; with both
+    // arguments it takes both. configure() can be called once, so other instances are used.
+    {
+        FrameAccumulator enabledDefault("enabledDefault");
+        enabledDefault.configure(this->mockDetector, 2, this->mallocator, 64, Fw::Enabled::ENABLED);
+        ASSERT_EQ(enabledDefault.m_partialFrameTimeoutEnable, Fw::Enabled::ENABLED);
+        ASSERT_EQ(enabledDefault.m_partialFrameTimeout, Fw::TimeInterval(5, 0));
+        enabledDefault.cleanup();
+        FrameAccumulator enabledTime("enabledTime");
+        enabledTime.configure(this->mockDetector, 3, this->mallocator, 64, Fw::Enabled::ENABLED,
+                              Fw::TimeInterval(30, 250000));
+        ASSERT_EQ(enabledTime.m_partialFrameTimeoutEnable, Fw::Enabled::ENABLED);
+        ASSERT_EQ(enabledTime.m_partialFrameTimeout, Fw::TimeInterval(30, 250000));
+        enabledTime.cleanup();
+    }
+
+    // Enabled with the default time: data exactly 5 seconds after the last is kept, later data discards
+    this->component.m_partialFrameTimeoutEnable = Fw::Enabled::ENABLED;
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100005, 0));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 3 * buffer_size);
+    ASSERT_EVENTS_SIZE(0);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100010, 1));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer_size);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded(0, 3 * buffer_size);
+
+    // A timeout of zero: data at the same time is kept, data at any later time discards what waits
+    this->clearHistory();
+    this->enablePartialFrameTimeout(0);
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 2 * buffer_size);
+    ASSERT_EVENTS_SIZE(0);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100010, 2));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer_size);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded(0, 2 * buffer_size);
+
+    // A timeout below one second: data exactly 250 ms after the last is kept, one microsecond later discards
+    this->clearHistory();
+    this->component.m_partialFrameTimeout = Fw::TimeInterval(0, 250000);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100010, 250002));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 2 * buffer_size);
+    ASSERT_EVENTS_SIZE(0);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100010, 500003));
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), buffer_size);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PartialFrameDiscarded(0, 2 * buffer_size);
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------
+
+void FrameAccumulatorTester ::enablePartialFrameTimeout(U32 seconds) {
+    // configure() can be called once and the constructor called it with the defaults, so the values it
+    // stores are set here; testPartialFrameTimeoutDefaultDisabled checks that configure() stores them
+    this->component.m_partialFrameTimeoutEnable = Fw::Enabled::ENABLED;
+    this->component.m_partialFrameTimeout = Fw::TimeInterval(seconds, 0);
+}
 
 void FrameAccumulatorTester ::mockAccumulateFullFrame(U32& frame_size, U32& buffer_count) {
     // Constants need to be picked so that:

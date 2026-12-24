@@ -77,6 +77,36 @@ TEST(FrameAccumulator, testContextForwarded) {
     tester.testContextForwarded();
 }
 
+TEST(FrameAccumulator, testPartialFrameTimeout) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
+    Svc::FrameAccumulatorTester tester;
+    tester.testPartialFrameTimeout();
+}
+
+TEST(FrameAccumulator, testPartialFrameTimeoutDefaultDisabled) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
+    Svc::FrameAccumulatorTester tester;
+    tester.testPartialFrameTimeoutDefaultDisabled();
+}
+
+TEST(FrameAccumulator, testPartialFrameTimeoutNotApplied) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
+    Svc::FrameAccumulatorTester tester;
+    tester.testPartialFrameTimeoutNotApplied();
+}
+
+TEST(FrameAccumulator, testPartialFrameTimeoutKeepsDetectedFrame) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
+    Svc::FrameAccumulatorTester tester;
+    tester.testPartialFrameTimeoutKeepsDetectedFrame();
+}
+
+TEST(FrameAccumulator, testPartialFrameTimeoutReleasesHeldFrame) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
+    Svc::FrameAccumulatorTester tester;
+    tester.testPartialFrameTimeoutReleasesHeldFrame();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);
