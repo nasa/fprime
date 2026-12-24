@@ -885,6 +885,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Transaction::prioritySearchCallback match and non-match
     void testPrioritySearchCallback();
 
+    //! Channel::insertSortPrio places lowest numeric priority at front and preserves FIFO order for ties
+    void testInsertSortPrioLowestNumberFront();
+
   public:
     // ----------------------------------------------------------------------
     // Miscellaneous Tests

@@ -1727,6 +1727,61 @@ void CfdpManagerTester::testPrioritySearchCallback() {
     EXPECT_EQ(nullptr, missArg.txn);
 }
 
+void CfdpManagerTester::testInsertSortPrioLowestNumberFront() {
+    Channel* chan = this->component.m_engine->m_channels[0];
+    ASSERT_NE(nullptr, chan);
+
+    // Enqueue priorities 1, 9, 5, 0 on PEND; 0 is highest priority and must dequeue first.
+    const U8 priorities[] = {1, 9, 5, 0};
+    const U8 expected[] = {0, 1, 5, 9};
+    for (U32 i = 0; i < 4; ++i) {
+        Transaction* txn = chan->getTransaction(i);
+        ASSERT_NE(nullptr, txn);
+        chan->dequeueTransaction(txn);
+        txn->m_priority = priorities[i];
+        chan->insertSortPrio(txn, QueueId::PEND);
+        EXPECT_EQ(QueueId::PEND, txn->m_flags.com.q_index);
+    }
+
+    for (U32 i = 0; i < 4; ++i) {
+        CListNode* node = CfdpCListPop(&chan->m_qs[QueueId::PEND]);
+        ASSERT_NE(nullptr, node);
+        Transaction* txn = container_of_cpp(node, &Transaction::m_cl_node);
+        EXPECT_EQ(expected[i], txn->getPriority()) << "position " << i;
+        chan->insertBackInQueue(QueueId::FREE, &txn->m_cl_node);
+        txn->m_flags.com.q_index = QueueId::FREE;
+    }
+    EXPECT_EQ(nullptr, chan->m_qs[QueueId::PEND]);
+
+    // Equal priorities keep insertion order when a higher-priority entry is inserted at the front.
+    Transaction* firstTie = chan->getTransaction(0);
+    Transaction* secondTie = chan->getTransaction(1);
+    Transaction* highest = chan->getTransaction(2);
+    ASSERT_NE(nullptr, firstTie);
+    ASSERT_NE(nullptr, secondTie);
+    ASSERT_NE(nullptr, highest);
+    chan->dequeueTransaction(firstTie);
+    chan->dequeueTransaction(secondTie);
+    chan->dequeueTransaction(highest);
+    firstTie->m_priority = 5;
+    secondTie->m_priority = 5;
+    highest->m_priority = 0;
+    chan->insertSortPrio(firstTie, QueueId::TXW);
+    chan->insertSortPrio(secondTie, QueueId::TXW);
+    chan->insertSortPrio(highest, QueueId::TXW);
+
+    Transaction* expectedOrder[] = {highest, firstTie, secondTie};
+    for (U32 i = 0; i < 3; ++i) {
+        CListNode* node = CfdpCListPop(&chan->m_qs[QueueId::TXW]);
+        ASSERT_NE(nullptr, node);
+        Transaction* txn = container_of_cpp(node, &Transaction::m_cl_node);
+        EXPECT_EQ(expectedOrder[i], txn) << "TXW position " << i;
+        chan->insertBackInQueue(QueueId::FREE, &txn->m_cl_node);
+        txn->m_flags.com.q_index = QueueId::FREE;
+    }
+    EXPECT_EQ(nullptr, chan->m_qs[QueueId::TXW]);
+}
+
 }  // namespace Cfdp
 }  // namespace Ccsds
 }  // namespace Svc

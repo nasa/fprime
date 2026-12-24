@@ -698,8 +698,6 @@ void Channel::recycleTransaction(Transaction* txn) {
 }
 
 void Channel::insertSortPrio(Transaction* txn, QueueId::T queue) {
-    bool insert_back = false;
-
     FW_ASSERT(txn);
 
     // look for proper position on PEND queue for this transaction.
@@ -707,20 +705,17 @@ void Channel::insertSortPrio(Transaction* txn, QueueId::T queue) {
 
     if (!m_qs[queue]) {
         // list is empty, so just insert
-        insert_back = true;
+        this->insertBackInQueue(queue, &txn->m_cl_node);
     } else {
         CfdpTraversePriorityArg arg = {nullptr, txn->getPriority()};
         CfdpCListTraverseR(m_qs[queue], Transaction::prioritySearchCallback, &arg);
         if (arg.txn) {
             this->insertAfterInQueue(queue, &arg.txn->m_cl_node, &txn->m_cl_node);
         } else {
-            insert_back = true;
+            this->insertFrontInQueue(queue, &txn->m_cl_node);
         }
     }
 
-    if (insert_back) {
-        this->insertBackInQueue(queue, &txn->m_cl_node);
-    }
     txn->m_flags.com.q_index = queue;
 }
 
