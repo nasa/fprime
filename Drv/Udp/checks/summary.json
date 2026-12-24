@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T09:29:42Z",
+  "generated_at": "2026-12-24T09:33:23Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 17,
-  "failed": 3,
+  "passed": 18,
+  "failed": 2,
   "skipped": 10,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/51295296177)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/51295296177)]; deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51295309354)] (+3 more)",
+      "detail": "CI: deployment generic-hub-reference.DeploymentB built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/51295296177)]; deployment generic-hub-reference.DeploymentA built on Linux [External CI: fprime-community/fprime-generic-hub-reference / ci.yml (https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/51295296177)]; deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51295309354)] (+6 more)",
       "status": "pass"
     },
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Drv/Udp",
-      "status": "fail",
-      "failures": [
-        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
-      ],
-      "detail": "93 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "212 check run(s)"
     },
     {
       "id": "D1",
@@ -98,7 +96,7 @@
       "category": "design",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -143,7 +141,7 @@
       "category": "implementation",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -152,7 +150,7 @@
       "category": "implementation",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -270,7 +268,7 @@
       "category": "unit-testing",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+1 more)",
       "status": "pass"
     },
     {
@@ -279,7 +277,7 @@
       "category": "unit-testing",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 2 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -288,7 +286,7 @@
       "category": "unit-testing",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -297,14 +295,14 @@
       "category": "unit-testing",
       "module": "Drv/Udp",
       "failures": [],
-      "detail": "CI: line coverage 91.67% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
+      "detail": "CI: line coverage 91.67% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 91.67% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 62,
-      "NO": 3,
+      "YES": 63,
+      "NO": 2,
       "N/A": 8,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -745,7 +743,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

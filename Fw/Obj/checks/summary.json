@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T09:29:42Z",
+  "generated_at": "2026-12-24T09:33:23Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 4,
-  "failed": 6,
+  "passed": 5,
+  "failed": 5,
   "skipped": 20,
   "checks": [
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/Obj",
-      "status": "fail",
-      "failures": [
-        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
-      ],
-      "detail": "93 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "212 check run(s)"
     },
     {
       "id": "D1",
@@ -148,7 +146,7 @@
       "category": "implementation",
       "module": "Fw/Obj",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -157,7 +155,7 @@
       "category": "implementation",
       "module": "Fw/Obj",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -295,8 +293,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 37,
-      "NO": 11,
+      "YES": 38,
+      "NO": 10,
       "N/A": 8,
       "REVIEW": 11,
       "UNCHECKED": 6
@@ -737,7 +735,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

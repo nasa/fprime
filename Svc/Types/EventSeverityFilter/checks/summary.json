@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T09:29:42Z",
+  "generated_at": "2026-12-24T09:33:23Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 8,
-  "failed": 3,
+  "passed": 9,
+  "failed": 2,
   "skipped": 19,
   "checks": [
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Types/EventSeverityFilter",
-      "status": "fail",
-      "failures": [
-        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
-      ],
-      "detail": "93 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "212 check run(s)"
     },
     {
       "id": "D1",
@@ -147,7 +145,7 @@
       "category": "implementation",
       "module": "Svc/Types/EventSeverityFilter",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -156,7 +154,7 @@
       "category": "implementation",
       "module": "Svc/Types/EventSeverityFilter",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -255,7 +253,7 @@
       "category": "unit-testing",
       "module": "Svc/Types/EventSeverityFilter",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+1 more)",
       "status": "pass"
     },
     {
@@ -264,7 +262,7 @@
       "category": "unit-testing",
       "module": "Svc/Types/EventSeverityFilter",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -273,7 +271,7 @@
       "category": "unit-testing",
       "module": "Svc/Types/EventSeverityFilter",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -282,14 +280,14 @@
       "category": "unit-testing",
       "module": "Svc/Types/EventSeverityFilter",
       "failures": [],
-      "detail": "CI: line coverage 89.13% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
+      "detail": "CI: line coverage 89.13% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 89.13% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 41,
-      "NO": 8,
+      "YES": 42,
+      "NO": 7,
       "N/A": 7,
       "REVIEW": 11,
       "UNCHECKED": 6
@@ -730,7 +728,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

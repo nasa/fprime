@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T09:29:42Z",
+  "generated_at": "2026-12-24T09:33:23Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 19,
-  "failed": 6,
+  "passed": 20,
+  "failed": 5,
   "skipped": 5,
   "checks": [
     {
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51294670692)]; deployment MlpackExampleDeployment built on Linux [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/51294702112)] (+14 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux built on aarch64-linux [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment ExamplesDeployment built on Linux [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51294670692)]; deployment MlpackExampleDeployment built on Linux [External Repo: mlpack Reference / build (https://github.com/nasa/fprime/actions/runs/51294702112)] (+25 more)",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/51294707502)]",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-raspberrypi run on hardware on raspberrypi [External Repo: RPI LedBlinker / RPI-integration (https://github.com/nasa/fprime/actions/runs/51294707502)] (+1 more)",
       "status": "pass"
     },
     {
@@ -30,11 +30,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/DpCatalog",
-      "status": "fail",
-      "failures": [
-        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
-      ],
-      "detail": "93 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "212 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +94,7 @@
       "category": "design",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: 8 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 8 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]",
+      "detail": "CI: 8 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 8 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 8 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+1 more)",
       "status": "pass"
     },
     {
@@ -141,7 +139,7 @@
       "category": "implementation",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 5 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -150,7 +148,7 @@
       "category": "implementation",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -347,7 +345,7 @@
       "category": "unit-testing",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+1 more)",
       "status": "pass"
     },
     {
@@ -356,7 +354,7 @@
       "category": "unit-testing",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -365,7 +363,7 @@
       "category": "unit-testing",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
       "status": "pass"
     },
     {
@@ -374,14 +372,14 @@
       "category": "unit-testing",
       "module": "Svc/DpCatalog",
       "failures": [],
-      "detail": "CI: line coverage 96.25% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]",
+      "detail": "CI: line coverage 96.25% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 96.25% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 62,
-      "NO": 5,
+      "YES": 63,
+      "NO": 4,
       "N/A": 6,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -822,7 +820,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

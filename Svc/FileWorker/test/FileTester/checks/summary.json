@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-23T09:29:42Z",
+  "generated_at": "2026-12-24T09:33:23Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 2,
-  "failed": 7,
+  "passed": 3,
+  "failed": 6,
   "skipped": 21,
   "checks": [
     {
@@ -32,11 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/FileWorker/test/FileTester",
-      "status": "fail",
-      "failures": [
-        "check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629"
-      ],
-      "detail": "93 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "212 check run(s)"
     },
     {
       "id": "D1",
@@ -294,8 +292,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 2,
-      "NO": 13,
+      "YES": 3,
+      "NO": 12,
       "N/A": 8,
       "REVIEW": 11,
       "UNCHECKED": 39
@@ -736,7 +734,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

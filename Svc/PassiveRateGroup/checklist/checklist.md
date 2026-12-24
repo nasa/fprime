@@ -3,10 +3,10 @@
 **Component Name:** PassiveRateGroup  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-23  
+**Review Date:** 2026-12-24  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/PassiveRateGroup` at `ea3fc9362f00`. 🟢 YES 63, 🟠 NO 2, ⚪ N/A 8, 🔵 REVIEW 0, ⚫ UNCHECKED 0._
+_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/PassiveRateGroup` at `ea3fc9362f00`. 🟢 YES 64, 🟠 NO 1, ⚪ N/A 8, 🔵 REVIEW 0, ⚫ UNCHECKED 0._
 _Section fingerprints (inputs each section judges): 1=31a83b591661 2=af7753e84cfd 3=364b9b179f95 4=8316a21ff5b1 5=9645308df3d8_
 
 ## Status Legend
@@ -63,14 +63,14 @@ _clang-tidy: 46 rules run; 27 finding(s) in autocoded files were set aside (auto
 | 2.14 | Are port directions and types as expected? | 🟢 YES @ea3fc9362f00 | D7 pass (2 port(s) checked) |
 | 2.15 | Is the component type as expected (passive, queued or active)? | 🟢 YES @ea3fc9362f00 | D9 pass (external references table: None (declared)) |
 | 2.16 | Are all the component requirements mapped to design description and/or artifacts? | 🟢 YES @ea3fc9362f00 | D5 pass (6 requirement(s) checked) |
-| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @ea3fc9362f00 | D6 pass (CI: 2 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
+| 2.17 | Does the component FPP compile and generate auto-code? | 🟢 YES @ea3fc9362f00 | D6 pass (CI: 2 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 2 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
 
 ## 3. Implementation
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | I1 pass (CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
-| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @ea3fc9362f00 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | I1 pass (CI: 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
+| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @ea3fc9362f00 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
 | 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
 | 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
@@ -112,18 +112,18 @@ _clang-tidy: 46 rules run; 27 finding(s) in autocoded files were set aside (auto
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 4.1 | Have all test output/results been published? | 🟢 YES @ea3fc9362f00 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
-| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | U3 pass (CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
+| 4.1 | Have all test output/results been published? | 🟢 YES @ea3fc9362f00 | U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+1 more)) |
+| 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | U3 pass (CI: 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
 | 4.3 | Have input data ranges been tested for boundary conditions? | ⚪ N/A @d9a99225831d by review | only input check is numContexts == port count (PassiveRateGroup.cpp:72), a fixed-value equality excluded by CL-5; runContextCountLimitTest still covers LIMIT, LIMIT+1, LIMIT-1 (PassiveRateGroupTester.cpp:408-426). Test bodies: targeted read, not full. |
-| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @ea3fc9362f00 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
-| 4.5 | Is there sufficient code coverage? | 🟢 YES @ea3fc9362f00 | U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]) |
+| 4.4 | Do the unit tests pass a memory leak check? | 🟢 YES @ea3fc9362f00 | U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
+| 4.5 | Is there sufficient code coverage? | 🟢 YES @ea3fc9362f00 | U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]) |
 
 ## 5. Close-Out
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 5.1 | Verify no TBDs, TODOs or printfs in the code (no incomplete code). | 🟢 YES @ea3fc9362f00 | `cpp/fprime/incomplete-code` 0 findings<br>`cpp/fprime/no-printf` 0 findings |
-| 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @ea3fc9362f00 | C1 pass (CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51294686855)]; deployment BreadboardGds-va416x0 built on va416x0 [External Repo: Vorago Reference / build (https://github.com/nasa/fprime/actions/runs/51294692090)]) |
-| 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @ea3fc9362f00 | C2 pass (CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294686855)])<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
+| 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | 🟢 YES @ea3fc9362f00 | C1 pass (CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51294686855)]; deployment BreadboardGds-va416x0 built on va416x0 [External Repo: Vorago Reference / build (https://github.com/nasa/fprime/actions/runs/51294692090)]; deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51552690006)] (+1 more)) |
+| 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟢 YES @ea3fc9362f00 | C2 pass (CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51294686855)]; deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51552690006)])<br>Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware). |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟢 YES @ea3fc9362f00 | D7 pass (2 port(s) checked)<br>D8 pass (7 dictionary item(s) checked)<br>D9 pass (external references table: None (declared))<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @ea3fc9362f00 | C3: check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629 |
+| 5.5 | Validate that CI passes. | 🟢 YES @ea3fc9362f00 | C3 pass (212 check run(s)) |

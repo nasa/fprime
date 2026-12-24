@@ -3,10 +3,10 @@
 **Component Name:** ComFprime  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-23  
+**Review Date:** 2026-12-24  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/ComFprime` at `ea3fc9362f00`. 🟢 YES 6, 🟠 NO 11, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 33._
+_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/ComFprime` at `ea3fc9362f00`. 🟢 YES 7, 🟠 NO 10, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 33._
 _Section fingerprints (inputs each section judges): 1=1ec1d1fecef4 2=0a9bf655871d 3=4eb59f91e807 4=1c51b03976be 5=8c3c14f04155_
 
 ## Status Legend
@@ -69,7 +69,7 @@ _clang-tidy did not run: the scan analysed no translation unit of Svc/Subtopolog
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | I1 pass (CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | I1 pass (CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
 | 3.2 | Does the component compile without warnings for all required targets? | ⚫ UNCHECKED @ea3fc9362f00 | I2 not run: not done yet: no build output to scan (the module was not built by this run) |
 | 3.3 | Are all loops properly terminated/bounded? | ⚫ UNCHECKED @ea3fc9362f00 | clang-tidy `cpp/fprime/jpl-c/loop-bounds` not run: the scan analysed no translation unit of Svc/Subtopologies/ComFprime; build the module first |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | ⚫ UNCHECKED @ea3fc9362f00 | clang-tidy `cpp/fprime/unthrottled-cyclic-event` not run: the scan analysed no translation unit of Svc/Subtopologies/ComFprime; build the module first |
@@ -126,7 +126,7 @@ _clang-tidy did not run: the scan analysed no translation unit of Svc/Subtopolog
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @ea3fc9362f00 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @ea3fc9362f00 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @ea3fc9362f00 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @ea3fc9362f00 | C3: check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629 |
+| 5.5 | Validate that CI passes. | 🟢 YES @ea3fc9362f00 | C3 pass (212 check run(s)) |
 
 ## Hand-off
 

@@ -3,10 +3,10 @@
 **Component Name:** FileHandlingCfdp  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-23  
+**Review Date:** 2026-12-24  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/FileHandlingCfdp` at `ea3fc9362f00`. 🟢 YES 36, 🟠 NO 12, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 2._
+_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/FileHandlingCfdp` at `ea3fc9362f00`. 🟢 YES 37, 🟠 NO 11, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 2._
 _Section fingerprints (inputs each section judges): 1=7dc115b5ecbb 2=d9d1df8c7397 3=f482e8d069b7 4=8a1effacccbd 5=1cedde90ec90_
 
 ## Status Legend
@@ -69,7 +69,7 @@ _clang-tidy: 46 rules run; 0 finding(s) in autocoded files were set aside (autoc
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | I1 pass (CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟢 YES @ea3fc9362f00 | I1 pass (CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
 | 3.2 | Does the component compile without warnings for all required targets? | ⚫ UNCHECKED @ea3fc9362f00 | I2 not run: not done yet: no build output to scan (the module was not built by this run) |
 | 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
@@ -126,7 +126,7 @@ _clang-tidy: 46 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @ea3fc9362f00 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @ea3fc9362f00 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @ea3fc9362f00 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>SDD pass (tier gold) |
-| 5.5 | Validate that CI passes. | 🟠 NO @ea3fc9362f00 | C3: check 'Integration Coverage [push]' concluded failure: https://github.com/nasa/fprime/actions/runs/51294721335/job/158454486629 |
+| 5.5 | Validate that CI passes. | 🟢 YES @ea3fc9362f00 | C3 pass (212 check run(s)) |
 
 ## Hand-off
 
