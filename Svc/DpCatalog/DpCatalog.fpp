@@ -696,7 +696,7 @@ module Svc {
                                 ) \
       severity warning high \
       id 67 \
-      format "State file {} not rewritten; transmitted state of DP {} time {}.{} is not in the file"
+      format "State file {} not rewritten; transmitted state of DP {} time {}.{} may not be in the file"
 
     @ A completed transmission was not recorded in the state file: the last load of the file failed, so
     @ the file is not rewritten, and it is at the record limit, so nothing is appended to it. The file

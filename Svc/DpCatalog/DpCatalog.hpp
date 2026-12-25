@@ -272,8 +272,17 @@ class DpCatalog final : public DpCatalogComponentBase {
     /// @return WRITTEN, or the error (also reported by event)
     DpCatalog_StateFileWriteStatus pruneAndWriteStateFile();
 
-    /// @brief load state data from file
+    /// @brief load state data from file, and set the count of records in the file
+    ///
+    /// A load that succeeds sets the count to the number of records read. A load that fails leaves the
+    /// file unchanged, so it keeps the larger of the count before the load and the number of records read.
+    /// @return OK, or EXECUTION_ERROR (also reported by event)
     Fw::CmdResponse loadStateFile();
+
+    /// @brief read the state file into the state file data; called by loadStateFile only
+    /// @param recordsRead the number of whole records read, also when the read fails
+    /// @return OK, or EXECUTION_ERROR (also reported by event)
+    Fw::CmdResponse readStateFile(FwSizeType& recordsRead);
 
     /// @brief the largest number of records in a state file that loadStateFile loads
     /// @return the number of records
@@ -425,9 +434,9 @@ class DpCatalog final : public DpCatalogComponentBase {
     Fw::FileNameString m_stateFile;                //!< file to store transmit state
     DpDstateFileEntry* m_stateFileData = nullptr;  //!< DP state loaded from file
     FwSizeType m_stateFileEntries = 0;             //!< size of state file data
-    FwSizeType m_recordsInStateFile = 0;           //!< records in the state file: last load or rewrite, plus appends
-    bool m_stateFileLoaded = false;                //!< the last load of the state file succeeded
-    bool m_stateFileIncomplete = false;            //!< the last rewrite of the state file failed on a write
+    FwSizeType m_recordsInStateFile = 0;  //!< records in the state file; set by loadStateFile, a rewrite or an append
+    bool m_stateFileLoaded = false;       //!< the last load of the state file succeeded
+    bool m_stateFileIncomplete = false;   //!< the last rewrite of the state file failed on a write
 
     FwSizeType m_memSize = 0;                 //!< size of allocated buffer
     void* m_memPtr = nullptr;                 //!< stored for shutdown

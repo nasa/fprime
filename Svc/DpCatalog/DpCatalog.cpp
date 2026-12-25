@@ -125,9 +125,23 @@ FwSizeType DpCatalog::maxStateFileSize() const {
 }
 
 Fw::CmdResponse DpCatalog::loadStateFile() {
+    // counts the records read; stays zero when there is no file
+    FwSizeType recordsRead = 0;
+    const Fw::CmdResponse response = this->readStateFile(recordsRead);
+    if (response == Fw::CmdResponse::OK) {
+        this->m_recordsInStateFile = recordsRead;
+    } else if (this->m_recordsInStateFile < recordsRead) {
+        // A failed load read only part of the file, none of it if the file could not be opened. The file
+        // is unchanged, so the count from before the load still holds: the larger of the two is kept,
+        // and recordFileState stops appending when it reaches the record limit
+        this->m_recordsInStateFile = recordsRead;
+    }
+    return response;
+}
+
+Fw::CmdResponse DpCatalog::readStateFile(FwSizeType& recordsRead) {
     FW_ASSERT(this->m_stateFileData != nullptr);
-    // counts the records read below; stays zero when there is no file
-    this->m_recordsInStateFile = 0;
+    recordsRead = 0;
 
     // Make sure that a file was specified
     if (this->m_stateFile.length() == 0) {
@@ -205,7 +219,7 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
         }
 
         // a whole record is in the file, whether or not it is applied below
-        this->m_recordsInStateFile++;
+        recordsRead++;
 
         // reset the buffer for deserializing the entry
         Fw::SerializeStatus serStat = entryBuffer.setBuffLen(static_cast<Fw::Serializable::SizeType>(size));
@@ -492,18 +506,11 @@ Fw::CmdResponse DpCatalog::doCatalogBuild() {
 
     // load state data from file; proceeding on a failed load would later
     // overwrite the state file and destroy the transmit state it records
-    const FwSizeType recordsBeforeLoad = this->m_recordsInStateFile;
     Fw::CmdResponse response = this->loadStateFile();
     // After a failed load the state file data does not describe the file, so the file must not be
     // rewritten from it when a transmission from a catalog built earlier completes (recordFileState)
     this->m_stateFileLoaded = (response == Fw::CmdResponse::OK);
     if (response != Fw::CmdResponse::OK) {
-        // A failed load counted only the records it read, none if the file could not be opened. The file
-        // is unchanged, so the count from before the load still holds: the larger of the two is kept,
-        // and recordFileState stops appending when it reaches the record limit
-        if (this->m_recordsInStateFile < recordsBeforeLoad) {
-            this->m_recordsInStateFile = recordsBeforeLoad;
-        }
         this->resetStateFileData();
         return response;
     }

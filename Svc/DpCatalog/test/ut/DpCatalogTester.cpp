@@ -2958,6 +2958,7 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
                                     DpCatalog_StateFileUpdateStatus::RECORDED);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError(0, missing.toChar(), static_cast<I32>(Os::File::Status::DOESNT_EXIST));
     ASSERT_EVENTS_StateFileRewriteFailed_SIZE(0);
     this->component.m_stateFile = stateFile;
 
@@ -3285,7 +3286,7 @@ void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
     ASSERT_EQ(size, (numDpSlots + 1) * recordSize);
 
     // The last record of the file is the one appended: the product, recorded as transmitted
-    BYTE buffer[sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE];
+    BYTE buffer[sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE] = {};
     Os::File file;
     ASSERT_EQ(file.open(stateFile.toChar(), Os::File::OPEN_READ), Os::File::OP_OK);
     ASSERT_EQ(file.seek(static_cast<FwSignedSizeType>(numDpSlots * recordSize), Os::File::SeekType::ABSOLUTE),
