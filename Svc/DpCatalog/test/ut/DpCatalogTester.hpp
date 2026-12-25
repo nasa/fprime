@@ -266,6 +266,10 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! earlier append only up to the record limit, so the next build loads the file
     void test_StateFileBoundedAfterFailedLoad();
 
+    //! Completions, through fileDone, whose rewrite of the state file at the record limit fails on the open
+    //! and on a write: each is reported as a failed rewrite, and the next completion rewrites the file
+    void test_StateFileRewriteFailsAtLimit();
+
     //! A completion, through fileDone, of a product with no slot in the state file data, with the state file
     //! at the record limit: the file is rewritten and the product's record is appended
     void test_StateFileNoSlotAtLimit();

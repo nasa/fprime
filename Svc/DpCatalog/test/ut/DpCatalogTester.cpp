@@ -3135,6 +3135,117 @@ void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
     (void)Os::FileSystem::removeFile(stateFile.toChar());
 }
 
+void DpCatalogTester ::test_StateFileRewriteFailsAtLimit() {
+    Fw::FileNameString dir("./DpTest_StateRewriteFailsAtLimit");
+    Fw::FileNameString stateFile("./DpTest_StateRewriteFailsAtLimit/dpState.dat");
+    const Fw::FileNameString missing("./DpTest_StateRewriteFailsAtLimit/missing/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    const FwSizeType limit = this->component.maxStateFileRecords();
+    // The build rewrote the state file: no product has a state to record
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 0);
+
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    U32 completed = 0;
+
+    // First completion, with the file at the limit and a state file that cannot be opened: the rewrite fails
+    // on the open. It is reported as a failed rewrite for this product, nothing is appended, and the record
+    // count is unchanged, so the next completion tries the rewrite again
+    this->component.m_recordsInStateFile = limit;
+    this->component.m_stateFile = missing;
+    const FwDpIdType firstId = this->component.m_currentXmitEntry.record.get_id();
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    completed++;
+    this->component.m_stateFile = stateFile;
+    ASSERT_EVENTS_ProductComplete_SIZE(completed);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError(0, missing.toChar(), static_cast<I32>(Os::File::Status::DOESNT_EXIST));
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(1);
+    ASSERT_EVENTS_StateFileRewriteFailed(0, missing.toChar(), firstId, SET_PRIO_TIME.getSeconds(),
+                                         SET_PRIO_TIME.getUSeconds());
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
+    ASSERT_FALSE(this->component.m_stateFileIncomplete);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 0);
+
+    // Only some platforms have a device that is always full, and the rewrite would create a file at a
+    // path that does not exist
+    if (Os::FileSystem::exists("/dev/full")) {
+        // Second completion, with a state file that accepts the open and refuses every write: the rewrite
+        // fails on a write. It is reported as a failed rewrite for this product, and the file is marked
+        // incomplete
+        ASSERT_from_fileOut_SIZE(completed + 1);
+        this->component.m_stateFile = "/dev/full";
+        const FwDpIdType secondId = this->component.m_currentXmitEntry.record.get_id();
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+        completed++;
+        this->component.m_stateFile = stateFile;
+        ASSERT_EVENTS_ProductComplete_SIZE(completed);
+        ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+        ASSERT_EVENTS_StateFileWriteError_SIZE(1);
+        ASSERT_STREQ(this->eventHistory_StateFileWriteError->at(0).file.toChar(), "/dev/full");
+        ASSERT_NE(this->eventHistory_StateFileWriteError->at(0).stat, static_cast<I32>(Os::File::Status::OP_OK));
+        ASSERT_EVENTS_StateFileRewriteFailed_SIZE(2);
+        ASSERT_EVENTS_StateFileRewriteFailed(1, "/dev/full", secondId, SET_PRIO_TIME.getSeconds(),
+                                             SET_PRIO_TIME.getUSeconds());
+        ASSERT_TRUE(this->component.m_stateFileIncomplete);
+        ASSERT_LT(this->component.m_recordsInStateFile, limit);
+    }
+
+    // The next completion rewrites the file, at the limit or incomplete as the case may be, and the rewrite
+    // succeeds. It holds one record for each product completed so far, those of the failed rewrites
+    // included, since their state stayed in the state file data
+    ASSERT_from_fileOut_SIZE(completed + 1);
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    completed++;
+    const U32 failedRewrites = completed - 1;
+    ASSERT_EVENTS_ProductComplete_SIZE(completed);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(failedRewrites);
+    ASSERT_FALSE(this->component.m_stateFileIncomplete);
+    ASSERT_EQ(this->component.m_recordsInStateFile, completed);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, completed * recordSize);
+
+    // Any product left completes below the limit and is appended, which ends the transmission
+    while (completed < 3) {
+        ASSERT_from_fileOut_SIZE(completed + 1);
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+        completed++;
+    }
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(failedRewrites);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 3 * recordSize);
+
+    // The next build loads the file and finds every product recorded as transmitted
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 12);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(3);
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), 0u);
+
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
 void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
     Fw::FileNameString dir("./DpTest_StateNoSlotAtLimit");
     Fw::FileNameString stateFile("./DpTest_StateNoSlotAtLimit/dpState.dat");
