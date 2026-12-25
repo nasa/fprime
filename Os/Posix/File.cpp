@@ -99,15 +99,33 @@ mode_t PosixFile::map_open_create_mode(const U32 create_mode) {
     return out_mode;
 }
 
+PosixFile::NonRegularRead PosixFile::s_nonRegularRead = PosixFile::NON_REGULAR_READ_ALLOWED;
+
+void PosixFile::setNonRegularRead(PosixFile::NonRegularRead nonRegularRead) {
+    FW_ASSERT((nonRegularRead == NON_REGULAR_READ_ALLOWED) || (nonRegularRead == NON_REGULAR_READ_REFUSED),
+              static_cast<FwAssertArgType>(nonRegularRead));
+    PosixFile::s_nonRegularRead = nonRegularRead;
+}
+
+PosixFile::NonRegularRead PosixFile::getNonRegularRead() {
+    return PosixFile::s_nonRegularRead;
+}
+
 PosixFile::Status PosixFile::open(const char* filepath,
                                   PosixFile::Mode requested_mode,
                                   PosixFile::OverwriteType overwrite) {
     int mode_flags = 0;
     Status status = OP_OK;
+    // Read once, so that the open and the check after it agree
+    const bool regularReadOnly =
+        (OPEN_READ == requested_mode) && (NON_REGULAR_READ_REFUSED == PosixFile::s_nonRegularRead);
     switch (requested_mode) {
         case OPEN_READ:
-            // O_NONBLOCK makes the open of a FIFO with no writer return instead of blocking
-            mode_flags = O_RDONLY | O_NONBLOCK;
+            mode_flags = O_RDONLY;
+            if (regularReadOnly) {
+                // O_NONBLOCK makes the open of a FIFO with no writer return instead of blocking
+                mode_flags |= O_NONBLOCK;
+            }
             break;
         case OPEN_WRITE:
             mode_flags = O_WRONLY | O_CREAT;
@@ -130,10 +148,10 @@ PosixFile::Status PosixFile::open(const char* filepath,
     if (PosixFileHandle::INVALID_FILE_DESCRIPTOR == descriptor) {
         int errno_store = errno;
         status = Os::Posix::errno_to_file_status(errno_store);
-    } else if (OPEN_READ == requested_mode) {
-        // Reading a FIFO or a device can block the caller or never reach the end of the file, so
-        // only a regular file is opened for reading. A directory still opens, and fails when read.
-        struct stat file_stat;
+    } else if (regularReadOnly) {
+        // The project chose to refuse these paths: reading a FIFO or a device can block the caller or
+        // never reach the end of the file. A directory still opens, and fails when read.
+        struct stat file_stat = {};
         if (::fstat(descriptor, &file_stat) != 0) {
             int errno_store = errno;
             status = Os::Posix::errno_to_file_status(errno_store);
@@ -142,7 +160,11 @@ PosixFile::Status PosixFile::open(const char* filepath,
         } else {
             // Reads of the opened file behave as they did without O_NONBLOCK
             const int status_flags = ::fcntl(descriptor, F_GETFL);
-            if ((-1 == status_flags) || (-1 == ::fcntl(descriptor, F_SETFL, status_flags & ~O_NONBLOCK))) {
+            int set_result = PosixFileHandle::ERROR_RETURN_VALUE;
+            if (PosixFileHandle::ERROR_RETURN_VALUE != status_flags) {
+                set_result = ::fcntl(descriptor, F_SETFL, status_flags & ~O_NONBLOCK);
+            }
+            if (PosixFileHandle::ERROR_RETURN_VALUE == set_result) {
                 int errno_store = errno;
                 status = Os::Posix::errno_to_file_status(errno_store);
             }

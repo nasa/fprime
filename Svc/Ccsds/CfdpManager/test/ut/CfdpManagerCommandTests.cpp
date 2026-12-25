@@ -12,9 +12,22 @@
 #include <Fw/Types/StringUtils.hpp>
 #include <Os/File.hpp>
 #include <Os/FileSystem.hpp>
+#include <Os/Posix/File.hpp>
 #include <Svc/Ccsds/CfdpManager/Utils.hpp>
 #include <limits>
 #include "CfdpManagerTester.hpp"
+
+namespace {
+//! Chooses that OPEN_READ refuses a path that is not a regular file while in scope, and restores the default
+struct RefuseNonRegularRead {
+    RefuseNonRegularRead() {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_REFUSED);
+    }
+    ~RefuseNonRegularRead() {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_ALLOWED);
+    }
+};
+}  // namespace
 
 namespace Svc {
 namespace Ccsds {
@@ -149,7 +162,9 @@ void CfdpManagerTester::testSendFileNonExistent() {
 }
 
 void CfdpManagerTester::testSendFileFifo() {
-    // A FIFO with no writer: opening it for reading would block the component thread forever
+    // The project option that refuses such a path. A FIFO with no writer: without the option, opening it
+    // for reading would block the component thread forever
+    const RefuseNonRegularRead refuse;
     const char* fifoFile = "test/ut/output/src_fifo";
     const char* dstFile = "test/ut/output/dst_file.bin";
     (void)::unlink(fifoFile);

@@ -45,6 +45,36 @@ class PosixFile : public FileInterface {
     ~PosixFile() override = default;
 
     // ------------------------------------
+    // Project options
+    // ------------------------------------
+
+    //! \brief what OPEN_READ does with a path that is not a regular file
+    enum NonRegularRead {
+        NON_REGULAR_READ_ALLOWED,  //!< Opened as the system opens it: a FIFO, a device (default)
+        NON_REGULAR_READ_REFUSED,  //!< A FIFO or a device is refused with INVALID_ARGUMENT, without blocking
+    };
+
+    //! \brief choose what OPEN_READ does with a path that is not a regular file
+    //!
+    //! A project option for every PosixFile of the process. The default is NON_REGULAR_READ_ALLOWED, which
+    //! opens any path the system opens. A project whose components open files named by commands or by
+    //! received data can choose NON_REGULAR_READ_REFUSED, so that such a path cannot block the thread that
+    //! opens or reads it. The project then cannot read a FIFO or a device through Os::File.
+    //!
+    //! Call this during initialization, before a task that opens files is started: the setting is not
+    //! protected against a concurrent open.
+    //!
+    //! \param nonRegularRead: the choice
+    //!
+    static void setNonRegularRead(NonRegularRead nonRegularRead);
+
+    //! \brief get what OPEN_READ does with a path that is not a regular file
+    //!
+    //! \return the choice made with setNonRegularRead, or the default
+    //!
+    static NonRegularRead getNonRegularRead();
+
+    // ------------------------------------
     // Functions overrides
     // ------------------------------------
 
@@ -55,12 +85,12 @@ class PosixFile : public FileInterface {
     //! The status of the open request is returned from the function call. Delegates to the chosen
     //! implementation's `open` function.
     //!
-    //! In OPEN_READ mode only a regular file is opened. A path that names a FIFO or a device is
-    //! refused with INVALID_ARGUMENT and the call does not block, because reading one can block
-    //! the caller or never reach the end of the file. A path that names a socket fails in the
-    //! system open, before this check, and returns the status mapped from that error
-    //! (OTHER_ERROR on Linux). A directory still opens, and fails when it is read. The write
-    //! modes do not make this check.
+    //! When the project chose NON_REGULAR_READ_REFUSED (see setNonRegularRead), OPEN_READ mode opens
+    //! only a regular file. A path that names a FIFO or a device is refused with INVALID_ARGUMENT and
+    //! the call does not block, because reading one can block the caller or never reach the end of the
+    //! file. A directory still opens, and fails when it is read. The write modes do not make this
+    //! check. By default no check is made. A path that names a socket fails in the system open with
+    //! either choice, and returns the status mapped from that error (OTHER_ERROR on Linux).
     //!
     //! It is invalid to send `nullptr` as the path.
     //! It is invalid to supply `mode` as a non-enumerated value.
@@ -190,6 +220,9 @@ class PosixFile : public FileInterface {
     static mode_t map_open_create_mode(const U32 create_mode);
 
   private:
+    //! What OPEN_READ does with a path that is not a regular file, for every PosixFile
+    static NonRegularRead s_nonRegularRead;
+
     //! File handle for PosixFile
     PosixFileHandle m_handle;
 };

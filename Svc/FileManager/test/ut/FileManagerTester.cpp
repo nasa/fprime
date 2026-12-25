@@ -19,12 +19,25 @@
 #include "Os/File.hpp"
 #include "Os/FilePathUtils.hpp"
 #include "Os/FileSystem.hpp"
+#include "Os/Posix/File.hpp"
 
 #define INSTANCE 0
 #define CMD_SEQ 0
 #define MAX_HISTORY_SIZE 100
 #define QUEUE_DEPTH 10
 #define LOG_FILE "log.txt"
+
+namespace {
+//! Chooses that OPEN_READ refuses a path that is not a regular file while in scope, and restores the default
+struct RefuseNonRegularRead {
+    RefuseNonRegularRead() {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_REFUSED);
+    }
+    ~RefuseNonRegularRead() {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_ALLOWED);
+    }
+};
+}  // namespace
 
 namespace Svc {
 
@@ -364,7 +377,9 @@ void FileManagerTester ::calculateCrcSucceed() {
 
 void FileManagerTester ::readCommandsRefuseFifo() {
 #if defined(TGT_OS_TYPE_LINUX) || defined(TGT_OS_TYPE_DARWIN)
-    // A FIFO with no writer: opening it for reading would block this thread forever
+    // The project option that refuses such a path. A FIFO with no writer: without the option, opening it
+    // for reading would block this thread forever
+    const RefuseNonRegularRead refuse;
     const char* const fifoName = "read_cmd_test_fifo";
     this->system("rm -f read_cmd_test_fifo");
     ASSERT_EQ(0, ::mkfifo(fifoName, 0600));

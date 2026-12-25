@@ -2,6 +2,7 @@
 // \title Os/Posix/test/ut/PosixFileTests.cpp
 // \brief tests for posix implementation for Os::File
 // ======================================================================
+#include <fcntl.h>
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -170,11 +171,74 @@ std::unique_ptr<Os::Test::FileTest::Tester> get_tester_implementation() {
 // OPEN_READ of a path that is not a regular file
 //
 // Reading a FIFO or a device can block the caller or never reach the end of
-// the file, so PosixFile::open refuses one in OPEN_READ mode.
+// the file. A project can choose that PosixFile::open refuses one in
+// OPEN_READ mode (PosixFile::setNonRegularRead). By default it does not.
 // ======================================================================
 
+//! By default no check is made
+TEST(PosixFileOpenReadDefault, NonRegularReadAllowed) {
+    ASSERT_EQ(Os::Posix::File::PosixFile::getNonRegularRead(), Os::Posix::File::PosixFile::NON_REGULAR_READ_ALLOWED);
+}
+
+//! By default a FIFO opens for reading. The test holds the FIFO open itself, so the open does not wait for a writer
+TEST(PosixFileOpenReadDefault, FifoOpens) {
+    char dir_template[] = "/tmp/fprime-os-file-fifo-XXXXXX";
+    ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
+    const std::string fifo_path = std::string(dir_template) + "/fifo";
+    ASSERT_EQ(::mkfifo(fifo_path.c_str(), 0600), 0) << "Failed to create FIFO: " << ::strerror(errno);
+    const int writer_fd = ::open(fifo_path.c_str(), O_RDWR);
+    ASSERT_GE(writer_fd, 0) << "Failed to open FIFO: " << ::strerror(errno);
+    const U8 data[4] = {1, 2, 3, 4};
+    ASSERT_EQ(::write(writer_fd, data, sizeof(data)), static_cast<ssize_t>(sizeof(data)));
+
+    Os::File file;
+    ASSERT_EQ(file.open(fifo_path.c_str(), Os::File::OPEN_READ), Os::File::Status::OP_OK);
+    EXPECT_TRUE(file.isOpen());
+    U8 buffer[4] = {0};
+    FwSizeType size = sizeof(buffer);
+    EXPECT_EQ(file.read(buffer, size, Os::File::WaitType::NO_WAIT), Os::File::Status::OP_OK);
+    EXPECT_EQ(size, sizeof(data));
+    EXPECT_EQ(::memcmp(buffer, data, sizeof(data)), 0);
+    file.close();
+
+    (void)::close(writer_fd);
+    (void)::unlink(fifo_path.c_str());
+    (void)::rmdir(dir_template);
+}
+
+//! By default a character device opens for reading
+TEST(PosixFileOpenReadDefault, DeviceOpens) {
+    if (::access("/dev/zero", R_OK) != 0) {
+        GTEST_SKIP() << "/dev/zero not available on this platform";
+    }
+    Os::File file;
+    ASSERT_EQ(file.open("/dev/zero", Os::File::OPEN_READ), Os::File::Status::OP_OK);
+    U8 buffer[4] = {1, 1, 1, 1};
+    FwSizeType size = sizeof(buffer);
+    EXPECT_EQ(file.read(buffer, size, Os::File::WaitType::NO_WAIT), Os::File::Status::OP_OK);
+    EXPECT_EQ(size, sizeof(buffer));
+    EXPECT_EQ(buffer[0], 0);
+    file.close();
+}
+
+//! The tests of the refusal: the project option is chosen for each test, and the default restored after it
+class PosixFileOpenRead : public ::testing::Test {
+  protected:
+    void SetUp() override {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_REFUSED);
+    }
+    void TearDown() override {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_ALLOWED);
+    }
+};
+
+//! The option is the one that was set
+TEST_F(PosixFileOpenRead, OptionIsSet) {
+    ASSERT_EQ(Os::Posix::File::PosixFile::getNonRegularRead(), Os::Posix::File::PosixFile::NON_REGULAR_READ_REFUSED);
+}
+
 //! A FIFO with no writer: without the check this open blocks forever
-TEST(PosixFileOpenRead, FifoRefusedWithoutBlocking) {
+TEST_F(PosixFileOpenRead, FifoRefusedWithoutBlocking) {
     char dir_template[] = "/tmp/fprime-os-file-fifo-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
     const std::string fifo_path = std::string(dir_template) + "/fifo";
@@ -196,7 +260,7 @@ TEST(PosixFileOpenRead, FifoRefusedWithoutBlocking) {
 }
 
 //! A character device that never reports the end of the file
-TEST(PosixFileOpenRead, DeviceRefused) {
+TEST_F(PosixFileOpenRead, DeviceRefused) {
     if (::access("/dev/zero", R_OK) != 0) {
         GTEST_SKIP() << "/dev/zero not available on this platform";
     }
@@ -207,7 +271,7 @@ TEST(PosixFileOpenRead, DeviceRefused) {
 
 //! A socket: the system open fails before the file type is checked, so the status is the one
 //! mapped from that error and not INVALID_ARGUMENT
-TEST(PosixFileOpenRead, SocketNotOpened) {
+TEST_F(PosixFileOpenRead, SocketNotOpened) {
     char dir_template[] = "/tmp/fprime-os-file-sock-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
     const std::string socket_path = std::string(dir_template) + "/sock";
@@ -237,7 +301,7 @@ TEST(PosixFileOpenRead, SocketNotOpened) {
 }
 
 //! A regular file, directly and through a symbolic link, still opens and reads to its end
-TEST(PosixFileOpenRead, RegularFileAndLinkStillOpen) {
+TEST_F(PosixFileOpenRead, RegularFileAndLinkStillOpen) {
     char dir_template[] = "/tmp/fprime-os-file-regular-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
     const std::string file_path = std::string(dir_template) + "/file";
@@ -255,6 +319,9 @@ TEST(PosixFileOpenRead, RegularFileAndLinkStillOpen) {
     for (U32 i = 0; i < 2; i++) {
         U8 buffer[8] = {0};
         ASSERT_EQ(file.open(paths[i], Os::File::OPEN_READ), Os::File::Status::OP_OK) << paths[i];
+        // The file was opened without blocking for the check; the descriptor is handed back in blocking mode
+        const int descriptor = static_cast<Os::Posix::File::PosixFileHandle*>(file.getHandle())->m_file_descriptor;
+        EXPECT_EQ(::fcntl(descriptor, F_GETFL) & O_NONBLOCK, 0);
         size = sizeof(buffer);
         EXPECT_EQ(file.read(buffer, size, Os::File::WaitType::NO_WAIT), Os::File::Status::OP_OK);
         EXPECT_EQ(size, sizeof(data));
@@ -271,14 +338,14 @@ TEST(PosixFileOpenRead, RegularFileAndLinkStillOpen) {
 }
 
 //! A directory still opens for reading, as it did before the check
-TEST(PosixFileOpenRead, DirectoryStillOpens) {
+TEST_F(PosixFileOpenRead, DirectoryStillOpens) {
     Os::File file;
     EXPECT_EQ(file.open("/tmp", Os::File::OPEN_READ), Os::File::Status::OP_OK);
     file.close();
 }
 
 //! The write modes do not make the check: a device still opens for writing
-TEST(PosixFileOpenRead, WriteModeNotChecked) {
+TEST_F(PosixFileOpenRead, WriteModeNotChecked) {
     if (::access("/dev/null", W_OK) != 0) {
         GTEST_SKIP() << "/dev/null not available on this platform";
     }
