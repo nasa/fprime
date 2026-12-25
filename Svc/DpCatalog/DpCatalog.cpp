@@ -424,8 +424,15 @@ void DpCatalog::recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUp
     // The last load of the state file failed (for example it was refused as too large), and this
     // completion belongs to a catalog built earlier. The state file data does not describe the file, so
     // the file is not rewritten from it: the record is appended, and the file is otherwise left as it is.
+    // At the record limit there is nothing left that keeps the file loadable, so the record is not
+    // written and the completion is reported.
     if (not this->m_stateFileLoaded) {
-        this->appendFileState(entry);
+        if (this->m_stateFileRecords < this->maxStateFileRecords()) {
+            this->appendFileState(entry);
+        } else {
+            this->log_WARNING_HI_StateFileRecordNotAppended(this->m_stateFile, entry.record.get_id(),
+                                                            entry.record.get_tSec(), entry.record.get_tSub());
+        }
         return;
     }
     // loadStateFile refuses a file that holds more than maxStateFileRecords() records. Each completed
@@ -442,8 +449,14 @@ void DpCatalog::recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUp
     // the state stays in the state file data, and the next completion tries the rewrite again: after a
     // failed open the record count is unchanged, and after a failed write the file is marked incomplete.
     const DpCatalog_StateFileWriteStatus writeStatus = this->pruneAndWriteStateFile();
-    if ((writeStatus == DpCatalog_StateFileWriteStatus::WRITTEN) &&
-        (updateStatus == DpCatalog_StateFileUpdateStatus::FULL) &&
+    if (writeStatus != DpCatalog_StateFileWriteStatus::WRITTEN) {
+        // pruneAndWriteStateFile reported the open or write error, as appendFileState does for an append;
+        // this event says that it was the rewrite that failed
+        this->log_WARNING_HI_StateFileRewriteFailed(this->m_stateFile, entry.record.get_id(), entry.record.get_tSec(),
+                                                    entry.record.get_tSub());
+        return;
+    }
+    if ((updateStatus == DpCatalog_StateFileUpdateStatus::FULL) &&
         (this->m_stateFileRecords < this->maxStateFileRecords())) {
         // no slot holds this entry (reported with StateFileFull), so the rewrite left it out
         this->appendFileState(entry);
@@ -473,11 +486,18 @@ Fw::CmdResponse DpCatalog::doCatalogBuild() {
 
     // load state data from file; proceeding on a failed load would later
     // overwrite the state file and destroy the transmit state it records
+    const FwSizeType recordsBeforeLoad = this->m_stateFileRecords;
     Fw::CmdResponse response = this->loadStateFile();
     // After a failed load the state file data does not describe the file, so the file must not be
     // rewritten from it when a transmission from a catalog built earlier completes (recordFileState)
     this->m_stateFileLoaded = (response == Fw::CmdResponse::OK);
     if (response != Fw::CmdResponse::OK) {
+        // A failed load counted only the records it read, none if the file could not be opened. The file
+        // is unchanged, so the count from before the load still holds: the larger of the two is kept,
+        // and recordFileState stops appending when it reaches the record limit
+        if (this->m_stateFileRecords < recordsBeforeLoad) {
+            this->m_stateFileRecords = recordsBeforeLoad;
+        }
         this->resetStateFileData();
         return response;
     }

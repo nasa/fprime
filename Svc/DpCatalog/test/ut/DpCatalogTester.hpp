@@ -258,9 +258,13 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! instead of appending to it, so the next build loads it
     void test_StateFileRewrittenAtLimit();
 
-    //! After a build refused the state file, a transmission completed from the catalog built earlier appends
-    //! its record and does not rewrite the refused file
+    //! After a build refused the state file, a transmission completed from the catalog built earlier neither
+    //! rewrites the refused file nor appends to it, and is reported
     void test_StateFileKeptAfterRefusedLoad();
+
+    //! After a build that could not load a state file within the limit, completions from the catalog built
+    //! earlier append only up to the record limit, so the next build loads the file
+    void test_StateFileBoundedAfterFailedLoad();
 
     //! SET_DP_PRIORITY before configure
     void test_SetPriorityNotInit();
