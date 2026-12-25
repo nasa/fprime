@@ -104,6 +104,48 @@
     },
     {
       "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "fpptest",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51760763891",
+        "workflow": "FppTest"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "15 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51760778969",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "15 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51760781920",
+        "workflow": "Ref"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "dependencies",
       "status": "pass",
       "module": "Svc/Ccsds/Types",
@@ -161,11 +203,41 @@
         "cmake/platform/unix/Platform",
         "default/config"
       ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51760778969",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Svc/Ccsds/Types/config/SdlsKeyConfig",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
     }
   ],
   "summary": {
-    "YES": 36,
-    "NO": 12,
+    "YES": 35,
+    "NO": 13,
     "N/A": 12,
     "REVIEW": 11,
     "UNCHECKED": 2
@@ -539,13 +611,13 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+3 more))"
+        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+6 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+3 more))"
+        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+6 more))"
       ]
     },
     {
@@ -554,13 +626,13 @@
       "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "I1 pass (CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)])"
+        "I1 pass (CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)])"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I1 pass (CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)])"
+        "I1 pass (CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)])"
       ]
     },
     {
@@ -1283,15 +1355,17 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "C3 pass (212 check run(s))"
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
+        "C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "C3 pass (212 check run(s))"
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
+        "C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
       ]
     }
   ],
@@ -1458,7 +1532,7 @@
       "category": "implementation",
       "module": "Svc/Ccsds/Types",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
+      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
       "status": "pass"
     },
     "I3": {
@@ -1496,7 +1570,7 @@
       "category": "design",
       "module": "Svc/Ccsds/Types",
       "failures": [],
-      "detail": "CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+3 more)",
+      "detail": "CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+6 more)",
       "status": "pass"
     },
     "I4": {
@@ -1564,9 +1638,12 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/Types",
-      "status": "pass",
-      "failures": [],
-      "detail": "212 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
+        "check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
+      ],
+      "detail": "496 check run(s)"
     },
     "SDD": {
       "id": "SDD",

@@ -3,10 +3,10 @@
 **Component Name:** Port  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-24  
+**Review Date:** 2026-12-25  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.5.0 for `Fw/Port` at `ea3fc9362f00`. 🟢 YES 37, 🟠 NO 11, ⚪ N/A 8, 🔵 REVIEW 11, ⚫ UNCHECKED 6._
+_Pre-filled by fprime-auto-checklist 0.5.0 for `Fw/Port` at `ea3fc9362f00`. 🟢 YES 36, 🟠 NO 12, ⚪ N/A 8, 🔵 REVIEW 11, ⚫ UNCHECKED 6._
 _Section fingerprints (inputs each section judges): 1=8f0f39c72053 2=8f0f39c72053 3=df270d9972ee 4=e7085961c546 5=f33665e922d2_
 
 ## Status Legend
@@ -69,8 +69,8 @@ _clang-tidy: 46 rules run; 2 finding(s) in autocoded files were set aside (autoc
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟠 NO @ea3fc9362f00 | I1: CI: dependency 'Fw/Comp' (from #include "Fw/Comp/PassiveComponentBase.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]<br>I1: CI: dependency 'Os' (from #include "Os/Console.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]<br>I1: CI: dependency 'Fw/Comp' (from #include "Fw/Comp/PassiveComponentBase.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]<br>I1: CI: dependency 'Os' (from #include "Os/Console.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] |
-| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @ea3fc9362f00 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]) |
+| 3.1 | Are all component source dependencies listed in the CMakeLists.txt file for the component? | 🟠 NO @ea3fc9362f00 | I1: CI: dependency 'Fw/Comp' (from #include "Fw/Comp/PassiveComponentBase.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]<br>I1: CI: dependency 'Os' (from #include "Os/Console.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]<br>I1: CI: dependency 'Fw/Comp' (from #include "Fw/Comp/PassiveComponentBase.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]<br>I1: CI: dependency 'Os' (from #include "Os/Console.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]<br>I1: CI: dependency 'Fw/Comp' (from #include "Fw/Comp/PassiveComponentBase.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]<br>I1: CI: dependency 'Os' (from #include "Os/Console.hpp") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] |
+| 3.2 | Does the component compile without warnings for all required targets? | 🟢 YES @ea3fc9362f00 | I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]) |
 | 3.3 | Are all loops properly terminated/bounded? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/jpl-c/loop-bounds` 0 findings |
 | 3.4 | Has gating been provided for any potential cyclic error/status messages (e.g. log messages, events)? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/unthrottled-cyclic-event` 0 findings |
 | 3.5 | Do all switch statements have a break after each case and terminate with a default case? | 🟢 YES @ea3fc9362f00 | `cpp/fprime/switch-default` 0 findings<br>`cpp/fprime/switch-case-fallthrough` 0 findings |
@@ -126,7 +126,7 @@ _clang-tidy: 46 rules run; 2 finding(s) in autocoded files were set aside (autoc
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @ea3fc9362f00 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @ea3fc9362f00 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @ea3fc9362f00 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no use-case / behavior section heading in the SDD<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>... 1 more |
-| 5.5 | Validate that CI passes. | 🟢 YES @ea3fc9362f00 | C3 pass (212 check run(s)) |
+| 5.5 | Validate that CI passes. | 🟠 NO @ea3fc9362f00 | C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120<br>C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013 |
 
 ## Hand-off
 

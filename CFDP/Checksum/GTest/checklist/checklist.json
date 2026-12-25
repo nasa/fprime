@@ -19,8 +19,8 @@
   "stage": null,
   "evidence": [],
   "summary": {
-    "YES": 3,
-    "NO": 12,
+    "YES": 2,
+    "NO": 13,
     "N/A": 40,
     "REVIEW": 11,
     "UNCHECKED": 7
@@ -1138,15 +1138,17 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "C3 pass (212 check run(s))"
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
+        "C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "C3 pass (212 check run(s))"
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
+        "C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
       ]
     }
   ],
@@ -1419,9 +1421,12 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/CFDP/Checksum/GTest",
-      "status": "pass",
-      "failures": [],
-      "detail": "212 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
+        "check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
+      ],
+      "detail": "496 check run(s)"
     },
     "SDD": {
       "id": "SDD",
