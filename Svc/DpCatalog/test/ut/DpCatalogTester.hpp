@@ -266,6 +266,10 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! earlier append only up to the record limit, so the next build loads the file
     void test_StateFileBoundedAfterFailedLoad();
 
+    //! A completion, through fileDone, of a product with no slot in the state file data, with the state file
+    //! at the record limit: the file is rewritten and the product's record is appended
+    void test_StateFileNoSlotAtLimit();
+
     //! SET_DP_PRIORITY before configure
     void test_SetPriorityNotInit();
 

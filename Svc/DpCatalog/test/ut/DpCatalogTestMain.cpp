@@ -645,6 +645,12 @@ TEST(StateFile, BoundedAfterFailedLoad) {
     tester.test_StateFileBoundedAfterFailedLoad();
 }
 
+TEST(StateFile, NoSlotAtLimit) {
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileNoSlotAtLimit();
+}
+
 TEST(SetPriority, NotInit) {
     REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;

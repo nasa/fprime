@@ -3135,6 +3135,87 @@ void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
     (void)Os::FileSystem::removeFile(stateFile.toChar());
 }
 
+void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
+    Fw::FileNameString dir("./DpTest_StateNoSlotAtLimit");
+    Fw::FileNameString stateFile("./DpTest_StateNoSlotAtLimit/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    const FwSizeType limit = this->component.maxStateFileRecords();
+
+    // Every slot of the state file data is held by another product, and the file is at the record limit
+    const FwSizeType numDpSlots = this->component.m_numDpSlots;
+    for (FwSizeType slot = 0; slot < numDpSlots; slot++) {
+        this->component.m_stateFileData[slot].used = true;
+        this->component.m_stateFileData[slot].visited = true;
+    }
+    this->component.m_stateFileEntries = numDpSlots;
+    this->component.m_stateFileRecords = limit;
+
+    // A completion finds no slot for its product, which is reported. The file is rewritten with one record
+    // for each slot, which leaves the product out, and its record is then appended
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    const FwDpIdType firstId = this->component.m_currentXmitEntry.record.get_id();
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_EVENTS_StateFileFull_SIZE(1);
+    ASSERT_EVENTS_StateFileFull(0, firstId, SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds());
+    ASSERT_EVENTS_StateFileOpenError_SIZE(0);
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(0);
+    ASSERT_EQ(this->component.m_stateFileRecords, numDpSlots + 1);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, (numDpSlots + 1) * recordSize);
+
+    // The last record of the file is the one appended: the product, recorded as transmitted
+    BYTE buffer[sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE];
+    Os::File file;
+    ASSERT_EQ(file.open(stateFile.toChar(), Os::File::OPEN_READ), Os::File::OP_OK);
+    ASSERT_EQ(file.seek(static_cast<FwSignedSizeType>(numDpSlots * recordSize), Os::File::SeekType::ABSOLUTE),
+              Os::File::OP_OK);
+    FwSizeType readSize = sizeof(buffer);
+    ASSERT_EQ(file.read(buffer, readSize), Os::File::OP_OK);
+    ASSERT_EQ(readSize, sizeof(buffer));
+    file.close();
+    Fw::ExternalSerializeBuffer recordBuffer(buffer, sizeof(buffer));
+    ASSERT_EQ(recordBuffer.setBuffLen(sizeof(buffer)), Fw::FW_SERIALIZE_OK);
+    FwIndexType recordDir = -1;
+    DpRecord record;
+    ASSERT_EQ(recordBuffer.deserializeTo(recordDir), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(recordBuffer.deserializeTo(record), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(recordDir, 0);
+    ASSERT_EQ(record.get_id(), firstId);
+    ASSERT_EQ(record.get_tSec(), SET_PRIO_TIME.getSeconds());
+    ASSERT_EQ(record.get_tSub(), SET_PRIO_TIME.getUSeconds());
+    ASSERT_EQ(record.get_state(), Fw::DpState::TRANSMITTED);
+
+    // The other two products complete below the limit: each is reported and appended
+    for (U32 dp = 2; dp <= 3; dp++) {
+        ASSERT_from_fileOut_SIZE(dp);
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+    }
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EVENTS_StateFileFull_SIZE(3);
+    ASSERT_EQ(this->component.m_stateFileRecords, numDpSlots + 3);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, (numDpSlots + 3) * recordSize);
+
+    this->component.resetStateFileData();
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
 void DpCatalogTester ::test_LoadStateFileDirectoryInvalid() {
     Fw::FileNameString dir("./DpTest_StateDirInvalid");
     Fw::FileNameString stateFile("./DpTest_StateDirInvalid/dpState.dat");
