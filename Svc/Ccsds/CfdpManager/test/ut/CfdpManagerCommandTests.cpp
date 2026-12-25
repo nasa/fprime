@@ -18,14 +18,19 @@
 #include "CfdpManagerTester.hpp"
 
 namespace {
-//! Chooses that OPEN_READ refuses a path that is not a regular file while in scope, and restores the default
+//! Chooses that OPEN_READ refuses a path that is not a regular file while in scope, and restores the default.
+//! If the refusal is lost, the open of a FIFO with no writer never returns: an alarm ends the test executable
+//! promptly, so the test is reported as failed and is not left to an outer timeout
 struct RefuseNonRegularRead {
     RefuseNonRegularRead() {
         Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_REFUSED);
+        (void)::alarm(ALARM_SECONDS);
     }
     ~RefuseNonRegularRead() {
+        (void)::alarm(0);
         Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_ALLOWED);
     }
+    static constexpr unsigned int ALARM_SECONDS = 30;
 };
 }  // namespace
 
