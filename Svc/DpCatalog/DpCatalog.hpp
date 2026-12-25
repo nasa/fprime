@@ -425,7 +425,7 @@ class DpCatalog final : public DpCatalogComponentBase {
     Fw::FileNameString m_stateFile;                //!< file to store transmit state
     DpDstateFileEntry* m_stateFileData = nullptr;  //!< DP state loaded from file
     FwSizeType m_stateFileEntries = 0;             //!< size of state file data
-    FwSizeType m_stateFileRecords = 0;             //!< records in the state file: last load or rewrite, plus appends
+    FwSizeType m_recordsInStateFile = 0;           //!< records in the state file: last load or rewrite, plus appends
     bool m_stateFileLoaded = false;                //!< the last load of the state file succeeded
     bool m_stateFileIncomplete = false;            //!< the last rewrite of the state file failed on a write
 

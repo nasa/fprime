@@ -2842,12 +2842,12 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     ASSERT_EQ(limit, this->component.m_numDpSlots * DP_STATE_FILE_MAX_RECORDS_PER_SLOT);
 
     // The build rewrote the state file: no product has a state to record
-    ASSERT_EQ(this->component.m_stateFileRecords, 0);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 0);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, 0);
 
     // As if the file held one record fewer than the most that is loaded
-    this->component.m_stateFileRecords = limit - 1;
+    this->component.m_recordsInStateFile = limit - 1;
 
     this->m_autoFileDone = false;
     this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::NO_WAIT, false);
@@ -2858,7 +2858,7 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
     this->component.doDispatch();
     ASSERT_EVENTS_ProductComplete_SIZE(1);
-    ASSERT_EQ(this->component.m_stateFileRecords, limit);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, recordSize);
 
@@ -2868,7 +2868,7 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
     this->component.doDispatch();
     ASSERT_EVENTS_ProductComplete_SIZE(2);
-    ASSERT_EQ(this->component.m_stateFileRecords, 2);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 2);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, 2 * recordSize);
 
@@ -2878,7 +2878,7 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     this->component.doDispatch();
     ASSERT_EVENTS_ProductComplete_SIZE(3);
     ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
-    ASSERT_EQ(this->component.m_stateFileRecords, 3);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, 3 * recordSize);
     ASSERT_EVENTS_StateFileOpenError_SIZE(0);
@@ -2893,10 +2893,10 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     ASSERT_EVENTS_StateFileTooLarge_SIZE(0);
     ASSERT_EVENTS_DpFileSkipped_SIZE(3);
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), 0u);
-    ASSERT_EQ(this->component.m_stateFileRecords, 3);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
 
     // A rewrite that fails: nothing is appended, and the next completion tries the rewrite again
-    this->component.m_stateFileRecords = limit;
+    this->component.m_recordsInStateFile = limit;
     const Fw::FileNameString missing("./DpTest_StateRewriteAtLimit/missing/dpState.dat");
     this->component.m_stateFile = missing;
     this->clearHistory();
@@ -2909,7 +2909,7 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     ASSERT_EVENTS_StateFileRewriteFailed_SIZE(1);
     ASSERT_EVENTS_StateFileRewriteFailed(0, missing.toChar(), this->component.m_stateFileData[0].entry.record.get_id(),
                                          SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds());
-    ASSERT_EQ(this->component.m_stateFileRecords, limit);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
     this->component.m_stateFile = stateFile;
 
     // Only some platforms have a device that is always full, and the rewrite would create a file at a
@@ -2917,7 +2917,7 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     if (Os::FileSystem::exists("/dev/full")) {
         // A rewrite that fails on a write (/dev/full accepts the open and refuses every write) leaves the
         // file with only part of the state file data, so the file is marked incomplete
-        this->component.m_stateFileRecords = limit;
+        this->component.m_recordsInStateFile = limit;
         this->component.m_stateFile = "/dev/full";
         this->clearHistory();
         this->component.recordFileState(this->component.m_stateFileData[0].entry,
@@ -2932,11 +2932,11 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
         ASSERT_STREQ(this->eventHistory_StateFileWriteError->at(0).file.toChar(), "/dev/full");
         ASSERT_NE(this->eventHistory_StateFileWriteError->at(0).stat, static_cast<I32>(Os::File::Status::OP_OK));
         ASSERT_TRUE(this->component.m_stateFileIncomplete);
-        ASSERT_LT(this->component.m_stateFileRecords, limit);
+        ASSERT_LT(this->component.m_recordsInStateFile, limit);
         this->component.m_stateFile = stateFile;
     } else {
         this->component.m_stateFileIncomplete = true;
-        this->component.m_stateFileRecords = 1;
+        this->component.m_recordsInStateFile = 1;
     }
     // The next completion rewrites the incomplete file although the record count is below the limit:
     // the file holds one record for each of the three products, not one appended record
@@ -2946,12 +2946,12 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
                                     DpCatalog_StateFileUpdateStatus::RECORDED);
     ASSERT_EVENTS_SIZE(0);
     ASSERT_FALSE(this->component.m_stateFileIncomplete);
-    ASSERT_EQ(this->component.m_stateFileRecords, 3);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, 3 * recordSize);
 
     // A failed append, below the limit, reports the open error alone: StateFileRewriteFailed tells the two apart
-    this->component.m_stateFileRecords = 3;
+    this->component.m_recordsInStateFile = 3;
     this->component.m_stateFile = missing;
     this->clearHistory();
     this->component.recordFileState(this->component.m_stateFileData[0].entry,
@@ -2962,13 +2962,13 @@ void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
     this->component.m_stateFile = stateFile;
 
     // A product with no slot in the state file data is left out of the rewrite, and is then appended
-    this->component.m_stateFileRecords = limit;
+    this->component.m_recordsInStateFile = limit;
     this->clearHistory();
     DpCatalog::DpStateEntry noSlot = this->component.m_stateFileData[0].entry;
     noSlot.record.set_id(0x7777);
     this->component.recordFileState(noSlot, DpCatalog_StateFileUpdateStatus::FULL);
     ASSERT_EVENTS_SIZE(0);
-    ASSERT_EQ(this->component.m_stateFileRecords, 4);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 4);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, 4 * recordSize);
 
@@ -3005,7 +3005,7 @@ void DpCatalogTester ::test_StateFileKeptAfterRefusedLoad() {
     ASSERT_EVENTS_StateFileTooLarge_SIZE(1);
     ASSERT_FALSE(this->component.m_stateFileLoaded);
     // The record count is at the limit, which without the check of the load would rewrite the file
-    ASSERT_EQ(this->component.m_stateFileRecords, this->component.maxStateFileRecords());
+    ASSERT_EQ(this->component.m_recordsInStateFile, this->component.maxStateFileRecords());
 
     // The catalog built earlier is still there. A transmission from it completes: the refused file is at
     // the record limit, so it is neither rewritten nor appended to, and the completion is reported
@@ -3034,7 +3034,7 @@ void DpCatalogTester ::test_StateFileKeptAfterRefusedLoad() {
     ASSERT_EVENTS_StateFileOpenError_SIZE(0);
     ASSERT_EVENTS_StateFileWriteError_SIZE(0);
     ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(3);
-    ASSERT_EQ(this->component.m_stateFileRecords, this->component.maxStateFileRecords());
+    ASSERT_EQ(this->component.m_recordsInStateFile, this->component.maxStateFileRecords());
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, refusedSize);
 
@@ -3064,7 +3064,7 @@ void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
     ASSERT_TRUE(this->component.m_stateFileLoaded);
 
     // As if the component's own file held one record fewer than the most that is loaded
-    this->component.m_stateFileRecords = limit - 1;
+    this->component.m_recordsInStateFile = limit - 1;
 
     // A build whose load fails although the file is within the limit: for this build the state file path
     // names a directory, which cannot be read as a state file. The load read no record
@@ -3077,7 +3077,7 @@ void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
     ASSERT_FALSE(this->component.m_stateFileLoaded);
     this->component.m_stateFile = stateFile;
     // The file was not changed, and the count from before the load is kept
-    ASSERT_EQ(this->component.m_stateFileRecords, limit - 1);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit - 1);
 
     // The catalog built earlier is still there. The first completion from it has room for one record,
     // which is appended
@@ -3090,7 +3090,7 @@ void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
     this->component.doDispatch();
     ASSERT_EVENTS_ProductComplete_SIZE(1);
     ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(0);
-    ASSERT_EQ(this->component.m_stateFileRecords, limit);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, recordSize);
 
@@ -3113,7 +3113,7 @@ void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
     ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(2);
     ASSERT_EVENTS_StateFileOpenError_SIZE(0);
     ASSERT_EVENTS_StateFileWriteError_SIZE(0);
-    ASSERT_EQ(this->component.m_stateFileRecords, limit);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, recordSize);
 
@@ -3151,7 +3151,7 @@ void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
         this->component.m_stateFileData[slot].visited = true;
     }
     this->component.m_stateFileEntries = numDpSlots;
-    this->component.m_stateFileRecords = limit;
+    this->component.m_recordsInStateFile = limit;
 
     // A completion finds no slot for its product, which is reported. The file is rewritten with one record
     // for each slot, which leaves the product out, and its record is then appended
@@ -3169,7 +3169,7 @@ void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
     ASSERT_EVENTS_StateFileOpenError_SIZE(0);
     ASSERT_EVENTS_StateFileWriteError_SIZE(0);
     ASSERT_EVENTS_StateFileRewriteFailed_SIZE(0);
-    ASSERT_EQ(this->component.m_stateFileRecords, numDpSlots + 1);
+    ASSERT_EQ(this->component.m_recordsInStateFile, numDpSlots + 1);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, (numDpSlots + 1) * recordSize);
 
@@ -3204,7 +3204,7 @@ void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
     ASSERT_EVENTS_ProductComplete_SIZE(3);
     ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
     ASSERT_EVENTS_StateFileFull_SIZE(3);
-    ASSERT_EQ(this->component.m_stateFileRecords, numDpSlots + 3);
+    ASSERT_EQ(this->component.m_recordsInStateFile, numDpSlots + 3);
     ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, (numDpSlots + 3) * recordSize);
 

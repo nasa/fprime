@@ -22,7 +22,7 @@ static const FwIndexType DP_MAX_FILES = 127;
 // leaves at most one record per slot, and each
 // transmission completed before the next rewrite
 // appends one more.
-static const FwSizeType DP_STATE_FILE_MAX_RECORDS_PER_SLOT = 1024;
+static constexpr FwSizeType DP_STATE_FILE_MAX_RECORDS_PER_SLOT = 1024;
 }  // namespace Svc
 
 #endif /* SVC_DPCATALOG_CONFIG_HPP_ */

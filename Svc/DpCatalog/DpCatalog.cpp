@@ -20,6 +20,12 @@ static_assert(DP_MAX_DIRECTORIES > 0, "Configuration DP_MAX_DIRECTORIES must be 
 static_assert(DP_MAX_FILES > 0, "Configuration DP_MAX_FILES must be positive");
 static_assert(DP_STATE_FILE_MAX_RECORDS_PER_SLOT > 0,
               "Configuration DP_STATE_FILE_MAX_RECORDS_PER_SLOT must be positive");
+// maxStateFileRecords() and maxStateFileSize() multiply the constant by the number of record slots, which is
+// at most DP_MAX_FILES, and by the size of a record
+static_assert(DP_STATE_FILE_MAX_RECORDS_PER_SLOT <=
+                  std::numeric_limits<FwSizeType>::max() /
+                      (static_cast<FwSizeType>(DP_MAX_FILES) * (sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE)),
+              "Configuration DP_STATE_FILE_MAX_RECORDS_PER_SLOT overflows the state file size limit");
 
 // ----------------------------------------------------------------------
 // Component construction and destruction
@@ -121,7 +127,7 @@ FwSizeType DpCatalog::maxStateFileSize() const {
 Fw::CmdResponse DpCatalog::loadStateFile() {
     FW_ASSERT(this->m_stateFileData != nullptr);
     // counts the records read below; stays zero when there is no file
-    this->m_stateFileRecords = 0;
+    this->m_recordsInStateFile = 0;
 
     // Make sure that a file was specified
     if (this->m_stateFile.length() == 0) {
@@ -165,8 +171,8 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
     // The file is read on this thread, so the number of records read is also limited, whatever size
     // the file reports. One read past the limit tells a file that ends there from a larger one.
     const FwSizeType recordLimit = this->maxStateFileRecords();
-    const FwSizeType maxRecords = (fileRecords <= recordLimit) ? fileRecords : (recordLimit + 1);
-    for (FwSizeType record = 0; record < maxRecords; record++) {
+    const FwSizeType maxReads = (fileRecords <= recordLimit) ? fileRecords : (recordLimit + 1);
+    for (FwSizeType record = 0; record < maxReads; record++) {
         FwSizeType size = static_cast<FwSizeType>(sizeof(buffer));
         // read the directory index
         stat = stateFile.read(buffer, size);
@@ -199,7 +205,7 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
         }
 
         // a whole record is in the file, whether or not it is applied below
-        this->m_stateFileRecords++;
+        this->m_recordsInStateFile++;
 
         // reset the buffer for deserializing the entry
         Fw::SerializeStatus serStat = entryBuffer.setBuffLen(static_cast<Fw::Serializable::SizeType>(size));
@@ -336,7 +342,7 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
         return DpCatalog_StateFileWriteStatus::OPEN_ERROR;
     }
     // the file was emptied by the open
-    this->m_stateFileRecords = 0;
+    this->m_recordsInStateFile = 0;
 
     // buffer for writing entries
     BYTE buffer[sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE];
@@ -360,7 +366,7 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
             // Protect against overflow
             stat = stateFile.write(buffer, size);
             // counted also when the write failed, since part of the record may be in the file
-            this->m_stateFileRecords++;
+            this->m_recordsInStateFile++;
             if (stat != Os::File::OP_OK) {
                 this->log_WARNING_HI_StateFileWriteError(this->m_stateFile, stat);
                 stateFile.close();
@@ -386,7 +392,7 @@ void DpCatalog::appendFileState(const DpStateEntry& entry) {
 
     // open the state file
     Os::File stateFile;
-    // we open it as a new file so we don't accumulate invalid entries
+    // open for append; the records already in the file are kept
     Os::File::Status stat = stateFile.open(this->m_stateFile.toChar(), Os::File::OPEN_APPEND);
     if (stat != Os::File::OP_OK) {
         this->log_WARNING_HI_StateFileOpenError(this->m_stateFile, stat);
@@ -409,7 +415,7 @@ void DpCatalog::appendFileState(const DpStateEntry& entry) {
     FwSizeType size = entryBuffer.getSize();
     stat = stateFile.write(buffer, size);
     // counted also when the write failed, since part of the record may be in the file
-    this->m_stateFileRecords++;
+    this->m_recordsInStateFile++;
     if (stat != Os::File::OP_OK) {
         stateFile.close();
         this->log_WARNING_HI_StateFileWriteError(this->m_stateFile, stat);
@@ -427,7 +433,7 @@ void DpCatalog::recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUp
     // At the record limit there is nothing left that keeps the file loadable, so the record is not
     // written and the completion is reported.
     if (not this->m_stateFileLoaded) {
-        if (this->m_stateFileRecords < this->maxStateFileRecords()) {
+        if (this->m_recordsInStateFile < this->maxStateFileRecords()) {
             this->appendFileState(entry);
         } else {
             this->log_WARNING_HI_StateFileRecordNotAppended(this->m_stateFile, entry.record.get_id(),
@@ -439,7 +445,7 @@ void DpCatalog::recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUp
     // transmission appends a record, so the file is rewritten before an append would pass that limit:
     // the component never writes a file that it would refuse to load. The file is also rewritten when
     // the last rewrite failed on a write and left only part of the state file data in it.
-    const bool atLimit = (this->m_stateFileRecords >= this->maxStateFileRecords());
+    const bool atLimit = (this->m_recordsInStateFile >= this->maxStateFileRecords());
     if ((not atLimit) && (not this->m_stateFileIncomplete)) {
         this->appendFileState(entry);
         return;
@@ -457,7 +463,7 @@ void DpCatalog::recordFileState(const DpStateEntry& entry, DpCatalog_StateFileUp
         return;
     }
     if ((updateStatus == DpCatalog_StateFileUpdateStatus::FULL) &&
-        (this->m_stateFileRecords < this->maxStateFileRecords())) {
+        (this->m_recordsInStateFile < this->maxStateFileRecords())) {
         // no slot holds this entry (reported with StateFileFull), so the rewrite left it out
         this->appendFileState(entry);
     }
@@ -486,7 +492,7 @@ Fw::CmdResponse DpCatalog::doCatalogBuild() {
 
     // load state data from file; proceeding on a failed load would later
     // overwrite the state file and destroy the transmit state it records
-    const FwSizeType recordsBeforeLoad = this->m_stateFileRecords;
+    const FwSizeType recordsBeforeLoad = this->m_recordsInStateFile;
     Fw::CmdResponse response = this->loadStateFile();
     // After a failed load the state file data does not describe the file, so the file must not be
     // rewritten from it when a transmission from a catalog built earlier completes (recordFileState)
@@ -495,8 +501,8 @@ Fw::CmdResponse DpCatalog::doCatalogBuild() {
         // A failed load counted only the records it read, none if the file could not be opened. The file
         // is unchanged, so the count from before the load still holds: the larger of the two is kept,
         // and recordFileState stops appending when it reaches the record limit
-        if (this->m_stateFileRecords < recordsBeforeLoad) {
-            this->m_stateFileRecords = recordsBeforeLoad;
+        if (this->m_recordsInStateFile < recordsBeforeLoad) {
+            this->m_recordsInStateFile = recordsBeforeLoad;
         }
         this->resetStateFileData();
         return response;
