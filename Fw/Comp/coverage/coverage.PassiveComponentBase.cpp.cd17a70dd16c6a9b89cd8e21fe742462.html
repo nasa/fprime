@@ -26,7 +26,7 @@
     </tr>
     <tr>
       <th scope="row">Date:</th>
-      <td>2026-12-24 09:17:40</td>
+      <td>2026-12-25 09:23:59</td>
     </tr>
   </table>
 </div>
@@ -74,10 +74,10 @@
     <tr><td><a href="#l35">Fw::PassiveComponentBase::deinit() (line 35)</a></td><td>called 189 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l50">Fw::PassiveComponentBase::getIdBase() const (line 50)</a></td><td>called 378 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l42">Fw::PassiveComponentBase::getInstance() const (line 42)</a></td><td>called 214 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l12">Fw::PassiveComponentBase::getToStringFormatString() (line 12)</a></td><td>called 4348 times</td><td>100.0%</td></tr>
+    <tr><td><a href="#l12">Fw::PassiveComponentBase::getToStringFormatString() (line 12)</a></td><td>called 5026 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l37">Fw::PassiveComponentBase::init(int) (line 37)</a></td><td>called 215 times</td><td>100.0%</td></tr>
     <tr><td><a href="#l46">Fw::PassiveComponentBase::setIdBase(unsigned int) (line 46)</a></td><td>called 189 times</td><td>100.0%</td></tr>
-    <tr><td><a href="#l16">Fw::PassiveComponentBase::toString(char*, unsigned long) (line 16)</a></td><td>called 4350 times</td><td>83.0%</td></tr>
+    <tr><td><a href="#l16">Fw::PassiveComponentBase::toString(char*, unsigned long) (line 16)</a></td><td>called 5028 times</td><td>83.0%</td></tr>
     <tr><td><a href="#l33">Fw::PassiveComponentBase::~PassiveComponentBase() (line 33)</a></td><td>called 217 times</td><td>100.0%</td></tr>
   </table>
 </details>
@@ -173,14 +173,14 @@
       <td class="lineno"><a id="l12" href="#l12">12</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4348</td>
+      <td class="linecount coveredLine">5026</td>
       <td class="src coveredLine"><span class="k">const</span><span class="w"> </span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">PassiveComponentBase</span><span class="o">::</span><span class="n">getToStringFormatString</span><span class="p">()</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l13" href="#l13">13</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4348</td>
+      <td class="linecount coveredLine">5026</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">return</span><span class="w"> </span><span class="s">&quot;Comp: %s&quot;</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -201,21 +201,21 @@
       <td class="lineno"><a id="l16" href="#l16">16</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4350</td>
+      <td class="linecount coveredLine">5028</td>
       <td class="src coveredLine"><span class="kt">void</span><span class="w"> </span><span class="n">PassiveComponentBase</span><span class="o">::</span><span class="n">toString</span><span class="p">(</span><span class="kt">char</span><span class="o">*</span><span class="w"> </span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="n">FwSizeType</span><span class="w"> </span><span class="n">size</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l17" href="#l17">17</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4350</td>
+      <td class="linecount coveredLine">5028</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">size</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l18" href="#l18">18</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4350</td>
+      <td class="linecount coveredLine">5028</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">FW_ASSERT</span><span class="p">(</span><span class="n">buffer</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span></td>
     </tr>
     <tr class="source-line">
@@ -224,11 +224,11 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">1/1</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 1 taken 4350 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 5028 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">8700</td>
+      <td class="linecount coveredLine">10056</td>
       <td class="src coveredLine"><span class="w">    </span><span class="n">Fw</span><span class="o">::</span><span class="n">FormatStatus</span><span class="w"> </span><span class="n">status</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">ExternalString</span><span class="p">(</span><span class="n">buffer</span><span class="p">,</span><span class="w"> </span><span class="k">static_cast</span><span class="o">&lt;</span><span class="n">Fw</span><span class="o">::</span><span class="n">ExternalString</span><span class="o">::</span><span class="n">SizeType</span><span class="o">&gt;</span><span class="p">(</span><span class="n">size</span><span class="p">))</span></td>
     </tr>
     <tr class="source-line">
@@ -237,12 +237,12 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 12 taken 4350 times.</div>
-            <div class="takenBranch">&check; Branch 15 taken 4350 times.</div>
+            <div class="takenBranch">&check; Branch 12 taken 5028 times.</div>
+            <div class="takenBranch">&check; Branch 15 taken 5028 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">13050</td>
+      <td class="linecount coveredLine">15084</td>
       <td class="src coveredLine"><span class="w">                                  </span><span class="p">.</span><span class="n">format</span><span class="p">(</span><span class="k">this</span><span class="o">-&gt;</span><span class="n">getToStringFormatString</span><span class="p">(),</span></td>
     </tr>
     <tr class="source-line">
@@ -256,7 +256,7 @@
       <td class="lineno"><a id="l22" href="#l22">22</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4350</td>
+      <td class="linecount coveredLine">5028</td>
       <td class="src coveredLine"><span class="w">                                          </span><span class="k">this</span><span class="o">-&gt;</span><span class="n">m_objName</span><span class="p">.</span><span class="n">toChar</span><span class="p">()</span></td>
     </tr>
     <tr class="source-line">
@@ -293,19 +293,19 @@
         <details class="linebranchDetails">
           <summary class="linebranchSummary">2/2</summary>
           <div class="linebranchContents">
-            <div class="takenBranch">&check; Branch 0 taken 86 times.</div>
-            <div class="takenBranch">&check; Branch 1 taken 4264 times.</div>
+            <div class="takenBranch">&check; Branch 0 taken 92 times.</div>
+            <div class="takenBranch">&check; Branch 1 taken 4936 times.</div>
           </div>
         </details>
       </td>
-      <td class="linecount coveredLine">4350</td>
+      <td class="linecount coveredLine">5028</td>
       <td class="src coveredLine"><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">status</span><span class="w"> </span><span class="o">!=</span><span class="w"> </span><span class="n">Fw</span><span class="o">::</span><span class="n">FormatStatus</span><span class="o">::</span><span class="n">SUCCESS</span><span class="p">)</span><span class="w"> </span><span class="p">{</span></td>
     </tr>
     <tr class="source-line">
       <td class="lineno"><a id="l28" href="#l28">28</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">86</td>
+      <td class="linecount coveredLine">92</td>
       <td class="src coveredLine"><span class="w">        </span><span class="n">buffer</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span></td>
     </tr>
     <tr class="source-line">
@@ -319,7 +319,7 @@
       <td class="lineno"><a id="l30" href="#l30">30</a></td>
       <td class="linebranch">
       </td>
-      <td class="linecount coveredLine">4350</td>
+      <td class="linecount coveredLine">5028</td>
       <td class="src coveredLine"><span class="p">}</span></td>
     </tr>
     <tr class="source-line">
