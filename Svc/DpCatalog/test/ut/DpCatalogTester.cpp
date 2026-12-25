@@ -2779,6 +2779,555 @@ void DpCatalogTester ::writeStateFileRecords(Fw::FileNameString& stateFile,
     file.close();
 }
 
+void DpCatalogTester ::test_LoadStateFileTooLarge() {
+    Fw::FileNameString dir("./DpTest_StateTooLarge");
+    Fw::FileNameString stateFile("./DpTest_StateTooLarge/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    const U8 zero = 0;
+    FwSizeType size = 0;
+    this->makeDpDir(dir.toChar());
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+    Fw::MallocAllocator alloc;
+    this->component.configure(Fw::ExternalArray<Fw::FileNameString>(&dir, 1), stateFile, 100, alloc);
+    const FwSizeType maxSize = this->component.maxStateFileSize();
+    ASSERT_GT(maxSize, recordSize);
+
+    // One record past the limit, then exactly at the limit. The files are sparse: only the last byte is written
+    const FwSizeType fileSizes[2] = {maxSize + recordSize, maxSize};
+    for (U32 build = 0; build < 2; build++) {
+        Os::File file;
+        ASSERT_EQ(file.open(stateFile.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE), Os::File::OP_OK);
+        ASSERT_EQ(file.seek(static_cast<FwSignedSizeType>(fileSizes[build] - 1), Os::File::SeekType::ABSOLUTE),
+                  Os::File::OP_OK);
+        FwSizeType writeSize = sizeof(zero);
+        ASSERT_EQ(file.write(&zero, writeSize), Os::File::OP_OK);
+        file.close();
+        ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+        ASSERT_EQ(size, fileSizes[build]);
+
+        this->clearHistory();
+        this->sendCmd_BUILD_CATALOG(0, 10 + build);
+        this->component.doDispatch();
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+        if (build == 0) {
+            // refused: the build fails, the records read are discarded and the file is left as it was
+            ASSERT_EQ(this->component.m_stateFileEntries, 0);
+            ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10 + build, Fw::CmdResponse::EXECUTION_ERROR);
+            ASSERT_EVENTS_SIZE(1);
+            ASSERT_EVENTS_StateFileTooLarge_SIZE(1);
+            ASSERT_EVENTS_StateFileTooLarge(0, stateFile.toChar(), fileSizes[build], maxSize);
+            ASSERT_EQ(size, fileSizes[build]);
+            ASSERT_FALSE(this->component.m_catalogBuilt);
+        } else {
+            // read: the build completes and rewrites the state file without the records of absent products
+            ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 10 + build, Fw::CmdResponse::OK);
+            ASSERT_EVENTS_StateFileTooLarge_SIZE(0);
+            ASSERT_EVENTS_CatalogBuildComplete_SIZE(1);
+            ASSERT_EQ(size, 0);
+        }
+    }
+    this->component.shutdown();
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
+void DpCatalogTester ::test_StateFileRewrittenAtLimit() {
+    Fw::FileNameString dir("./DpTest_StateRewriteAtLimit");
+    Fw::FileNameString stateFile("./DpTest_StateRewriteAtLimit/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    const FwSizeType limit = this->component.maxStateFileRecords();
+    ASSERT_EQ(limit, this->component.m_numDpSlots * DP_STATE_FILE_MAX_RECORDS_PER_SLOT);
+
+    // The build rewrote the state file: no product has a state to record
+    ASSERT_EQ(this->component.m_recordsInStateFile, 0);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 0);
+
+    // As if the file held one record fewer than the most that is loaded
+    this->component.m_recordsInStateFile = limit - 1;
+
+    this->m_autoFileDone = false;
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+
+    // First completion: there is room for one record, and it is appended
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, recordSize);
+
+    // Second completion: an append would pass the limit, so the file is rewritten with one record for each
+    // product in the state file data, which are the two transmitted products
+    ASSERT_from_fileOut_SIZE(2);
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(2);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 2);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 2 * recordSize);
+
+    // Third completion: appended again
+    ASSERT_from_fileOut_SIZE(3);
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 3 * recordSize);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(0);
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+
+    // The file is loaded by the next build, and every product is recorded as transmitted
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 12);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_StateFileTooLarge_SIZE(0);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(3);
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), 0u);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
+
+    // A rewrite that fails: nothing is appended, and the next completion tries the rewrite again
+    this->component.m_recordsInStateFile = limit;
+    const Fw::FileNameString missing("./DpTest_StateRewriteAtLimit/missing/dpState.dat");
+    this->component.m_stateFile = missing;
+    this->clearHistory();
+    this->component.recordFileState(this->component.m_stateFileData[0].entry,
+                                    DpCatalog_StateFileUpdateStatus::RECORDED);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError(0, missing.toChar(), static_cast<I32>(Os::File::Status::DOESNT_EXIST));
+    // the rewrite is named as the operation that failed, with the product whose completion it was
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(1);
+    ASSERT_EVENTS_StateFileRewriteFailed(0, missing.toChar(), this->component.m_stateFileData[0].entry.record.get_id(),
+                                         SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds());
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
+    this->component.m_stateFile = stateFile;
+
+    // Only some platforms have a device that is always full, and the rewrite would create a file at a
+    // path that does not exist
+    if (Os::FileSystem::exists("/dev/full")) {
+        // A rewrite that fails on a write (/dev/full accepts the open and refuses every write) leaves the
+        // file with only part of the state file data, so the file is marked incomplete
+        this->component.m_recordsInStateFile = limit;
+        this->component.m_stateFile = "/dev/full";
+        this->clearHistory();
+        this->component.recordFileState(this->component.m_stateFileData[0].entry,
+                                        DpCatalog_StateFileUpdateStatus::RECORDED);
+        ASSERT_EVENTS_SIZE(2);
+        ASSERT_EVENTS_StateFileWriteError_SIZE(1);
+        ASSERT_EVENTS_StateFileRewriteFailed_SIZE(1);
+        ASSERT_EVENTS_StateFileRewriteFailed(0, "/dev/full", this->component.m_stateFileData[0].entry.record.get_id(),
+                                             SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds());
+        // The event names the file. Its status is the one the OSAL reports for the failed write, which is not
+        // fixed here: it is only checked to be an error
+        ASSERT_STREQ(this->eventHistory_StateFileWriteError->at(0).file.toChar(), "/dev/full");
+        ASSERT_NE(this->eventHistory_StateFileWriteError->at(0).stat, static_cast<I32>(Os::File::Status::OP_OK));
+        ASSERT_TRUE(this->component.m_stateFileIncomplete);
+        ASSERT_LT(this->component.m_recordsInStateFile, limit);
+        this->component.m_stateFile = stateFile;
+    } else {
+        this->component.m_stateFileIncomplete = true;
+        this->component.m_recordsInStateFile = 1;
+    }
+    // The next completion rewrites the incomplete file although the record count is below the limit:
+    // the file holds one record for each of the three products, not one appended record
+    ASSERT_EQ(Os::FileSystem::removeFile(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
+    this->clearHistory();
+    this->component.recordFileState(this->component.m_stateFileData[0].entry,
+                                    DpCatalog_StateFileUpdateStatus::RECORDED);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_FALSE(this->component.m_stateFileIncomplete);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 3 * recordSize);
+
+    // A failed append, below the limit, reports the open error alone: StateFileRewriteFailed tells the two apart
+    this->component.m_recordsInStateFile = 3;
+    this->component.m_stateFile = missing;
+    this->clearHistory();
+    this->component.recordFileState(this->component.m_stateFileData[0].entry,
+                                    DpCatalog_StateFileUpdateStatus::RECORDED);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError(0, missing.toChar(), static_cast<I32>(Os::File::Status::DOESNT_EXIST));
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(0);
+    this->component.m_stateFile = stateFile;
+
+    // A product with no slot in the state file data is left out of the rewrite, and is then appended
+    this->component.m_recordsInStateFile = limit;
+    this->clearHistory();
+    DpCatalog::DpStateEntry noSlot = this->component.m_stateFileData[0].entry;
+    noSlot.record.set_id(0x7777);
+    this->component.recordFileState(noSlot, DpCatalog_StateFileUpdateStatus::FULL);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 4);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 4 * recordSize);
+
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
+void DpCatalogTester ::test_StateFileKeptAfterRefusedLoad() {
+    Fw::FileNameString dir("./DpTest_StateKeptAfterRefusal");
+    Fw::FileNameString stateFile("./DpTest_StateKeptAfterRefusal/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    const U8 zero = 0;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    ASSERT_TRUE(this->component.m_stateFileLoaded);
+
+    // A state file one record past the limit takes the place of the component's own (sparse: only the
+    // last byte is written), and the next build refuses it
+    const FwSizeType refusedSize = this->component.maxStateFileSize() + recordSize;
+    Os::File file;
+    ASSERT_EQ(file.open(stateFile.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE), Os::File::OP_OK);
+    ASSERT_EQ(file.seek(static_cast<FwSignedSizeType>(refusedSize - 1), Os::File::SeekType::ABSOLUTE), Os::File::OP_OK);
+    FwSizeType writeSize = sizeof(zero);
+    ASSERT_EQ(file.write(&zero, writeSize), Os::File::OP_OK);
+    file.close();
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 11);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 11, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_StateFileTooLarge_SIZE(1);
+    ASSERT_FALSE(this->component.m_stateFileLoaded);
+    // The record count is at the limit, which without the check of the load would rewrite the file
+    ASSERT_EQ(this->component.m_recordsInStateFile, this->component.maxStateFileRecords());
+
+    // The catalog built earlier is still there. A transmission from it completes: the refused file is at
+    // the record limit, so it is neither rewritten nor appended to, and the completion is reported
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 12, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    const FwDpIdType firstId = this->component.m_currentXmitEntry.record.get_id();
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(1);
+    ASSERT_EVENTS_StateFileRecordNotAppended(0, stateFile.toChar(), firstId, SET_PRIO_TIME.getSeconds(),
+                                             SET_PRIO_TIME.getUSeconds());
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, refusedSize);
+    // The other two products complete the same way, which ends the transmission
+    for (U32 dp = 2; dp <= 3; dp++) {
+        ASSERT_from_fileOut_SIZE(dp);
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+    }
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(0);
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(3);
+    ASSERT_EQ(this->component.m_recordsInStateFile, this->component.maxStateFileRecords());
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, refusedSize);
+
+    // Once the file is removed, a build succeeds and completions are recorded as usual
+    ASSERT_EQ(Os::FileSystem::removeFile(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 13);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 13, Fw::CmdResponse::OK);
+    ASSERT_TRUE(this->component.m_stateFileLoaded);
+
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
+void DpCatalogTester ::test_StateFileBoundedAfterFailedLoad() {
+    Fw::FileNameString dir("./DpTest_StateBoundedAfterFailedLoad");
+    Fw::FileNameString stateFile("./DpTest_StateBoundedAfterFailedLoad/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    const FwSizeType limit = this->component.maxStateFileRecords();
+    ASSERT_TRUE(this->component.m_stateFileLoaded);
+
+    // As if the component's own file held one record fewer than the most that is loaded
+    this->component.m_recordsInStateFile = limit - 1;
+
+    // A build whose load fails although the file is within the limit: for this build the state file path
+    // names a directory, which cannot be read as a state file. The load read no record
+    this->component.m_stateFile = dir;
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 11);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 11, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_StateFileTooLarge_SIZE(0);
+    ASSERT_FALSE(this->component.m_stateFileLoaded);
+    this->component.m_stateFile = stateFile;
+    // The file was not changed, and the count from before the load is kept
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit - 1);
+
+    // The catalog built earlier is still there. The first completion from it has room for one record,
+    // which is appended
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 12, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(0);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, recordSize);
+
+    // The second completion finds the file at the limit: it is not rewritten, since the state file data
+    // does not describe it, and nothing is appended, so the file stays one that the component loads
+    ASSERT_from_fileOut_SIZE(2);
+    const FwDpIdType secondId = this->component.m_currentXmitEntry.record.get_id();
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(2);
+    ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(1);
+    ASSERT_EVENTS_StateFileRecordNotAppended(0, stateFile.toChar(), secondId, SET_PRIO_TIME.getSeconds(),
+                                             SET_PRIO_TIME.getUSeconds());
+    // The third completion is handled the same way, which ends the transmission
+    ASSERT_from_fileOut_SIZE(3);
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EVENTS_StateFileRecordNotAppended_SIZE(2);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(0);
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, recordSize);
+
+    // The next build loads the file, which it would refuse had the appends gone on, and applies the one
+    // record in it: that product is skipped, and the other two are cataloged again
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 13);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 13, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_StateFileTooLarge_SIZE(0);
+    ASSERT_TRUE(this->component.m_stateFileLoaded);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(1);
+    ASSERT_EVENTS_DpFileAdded_SIZE(2);
+
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
+void DpCatalogTester ::test_StateFileRewriteFailsAtLimit() {
+    Fw::FileNameString dir("./DpTest_StateRewriteFailsAtLimit");
+    Fw::FileNameString stateFile("./DpTest_StateRewriteFailsAtLimit/dpState.dat");
+    const Fw::FileNameString missing("./DpTest_StateRewriteFailsAtLimit/missing/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    const FwSizeType limit = this->component.maxStateFileRecords();
+    // The build rewrote the state file: no product has a state to record
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 0);
+
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    U32 completed = 0;
+
+    // First completion, with the file at the limit and a state file that cannot be opened: the rewrite fails
+    // on the open. It is reported as a failed rewrite for this product, nothing is appended, and the record
+    // count is unchanged, so the next completion tries the rewrite again
+    this->component.m_recordsInStateFile = limit;
+    this->component.m_stateFile = missing;
+    const FwDpIdType firstId = this->component.m_currentXmitEntry.record.get_id();
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    completed++;
+    this->component.m_stateFile = stateFile;
+    ASSERT_EVENTS_ProductComplete_SIZE(completed);
+    ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+    ASSERT_EVENTS_StateFileOpenError(0, missing.toChar(), static_cast<I32>(Os::File::Status::DOESNT_EXIST));
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(1);
+    ASSERT_EVENTS_StateFileRewriteFailed(0, missing.toChar(), firstId, SET_PRIO_TIME.getSeconds(),
+                                         SET_PRIO_TIME.getUSeconds());
+    ASSERT_EQ(this->component.m_recordsInStateFile, limit);
+    ASSERT_FALSE(this->component.m_stateFileIncomplete);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 0);
+
+    // Only some platforms have a device that is always full, and the rewrite would create a file at a
+    // path that does not exist
+    if (Os::FileSystem::exists("/dev/full")) {
+        // Second completion, with a state file that accepts the open and refuses every write: the rewrite
+        // fails on a write. It is reported as a failed rewrite for this product, and the file is marked
+        // incomplete
+        ASSERT_from_fileOut_SIZE(completed + 1);
+        this->component.m_stateFile = "/dev/full";
+        const FwDpIdType secondId = this->component.m_currentXmitEntry.record.get_id();
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+        completed++;
+        this->component.m_stateFile = stateFile;
+        ASSERT_EVENTS_ProductComplete_SIZE(completed);
+        ASSERT_EVENTS_StateFileOpenError_SIZE(1);
+        ASSERT_EVENTS_StateFileWriteError_SIZE(1);
+        ASSERT_STREQ(this->eventHistory_StateFileWriteError->at(0).file.toChar(), "/dev/full");
+        ASSERT_NE(this->eventHistory_StateFileWriteError->at(0).stat, static_cast<I32>(Os::File::Status::OP_OK));
+        ASSERT_EVENTS_StateFileRewriteFailed_SIZE(2);
+        ASSERT_EVENTS_StateFileRewriteFailed(1, "/dev/full", secondId, SET_PRIO_TIME.getSeconds(),
+                                             SET_PRIO_TIME.getUSeconds());
+        ASSERT_TRUE(this->component.m_stateFileIncomplete);
+        ASSERT_LT(this->component.m_recordsInStateFile, limit);
+    }
+
+    // The next completion rewrites the file, at the limit or incomplete as the case may be, and the rewrite
+    // succeeds. It holds one record for each product completed so far, those of the failed rewrites
+    // included, since their state stayed in the state file data
+    ASSERT_from_fileOut_SIZE(completed + 1);
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    completed++;
+    const U32 failedRewrites = completed - 1;
+    ASSERT_EVENTS_ProductComplete_SIZE(completed);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(failedRewrites);
+    ASSERT_FALSE(this->component.m_stateFileIncomplete);
+    ASSERT_EQ(this->component.m_recordsInStateFile, completed);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, completed * recordSize);
+
+    // Any product left completes below the limit and is appended, which ends the transmission
+    while (completed < 3) {
+        ASSERT_from_fileOut_SIZE(completed + 1);
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+        completed++;
+    }
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(failedRewrites);
+    ASSERT_EQ(this->component.m_recordsInStateFile, 3);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, 3 * recordSize);
+
+    // The next build loads the file and finds every product recorded as transmitted
+    this->clearHistory();
+    this->sendCmd_BUILD_CATALOG(0, 12);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_BUILD_CATALOG, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_DpFileSkipped_SIZE(3);
+    ASSERT_EQ(this->component.m_dpCatalog.getSize(), 0u);
+
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
+void DpCatalogTester ::test_StateFileNoSlotAtLimit() {
+    Fw::FileNameString dir("./DpTest_StateNoSlotAtLimit");
+    Fw::FileNameString stateFile("./DpTest_StateNoSlotAtLimit/dpState.dat");
+    const FwSizeType recordSize = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+    FwSizeType size = 0;
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    const FwSizeType limit = this->component.maxStateFileRecords();
+
+    // Every slot of the state file data is held by another product, and the file is at the record limit
+    const FwSizeType numDpSlots = this->component.m_numDpSlots;
+    for (FwSizeType slot = 0; slot < numDpSlots; slot++) {
+        this->component.m_stateFileData[slot].used = true;
+        this->component.m_stateFileData[slot].visited = true;
+    }
+    this->component.m_stateFileEntries = numDpSlots;
+    this->component.m_recordsInStateFile = limit;
+
+    // A completion finds no slot for its product, which is reported. The file is rewritten with one record
+    // for each slot, which leaves the product out, and its record is then appended
+    this->m_autoFileDone = false;
+    this->clearHistory();
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::NO_WAIT, false);
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(1);
+    const FwDpIdType firstId = this->component.m_currentXmitEntry.record.get_id();
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_EVENTS_StateFileFull_SIZE(1);
+    ASSERT_EVENTS_StateFileFull(0, firstId, SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds());
+    ASSERT_EVENTS_StateFileOpenError_SIZE(0);
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EVENTS_StateFileRewriteFailed_SIZE(0);
+    ASSERT_EQ(this->component.m_recordsInStateFile, numDpSlots + 1);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, (numDpSlots + 1) * recordSize);
+
+    // The last record of the file is the one appended: the product, recorded as transmitted
+    BYTE buffer[sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE] = {};
+    Os::File file;
+    ASSERT_EQ(file.open(stateFile.toChar(), Os::File::OPEN_READ), Os::File::OP_OK);
+    ASSERT_EQ(file.seek(static_cast<FwSignedSizeType>(numDpSlots * recordSize), Os::File::SeekType::ABSOLUTE),
+              Os::File::OP_OK);
+    FwSizeType readSize = sizeof(buffer);
+    ASSERT_EQ(file.read(buffer, readSize), Os::File::OP_OK);
+    ASSERT_EQ(readSize, sizeof(buffer));
+    file.close();
+    Fw::ExternalSerializeBuffer recordBuffer(buffer, sizeof(buffer));
+    ASSERT_EQ(recordBuffer.setBuffLen(sizeof(buffer)), Fw::FW_SERIALIZE_OK);
+    FwIndexType recordDir = -1;
+    DpRecord record;
+    ASSERT_EQ(recordBuffer.deserializeTo(recordDir), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(recordBuffer.deserializeTo(record), Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(recordDir, 0);
+    ASSERT_EQ(record.get_id(), firstId);
+    ASSERT_EQ(record.get_tSec(), SET_PRIO_TIME.getSeconds());
+    ASSERT_EQ(record.get_tSub(), SET_PRIO_TIME.getUSeconds());
+    ASSERT_EQ(record.get_state(), Fw::DpState::TRANSMITTED);
+
+    // The other two products complete below the limit: each is reported and appended
+    for (U32 dp = 2; dp <= 3; dp++) {
+        ASSERT_from_fileOut_SIZE(dp);
+        this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, this->m_lastContext));
+        this->component.doDispatch();
+    }
+    ASSERT_EVENTS_ProductComplete_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_EVENTS_StateFileFull_SIZE(3);
+    ASSERT_EQ(this->component.m_recordsInStateFile, numDpSlots + 3);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, (numDpSlots + 3) * recordSize);
+
+    this->component.resetStateFileData();
+    this->component.shutdown();
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
+    (void)Os::FileSystem::removeFile(stateFile.toChar());
+}
+
 void DpCatalogTester ::test_LoadStateFileDirectoryInvalid() {
     Fw::FileNameString dir("./DpTest_StateDirInvalid");
     Fw::FileNameString stateFile("./DpTest_StateDirInvalid/dpState.dat");

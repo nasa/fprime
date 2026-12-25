@@ -54,3 +54,4 @@ The Data Product Catalog manages the inventory and downlink of stored data produ
 - Buffer allocation failures result in an invalid buffer being returned; the requesting component must handle this case.
 - File write failures are reported via events.
 - If the catalog scan finds corrupt or unreadable data product files, they are skipped with a warning.
+- If the catalog state file cannot be read, or holds more records than `DpCatalog` reads (`StateFileTooLarge`), every catalog build fails until the file is removed; see the DpCatalog SDD.
