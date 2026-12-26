@@ -146,12 +146,12 @@ googletest/googletest/include/gtest/internal/gtest-internal.h
 googletest/googletest/include/gtest/internal/gtest-param-util.h
                                              151     138    91%   325-326,344,350,354-355,389,584,588,610-611,710-711
 googletest/googletest/include/gtest/internal/gtest-port.h
-                                              15       8    53%   904,910-911,967,1065-1066,2102
+                                              15       9    60%   904,910-911,1065-1066,2102
 Os/Condition.hpp                              19      19   100%
 Os/Console.hpp                                31      28    90%   130-132
 Os/CountingSemaphore.hpp                      12      12   100%
 Os/Cpu.hpp                                    16      16   100%
-Os/Directory.hpp                              76      67    88%   233,237,250,256,267,271,282,284,290
+Os/Directory.hpp                              76      68    89%   233,237,250,256,267,271,284,290
 Os/File.hpp                                  182     158    86%   528,550,583-587,589-590,709-710,712-713,718-720,731-733,737-738,756-758
 Os/FilePathUtils.cpp                         167     159    95%   33,36,40,83,168,185,209,215
 Os/FileSystem.hpp                            191     160    83%   450,479,483,489,507,516,524,541-543,545,560,574-576,594-599,603-607,637,641,646,650,657
@@ -161,7 +161,7 @@ Os/Generic/PriorityMemQueue.cpp              352     318    90%   79-80,110-111,
 Os/Generic/PriorityMemQueue.hpp                7       7   100%
 Os/Generic/PriorityQueue.cpp                 166     141    84%   77,79-80,90-91,93-95,107-109,111-114,124-127,129-133,193
 Os/Generic/PriorityQueue.hpp                   1       1   100%
-Os/Generic/Types/AtomicQueue.cpp             169     156    92%   21-26,28,250-251,255,313,320,348
+Os/Generic/Types/AtomicQueue.cpp             169     155    91%   21-26,28,250-251,255,313,320,345,348
 Os/Generic/Types/AtomicQueue.hpp               4       4   100%
 Os/Generic/Types/MaxHeap.cpp                 107     107   100%
 Os/Interfaces/ConditionVariableInterface.hpp
@@ -195,12 +195,12 @@ Os/Posix/CountingSemaphore.cpp                37      35    94%   44-45
 Os/Posix/Directory.cpp                        41      40    97%   83
 Os/Posix/Directory.hpp                         1       1   100%
 Os/Posix/error.cpp                           176     173    98%   181-183
-Os/Posix/File.cpp                            172     137    79%   113-115,123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325
+Os/Posix/File.cpp                            172     140    81%   123-125,169-170,182,198-200,202-203,205-207,210-213,215-216,218-219,224,226,238,246,255-256,271,283,312,325
 Os/Posix/File.hpp                              2       2   100%
 Os/Posix/FileSystem.cpp                       57      52    91%   50,58,79,88,94
 Os/Posix/FileSystem.hpp                        2       2   100%
 Os/Posix/Mutex.cpp                            23      23   100%
-Os/Posix/RawTime.cpp                          44      39    88%   50-51,65,77,81
+Os/Posix/RawTime.cpp                          44      41    93%   65,77,81
 Os/Posix/RawTime.hpp                           2       2   100%
 Os/Posix/Task.cpp                            158     107    67%   45-47,51,55-58,60-61,63-64,68-69,71-72,75-77,87-89,93-95,135-136,141,143-146,149-150,155,184,196,243,251,269-271,273-275,294-296,300-301,303
 Os/Posix/Task.hpp                              2       2   100%
@@ -269,7 +269,7 @@ Svc/Ccsds/CfdpManager/CfdpManager.cpp        404     395    97%   31,117-119,219
 Svc/Ccsds/CfdpManager/CfdpManager.hpp         99      99   100%
 Svc/Ccsds/CfdpManager/Channel.cpp            449     372    82%   287,346-347,350,359,483,509-510,517,519-520,523,526-529,558,560-561,566-567,578,580-582,584-586,588-590,592-594,596-597,602-603,610-612,616-625,628-630,744,762,845,873-874,876,878-879,881-882,885,902-905,953-954,993,999-1003
 Svc/Ccsds/CfdpManager/Channel.hpp             25      25   100%
-Svc/Ccsds/CfdpManager/Chunk.cpp              141     135    95%   91,188-189,295-296,309
+Svc/Ccsds/CfdpManager/Chunk.cpp              141     136    96%   91,188-189,295-296
 Svc/Ccsds/CfdpManager/Chunk.hpp                6       5    83%   65
 Svc/Ccsds/CfdpManager/Clist.cpp               95      94    98%   204
 Svc/Ccsds/CfdpManager/Clist.hpp                5       5   100%
@@ -433,5 +433,5 @@ Utils/TokenBucket.cpp                         54      54   100%
 Utils/Types/CircularBuffer.cpp               146     128    87%   87,89-93,95-96,179,181-184,186-190
 Utils/Types/Queue.cpp                        104      95    91%   48,54,74,80,121,143,148,189-190
 ------------------------------------------------------------------------------
-TOTAL                                      27176   25233    92%
+TOTAL                                      27176   25240    92%
 ------------------------------------------------------------------------------
