@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T09:31:32Z",
+  "generated_at": "2026-12-26T09:33:11Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 18,
-  "failed": 5,
+  "passed": 19,
+  "failed": 4,
   "skipped": 7,
   "checks": [
     {
@@ -13,7 +13,6 @@
       "category": "close-out",
       "module": "Svc/ActiveRateGroup",
       "failures": [
-        "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51760985056)]",
         "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51760985056)]"
       ],
       "detail": "",
@@ -25,7 +24,7 @@
       "category": "close-out",
       "module": "Svc/ActiveRateGroup",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)] (+9 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)] (+13 more)",
       "status": "pass"
     },
     {
@@ -33,12 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/ActiveRateGroup",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
-        "check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
-      ],
-      "detail": "496 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "615 check run(s)"
     },
     {
       "id": "D1",
@@ -100,7 +96,7 @@
       "category": "design",
       "module": "Svc/ActiveRateGroup",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+3 more)",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+5 more)",
       "status": "pass"
     },
     {
@@ -154,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/ActiveRateGroup",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more)",
       "status": "pass"
     },
     {
@@ -265,7 +261,7 @@
       "category": "unit-testing",
       "module": "Svc/ActiveRateGroup",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+3 more)",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+5 more)",
       "status": "pass"
     },
     {
@@ -283,7 +279,7 @@
       "category": "unit-testing",
       "module": "Svc/ActiveRateGroup",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more)",
       "status": "pass"
     },
     {
@@ -292,14 +288,14 @@
       "category": "unit-testing",
       "module": "Svc/ActiveRateGroup",
       "failures": [],
-      "detail": "CI: line coverage 98.18% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 98.18% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 98.18% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]",
+      "detail": "CI: line coverage 98.18% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 98.18% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 98.18% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)] (+1 more)",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 63,
-      "NO": 2,
+      "YES": 64,
+      "NO": 1,
       "N/A": 8,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -740,7 +736,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

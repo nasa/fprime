@@ -146,6 +146,48 @@
     },
     {
       "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Os/Models",
+      "detail": "13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "fpptest",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51926203634",
+        "workflow": "FppTest"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Os/Models",
+      "detail": "13 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51926215917",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Os/Models",
+      "detail": "13 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51926218048",
+        "workflow": "Ref"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "build",
       "status": "pass",
       "module": "Os/Models",
@@ -183,6 +225,20 @@
         "event": "workflow_dispatch",
         "job": "build",
         "run_url": "https://github.com/nasa/fprime/actions/runs/51760778969",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "build",
+      "status": "pass",
+      "module": "Os/Models",
+      "detail": "built with -Werror in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51926215917",
         "workflow": "Framework"
       }
     },
@@ -257,6 +313,36 @@
         "event": "workflow_dispatch",
         "job": "build",
         "run_url": "https://github.com/nasa/fprime/actions/runs/51760778969",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os/Posix/Models",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Os/Models",
+      "detail": "0 dependency module(s) checked, with the build cache build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/51926215917",
         "workflow": "Framework"
       },
       "modules": [
@@ -278,8 +364,8 @@
     }
   ],
   "summary": {
-    "YES": 36,
-    "NO": 13,
+    "YES": 37,
+    "NO": 12,
     "N/A": 12,
     "REVIEW": 11,
     "UNCHECKED": 1
@@ -653,13 +739,13 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+6 more))"
+        "D6 pass (CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+9 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+6 more))"
+        "D6 pass (CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+9 more))"
       ]
     },
     {
@@ -683,13 +769,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)])"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more))"
       ]
     },
     {
@@ -1397,17 +1483,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
-        "C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
+        "C3 pass (615 check run(s))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
-        "C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
+        "C3 pass (615 check run(s))"
       ]
     }
   ],
@@ -1612,7 +1696,7 @@
       "category": "design",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+6 more)",
+      "detail": "CI: 13 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 13 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+9 more)",
       "status": "pass"
     },
     "I4": {
@@ -1630,7 +1714,7 @@
       "category": "implementation",
       "module": "Os/Models",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more)",
       "status": "pass"
     },
     "U5": {
@@ -1680,12 +1764,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Os/Models",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
-        "check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
-      ],
-      "detail": "496 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "615 check run(s)"
     },
     "SDD": {
       "id": "SDD",

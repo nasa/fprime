@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T09:31:32Z",
+  "generated_at": "2026-12-26T09:33:11Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 4,
-  "failed": 6,
+  "passed": 5,
+  "failed": 5,
   "skipped": 20,
   "checks": [
     {
@@ -32,12 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Fw/Obj",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
-        "check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
-      ],
-      "detail": "496 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "615 check run(s)"
     },
     {
       "id": "D1",
@@ -158,7 +155,7 @@
       "category": "implementation",
       "module": "Fw/Obj",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more)",
       "status": "pass"
     },
     {
@@ -296,8 +293,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 37,
-      "NO": 11,
+      "YES": 38,
+      "NO": 10,
       "N/A": 8,
       "REVIEW": 11,
       "UNCHECKED": 6
@@ -738,7 +735,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

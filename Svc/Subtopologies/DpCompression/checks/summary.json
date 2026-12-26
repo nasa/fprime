@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T09:31:32Z",
+  "generated_at": "2026-12-26T09:33:11Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 3,
-  "failed": 10,
+  "passed": 4,
+  "failed": 9,
   "skipped": 17,
   "checks": [
     {
@@ -32,12 +32,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DpCompression",
-      "status": "fail",
-      "failures": [
-        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120",
-        "check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013"
-      ],
-      "detail": "496 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "615 check run(s)"
     },
     {
       "id": "D1",
@@ -316,8 +313,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 6,
-      "NO": 11,
+      "YES": 7,
+      "NO": 10,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 33
@@ -758,7 +755,7 @@
       },
       {
         "id": "5.5",
-        "status": "NO",
+        "status": "YES",
         "stale": false,
         "kind": "tool"
       }

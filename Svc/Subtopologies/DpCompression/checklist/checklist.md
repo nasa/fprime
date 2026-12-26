@@ -3,10 +3,10 @@
 **Component Name:** DpCompression  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-25  
+**Review Date:** 2026-12-26  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/DpCompression` at `ea3fc9362f00`. 🟢 YES 6, 🟠 NO 11, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 33._
+_Pre-filled by fprime-auto-checklist 0.5.0 for `Svc/Subtopologies/DpCompression` at `ea3fc9362f00`. 🟢 YES 7, 🟠 NO 10, ⚪ N/A 12, 🔵 REVIEW 11, ⚫ UNCHECKED 33._
 _Section fingerprints (inputs each section judges): 1=9020843dfd87 2=2b6537a721a5 3=286749839e0b 4=12a08e8b7ab2 5=55c8d417f73b_
 
 ## Status Legend
@@ -126,7 +126,7 @@ _clang-tidy did not run: the scan analysed no translation unit of Svc/Subtopolog
 | 5.2 | Verify that component can be instantiated, connected, and compiled along with the Topology for all applicable targets. | ⚪ N/A @ea3fc9362f00 | C1: declares no component: nothing to instantiate in a deployment |
 | 5.3 | Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes. | 🟠 NO @ea3fc9362f00 | Human: Run the flight deployment that instantiates this component on the target hardware and record platform, deployment, commit, date, result and tester in docs/hardware-run.md (check C2 validates the record).<br>C2: no docs/hardware-run.md: record the hardware run (Platform, Deployment, Commit, Date, Result, Tester) |
 | 5.4 | Update the SDD to accurately reflect the final state of the component. Add any additional design detail, including any known idiosyncrasies. | 🟠 NO @ea3fc9362f00 | D7: no typed ports in FPP model<br>D8: FPP model declares no dictionary items<br>D9: no block diagram (add an image, a mermaid graph/flowchart, or an ASCII-art block under a design heading)<br>D9: no sequence diagram (add a mermaid sequenceDiagram, or state 'Sequence diagrams: N/A' with rationale)<br>D9: no External References table (Document \| Identifier \| Type \| Governs; a 'None' row waives), no cited datasheet/ICD/FDD, and no external-interfaces section<br>SDD pass (tier platinum) |
-| 5.5 | Validate that CI passes. | 🟠 NO @ea3fc9362f00 | C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/51760775868/job/160015232120<br>C3: check 'External CI / yamcs-reference' concluded failure: https://github.com/nasa/fprime/runs/160015886013 |
+| 5.5 | Validate that CI passes. | 🟢 YES @ea3fc9362f00 | C3 pass (615 check run(s)) |
 
 ## Hand-off
 
