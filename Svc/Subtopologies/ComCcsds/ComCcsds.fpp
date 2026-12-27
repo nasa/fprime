@@ -52,7 +52,10 @@ module ComCcsds {
         phase Fpp.ToCpp.Phases.configObjects """
         Svc::FrameDetectors::CcsdsTcFrameDetector frameDetector;
         """
+        # NOTE: the deployment must set state.comCcsds.spacecraftId before it calls configComponents(state) in
+        # setupTopology(). Changes made to the state after that call have no effect.
         phase Fpp.ToCpp.Phases.configComponents """
+        ConfigObjects::ComCcsds_frameAccumulator::frameDetector.configure(state.comCcsds.spacecraftId);
         ComCcsds::frameAccumulator.configure(
             ConfigObjects::ComCcsds_frameAccumulator::frameDetector,
             1,
@@ -94,7 +97,15 @@ module ComCcsds {
     # NOTE: the 'fprimeRouter' instance is defined in ComCcsdsConfig/ComCcsdsRouterConfig.fpp so that
     # projects may swap the router implementation via configuration overrides
 
-    instance tcDeframer: Svc.Ccsds.TcDeframer base id ComCcsdsConfig.BASE_ID + 0x04000
+    instance tcDeframer: Svc.Ccsds.TcDeframer base id ComCcsdsConfig.BASE_ID + 0x04000 \
+    {
+        # NOTE: the deployment must set state.comCcsds.spacecraftId before it calls configComponents(state) in
+        # setupTopology(). Changes made to the state after that call have no effect.
+        phase Fpp.ToCpp.Phases.configComponents """
+        // Accept all virtual channels (the VCID argument is then unused), as TcDeframer does by default
+        ComCcsds::tcDeframer.configure(0, state.comCcsds.spacecraftId, true);
+        """
+    }
 
     instance spacePacketDeframer: Svc.Ccsds.SpacePacketDeframer base id ComCcsdsConfig.BASE_ID + 0x05000
 
@@ -119,7 +130,14 @@ module ComCcsds {
     }
 
     # NOTE: name 'framer' is used for the framer that connects to the Com Adapter Interface for better subtopology interoperability
-    instance framer: Svc.Ccsds.TmFramer base id ComCcsdsConfig.BASE_ID + 0x07000
+    instance framer: Svc.Ccsds.TmFramer base id ComCcsdsConfig.BASE_ID + 0x07000 \
+    {
+        # NOTE: the deployment must set state.comCcsds.spacecraftId before it calls configComponents(state) in
+        # setupTopology(). Changes made to the state after that call have no effect.
+        phase Fpp.ToCpp.Phases.configComponents """
+        ComCcsds::framer.configure(state.comCcsds.spacecraftId);
+        """
+    }
 
     instance spacePacketFramer: Svc.Ccsds.SpacePacketFramer base id ComCcsdsConfig.BASE_ID + 0x08000
 

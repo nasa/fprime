@@ -1,0 +1,37 @@
+# Installs the prebuilt fprime-wasm release and the wasm32v1-none Rust target.
+#
+# The single place fprime-wasm is pinned: the Rust and Fpy integration tests
+# (Ref/test/int/test_rust.py, test_fpy.py) skip themselves without it.
+# Release archive digests are pinned here so the workflow, not the release, is
+# the trust root. Update them together with the version.
+#
+# Use after actions/checkout (a local action is read from the checked-out tree).
+
+name: "Setup fprime-wasm"
+description: "Install the pinned fprime-wasm release and the wasm32v1-none Rust target"
+
+runs:
+  using: "composite"
+  steps:
+    - name: "Install fprime-wasm"
+      shell: bash
+      env:
+        FPRIME_WASM_VERSION: "v0.2.0-rc.8"
+      run: |
+        rustup target add wasm32v1-none
+        case "${RUNNER_OS}-${RUNNER_ARCH}" in
+          Linux-X64)   target=x86_64-unknown-linux-musl;  sha256=d8b66312baab6a5f284d33cb404f5bcb205ab49996e9091f5bdf07becf79f51c ;;
+          Linux-ARM64) target=aarch64-unknown-linux-musl; sha256=f4bf876a7c495c8f6535ac3f4ecdead3f88cd53ca52b2e166c2d14344aa4b65c ;;
+          macOS-X64)   target=x86_64-apple-darwin;        sha256=90ec604abc04fed5ecc1f3b5dd2c78c06ef13ab0c740915961f1afe2a54c0449 ;;
+          macOS-ARM64) target=aarch64-apple-darwin;       sha256=a961306a9ed7110eae8648074bc94631718617f5cdcf7cf7b6e58efa6ae41b1e ;;
+          *) echo "No fprime-wasm release for ${RUNNER_OS}-${RUNNER_ARCH}"; exit 1 ;;
+        esac
+        name="fprime-wasm-${FPRIME_WASM_VERSION}-${target}"
+        url="https://github.com/fprime-community/fprime-wasm/releases/download/${FPRIME_WASM_VERSION}"
+        curl -sSfLO "${url}/${name}.tar.gz"
+        echo "${sha256}  ${name}.tar.gz" | shasum -a 256 -c -
+        tar xzf "${name}.tar.gz"
+        mkdir -p "${HOME}/.local/bin"
+        install -m 755 "${name}/fprime-wasm" "${HOME}/.local/bin/fprime-wasm"
+        rm -rf "${name}" "${name}.tar.gz"
+        echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"

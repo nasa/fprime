@@ -11,6 +11,7 @@
 // ======================================================================
 
 #include "ActivePhaserTester.hpp"
+#include <string>
 
 namespace Svc {
 
@@ -284,6 +285,121 @@ void ActivePhaserTester ::test_rollover() {
     this->test_lethargic_children(true, 1000llu, cycle_start);
     ASSERT_LT(component.m_ticks, cycle_start) << "Component rollover failed";
 }
+
+void ActivePhaserTester ::test_length_at_cycle() {
+    m_cycle = 100, m_ticks = 0, m_nominal = true;
+    component.configure(m_cycle);
+    // A window as long as the whole cycle is the largest accepted length
+    create_child(0, m_cycle);
+    ASSERT_EQ(component.m_state.used, 1U);
+    ASSERT_EQ(component.m_state.entries[0].length_ticks, m_cycle);
+    ASSERT_EQ(component.m_state.entries[0].start_ticks, 0U);
+
+    for (U64 i = 0; i < MAX_CYCLES; i++) {
+        while (!this->new_cycle(i)) {
+        }
+        ASSERT_EVENTS_MissedDeadline_SIZE(0);
+    }
+}
+
+void ActivePhaserTester ::test_length_past_cycle() {
+    m_cycle = 100;
+    component.configure(m_cycle);
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, m_cycle + 1), "ActivePhaser.cpp");
+}
+
+void ActivePhaserTester ::test_port_at_limit() {
+    const FwIndexType lastPort = static_cast<FwIndexType>(component.getNum_PhaserMemberOut_OutputPorts() - 1);
+    m_cycle = 100, m_ticks = 0, m_nominal = true;
+    component.configure(m_cycle);
+    create_child(0, 5);
+    create_child(lastPort, 5);
+    ASSERT_EQ(component.m_state.used, 2U);
+    ASSERT_EQ(component.m_state.entries[0].port, 0);
+    ASSERT_EQ(component.m_state.entries[1].port, lastPort);
+
+    // check_cycle fails unless both ports are called once per cycle
+    for (U64 i = 0; i < MAX_CYCLES; i++) {
+        while (!this->new_cycle(i)) {
+        }
+        ASSERT_EVENTS_MissedDeadline_SIZE(0);
+    }
+    ASSERT_TRUE(calls[0].empty());
+    ASSERT_TRUE(calls[lastPort].empty());
+}
+
+void ActivePhaserTester ::test_port_past_limit() {
+    const FwIndexType pastLastPort = component.getNum_PhaserMemberOut_OutputPorts();
+    m_cycle = 100;
+    component.configure(m_cycle);
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(pastLastPort, 5), "ActivePhaser.cpp");
+}
+
+void ActivePhaserTester ::test_children_at_limit() {
+    const U32 maxChildren = ActivePhaser::MAX_CHILDREN;
+    m_cycle = maxChildren;
+    component.configure(m_cycle);
+    // MAX_CHILDREN one-tick children fill the table and the cycle
+    for (U32 i = 0; i < maxChildren; i++) {
+        component.register_phased(0, 1);
+    }
+    ASSERT_EQ(component.m_state.used, maxChildren);
+    ASSERT_EQ(component.m_state.entries[maxChildren - 1].start_ticks, maxChildren - 1);
+}
+
+void ActivePhaserTester ::test_children_past_limit() {
+    const U32 maxChildren = ActivePhaser::MAX_CHILDREN;
+    // Twice the table size, so that only the table limit can reject the registration
+    m_cycle = 2 * maxChildren;
+    component.configure(m_cycle);
+    for (U32 i = 0; i < maxChildren; i++) {
+        component.register_phased(0, 1);
+    }
+    // The table check reports the entries used, then the table size
+    ASSERT_DEATH_IF_SUPPORTED(
+        component.register_phased(0, 1),
+        "ActivePhaser\\.cpp:[0-9]+\" " + std::to_string(maxChildren) + " " + std::to_string(maxChildren) + "\n");
+}
+
+void ActivePhaserTester ::test_start_at_limit() {
+    const U32 length = 10;
+    m_cycle = 100;
+    component.configure(m_cycle);
+    // The latest accepted start leaves exactly the length before the end of the cycle
+    component.register_phased(0, length, m_cycle - length);
+    ASSERT_EQ(component.m_state.used, 1U);
+    ASSERT_EQ(component.m_state.entries[0].start_ticks, m_cycle - length);
+}
+
+void ActivePhaserTester ::test_start_past_limit() {
+    const U32 length = 10;
+    m_cycle = 100;
+    component.configure(m_cycle);
+    const U32 start = m_cycle - length + 1;
+    // The start check reports the start, the length, then the cycle
+    ASSERT_DEATH_IF_SUPPORTED(component.register_phased(0, length, start),
+                              "ActivePhaser\\.cpp:[0-9]+\" " + std::to_string(start) + " " + std::to_string(length) +
+                                  " " + std::to_string(m_cycle) + "\n");
+}
+
+void ActivePhaserTester ::test_context_at_limit() {
+    m_cycle = 100;
+    component.configure(m_cycle);
+    // The smallest accepted user context is one more than the cycle
+    component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle + 1);
+    ASSERT_EQ(component.m_state.used, 1U);
+    ASSERT_EQ(component.m_state.entries[0].context, 1U);
+}
+
+void ActivePhaserTester ::test_context_past_limit() {
+    m_cycle = 100;
+    component.configure(m_cycle);
+    // The context check reports the user context, then the cycle
+    ASSERT_DEATH_IF_SUPPORTED(
+        component.register_phased(0, 5, ActivePhaser::DONT_CARE, m_cycle),
+        "ActivePhaser\\.cpp:[0-9]+\" " + std::to_string(m_cycle) + " " + std::to_string(m_cycle) + "\n");
+}
+
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------

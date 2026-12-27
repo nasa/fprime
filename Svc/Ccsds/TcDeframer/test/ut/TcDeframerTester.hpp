@@ -47,6 +47,7 @@ class TcDeframerTester final : public TcDeframerGTestBase {
     void testInvalidScId();
     void testInvalidVcId();
     void testInvalidLengthToken();
+    void testFrameTooShort();
     void testInvalidCrc();
 
   private:

@@ -4,7 +4,7 @@ The requirements, FPP-design and test-design phases of component
 development each end in an adversarial review loop before the human
 gate. This file is
 the only place that names the reviewers, the bound and the round
-rules; `fprime-development.agent.md` §2 runs it (and
+rules; `fprime-development` §2 runs it (and
 `fprime-component-development` cardinal rule 2 points here). The
 writing skills (`fprime-component-requirements`,
 `fprime-component-design-fpp`, `fprime-system-test-design`, the test
@@ -15,9 +15,9 @@ orchestrating agent loops them.
 
 | Phase | Artifact under review | Reviewer(s) | Intent input |
 |---|---|---|---|
-| Requirements | Requirements table (`fprime-component-requirements` Step 2 form) | `requirements-review.agent.md` | The request (issue / human goals, quoted) |
-| Design | The `.fpp` model, the `docs/sdd.md` draft (`fprime-component-design-fpp` Step 5), any new port definitions — as a design-only diff | `design-review.agent.md` (categories 1, 3, 4, 6, 7, 9; categories 2, 5, 8 need an implementation and are n/a); `architecture-review.agent.md` (whole model); `design-principles-review.agent.md` | The approved requirements table and the request |
-| Test design | The system test plan and `faults-menu.json` (`fprime-system-test-design` §2–§4) and the unit-test list (`fprime-component-unit-test`, "Test list", in `docs/sdd.md`) — written from the approved requirements, SDD and FPP model; normally no implementation exists yet — where one does, `fprime-system-test-design` §1 code-read-last applies | `system-test-review.agent.md` Mode A | The approved requirements table, SDD and FPP model, and the request |
+| Requirements | Requirements table (`fprime-component-requirements` Step 2 form) | `requirements-review` | The request (issue / human goals, quoted) |
+| Design | The `.fpp` model, the `docs/sdd.md` draft (`fprime-component-design-fpp` Step 5), any new port definitions — as a design-only diff | `design-review` (categories 1, 3, 4, 6, 7, 9; categories 2, 5, 8 need an implementation and are n/a); `architecture-review` (whole model); `design-principles-review` | The approved requirements table and the request |
+| Test design | The system test plan and `faults-menu.json` (`fprime-system-test-design` §2–§4) and the unit-test list (`fprime-component-unit-test`, "Test list", in `docs/sdd.md`) — written from the approved requirements, SDD and FPP model; normally no implementation exists yet — where one does, `fprime-system-test-design` §1 code-read-last applies | `system-test-review` Mode A | The approved requirements table, SDD and FPP model, and the request |
 
 Reviewer agent files are read fresh from `nasa/fprime` `devel`, not
 from the branch being worked on; a reviewer not yet on `devel` is read
@@ -90,6 +90,14 @@ per step 2, then one close by the author. Review k is the k-th such review.
    re-reading the draft, and marks the record `inline`. An inline
    review counts toward the bound and is reported as inline at the
    human gate.
+   **An inline review never passes a gate.** Before the gate that
+   follows the phase, every artifact whose latest review was inline is
+   reviewed by a separate session, started by the author if it now can
+   and otherwise by the approver (the parent session when the kickoff
+   says `approver: project-campaign`); that review's must-fix count is
+   the one the gate reads. "LOCAL ONLY" and "LOCAL REVIEW ONLY" mean
+   nothing is posted to GitHub; they never forbid reviewer sessions,
+   and a kickoff must not forbid them.
 3. **Close** — classify each must-fix as *editorial* (wording,
    verification method, rationale, FPP form: fix it in the artifact)
    or *elicitation* (new behaviour, fault response, command /
@@ -97,10 +105,13 @@ per step 2, then one close by the author. Review k is the k-th such review.
    user, batched once per round, cardinal rule 1). The ask is
    blocking: the next review starts after the user answers; if the
    user defers, log it and the item stays open. An elicitation finding
-   is never closed by inventing the answer. For every could-fix record fixed /
+   is never closed by inventing the answer. Inside a development
+   campaign the writer answers instead, as a recorded proposal the
+   approver rules on at gate 1 (`fprime-development-campaign` step 6).
+   For every could-fix record fixed /
    declined-with-reason. Deleting a row or removing a design element
    never closes a must-fix by itself: record the deletion, and the
-   reviewer re-runs its set-level checks (RS-1..3; for design, the
+   reviewer re-runs its set-level checks (RS-1..4; for design, the
    whole-model classification; for test design, traceability and
    `system-test-review` questions 2 and 6) and decides whether the finding is
    closed, reopened as a gap, or logged as a disagreement. Where the
@@ -109,7 +120,7 @@ per step 2, then one close by the author. Review k is the k-th such review.
    For design, re-run `fprime-component-design-fpp` Step 4 (build)
    after every close.
 4. **Re-review** — changed items plus any set-level check the
-   reviewer defines (e.g. RS-1..3 on the whole set). A finding is
+   reviewer defines (e.g. RS-1..4 on the whole set). A finding is
    closed only when a reviewer verifies the change.
 5. **Stop** when the latest review reports zero must-fix (routed items
    excluded), when the must-fix key set is unchanged between two
@@ -155,4 +166,5 @@ so.
 - Skipping the loop because the artifact is small; a short artifact
   takes one short review.
 - Declaring a phase review-passing with an open, unrouted must-fix.
-- Closing an elicitation finding without the user's answer.
+- Closing an elicitation finding without the user's answer or, in a
+  development campaign, the writer's recorded proposal.

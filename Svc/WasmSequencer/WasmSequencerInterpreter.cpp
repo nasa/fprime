@@ -38,7 +38,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_signalEnte
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_spin(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
-    FW_ASSERT(this->m_wasm);
+    FW_ASSERT(this->m_wasm != nullptr);
 
     Fw::ParamValid prmValid;
     const auto fuelParam = this->paramGet_INSTRUCTION_FUEL(prmValid);
@@ -64,6 +64,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_spin(
             break;
         }
         case SPACEWASM_RUN_TRAP:
+            // The trap PC is only kept until the IDLE-entry reset, so record it now for
+            // the failure event. A clean fprime.exit is not a fault and carries no backtrace.
+            if (this->m_exit.reason != WasmSequencer_ExitReason::HOST_EXIT) {
+                this->recordExitBacktrace();
+            }
+
             // Filter out HOST traps due to exit/panic. These host functions just use trap as a mechanism
             // to kill the interpreter.
             if (trap == SPACEWASM_TRAP_HOST && (this->m_exit.reason == WasmSequencer_ExitReason::HOST_EXIT ||
@@ -103,6 +109,7 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_clearExitS
     this->m_exit.lastHostFunction = WasmSequencer_HostFunction::NONE;
     this->m_exit.code = 0;
     this->m_exit.lastTrapReason = WasmSequencer_TrapReason::NONE;
+    this->m_exit.pcs = WasmSequencer_PcBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_INTERPRETER_FINISHED(
@@ -123,24 +130,28 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitRea
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::REPLY_TIMEOUT;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_HOST_FAILURE(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::HOST_FAILURE;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_UNEXPECTED_REPLY(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::UNEXPECTED_REPLY;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_TIMER_INCOMPARABLE(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
     this->m_exit.reason = WasmSequencer_ExitReason::TIMER_INCOMPARABLE;
+    this->recordExitBacktrace();
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_setExitReason_CANCEL(
@@ -199,9 +210,11 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             this->dispatchCommand();
             break;
         case WasmSequencer_HostFunction::TELEMETRY:
+            this->logBacktrace(WasmSequencer_HostFunction::TELEMETRY);
             this->dispatchTelemetry();
             break;
         case WasmSequencer_HostFunction::PARAMETER:
+            this->logBacktrace(WasmSequencer_HostFunction::PARAMETER);
             this->dispatchParameter();
             break;
         case WasmSequencer_HostFunction::EVENT:
@@ -221,6 +234,12 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
             break;
         case WasmSequencer_HostFunction::SERIAL_RECV:
             this->dispatchSerialRecv();
+            break;
+        case WasmSequencer_HostFunction::BASE_ID:
+            this->dispatchBaseId();
+            break;
+        default:
+            FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind));
             break;
     }
 }
@@ -260,9 +279,10 @@ void WasmSequencer ::dispatchCommand() {
     FW_ASSERT(serStatus == Fw::FW_SERIALIZE_OK, serStatus);
 
     // Copy the com buffer from the guest memory into our memory
-    if (this->readGuestMemory(Svc::WasmSequencer_HostFunction::COMMAND, this->m_pendingHostFunction.u.command.ptr,
-                              cmd.getBuffAddr() + sizeof(FwPacketDescriptorType),
-                              this->m_pendingHostFunction.u.command.len) != Fw::Success::SUCCESS) {
+    const Fw::Success readStatus = this->readGuestMemory(
+        Svc::WasmSequencer_HostFunction::COMMAND, this->m_pendingHostFunction.u.command.ptr,
+        cmd.getBuffAddr() + sizeof(FwPacketDescriptorType), this->m_pendingHostFunction.u.command.len);
+    if (readStatus != Fw::Success::SUCCESS) {
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
@@ -353,8 +373,10 @@ void WasmSequencer ::dispatchEvent() {
               static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.event.msgLen), FW_LOG_STRING_MAX_SIZE);
     const Fw::ExternalString msg(reinterpret_cast<char*>(stringStorage), FW_LOG_STRING_MAX_SIZE + 1);
 
-    if (this->readGuestMemory(Svc::WasmSequencer_HostFunction::EVENT, this->m_pendingHostFunction.u.event.msgPtr,
-                              stringStorage, this->m_pendingHostFunction.u.event.msgLen) != Fw::Success::SUCCESS) {
+    const Fw::Success readStatus =
+        this->readGuestMemory(Svc::WasmSequencer_HostFunction::EVENT, this->m_pendingHostFunction.u.event.msgPtr,
+                              stringStorage, this->m_pendingHostFunction.u.event.msgLen);
+    if (readStatus != Fw::Success::SUCCESS) {
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
@@ -394,16 +416,19 @@ void WasmSequencer ::dispatchEvent() {
 }
 
 void WasmSequencer ::dispatchRelativeSleep() {
-    const U32 seconds = static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us / 1000000);
-    const U32 useconds = static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us % 1000000);
+    const U32 seconds =
+        static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us / Fw::TimeConstants::USECONDS_PER_SECOND);
+    const U32 useconds =
+        static_cast<U32>(this->m_pendingHostFunction.u.rsleep.us % Fw::TimeConstants::USECONDS_PER_SECOND);
 
     const Fw::Time now = this->getTime();
     const U64 deadlineSeconds =
-        static_cast<U64>(now.getSeconds()) + seconds + (static_cast<U64>(now.getUSeconds()) + useconds) / 1000000u;
+        static_cast<U64>(now.getSeconds()) + seconds +
+        (static_cast<U64>(now.getUSeconds()) + useconds) / Fw::TimeConstants::USECONDS_PER_SECOND;
 
     Fw::Time timer = now;
     if (deadlineSeconds > static_cast<U64>(std::numeric_limits<U32>::max())) {
-        timer.set(std::numeric_limits<U32>::max(), 999999u);
+        timer.set(std::numeric_limits<U32>::max(), Fw::TimeConstants::MAX_USECONDS);
     } else {
         timer.add(seconds, useconds);
     }
@@ -413,8 +438,8 @@ void WasmSequencer ::dispatchRelativeSleep() {
 }
 
 void WasmSequencer ::dispatchAbsoluteSleep() {
-    U32 seconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us / 1000000);
-    U32 useconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us % 1000000);
+    U32 seconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us / Fw::TimeConstants::USECONDS_PER_SECOND);
+    U32 useconds = static_cast<U32>(this->m_pendingHostFunction.u.asleep.us % Fw::TimeConstants::USECONDS_PER_SECOND);
 
     // Absolute is relative to epoch, we still need to get the time for base/context
     Fw::Time timer = this->getTime();
@@ -448,9 +473,10 @@ void WasmSequencer ::dispatchSerialOut() {
     const FwIndexType portNum = static_cast<FwIndexType>(this->m_pendingHostFunction.u.serialOut.index);
 
     // Copy the payload out of guest memory into our own buffer
-    if (this->readGuestMemory(Svc::WasmSequencer_HostFunction::SERIAL_OUT, this->m_pendingHostFunction.u.serialOut.ptr,
-                              this->m_serialOutBuffer.getBuffAddr(),
-                              this->m_pendingHostFunction.u.serialOut.len) != Fw::Success::SUCCESS) {
+    const Fw::Success readStatus =
+        this->readGuestMemory(Svc::WasmSequencer_HostFunction::SERIAL_OUT, this->m_pendingHostFunction.u.serialOut.ptr,
+                              this->m_serialOutBuffer.getBuffAddr(), this->m_pendingHostFunction.u.serialOut.len);
+    if (readStatus != Fw::Success::SUCCESS) {
         this->interpreter_sendSignal_hostResponseFailure();
         return;
     }
@@ -490,14 +516,22 @@ void WasmSequencer ::dispatchSerialRecv() {
                 this->m_hostFunctionStart = this->getTime();
                 this->m_hasHostFunctionStart = true;
                 break;
-            case Svc::BlockState::NO_BLOCK:
+            case Svc::BlockState::NO_BLOCK: {
                 // We are non-blocking and the queue is empty, report this back to the interpreter and wake back
                 // up
                 constexpr I32 FPRIME_SERIAL_RECV_QUEUE_STATUS_EMPTY = 1;
                 this->interpreter_sendSignal_hostResumeI32(FPRIME_SERIAL_RECV_QUEUE_STATUS_EMPTY);
                 break;
+            }
+            default:
+                FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.u.serialRecv.blockingType));
+                break;
         }
     }
+}
+
+void WasmSequencer ::dispatchBaseId() {
+    this->interpreter_sendSignal_hostResumeI64(static_cast<I64>(this->getIdBase()));
 }
 
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_clearPendingHostFunction(
@@ -541,9 +575,22 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_resumeI32(
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal,
     I32 value) {
     FW_ASSERT(this->m_wasm != nullptr);
-    spacewasm_value_t return_val;
+    spacewasm_value_t return_val{};
     return_val.tag = SPACEWASM_I32;
     return_val.u.i32_ = value;
+
+    auto status = spacewasm_resume_value(this->m_wasm, return_val);
+    FW_ASSERT(status == SPACEWASM_OK, status);
+}
+
+void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_resumeI64(
+    SmId smId,
+    Svc_WasmSequencer_InterpreterStateMachine::Signal signal,
+    I64 value) {
+    FW_ASSERT(this->m_wasm != nullptr);
+    spacewasm_value_t return_val{};
+    return_val.tag = SPACEWASM_I64;
+    return_val.u.i64_ = value;
 
     auto status = spacewasm_resume_value(this->m_wasm, return_val);
     FW_ASSERT(status == SPACEWASM_OK, status);
@@ -570,6 +617,9 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkSleep
             // Time base / context changed since we set the timer
             this->interpreter_sendSignal_hostResponseTimeIncomparable();
             break;
+        default:
+            FW_ASSERT(false);
+            break;
     }
 }
 
@@ -594,13 +644,16 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkTimeo
     // Deadline = function start + timeout. Round microseconds up so the timeout
     // is never reported early.
     U32 seconds = static_cast<U32>(timeoutSecs);
-    U32 useconds = static_cast<U32>((timeoutSecs - static_cast<F32>(seconds)) * 1000000.0f + 0.5f);
+    constexpr F32 ROUND_TO_NEAREST = 0.5f;
+    U32 useconds = static_cast<U32>((timeoutSecs - static_cast<F32>(seconds)) *
+                                        static_cast<F32>(Fw::TimeConstants::USECONDS_PER_SECOND) +
+                                    ROUND_TO_NEAREST);
 
     // Rounding up can push the microsecond field to 1000000; carry it into
     // seconds so Fw::Time::add() always receives a normalized (< 1e6) value.
-    if (useconds >= 1000000u) {
-        seconds += useconds / 1000000u;
-        useconds %= 1000000u;
+    if (useconds >= Fw::TimeConstants::USECONDS_PER_SECOND) {
+        seconds += useconds / Fw::TimeConstants::USECONDS_PER_SECOND;
+        useconds %= Fw::TimeConstants::USECONDS_PER_SECOND;
     }
 
     Fw::Time deadline = this->m_hostFunctionStart;
@@ -619,6 +672,9 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_checkTimeo
         case Fw::TimeComparison::INCOMPARABLE:
             // Time base / context changed since the host function started.
             this->interpreter_sendSignal_hostResponseTimeIncomparable();
+            break;
+        default:
+            FW_ASSERT(false);
             break;
     }
 }

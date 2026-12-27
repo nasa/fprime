@@ -159,8 +159,8 @@ void CfdpManager ::dataIn_handler(FwIndexType portNum, Fw::Buffer& fwBuffer) {
 
     // Strip FW_PACKET_FILE descriptor (first 2 bytes) from buffer
     // FprimeRouter sends the entire Space Packet data field, which includes the packet type descriptor
-    if (fwBuffer.getSize() < sizeof(FwPacketDescriptorType)) {
-        // Buffer too small - silently ignore
+    if (fwBuffer.getSize() <= sizeof(FwPacketDescriptorType)) {
+        // Buffer too small to hold the descriptor plus any PDU bytes - silently ignore
         this->dataInReturn_out(portNum, fwBuffer);
         return;
     }
@@ -268,6 +268,7 @@ Status::T CfdpManager ::getPduBuffer(Fw::Buffer& buffer, Channel& channel, FwSiz
         // Check the allocation was successful based on size
         if (buffer.getSize() == size) {
             channel.incrementOutgoingCounter();
+            this->log_WARNING_LO_BuffersExhausted_ThrottleClear();
             status = Status::SUCCESS;
         } else {
             this->log_WARNING_LO_BuffersExhausted();
@@ -716,6 +717,18 @@ Fw::String CfdpManager::getRxDirParam(U8 channelIndex) {
     FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
 
     return paramArray[channelIndex].get_rx_dir();
+}
+
+Keep::T CfdpManager::getRxKeepIncompleteParam(U8 channelIndex) {
+    Fw::ParamValid valid;
+
+    FW_ASSERT(channelIndex < Cfdp::NumChannels, channelIndex, Cfdp::NumChannels);
+
+    // Check for coding errors as all CFDP parameters must have a default
+    ChannelArrayParams paramArray = paramGet_ChannelConfig(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    return paramArray[channelIndex].get_rx_keep_incomplete();
 }
 
 U8 CfdpManager::getAckLimitParam(U8 channelIndex) {

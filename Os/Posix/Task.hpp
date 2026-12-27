@@ -4,9 +4,9 @@
 // ======================================================================
 #ifndef Os_Posix_Task_hpp_
 #define Os_Posix_Task_hpp_
+#include <Os/Interfaces/TaskInterface.hpp>
 
 #include <pthread.h>
-#include <Os/Task.hpp>
 #include <atomic>
 
 #include <Fw/Deprecate.hpp>
@@ -47,7 +47,7 @@ class PosixTask : public TaskInterface {
     //! Sentinel priority: run the task under SCHED_OTHER (non-realtime) rather than SCHED_RR
     static constexpr FwTaskPriorityType TASK_PRIORITY_NON_REALTIME =
         static_cast<FwTaskPriorityType>(Os::Posix::TASK_PRIORITY_NON_REALTIME);
-    static_assert(TASK_PRIORITY_NON_REALTIME != Os::Task::TASK_PRIORITY_DEFAULT,
+    static_assert(TASK_PRIORITY_NON_REALTIME != Os::TaskInterface::TASK_PRIORITY_DEFAULT,
                   "TASK_PRIORITY_NON_REALTIME must not alias TASK_PRIORITY_DEFAULT");
 
     //! \brief default constructor
@@ -113,6 +113,10 @@ class PosixTask : public TaskInterface {
     //! \return internal task handle representation
     TaskHandle* getHandle() override;
 
+    //! \brief determine if the task requires cooperative multitasking
+    //! \return false: posix tasks are scheduled by the operating system
+    bool isCooperative() override;
+
   private:
     //! \brief create a configured pthread
     //!
@@ -122,7 +126,7 @@ class PosixTask : public TaskInterface {
     //! \param arguments: arguments used to set priority, affinity, etc
     //! \param permissions: whether to expect permissions or not
     //! \return OP_OK on success, or an error
-    Status create(const Os::Task::Arguments& arguments, const PosixTask::PermissionExpectation permissions);
+    Status create(const Os::TaskInterface::Arguments& arguments, const PosixTask::PermissionExpectation permissions);
 
     PosixTaskHandle m_handle;                         //!< Posix task tracking
     static std::atomic<bool> s_permissions_reported;  //!< Permission errors have been reported

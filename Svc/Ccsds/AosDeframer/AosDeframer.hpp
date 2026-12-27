@@ -142,7 +142,7 @@ class AosDeframer : public AosDeframerComponentBase {
     //! Map frame context onto the appropriate virtual channel struct
     //! \param vcId the virtual channel id to lookup
     //! \return pointer to the vc struct if vcId is known, nullptr otherwise
-    //! TODO: Implement multi-VC support; currently always returns &m_vcs[0] or nullptr
+    //! Only one virtual channel is supported: returns &m_vcs[0] or nullptr
     AosDeframerVc* getVcStruct(const U8 vcId);
 
     //! Per-virtual-channel state, mirroring the AosFramer::AosVc pattern for future multi-VC support
@@ -184,7 +184,6 @@ class AosDeframer : public AosDeframerComponentBase {
     //! FECF CRC error counter - per physical channel (not per-VC)
     U32 m_crcErrorCount = 0;
 
-    //! TODO: Multi VC | Implement multiple VCs - currently always returns &m_vcs[0]
     AosDeframerVc m_vcs[AosDeframer_NumVcs];  //!< Our one AOS Virtual Channel (for now)
 };
 

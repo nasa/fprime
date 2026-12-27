@@ -12,7 +12,7 @@ from pathlib import Path
 from . import cmake
 from . import settings
 
-SYMLINK_PATH = Path(tempfile.mkdtemp()) / "fprime-link"
+SYMLINK_PATH = cmake.stable_directory("symlink") / "fprime-link"
 os.symlink(settings.FRAMEWORK_PATH, SYMLINK_PATH)
 
 

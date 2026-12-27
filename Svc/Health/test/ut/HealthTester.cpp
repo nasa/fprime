@@ -12,6 +12,7 @@
 
 #include "HealthTester.hpp"
 #include <Fw/Test/UnitTest.hpp>
+#include <string>
 
 #define INSTANCE 0
 #define MAX_HISTORY_SIZE                                                                                         \
@@ -139,7 +140,7 @@ void HealthTester ::dispatchAll() {
 
 void HealthTester ::nominalTlm() {
     TEST_CASE(900.1.1, "Nominal Telemetry");
-    REQUIREMENT("ISF-HTH-001");
+    REQUIREMENT("HTH-001");
     COMMENT("The Svc::Health component shall ping each output port specified in the provided table.");
 
     // Check initial state is as expected
@@ -172,7 +173,7 @@ void HealthTester ::nominalTlm() {
 
 void HealthTester ::warningTlm() {
     TEST_CASE(900.1.2, "Warning Telemetry");
-    REQUIREMENT("ISF-HTH-002");
+    REQUIREMENT("HTH-002");
     COMMENT("The Svc::Health component shall track the timeout cycles for each component.");
     // Check initial state is as expected
     ASSERT_EVENTS_SIZE(0);
@@ -201,7 +202,7 @@ void HealthTester ::warningTlm() {
 
 void HealthTester ::faultTlm() {
     TEST_CASE(900.1.3, "Fault Telemetry");
-    REQUIREMENT("ISF-HTH-003");
+    REQUIREMENT("HTH-003");
     COMMENT(
         "The Svc::Health component shall issue a FATAL event if a component fails to return a ping by the specified "
         "timeout.");
@@ -254,6 +255,24 @@ void HealthTester ::faultTlm() {
     }
 }
 
+void HealthTester ::pingEntryLimits() {
+    TEST_CASE(900.2.1, "setPingEntries asserts past the ping port count and on warnCycles above fatalCycles");
+
+    // One entry more than there are ping ports. The assert fires before any entry is read.
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.setPingEntries(this->pingEntries, Svc::HealthComponentBase::NUM_PINGSEND_OUTPUT_PORTS + 1,
+                                       this->watchDogCode),
+        "HealthComponentImpl\\.cpp");
+
+    // warnCycles one above fatalCycles: the assert carries both values
+    const U32 fatalCycles = 3;
+    this->pingEntries[0].warnCycles = fatalCycles + 1;
+    this->pingEntries[0].fatalCycles = fatalCycles;
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.setPingEntries(this->pingEntries, this->numPingEntries, this->watchDogCode),
+        "HealthComponentImpl\\.cpp:[0-9]+\" " + std::to_string(fatalCycles + 1) + " " + std::to_string(fatalCycles));
+}
+
 void HealthTester ::equalWarnFatalCycles() {
     TEST_CASE(900.1.11, "FATAL takes precedence when warnCycles equals fatalCycles");
 
@@ -275,7 +294,7 @@ void HealthTester ::equalWarnFatalCycles() {
 
 void HealthTester ::disableAllMonitoring() {
     TEST_CASE(900.1.4, "Enable/Disable all monitoring");
-    REQUIREMENT("ISF-HTH-004");
+    REQUIREMENT("HTH-004");
     COMMENT("The Svc::Health component shall have a command to enable or disable all monitoring.");
 
     // Check initial state is as expected
@@ -363,7 +382,7 @@ void HealthTester ::disableAllMonitoring() {
 
 void HealthTester ::disableOneMonitoring() {
     TEST_CASE(900.1.5, "Enable/Disable individual monitors");
-    REQUIREMENT("ISF-HTH-005");
+    REQUIREMENT("HTH-005");
     COMMENT("The Svc::Health component shall have a command to enable or disable monitoring for a particular port.");
 
     // Check initial state is as expected
@@ -424,7 +443,7 @@ void HealthTester ::disableOneMonitoring() {
 
 void HealthTester ::updatePingTimeout() {
     TEST_CASE(900.1.6, "Update ping timeouts");
-    REQUIREMENT("ISF-HTH-006");
+    REQUIREMENT("HTH-006");
     COMMENT("The Svc::Health component shall have a command to update ping timeout values for a port");
 
     // Check initial state is as expected
@@ -548,7 +567,7 @@ void HealthTester::updateTimeoutDuringPendingPing() {
 
 void HealthTester ::watchdogCheck() {
     TEST_CASE(900.1.7, "Watchdog check");
-    REQUIREMENT("ISF-HTH-007");
+    REQUIREMENT("HTH-007");
     COMMENT(
         "The Svc::Health component shall stroke a watchdog port while all ping replies are within their limit and "
         "health checks pass");

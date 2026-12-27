@@ -26,11 +26,6 @@ module Ref {
   # Active component instances
   # ----------------------------------------------------------------------
 
-  instance blockDrv: Ref.BlockDriver base id 0x10000000 \
-    queue size Default.QUEUE_SIZE \
-    stack size Default.STACK_SIZE \
-    priority 47
-
   instance rateGroup1Comp: Svc.ActiveRateGroup base id 0x10001000 \
     queue size Default.QUEUE_SIZE \
     stack size Default.STACK_SIZE \
@@ -45,11 +40,6 @@ module Ref {
     queue size Default.QUEUE_SIZE \
     stack size Default.STACK_SIZE \
     priority 41
-
-  instance pingRcvr: Ref.PingReceiver base id 0x10004000 \
-    queue size Default.QUEUE_SIZE \
-    stack size Default.STACK_SIZE \
-    priority 23
 
   instance typeDemo: Ref.TypeDemo base id 0x10005000
 
@@ -76,9 +66,6 @@ module Ref {
   # Queued component instances
   # ----------------------------------------------------------------------
 
-  instance sendBuffComp: Ref.SendBuff base id 0x10010000 \
-    queue size Default.QUEUE_SIZE
-
   instance SG1: Ref.SignalGen base id 0x10011000 \
     queue size Default.QUEUE_SIZE
 
@@ -101,8 +88,6 @@ module Ref {
   instance posixTime: Svc.PosixTime base id 0x10020000
 
   instance rateGroupDriverComp: Svc.RateGroupDriver base id 0x10021000
-
-  instance recvBuffComp: Ref.RecvBuff base id 0x10022000
 
   instance systemResources: Svc.SystemResources base id 0x10023000
 

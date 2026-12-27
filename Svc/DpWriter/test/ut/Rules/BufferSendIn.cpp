@@ -13,7 +13,6 @@
 #include <limits>
 #include <string>
 
-#include "Os/Stub/test/File.hpp"
 #include "STest/Pick/Pick.hpp"
 #include "Svc/DpWriter/test/ut/Rules/BufferSendIn.hpp"
 #include "Svc/DpWriter/test/ut/Rules/Testers.hpp"
@@ -26,7 +25,7 @@ namespace Svc {
 // ----------------------------------------------------------------------
 
 bool TestState ::precondition__BufferSendIn__OK() const {
-    const auto& fileData = Os::Stub::File::Test::StaticData::data;
+    const auto& fileData = DpWriterTestFile::data;
     bool result = true;
     result &= (fileData.openStatus == Os::File::Status::OP_OK);
     result &= (fileData.writeStatus == Os::File::Status::OP_OK);
@@ -40,7 +39,7 @@ void TestState ::action__BufferSendIn__OK() {
     // These are updated in the from_procBufferSendOut handler
     this->abstractState.m_procTypes = 0;
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -82,7 +81,7 @@ void TestState ::action__BufferSendIn__OK() {
 }
 
 bool TestState ::precondition__BufferSendIn__OKProcShrink() const {
-    const auto& fileData = Os::Stub::File::Test::StaticData::data;
+    const auto& fileData = DpWriterTestFile::data;
     bool result = true;
     result &= (fileData.openStatus == Os::File::Status::OP_OK);
     result &= (fileData.writeStatus == Os::File::Status::OP_OK);
@@ -96,7 +95,7 @@ void TestState ::action__BufferSendIn__OKProcShrink() {
     // These are updated in the from_procBufferSendOut handler
     this->abstractState.m_procTypes = 0;
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -108,7 +107,10 @@ void TestState ::action__BufferSendIn__OKProcShrink() {
     Fw::Buffer buffer = this->abstractState.getDpBufferWithProc(1);
     // Instruct the proc handler to shrink the buffer
     this->abstractState.m_procShrinkDataSizeOpt = shrink_data_size;
-    const FwSizeType exp_buffer_size = Fw::DpContainer::MIN_PACKET_SIZE + shrink_data_size;
+    // The buffer shrinks only if the override leaves some processing in place
+    const bool processed = (this->abstractState.applyProcOverride(this->abstractState.m_requestedProcTypes) != 0);
+    const FwSizeType exp_buffer_size =
+        processed ? (Fw::DpContainer::MIN_PACKET_SIZE + shrink_data_size) : buffer.getSize();
     // Send the buffer
     this->invoke_to_bufferSendIn(0, buffer);
     this->doDispatch();
@@ -156,7 +158,7 @@ void TestState ::action__BufferSendIn__InvalidBuffer() {
     // Clear the history
     this->clearHistory();
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -190,7 +192,7 @@ void TestState ::action__BufferSendIn__BufferTooSmallForPacket() {
     // Clear the history
     this->clearHistory();
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -229,7 +231,7 @@ void TestState ::action__BufferSendIn__InvalidHeaderHash() {
     // Clear the history
     this->clearHistory();
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -275,7 +277,7 @@ void TestState ::action__BufferSendIn__InvalidHeader() {
     // Clear the history
     this->clearHistory();
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -318,7 +320,7 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
     // Clear the history
     this->clearHistory();
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -361,7 +363,7 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
 }
 
 bool TestState ::precondition__BufferSendIn__FileOpenError() const {
-    const auto& fileData = Os::Stub::File::Test::StaticData::data;
+    const auto& fileData = DpWriterTestFile::data;
     return (fileData.openStatus != Os::File::Status::OP_OK);
 }
 
@@ -372,7 +374,7 @@ void TestState ::action__BufferSendIn__FileOpenError() {
     // These are updated in the from_procBufferSendOut handler
     this->abstractState.m_procTypes = 0;
     // Reset the file pointer in the stub file implementation
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
@@ -398,7 +400,8 @@ void TestState ::action__BufferSendIn__FileOpenError() {
     }
     // Verify no file output
     ASSERT_EQ(fileData.pointer, 0);
-    // Verify port output
+    // Verify port output: processing ran before the open, so re-read the header
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
     this->checkProcTypes(container);
     ASSERT_from_dpWrittenOut_SIZE(0);
     ASSERT_from_deallocBufferSendOut_SIZE(1);
@@ -410,7 +413,7 @@ void TestState ::action__BufferSendIn__FileOpenError() {
 }
 
 bool TestState ::precondition__BufferSendIn__FileWriteError() const {
-    const auto& fileData = Os::Stub::File::Test::StaticData::data;
+    const auto& fileData = DpWriterTestFile::data;
     bool result = true;
     result &= (fileData.openStatus == Os::File::Status::OP_OK);
     result &= (fileData.writeStatus != Os::File::Status::OP_OK);
@@ -434,7 +437,7 @@ void TestState ::action__BufferSendIn__FileWriteError() {
     // Get the file size
     const FwSizeType fileSize = container.getPacketSize();
     // Turn off file writing
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     U8* const savedWriteResult = fileData.writeResult;
     fileData.writeResult = nullptr;
     // Adjust size result of write
@@ -447,7 +450,7 @@ void TestState ::action__BufferSendIn__FileWriteError() {
         ASSERT_EVENTS_SIZE(1);
         Fw::FileNameString fileName;
         this->constructDpFileName(container.getId(), container.getTimeTag(), fileName);
-        const Os::File::Status writeStatus = Os::Stub::File::Test::StaticData::data.writeStatus;
+        const Os::File::Status writeStatus = DpWriterTestFile::data.writeStatus;
         ASSERT_EVENTS_FileWriteError(0, static_cast<U32>(writeStatus), static_cast<U32>(fileData.writeSizeResult),
                                      static_cast<U32>(fileSize), fileName.toChar());
         this->abstractState.m_fileWriteErrorEventCount++;
@@ -455,6 +458,8 @@ void TestState ::action__BufferSendIn__FileWriteError() {
         ASSERT_EVENTS_SIZE(0);
     }
     // Verify port output
+    // Processing ran before the write, so re-read the header
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
     this->checkProcTypes(container);
     ASSERT_from_dpWrittenOut_SIZE(0);
     ASSERT_from_deallocBufferSendOut_SIZE(1);
@@ -494,7 +499,7 @@ void TestState ::testFileNameFormatError() {
 }
 
 void TestState::testRoutingPorts() {
-    auto& fileData = Os::Stub::File::Test::StaticData::data;
+    auto& fileData = DpWriterTestFile::data;
     for (FwIndexType portNum = 0; portNum < DpWriterNumPorts; ++portNum) {
         this->clearHistory();
         this->abstractState.m_dpWrittenOutPortNumOpt.reset();

@@ -140,6 +140,7 @@ void FpySequencer::Stack::pushZeroes(Fpy::StackSizeType byteCount) {
 }
 
 U8* FpySequencer::Stack::top() {
+    FW_ASSERT(this->size <= Fpy::MAX_STACK_SIZE, static_cast<FwAssertArgType>(this->size));
     return &this->bytes[this->size];
 }
 

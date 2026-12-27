@@ -12,10 +12,15 @@
 #ifndef TESTER_HPP
 #define TESTER_HPP
 
+#include <CFDP/Checksum/Checksum.hpp>
 #include <Fw/Test/UnitTest.hpp>
 #include <Fw/Types/Assert.hpp>
 #include <Svc/FileDownlink/FileDownlink.hpp>
+#include <deque>
+#include <string>
+#include <vector>
 #include "FileDownlinkGTestBase.hpp"
+#include "TestUtils/RuleBasedTesting.hpp"
 
 #define MAX_HISTORY_SIZE 10
 #define FILE_BUFFER_CAPACITY 100
@@ -115,6 +120,9 @@ class FileDownlinkTester : public FileDownlinkGTestBase {
 
     //! Reject a source path outside the configured read sandbox
     void sourceOutOfSandbox();
+
+    //! Send a file that has no bytes
+    void zeroSizeFile();
 
   private:
     // ----------------------------------------------------------------------
@@ -242,6 +250,141 @@ class FileDownlinkTester : public FileDownlinkGTestBase {
     //! The current sequence index
     //!
     U32 sequenceIndex;
+
+  public:
+    // ----------------------------------------------------------------------
+    // Rules (group: Downlink)
+    // ----------------------------------------------------------------------
+
+    //! Command the downlink of a whole file
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, SendFileCommand);
+
+    //! Command the downlink of a part of a file
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, SendPartialCommand);
+
+    //! Ask for a downlink through the port; the names may be too long
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, SendFilePort);
+
+    //! Run a cycle: start the next file, or count the cooldown down
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, Run);
+
+    //! Return the buffer of the last packet: the next packet goes out, or the file is done
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, ReturnBuffer);
+
+    //! Return a buffer that is not the one of the last packet
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, ReturnStaleBuffer);
+
+    //! Command the cancellation of the downlink
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, Cancel);
+
+    //! Shorten the file whose downlink is under way, so that it cannot be read
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, TruncateFile);
+
+    //! Ping the component
+    FW_RBT_DEFINE_RULE(FileDownlinkTester, Downlink, Ping);
+
+  public:
+    //! Apply the Downlink rules in a random order
+    void runRandomRules(U32 steps);
+
+  private:
+    // ----------------------------------------------------------------------
+    // Rules helpers and shadow model. The rules check only what leaves the
+    // component: packets, events, telemetry, command responses, port calls.
+    // ----------------------------------------------------------------------
+
+    //! The files that the rules ask for
+    enum RulesFileKind {
+        FILE_SMALL,    //!< Fits in one packet
+        FILE_EXACT,    //!< Fills one packet exactly
+        FILE_LARGE,    //!< Takes several packets
+        FILE_EMPTY,    //!< Has no data
+        FILE_MISSING,  //!< Does not exist
+        FILE_OUTSIDE,  //!< Is outside of the directory that the component may read
+        RULES_NUM_FILES
+    };
+
+    enum class RulesMode { IDLE, WAIT, CANCEL, COOLDOWN };
+    enum class RulesStep { START, DATA, END, CANCEL };
+
+    //! A request for a downlink
+    struct RulesRequest {
+        bool isCommand;       //!< By command, or by port
+        FwOpcodeType opcode;  //!< The opcode of the command
+        U32 cmdSeq;           //!< The sequence number of the command
+        U32 context;          //!< The context returned to the caller of the port
+        U32 file;             //!< The file asked for
+        std::string dest;     //!< The destination name
+        U32 offset;           //!< The first byte to send
+        U32 length;           //!< The number of bytes to send: 0 for all
+    };
+
+    //! Create the files that the rules ask for, and keep the packets instead of returning their buffers
+    void rulesSetUp();
+
+    //! Remove the files of the rules
+    void rulesTearDown();
+
+    //! Run the component task once
+    void rulesDispatch();
+
+    //! Forget what the component sent so far
+    void rulesClear();
+
+    //! Write a file with its contents
+    void rulesWriteFile(U32 kind);
+
+    //! Pick the file and the destination of a request
+    void rulesPickRequest(RulesRequest& request);
+
+    //! Pick the part of the file that a request asks for: within the file, at its end, or beyond
+    void rulesPickPart(RulesRequest& request);
+
+    //! Check that a command is queued, or refused when no more files can wait
+    void rulesCheckCommandQueued(const RulesRequest& request);
+
+    //! Check the report that ends the request under way.
+    //! The default configuration reports success, whatever the outcome.
+    void rulesCheckDone();
+
+    //! Check that one more warning is counted
+    void rulesCheckWarning();
+
+    //! Check that one packet went out, and read it
+    void rulesCheckPacket(Fw::FilePacket& packet, Fw::FilePacket::Type type, U32 sequenceIndex);
+
+    //! The downlink under way is over: the cooldown starts
+    void rulesStartCooldown();
+
+    //! Check the start of the next file in the queue
+    void rulesCheckStart();
+
+  private:
+    // The files
+    std::string m_rulesDirectory;
+    std::string m_rulesNames[RULES_NUM_FILES];
+    std::vector<U8> m_rulesContents[RULES_NUM_FILES];
+
+    // What the component sent
+    bool m_rulesHoldBuffers = false;              //!< Whether the rules return the buffers of the packets themselves
+    std::vector<std::vector<U8>> m_rulesPackets;  //!< The packets since the last clear
+    Fw::Buffer m_rulesLastBuffer;                 //!< The buffer of the last packet
+
+    // Model
+    std::deque<RulesRequest> m_rulesQueue;     //!< The requests that wait
+    RulesRequest m_rulesCurrent = {};          //!< The request under way
+    RulesMode m_rulesMode = RulesMode::IDLE;   //!< What the component is doing
+    RulesStep m_rulesStep = RulesStep::START;  //!< The last packet sent for the file under way
+    U32 m_rulesSequenceIndex = 0;              //!< The sequence index of the next packet
+    U32 m_rulesOffset = 0;                     //!< The next byte to send
+    U32 m_rulesEnd = 0;                        //!< The byte after the last one to send
+    CFDP::Checksum m_rulesChecksum;            //!< The checksum of the bytes sent
+    U32 m_rulesTimer = 0;                      //!< The time spent in the cooldown
+    bool m_rulesTruncated = false;             //!< Whether the file under way was shortened
+    U32 m_rulesNextContext = 0;                //!< The context of the next request by port
+    U32 m_rulesPacketsSent = 0;                //!< Telemetry: packets sent
+    U32 m_rulesFilesSent = 0;                  //!< Telemetry: files sent
+    U32 m_rulesWarnings = 0;                   //!< Telemetry: warnings
 };
 
 }  // end namespace Svc

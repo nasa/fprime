@@ -3,6 +3,8 @@
 // ----------------------------------------------------------------------
 
 #include "FileManagerTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 TEST(Test, createDirectorySucceed) {
     Svc::FileManagerTester tester;
@@ -119,6 +121,34 @@ TEST(Test, generateDpInvalidRange) {
     tester.generateDpInvalidRange();
 }
 
+TEST(Boundary, generateDpChunkSizeLimits) {
+    COMMENT("A chunk size of GENERATE_DP_MAX_CHUNK_SIZE is used as given; one past it is clamped to it.");
+    REQUIREMENT("SVC-FILEMANAGER-007");
+    Svc::FileManagerTester tester;
+    tester.generateDpChunkSizeLimits();
+}
+
+TEST(Boundary, generateDpBeginAtEnd) {
+    COMMENT("A begin offset one below the end offset is accepted; a begin offset equal to it is rejected.");
+    REQUIREMENT("SVC-FILEMANAGER-007");
+    Svc::FileManagerTester tester;
+    tester.generateDpBeginAtEnd();
+}
+
+TEST(Boundary, generateDpChunksPerTick) {
+    COMMENT("Each schedIn call emits exactly CHUNKS_PER_RATE_TICK chunks.");
+    REQUIREMENT("SVC-FILEMANAGER-007");
+    Svc::FileManagerTester tester;
+    tester.generateDpChunksPerTick();
+}
+
+TEST(Boundary, listDirectoryFilesPerTick) {
+    COMMENT("Each schedIn call lists exactly FILES_PER_RATE_TICK directory entries.");
+    REQUIREMENT("SVC-FILEMANAGER-005");
+    Svc::FileManagerTester tester;
+    tester.listDirectoryFilesPerTick();
+}
+
 TEST(Test, generateDpBufferFailure) {
     Svc::FileManagerTester tester;
     tester.generateDpBufferFailure();
@@ -159,9 +189,26 @@ TEST(Sandbox, resolvesPaths) {
     tester.sandboxResolvesPaths();
 }
 
+TEST(Sandbox, pathLengthLimits) {
+    Svc::FileManagerTester tester;
+    tester.sandboxPathLengthLimits();
+}
+
+TEST(Sandbox, dirLengthLimits) {
+    Svc::FileManagerTester tester;
+    tester.sandboxDirLengthLimits();
+}
+
 TEST(Sandbox, openRootIsUnrestricted) {
     Svc::FileManagerTester tester;
     tester.sandboxOpenRootIsUnrestricted();
+}
+
+TEST(FileManagerRules, Random) {
+    COMMENT("Random dispatch of the Files rules against a shadow model of the file system");
+    STest::Random::seed();
+    Svc::FileManagerTester tester;
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char** argv) {

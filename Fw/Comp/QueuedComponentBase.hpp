@@ -28,6 +28,23 @@ class QueuedComponentBase : public PassiveComponentBase {
     } MsgDispatchStatus;
     void deinit() override;  //!< Allows de-initialization on teardown
 
+    //! \brief set the identifier used when creating the component's dispatch queue
+    //!
+    //! By default createQueue() passes the component instance as the `id` argument of Os::Queue::create(). This
+    //! overrides that identifier. The queue implementation uses it as the memory allocation identifier and, for
+    //! Os::Generic::PriorityMemQueue, as the key matched against
+    //! Os::Generic::PriorityMemQueue::QueueConfig::instanceId.
+    //!
+    //! This only affects the component's dispatch queue created by createQueue(), not other memory the component may
+    //! allocate with its instance as the identifier.
+    //!
+    //! \warning Must be called before the queue is created, i.e. before the component's init(). Asserts otherwise.
+    //! \warning If the queue is configured through Os::Generic::PriorityMemQueue::configure(), the configuration entry
+    //! for this component must use this identifier as its `instanceId`.
+    //!
+    //! \param identifier: identifier passed to Os::Queue::create() for the dispatch queue
+    void setMemAllocIdentifier(FwEnumStoreType identifier);
+
   protected:
     QueuedComponentBase(const char* name);  //!< Constructor
     virtual ~QueuedComponentBase();         //!< Destructor
@@ -48,7 +65,9 @@ class QueuedComponentBase : public PassiveComponentBase {
     FwSizeType getNumMsgsDropped();  //!< return number of messages dropped
     void incNumMsgDropped();         //!< increment the number of messages dropped
   private:
-    FwSizeType m_msgsDropped;  //!< number of messages dropped from full queue
+    FwSizeType m_msgsDropped;         //!< number of messages dropped from full queue
+    FwEnumStoreType m_memIdentifier;  //!< memory allocation identifier set by setMemAllocIdentifier()
+    bool m_customMemIdentifierSet;    //!< true when setMemAllocIdentifier() has been called
 };
 
 }  // namespace Fw

@@ -4,6 +4,7 @@
 // \brief  cpp file for ApidManager component test main function
 // ======================================================================
 
+#include "Fw/Test/UnitTest.hpp"
 #include "STest/Random/Random.hpp"
 #include "STest/Scenario/BoundedScenario.hpp"
 #include "STest/Scenario/RandomScenario.hpp"
@@ -18,6 +19,9 @@ using Svc::Ccsds::ApidManagerTester;
 // Verify that getApidSeqCountIn registers a new APID and returns
 // incrementing counts on subsequent calls.
 TEST(ApidManager, GetSequenceCounts) {
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-001");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-002");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-003");
     ApidManagerTester tester;
     ApidManagerTester::GetSeqCount__NewOk ruleNewOk;
     ApidManagerTester::GetSeqCount__Existing ruleExisting;
@@ -28,6 +32,9 @@ TEST(ApidManager, GetSequenceCounts) {
 // Verify that validateApidSeqCountIn fires no event on a matching count
 // and fires UnexpectedSequenceCount on a mismatch.
 TEST(ApidManager, ValidateSequenceCounts) {
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-004");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-005");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-007");
     ApidManagerTester tester;
     ApidManagerTester::GetSeqCount__NewOk ruleNewOk;
     ApidManagerTester::ValidateSeqCount__Ok ruleValidateOk;
@@ -39,6 +46,12 @@ TEST(ApidManager, ValidateSequenceCounts) {
 
 // Randomized test: apply rules in a random sequence for a large number of iterations
 TEST(ApidManager, RandomizedTesting) {
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-001");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-002");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-003");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-004");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-005");
+    REQUIREMENT("SVC-Ccsds-APID-MANAGER-007");
     U32 numRulesToApply = 10000;
     ApidManagerTester tester;
     ApidManagerTester::GetSeqCount__Existing ruleGetExisting;

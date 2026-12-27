@@ -28,13 +28,14 @@ register_fprime_module(
   DEPENDS
     Fw_Time
     Fw_Types
+    Os_Posix_Models
 )
 
 # Set up Posix implementations
 register_os_implementation("File;FileSystem;Directory" Posix Os_Posix_Shared)
 register_os_implementation("Console" Posix)
 
-register_os_implementation("Task" Posix Os_Posix_Shared Os_Posix_Models Fw_Time)
+register_os_implementation("Task" Posix Os_Posix_Shared Os_Posix_Models Fw_Time Fw_Logger)
 register_os_implementation("Mutex;ConditionVariable" Posix Os_Posix_Shared)
 # POSIX unnamed semaphores (sem_init) are non-functional on macOS (return
 # ENOSYS) and sem_timedwait does not exist. The Darwin implementation
@@ -42,7 +43,7 @@ register_os_implementation("Mutex;ConditionVariable" Posix Os_Posix_Shared)
 if(NOT APPLE)
     register_os_implementation("CountingSemaphore" Posix Os_Posix_Shared)
 endif()
-register_os_implementation("RawTime" Posix Os_Posix_Shared)
+register_os_implementation("RawTime" Posix Os_Posix_Shared Fw_Logger)
 
 # -----------------------------------------
 ### Os/File/Posix Test Section
@@ -56,8 +57,6 @@ register_fprime_ut(PosixFileTest
     Fw_Types
     Os_Test_File_SyntheticFileSystem
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_File_Posix" 
 )
 
 # -----------------------------------------
@@ -70,8 +69,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_Console_Posix"
 )
 
 # -----------------------------------------
@@ -86,8 +83,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-     "Os_Task_Posix"
 )
 
 # -----------------------------------------
@@ -103,8 +98,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_Mutex_Posix"
 )
 
 # -----------------------------------------
@@ -119,8 +112,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_File_Posix"
 )
 
 # -----------------------------------------
@@ -136,8 +127,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_File_Posix"
 )
 
 # -----------------------------------------
@@ -153,8 +142,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_Mutex_Posix"
 )
 
 # -----------------------------------------
@@ -170,8 +157,6 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_CountingSemaphore_Posix"
 )
 endif()
 
@@ -187,6 +172,17 @@ register_fprime_ut(
   DEPENDS
     Fw_Types
     STest
-  CHOOSES_IMPLEMENTATIONS
-    "Os_RawTime_Posix"
+)
+
+# -----------------------------------------
+### Os/Posix error conversion Test Section
+# -----------------------------------------
+register_fprime_ut(
+     PosixErrorTest
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/PosixErrorRulesTests.cpp"
+  DEPENDS
+    Fw_Types
+    Os_Posix_Shared
+    STest
 )

@@ -40,9 +40,17 @@ class CcsdsTcFrameDetector : public FrameDetector {
     //! \return status of the detection to be paired with size_out
     Status detect(const Types::CircularBuffer& data, FwSizeType& size_out) const override;
 
+    //! \brief configure the spacecraft ID accepted by the detector
+    //!
+    //! By default, the detector accepts the spacecraft ID set in the config/ComCfg.fpp file. Projects that set the
+    //! spacecraft ID at runtime (e.g. with TcDeframer::configure) must configure the detector with the same value.
+    //!
+    //! \param spacecraftId: the spacecraft ID to accept, must fit the 10 bit TC spacecraft ID field
+    void configure(U16 spacecraftId);
+
   protected:
     //! \brief expected flags and spacecraft ID token for a valid CCSDS TC frame
-    const U16 m_expectedFlagsAndScIdToken = (0x1 << Ccsds::TCSubfields::BypassFlagOffset) | (ComCfg::SpacecraftId);
+    U16 m_expectedFlagsAndScIdToken = (0x1 << Ccsds::TCSubfields::BypassFlagOffset) | (ComCfg::SpacecraftId);
 
 };  // class CcsdsTcFrameDetector
 }  // namespace FrameDetectors

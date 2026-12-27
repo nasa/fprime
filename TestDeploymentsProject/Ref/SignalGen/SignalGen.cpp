@@ -28,8 +28,8 @@ namespace Ref {
 
 SignalGen ::SignalGen(const char* name)
     : SignalGenComponentBase(name),
-      sampleFrequency(25),
-      signalFrequency(1),
+      sampleFrequencyHz(DEFAULT_SAMPLE_FREQUENCY_HZ),
+      signalFrequencyHz(1),
       signalAmplitude(0.0f),
       signalPhase(0.0f),
       ticks(0),
@@ -51,13 +51,18 @@ SignalGen ::~SignalGen() {}
 // ----------------------------------------------------------------------
 
 F32 SignalGen::generateSample(U32 ticks) {
+    constexpr F64 TWO_PI = 2.0 * M_PI;
+    constexpr F32 SQUARE_HIGH = 1.0f;
+    constexpr F32 SQUARE_LOW = -1.0f;
     F32 val = 0.0f;
     if (this->skipOne) {
         return val;
     }
+    // The command handler rejects a zero signal frequency
+    FW_ASSERT(this->signalFrequencyHz != 0);
     // Samples per period
-    F32 samplesPerPeriod = static_cast<F32>(this->sampleFrequency) / static_cast<F32>(this->signalFrequency);
-    U32 halfSamplesPerPeriod = samplesPerPeriod / 2;
+    F32 samplesPerPeriod = static_cast<F32>(this->sampleFrequencyHz) / static_cast<F32>(this->signalFrequencyHz);
+    U32 halfSamplesPerPeriod = static_cast<U32>(samplesPerPeriod / 2);
     // Guard against divide/modulo-by-zero for degenerate frequency settings
     if (halfSamplesPerPeriod == 0) {
         return val;
@@ -70,18 +75,21 @@ F32 SignalGen::generateSample(U32 ticks) {
             break;
         }
         case SignalType::SINE: {
+            // halfSamplesPerPeriod is nonzero here, so there are at least two samples per period
+            FW_ASSERT(samplesPerPeriod > 0.0f);
             F32 normalizedFrequency = 1.0f / samplesPerPeriod;
-            val = this->signalAmplitude * std::sin((2.0 * M_PI * normalizedFrequency * static_cast<F32>(ticks)) +
-                                                   (this->signalPhase * 2.0 * M_PI));
+            val = static_cast<F32>(
+                this->signalAmplitude *
+                std::sin((TWO_PI * normalizedFrequency * static_cast<F32>(ticks)) + (this->signalPhase * TWO_PI)));
             break;
         }
         case SignalType::SQUARE: {
             val = this->signalAmplitude *
-                  ((ticks % static_cast<U32>(samplesPerPeriod) < halfSamplesPerPeriod) ? 1.0f : -1.0f);
+                  ((ticks % static_cast<U32>(samplesPerPeriod) < halfSamplesPerPeriod) ? SQUARE_HIGH : SQUARE_LOW);
             break;
         }
         case SignalType::NOISE: {
-            val = this->signalAmplitude * (std::rand() / static_cast<double>(RAND_MAX));
+            val = static_cast<F32>(this->signalAmplitude * (std::rand() / static_cast<double>(RAND_MAX)));
             break;
         }
         default:
@@ -96,7 +104,7 @@ void SignalGen::schedIn_handler(FwIndexType portNum, /*!< The port number*/
     F32 value = 0.0f;
     // This is a queued component, so it must intentionally run the dispatch of commands and queue processing on this
     // synchronous scheduled call
-    this->doDispatch();
+    (void)this->doDispatch();
 
     // This short-circuits when the signal generator is not running
     if (not this->running) {
@@ -161,11 +169,11 @@ void SignalGen::Settings_cmdHandler(FwOpcodeType opCode, /*!< The opcode*/
     // generateSample: a zero frequency, or one high enough that
     // halfSamplesPerPeriod truncates to zero
     if ((Frequency == 0) ||
-        (static_cast<U32>((static_cast<F32>(this->sampleFrequency) / static_cast<F32>(Frequency)) / 2) == 0)) {
+        (static_cast<U32>((static_cast<F32>(this->sampleFrequencyHz) / static_cast<F32>(Frequency)) / 2) == 0)) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
-    this->signalFrequency = Frequency;
+    this->signalFrequencyHz = Frequency;
     this->signalAmplitude = Amplitude;
     this->signalPhase = Phase;
     this->sigType = SigType;
@@ -178,7 +186,7 @@ void SignalGen::Settings_cmdHandler(FwOpcodeType opCode, /*!< The opcode*/
         this->sigPairHistory[i].set_time(0.0f);
         this->sigPairHistory[i].set_value(0.0f);
     }
-    this->log_ACTIVITY_LO_SettingsChanged(this->signalFrequency, this->signalAmplitude, this->signalPhase,
+    this->log_ACTIVITY_LO_SettingsChanged(this->signalFrequencyHz, this->signalAmplitude, this->signalPhase,
                                           this->sigType);
     this->tlmWrite_Type(SigType);
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);

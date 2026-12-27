@@ -22,6 +22,9 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/EventManagerTestMain.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/EventManagerTester.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Events.cpp"
+  DEPENDS
+    STest
   AUTOCODER_INPUTS
     "${CMAKE_CURRENT_LIST_DIR}/EventManager.fpp"
 )

@@ -10,6 +10,7 @@
 // ======================================================================
 #include <gtest/gtest.h>
 #include <limits>
+#include "Fw/Test/UnitTest.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "Fw/Types/String.hpp"
 #include "Os/Generic/PriorityMemQueue.hpp"
@@ -42,6 +43,9 @@ struct ValidationCase {
 class BoundaryTest : public PriorityMemQueueInputValidation, public ::testing::WithParamInterface<ValidationCase> {};
 
 TEST_P(BoundaryTest, PriorityAndSizeBoundaries) {
+    REQUIREMENT("PMQ-002");
+    REQUIREMENT("PMQ-011");
+    REQUIREMENT("PMQ-013");
     auto testCase = GetParam();
     Os::Generic::PriorityMemQueue queue;
 
@@ -80,6 +84,7 @@ INSTANTIATE_TEST_SUITE_P(AllBoundaries,
 
 // Uninitialized queue operations
 TEST_F(PriorityMemQueueInputValidation, UninitializedOperations) {
+    REQUIREMENT("PMQ-013");
     Os::Generic::PriorityMemQueue queue;
     U8 buf[128];
     FwSizeType actualSize;
@@ -96,6 +101,7 @@ TEST_F(PriorityMemQueueInputValidation, UninitializedOperations) {
 
 // Priority enable/disable behavior
 TEST_F(PriorityMemQueueInputValidation, PriorityEnableDisable) {
+    REQUIREMENT("PMQ-008");
     Os::Generic::PriorityMemQueue::QueuePriorityConfig cfgs[] = {{0, 128, 10}, {1, 128, 10}, {2, 128, 10}};
     Os::Generic::PriorityMemQueue::QueueConfig qCfg = {150, 3, cfgs};
     Os::Generic::PriorityMemQueue::QueueConfig qCfgs[] = {qCfg};
@@ -134,6 +140,7 @@ TEST_F(PriorityMemQueueInputValidation, PriorityEnableDisable) {
 
 // Required vs non-required priority sizing
 TEST_F(PriorityMemQueueInputValidation, RequiredSizing) {
+    REQUIREMENT("PMQ-004");
     Os::Generic::PriorityMemQueue::QueuePriorityConfig cfg[] = {{0, 128, 10}};
     Os::Generic::PriorityMemQueue::QueueConfig qCfg = {200, 1, cfg};
     Os::Generic::PriorityMemQueue::QueueConfig qCfgs[] = {qCfg};
@@ -159,6 +166,8 @@ TEST_F(PriorityMemQueueInputValidation, RequiredSizing) {
 
 // Message size and queue depth boundaries (table-driven)
 TEST_F(PriorityMemQueueInputValidation, DepthAndSizeLimits) {
+    REQUIREMENT("PMQ-004");
+    REQUIREMENT("PMQ-011");
     struct {
         FwSizeType depth, msgSize;
     } cases[] = {{1, 128}, {100, 512}};
@@ -183,6 +192,7 @@ TEST_F(PriorityMemQueueInputValidation, DepthAndSizeLimits) {
 
 // Explicit edge validation for MAX_PRIORITIES-1 across all configured priorities
 TEST_F(PriorityMemQueueInputValidation, MaxPriorityEdgeAllConfigs) {
+    REQUIREMENT("PMQ-002");
     Os::Generic::PriorityMemQueue queue;
 
     // Configure all priorities up to MAX_PRIORITIES

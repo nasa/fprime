@@ -91,4 +91,41 @@ void PolyDbTester::runNominalReadWrite() {
     }
 }
 
+void PolyDbTester::runEntryIndexLimits() {
+    const U32 numEntries = Svc::PolyDbCfg::PolyDbEntry::NUM_CONSTANTS;
+    const Svc::PolyDbCfg::PolyDbEntry first = static_cast<Svc::PolyDbCfg::PolyDbEntry::T>(0);
+    const Svc::PolyDbCfg::PolyDbEntry last = static_cast<Svc::PolyDbCfg::PolyDbEntry::T>(numEntries - 1);
+    // The enumeration type rejects the value itself, so it is stored directly to reach the component
+    Svc::PolyDbCfg::PolyDbEntry onePast;
+    onePast.e = static_cast<Svc::PolyDbCfg::PolyDbEntry::T>(numEntries);
+
+    Fw::PolyType firstVal(static_cast<U32>(0x11111111));
+    Fw::PolyType lastVal(static_cast<U32>(0x22222222));
+    Fw::Time firstTs(TimeBase::TB_NONE, 1, 2);
+    Fw::Time lastTs(TimeBase::TB_NONE, 3, 4);
+    MeasurementStatus firstStat(MeasurementStatus::OK);
+    MeasurementStatus lastStat(MeasurementStatus::FAILURE);
+
+    // At the limits: the first and last entries hold separate values
+    REQUIREMENT("PDB-002");
+    this->invoke_to_setValue(0, first, firstStat, firstTs, firstVal);
+    this->invoke_to_setValue(0, last, lastStat, lastTs, lastVal);
+
+    Fw::PolyType check;
+    Fw::Time checkTs;
+    MeasurementStatus checkStat;
+    this->invoke_to_getValue(0, last, checkStat, checkTs, check);
+    ASSERT_EQ(check, lastVal);
+    ASSERT_EQ(checkTs, lastTs);
+    ASSERT_EQ(checkStat, MeasurementStatus::FAILURE);
+    this->invoke_to_getValue(0, first, checkStat, checkTs, check);
+    ASSERT_EQ(check, firstVal);
+    ASSERT_EQ(checkTs, firstTs);
+    ASSERT_EQ(checkStat, MeasurementStatus::OK);
+
+    // One past the limit: there is no such entry to write or read
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_setValue(0, onePast, lastStat, lastTs, lastVal), "PolyDb.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_getValue(0, onePast, checkStat, checkTs, check), "PolyDb.cpp");
+}
+
 }  // namespace Svc

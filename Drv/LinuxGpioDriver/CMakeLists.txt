@@ -19,6 +19,18 @@ if(FPRIME_USE_STUBBED_DRIVERS)
       HEADERS
         "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.hpp"
     )
+
+    ### UTs ###
+    register_fprime_ut(
+      AUTOCODER_INPUTS
+        "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.fpp"
+      SOURCES
+        "${CMAKE_CURRENT_LIST_DIR}/test/ut/LinuxGpioDriverStubTestMain.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/test/ut/LinuxGpioDriverTester.cpp"
+      DEPENDS
+        STest
+      UT_AUTO_HELPERS
+    )
 elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     register_fprime_module(
       AUTOCODER_INPUTS
@@ -28,5 +40,19 @@ elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
         "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.cpp"
       HEADERS
         "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.hpp"
+      DEPENDS
+        Os_File_Posix
+    )
+
+    ### UTs ###
+    register_fprime_ut(
+      AUTOCODER_INPUTS
+        "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.fpp"
+      SOURCES
+        "${CMAKE_CURRENT_LIST_DIR}/test/ut/LinuxGpioDriverTestMain.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/test/ut/LinuxGpioDriverTester.cpp"
+      DEPENDS
+        STest
+      UT_AUTO_HELPERS
     )
 endif()

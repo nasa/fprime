@@ -4,88 +4,89 @@
 // ======================================================================
 #ifndef OS_COUNTING_SEMAPHORE_HPP_
 #define OS_COUNTING_SEMAPHORE_HPP_
+#include <Os/Interfaces/CountingSemaphoreUserInterface.hpp>
 #include "Fw/Time/TimeInterval.hpp"
+#include "Fw/Types/Assert.hpp"
 #include "Os/Os.hpp"
+#include "config/CountingSemaphoreSelection.hpp"
+#ifdef BUILD_UT
+#include <Os/test/ut/implementations/UtCountingSemaphore.hpp>
+#endif
 
 namespace Os {
 
-class CountingSemaphoreHandle {};
+template <typename T>
+class CountingSemaphoreCommon;
 
-class CountingSemaphoreInterface {
+#ifdef BUILD_UT
+//! \brief Os::CountingSemaphore in unit test builds: wraps the implementation selected in
+//! config/CountingSemaphoreSelection.hpp in the test-only UtCountingSemaphore, so that tests may intercept its calls
+using CountingSemaphore = CountingSemaphoreCommon<Ut::CountingSemaphore::UtCountingSemaphore>;
+#else
+//! \brief Os::CountingSemaphore: the common class on the implementation selected in
+//! config/CountingSemaphoreSelection.hpp
+using CountingSemaphore = CountingSemaphoreCommon<Selected::CountingSemaphore>;
+#endif
+
+template <typename T>
+class CountingSemaphoreCommon final : public CountingSemaphoreUserInterface {
   public:
-    enum Status {
-        OP_OK,                  //!< Operation was successful
-        ERROR_TIMEOUT,          //!< Timeout occurred during wait
-        ERROR_INVALID,          //!< Invalid semaphore or argument
-        ERROR_NOT_IMPLEMENTED,  //!< Feature not implemented
-        NOT_SUPPORTED,          //!< CountingSemaphore does not support operation
-        ERROR_OTHER             //!< All other errors
-    };
+    explicit CountingSemaphoreCommon(U32 initial_count);  //!< Constructor with initial count
 
-    //! \brief default constructor
-    CountingSemaphoreInterface() = default;
+    ~CountingSemaphoreCommon();  //!< Destructor
 
-    //! \brief default virtual destructor
-    virtual ~CountingSemaphoreInterface() = default;
+    CountingSemaphoreCommon(const CountingSemaphoreCommon& other) = delete;
+    CountingSemaphoreCommon& operator=(const CountingSemaphoreCommon& other) = delete;
+    CountingSemaphoreCommon(CountingSemaphoreCommon&& other) = delete;
+    CountingSemaphoreCommon& operator=(CountingSemaphoreCommon&& other) = delete;
 
-    //! \brief copy constructor is forbidden
-    CountingSemaphoreInterface(const CountingSemaphoreInterface& other) = delete;
+    Status wait();  //!< wait (decrement), blocking if count is zero
 
-    //! \brief assignment operator is forbidden
-    CountingSemaphoreInterface& operator=(const CountingSemaphoreInterface& other) = delete;
+    Status waitTimeout(const Fw::TimeInterval& interval);  //!< wait with timeout
 
-    //! \brief wait (decrement) the semaphore, blocking if count is zero
-    //! \return status of the operation
-    virtual Status wait() = 0;
+    Status tryWait();
 
-    //! \brief wait on the semaphore with a timeout
-    //! \param interval maximum time to wait
-    //! \return OP_OK on success, ERROR_TIMEOUT if the interval elapsed
-    virtual Status waitTimeout(const Fw::TimeInterval& interval) = 0;
+    Status post();
 
-    //! \brief non-blocking attempt to decrement the semaphore
-    //! \return OP_OK if decremented, ERROR_TIMEOUT if count was zero
-    virtual Status tryWait() = 0;
-
-    //! \brief post (increment) the semaphore, potentially waking a waiting thread
-    //! \return status of the operation
-    virtual Status post() = 0;
-
-    //! \brief return the underlying semaphore handle (implementation specific)
-    //! \return internal semaphore handle representation
-    virtual CountingSemaphoreHandle* getHandle() = 0;
-
-    //! \brief provide a pointer to a CountingSemaphore delegate object
-    static CountingSemaphoreInterface* getDelegate(CountingSemaphoreHandleStorage& aligned_new_memory,
-                                                   U32 initial_count);
-};
-
-class CountingSemaphore final : public CountingSemaphoreInterface {
-  public:
-    explicit CountingSemaphore(U32 initial_count);  //!< Constructor with initial count
-
-    ~CountingSemaphore() final;  //!< Destructor
-
-    CountingSemaphore(const CountingSemaphoreInterface& other) = delete;
-
-    CountingSemaphore(const CountingSemaphore& other) = delete;
-    CountingSemaphore& operator=(const CountingSemaphore& other) = delete;
-    CountingSemaphore(CountingSemaphore&& other) = delete;
-    CountingSemaphore& operator=(CountingSemaphore&& other) = delete;
-
-    Status wait() override;  //!< wait (decrement), blocking if count is zero
-
-    Status waitTimeout(const Fw::TimeInterval& interval) override;  //!< wait with timeout
-
-    Status tryWait() override;
-
-    Status post() override;
-
-    CountingSemaphoreHandle* getHandle() override;
+    CountingSemaphoreHandle* getHandle();
 
   private:
-    alignas(FW_HANDLE_ALIGNMENT) CountingSemaphoreHandleStorage m_handle_storage;
-    CountingSemaphoreInterface& m_delegate;
+    T m_delegate;
 };
+
 }  // namespace Os
+namespace Os {
+template <typename T>
+CountingSemaphoreCommon<T>::CountingSemaphoreCommon(U32 initial_count) : m_delegate(initial_count) {}
+
+template <typename T>
+CountingSemaphoreCommon<T>::~CountingSemaphoreCommon() {}
+
+template <typename T>
+typename CountingSemaphoreCommon<T>::Status CountingSemaphoreCommon<T>::wait() {
+    return this->m_delegate.wait();
+}
+
+template <typename T>
+typename CountingSemaphoreCommon<T>::Status CountingSemaphoreCommon<T>::waitTimeout(const Fw::TimeInterval& interval) {
+    return this->m_delegate.waitTimeout(interval);
+}
+
+template <typename T>
+typename CountingSemaphoreCommon<T>::Status CountingSemaphoreCommon<T>::tryWait() {
+    return this->m_delegate.tryWait();
+}
+
+template <typename T>
+typename CountingSemaphoreCommon<T>::Status CountingSemaphoreCommon<T>::post() {
+    return this->m_delegate.post();
+}
+
+template <typename T>
+CountingSemaphoreHandle* CountingSemaphoreCommon<T>::getHandle() {
+    return this->m_delegate.getHandle();
+}
+
+}  // namespace Os
+
 #endif  // OS_COUNTING_SEMAPHORE_HPP_

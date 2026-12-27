@@ -124,6 +124,15 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
         Fw::String m_file;
     };
 
+    //! Give the component and the tester the same ID base. The tester adds its own ID base to
+    //! the opcodes it sends and subtracts it from the event ids it receives, so the two must match.
+    void setBothIdBases(FwIdType idBase);
+
+    //! Read the base_id fixtures' exported i64 global `g_base_id` from the unnamed module with
+    //! GLOBAL_GET and assert it holds `expected`. Event `eventIndex` of the GlobalValueI64
+    //! history and command response `responseIndex` are the ones this read produces.
+    void assertBaseIdGlobal(I64 expected, U32 cmdSeq, U32 eventIndex, U32 responseIndex);
+
     //! Drive the writeTelemetry scheduler tick and dispatch it, flushing every
     //! telemetry channel into the tester history so ASSERT_TLM_* can read them.
     void flushTelemetry();
@@ -213,6 +222,42 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
         ASSERT_EQ(expected, actual);
     }
 
+    //! Assert the non-backtrace arguments of a sequence-failure event. These events
+    //! also carry the call stack (`pcs`), which the WASM-SEQ-026 tests check on
+    //! their own; most tests only care how the sequence ended.
+    void assertSequenceTrapped(U32 index,
+                               WasmSequencer_ModuleIdx moduleIdx,
+                               WasmSequencer_SequencePhase phase,
+                               WasmSequencer_TrapReason reason) const {
+        ASSERT_LT(index, this->eventHistory_SequenceTrapped->size());
+        const auto& e = this->eventHistory_SequenceTrapped->at(index);
+        ASSERT_EQ(e.index, moduleIdx);
+        ASSERT_EQ(e.phase, phase);
+        ASSERT_EQ(e.reason, reason);
+    }
+    void assertSequencePanic(U32 index,
+                             WasmSequencer_ModuleIdx moduleIdx,
+                             WasmSequencer_SequencePhase phase,
+                             I32 code) const {
+        ASSERT_LT(index, this->eventHistory_SequencePanic->size());
+        const auto& e = this->eventHistory_SequencePanic->at(index);
+        ASSERT_EQ(e.index, moduleIdx);
+        ASSERT_EQ(e.phase, phase);
+        ASSERT_EQ(e.code, code);
+    }
+    void assertSequenceHostFailure(U32 index,
+                                   WasmSequencer_ModuleIdx moduleIdx,
+                                   WasmSequencer_SequencePhase phase,
+                                   WasmSequencer_ExitReason reason,
+                                   WasmSequencer_HostFunction hostFunction) const {
+        ASSERT_LT(index, this->eventHistory_SequenceHostFailure->size());
+        const auto& e = this->eventHistory_SequenceHostFailure->at(index);
+        ASSERT_EQ(e.index, moduleIdx);
+        ASSERT_EQ(e.phase, phase);
+        ASSERT_EQ(e.reason, reason);
+        ASSERT_EQ(e.hostFunction, hostFunction);
+    }
+
     // ----------------------------------------------------------------------
     // White-box accessors into the component under test
     // ----------------------------------------------------------------------
@@ -228,10 +273,13 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
     //! Drive the guest bump allocator directly (the callbacks are private). Used by the memory.grow
     //! (guestRealloc) tests to exercise the grow logic without a live spacewasm store.
     U8* wbGuestAlloc(U32 size, U32 align) { return this->component.guestAlloc(size, align); }
-    U8* wbGuestRealloc(U8* ptr, FwSizeType oldSize, FwSizeType newSize, U32 align) {
+    U8* wbGuestRealloc(U8* ptr, U64 oldSize, U64 newSize, U32 align) {
         return this->component.guestRealloc(ptr, oldSize, newSize, align);
     }
-    //! Drive the raw spacewasm realloc callback (with size_t sizes) to exercise the truncation guard.
+    //! Drive the raw spacewasm alloc/realloc callbacks (with size_t sizes) to exercise the truncation guard.
+    U8* wbGuestAllocCallback(size_t size, size_t align) {
+        return WasmSequencer::guestAllocCallback(&this->component, size, align);
+    }
     U8* wbGuestReallocCallback(U8* ptr, size_t oldSize, size_t newSize, size_t align) {
         return WasmSequencer::guestReallocCallback(&this->component, ptr, oldSize, newSize, align);
     }

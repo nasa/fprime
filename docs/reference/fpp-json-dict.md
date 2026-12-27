@@ -37,6 +37,7 @@ This document describes the format of FPP JSON dictionaries.
         - [Null Values](#null-values)
         - [Infinity Values](#infinity-values)
         - [Negative Infinity Values](#negative-infinity-values)
+- [Component Instances](#component-instances)
 - [Commands, Telemetry Channels, Events, and Parameters](#commands-telemetry-channels-events-and-parameters)
     - [Formal Parameters](#formal-parameters)
     - [Commands](#commands)
@@ -562,6 +563,66 @@ Example JSON of a struct default value:
 | `kind` | **String** indicating that the kind of value is invalid | invalid | true |
 
 
+## Component Instances
+
+Each component instance in the topology has one entry.
+
+| Field | Description | Options | Required |
+| ----- | ----------- | ------- | -------- |
+| `name` | Qualified name of the component instance | Period-separated **String** | true |
+| `component` | Qualified name of the component definition the instance is an instance of | Period-separated **String** | true |
+| `baseId` | Base identifier of the component instance | **Number** | true |
+
+The `name` of each command, telemetry channel, event, parameter, record, and container
+is the `name` of a component instance, followed by a dot and the name of the item.
+Item names do not contain dots, so the component instance is the part of the `name`
+before its last dot.
+The numeric identifier of each item (`opcode` for a command, `id` otherwise) is the
+`baseId` of its component instance plus the identifier the component definition
+specifies for the item.
+
+Example FPP model with JSON representation:
+```
+module M {
+
+  active component Component1 {
+
+    sync command Command1 opcode 0x01
+
+  }
+
+  instance c1: Component1 base id 0x100 \
+    queue size 10
+
+  instance c2: Component1 base id 0x200 \
+    queue size 10
+
+  topology T {
+    instance c1
+    instance c2
+  }
+
+}
+```
+
+```json
+[
+    {
+        "name": "M.c1",
+        "component": "M.Component1",
+        "baseId": 256
+    },
+    {
+        "name": "M.c2",
+        "component": "M.Component1",
+        "baseId": 512
+    }
+]
+```
+
+The command `Command1` appears in the dictionary as `M.c1.Command1` with opcode 257
+and as `M.c2.Command1` with opcode 513.
+
 ## Commands, Telemetry Channels, Events, and Parameters
 
 ### Formal Parameters
@@ -593,7 +654,7 @@ Formal Parameters are used in Commands and Events definitions.
 
 | Field | Description | Options | Required |
 | ----- | ----------- | ------- | -------- |
-| `name` | Name of the command: The qualified name of a component instance followed by a dot and the name of a command for that instance | Period-separated **String** | true |
+| `name` | Name of the command: The qualified name of a [component instance](#component-instances) followed by a dot and the name of a command for that instance | Period-separated **String** | true |
 | `commandKind` | The kind of command | `async`, `guarded`, `sync`, `set`, `save` | true |
 | `opcode` | Command opcode | **Number** | true |
 | `formalParams` | Parameters of the command | Array of [Formal Parameters](#formal-parameters) | true |
@@ -661,7 +722,7 @@ JSON representation:
 
 | Field | Description | Options | Required |
 | ----- | ----------- | ------- | -------- |
-| `name` | Name of the telemetry channel: The qualified name of a component instance followed by a dot and the name of a channel for that instance | Period-separated **String** | true |
+| `name` | Name of the telemetry channel: The qualified name of a [component instance](#component-instances) followed by a dot and the name of a channel for that instance | Period-separated **String** | true |
 | `type` | [Type Descriptor](#type-descriptors) of the telemetry channel | [Type Descriptor](#type-descriptors) | true |
 | `id` | Numeric identifier of the channel | **Number** | true |
 | `telemetryUpdate` | Update specifier of the telemetry channel | `always`, `on change` | true |
@@ -728,7 +789,7 @@ module M {
 
 | Field | Description | Options | Required |
 | ----- | ----------- | ------- | -------- |
-| `name` | Name of the event: The qualified name of a component instance followed by a dot and the name of an event for that instance | Period-separated **String** | true |
+| `name` | Name of the event: The qualified name of a [component instance](#component-instances) followed by a dot and the name of an event for that instance | Period-separated **String** | true |
 | `severity` | Severity of the event | `ACTIVITY_HI`, `ACTIVITY_LO`, `COMMAND`, `DIAGNOSTIC`, `FATAL`, `WARNING_HI`, `WARNING_LO` | true |
 | `formalParams` | Parameters of the event | Array of [Formal Parameters](#formal-parameters) | true |
 | `id` | Numeric identifier of the event | **Number** | true |
@@ -791,7 +852,7 @@ module M {
 
 | Field | Description | Options | Required |
 | ----- | ----------- | ------- | -------- |
-| `name` | Name of the parameter: The qualified name of a component instance followed by a dot and the name of a parameter for that instance | Period-separated **String** | true |
+| `name` | Name of the parameter: The qualified name of a [component instance](#component-instances) followed by a dot and the name of a parameter for that instance | Period-separated **String** | true |
 | `type` | [Type Descriptor](#type-descriptors) of the parameter | [Type Descriptor](#type-descriptors) | true |
 | `id` | Numeric identifier of the parameter | **Number** | true |
 | `default` | Default value (of type specified in `type`)  of the parameter | Value of type specified in `type` | false |
@@ -841,7 +902,7 @@ module M {
 
 | Field | Description | Options | Required |
 | ----- | ----------- | ------- | -------- |
-| `name` | Name of the record: The qualified name of a component instance followed by a dot and the name of a record for that instance | Period-separated **String** | true |
+| `name` | Name of the record: The qualified name of a [component instance](#component-instances) followed by a dot and the name of a record for that instance | Period-separated **String** | true |
 | `type` | [Type Descriptor](#type-descriptors) the record | [Type Descriptor](#type-descriptors) | true |
 | `array` | **Boolean** specifying whether the record stores a variable number of elements | **Boolean** | true |
 | `id` | The numeric identifier of the record | **Number** | true |
@@ -904,7 +965,7 @@ module M {
 
 | Field | Description | Options | Required |
 | ----- | ----------- | ------- | -------- |
-| `name` | Name of the container: The qualified name of a component instance followed by a dot and the name of a container for that instance | Period-separated **String** | true |
+| `name` | Name of the container: The qualified name of a [component instance](#component-instances) followed by a dot and the name of a container for that instance | Period-separated **String** | true |
 | `id` | The numeric identifier of the record | **Number** | true |
 | `defaultPriority` | The downlink priority for the container | **Number** | false |
 | `annotation` | User-defined annotation of container | **String** | false |
@@ -1070,6 +1131,7 @@ module M {
 | `metadata` | [Dictionary Metadata](#dictionary-metadata) | true |
 | `typeDefinitions` | Array of [Type Definitions](#type-definitions)| true |
 | `constants` | Array of [Constants](#constants)| true |
+| `componentInstances` | Array of [Component Instances](#component-instances) | true |
 | `commands` | Array of [Commands](#commands) | true |
 | `events` | Array of [Events](#events) | true |
 | `telemetryChannels` | Array of [Telemetry Channels](#telemetry-channels) | true |
@@ -1240,6 +1302,13 @@ module M {
     }
   ],
   "constants": [],
+  "componentInstances" : [
+    {
+      "name" : "M.c1",
+      "component" : "M.Component1",
+      "baseId" : 256
+    }
+  ],
   "commands" : [
     {
       "name" : "M.c1.CommandString",

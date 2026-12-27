@@ -1,11 +1,19 @@
 # ======================================================================
 # TlmPacketizerCfg.fpp
-# Constants and types for configuring TlmPacketizer (sections, groups, send ports, packet offset type)
+# Constants and types for configuring TlmPacketizer (sections, groups, send ports, packet offset and membership pool index types)
 # ======================================================================
 @ The type of an offset within a telemetry packet buffer.
 @ Deliberately defined here (global scope) rather than in FpConfig.fpp so that
 @ projects which override FpConfig.fpp continue to build without adding it.
 type FwTlmPacketizeOffsetType = U16
+
+@ The type of a packet index stored in the membership pool.
+@ Must represent 0..MAX_PACKETIZER_PACKETS-1.
+type FwTlmPacketizePacketIndexType = U8
+
+@ The type of an index into the membership pool.
+@ Must represent 0..MAX_PACKETIZER_MEMBERSHIPS.
+type FwTlmPacketizePoolIndexType = U16
 
 module Svc {
     @ Configurable enum supporting multiple resampled telemetry sections

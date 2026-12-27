@@ -107,7 +107,9 @@ void TcpServerComponentImpl::readLoop() {
         }
     } while (this->running() && status != SOCK_SUCCESS && this->getAutomaticOpen());
     // Loop exit implies startup succeeded, a stop was requested, or reopen is disabled
-    FW_ASSERT(status == SOCK_SUCCESS || (not this->running()) || (not this->getAutomaticOpen()),
+    const bool stillRunning = this->running();
+    const bool automaticOpen = this->getAutomaticOpen();
+    FW_ASSERT(status == SOCK_SUCCESS || (not stillRunning) || (not automaticOpen),
               static_cast<FwAssertArgType>(status));
     // If start up was successful then perform normal operations
     if (this->running() && status == SOCK_SUCCESS) {

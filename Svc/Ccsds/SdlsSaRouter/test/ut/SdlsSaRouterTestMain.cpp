@@ -67,7 +67,6 @@ TEST(SdlsSaRouter, BufferReturn) {
 // Verify a routing-error request is dropped and returned when the tracking table is full.
 TEST(SdlsSaRouter, TableFullDataIn) {
     COMMENT("Drop a routing-error request and return its buffer when the tracking table is full.");
-    REQUIREMENT("SVC-CCSDS-SDLS-SA-ROUTER-005");
     SdlsSaRouterTester tester;
     tester.testTableFullDataIn();
 }
@@ -75,7 +74,6 @@ TEST(SdlsSaRouter, TableFullDataIn) {
 // Verify an untracked buffer return is passed upstream rather than asserting.
 TEST(SdlsSaRouter, UntrackedDataReturn) {
     COMMENT("Return an untracked buffer upstream on dataReturnIn.");
-    REQUIREMENT("SVC-CCSDS-SDLS-SA-ROUTER-004");
     SdlsSaRouterTester tester;
     tester.testUntrackedDataReturn();
 }
@@ -83,7 +81,6 @@ TEST(SdlsSaRouter, UntrackedDataReturn) {
 // Verify processed data is dropped and returned downstream when the tracking table is full.
 TEST(SdlsSaRouter, TableFullSaDataIn) {
     COMMENT("Drop processed data and return it to the originating port when the tracking table is full.");
-    REQUIREMENT("SVC-CCSDS-SDLS-SA-ROUTER-004");
     SdlsSaRouterTester tester;
     tester.testTableFullSaDataIn();
 }
@@ -94,6 +91,14 @@ TEST(SdlsSaRouter, SynchronousCryptoLoopback) {
     REQUIREMENT("SVC-CCSDS-SDLS-SA-ROUTER-008");
     SdlsSaRouterTester tester;
     tester.testSynchronousCryptoLoopback();
+}
+
+// Verify configure() replaces the compile-time SA-to-port map.
+TEST(SdlsSaRouter, ReplacementMap) {
+    COMMENT("Replace the SA-to-port map through configure() and route by the replacement map.");
+    REQUIREMENT("SVC-CCSDS-SDLS-SA-ROUTER-009");
+    SdlsSaRouterTester tester;
+    tester.testReplacementMap();
 }
 
 // Randomized test: apply rules in a random sequence for a large number of iterations

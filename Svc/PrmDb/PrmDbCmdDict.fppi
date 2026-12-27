@@ -16,3 +16,7 @@ async command PRM_LOAD_FILE(
 @ Commits the backup database to become the prime (active) database
 async command PRM_COMMIT_STAGED \
   opcode 0x02
+
+@ Clear event throttling
+async command CLEAR_EVENT_THROTTLE \
+  opcode 0x03

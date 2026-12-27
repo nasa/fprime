@@ -11,7 +11,6 @@
 #ifndef REF_REFTOPOLOGYDEFS_HPP
 #define REF_REFTOPOLOGYDEFS_HPP
 
-#include "Ref/BlockDriver/BlockDriver.hpp"
 #include "Ref/Top/FppConstantsAc.hpp"
 
 // Subtopology PingEntries includes
@@ -47,12 +46,6 @@
  * ```
  */
 namespace PingEntries {
-namespace Ref_blockDrv {
-enum { WARN = 3, FATAL = 5 };
-}
-namespace Ref_pingRcvr {
-enum { WARN = 3, FATAL = 5 };
-}
 namespace Ref_rateGroup1Comp {
 enum { WARN = 3, FATAL = 5 };
 }

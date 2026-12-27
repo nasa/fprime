@@ -225,6 +225,53 @@ void DpCompressProcTester::test_chunks_helper(const FwSizeStoreType chunk_size,
     abstractState.success_ = true;
 }
 
+void DpCompressProcTester::test_in_place(const FwSizeStoreType chunk_size, std::vector<AbstractState::Chunk> chunks) {
+    // Copy the container into the middle of a larger allocation, between guard bytes
+    Fw::Buffer source = this->abstractState.build_compress_buffer(chunk_size, chunks);
+    const FwSizeType size = source.getSize();
+    const FwSizeType guard = 64;
+    const U8 guard_byte = 0xC3;
+    std::vector<U8> memory(size + 2 * guard, guard_byte);
+    U8* const start = memory.data() + guard;
+    std::memcpy(start, source.getData(), size);
+    delete[] source.getData();
+    Fw::Buffer container_buf(start, size);
+
+    this->clearHistory();
+    this->component.log_ACTIVITY_LO_DidNotCompress_ThrottleClear();
+    abstractState.reset_compressed_size_state();
+    paramSet_CHUNK_SIZE(chunk_size, Fw::ParamValid::VALID);
+    paramSet_ENABLE(Fw::Enabled::ENABLED, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    this->invoke_to_procRequest(0, container_buf);
+
+    // The component gives back the memory that it was given
+    ASSERT_EQ(container_buf.getData(), start);
+    ASSERT_LE(container_buf.getSize(), size);
+
+    // It asks no port for memory: the only port calls are the chunks for the compressor
+    ASSERT_PRODUCT_GET_SIZE(0);
+    ASSERT_PRODUCT_SEND_SIZE(0);
+    ASSERT_from_compressChunk_SIZE(static_cast<U32>(chunks.size()));
+    ASSERT_FROM_PORT_HISTORY_SIZE(static_cast<U32>(chunks.size()));
+
+    // Every chunk lies inside the data of the container
+    const U8* const data_start = start + Fw::DpContainer::DATA_OFFSET;
+    const U8* const data_end = start + size;
+    for (U32 i = 0; i < chunks.size(); i++) {
+        const Fw::Buffer& chunk = this->fromPortHistory_compressChunk->at(i).buffer;
+        ASSERT_GE(chunk.getData(), data_start);
+        ASSERT_LE(chunk.getData() + chunk.getSize(), data_end);
+    }
+
+    // The memory around the container is unchanged
+    for (FwSizeType i = 0; i < guard; i++) {
+        ASSERT_EQ(memory[i], guard_byte);
+        ASSERT_EQ(memory[guard + size + i], guard_byte);
+    }
+}
+
 void DpCompressProcTester::test_undersized_buffer() {
     // Hand procRequest a view one byte below MIN_PACKET_SIZE into a larger,
     // well-formed allocation: every header byte is present, only the length is wrong.

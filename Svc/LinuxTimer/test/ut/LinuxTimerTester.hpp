@@ -41,6 +41,14 @@ class LinuxTimerTester : public LinuxTimerGTestBase {
     //!
     void runCycles();
 
+    //! Interrupted timer read test
+    //!
+    void interruptedReadTest();
+
+    //! Start the timer with the largest interval-seconds value accepted, and with one second more
+    //!
+    void intervalSecondsLimitTest();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports
@@ -75,6 +83,10 @@ class LinuxTimerTester : public LinuxTimerGTestBase {
     LinuxTimer component;
 
     U32 m_numCalls;
+
+    //! CycleOut emissions observed by the handler
+    //!
+    U32 m_ticks;
 };
 
 }  // end namespace Svc

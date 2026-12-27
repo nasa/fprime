@@ -1,8 +1,8 @@
 # External CI
 
-F´ does not build the `fprime-community` projects itself any more: `.github/workflows/ext-ci.yml`
+F´ does not build the `fprime-community` projects itself any more: `.github/workflows/external-ci.yml`
 dispatches each project's own `ci.yml` with the F´ revision under test and reports the result as a
-Check Run named `External CI / <id>` on the F´ commit. `ext-ci-trigger.yml` (`External CI Trigger / Approval Gate`) is the trivial `pull_request`
+Check Run named `External CI / <id>` on the F´ commit. `external-ci-trigger.yml` (`External CI Trigger / Approval Gate`) is the trivial `pull_request`
 workflow whose completion (after GitHub's fork-approval gate) starts the orchestrator; the orchestrator
 also runs for merge groups and on manual dispatch (`repos`, `pr_number` or `fprime_ref` inputs).
 
@@ -17,7 +17,7 @@ also runs for merge groups and on manual dispatch (`repos`, `pr_number` or `fpri
 | `repos[].repository` | external repository (`owner/name`) |
 | `repos[].workflow` | workflow file in that repository; must accept the inputs below |
 | `repos[].default_ref` | branch to dispatch when neither `pr-<N>` nor a branch named like the F´ base branch exists there |
-| `repos[].timeout_minutes` | remote running time allowed, and separately the time it may wait in queue; the remote run is cancelled on timeout. Keep `2 * timeout_minutes` under the job's `timeout-minutes` in ext-ci.yml |
+| `repos[].timeout_minutes` | remote running time allowed, and separately the time it may wait in queue; the remote run is cancelled on timeout. Keep `2 * timeout_minutes` under the job's `timeout-minutes` in external-ci.yml |
 | `repos[].failure_policy` | `block`: a failure is a red check and fails the orchestrator job; `notify`: neutral (non-blocking) check |
 | `repos[].on_pr` | `false`: never dispatched for a PR head (merge queue and manual `fprime_ref` runs only) |
 
@@ -32,6 +32,12 @@ whatever the policy. A re-run of the orchestrator re-dispatches only the repos w
   runs: the dispatched run executes untrusted F´ PR code in the external repository's own context.
 - Repositories with self-hosted or hardware runners: `on_pr: false` in the manifest, ephemeral runners,
   SHA-pinned actions, and a job-level guard on `inputs.fprime_repository` in the workflow.
+- Optional, for the F´ component checklists: add `nasa/fprime-actions/checklist-evidence` steps
+  (`kind: deployment` after the build, `kind: hardware` after a run on hardware) with
+  `commit: ${{ inputs.fprime_ref }}`. The orchestrator copies those records into its own run as the
+  artifact `checklist-evidence-relay-<commit>`, which the checklist actions read. It keeps only
+  deployment and hardware records of the commit under test, and a record passes only when the remote
+  run concluded `success`.
 
 ## Credentials
 

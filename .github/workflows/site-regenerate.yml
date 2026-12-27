@@ -5,8 +5,10 @@
 # in the "Run workflow" dropdown.  Each publisher is idempotent, holds its
 # own per-publisher concurrency group, and lands on coverage/<ref> through
 # the shared publish helper's fetch-and-retry push loop, so the fan-out can
-# run everything in parallel; the site is complete and consistent once
-# every dispatched run finishes.
+# run everything in parallel; coverage/<ref> is complete and consistent once
+# every dispatched run finishes.  The "publish" job waits for that, then
+# starts site-publish.yml: nothing else does for runs started from here
+# (see site-publish.yml).
 #
 # GITHUB_TOKEN may create workflow_dispatch events (it is an exception to
 # the no-recursive-workflows rule), so no PAT is required.
@@ -28,7 +30,13 @@ jobs:
     name: "Dispatch all baseline publishers"
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    outputs:
+      since: ${{ steps.since.outputs.since }}
     steps:
+      - name: "Start time"
+        id: since
+        # A minute early: the runner's clock is compared with GitHub's
+        run: echo "since=$(date -u -d '1 minute ago' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
       - name: Dispatch publishers on this ref
         env:
           GH_TOKEN: ${{ github.token }}
@@ -45,3 +53,55 @@ jobs:
             gh workflow run "${workflow}" --repo "${REPO}" --ref "${REF}"
           done
           echo "All publishers dispatched; monitor them in the Actions tab." >> "${GITHUB_STEP_SUMMARY}"
+
+  publish:
+    name: "Wait for them, then publish the site"
+    needs: fan-out
+    if: github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - name: "Wait and start"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SINCE: ${{ needs.fan-out.outputs.since }}
+          WANTED: |
+            .github/workflows/coverage-update.yml
+            .github/workflows/int-coverage-update.yml
+            .github/workflows/component-checks.yml
+            .github/workflows/codeql-jpl-standard.yml
+            .github/workflows/codeql-security-scan.yml
+        run: |
+          while :; do
+            # Every run of each publisher started above on this commit: "path completed" when all have finished
+            if list="$(gh api --paginate \
+                "repos/$REPO/actions/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&created=>=$SINCE&per_page=100" \
+                --jq '.workflow_runs[] | [.path, .status] | @tsv')"; then
+              runs="$(awk -F '\t' '!($1 in s) || $2 != "completed" {s[$1] = $2} END {for (p in s) print p, s[p]}' <<< "$list")"
+              waiting="$(while read -r path; do
+                [ -n "$path" ] || continue
+                grep -qxF "$path completed" <<< "$runs" || echo "$path"
+              done <<< "$WANTED")"
+              [ -n "$waiting" ] || break
+              echo "waiting for: $(tr '\n' ' ' <<< "$waiting")"
+            else
+              echo "::warning::could not list the runs; trying again"
+            fi
+            sleep 60
+          done
+          delay=10
+          for attempt in 1 2 3 4 5; do
+            if gh workflow run site-publish.yml --repo "$REPO" --ref "$DEFAULT_BRANCH"; then
+              echo "started site-publish.yml"
+              exit 0
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              echo "::warning::attempt $attempt to start site-publish.yml failed; retrying in ${delay}s"
+              sleep "$delay"
+              delay=$((delay * 2))
+            fi
+          done
+          echo "::error::could not start site-publish.yml after 5 attempts"
+          exit 1

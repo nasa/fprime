@@ -17,6 +17,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/SignalGen.cpp"
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/SignalGen.hpp"
+  DEPENDS
+    Os
 )
 
 ### UTs ###
