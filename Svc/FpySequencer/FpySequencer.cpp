@@ -286,7 +286,7 @@ void FpySequencer::DUMP_STACK_TO_FILE_cmdHandler(FwOpcodeType opCode,           
         return;
     }
     Os::File sequenceFile;
-    Os::File::Status status = sequenceFile.open(fileName.toChar(), Os::File::OPEN_WRITE);
+    Os::File::Status status = sequenceFile.open(fileName.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE);
 
     if (status != Os::File::Status::OP_OK) {
         this->log_WARNING_HI_FileOpenError(fileName, static_cast<I32>(status));
