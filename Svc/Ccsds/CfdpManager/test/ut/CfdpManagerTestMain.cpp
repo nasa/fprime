@@ -430,6 +430,11 @@ TEST(Command, SendFileNonExistent) {
     tester.testSendFileNonExistent();
 }
 
+TEST(Command, SendFileFifo) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testSendFileFifo();
+}
+
 TEST(Command, SendFileTooLarge) {
     REQUIREMENT("CFDP-016");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;

@@ -12,9 +12,27 @@
 #include <Fw/Types/StringUtils.hpp>
 #include <Os/File.hpp>
 #include <Os/FileSystem.hpp>
+#include <Os/Posix/File.hpp>
 #include <Svc/Ccsds/CfdpManager/Utils.hpp>
 #include <limits>
 #include "CfdpManagerTester.hpp"
+
+namespace {
+//! Chooses that OPEN_READ refuses a path that is not a regular file while in scope, and restores the default.
+//! If the refusal is lost, the open of a FIFO with no writer never returns: an alarm ends the test executable
+//! promptly, so the test is reported as failed and is not left to an outer timeout
+struct RefuseNonRegularRead {
+    RefuseNonRegularRead() {
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_REFUSED);
+        (void)::alarm(ALARM_SECONDS);
+    }
+    ~RefuseNonRegularRead() {
+        (void)::alarm(0);
+        Os::Posix::File::PosixFile::setNonRegularRead(Os::Posix::File::PosixFile::NON_REGULAR_READ_ALLOWED);
+    }
+    static constexpr unsigned int ALARM_SECONDS = 30;
+};
+}  // namespace
 
 namespace Svc {
 namespace Ccsds {
@@ -146,6 +164,39 @@ void CfdpManagerTester::testSendFileNonExistent() {
     ASSERT_EVENTS_TxFileOpenFailed_SIZE(1);
     ASSERT_EVENTS_TxFileOpenFailed(0, Cfdp::Class::CLASS_1, this->component.getLocalEidParam(), 1, nonExistentFile,
                                    Os::File::DOESNT_EXIST);
+}
+
+void CfdpManagerTester::testSendFileFifo() {
+    // The project option that refuses such a path. A FIFO with no writer: without the option, opening it
+    // for reading would block the component thread forever
+    const RefuseNonRegularRead refuse;
+    const char* fifoFile = "test/ut/output/src_fifo";
+    const char* dstFile = "test/ut/output/dst_file.bin";
+    (void)::unlink(fifoFile);
+    ASSERT_EQ(0, ::mkfifo(fifoFile, 0600));
+
+    Fw::String srcFilename(fifoFile);
+    Fw::String dstFilename(dstFile);
+    this->clearHistory();
+    this->sendCmd_SendFile(0,  // Instance
+                           0,  // cmdSeq
+                           0, 2, Cfdp::Class::CLASS_1, Cfdp::Keep::KEEP,
+                           0,  // priority
+                           srcFilename, dstFilename);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CfdpManagerComponentBase::OPCODE_SENDFILE, 0, Fw::CmdResponse::OK);
+
+    for (U32 i = 0; i < 10; i++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+
+    // The transaction fails as for a source that cannot be opened
+    ASSERT_EVENTS_TxFileOpenFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileOpenFailed(0, Cfdp::Class::CLASS_1, this->component.getLocalEidParam(), 1, fifoFile,
+                                   Os::File::INVALID_ARGUMENT);
+    (void)::unlink(fifoFile);
 }
 
 void CfdpManagerTester::testSendFileTooLarge() {

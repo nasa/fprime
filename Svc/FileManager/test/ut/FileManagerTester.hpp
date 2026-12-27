@@ -102,6 +102,10 @@ class FileManagerTester : public FileManagerGTestBase {
     //!
     void calculateCrcSucceed();
 
+    //! Calculate CRC and generate DP of a FIFO: the open is refused and the thread is not blocked
+    //!
+    void readCommandsRefuseFifo();
+
     //! List directory (succeed)
     //!
     void listDirectorySucceed();
