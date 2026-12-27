@@ -58,11 +58,15 @@ class PosixFile : public FileInterface {
     //!
     //! A project option for every PosixFile of the process. The default is NON_REGULAR_READ_ALLOWED, which
     //! opens any path the system opens. A project whose components open files named by commands or by
-    //! received data can choose NON_REGULAR_READ_REFUSED, so that such a path cannot block the thread that
-    //! opens or reads it. The project then cannot read a FIFO or a device through Os::File.
+    //! received data can choose NON_REGULAR_READ_REFUSED, so that a FIFO or a device named that way cannot
+    //! block the thread that opens or reads it. A file of a pseudo file system (for example /proc/kmsg on
+    //! Linux) reports as a regular file and can still block a read. The project then cannot read a FIFO or
+    //! a device through Os::File.
     //!
     //! Call this during initialization, before a task that opens files is started: the setting is not
     //! protected against a concurrent open.
+    //!
+    //! It is invalid to supply `nonRegularRead` as a non-enumerated value.
     //!
     //! \param nonRegularRead: the choice
     //!

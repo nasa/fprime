@@ -284,7 +284,7 @@ TEST(PosixFileOpenReadDefault, NonRegularReadAllowed) {
 TEST(PosixFileOpenReadDefault, FifoOpens) {
     char dir_template[] = "/tmp/fprime-os-file-fifo-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
-    char fifo_path[OPEN_READ_PATH_SIZE];
+    char fifo_path[OPEN_READ_PATH_SIZE] = {};
     ASSERT_NO_FATAL_FAILURE(open_read_path(fifo_path, dir_template, "fifo"));
     ASSERT_EQ(::mkfifo(fifo_path, 0600), 0) << "Failed to create FIFO: " << ::strerror(errno);
     const int writer_fd = ::open(fifo_path, O_RDWR);
@@ -342,7 +342,7 @@ TEST_F(PosixFileOpenRead, OptionIsSet) {
 TEST_F(PosixFileOpenRead, FifoRefusedWithoutBlocking) {
     char dir_template[] = "/tmp/fprime-os-file-fifo-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
-    char fifo_path[OPEN_READ_PATH_SIZE];
+    char fifo_path[OPEN_READ_PATH_SIZE] = {};
     ASSERT_NO_FATAL_FAILURE(open_read_path(fifo_path, dir_template, "fifo"));
     ASSERT_EQ(::mkfifo(fifo_path, 0600), 0) << "Failed to create FIFO: " << ::strerror(errno);
 
@@ -351,7 +351,7 @@ TEST_F(PosixFileOpenRead, FifoRefusedWithoutBlocking) {
     EXPECT_FALSE(file.isOpen());
 
     // The refusal follows a symbolic link to the FIFO
-    char link_path[OPEN_READ_PATH_SIZE];
+    char link_path[OPEN_READ_PATH_SIZE] = {};
     ASSERT_NO_FATAL_FAILURE(open_read_path(link_path, dir_template, "link"));
     ASSERT_EQ(::symlink(fifo_path, link_path), 0);
     EXPECT_EQ(file.open(link_path, Os::File::OPEN_READ), Os::File::Status::INVALID_ARGUMENT);
@@ -384,7 +384,7 @@ TEST_F(PosixFileOpenRead, EndlessDeviceRefused) {
 TEST_F(PosixFileOpenRead, SocketNotOpened) {
     char dir_template[] = "/tmp/fprime-os-file-sock-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
-    char socket_path[OPEN_READ_PATH_SIZE];
+    char socket_path[OPEN_READ_PATH_SIZE] = {};
     ASSERT_NO_FATAL_FAILURE(open_read_path(socket_path, dir_template, "sock"));
     struct sockaddr_un address = {};
     address.sun_family = AF_UNIX;
@@ -415,9 +415,9 @@ TEST_F(PosixFileOpenRead, SocketNotOpened) {
 TEST_F(PosixFileOpenRead, RegularFileAndLinkStillOpen) {
     char dir_template[] = "/tmp/fprime-os-file-regular-XXXXXX";
     ASSERT_NE(::mkdtemp(dir_template), nullptr) << "Failed to create temp directory: " << ::strerror(errno);
-    char file_path[OPEN_READ_PATH_SIZE];
+    char file_path[OPEN_READ_PATH_SIZE] = {};
     ASSERT_NO_FATAL_FAILURE(open_read_path(file_path, dir_template, "file"));
-    char link_path[OPEN_READ_PATH_SIZE];
+    char link_path[OPEN_READ_PATH_SIZE] = {};
     ASSERT_NO_FATAL_FAILURE(open_read_path(link_path, dir_template, "link"));
     const U8 data[4] = {1, 2, 3, 4};
 
