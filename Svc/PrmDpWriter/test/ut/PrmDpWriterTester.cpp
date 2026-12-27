@@ -7,6 +7,7 @@
 #include "PrmDpWriterTester.hpp"
 
 #include <cstring>
+#include <limits>
 
 #include "config/FppConstantsAc.hpp"
 
@@ -144,6 +145,11 @@ void PrmDpWriterTester ::productSend_handler(FwDpIdType id, const Fw::Buffer& bu
     Fw::DpContainer container(id, sent);
     ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
 
+    // Capture the priority as it was serialized into the packet header
+    ASSERT_LT(this->m_numSentPriorities, static_cast<FwSizeType>(PrmDpWriterTester::MAX_STORE_ENTRIES));
+    this->m_sentPriorities[this->m_numSentPriorities] = container.getPriority();
+    this->m_numSentPriorities++;
+
     auto deserializer = sent.getDeserializer();
     Fw::SerializeStatus status = deserializer.moveDeserToOffset(Fw::DpContainer::DATA_OFFSET);
     ASSERT_EQ(status, Fw::FW_SERIALIZE_OK);
@@ -195,7 +201,7 @@ void PrmDpWriterTester ::testRequestDp() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 20, idInRange1, idInRange2);
+    this->sendCmd_REQUEST_DP(0, 20, idInRange1, idInRange2, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -227,7 +233,7 @@ void PrmDpWriterTester ::testInvalidRange() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 21, 0x50, 0x10);
+    this->sendCmd_REQUEST_DP(0, 21, 0x50, 0x10, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -248,7 +254,7 @@ void PrmDpWriterTester ::testRangeTooWide() {
     const FwPrmIdType startId = 0x10;
     const FwPrmIdType endId = startId + static_cast<FwPrmIdType>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST);
 
-    this->sendCmd_REQUEST_DP(0, 31, startId, endId);
+    this->sendCmd_REQUEST_DP(0, 31, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -262,6 +268,65 @@ void PrmDpWriterTester ::testRangeTooWide() {
     ASSERT_PRODUCT_SEND_SIZE(0);
 }
 
+void PrmDpWriterTester ::testWidestPossibleRange() {
+    // The widest range the type can express. The handler computes span = endId - startId before
+    // comparing against the cap; this pins that subtraction at its maximum value and confirms
+    // the range is rejected before any parameter is queried rather than attempting 2^32 probes.
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    const FwPrmIdType startId = 0;
+    const FwPrmIdType endId = std::numeric_limits<FwPrmIdType>::max();
+
+    this->sendCmd_REQUEST_DP(0, 71, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 71, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_RangeTooWide_SIZE(1);
+    ASSERT_EVENTS_RangeTooWide(0, startId, endId, static_cast<U32>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST));
+    ASSERT_from_getPrm_SIZE(0);
+    ASSERT_PRODUCT_GET_SIZE(0);
+    ASSERT_PRODUCT_SEND_SIZE(0);
+}
+
+void PrmDpWriterTester ::testRangeAtTypeMaximum() {
+    // A narrow range whose last ID is the largest value FwPrmIdType can hold. The handler
+    // counts loop passes rather than comparing an ID against endId precisely so that this
+    // terminates: incrementing an ID equal to the type maximum wraps to 0 and would never
+    // exceed endId, so the naive loop form hangs here while passing every other test.
+    const FwPrmIdType endId = std::numeric_limits<FwPrmIdType>::max();
+    const FwPrmIdType numIds = 5;
+    const FwPrmIdType startId = endId - (numIds - 1);
+    const U32 val = 0x5A;
+
+    // The entry sits at the type maximum, so the record is only produced if the final pass runs
+    this->addPrm(endId, PrmDpWriterTester::makeU32Prm(val));
+
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    this->sendCmd_REQUEST_DP(0, 72, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 72, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_DpComplete_SIZE(1);
+    ASSERT_EVENTS_DpComplete(0, startId, endId, 1, 1, 0);
+
+    // Exactly numIds probes, the last of them at the type maximum, and then the loop stops
+    this->assertProbedRange(startId, endId);
+    ASSERT_PRODUCT_GET_SIZE(1);
+    ASSERT_PRODUCT_SEND_SIZE(1);
+    ASSERT_EQ(this->m_numDecodedRecords, static_cast<FwSizeType>(1));
+    EXPECT_EQ(this->m_decodedRecords[0].id, endId);
+    U32 decodedVal = 0;
+    EXPECT_EQ(this->m_decodedRecords[0].value.deserializeTo(decodedVal), Fw::FW_SERIALIZE_OK);
+    EXPECT_EQ(decodedVal, val);
+}
+
 void PrmDpWriterTester ::testMaxWidthRange() {
     // The widest permitted range is accepted and probes exactly MAX_IDS_PER_REQUEST IDs
     const FwPrmIdType startId = 0x10;
@@ -273,7 +338,7 @@ void PrmDpWriterTester ::testMaxWidthRange() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 32, startId, endId);
+    this->sendCmd_REQUEST_DP(0, 32, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -296,7 +361,7 @@ void PrmDpWriterTester ::testEmptyRange() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 22, 0x0, 0x10);
+    this->sendCmd_REQUEST_DP(0, 22, 0x0, 0x10, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -321,19 +386,23 @@ void PrmDpWriterTester ::testBufferFailure() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
     this->m_dpGetShouldFail = true;
 
-    this->sendCmd_REQUEST_DP(0, 23, startId, endId);
+    this->sendCmd_REQUEST_DP(0, 23, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     // A buffer allocation failure truncates the snapshot and fails the command, with the
     // failure reported via a warning event; DpComplete is not emitted in this case
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 23, Fw::CmdResponse::EXECUTION_ERROR);
-    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_SIZE(2);
     ASSERT_EVENTS_BufferFailed_SIZE(1);
     ASSERT_EVENTS_BufferFailed(
         0, static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(this->component.m_dpMaxDataSize)),
         PrmDpWriter_BufferFailStage::FIRST_CONTAINER);
     ASSERT_EVENTS_DpComplete_SIZE(0);
+    // Nothing reached the ground: the first container's allocation failed, so the accounting
+    // event reports zero records and zero containers, stopped at the only in-range entry
+    ASSERT_EVENTS_DpTruncated_SIZE(1);
+    ASSERT_EVENTS_DpTruncated(0, startId, endId, onlyId, 0, 0, 0);
     // The walk stops at the entry whose container could not be allocated: the IDs from startId
     // up to and including that entry are probed, and the IDs above it never are
     this->assertProbedRange(startId, onlyId);
@@ -353,7 +422,7 @@ void PrmDpWriterTester ::testChunking() {
 
     this->configureForOneRecordPerContainer(PrmDpWriterTester::makeU32Prm(vals[0]));
 
-    this->sendCmd_REQUEST_DP(0, 24, ids[0], ids[2]);
+    this->sendCmd_REQUEST_DP(0, 24, ids[0], ids[2], PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -389,7 +458,7 @@ void PrmDpWriterTester ::testRecordTooLarge() {
     // Size the container so that the small entry's record fits but the large one cannot
     this->configureForOneRecordPerContainer(smallPrm);
 
-    this->sendCmd_REQUEST_DP(0, 25, smallId, largeId);
+    this->sendCmd_REQUEST_DP(0, 25, smallId, largeId, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -418,19 +487,25 @@ void PrmDpWriterTester ::testMidStreamBufferFailure() {
     this->configureForOneRecordPerContainer(PrmDpWriterTester::makeU32Prm(vals[0]));
     this->m_dpGetFailOnCall = 2;  // second dpGet call fails
 
-    this->sendCmd_REQUEST_DP(0, 26, ids[0], ids[1]);
+    this->sendCmd_REQUEST_DP(0, 26, ids[0], ids[1], PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     // The mid-stream failure fails the command, even though the first container's record was
     // already sent before the failure occurred; DpComplete is not emitted in this case
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 26, Fw::CmdResponse::EXECUTION_ERROR);
-    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_SIZE(2);
     ASSERT_EVENTS_BufferFailed_SIZE(1);
     ASSERT_EVENTS_BufferFailed(
         0, static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(this->component.m_dpMaxDataSize)),
         PrmDpWriter_BufferFailStage::NEXT_CONTAINER);
     ASSERT_EVENTS_DpComplete_SIZE(0);
+    // The first entry's container was sent before the failure, so the accounting event must
+    // report that one record and one container did reach the ground -- this is the case S2
+    // was about, where the counts were previously discarded. The walk stopped at the second
+    // entry, which was read but never sent, so re-requesting from ids[1] recovers the rest.
+    ASSERT_EVENTS_DpTruncated_SIZE(1);
+    ASSERT_EVENTS_DpTruncated(0, ids[0], ids[1], ids[1], 1, 1, 0);
 
     // Both IDs are probed; the walk stops only after the second one's container fails
     this->assertProbedRange(ids[0], ids[1]);
@@ -445,13 +520,15 @@ void PrmDpWriterTester ::testNotConfigured() {
     // structural precondition check, distinct from a runtime buffer-allocation failure
     this->addPrm(0x10, PrmDpWriterTester::makeU32Prm(0x99));
 
-    this->sendCmd_REQUEST_DP(0, 27, 0x0, 0x20);
+    this->sendCmd_REQUEST_DP(0, 27, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 27, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_NotConfigured_SIZE(1);
+    // Every port is connected here, so configureDp() is the only unmet precondition
+    ASSERT_EVENTS_NotConfigured(0, PrmDpWriter_NotConfiguredReason::DP_NOT_CONFIGURED);
     ASSERT_from_getPrm_SIZE(0);
     ASSERT_PRODUCT_GET_SIZE(0);
     ASSERT_PRODUCT_SEND_SIZE(0);
@@ -462,13 +539,14 @@ void PrmDpWriterTester ::testNotConfiguredGetPrmUnconnected() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 28, 0x0, 0x20);
+    this->sendCmd_REQUEST_DP(0, 28, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 28, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_NotConfigured_SIZE(1);
+    ASSERT_EVENTS_NotConfigured(0, PrmDpWriter_NotConfiguredReason::GET_PRM_UNCONNECTED);
     ASSERT_PRODUCT_GET_SIZE(0);
     ASSERT_PRODUCT_SEND_SIZE(0);
 }
@@ -479,13 +557,14 @@ void PrmDpWriterTester ::testNotConfiguredProductGetOutUnconnected() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 29, 0x0, 0x20);
+    this->sendCmd_REQUEST_DP(0, 29, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 29, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_NotConfigured_SIZE(1);
+    ASSERT_EVENTS_NotConfigured(0, PrmDpWriter_NotConfiguredReason::PRODUCT_GET_UNCONNECTED);
     ASSERT_from_getPrm_SIZE(0);
     ASSERT_PRODUCT_SEND_SIZE(0);
 }
@@ -496,15 +575,33 @@ void PrmDpWriterTester ::testNotConfiguredProductSendOutUnconnected() {
     this->component.configureDp(sizeof(this->m_dpBuffer));
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
-    this->sendCmd_REQUEST_DP(0, 30, 0x0, 0x20);
+    this->sendCmd_REQUEST_DP(0, 30, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 30, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_NotConfigured_SIZE(1);
+    ASSERT_EVENTS_NotConfigured(0, PrmDpWriter_NotConfiguredReason::PRODUCT_SEND_UNCONNECTED);
     ASSERT_from_getPrm_SIZE(0);
     ASSERT_PRODUCT_GET_SIZE(0);
+}
+
+void PrmDpWriterTester ::testNotConfiguredPrecedence() {
+    // Several preconditions fail at once -- nothing is connected and configureDp() was never
+    // called. Exactly one reason is reported, and it is the first in the documented check
+    // order, so the ordering is observable rather than incidental. Without this test any
+    // permutation of the chain still passes the single-fault tests.
+    this->sendCmd_REQUEST_DP(0, 70, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 70, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_NotConfigured_SIZE(1);
+    ASSERT_EVENTS_NotConfigured(0, PrmDpWriter_NotConfiguredReason::GET_PRM_UNCONNECTED);
+    ASSERT_PRODUCT_GET_SIZE(0);
+    ASSERT_PRODUCT_SEND_SIZE(0);
 }
 
 void PrmDpWriterTester ::testRecordTooLargeThrottle() {
@@ -522,13 +619,20 @@ void PrmDpWriterTester ::testRecordTooLargeThrottle() {
     this->component.configureDp(bufferSize);
     this->m_dpBufferSize = bufferSize;
 
-    this->sendCmd_REQUEST_DP(0, 33, largeIds[0], largeIds[numLargeEntries - 1]);
+    this->sendCmd_REQUEST_DP(0, 33, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 33, Fw::CmdResponse::OK);
-    // The throttle caps RecordTooLarge at 5 occurrences even though 6 entries were dropped
+    // Five throttled warnings plus DpComplete, and nothing else on this path
+    ASSERT_EVENTS_SIZE(5 + 1);
+    // The throttle caps RecordTooLarge at 5 occurrences even though 6 entries were dropped.
+    // The five reported must be the FIRST five drops, in order: asserting only the count
+    // would equally accept the last five, or the same ID reported five times.
     ASSERT_EVENTS_RecordTooLarge_SIZE(5);
+    for (U32 i = 0; i < 5; i++) {
+        ASSERT_EVENTS_RecordTooLarge(i, largeIds[i]);
+    }
     ASSERT_EVENTS_DpComplete_SIZE(1);
     ASSERT_EVENTS_DpComplete(0, largeIds[0], largeIds[numLargeEntries - 1], 0, 0, static_cast<U32>(numLargeEntries));
 
@@ -555,7 +659,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
     this->m_dpBufferSize = bufferSize;
 
     // First request: the throttle caps the warning at 5 of the 6 drops
-    this->sendCmd_REQUEST_DP(0, 50, largeIds[0], largeIds[numLargeEntries - 1]);
+    this->sendCmd_REQUEST_DP(0, 50, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
     ASSERT_EVENTS_RecordTooLarge_SIZE(5);
 
@@ -563,7 +667,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
     // still reports every drop
     this->clearEvents();
     this->clearHistory();
-    this->sendCmd_REQUEST_DP(0, 51, largeIds[0], largeIds[numLargeEntries - 1]);
+    this->sendCmd_REQUEST_DP(0, 51, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 51, Fw::CmdResponse::OK);
     ASSERT_EVENTS_RecordTooLarge_SIZE(0);
@@ -580,7 +684,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
     ASSERT_EVENTS_SIZE(0);
 
     this->clearHistory();
-    this->sendCmd_REQUEST_DP(0, 53, largeIds[0], largeIds[numLargeEntries - 1]);
+    this->sendCmd_REQUEST_DP(0, 53, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchOne();
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 53, Fw::CmdResponse::OK);
     ASSERT_EVENTS_RecordTooLarge_SIZE(5);
@@ -599,6 +703,52 @@ void PrmDpWriterTester ::assertProbedRange(FwPrmIdType startId, FwPrmIdType endI
     for (FwPrmIdType offset = 0; offset <= span; offset++) {
         ASSERT_EQ(this->fromPortHistory_getPrm->at(static_cast<U32>(offset)).id,
                   static_cast<FwPrmIdType>(startId + offset));
+    }
+}
+
+void PrmDpWriterTester ::testDefaultPriority() {
+    // A priority argument of 0 leaves the EntryContainer default priority from the model in
+    // place, rather than setting a priority of 0
+    const FwPrmIdType id = 0x10;
+    this->addPrm(id, PrmDpWriterTester::makeU32Prm(0x11));
+
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    this->sendCmd_REQUEST_DP(0, 60, id, id, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();
+
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 60, Fw::CmdResponse::OK);
+    ASSERT_PRODUCT_SEND_SIZE(1);
+    ASSERT_EQ(this->m_numSentPriorities, static_cast<FwSizeType>(1));
+    ASSERT_EQ(this->m_sentPriorities[0], static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer));
+    // The default must not be the sentinel, or this test could not tell the two apart
+    ASSERT_NE(static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer),
+              static_cast<FwDpPriorityType>(PrmDpWriter::USE_DEFAULT_PRIORITY));
+}
+
+void PrmDpWriterTester ::testCommandedPriority() {
+    // A nonzero priority argument overrides the default on every container the request
+    // generates, so chunk the snapshot across three containers and check all three
+    const FwPrmIdType ids[3] = {0x10, 0x11, 0x12};
+    const U32 vals[3] = {0x11, 0x22, 0x33};
+    for (FwSizeType i = 0; i < 3; i++) {
+        this->addPrm(ids[i], PrmDpWriterTester::makeU32Prm(vals[i]));
+    }
+
+    this->configureForOneRecordPerContainer(PrmDpWriterTester::makeU32Prm(vals[0]));
+
+    const FwDpPriorityType commandedPriority = 42;
+    ASSERT_NE(commandedPriority, static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer));
+
+    this->sendCmd_REQUEST_DP(0, 61, ids[0], ids[2], commandedPriority);
+    this->dispatchOne();
+
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 61, Fw::CmdResponse::OK);
+    ASSERT_PRODUCT_SEND_SIZE(3);
+    ASSERT_EQ(this->m_numSentPriorities, static_cast<FwSizeType>(3));
+    for (FwSizeType i = 0; i < 3; i++) {
+        ASSERT_EQ(this->m_sentPriorities[i], commandedPriority);
     }
 }
 

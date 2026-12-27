@@ -7,22 +7,18 @@
 #include "Svc/PrmDpWriter/PrmDpWriter.hpp"
 
 #include <Fw/Types/Assert.hpp>
+#include <Fw/Types/LinearBufferTemplate.hpp>
 
 #include "config/FppConstantsAc.hpp"
 
 namespace Svc {
 
-// anonymous namespace for buffer declaration
 namespace {
-class WorkingBuffer : public Fw::LinearBufferBase {
-  public:
-    WorkingBuffer() : Fw::LinearBufferBase(m_buff, sizeof(m_buff)) {}
-
-  private:
-    // Set to max of parameter buffer + id
-    U8 m_buff[FW_PARAM_BUFFER_MAX_SIZE + sizeof(FwPrmIdType)];
-    static_assert(sizeof(m_buff) >= sizeof(U32), "Size of parameter buffer storage must be >= sizeof(U32)");
-};
+//! Staging buffer for one EntryRecord payload: a serialized parameter ID followed by the raw
+//! serialized parameter value bytes. Sized for the largest value the parameter database can
+//! return, so staging a record into it never fails for lack of room -- the handler asserts
+//! that, and the width here is what makes the assertion sound.
+using EntryRecordBuffer = Fw::LinearBufferTemplate<FW_PARAM_BUFFER_MAX_SIZE + sizeof(FwPrmIdType)>;
 }  // namespace
 
 // ----------------------------------------------------------------------
@@ -54,13 +50,28 @@ void PrmDpWriter ::pingIn_handler(FwIndexType portNum, U32 key) {
 // Helpers
 // ----------------------------------------------------------------------
 
-bool PrmDpWriter ::allocateDpContainer(DpContainer& container, PrmDpWriter_BufferFailStage stage) {
+bool PrmDpWriter ::allocateDpContainer(DpContainer& container,
+                                       bool& haveContainer,
+                                       PrmDpWriter_BufferFailStage stage,
+                                       FwDpPriorityType priority) {
+    // Clear the caller's flag up front. A failed request leaves the container without a valid
+    // buffer, and the caller must not then try to send it -- owning both sides of that state
+    // here is what keeps the invariant from depending on statement order at the call sites.
+    haveContainer = false;
     const Fw::Success::T dpStatus = this->dpGet_EntryContainer(this->m_dpMaxDataSize, container);
     if (dpStatus != Fw::Success::SUCCESS) {
         this->log_WARNING_HI_BufferFailed(
             static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(this->m_dpMaxDataSize)), stage);
         return false;
     }
+    // dpGet_EntryContainer applies the container's default priority from the model. A nonzero
+    // commanded priority overrides it for this request; setting it here rather than at the call
+    // sites keeps every container a request generates on the same priority. dpSend() serializes
+    // the header afterward, so the override reaches the downlinked packet.
+    if (priority != PrmDpWriter::USE_DEFAULT_PRIORITY) {
+        container.setPriority(priority);
+    }
+    haveContainer = true;
     return true;
 }
 
@@ -68,7 +79,11 @@ bool PrmDpWriter ::allocateDpContainer(DpContainer& container, PrmDpWriter_Buffe
 // Handler implementations for commands
 // ----------------------------------------------------------------------
 
-void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmIdType startId, FwPrmIdType endId) {
+void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
+                                         U32 cmdSeq,
+                                         FwPrmIdType startId,
+                                         FwPrmIdType endId,
+                                         FwDpPriorityType priority) {
     if (startId > endId) {
         this->log_WARNING_LO_InvalidRange(startId, endId);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
@@ -92,9 +107,25 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmI
         return;
     }
 
-    if (!this->isConnected_getPrm_OutputPort(0) || !this->isConnected_productGetOut_OutputPort(0) ||
-        !this->isConnected_productSendOut_OutputPort(0) || (this->m_dpMaxDataSize == 0)) {
-        this->log_WARNING_HI_NotConfigured();
+    // Every one of these is a topology or initialization fault rather than a flight condition,
+    // so they cannot arise in a correctly wired deployment. Several can hold at once, but only
+    // the first is reported: an integrator fixes them one at a time, and each fix surfaces the
+    // next. The ports are checked before configureDp() so that a missing configureDp() call --
+    // the likeliest single fault in an otherwise-wired topology -- is reported precisely when
+    // the wiring is already known to be good.
+    bool configured = false;
+    if (!this->isConnected_getPrm_OutputPort(0)) {
+        this->log_WARNING_HI_NotConfigured(PrmDpWriter_NotConfiguredReason::GET_PRM_UNCONNECTED);
+    } else if (!this->isConnected_productGetOut_OutputPort(0)) {
+        this->log_WARNING_HI_NotConfigured(PrmDpWriter_NotConfiguredReason::PRODUCT_GET_UNCONNECTED);
+    } else if (!this->isConnected_productSendOut_OutputPort(0)) {
+        this->log_WARNING_HI_NotConfigured(PrmDpWriter_NotConfiguredReason::PRODUCT_SEND_UNCONNECTED);
+    } else if (this->m_dpMaxDataSize == 0) {
+        this->log_WARNING_HI_NotConfigured(PrmDpWriter_NotConfiguredReason::DP_NOT_CONFIGURED);
+    } else {
+        configured = true;
+    }
+    if (!configured) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
         return;
     }
@@ -108,10 +139,11 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmI
     bool haveContainer = false;
     bool anyInRange = false;
     bool bufferFailed = false;
+    FwPrmIdType stoppedId = startId;
     U32 numRecords = 0;
     U32 numContainers = 0;
     U32 numDropped = 0;
-    WorkingBuffer buff;
+    EntryRecordBuffer buff;
     Fw::ParamBuffer value;
 
     // Terminates after exactly span + 1 passes, which the cap above bounds by
@@ -145,25 +177,31 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmI
         FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
 
         if (!haveContainer) {
-            if (!this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER)) {
+            if (!this->allocateDpContainer(container, haveContainer, PrmDpWriter_BufferFailStage::FIRST_CONTAINER,
+                                           priority)) {
+                // This entry was read but never sent, so it is the first ID not captured
                 bufferFailed = true;
+                stoppedId = id;
                 break;
             }
-            haveContainer = true;
             numContainers++;
         }
 
         Fw::SerializeStatus recStat = container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
         if (recStat == Fw::FW_SERIALIZE_NO_ROOM_LEFT) {
-            // Current container is full: send it and start a fresh one for this entry
+            // Current container is full: send it and start a fresh one for this entry.
+            // allocateDpContainer clears haveContainer, so the container just sent here
+            // cannot be sent a second time by the trailing dpSend below.
             this->dpSend(container);
-            haveContainer = false;
 
-            if (!this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::NEXT_CONTAINER)) {
+            if (!this->allocateDpContainer(container, haveContainer, PrmDpWriter_BufferFailStage::NEXT_CONTAINER,
+                                           priority)) {
+                // The prior container was already sent, but this entry did not make it into
+                // one, so it is the first ID not captured
                 bufferFailed = true;
+                stoppedId = id;
                 break;
             }
-            haveContainer = true;
             numContainers++;
 
             // A fresh container has a full m_dpMaxDataSize of room, and requiredSize was
@@ -178,12 +216,24 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmI
     }
 
     if (haveContainer) {
+        // haveContainer must never outlive the container's buffer: dpSend invalidates the
+        // buffer, so a stale flag here would mean sending an already-sent container. Assert
+        // it in this file rather than letting DpContainer::serializeHeader catch it, where
+        // the failure points at framework code instead of at the bookkeeping that broke.
+        FW_ASSERT(container.getBuffer().isValid());
         this->dpSend(container);
     }
 
-    if (!anyInRange) {
+    // The three outcomes are mutually exclusive. Truncation is tested first because it implies
+    // anyInRange: reaching an allocation at all requires a VALID lookup, so a truncated
+    // snapshot can never also be an empty range. BufferFailed already reported the cause of
+    // the failure as a warning; DpTruncated is the accounting record of what did reach the
+    // ground, so it is an activity event rather than a second warning on one condition.
+    if (bufferFailed) {
+        this->log_ACTIVITY_HI_DpTruncated(startId, endId, stoppedId, numRecords, numContainers, numDropped);
+    } else if (!anyInRange) {
         this->log_ACTIVITY_LO_NoEntriesInRange(startId, endId);
-    } else if (!bufferFailed) {
+    } else {
         this->log_ACTIVITY_HI_DpComplete(startId, endId, numRecords, numContainers, numDropped);
     }
     this->cmdResponse_out(opCode, cmdSeq, bufferFailed ? Fw::CmdResponse::EXECUTION_ERROR : Fw::CmdResponse::OK);

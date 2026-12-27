@@ -33,7 +33,20 @@ TEST(Nominal, EmptyRange) {
     tester.testEmptyRange();
 }
 
+TEST(Nominal, DefaultPriority) {
+    REQUIREMENT("PRMDPWRITER-010");
+    Svc::PrmDpWriterTester tester;
+    tester.testDefaultPriority();
+}
+
+TEST(Nominal, CommandedPriority) {
+    REQUIREMENT("PRMDPWRITER-010");
+    Svc::PrmDpWriterTester tester;
+    tester.testCommandedPriority();
+}
+
 TEST(Nominal, Ping) {
+    REQUIREMENT("PRMDPWRITER-012");
     Svc::PrmDpWriterTester tester;
     tester.testPing();
 }
@@ -50,6 +63,18 @@ TEST(OffNominal, RangeTooWide) {
     tester.testRangeTooWide();
 }
 
+TEST(OffNominal, WidestPossibleRange) {
+    REQUIREMENT("PRMDPWRITER-004");
+    Svc::PrmDpWriterTester tester;
+    tester.testWidestPossibleRange();
+}
+
+TEST(Nominal, RangeAtTypeMaximum) {
+    REQUIREMENT("PRMDPWRITER-001");
+    Svc::PrmDpWriterTester tester;
+    tester.testRangeAtTypeMaximum();
+}
+
 TEST(OffNominal, BufferFailure) {
     REQUIREMENT("PRMDPWRITER-006");
     Svc::PrmDpWriterTester tester;
@@ -58,6 +83,7 @@ TEST(OffNominal, BufferFailure) {
 
 TEST(OffNominal, MidStreamBufferFailure) {
     REQUIREMENT("PRMDPWRITER-006");
+    REQUIREMENT("PRMDPWRITER-011");
     Svc::PrmDpWriterTester tester;
     tester.testMidStreamBufferFailure();
 }
@@ -105,6 +131,13 @@ TEST(OffNominal, NotConfiguredProductSendOutUnconnected) {
     // Leave productSendOut unconnected
     Svc::PrmDpWriterTester tester(true, true, false);
     tester.testNotConfiguredProductSendOutUnconnected();
+}
+
+TEST(OffNominal, NotConfiguredPrecedence) {
+    REQUIREMENT("PRMDPWRITER-008");
+    // Leave every port unconnected and never call configureDp(), so all four preconditions fail
+    Svc::PrmDpWriterTester tester(false, false, false);
+    tester.testNotConfiguredPrecedence();
 }
 
 int main(int argc, char** argv) {

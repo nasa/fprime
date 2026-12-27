@@ -52,6 +52,7 @@ module Svc {
         async command REQUEST_DP(
             startId: FwPrmIdType @< The first parameter ID in the requested range (inclusive)
             endId: FwPrmIdType @< The last parameter ID in the requested range (inclusive)
+            dpPriority: FwDpPriorityType @< The priority of every container generated; 0 selects the default
           ) \
           opcode 0x00
 
@@ -107,18 +108,30 @@ module Svc {
             id 3 \
             format "Failed to allocate parameter DP buffer of size {} at stage {}"
 
+        @ The precondition that made data product generation unusable. These are all topology
+        @ or initialization faults, so at most one is reported per command: the checks run in
+        @ a fixed order and the first to fail names itself.
+        enum NotConfiguredReason : U8 {
+            GET_PRM_UNCONNECTED @< The getPrm output port is not connected
+            PRODUCT_GET_UNCONNECTED @< The productGetOut output port is not connected
+            PRODUCT_SEND_UNCONNECTED @< The productSendOut output port is not connected
+            DP_NOT_CONFIGURED @< configureDp() was never called
+        }
+
         @ A parameter DP snapshot was requested, but data product generation is not usable:
         @ either the getPrm or the data product ports are not connected, or configureDp() was
         @ never called
-        event NotConfigured() \
+        event NotConfigured(
+                               reason: NotConfiguredReason @< Which precondition failed
+                           ) \
             severity warning high \
             id 4 \
-            format "Parameter DP snapshot requested, but data product generation is not configured"
+            format "Parameter DP snapshot requested, but data product generation is not configured: {}"
 
         @ A parameter entry was too large to fit in a data product container at the configured
         @ buffer size, and was dropped from the snapshot
         event RecordTooLarge(
-                                Id: FwPrmIdType @< The parameter ID that was dropped
+                                droppedId: FwPrmIdType @< The parameter ID that was dropped
                             ) \
             severity warning low \
             id 5 \
@@ -136,6 +149,21 @@ module Svc {
             severity activity high \
             id 6 \
             format "Parameter DP snapshot complete: range [0x{x}, 0x{x}], {} records in {} containers, {} dropped"
+
+        @ A parameter DP snapshot was truncated by a data product container allocation
+        @ failure. The records and containers reported here did reach the ground; the cause
+        @ of the failure is reported separately by BufferFailed.
+        event DpTruncated(
+                             startId: FwPrmIdType @< The requested start ID
+                             endId: FwPrmIdType @< The requested end ID
+                             stoppedId: FwPrmIdType @< The first ID of the range not captured; re-request [stoppedId, endId] for the remainder
+                             numRecords: U32 @< The number of records sent before the failure
+                             numContainers: U32 @< The number of DP containers sent before the failure
+                             numDropped: U32 @< The number of in-range entries dropped for being too large for any container
+                         ) \
+            severity activity high \
+            id 7 \
+            format "Parameter DP snapshot truncated at ID 0x{x} of range [0x{x}, 0x{x}]: {} records in {} containers sent, {} dropped"
 
     }
 }

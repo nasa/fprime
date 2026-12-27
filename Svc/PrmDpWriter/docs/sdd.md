@@ -26,6 +26,9 @@ PRMDPWRITER-006 | The `Svc::PrmDpWriter` component shall report a data product c
 PRMDPWRITER-007 | The `Svc::PrmDpWriter` component shall drop a parameter value too large for a container at the configured size, report the drop, and continue the snapshot | Unit Test
 PRMDPWRITER-008 | The `Svc::PrmDpWriter` component shall reject a snapshot request with an `EXECUTION_ERROR` response when its ports are unconnected or `configureDp` has not been called | Unit Test
 PRMDPWRITER-009 | The `Svc::PrmDpWriter` component shall provide a command to clear the throttling of its throttled events | Unit Test
+PRMDPWRITER-010 | The `Svc::PrmDpWriter` component shall apply the commanded data product priority to every container a request generates, using the container's default priority when the commanded value is zero | Unit Test
+PRMDPWRITER-011 | The `Svc::PrmDpWriter` component shall report, for a snapshot truncated by a container allocation failure, how many records and containers reached the ground and the first ID of the range it did not capture | Unit Test
+PRMDPWRITER-012 | The `Svc::PrmDpWriter` component shall respond to a health ping by returning the received key on its `pingOut` port | Unit Test
 
 ## 3. Design
 
@@ -40,7 +43,7 @@ Port | Name | Direction | Type | Usage
 [`Fw::PrmGet`](../../../Fw/Prm/docs/sdd.md) | getPrm | Output | Synchronous | Get one parameter value from a parameter database
 `Fw::DpGet` | productGetOut | Output | Synchronous | Allocate a data product container
 `Fw::DpSend` | productSendOut | Output | Synchronous | Send a filled data product container
-[`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn / pingOut | Input / Output | Asynchronous | Health ping
+[`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn / pingOut | Input / Output | Asynchronous | Health ping. `pingIn` is `drop` on queue full. Not serviced while a `REQUEST_DP` command is in progress — see the caution in §3.2
 
 #### 3.1.2 Data Products
 
@@ -50,6 +53,13 @@ followed by the raw serialized parameter value bytes.
 
 `EntryContainer`'s default priority is `Svc::PrmDpWriterCfg::DEFAULT_DP_PRIORITY`, a compile-time
 constant in `config/PrmDpWriterCfg.fpp` that projects can adjust.
+
+`REQUEST_DP`'s `dpPriority` argument overrides that default per request: a nonzero value is
+applied to **every** container the request generates, so a chunked snapshot stays at one
+priority rather than mixing. A value of `0` selects the compile-time default, which lets the
+ground issue a request without having to know what that default is. Priority `0` therefore
+cannot be commanded explicitly; a deployment that needs containers at priority `0` should set
+`DEFAULT_DP_PRIORITY` to `0` and command `0`.
 
 ### 3.2 Functional Description
 
@@ -72,6 +82,38 @@ To bound the first of these, a range spanning more than `PrmDpWriterCfg::MAX_IDS
 rejected with `VALIDATION_ERROR` and a `RangeTooWide` event, before any parameter is
 queried. Keep requested ranges tight around the IDs actually in use.
 
+> [!CAUTION]
+> **`REQUEST_DP` does not yield, and a wide range can trip a health-ping FATAL.**
+>
+> The probe loop runs to completion inside a single `REQUEST_DP` message handler. It does not
+> pace itself, break the range into chunks, or re-enqueue work, so for the duration of the
+> command this component's thread does not return to its message loop and does not service
+> `pingIn`. At the default `MAX_IDS_PER_REQUEST` of 1024, a single command performs up to 1024
+> `getPrm` port calls back-to-back, each briefly taking `Svc::PrmDb`'s mutex.
+>
+> If that duration exceeds the ping budget `Svc::Health` has for this instance, the
+> consequence is not a warning. `Svc::Health` emits `HLTH_PING_WARN` after `warnCycles` and
+> then `HLTH_PING_LATE` after `fatalCycles` — and `HLTH_PING_LATE` is declared **`severity
+> fatal`**. A parameter snapshot is a routine housekeeping operation; it must not be able to
+> declare the flight software unresponsive.
+>
+> `pingIn` is declared `drop`, so once the queue is full during a long request, further ping
+> requests are discarded rather than queued. That removes the backlog but does not help the
+> timeout: `Svc::Health` is waiting on a *response*, and a dropped request is never answered.
+>
+> A deployment using this component must do at least one of the following:
+> * Lower `PrmDpWriterCfg::MAX_IDS_PER_REQUEST` so the worst-case request fits comfortably
+>   inside the ping budget. This is the most direct control and is a compile-time guarantee.
+> * Size this instance's `Svc::Health` `warnCycles`/`fatalCycles` for the worst-case request
+>   duration, not the typical one. Note that `fatalCycles = 0` disables the timeout FATAL
+>   entirely, trading the hazard for loss of hang detection on this instance.
+> * Restrict operational use to narrow ranges and accept that a wide range is a hazard —
+>   the weakest option, since nothing enforces it.
+>
+> Measure the per-`getPrm` cost on the target platform rather than assuming it; the loop's
+> duration is dominated by port-call and mutex overhead in the parameter database, not by work
+> in this component.
+
 An inverted range (`startId > endId`) is likewise rejected with `VALIDATION_ERROR` before any
 parameter is queried, reported with an `InvalidRange` event carrying the requested `startId` and
 `endId`.
@@ -82,7 +124,13 @@ parameter is queried, reported with an `InvalidRange` event carrying the request
 > `productGetOut`, and requires `getPrm`, `productGetOut` and `productSendOut` to all be connected.
 > Until every one of those is true, each `REQUEST_DP` command with an acceptable
 > `[startId, endId]` range fails with `EXECUTION_ERROR` and a `NotConfigured` event, distinct
-> from `BufferFailed`, which reports a runtime container-allocation failure. An inverted range
+> from `BufferFailed`, which reports a runtime container-allocation failure. `NotConfigured`
+> carries a `NotConfiguredReason` naming which precondition failed, so an integrator can tell
+> the four cases apart from downlink alone. When more than one precondition is unmet — common
+> in a partly-wired topology — exactly one event is emitted, reporting the first failure in
+> this order: `GET_PRM_UNCONNECTED`, `PRODUCT_GET_UNCONNECTED`, `PRODUCT_SEND_UNCONNECTED`,
+> `DP_NOT_CONFIGURED`. Fixing that fault and re-issuing the command surfaces the next.
+> An inverted range
 > (`startId > endId`, reported as `InvalidRange`) or one wider than
 > `PrmDpWriterCfg::MAX_IDS_PER_REQUEST` (reported as `RangeTooWide`) is still rejected with
 > `VALIDATION_ERROR` first, regardless of DP configuration.
@@ -93,7 +141,9 @@ parameter is queried, reported with an `InvalidRange` event carrying the request
 
 Containers are always requested at the fixed size configured via `configureDp(bufferSize)`; the
 snapshot is chunked across as many containers as needed to hold every value found, sending a
-container and allocating a fresh one whenever the current one runs out of room.
+container and allocating a fresh one whenever the current one runs out of room. Each container
+is tagged with the request's `dpPriority`, or with `EntryContainer`'s default priority when
+`dpPriority` is `0`.
 
 An entry whose record cannot fit in any container at the configured size is dropped from the
 snapshot with a throttled `RecordTooLarge` warning; the rest of the snapshot proceeds
@@ -112,6 +162,18 @@ responds `EXECUTION_ERROR`, since the requested range was not fully captured. `B
 carries a `BufferFailStage` argument (`FIRST_CONTAINER` or `NEXT_CONTAINER`) so the two
 `dpGet()` call sites remain distinguishable from the downlinked event alone.
 
+A truncated snapshot also emits `DpTruncated`, which accounts for what did reach the ground:
+the records and containers sent before the failure, the entries dropped for being too large,
+and `stoppedId`. `BufferFailed` reports *why* the snapshot stopped; `DpTruncated` reports
+*what was captured*. The two always appear together, which is why `DpTruncated` is an activity
+event rather than a second warning on one condition.
+
+`stoppedId` is the **first ID of the range that was not captured**, not the last one that was.
+Re-requesting `[stoppedId, endId]` recovers the remainder of the range. Note that when the
+failure occurs at the `NEXT_CONTAINER` stage, the entry at `stoppedId` had already been read
+from the database successfully — it simply never made it into a container — so it is counted
+in neither `numRecords` nor `numDropped`.
+
 A range in which the database reports no valid value completes with a `NoEntriesInRange`
 event and no container is allocated or sent.
 
@@ -120,8 +182,12 @@ ends with a `DpComplete` event reporting the requested `[startId, endId]` range,
 records sent (`numRecords`), the number of DP containers sent (`numContainers`), and the number of
 entries dropped for being too large for any container (`numDropped`). It is emitted when every
 value found was dropped, so `numContainers` can be `0`, but it is not emitted when the snapshot
-was truncated by a failed container allocation — in that case `BufferFailed` alone reports
-the failure, alongside `EXECUTION_ERROR`.
+was truncated by a failed container allocation — in that case `BufferFailed` and `DpTruncated`
+report the failure and the partial result, alongside `EXECUTION_ERROR`.
+
+Exactly one of `DpComplete`, `DpTruncated` or `NoEntriesInRange` is emitted per accepted
+request. Truncation and an empty range are mutually exclusive: reaching a container allocation
+at all requires at least one valid lookup.
 
 ### 3.4 State
 
@@ -140,10 +206,26 @@ lifetime and are reset only by `CLEAR_EVENT_THROTTLE`.
 Constant | Description
 -------- | -----------
 `DEFAULT_DP_PRIORITY` | The default priority of `EntryContainer` data products
-`MAX_IDS_PER_REQUEST` | The largest number of IDs a single `REQUEST_DP` command may probe
+`MAX_IDS_PER_REQUEST` | The largest number of IDs a single `REQUEST_DP` command may probe. This also bounds how long a request occupies the component's thread, so it is the primary control over the health-ping hazard described in §3.2 — set it against this instance's ping budget, not just against the ID range of interest
 
 A deployment must also call `configureDp(bufferSize)` during topology setup, with `bufferSize`
 matching the buffer pool backing `productGetOut`.
+
+> [!WARNING]
+> `configureDp` **asserts** that `bufferSize > Fw::DpContainer::MIN_PACKET_SIZE`. A buffer at or
+> below that size could not hold a packet header, let alone a record, so this is a topology
+> error rather than a runtime condition and it halts the deployment rather than being reported.
+> Note the bound is strict: a `bufferSize` exactly equal to `MIN_PACKET_SIZE` also asserts.
+>
+> The usable payload per container is `bufferSize - Fw::DpContainer::MIN_PACKET_SIZE`. A
+> `bufferSize` only slightly above the minimum is accepted but leaves too little room for most
+> parameter records, so entries will be dropped at runtime with `RecordTooLarge` rather than at
+> configuration time. Size the pool for the largest parameter value the deployment expects —
+> at least `Fw::DpContainer::MIN_PACKET_SIZE` plus the record overhead plus
+> `FW_PARAM_BUFFER_MAX_SIZE` to guarantee any single value fits.
+
+Integrating this component additionally requires sizing its `Svc::Health` ping entry for the
+worst-case `REQUEST_DP` duration. See the caution in §3.2.
 
 ## 5. Dictionary
 

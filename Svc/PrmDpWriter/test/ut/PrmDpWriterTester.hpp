@@ -43,7 +43,9 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! \param connectGetPrm whether to connect the getPrm output port
     //! \param connectProductGetOut whether to connect the productGetOut output port
     //! \param connectProductSendOut whether to connect the productSendOut output port
-    PrmDpWriterTester(bool connectGetPrm = true, bool connectProductGetOut = true, bool connectProductSendOut = true);
+    explicit PrmDpWriterTester(bool connectGetPrm = true,
+                               bool connectProductGetOut = true,
+                               bool connectProductSendOut = true);
 
     //! Destroy object PrmDpWriterTester
     ~PrmDpWriterTester();
@@ -58,6 +60,12 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
 
     //! Test that an inverted range is rejected before anything else happens
     void testInvalidRange();
+
+    //! Test that the widest range FwPrmIdType can express is rejected without probing
+    void testWidestPossibleRange();
+
+    //! Test that a range ending at the FwPrmIdType maximum terminates and probes every ID
+    void testRangeAtTypeMaximum();
 
     //! Test that a range wider than PrmDpWriterCfg::MAX_IDS_PER_REQUEST is rejected
     void testRangeTooWide();
@@ -92,6 +100,10 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! Test that a snapshot is refused when productSendOut is unconnected
     void testNotConfiguredProductSendOutUnconnected();
 
+    //! Verify that with several preconditions failing at once, the first in the documented
+    //! check order is the one reported
+    void testNotConfiguredPrecedence();
+
     //! Test that the RecordTooLarge warning throttles but numDropped does not
     void testRecordTooLargeThrottle();
 
@@ -99,6 +111,12 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     void testClearEventThrottle();
 
     //! Test that the ping port echoes its key
+    //! Verify that a priority argument of 0 keeps the container's default priority
+    void testDefaultPriority();
+
+    //! Verify that a nonzero priority argument overrides the default on every container
+    void testCommandedPriority();
+
     void testPing();
 
   private:
@@ -210,6 +228,14 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
 
     //! Number of valid entries in m_decodedRecords
     FwSizeType m_numDecodedRecords = 0;
+
+    //! Priority read out of each sent container's serialized header, in send order. Read from
+    //! the header rather than from the container object, so the assertion covers what actually
+    //! reaches the ground rather than only what was set in memory.
+    FwDpPriorityType m_sentPriorities[MAX_STORE_ENTRIES] = {};
+
+    //! Number of valid entries in m_sentPriorities
+    FwSizeType m_numSentPriorities = 0;
 };
 
 }  // namespace Svc

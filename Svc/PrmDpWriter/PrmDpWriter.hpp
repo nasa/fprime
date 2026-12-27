@@ -24,15 +24,23 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
 
   public:
     // ----------------------------------------------------------------------
+    // Constants
+    // ----------------------------------------------------------------------
+
+    //! REQUEST_DP priority argument value selecting the EntryContainer default priority
+    //! from the model (Svc::PrmDpWriterCfg::DEFAULT_DP_PRIORITY) instead of an override
+    static constexpr FwDpPriorityType USE_DEFAULT_PRIORITY = 0;
+
+    // ----------------------------------------------------------------------
     // Component construction and destruction
     // ----------------------------------------------------------------------
 
     //! Construct PrmDpWriter object
-    PrmDpWriter(const char* const compName  //!< The component name
+    explicit PrmDpWriter(const char* const compName  //!< The component name
     );
 
     //! Destroy PrmDpWriter object
-    ~PrmDpWriter();
+    ~PrmDpWriter() override;
 
     // ----------------------------------------------------------------------
     // Public interface
@@ -78,11 +86,31 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     //!  container allocation fails, the snapshot is truncated with a warning and the
     //!  command responds EXECUTION_ERROR.
     //!
+    //!  Every container the request generates carries the commanded priority, or the
+    //!  EntryContainer default priority from the model when priority is
+    //!  USE_DEFAULT_PRIORITY.
+    //!
+    //!  The command is rejected before any parameter is queried, with a VALIDATION_ERROR
+    //!  response, when the range is inverted (startId > endId, reported as InvalidRange) or
+    //!  spans more than PrmDpWriterCfg::MAX_IDS_PER_REQUEST IDs (reported as RangeTooWide).
+    //!  Both checks run ahead of the data product preconditions, so an unacceptable range is
+    //!  rejected regardless of whether configureDp() has been called.
+    //!
+    //!  An acceptable range is rejected with an EXECUTION_ERROR response and a NotConfigured
+    //!  event when getPrm, productGetOut or productSendOut is unconnected, or configureDp()
+    //!  was never called.
+    //!
     //!  \param opCode The opcode of this command
     //!  \param cmdSeq The sequence number of the command
     //!  \param startId The first parameter ID in the requested range (inclusive)
     //!  \param endId The last parameter ID in the requested range (inclusive)
-    void REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmIdType startId, FwPrmIdType endId) override;
+    //!  \param priority The priority of every container this request generates;
+    //!                  USE_DEFAULT_PRIORITY selects the container's default priority
+    void REQUEST_DP_cmdHandler(FwOpcodeType opCode,
+                               U32 cmdSeq,
+                               FwPrmIdType startId,
+                               FwPrmIdType endId,
+                               FwDpPriorityType priority) override;
 
     //!  \brief PrmDpWriter CLEAR_EVENT_THROTTLE command handler
     //!
@@ -102,12 +130,23 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     //! \brief Allocate a data product container for a snapshot
     //!
     //!  Requests a container sized to m_dpMaxDataSize via dpGet_EntryContainer. On failure,
-    //!  emits BufferFailed tagged with the given call-site stage.
+    //!  emits BufferFailed tagged with the given call-site stage. On success, overrides the
+    //!  container's default priority when a nonzero priority is given.
+    //!
+    //!  Owns both sides of the caller's "do I hold a valid container?" state: haveContainer is
+    //!  cleared before the request and set only once a container with a valid buffer is in
+    //!  hand. Callers must therefore not maintain that flag themselves -- doing so is what
+    //!  would reintroduce an ordering dependency between dpSend() and the next allocation.
     //!
     //!  \param container the container to allocate into (output)
+    //!  \param haveContainer set true iff this call leaves a valid container in hand (output)
     //!  \param stage which dpGet() call site this allocation is for
+    //!  \param priority the priority to set, or USE_DEFAULT_PRIORITY to keep the default
     //!  \return true on success, false on allocation failure (BufferFailed already emitted)
-    bool allocateDpContainer(DpContainer& container, PrmDpWriter_BufferFailStage stage);
+    bool allocateDpContainer(DpContainer& container,
+                             bool& haveContainer,
+                             PrmDpWriter_BufferFailStage stage,
+                             FwDpPriorityType priority);
 
     // ----------------------------------------------------------------------
     // Member variables
