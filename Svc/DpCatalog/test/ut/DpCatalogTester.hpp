@@ -250,6 +250,30 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! with an event at its offset, the valid record still applies, and the event throttle is reset per load
     void test_LoadStateFileDirectoryInvalid();
 
+    //! loadStateFile with a state file one record larger than the largest one loaded: the build fails with an
+    //! event and the file is left as it was; a file of exactly that size is loaded
+    void test_LoadStateFileTooLarge();
+
+    //! A completed transmission that would take the state file past the largest one loaded rewrites the file
+    //! instead of appending to it, so the next build loads it
+    void test_StateFileRewrittenAtLimit();
+
+    //! After a build refused the state file, a transmission completed from the catalog built earlier neither
+    //! rewrites the refused file nor appends to it, and is reported
+    void test_StateFileKeptAfterRefusedLoad();
+
+    //! After a build that could not load a state file within the limit, completions from the catalog built
+    //! earlier append only up to the record limit, so the next build loads the file
+    void test_StateFileBoundedAfterFailedLoad();
+
+    //! Completions, through fileDone, whose rewrite of the state file at the record limit fails on the open
+    //! and on a write: each is reported as a failed rewrite, and the next completion rewrites the file
+    void test_StateFileRewriteFailsAtLimit();
+
+    //! A completion, through fileDone, of a product with no slot in the state file data, with the state file
+    //! at the record limit: the file is rewritten and the product's record is appended
+    void test_StateFileNoSlotAtLimit();
+
     //! SET_DP_PRIORITY before configure
     void test_SetPriorityNotInit();
 

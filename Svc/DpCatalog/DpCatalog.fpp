@@ -675,6 +675,42 @@ module Svc {
       id 65 \
       format "Event throttling cleared"
 
+    @ The state file holds more records than are read; its records are not applied and the catalog is not built
+    event StateFileTooLarge(
+                             file: string size FileNameStringSize @< The state file
+                             fileSize: FwSizeType @< The size of the state file in bytes
+                             maxSize: FwSizeType @< The largest state file that is read, in bytes
+                           ) \
+      severity warning high \
+      id 66 \
+      format "State file {} size {} is larger than the maximum {}; not loaded"
+
+    @ The state file could not be rewritten when a completed transmission found it at the record limit
+    @ or incomplete. Follows the StateFileOpenError or StateFileWriteError of the failed rewrite, and
+    @ tells it from a failed append, which reports one of those events alone.
+    event StateFileRewriteFailed(
+                                  file: string size FileNameStringSize @< The state file
+                                  $id: FwDpIdType @< Container ID of the data product that completed
+                                  tSec: U32 @< Seconds of the data product time tag
+                                  tSub: U32 @< Microseconds of the data product time tag
+                                ) \
+      severity warning high \
+      id 67 \
+      format "State file {} not rewritten; transmitted state of DP {} time {}.{} may not be in the file"
+
+    @ A completed transmission was not recorded in the state file: the last load of the file failed, so
+    @ the file is not rewritten, and it is at the record limit, so nothing is appended to it. The file
+    @ is left as it is until a BUILD_CATALOG loads it.
+    event StateFileRecordNotAppended(
+                                      file: string size FileNameStringSize @< The state file
+                                      $id: FwDpIdType @< Container ID of the data product that completed
+                                      tSec: U32 @< Seconds of the data product time tag
+                                      tSub: U32 @< Microseconds of the data product time tag
+                                    ) \
+      severity warning high \
+      id 68 \
+      format "State file {} not loaded and at the record limit; transmitted state of DP {} time {}.{} not recorded"
+
 
     # ----------------------------------------------------------------------
     # Telemetry

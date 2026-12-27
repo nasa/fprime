@@ -620,6 +620,43 @@ TEST(StateFile, DirectoryInvalid) {
     tester.test_LoadStateFileDirectoryInvalid();
 }
 
+TEST(StateFile, TooLarge) {
+    REQUIREMENT("SVC-DPCAT-029");
+    Svc::DpCatalogTester tester;
+    tester.test_LoadStateFileTooLarge();
+}
+
+TEST(StateFile, RewrittenAtLimit) {
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileRewrittenAtLimit();
+}
+
+TEST(StateFile, KeptAfterRefusedLoad) {
+    REQUIREMENT("SVC-DPCAT-029");
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileKeptAfterRefusedLoad();
+}
+
+TEST(StateFile, BoundedAfterFailedLoad) {
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileBoundedAfterFailedLoad();
+}
+
+TEST(StateFile, RewriteFailsAtLimit) {
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileRewriteFailsAtLimit();
+}
+
+TEST(StateFile, NoSlotAtLimit) {
+    REQUIREMENT("SVC-DPCAT-030");
+    Svc::DpCatalogTester tester;
+    tester.test_StateFileNoSlotAtLimit();
+}
+
 TEST(SetPriority, NotInit) {
     REQUIREMENT("SVC-DPCAT-018");
     Svc::DpCatalogTester tester;
