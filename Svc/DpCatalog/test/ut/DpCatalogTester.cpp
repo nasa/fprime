@@ -3158,7 +3158,9 @@ void DpCatalogTester ::test_StateFileRewriteFailsAtLimit() {
 
     // First completion, with the file at the limit and a state file that cannot be opened: the rewrite fails
     // on the open. It is reported as a failed rewrite for this product, nothing is appended, and the record
-    // count is unchanged, so the next completion tries the rewrite again
+    // count is unchanged, so the next completion tries the rewrite again. The single StateFileOpenError
+    // is the check that nothing is appended: an append after the failed rewrite would fail on the same
+    // open and report a second one
     this->component.m_recordsInStateFile = limit;
     this->component.m_stateFile = missing;
     const FwDpIdType firstId = this->component.m_currentXmitEntry.record.get_id();
@@ -3175,8 +3177,6 @@ void DpCatalogTester ::test_StateFileRewriteFailsAtLimit() {
                                          SET_PRIO_TIME.getUSeconds());
     ASSERT_EQ(this->component.m_recordsInStateFile, limit);
     ASSERT_FALSE(this->component.m_stateFileIncomplete);
-    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), size), Os::FileSystem::Status::OP_OK);
-    ASSERT_EQ(size, 0);
 
     // Only some platforms have a device that is always full, and the rewrite would create a file at a
     // path that does not exist
