@@ -1,0 +1,197 @@
+// ======================================================================
+// \title  PrmDpWriter.cpp
+// \author tcanham
+// \brief  cpp file for PrmDpWriter component implementation class
+// ======================================================================
+
+#include "Svc/PrmDpWriter/PrmDpWriter.hpp"
+
+#include <Fw/Types/Assert.hpp>
+
+#include "config/FppConstantsAc.hpp"
+
+namespace Svc {
+
+// anonymous namespace for buffer declaration
+namespace {
+class WorkingBuffer : public Fw::LinearBufferBase {
+  public:
+    WorkingBuffer() : Fw::LinearBufferBase(m_buff, sizeof(m_buff)) {}
+
+  private:
+    // Set to max of parameter buffer + id
+    U8 m_buff[FW_PARAM_BUFFER_MAX_SIZE + sizeof(FwPrmIdType)];
+    static_assert(sizeof(m_buff) >= sizeof(U32), "Size of parameter buffer storage must be >= sizeof(U32)");
+};
+}  // namespace
+
+// ----------------------------------------------------------------------
+// Component construction and destruction
+// ----------------------------------------------------------------------
+
+PrmDpWriter ::PrmDpWriter(const char* const compName) : PrmDpWriterComponentBase(compName) {}
+
+PrmDpWriter ::~PrmDpWriter() {}
+
+// ----------------------------------------------------------------------
+// Public interface
+// ----------------------------------------------------------------------
+
+void PrmDpWriter ::configureDp(FwSizeType bufferSize) {
+    FW_ASSERT(bufferSize > Fw::DpContainer::MIN_PACKET_SIZE, static_cast<FwAssertArgType>(bufferSize));
+    this->m_dpMaxDataSize = bufferSize - Fw::DpContainer::MIN_PACKET_SIZE;
+}
+
+// ----------------------------------------------------------------------
+// Handler implementations for typed input ports
+// ----------------------------------------------------------------------
+
+void PrmDpWriter ::pingIn_handler(FwIndexType portNum, U32 key) {
+    this->pingOut_out(portNum, key);
+}
+
+// ----------------------------------------------------------------------
+// Helpers
+// ----------------------------------------------------------------------
+
+bool PrmDpWriter ::allocateDpContainer(DpContainer& container, PrmDpWriter_BufferFailStage stage) {
+    const Fw::Success::T dpStatus = this->dpGet_EntryContainer(this->m_dpMaxDataSize, container);
+    if (dpStatus != Fw::Success::SUCCESS) {
+        this->log_WARNING_HI_BufferFailed(
+            static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(this->m_dpMaxDataSize)), stage);
+        return false;
+    }
+    return true;
+}
+
+// ----------------------------------------------------------------------
+// Handler implementations for commands
+// ----------------------------------------------------------------------
+
+void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, FwPrmIdType startId, FwPrmIdType endId) {
+    if (startId > endId) {
+        this->log_WARNING_LO_InvalidRange(startId, endId);
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
+        return;
+    }
+
+    // This component cannot enumerate the parameter database: it queries getPrm once per ID
+    // across the whole requested range, so the work a request does is set by the width of the
+    // range and not by the number of entries that exist. Cap that width so that a single
+    // command cannot occupy this component's thread for an unbounded time.
+    //
+    // The span is computed instead of the ID count so that nothing can wrap: endId >= startId
+    // was just checked, so the subtraction is well defined, and a count of span + 1 IDs
+    // exceeds the cap exactly when span reaches it.
+    static_assert(PrmDpWriterCfg::MAX_IDS_PER_REQUEST > 0,
+                  "PrmDpWriterCfg::MAX_IDS_PER_REQUEST must allow at least one ID");
+    const FwPrmIdType span = endId - startId;
+    if (span >= static_cast<FwPrmIdType>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST)) {
+        this->log_WARNING_LO_RangeTooWide(startId, endId, static_cast<U32>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST));
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
+        return;
+    }
+
+    if (!this->isConnected_getPrm_OutputPort(0) || !this->isConnected_productGetOut_OutputPort(0) ||
+        !this->isConnected_productSendOut_OutputPort(0) || (this->m_dpMaxDataSize == 0)) {
+        this->log_WARNING_HI_NotConfigured();
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
+        return;
+    }
+
+    // Chunk the available entries across as many containers as needed, each requested at the
+    // fixed size configured via configureDp(). An entry too large to fit in any container at
+    // that size is dropped with a throttled warning. A container allocation failure truncates
+    // the snapshot (with a warning); any containers already sent remain valid, but the command
+    // responds EXECUTION_ERROR since the requested range was not fully captured.
+    DpContainer container;
+    bool haveContainer = false;
+    bool anyInRange = false;
+    bool bufferFailed = false;
+    U32 numRecords = 0;
+    U32 numContainers = 0;
+    U32 numDropped = 0;
+    WorkingBuffer buff;
+    Fw::ParamBuffer value;
+
+    // Terminates after exactly span + 1 passes, which the cap above bounds by
+    // PrmDpWriterCfg::MAX_IDS_PER_REQUEST. The loop counts passes rather than comparing an ID
+    // against endId, since incrementing an ID equal to the maximum FwPrmIdType value would
+    // wrap and never exceed it.
+    for (FwPrmIdType offset = 0; offset <= span; offset++) {
+        const FwPrmIdType id = startId + offset;
+
+        // The parameter database leaves val untouched when it does not hold the ID, so reset
+        // the buffer before every query rather than relying on the prior pass's contents
+        value.resetSer();
+        const Fw::ParamValid valid = this->getPrm_out(0, id, value);
+        if (valid != Fw::ParamValid::VALID) {
+            continue;
+        }
+        anyInRange = true;
+
+        const FwSizeType recordDataSize = sizeof(FwPrmIdType) + value.getSize();
+        const FwSizeType requiredSize = SIZE_OF_EntryRecord_RECORD(recordDataSize);
+        if (requiredSize > this->m_dpMaxDataSize) {
+            this->log_WARNING_LO_RecordTooLarge(id);
+            numDropped++;
+            continue;
+        }
+
+        buff.resetSer();
+        Fw::SerializeStatus serStat = buff.serializeFrom(id);
+        FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
+        serStat = buff.serializeFrom(value.getBuffAddr(), value.getSize(), Fw::Serialization::OMIT_LENGTH);
+        FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
+
+        if (!haveContainer) {
+            if (!this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER)) {
+                bufferFailed = true;
+                break;
+            }
+            haveContainer = true;
+            numContainers++;
+        }
+
+        Fw::SerializeStatus recStat = container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
+        if (recStat == Fw::FW_SERIALIZE_NO_ROOM_LEFT) {
+            // Current container is full: send it and start a fresh one for this entry
+            this->dpSend(container);
+            haveContainer = false;
+
+            if (!this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::NEXT_CONTAINER)) {
+                bufferFailed = true;
+                break;
+            }
+            haveContainer = true;
+            numContainers++;
+
+            // A fresh container has a full m_dpMaxDataSize of room, and requiredSize was
+            // already checked against m_dpMaxDataSize above, so this must succeed.
+            recStat = container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
+            FW_ASSERT(Fw::FW_SERIALIZE_OK == recStat, static_cast<FwAssertArgType>(recStat));
+        } else {
+            FW_ASSERT(Fw::FW_SERIALIZE_OK == recStat, static_cast<FwAssertArgType>(recStat));
+        }
+
+        numRecords++;
+    }
+
+    if (haveContainer) {
+        this->dpSend(container);
+    }
+
+    if (!anyInRange) {
+        this->log_ACTIVITY_LO_NoEntriesInRange(startId, endId);
+    } else if (!bufferFailed) {
+        this->log_ACTIVITY_HI_DpComplete(startId, endId, numRecords, numContainers, numDropped);
+    }
+    this->cmdResponse_out(opCode, cmdSeq, bufferFailed ? Fw::CmdResponse::EXECUTION_ERROR : Fw::CmdResponse::OK);
+}
+
+void PrmDpWriter ::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
+    this->log_WARNING_LO_RecordTooLarge_ThrottleClear();
+    this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
+}
+
+}  // namespace Svc

@@ -1,0 +1,141 @@
+module Svc {
+
+    @ Component for generating data products with current parameter values
+    active component PrmDpWriter {
+
+        # ----------------------------------------------------------------------
+        # General ports
+        # ----------------------------------------------------------------------
+
+        @ Port to get parameter values from a parameter database (e.g. Svc.PrmDb)
+        output port getPrm: Fw.PrmGet
+
+        @ Ping input port
+        async input port pingIn: Svc.Ping drop
+
+        @ Ping output port
+        output port pingOut: Svc.Ping
+
+        @ Data product ports (synchronous get/send)
+        import Fw.DataProductSync
+
+        # ----------------------------------------------------------------------
+        # Data products
+        # ----------------------------------------------------------------------
+
+        @ Record holding one parameter entry: the serialized parameter ID
+        @ followed by the serialized parameter value bytes
+        product record EntryRecord: U8 array id 0
+
+        @ Container for a snapshot of a range of parameter entries
+        product container EntryContainer id 0 default priority PrmDpWriterCfg.DEFAULT_DP_PRIORITY
+
+        # ----------------------------------------------------------------------
+        # Special ports
+        # ----------------------------------------------------------------------
+
+        @ Port for requesting the current time
+        time get port timeCaller
+
+        @ Enables command handling
+        import Fw.Command
+
+        @ Enables event handling
+        import Fw.Event
+
+        # ----------------------------------------------------------------------
+        # Commands
+        # ----------------------------------------------------------------------
+
+        @ Requests a data product snapshot of the parameter values whose IDs fall
+        @ within [startId, endId]
+        async command REQUEST_DP(
+            startId: FwPrmIdType @< The first parameter ID in the requested range (inclusive)
+            endId: FwPrmIdType @< The last parameter ID in the requested range (inclusive)
+          ) \
+          opcode 0x00
+
+        @ Clears the throttling of every throttled event, so that throttled conditions
+        @ are reported again
+        async command CLEAR_EVENT_THROTTLE \
+          opcode 0x01
+
+        # ----------------------------------------------------------------------
+        # Events
+        # ----------------------------------------------------------------------
+
+        @ Invalid parameter ID range requested for a data product snapshot
+        event InvalidRange(
+                              startId: FwPrmIdType @< The requested start ID
+                              endId: FwPrmIdType @< The requested end ID
+                          ) \
+            severity warning low \
+            id 0 \
+            format "Invalid parameter DP range requested: start 0x{x}, end 0x{x}"
+
+        @ The requested parameter ID range spans more IDs than a single request may probe
+        event RangeTooWide(
+                              startId: FwPrmIdType @< The requested start ID
+                              endId: FwPrmIdType @< The requested end ID
+                              maxIds: U32 @< The largest number of IDs a single request may probe
+                          ) \
+            severity warning low \
+            id 1 \
+            format "Parameter DP range [0x{x}, 0x{x}] spans more than the {} IDs a request may probe"
+
+        @ No parameter values were available within the requested parameter DP range
+        event NoEntriesInRange(
+                                  startId: FwPrmIdType @< The requested start ID
+                                  endId: FwPrmIdType @< The requested end ID
+                              ) \
+            severity activity low \
+            id 2 \
+            format "No parameter entries found in requested DP range: start 0x{x}, end 0x{x}"
+
+        @ The dpGet() call site that failed to allocate a parameter DP container
+        enum BufferFailStage : U8 {
+            FIRST_CONTAINER @< Allocation of the first container for the snapshot
+            NEXT_CONTAINER @< Allocation of a replacement container after the prior one filled up
+        }
+
+        @ Failed to allocate a data product buffer for a parameter DP snapshot
+        event BufferFailed(
+                              $size: U32 @< The requested buffer size
+                              stage: BufferFailStage @< Which dpGet() call site failed
+                          ) \
+            severity warning high \
+            id 3 \
+            format "Failed to allocate parameter DP buffer of size {} at stage {}"
+
+        @ A parameter DP snapshot was requested, but data product generation is not usable:
+        @ either the getPrm or the data product ports are not connected, or configureDp() was
+        @ never called
+        event NotConfigured() \
+            severity warning high \
+            id 4 \
+            format "Parameter DP snapshot requested, but data product generation is not configured"
+
+        @ A parameter entry was too large to fit in a data product container at the configured
+        @ buffer size, and was dropped from the snapshot
+        event RecordTooLarge(
+                                Id: FwPrmIdType @< The parameter ID that was dropped
+                            ) \
+            severity warning low \
+            id 5 \
+            format "Parameter ID 0x{x} too large for configured DP container size; entry dropped" \
+            throttle 5
+
+        @ Parameter DP snapshot generation complete
+        event DpComplete(
+                            startId: FwPrmIdType @< The requested start ID
+                            endId: FwPrmIdType @< The requested end ID
+                            numRecords: U32 @< The number of records in the snapshot
+                            numContainers: U32 @< The number of DP containers sent for the snapshot
+                            numDropped: U32 @< The number of in-range entries dropped for being too large for any container
+                        ) \
+            severity activity high \
+            id 6 \
+            format "Parameter DP snapshot complete: range [0x{x}, 0x{x}], {} records in {} containers, {} dropped"
+
+    }
+}
