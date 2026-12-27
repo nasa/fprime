@@ -1140,13 +1140,13 @@
       "text": "Validate that CI passes.",
       "status": "YES",
       "notes": [
-        "C3 pass (615 check run(s))"
+        "C3 pass (785 check run(s))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C3 pass (615 check run(s))"
+        "C3 pass (785 check run(s))"
       ]
     }
   ],
@@ -1421,7 +1421,7 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FileWorker/test/FileTester",
       "status": "pass",
       "failures": [],
-      "detail": "615 check run(s)"
+      "detail": "785 check run(s)"
     },
     "SDD": {
       "id": "SDD",

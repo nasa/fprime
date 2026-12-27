@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-26T09:33:11Z",
+  "generated_at": "2026-12-27T09:30:07Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
   "passed": 4,
@@ -34,7 +34,7 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Port",
       "status": "pass",
       "failures": [],
-      "detail": "615 check run(s)"
+      "detail": "785 check run(s)"
     },
     {
       "id": "D1",
@@ -153,7 +153,9 @@
         "CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
         "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
         "CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]",
-        "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]"
+        "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]",
+        "CI: dependency 'Fw/Comp' (from #include \"Fw/Comp/PassiveComponentBase.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Fw_Comp) [Framework / build (https://github.com/nasa/fprime/actions/runs/52086042053)]",
+        "CI: dependency 'Os' (from #include \"Os/Console.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Os) [Framework / build (https://github.com/nasa/fprime/actions/runs/52086042053)]"
       ],
       "detail": "",
       "status": "fail"
@@ -164,7 +166,7 @@
       "category": "implementation",
       "module": "Fw/Port",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+1 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+2 more)",
       "status": "pass"
     },
     {
