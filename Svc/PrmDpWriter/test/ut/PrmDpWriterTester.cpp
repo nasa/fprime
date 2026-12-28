@@ -739,6 +739,8 @@ void PrmDpWriterTester ::testCommandedPriority() {
     const FwDpPriorityType commandedPriority = 42;
     ASSERT_NE(commandedPriority, static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer));
 
+    // One ID per slice, so the priority must also survive from one slice to the next
+    this->component.m_idsPerSlice = 1;
     this->sendCmd_REQUEST_DP(0, 61, ids[0], ids[2], commandedPriority);
     this->dispatchRequest();
 
