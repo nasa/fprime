@@ -158,9 +158,10 @@ module Svc {
             id 6 \
             format "Parameter DP snapshot complete: range [0x{x}, 0x{x}], {} records in {} containers, {} dropped, priority {}"
 
-        @ A parameter DP snapshot was truncated by a data product container allocation
-        @ failure. The records and containers reported here did reach the ground; the cause
-        @ of the failure is reported separately by BufferFailed.
+        @ A parameter DP snapshot was truncated, either by a data product container allocation
+        @ failure or by a continuation the component's queue could not accept. The records and
+        @ containers reported here did reach the ground; the cause is reported separately by
+        @ BufferFailed or ContinuationFailed.
         event DpTruncated(
                              startId: FwPrmIdType @< The requested start ID
                              endId: FwPrmIdType @< The requested end ID
