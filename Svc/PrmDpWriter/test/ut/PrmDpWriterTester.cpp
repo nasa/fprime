@@ -735,9 +735,10 @@ void PrmDpWriterTester ::testCommandedPriority() {
     }
 }
 
-void PrmDpWriterTester ::testCommandsDroppedWhenQueueFull() {
+void PrmDpWriterTester ::testCommandsRejectedWhenQueueFull() {
     // Fill the queue with commands, then send one more of each kind. Both commands carry the
-    // drop attribute, so the overflowing commands are discarded rather than asserting.
+    // hook attribute, so each overflowing command is answered with BUSY when it is sent, rather
+    // than asserting or being silently discarded.
     constexpr FwSizeType depth = PrmDpWriterTester::TEST_INSTANCE_QUEUE_DEPTH;
     for (FwSizeType i = 0; i < depth; i++) {
         this->sendCmd_CLEAR_EVENT_THROTTLE(0, static_cast<U32>(i));
@@ -745,14 +746,20 @@ void PrmDpWriterTester ::testCommandsDroppedWhenQueueFull() {
     this->sendCmd_CLEAR_EVENT_THROTTLE(0, 100);
     this->sendCmd_REQUEST_DP(0, 101, 0, 0, PrmDpWriter::USE_DEFAULT_PRIORITY);
 
+    // The two overflowing commands were refused at once, before anything was dispatched, and
+    // each response names its own opcode and sequence number
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, 100, Fw::CmdResponse::BUSY);
+    ASSERT_CMD_RESPONSE(1, PrmDpWriter::OPCODE_REQUEST_DP, 101, Fw::CmdResponse::BUSY);
+
     // Only the commands that fit in the queue are handled (doDispatch blocks on an empty queue,
-    // so the dispatch count is exactly the queue depth and the response count confirms it)
+    // so the dispatch count is exactly the queue depth)
     for (FwSizeType i = 0; i < depth; i++) {
         this->dispatchOne();
     }
-    ASSERT_CMD_RESPONSE_SIZE(static_cast<U32>(depth));
+    ASSERT_CMD_RESPONSE_SIZE(static_cast<U32>(depth) + 2);
     for (FwSizeType i = 0; i < depth; i++) {
-        ASSERT_CMD_RESPONSE(static_cast<U32>(i), PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, static_cast<U32>(i),
+        ASSERT_CMD_RESPONSE(static_cast<U32>(i) + 2, PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, static_cast<U32>(i),
                             Fw::CmdResponse::OK);
     }
 }

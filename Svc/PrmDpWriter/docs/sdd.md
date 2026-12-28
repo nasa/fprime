@@ -252,8 +252,8 @@ worst-case `REQUEST_DP` duration. See the caution in §3.2.
 
 Command | Kind | Description | Requirements
 ------- | ---- | ----------- | ------------
-`REQUEST_DP` | async, `drop` on queue full | Request a data product snapshot of the parameter values whose IDs fall within `[startId, endId]`, with an optional container priority | PRMDPWRITER-001 to 008, 010, 011
-`CLEAR_EVENT_THROTTLE` | async, `drop` on queue full | Clear the throttling of every throttled event, and emit `EventThrottleCleared` | PRMDPWRITER-009
+`REQUEST_DP` | async, `hook` on queue full (responds `BUSY`) | Request a data product snapshot of the parameter values whose IDs fall within `[startId, endId]`, with an optional container priority | PRMDPWRITER-001 to 008, 010, 011
+`CLEAR_EVENT_THROTTLE` | async, `hook` on queue full (responds `BUSY`) | Clear the throttling of every throttled event, and emit `EventThrottleCleared` | PRMDPWRITER-009
 
 ### 5.2 Events
 

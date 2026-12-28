@@ -123,6 +123,16 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     //!  \param cmdSeq The sequence number of the command
     void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) override;
 
+    //! Overflow hook implementation for REQUEST_DP - returns BUSY response
+    void REQUEST_DP_cmdOverflowHook(FwOpcodeType opCode,  //!< The opcode
+                                    U32 cmdSeq            //!< The command sequence number
+                                    ) override;
+
+    //! Overflow hook implementation for CLEAR_EVENT_THROTTLE - returns BUSY response
+    void CLEAR_EVENT_THROTTLE_cmdOverflowHook(FwOpcodeType opCode,  //!< The opcode
+                                              U32 cmdSeq            //!< The command sequence number
+                                              ) override;
+
     // ----------------------------------------------------------------------
     // Helpers
     // ----------------------------------------------------------------------

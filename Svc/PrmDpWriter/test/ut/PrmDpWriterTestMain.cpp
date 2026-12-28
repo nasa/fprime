@@ -51,9 +51,9 @@ TEST(Nominal, Ping) {
     tester.testPing();
 }
 
-TEST(OffNominal, CommandsDroppedWhenQueueFull) {
+TEST(OffNominal, CommandsRejectedWhenQueueFull) {
     Svc::PrmDpWriterTester tester;
-    tester.testCommandsDroppedWhenQueueFull();
+    tester.testCommandsRejectedWhenQueueFull();
 }
 
 TEST(OffNominal, InvalidRange) {

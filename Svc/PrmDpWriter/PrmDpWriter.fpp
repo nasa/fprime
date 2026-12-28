@@ -61,7 +61,7 @@ module Svc {
         @ are reported again
         async command CLEAR_EVENT_THROTTLE \
           opcode 0x01 \
-          drop
+          hook
 
         # ----------------------------------------------------------------------
         # Events

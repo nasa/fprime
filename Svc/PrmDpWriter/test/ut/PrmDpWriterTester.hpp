@@ -115,8 +115,8 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! Test that the throttle persists across commands and CLEAR_EVENT_THROTTLE resets it
     void testClearEventThrottle();
 
-    //! Verify that commands sent to a full queue are dropped without an assert
-    void testCommandsDroppedWhenQueueFull();
+    //! Verify that commands sent to a full queue are refused with BUSY, without an assert
+    void testCommandsRejectedWhenQueueFull();
 
     //! Verify that a priority argument of 0 keeps the container's default priority
     void testDefaultPriority();
