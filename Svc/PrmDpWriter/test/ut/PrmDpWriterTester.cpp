@@ -935,6 +935,19 @@ void PrmDpWriterTester ::testContinuationFailure() {
     this->sendCmd_REQUEST_DP(0, 95, startId, startId, PrmDpWriter::USE_DEFAULT_PRIORITY);
     this->dispatchRequest();
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 95, Fw::CmdResponse::OK);
+
+    // Cut short before any value was found: still a truncated snapshot, not an empty range
+    this->clearEvents();
+    this->clearHistory();
+    this->m_fillQueueOnGetPrm = true;
+    this->sendCmd_REQUEST_DP(0, 96, startId + 1, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 96, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_NoEntriesInRange_SIZE(0);
+    ASSERT_EVENTS_DpTruncated_SIZE(1);
+    ASSERT_EVENTS_DpTruncated(0, startId + 1, endId, startId + 5, 0, 0, 0, DEFAULT_PRIORITY);
+    ASSERT_PRODUCT_SEND_SIZE(0);
 }
 
 void PrmDpWriterTester ::testPing() {
