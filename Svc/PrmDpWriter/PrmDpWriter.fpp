@@ -174,6 +174,12 @@ module Svc {
             id 7 \
             format "Parameter DP snapshot of range [0x{x}, 0x{x}] truncated at ID 0x{x}: {} records in {} containers sent, {} dropped, priority {}"
 
+        @ Event throttling was cleared by command
+        event EventThrottleCleared() \
+            severity activity high \
+            id 8 \
+            format "Event throttling cleared"
+
         @ A parameter DP snapshot was abandoned between slices because the component's queue
         @ had no room for its continuation. The snapshot is reported as truncated.
         event ContinuationFailed(
@@ -182,12 +188,6 @@ module Svc {
             severity warning high \
             id 9 \
             format "Parameter DP snapshot abandoned at ID 0x{x}: component queue full"
-
-        @ Event throttling was cleared by command
-        event EventThrottleCleared() \
-            severity activity high \
-            id 8 \
-            format "Event throttling cleared"
 
     }
 }
