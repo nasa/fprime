@@ -199,7 +199,7 @@ records sent (`numRecords`), the number of DP containers sent (`numContainers`),
 entries dropped for being too large for any container (`numDropped`), and the priority applied
 to every container of the snapshot (`dpPriority`). `DpTruncated` reports the same priority, so
 the priority a request actually used is visible from downlink even when the command asked for
-the default with `0`. It is emitted when every
+the default with `0`. `DpComplete` is emitted when every
 value found was dropped, so `numContainers` can be `0`, but it is not emitted when the snapshot
 was truncated by a failed container allocation — in that case `BufferFailed` and `DpTruncated`
 report the failure and the partial result, alongside `EXECUTION_ERROR`.
