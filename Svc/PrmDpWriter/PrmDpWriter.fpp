@@ -55,7 +55,7 @@ module Svc {
             dpPriority: FwDpPriorityType @< The priority of every container generated; 0 selects the default
           ) \
           opcode 0x00 \
-          drop
+          hook
 
         @ Clears the throttling of every throttled event, so that throttled conditions
         @ are reported again
