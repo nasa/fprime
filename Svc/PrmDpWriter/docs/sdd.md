@@ -280,7 +280,7 @@ Event | Severity | Description
 `NotConfigured` | warning high | A port is unconnected or `configureDp()` was never called; carries the `NotConfiguredReason`
 `RecordTooLarge` | warning low, throttled at 5 | A parameter entry was too large for any container and was dropped
 `DpComplete` | activity high | The snapshot finished: range, records, containers, dropped entries and container priority
-`DpTruncated` | activity high | The snapshot was cut short by an allocation failure: range, first ID not captured, records, containers, dropped entries and container priority
+`DpTruncated` | activity high | The snapshot was cut short by an allocation failure or a failed continuation: range, first ID not captured, records, containers, dropped entries and container priority
 `ContinuationFailed` | warning high | A snapshot was abandoned between slices because the queue had no room for its continuation; carries the first ID not captured
 `EventThrottleCleared` | activity high | Event throttling was cleared by command
 
