@@ -51,17 +51,11 @@ void PrmDpWriter ::pingIn_handler(FwIndexType portNum, U32 key) {
 // ----------------------------------------------------------------------
 
 bool PrmDpWriter ::allocateDpContainer(DpContainer& container,
-                                       bool& haveContainer,
                                        PrmDpWriter_BufferFailStage stage,
                                        FwDpPriorityType priority) {
-    // Clear the caller's flag up front. A failed request leaves the container without a valid
-    // buffer, and the caller must not then try to send it -- owning both sides of that state
-    // here is what keeps the invariant from depending on statement order at the call sites.
-    haveContainer = false;
     const Fw::Success::T dpStatus = this->dpGet_EntryContainer(this->m_dpMaxDataSize, container);
     if (dpStatus != Fw::Success::SUCCESS) {
-        this->log_WARNING_HI_BufferFailed(
-            static_cast<U32>(Fw::DpContainer::getPacketSizeForDataSize(this->m_dpMaxDataSize)), stage);
+        this->log_WARNING_HI_BufferFailed(Fw::DpContainer::getPacketSizeForDataSize(this->m_dpMaxDataSize), stage);
         return false;
     }
     // dpGet_EntryContainer applies the container's default priority from the model. A nonzero
@@ -71,7 +65,6 @@ bool PrmDpWriter ::allocateDpContainer(DpContainer& container,
     if (priority != PrmDpWriter::USE_DEFAULT_PRIORITY) {
         container.setPriority(priority);
     }
-    haveContainer = true;
     return true;
 }
 
@@ -97,11 +90,13 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
     //
     // The span is computed instead of the ID count so that nothing can wrap: endId >= startId
     // was just checked, so the subtraction is well defined, and a count of span + 1 IDs
-    // exceeds the cap exactly when span reaches it.
+    // exceeds the cap exactly when span reaches it. The comparison is made in U64 so that
+    // neither side is narrowed to FwPrmIdType: a project that configures a cap wider than
+    // FwPrmIdType would otherwise truncate it and reject ranges the cap allows.
     static_assert(PrmDpWriterCfg::MAX_IDS_PER_REQUEST > 0,
                   "PrmDpWriterCfg::MAX_IDS_PER_REQUEST must allow at least one ID");
     const FwPrmIdType span = endId - startId;
-    if (span >= static_cast<FwPrmIdType>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST)) {
+    if (static_cast<U64>(span) >= static_cast<U64>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST)) {
         this->log_WARNING_LO_RangeTooWide(startId, endId, static_cast<U32>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST));
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
@@ -136,6 +131,8 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
     // the snapshot (with a warning); any containers already sent remain valid, but the command
     // responds EXECUTION_ERROR since the requested range was not fully captured.
     DpContainer container;
+    // The one record of whether `container` holds a valid, unsent buffer. It is set only from
+    // allocateDpContainer()'s result and cleared whenever the container is sent.
     bool haveContainer = false;
     bool anyInRange = false;
     bool bufferFailed = false;
@@ -177,8 +174,8 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
 
         if (!haveContainer) {
-            if (!this->allocateDpContainer(container, haveContainer, PrmDpWriter_BufferFailStage::FIRST_CONTAINER,
-                                           priority)) {
+            haveContainer = this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER, priority);
+            if (!haveContainer) {
                 // This entry was read but never sent, so it is the first ID not captured
                 bufferFailed = true;
                 stoppedId = id;
@@ -190,12 +187,13 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         Fw::SerializeStatus recStat = container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
         if (recStat == Fw::FW_SERIALIZE_NO_ROOM_LEFT) {
             // Current container is full: send it and start a fresh one for this entry.
-            // allocateDpContainer clears haveContainer, so the container just sent here
-            // cannot be sent a second time by the trailing dpSend below.
+            // dpSend invalidates the buffer, and the assignment below overwrites haveContainer
+            // with the new allocation's result: if that allocation fails, the container just
+            // sent cannot be sent a second time by the trailing dpSend.
             this->dpSend(container);
 
-            if (!this->allocateDpContainer(container, haveContainer, PrmDpWriter_BufferFailStage::NEXT_CONTAINER,
-                                           priority)) {
+            haveContainer = this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::NEXT_CONTAINER, priority);
+            if (!haveContainer) {
                 // The prior container was already sent, but this entry did not make it into
                 // one, so it is the first ID not captured
                 bufferFailed = true;
@@ -224,17 +222,25 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         this->dpSend(container);
     }
 
+    // The priority every container of this request carried: the commanded one, or the model's
+    // default when the command selected the default
+    const FwDpPriorityType appliedPriority =
+        (priority != PrmDpWriter::USE_DEFAULT_PRIORITY)
+            ? priority
+            : static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer);
+
     // The three outcomes are mutually exclusive. Truncation is tested first because it implies
     // anyInRange: reaching an allocation at all requires a VALID lookup, so a truncated
     // snapshot can never also be an empty range. BufferFailed already reported the cause of
     // the failure as a warning; DpTruncated is the accounting record of what did reach the
     // ground, so it is an activity event rather than a second warning on one condition.
     if (bufferFailed) {
-        this->log_ACTIVITY_HI_DpTruncated(startId, endId, stoppedId, numRecords, numContainers, numDropped);
+        this->log_ACTIVITY_HI_DpTruncated(startId, endId, stoppedId, numRecords, numContainers, numDropped,
+                                          appliedPriority);
     } else if (!anyInRange) {
         this->log_ACTIVITY_LO_NoEntriesInRange(startId, endId);
     } else {
-        this->log_ACTIVITY_HI_DpComplete(startId, endId, numRecords, numContainers, numDropped);
+        this->log_ACTIVITY_HI_DpComplete(startId, endId, numRecords, numContainers, numDropped, appliedPriority);
     }
     this->cmdResponse_out(opCode, cmdSeq, bufferFailed ? Fw::CmdResponse::EXECUTION_ERROR : Fw::CmdResponse::OK);
 }

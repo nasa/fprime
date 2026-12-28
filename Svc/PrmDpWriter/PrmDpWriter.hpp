@@ -133,18 +133,15 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     //!  emits BufferFailed tagged with the given call-site stage. On success, overrides the
     //!  container's default priority when a nonzero priority is given.
     //!
-    //!  Owns both sides of the caller's "do I hold a valid container?" state: haveContainer is
-    //!  cleared before the request and set only once a container with a valid buffer is in
-    //!  hand. Callers must therefore not maintain that flag themselves -- doing so is what
-    //!  would reintroduce an ordering dependency between dpSend() and the next allocation.
+    //!  The return value is the only report of whether a valid container is in hand: true
+    //!  exactly when container holds a valid buffer afterward. Callers record it once, in a
+    //!  single flag, rather than tracking the same fact a second way.
     //!
     //!  \param container the container to allocate into (output)
-    //!  \param haveContainer set true iff this call leaves a valid container in hand (output)
     //!  \param stage which dpGet() call site this allocation is for
     //!  \param priority the priority to set, or USE_DEFAULT_PRIORITY to keep the default
     //!  \return true on success, false on allocation failure (BufferFailed already emitted)
     bool allocateDpContainer(DpContainer& container,
-                             bool& haveContainer,
                              PrmDpWriter_BufferFailStage stage,
                              FwDpPriorityType priority);
 

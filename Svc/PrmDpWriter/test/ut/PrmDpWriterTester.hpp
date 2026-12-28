@@ -30,6 +30,11 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     // Queue depth supplied to the component instance under test
     static const FwSizeType TEST_INSTANCE_QUEUE_DEPTH = 10;
 
+    // The priority EntryContainer carries when a request selects the default, as reported in
+    // the DpComplete and DpTruncated events
+    static constexpr FwDpPriorityType DEFAULT_PRIORITY =
+        static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer);
+
     // Number of entries the tester's fake parameter store holds
     static constexpr FwSizeType MAX_STORE_ENTRIES = 25;
 
@@ -113,13 +118,13 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! Verify that commands sent to a full queue are dropped without an assert
     void testCommandsDroppedWhenQueueFull();
 
-    //! Test that the ping port echoes its key
     //! Verify that a priority argument of 0 keeps the container's default priority
     void testDefaultPriority();
 
     //! Verify that a nonzero priority argument overrides the default on every container
     void testCommandedPriority();
 
+    //! Test that the ping port echoes its key
     void testPing();
 
   private:
@@ -151,6 +156,12 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! \param value the parameter value sizing the container
     //! \return the configured buffer size
     FwSizeType configureForOneRecordPerContainer(const Fw::ParamBuffer& value);
+
+    //! Send REQUEST_DP and assert that it fails because exactly the given precondition is unmet
+    //!
+    //! \param cmdSeq the command sequence number to use
+    //! \param reason the NotConfigured reason expected
+    void checkNotConfigured(U32 cmdSeq, PrmDpWriter_NotConfiguredReason reason);
 
     //! Dispatch one queued message and assert that the dispatch succeeded
     void dispatchOne();

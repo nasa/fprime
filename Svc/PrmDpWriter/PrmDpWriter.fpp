@@ -103,7 +103,7 @@ module Svc {
 
         @ Failed to allocate a data product buffer for a parameter DP snapshot
         event BufferFailed(
-                              $size: U32 @< The requested buffer size
+                              $size: FwSizeType @< The requested buffer size
                               stage: BufferFailStage @< Which dpGet() call site failed
                           ) \
             severity warning high \
@@ -147,10 +147,11 @@ module Svc {
                             numRecords: U32 @< The number of records in the snapshot
                             numContainers: U32 @< The number of DP containers sent for the snapshot
                             numDropped: U32 @< The number of in-range entries dropped for being too large for any container
+                            dpPriority: FwDpPriorityType @< The priority applied to every container of the snapshot
                         ) \
             severity activity high \
             id 6 \
-            format "Parameter DP snapshot complete: range [0x{x}, 0x{x}], {} records in {} containers, {} dropped"
+            format "Parameter DP snapshot complete: range [0x{x}, 0x{x}], {} records in {} containers, {} dropped, priority {}"
 
         @ A parameter DP snapshot was truncated by a data product container allocation
         @ failure. The records and containers reported here did reach the ground; the cause
@@ -162,10 +163,11 @@ module Svc {
                              numRecords: U32 @< The number of records sent before the failure
                              numContainers: U32 @< The number of DP containers sent before the failure
                              numDropped: U32 @< The number of in-range entries dropped for being too large for any container
+                             dpPriority: FwDpPriorityType @< The priority applied to every container of the snapshot
                          ) \
             severity activity high \
             id 7 \
-            format "Parameter DP snapshot of range [0x{x}, 0x{x}] truncated at ID 0x{x}: {} records in {} containers sent, {} dropped"
+            format "Parameter DP snapshot of range [0x{x}, 0x{x}] truncated at ID 0x{x}: {} records in {} containers sent, {} dropped, priority {}"
 
         @ Event throttling was cleared by command
         event EventThrottleCleared() \

@@ -43,6 +43,12 @@ Port | Name | Direction | Type | Usage
 [`Fw::PrmGet`](../../../Fw/Prm/docs/sdd.md) | getPrm | Output | Synchronous | Get one parameter value from a parameter database
 `Fw::DpGet` | productGetOut | Output | Synchronous | Allocate a data product container
 `Fw::DpSend` | productSendOut | Output | Synchronous | Send a filled data product container
+`Fw::Time` | timeCaller | Output | Synchronous | Get the current time, used to timestamp events and data products
+`Fw::Cmd` | cmdIn | Input | Asynchronous | Receive commands
+`Fw::CmdReg` | cmdRegOut | Output | Synchronous | Register commands
+`Fw::CmdResponse` | cmdResponseOut | Output | Synchronous | Respond to commands
+`Fw::Log` | logOut | Output | Synchronous | Emit events
+`Fw::LogText` | logTextOut | Output | Synchronous | Emit text events
 [`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn / pingOut | Input / Output | Asynchronous | Health ping. `pingIn` is `drop` on queue full. Not serviced while a `REQUEST_DP` command is in progress — see the caution in §3.2
 
 #### 3.1.2 Data Products
@@ -76,7 +82,15 @@ parameters that exist in it. Two consequences a deployment must plan for:
   `PrmDb::getPrm` is a guarded port, each call briefly takes that component's mutex.
 * Every ID in the range that the database does not hold is a lookup miss. `Svc::PrmDb` answers a
   miss with a `PrmIdNotFound` warning event (throttled at 5 occurrences), so a range covering
-  many unused IDs will exhaust that throttle.
+  5 or more unused IDs exhausts that throttle in one command. The throttle counts over
+  `Svc::PrmDb`'s lifetime: from then on a genuine lookup miss by any other component is not
+  reported until `Svc::PrmDb`'s `CLEAR_EVENT_THROTTLE` command is sent. Each such request also
+  adds up to 5 `WARNING_LO` events to the downlink.
+* The snapshot is not taken at one instant. Values are read one ID at a time, and
+  `Svc::PrmDb`'s mutex is taken and released on each call. A parameter update can run on
+  `Svc::PrmDb`'s thread between any two lookups, so the downlinked containers can hold a mix of
+  values from before and after an update, and nothing in the product marks it. Do not update
+  parameters while a request is in progress if cross-parameter consistency matters.
 
 To bound the first of these, a range spanning more than `PrmDpWriterCfg::MAX_IDS_PER_REQUEST` IDs is
 rejected with `VALIDATION_ERROR` and a `RangeTooWide` event, before any parameter is
@@ -181,8 +195,11 @@ event and no container is allocated or sent.
 
 A snapshot with at least one valid value that completes without a container allocation failure
 ends with a `DpComplete` event reporting the requested `[startId, endId]` range, the number of
-records sent (`numRecords`), the number of DP containers sent (`numContainers`), and the number of
-entries dropped for being too large for any container (`numDropped`). It is emitted when every
+records sent (`numRecords`), the number of DP containers sent (`numContainers`), the number of
+entries dropped for being too large for any container (`numDropped`), and the priority applied
+to every container of the snapshot (`dpPriority`). `DpTruncated` reports the same priority, so
+the priority a request actually used is visible from downlink even when the command asked for
+the default with `0`. It is emitted when every
 value found was dropped, so `numContainers` can be `0`, but it is not emitted when the snapshot
 was truncated by a failed container allocation — in that case `BufferFailed` and `DpTruncated`
 report the failure and the partial result, alongside `EXECUTION_ERROR`.
@@ -231,7 +248,34 @@ worst-case `REQUEST_DP` duration. See the caution in §3.2.
 
 ## 5. Dictionary
 
-TBD
+### 5.1 Commands
+
+Command | Kind | Description | Requirements
+------- | ---- | ----------- | ------------
+`REQUEST_DP` | async, `drop` on queue full | Request a data product snapshot of the parameter values whose IDs fall within `[startId, endId]`, with an optional container priority | PRMDPWRITER-001 to 008, 010, 011
+`CLEAR_EVENT_THROTTLE` | async, `drop` on queue full | Clear the throttling of every throttled event, and emit `EventThrottleCleared` | PRMDPWRITER-009
+
+### 5.2 Events
+
+Event | Severity | Description
+----- | -------- | -----------
+`InvalidRange` | warning low | The requested range is inverted (`startId > endId`)
+`RangeTooWide` | warning low | The requested range spans more than `PrmDpWriterCfg::MAX_IDS_PER_REQUEST` IDs
+`NoEntriesInRange` | activity low | The database held no valid value in the requested range
+`BufferFailed` | warning high | A data product container could not be allocated; carries the requested size and the `BufferFailStage`
+`NotConfigured` | warning high | A port is unconnected or `configureDp()` was never called; carries the `NotConfiguredReason`
+`RecordTooLarge` | warning low, throttled at 5 | A parameter entry was too large for any container and was dropped
+`DpComplete` | activity high | The snapshot finished: range, records, containers, dropped entries and container priority
+`DpTruncated` | activity high | The snapshot was cut short by an allocation failure: range, first ID not captured, records, containers, dropped entries and container priority
+`EventThrottleCleared` | activity high | Event throttling was cleared by command
+
+### 5.3 Telemetry and Parameters
+
+This component has no telemetry channels and no parameters.
+
+### 5.4 Data Products
+
+See §3.1.2.
 
 ## 6. Unit Testing
 

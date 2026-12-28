@@ -5,6 +5,7 @@
 
 - [F Prime PrmDb SDD](https://github.com/nasa/fprime/blob/devel/Svc/PrmDb/docs/sdd.md)
 - [Fw::Prm SDD](https://github.com/nasa/fprime/blob/devel/Fw/Prm/docs/sdd.md)
+- [F Prime PrmDpWriter SDD](https://github.com/nasa/fprime/blob/devel/Svc/PrmDpWriter/docs/sdd.md)
 - [FPP User Guide — Parameters](https://nasa.github.io/fpp/fpp-users-guide.html#Defining-Components_Parameters)
 
 ## Overview
@@ -32,6 +33,10 @@ Parameters can be updated during operation via ground command. The command speci
 2. The component is notified of the update and can act on the new value immediately.
 
 A separate save command writes all current parameter values back to the file system, persisting them for the next startup.
+
+### Parameter Data Products
+
+A ground command can request a snapshot of the stored parameter values as data products. The `Svc::PrmDpWriter` component reads the values through the same `getPrm` interface components use, one ID at a time over a requested ID range, and packs the valid ones into data product containers for downlink. It holds no parameter storage of its own, and a deployment that does not include it pays nothing for the capability. See the PrmDpWriter SDD for the range limit and the health-ping caution that apply to wide ranges.
 
 ### Off Nominal
 
