@@ -51,6 +51,11 @@ TEST(Nominal, Ping) {
     tester.testPing();
 }
 
+TEST(OffNominal, CommandsDroppedWhenQueueFull) {
+    Svc::PrmDpWriterTester tester;
+    tester.testCommandsDroppedWhenQueueFull();
+}
+
 TEST(OffNominal, InvalidRange) {
     REQUIREMENT("PRMDPWRITER-005");
     Svc::PrmDpWriterTester tester;

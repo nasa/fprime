@@ -147,14 +147,16 @@ is tagged with the request's `dpPriority`, or with `EntryContainer`'s default pr
 
 An entry whose record cannot fit in any container at the configured size is dropped from the
 snapshot with a throttled `RecordTooLarge` warning; the rest of the snapshot proceeds
-normally. The total number of entries dropped this way is always reported in `DpComplete`'s
-`numDropped` argument, even once the `RecordTooLarge` warning has been throttled.
+normally. The total number of entries dropped this way is reported in the `numDropped` argument of
+`DpComplete` (or of `DpTruncated`, if the snapshot is truncated), even once the
+`RecordTooLarge` warning has been throttled.
 
 > [!WARNING]
 > The `RecordTooLarge` throttle counts over the component's **whole lifetime**, not per command.
 > Once its limit is reached the warning goes silent for every later `REQUEST_DP` as well, leaving
-> `DpComplete`'s `numDropped` as the only signal that entries were dropped. Send
-> `CLEAR_EVENT_THROTTLE` to make the warning report again.
+> the `numDropped` argument of `DpComplete` (or `DpTruncated`) as the only signal that entries
+> were dropped. Send `CLEAR_EVENT_THROTTLE` to make the warning report again; it emits
+> `EventThrottleCleared`.
 
 If a container allocation fails, the snapshot is truncated at that point — any
 already-sent containers remain valid — a `BufferFailed` warning is emitted, and the command

@@ -54,12 +54,14 @@ module Svc {
             endId: FwPrmIdType @< The last parameter ID in the requested range (inclusive)
             dpPriority: FwDpPriorityType @< The priority of every container generated; 0 selects the default
           ) \
-          opcode 0x00
+          opcode 0x00 \
+          drop
 
         @ Clears the throttling of every throttled event, so that throttled conditions
         @ are reported again
         async command CLEAR_EVENT_THROTTLE \
-          opcode 0x01
+          opcode 0x01 \
+          drop
 
         # ----------------------------------------------------------------------
         # Events
@@ -163,7 +165,13 @@ module Svc {
                          ) \
             severity activity high \
             id 7 \
-            format "Parameter DP snapshot truncated at ID 0x{x} of range [0x{x}, 0x{x}]: {} records in {} containers sent, {} dropped"
+            format "Parameter DP snapshot of range [0x{x}, 0x{x}] truncated at ID 0x{x}: {} records in {} containers sent, {} dropped"
+
+        @ Event throttling was cleared by command
+        event EventThrottleCleared() \
+            severity activity high \
+            id 8 \
+            format "Event throttling cleared"
 
     }
 }

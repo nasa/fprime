@@ -241,6 +241,7 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
 
 void PrmDpWriter ::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->log_WARNING_LO_RecordTooLarge_ThrottleClear();
+    this->log_ACTIVITY_HI_EventThrottleCleared();
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 

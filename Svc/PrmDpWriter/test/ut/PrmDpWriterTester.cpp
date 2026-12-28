@@ -681,7 +681,8 @@ void PrmDpWriterTester ::testClearEventThrottle() {
     this->dispatchOne();
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, 52, Fw::CmdResponse::OK);
-    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_EventThrottleCleared_SIZE(1);
 
     this->clearHistory();
     this->sendCmd_REQUEST_DP(0, 53, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
@@ -749,6 +750,27 @@ void PrmDpWriterTester ::testCommandedPriority() {
     ASSERT_EQ(this->m_numSentPriorities, static_cast<FwSizeType>(3));
     for (FwSizeType i = 0; i < 3; i++) {
         ASSERT_EQ(this->m_sentPriorities[i], commandedPriority);
+    }
+}
+
+void PrmDpWriterTester ::testCommandsDroppedWhenQueueFull() {
+    // Fill the queue with commands, then send one more of each kind. Both commands carry the
+    // drop attribute, so the overflowing commands are discarded rather than asserting.
+    constexpr FwSizeType depth = PrmDpWriterTester::TEST_INSTANCE_QUEUE_DEPTH;
+    for (FwSizeType i = 0; i < depth; i++) {
+        this->sendCmd_CLEAR_EVENT_THROTTLE(0, static_cast<U32>(i));
+    }
+    this->sendCmd_CLEAR_EVENT_THROTTLE(0, 100);
+    this->sendCmd_REQUEST_DP(0, 101, 0, 0, PrmDpWriter::USE_DEFAULT_PRIORITY);
+
+    // Only the commands that fit in the queue are handled (doDispatch blocks on an empty queue,
+    // so the dispatch count is exactly the queue depth and the response count confirms it)
+    for (FwSizeType i = 0; i < depth; i++) {
+        this->dispatchOne();
+    }
+    ASSERT_CMD_RESPONSE_SIZE(static_cast<U32>(depth));
+    for (FwSizeType i = 0; i < depth; i++) {
+        ASSERT_CMD_RESPONSE(static_cast<U32>(i), PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, static_cast<U32>(i), Fw::CmdResponse::OK);
     }
 }
 
