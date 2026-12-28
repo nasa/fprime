@@ -218,9 +218,8 @@ void PrmDpWriter ::processSlice() {
         FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
 
         if (!request.haveContainer) {
-            request.haveContainer = this->allocateDpContainer(request.container,
-                                                              PrmDpWriter_BufferFailStage::FIRST_CONTAINER,
-                                                              request.priority);
+            request.haveContainer = this->allocateDpContainer(
+                request.container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER, request.priority);
             if (!request.haveContainer) {
                 // This entry was read but never sent, so it is the first ID not captured
                 request.truncated = true;
@@ -230,8 +229,7 @@ void PrmDpWriter ::processSlice() {
             request.numContainers++;
         }
 
-        Fw::SerializeStatus recStat =
-            request.container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
+        Fw::SerializeStatus recStat = request.container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
         if (recStat == Fw::FW_SERIALIZE_NO_ROOM_LEFT) {
             // Current container is full: send it and start a fresh one for this entry.
             // dpSend invalidates the buffer, and the assignment below overwrites haveContainer
