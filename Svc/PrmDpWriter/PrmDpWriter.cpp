@@ -132,7 +132,8 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
     // responds EXECUTION_ERROR since the requested range was not fully captured.
     DpContainer container;
     // The one record of whether `container` holds a valid, unsent buffer. It is set only from
-    // allocateDpContainer()'s result and cleared whenever the container is sent.
+    // allocateDpContainer()'s result. Sending the container does not clear it: after the
+    // mid-loop dpSend it is stale until the next allocation's result overwrites it.
     bool haveContainer = false;
     bool anyInRange = false;
     bool bufferFailed = false;
