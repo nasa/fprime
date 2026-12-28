@@ -357,6 +357,10 @@ void PrmDpWriterTester ::testMaxWidthRange() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 32, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    // The first dispatch probes one slice of the configured size, then yields to the queue
+    this->dispatchOne();
+    ASSERT_TRUE(this->component.m_request.active);
+    ASSERT_from_getPrm_SIZE(static_cast<U32>(PrmDpWriterCfg::IDS_PER_SLICE));
     this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
