@@ -124,6 +124,21 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! Verify that a nonzero priority argument overrides the default on every container
     void testCommandedPriority();
 
+    //! Verify that a snapshot covering exactly one slice, one slice and one ID, and several
+    //! slices each probes every ID once, in order, and finishes with one completion event
+    void testSliceBoundaries();
+
+    //! Verify that a health ping queued during a snapshot is answered before the snapshot
+    //! finishes, rather than after every ID has been probed
+    void testPingServicedBetweenSlices();
+
+    //! Verify that a second REQUEST_DP during a snapshot is refused with BUSY and does not
+    //! disturb the snapshot in progress
+    void testRequestBusyDuringSnapshot();
+
+    //! Verify that a snapshot whose continuation cannot be queued finishes as truncated
+    void testContinuationFailure();
+
     //! Test that the ping port echoes its key
     void testPing();
 
@@ -162,6 +177,9 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
     //! \param cmdSeq the command sequence number to use
     //! \param reason the NotConfigured reason expected
     void checkNotConfigured(U32 cmdSeq, PrmDpWriter_NotConfiguredReason reason);
+
+    //! Dispatch a queued REQUEST_DP and every continuation it posts, until the snapshot finishes
+    void dispatchRequest();
 
     //! Dispatch one queued message and assert that the dispatch succeeded
     void dispatchOne();
@@ -239,6 +257,10 @@ class PrmDpWriterTester final : public PrmDpWriterGTestBase {
 
     //! Records decoded from sent containers, in the order they were sent
     DecodedRecord m_decodedRecords[MAX_STORE_ENTRIES];
+
+    //! Set by a test to have the next getPrm call fill the component's queue, standing in for
+    //! other traffic that arrives while a slice is running. Cleared once it has done so.
+    bool m_fillQueueOnGetPrm = false;
 
     //! Number of valid entries in m_decodedRecords
     FwSizeType m_numDecodedRecords = 0;

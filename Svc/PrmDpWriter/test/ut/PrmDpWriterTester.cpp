@@ -100,6 +100,17 @@ FwSizeType PrmDpWriterTester ::configureForOneRecordPerContainer(const Fw::Param
     return bufferSize;
 }
 
+void PrmDpWriterTester ::dispatchRequest() {
+    // The request message, then one continuation per further slice. Bounded by the widest request
+    // so that a handler that never finishes fails the test instead of hanging it.
+    this->dispatchOne();
+    for (FwSizeType slice = 0; this->component.m_request.active && slice <= PrmDpWriterCfg::MAX_IDS_PER_REQUEST;
+         slice++) {
+        this->dispatchOne();
+    }
+    ASSERT_FALSE(this->component.m_request.active);
+}
+
 void PrmDpWriterTester ::dispatchOne() {
     const Fw::QueuedComponentBase::MsgDispatchStatus dispatchStatus = this->component.doDispatch();
     ASSERT_EQ(dispatchStatus, Fw::QueuedComponentBase::MSG_DISPATCH_OK);
@@ -111,6 +122,13 @@ void PrmDpWriterTester ::dispatchOne() {
 
 Fw::ParamValid PrmDpWriterTester ::from_getPrm_handler(FwIndexType portNum, FwPrmIdType id, Fw::ParamBuffer& val) {
     this->pushFromPortEntry_getPrm(id, val);
+    if (this->m_fillQueueOnGetPrm) {
+        // pingIn is drop, so the invocations past the queue depth are discarded, not asserted
+        this->m_fillQueueOnGetPrm = false;
+        for (FwSizeType i = 0; i < PrmDpWriterTester::TEST_INSTANCE_QUEUE_DEPTH; i++) {
+            this->invoke_to_pingIn(0, static_cast<U32>(i));
+        }
+    }
     for (FwSizeType i = 0; i < this->m_numStoreEntries; i++) {
         if (this->m_store[i].id == id) {
             val = this->m_store[i].value;
@@ -202,7 +220,7 @@ void PrmDpWriterTester ::testRequestDp() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 20, idInRange1, idInRange2, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 20, Fw::CmdResponse::OK);
@@ -234,7 +252,7 @@ void PrmDpWriterTester ::testInvalidRange() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 21, 0x50, 0x10, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 21, Fw::CmdResponse::VALIDATION_ERROR);
@@ -255,7 +273,7 @@ void PrmDpWriterTester ::testRangeTooWide() {
     const FwPrmIdType endId = startId + static_cast<FwPrmIdType>(PrmDpWriterCfg::MAX_IDS_PER_REQUEST);
 
     this->sendCmd_REQUEST_DP(0, 31, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 31, Fw::CmdResponse::VALIDATION_ERROR);
@@ -279,7 +297,7 @@ void PrmDpWriterTester ::testWidestPossibleRange() {
     const FwPrmIdType endId = std::numeric_limits<FwPrmIdType>::max();
 
     this->sendCmd_REQUEST_DP(0, 71, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 71, Fw::CmdResponse::VALIDATION_ERROR);
@@ -308,7 +326,7 @@ void PrmDpWriterTester ::testRangeAtTypeMaximum() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 72, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 72, Fw::CmdResponse::OK);
@@ -339,7 +357,7 @@ void PrmDpWriterTester ::testMaxWidthRange() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 32, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 32, Fw::CmdResponse::OK);
@@ -362,7 +380,7 @@ void PrmDpWriterTester ::testEmptyRange() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 22, 0x0, 0x10, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 22, Fw::CmdResponse::OK);
@@ -387,7 +405,7 @@ void PrmDpWriterTester ::testBufferFailure() {
     this->m_dpGetShouldFail = true;
 
     this->sendCmd_REQUEST_DP(0, 23, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     // A buffer allocation failure truncates the snapshot and fails the command, with the
     // failure reported via a warning event; DpComplete is not emitted in this case
@@ -422,7 +440,7 @@ void PrmDpWriterTester ::testChunking() {
     this->configureForOneRecordPerContainer(PrmDpWriterTester::makeU32Prm(vals[0]));
 
     this->sendCmd_REQUEST_DP(0, 24, ids[0], ids[2], PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 24, Fw::CmdResponse::OK);
@@ -458,7 +476,7 @@ void PrmDpWriterTester ::testRecordTooLarge() {
     this->configureForOneRecordPerContainer(smallPrm);
 
     this->sendCmd_REQUEST_DP(0, 25, smallId, largeId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 25, Fw::CmdResponse::OK);
@@ -491,7 +509,7 @@ void PrmDpWriterTester ::testMidStreamBufferFailure() {
     // place of stoppedId would still pass.
     const FwPrmIdType endId = ids[1] + 4;
     this->sendCmd_REQUEST_DP(0, 26, ids[0], endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     // The mid-stream failure fails the command, even though the first container's record was
     // already sent before the failure occurred; DpComplete is not emitted in this case
@@ -523,7 +541,7 @@ void PrmDpWriterTester ::checkNotConfigured(U32 cmdSeq, PrmDpWriter_NotConfigure
     // range is acceptable, so the failure is not a range rejection, and nothing is probed or
     // allocated.
     this->sendCmd_REQUEST_DP(0, cmdSeq, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
@@ -570,7 +588,7 @@ void PrmDpWriterTester ::testNotConfiguredPrecedence() {
     // order, so the ordering is observable rather than incidental. Without this test any
     // permutation of the chain still passes the single-fault tests.
     this->sendCmd_REQUEST_DP(0, 70, 0x0, 0x20, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 70, Fw::CmdResponse::EXECUTION_ERROR);
@@ -597,7 +615,7 @@ void PrmDpWriterTester ::testRecordTooLargeThrottle() {
     this->m_dpBufferSize = bufferSize;
 
     this->sendCmd_REQUEST_DP(0, 33, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 33, Fw::CmdResponse::OK);
@@ -638,7 +656,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
 
     // First request: the throttle caps the warning at 5 of the 6 drops
     this->sendCmd_REQUEST_DP(0, 50, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
     ASSERT_EVENTS_RecordTooLarge_SIZE(5);
 
     // Second request with the throttle still exhausted: no warning at all, though numDropped
@@ -646,7 +664,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
     this->clearEvents();
     this->clearHistory();
     this->sendCmd_REQUEST_DP(0, 51, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 51, Fw::CmdResponse::OK);
     ASSERT_EVENTS_RecordTooLarge_SIZE(0);
     ASSERT_EVENTS_DpComplete_SIZE(1);
@@ -665,7 +683,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
 
     this->clearHistory();
     this->sendCmd_REQUEST_DP(0, 53, largeIds[0], largeIds[numLargeEntries - 1], PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 53, Fw::CmdResponse::OK);
     ASSERT_EVENTS_RecordTooLarge_SIZE(5);
     for (U32 i = 0; i < 5; i++) {
@@ -696,7 +714,7 @@ void PrmDpWriterTester ::testDefaultPriority() {
     this->m_dpBufferSize = sizeof(this->m_dpBuffer);
 
     this->sendCmd_REQUEST_DP(0, 60, id, id, PrmDpWriter::USE_DEFAULT_PRIORITY);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 60, Fw::CmdResponse::OK);
     ASSERT_PRODUCT_SEND_SIZE(1);
@@ -722,7 +740,7 @@ void PrmDpWriterTester ::testCommandedPriority() {
     ASSERT_NE(commandedPriority, static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer));
 
     this->sendCmd_REQUEST_DP(0, 61, ids[0], ids[2], commandedPriority);
-    this->dispatchOne();
+    this->dispatchRequest();
 
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 61, Fw::CmdResponse::OK);
     // The completion event reports the commanded priority, not the default
@@ -762,6 +780,159 @@ void PrmDpWriterTester ::testCommandsRejectedWhenQueueFull() {
         ASSERT_CMD_RESPONSE(static_cast<U32>(i) + 2, PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, static_cast<U32>(i),
                             Fw::CmdResponse::OK);
     }
+}
+
+void PrmDpWriterTester ::testSliceBoundaries() {
+    // A slice of 4 IDs, with a stored value at the first and last ID of every range, so that an
+    // ID skipped or probed twice at a slice edge shows up as a missing or repeated record
+    this->component.m_idsPerSlice = 4;
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    const FwPrmIdType startId = 0x10;
+    // One slice exactly, one ID more than a slice, and two and a half slices
+    const FwPrmIdType widths[3] = {4, 5, 10};
+    U32 cmdSeq = 80;
+    for (const FwPrmIdType width : widths) {
+        this->clearEvents();
+        this->clearHistory();
+        this->m_numStoreEntries = 0;
+        this->m_numDecodedRecords = 0;
+        const FwPrmIdType endId = startId + width - 1;
+        this->addPrm(startId, PrmDpWriterTester::makeU32Prm(1));
+        this->addPrm(endId, PrmDpWriterTester::makeU32Prm(2));
+
+        this->sendCmd_REQUEST_DP(0, cmdSeq, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+        this->dispatchRequest();
+
+        // Exactly one response, deferred to the last slice, and one completion event
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, cmdSeq, Fw::CmdResponse::OK);
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_DpComplete_SIZE(1);
+        ASSERT_EVENTS_DpComplete(0, startId, endId, 2, 1, 0, DEFAULT_PRIORITY);
+        // Every ID probed exactly once and in order, whatever the slice edges
+        this->assertProbedRange(startId, endId);
+        ASSERT_EQ(this->m_numDecodedRecords, static_cast<FwSizeType>(2));
+        EXPECT_EQ(this->m_decodedRecords[0].id, startId);
+        EXPECT_EQ(this->m_decodedRecords[1].id, endId);
+        cmdSeq++;
+    }
+}
+
+void PrmDpWriterTester ::testPingServicedBetweenSlices() {
+    // Eight slices of 4 IDs. The ping is queued while the snapshot is between slices, behind the
+    // continuation that is already waiting in the queue, so it must be answered after the next
+    // slice and long before the last one.
+    this->component.m_idsPerSlice = 4;
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    const FwPrmIdType startId = 0x10;
+    const FwPrmIdType endId = startId + 31;
+    this->addPrm(endId, PrmDpWriterTester::makeU32Prm(7));
+
+    this->sendCmd_REQUEST_DP(0, 90, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();  // the command: first slice only
+    ASSERT_TRUE(this->component.m_request.active);
+    ASSERT_from_getPrm_SIZE(4);
+    ASSERT_CMD_RESPONSE_SIZE(0);
+
+    const U32 key = 0xBEEF;
+    this->invoke_to_pingIn(0, key);
+
+    this->dispatchOne();  // the continuation: second slice
+    ASSERT_from_getPrm_SIZE(8);
+    ASSERT_from_pingOut_SIZE(0);
+    this->dispatchOne();  // the ping
+    ASSERT_from_pingOut_SIZE(1);
+    ASSERT_from_pingOut(0, key);
+
+    // The snapshot is still unfinished when the ping is answered, and then completes
+    ASSERT_TRUE(this->component.m_request.active);
+    ASSERT_CMD_RESPONSE_SIZE(0);
+    this->dispatchRequest();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 90, Fw::CmdResponse::OK);
+    this->assertProbedRange(startId, endId);
+}
+
+void PrmDpWriterTester ::testRequestBusyDuringSnapshot() {
+    this->component.m_idsPerSlice = 4;
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    const FwPrmIdType startId = 0x10;
+    const FwPrmIdType endId = startId + 11;
+    this->addPrm(startId, PrmDpWriterTester::makeU32Prm(5));
+
+    this->sendCmd_REQUEST_DP(0, 91, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();
+    ASSERT_TRUE(this->component.m_request.active);
+
+    // A second request, with a different range, arrives between slices
+    this->sendCmd_REQUEST_DP(0, 92, 0x500, 0x501, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();  // the continuation of the first request
+    this->dispatchOne();  // the second request
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 92, Fw::CmdResponse::BUSY);
+    ASSERT_TRUE(this->component.m_request.active);
+
+    // The first request is undisturbed: it completes over its own range, and the busy request
+    // probed nothing
+    this->dispatchRequest();
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    ASSERT_CMD_RESPONSE(1, PrmDpWriter::OPCODE_REQUEST_DP, 91, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_DpComplete_SIZE(1);
+    ASSERT_EVENTS_DpComplete(0, startId, endId, 1, 1, 0, DEFAULT_PRIORITY);
+    this->assertProbedRange(startId, endId);
+
+    // Once finished, the component accepts a new request
+    this->sendCmd_REQUEST_DP(0, 93, startId, startId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchRequest();
+    ASSERT_CMD_RESPONSE_SIZE(3);
+    ASSERT_CMD_RESPONSE(2, PrmDpWriter::OPCODE_REQUEST_DP, 93, Fw::CmdResponse::OK);
+}
+
+void PrmDpWriterTester ::testContinuationFailure() {
+    // The first slice finds a value, so a container is open and one record is in it when the
+    // continuation fails to queue
+    this->component.m_idsPerSlice = 4;
+    this->component.configureDp(sizeof(this->m_dpBuffer));
+    this->m_dpBufferSize = sizeof(this->m_dpBuffer);
+
+    const FwPrmIdType startId = 0x10;
+    const FwPrmIdType endId = startId + 11;
+    this->addPrm(startId, PrmDpWriterTester::makeU32Prm(5));
+
+    // Other traffic fills the queue while the first slice runs, so the continuation that slice
+    // posts has no room. (The request was dequeued before its handler ran, so without this
+    // there is always a free slot for the continuation.)
+    this->m_fillQueueOnGetPrm = true;
+    this->sendCmd_REQUEST_DP(0, 94, startId, endId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchOne();  // the request: first slice, then the continuation is refused
+
+    ASSERT_FALSE(this->component.m_request.active);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 94, Fw::CmdResponse::EXECUTION_ERROR);
+    // Where it stopped is the first ID of the second slice, and what was captured is accounted
+    // for: the record found in the first slice reached the ground
+    ASSERT_EVENTS_ContinuationFailed_SIZE(1);
+    ASSERT_EVENTS_ContinuationFailed(0, startId + 4);
+    ASSERT_EVENTS_DpTruncated_SIZE(1);
+    ASSERT_EVENTS_DpTruncated(0, startId, endId, startId + 4, 1, 1, 0, DEFAULT_PRIORITY);
+    ASSERT_EVENTS_DpComplete_SIZE(0);
+    ASSERT_PRODUCT_SEND_SIZE(1);
+    this->assertProbedRange(startId, startId + 3);
+
+    // The component is usable again afterwards, once the queued pings are drained
+    for (FwSizeType i = 0; i < PrmDpWriterTester::TEST_INSTANCE_QUEUE_DEPTH; i++) {
+        this->dispatchOne();
+    }
+    this->clearHistory();
+    this->sendCmd_REQUEST_DP(0, 95, startId, startId, PrmDpWriter::USE_DEFAULT_PRIORITY);
+    this->dispatchRequest();
+    ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 95, Fw::CmdResponse::OK);
 }
 
 void PrmDpWriterTester ::testPing() {

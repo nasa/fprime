@@ -90,6 +90,11 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     //!  EntryContainer default priority from the model when priority is
     //!  USE_DEFAULT_PRIORITY.
     //!
+    //!  The range is probed in slices of at most PrmDpWriterCfg::IDS_PER_SLICE IDs, returning
+    //!  to the message queue between slices so that a health ping is not held up for the
+    //!  whole request. The command is answered when the last slice finishes. A request that
+    //!  arrives while a snapshot is in progress is refused with a BUSY response.
+    //!
     //!  The command is rejected before any parameter is queried, with a VALIDATION_ERROR
     //!  response, when the range is inverted (startId > endId, reported as InvalidRange) or
     //!  spans more than PrmDpWriterCfg::MAX_IDS_PER_REQUEST IDs (reported as RangeTooWide).
@@ -133,9 +138,50 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
                                               U32 cmdSeq            //!< The command sequence number
                                               ) override;
 
+    //! Continue a snapshot with its next slice of IDs
+    void continueDp_internalInterfaceHandler() override;
+
+    //! The queue had no room for a continuation: finish the snapshot as truncated
+    void continueDp_overflowHook() override;
+
     // ----------------------------------------------------------------------
     // Helpers
     // ----------------------------------------------------------------------
+
+    //! The state of the snapshot in progress. A snapshot is processed in slices of at most
+    //! m_idsPerSlice IDs, returning to the message queue between slices, so this state outlives
+    //! any one handler call. It is meaningful only while active is true.
+    struct DpRequest {
+        bool active = false;            //!< A snapshot is in progress
+        FwOpcodeType opCode = 0;        //!< Opcode of the REQUEST_DP command, for the deferred response
+        U32 cmdSeq = 0;                 //!< Sequence number of the REQUEST_DP command
+        FwPrmIdType startId = 0;        //!< First ID of the requested range
+        FwPrmIdType endId = 0;          //!< Last ID of the requested range
+        FwDpPriorityType priority = 0;  //!< Commanded priority, or USE_DEFAULT_PRIORITY
+        U64 numIds = 0;                 //!< Number of IDs in the range
+        U64 nextOffset = 0;             //!< Offset from startId of the next ID to probe
+        DpContainer container;          //!< The container being filled, valid iff haveContainer
+        bool haveContainer = false;     //!< container holds a valid, unsent buffer
+        bool anyInRange = false;        //!< The database reported at least one valid value
+        bool truncated = false;         //!< The snapshot was cut short; stoppedId says where
+        FwPrmIdType stoppedId = 0;      //!< First ID of the range not captured, when truncated
+        U32 numRecords = 0;             //!< Records sent
+        U32 numContainers = 0;          //!< Containers sent
+        U32 numDropped = 0;             //!< Entries dropped for being too large for any container
+    };
+
+    //! \brief Probe the next slice of the snapshot in progress
+    //!
+    //!  Probes at most m_idsPerSlice IDs. If IDs remain it posts continueDp to the component's
+    //!  own queue and returns, so other messages are serviced in between; otherwise it finishes
+    //!  the request.
+    void processSlice();
+
+    //! \brief Send the open container, report the outcome and answer the command
+    //!
+    //!  Emits exactly one of DpComplete, DpTruncated or NoEntriesInRange, responds to the
+    //!  REQUEST_DP command, and marks the request no longer active.
+    void finishRequest();
 
     //! \brief Allocate a data product container for a snapshot
     //!
@@ -160,6 +206,13 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     // Maximum data product payload size per container, derived from configureDp()'s bufferSize.
     // Zero (the default) means data product generation has not been configured.
     FwSizeType m_dpMaxDataSize = 0;  //!< Maximum DP payload size per container; 0 = not configured
+
+    //! The snapshot in progress, if any
+    DpRequest m_request;
+
+    //! Most IDs probed before returning to the message queue. Set from PrmDpWriterCfg::IDS_PER_SLICE;
+    //! a member rather than the constant itself so that unit tests can shorten it.
+    FwSizeType m_idsPerSlice;
 };
 
 }  // namespace Svc

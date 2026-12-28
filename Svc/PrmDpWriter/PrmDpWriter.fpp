@@ -10,6 +10,11 @@ module Svc {
         @ Port to get parameter values from a parameter database (e.g. Svc.PrmDb)
         output port getPrm: Fw.PrmGet
 
+        @ Internal port by which REQUEST_DP continues a snapshot in its next slice. The
+        @ component posts it to its own queue between slices, so that other messages, such as
+        @ a health ping, are serviced in between.
+        internal port continueDp() hook
+
         @ Ping input port
         async input port pingIn: Svc.Ping drop
 
@@ -168,6 +173,15 @@ module Svc {
             severity activity high \
             id 7 \
             format "Parameter DP snapshot of range [0x{x}, 0x{x}] truncated at ID 0x{x}: {} records in {} containers sent, {} dropped, priority {}"
+
+        @ A parameter DP snapshot was abandoned between slices because the component's queue
+        @ had no room for its continuation. The snapshot is reported as truncated.
+        event ContinuationFailed(
+                                    stoppedId: FwPrmIdType @< The first ID of the range not captured
+                                ) \
+            severity warning high \
+            id 9 \
+            format "Parameter DP snapshot abandoned at ID 0x{x}: component queue full"
 
         @ Event throttling was cleared by command
         event EventThrottleCleared() \

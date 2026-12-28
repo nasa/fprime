@@ -25,7 +25,10 @@ using EntryRecordBuffer = Fw::LinearBufferTemplate<FW_PARAM_BUFFER_MAX_SIZE + si
 // Component construction and destruction
 // ----------------------------------------------------------------------
 
-PrmDpWriter ::PrmDpWriter(const char* const compName) : PrmDpWriterComponentBase(compName) {}
+PrmDpWriter ::PrmDpWriter(const char* const compName)
+    : PrmDpWriterComponentBase(compName), m_idsPerSlice(PrmDpWriterCfg::IDS_PER_SLICE) {
+    static_assert(PrmDpWriterCfg::IDS_PER_SLICE > 0, "PrmDpWriterCfg::IDS_PER_SLICE must allow at least one ID");
+}
 
 PrmDpWriter ::~PrmDpWriter() {}
 
@@ -77,6 +80,13 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
                                          FwPrmIdType startId,
                                          FwPrmIdType endId,
                                          FwDpPriorityType priority) {
+    // One snapshot at a time: the request state lives in the component between slices, and a
+    // second request dequeued between two slices must not disturb it
+    if (this->m_request.active) {
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::BUSY);
+        return;
+    }
+
     if (startId > endId) {
         this->log_WARNING_LO_InvalidRange(startId, endId);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
@@ -85,8 +95,8 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
 
     // This component cannot enumerate the parameter database: it queries getPrm once per ID
     // across the whole requested range, so the work a request does is set by the width of the
-    // range and not by the number of entries that exist. Cap that width so that a single
-    // command cannot occupy this component's thread for an unbounded time.
+    // range and not by the number of entries that exist. Cap that width so that the work of a
+    // single command is bounded.
     //
     // The span is computed instead of the ID count so that nothing can wrap: endId >= startId
     // was just checked, so the subtraction is well defined, and a count of span + 1 IDs
@@ -125,31 +135,64 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         return;
     }
 
+    // Start the request. The command's response is deferred until the last slice finishes, so
+    // the opcode and sequence number are kept with the rest of the state.
+    DpRequest& request = this->m_request;
+    request = DpRequest();
+    request.active = true;
+    request.opCode = opCode;
+    request.cmdSeq = cmdSeq;
+    request.startId = startId;
+    request.endId = endId;
+    request.priority = priority;
+    request.stoppedId = startId;
+    request.numIds = static_cast<U64>(span) + 1;
+
+    this->processSlice();
+}
+
+void PrmDpWriter ::continueDp_internalInterfaceHandler() {
+    FW_ASSERT(this->m_request.active);
+    this->processSlice();
+}
+
+void PrmDpWriter ::continueDp_overflowHook() {
+    // The queue had no room for the continuation, so the snapshot cannot proceed. Finish it
+    // as truncated rather than leave it holding a container with no way to resume. The first
+    // ID not captured is the next one to probe: nextOffset < numIds, because a continuation
+    // is only posted when IDs remain.
+    DpRequest& request = this->m_request;
+    FW_ASSERT(request.active);
+    FW_ASSERT(request.nextOffset < request.numIds, static_cast<FwAssertArgType>(request.nextOffset));
+    request.truncated = true;
+    request.stoppedId = request.startId + static_cast<FwPrmIdType>(request.nextOffset);
+    this->log_WARNING_HI_ContinuationFailed(request.stoppedId);
+    this->finishRequest();
+}
+
+void PrmDpWriter ::processSlice() {
+    DpRequest& request = this->m_request;
+    FW_ASSERT(request.active);
+
     // Chunk the available entries across as many containers as needed, each requested at the
     // fixed size configured via configureDp(). An entry too large to fit in any container at
     // that size is dropped with a throttled warning. A container allocation failure truncates
     // the snapshot (with a warning); any containers already sent remain valid, but the command
     // responds EXECUTION_ERROR since the requested range was not fully captured.
-    DpContainer container;
-    // The one record of whether `container` holds a valid, unsent buffer. It is set only from
-    // allocateDpContainer()'s result. Sending the container does not clear it: after the
-    // mid-loop dpSend it is stale until the next allocation's result overwrites it.
-    bool haveContainer = false;
-    bool anyInRange = false;
-    bool bufferFailed = false;
-    FwPrmIdType stoppedId = startId;
-    U32 numRecords = 0;
-    U32 numContainers = 0;
-    U32 numDropped = 0;
+    //
+    // At most m_idsPerSlice IDs are probed per call, so the thread returns to its message queue
+    // at least that often. The loop counts passes rather than comparing an ID against endId,
+    // since incrementing an ID equal to the maximum FwPrmIdType value would wrap and never
+    // exceed it.
     EntryRecordBuffer buff;
     Fw::ParamBuffer value;
+    const U64 remaining = request.numIds - request.nextOffset;
+    const U64 count = (remaining < static_cast<U64>(this->m_idsPerSlice)) ? remaining : this->m_idsPerSlice;
 
-    // Terminates after exactly span + 1 passes, which the cap above bounds by
-    // PrmDpWriterCfg::MAX_IDS_PER_REQUEST. The loop counts passes rather than comparing an ID
-    // against endId, since incrementing an ID equal to the maximum FwPrmIdType value would
-    // wrap and never exceed it.
-    for (FwPrmIdType offset = 0; offset <= span; offset++) {
-        const FwPrmIdType id = startId + offset;
+    for (U64 pass = 0; pass < count; pass++) {
+        // startId + nextOffset <= endId, so this cannot wrap
+        const FwPrmIdType id = request.startId + static_cast<FwPrmIdType>(request.nextOffset);
+        request.nextOffset++;
 
         // The parameter database leaves val untouched when it does not hold the ID, so reset
         // the buffer before every query rather than relying on the prior pass's contents
@@ -158,13 +201,13 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         if (valid != Fw::ParamValid::VALID) {
             continue;
         }
-        anyInRange = true;
+        request.anyInRange = true;
 
         const FwSizeType recordDataSize = sizeof(FwPrmIdType) + value.getSize();
         const FwSizeType requiredSize = SIZE_OF_EntryRecord_RECORD(recordDataSize);
         if (requiredSize > this->m_dpMaxDataSize) {
             this->log_WARNING_LO_RecordTooLarge(id);
-            numDropped++;
+            request.numDropped++;
             continue;
         }
 
@@ -174,77 +217,104 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         serStat = buff.serializeFrom(value.getBuffAddr(), value.getSize(), Fw::Serialization::OMIT_LENGTH);
         FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
 
-        if (!haveContainer) {
-            haveContainer =
-                this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER, priority);
-            if (!haveContainer) {
+        if (!request.haveContainer) {
+            request.haveContainer = this->allocateDpContainer(request.container,
+                                                              PrmDpWriter_BufferFailStage::FIRST_CONTAINER,
+                                                              request.priority);
+            if (!request.haveContainer) {
                 // This entry was read but never sent, so it is the first ID not captured
-                bufferFailed = true;
-                stoppedId = id;
+                request.truncated = true;
+                request.stoppedId = id;
                 break;
             }
-            numContainers++;
+            request.numContainers++;
         }
 
-        Fw::SerializeStatus recStat = container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
+        Fw::SerializeStatus recStat =
+            request.container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
         if (recStat == Fw::FW_SERIALIZE_NO_ROOM_LEFT) {
             // Current container is full: send it and start a fresh one for this entry.
             // dpSend invalidates the buffer, and the assignment below overwrites haveContainer
             // with the new allocation's result: if that allocation fails, the container just
-            // sent cannot be sent a second time by the trailing dpSend.
-            this->dpSend(container);
+            // sent cannot be sent a second time by the final dpSend.
+            this->dpSend(request.container);
 
-            haveContainer = this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::NEXT_CONTAINER, priority);
-            if (!haveContainer) {
+            request.haveContainer = this->allocateDpContainer(
+                request.container, PrmDpWriter_BufferFailStage::NEXT_CONTAINER, request.priority);
+            if (!request.haveContainer) {
                 // The prior container was already sent, but this entry did not make it into
                 // one, so it is the first ID not captured
-                bufferFailed = true;
-                stoppedId = id;
+                request.truncated = true;
+                request.stoppedId = id;
                 break;
             }
-            numContainers++;
+            request.numContainers++;
 
             // A fresh container has a full m_dpMaxDataSize of room, and requiredSize was
             // already checked against m_dpMaxDataSize above, so this must succeed.
-            recStat = container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
+            recStat = request.container.serializeRecord_EntryRecord(buff.getBuffAddr(), buff.getSize());
             FW_ASSERT(Fw::FW_SERIALIZE_OK == recStat, static_cast<FwAssertArgType>(recStat));
         } else {
             FW_ASSERT(Fw::FW_SERIALIZE_OK == recStat, static_cast<FwAssertArgType>(recStat));
         }
 
-        numRecords++;
+        request.numRecords++;
     }
 
-    if (haveContainer) {
+    if (request.truncated || request.nextOffset >= request.numIds) {
+        this->finishRequest();
+        return;
+    }
+
+    // IDs remain: yield to the message queue and pick up in the next slice. Nothing may touch
+    // the request after this call, because a full queue runs continueDp_overflowHook from
+    // inside it, and that finishes the request.
+    this->continueDp_internalInterfaceInvoke();
+}
+
+void PrmDpWriter ::finishRequest() {
+    DpRequest& request = this->m_request;
+    FW_ASSERT(request.active);
+
+    if (request.haveContainer) {
         // haveContainer must never outlive the container's buffer: dpSend invalidates the
         // buffer, so a stale flag here would mean sending an already-sent container. Assert
         // it in this file rather than letting DpContainer::serializeHeader catch it, where
         // the failure points at framework code instead of at the bookkeeping that broke.
-        FW_ASSERT(container.getBuffer().isValid());
-        this->dpSend(container);
+        FW_ASSERT(request.container.getBuffer().isValid());
+        this->dpSend(request.container);
+        request.haveContainer = false;
     }
 
     // The priority every container of this request carried: the commanded one, or the model's
     // default when the command selected the default
     const FwDpPriorityType appliedPriority =
-        (priority != PrmDpWriter::USE_DEFAULT_PRIORITY)
-            ? priority
+        (request.priority != PrmDpWriter::USE_DEFAULT_PRIORITY)
+            ? request.priority
             : static_cast<FwDpPriorityType>(PrmDpWriter::ContainerPriority::EntryContainer);
 
-    // The three outcomes are mutually exclusive. Truncation is tested first because it implies
-    // anyInRange: reaching an allocation at all requires a VALID lookup, so a truncated
-    // snapshot can never also be an empty range. BufferFailed already reported the cause of
-    // the failure as a warning; DpTruncated is the accounting record of what did reach the
-    // ground, so it is an activity event rather than a second warning on one condition.
-    if (bufferFailed) {
-        this->log_ACTIVITY_HI_DpTruncated(startId, endId, stoppedId, numRecords, numContainers, numDropped,
-                                          appliedPriority);
-    } else if (!anyInRange) {
-        this->log_ACTIVITY_LO_NoEntriesInRange(startId, endId);
+    // The three outcomes are mutually exclusive. Truncation is tested first: a snapshot cut
+    // short before any value was found is still a truncated snapshot, not an empty range. The
+    // warning that reported the cause (BufferFailed or ContinuationFailed) is already out;
+    // DpTruncated is the accounting record of what did reach the ground, so it is an activity
+    // event rather than a second warning on one condition.
+    if (request.truncated) {
+        this->log_ACTIVITY_HI_DpTruncated(request.startId, request.endId, request.stoppedId, request.numRecords,
+                                          request.numContainers, request.numDropped, appliedPriority);
+    } else if (!request.anyInRange) {
+        this->log_ACTIVITY_LO_NoEntriesInRange(request.startId, request.endId);
     } else {
-        this->log_ACTIVITY_HI_DpComplete(startId, endId, numRecords, numContainers, numDropped, appliedPriority);
+        this->log_ACTIVITY_HI_DpComplete(request.startId, request.endId, request.numRecords, request.numContainers,
+                                         request.numDropped, appliedPriority);
     }
-    this->cmdResponse_out(opCode, cmdSeq, bufferFailed ? Fw::CmdResponse::EXECUTION_ERROR : Fw::CmdResponse::OK);
+
+    // Free the component for the next request before answering, so that a command the response
+    // triggers elsewhere cannot find it still busy
+    const FwOpcodeType opCode = request.opCode;
+    const U32 cmdSeq = request.cmdSeq;
+    const bool truncated = request.truncated;
+    request.active = false;
+    this->cmdResponse_out(opCode, cmdSeq, truncated ? Fw::CmdResponse::EXECUTION_ERROR : Fw::CmdResponse::OK);
 }
 
 void PrmDpWriter ::REQUEST_DP_cmdOverflowHook(FwOpcodeType opCode, U32 cmdSeq) {

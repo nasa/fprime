@@ -29,6 +29,9 @@ PRMDPWRITER-009 | The `Svc::PrmDpWriter` component shall provide a command to cl
 PRMDPWRITER-010 | The `Svc::PrmDpWriter` component shall apply the commanded data product priority to every container a request generates, using the container's default priority when the commanded value is zero | Unit Test
 PRMDPWRITER-011 | The `Svc::PrmDpWriter` component shall report, for a snapshot truncated by a container allocation failure, how many records and containers reached the ground and the first ID of the range it did not capture | Unit Test
 PRMDPWRITER-012 | The `Svc::PrmDpWriter` component shall respond to a health ping by returning the received key on its `pingOut` port | Unit Test
+PRMDPWRITER-013 | The `Svc::PrmDpWriter` component shall process a snapshot request in slices of at most `PrmDpWriterCfg::IDS_PER_SLICE` IDs, returning to its message queue between slices, so that a health ping is answered before a wide request finishes | Unit Test
+PRMDPWRITER-014 | The `Svc::PrmDpWriter` component shall refuse a snapshot request received while another is in progress with a `BUSY` response, without disturbing the snapshot in progress | Unit Test
+PRMDPWRITER-015 | The `Svc::PrmDpWriter` component shall finish a snapshot as truncated, with an `EXECUTION_ERROR` response, when the queue cannot accept the continuation of the next slice | Unit Test
 
 ## 3. Design
 
@@ -43,13 +46,14 @@ Port | Name | Direction | Type | Usage
 [`Fw::PrmGet`](../../../Fw/Prm/docs/sdd.md) | getPrm | Output | Synchronous | Get one parameter value from a parameter database
 `Fw::DpGet` | productGetOut | Output | Synchronous | Allocate a data product container
 `Fw::DpSend` | productSendOut | Output | Synchronous | Send a filled data product container
+Internal | continueDp | Internal | Asynchronous | Posted by `REQUEST_DP` to its own queue to continue a snapshot in the next slice. `hook` on queue full: the snapshot finishes as truncated
 `Fw::Time` | timeCaller | Output | Synchronous | Get the current time, used to timestamp events and data products
 `Fw::Cmd` | cmdIn | Input | Asynchronous | Receive commands
 `Fw::CmdReg` | cmdRegOut | Output | Synchronous | Register commands
 `Fw::CmdResponse` | cmdResponseOut | Output | Synchronous | Respond to commands
 `Fw::Log` | logOut | Output | Synchronous | Emit events
 `Fw::LogText` | logTextOut | Output | Synchronous | Emit text events
-[`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn / pingOut | Input / Output | Asynchronous | Health ping. `pingIn` is `drop` on queue full. Not serviced while a `REQUEST_DP` command is in progress — see the caution in §3.2
+[`Svc::Ping`](../../Ping/docs/sdd.md) | pingIn / pingOut | Input / Output | Asynchronous | Health ping. `pingIn` is `drop` on queue full. Serviced between the slices of a `REQUEST_DP` command, so the delay is at most one slice — see §3.2
 
 #### 3.1.2 Data Products
 
@@ -96,37 +100,38 @@ To bound the first of these, a range spanning more than `PrmDpWriterCfg::MAX_IDS
 rejected with `VALIDATION_ERROR` and a `RangeTooWide` event, before any parameter is
 queried. Keep requested ranges tight around the IDs actually in use.
 
-> [!CAUTION]
-> **`REQUEST_DP` does not yield, and a wide range can trip a health-ping FATAL.**
+A request is processed in **slices**. `REQUEST_DP` probes at most `PrmDpWriterCfg::IDS_PER_SLICE`
+IDs, and if IDs remain it posts a `continueDp` message to the component's own queue and returns to
+its message loop. The next slice runs when that message is dequeued, so anything queued in the
+meantime, such as a `pingIn` health ping, is serviced between slices. The `REQUEST_DP` command is
+answered when the last slice finishes, not when it starts.
+
+> [!NOTE]
+> **The health-ping delay is bounded by one slice, not by the whole request.** The component's
+> thread is away from its queue for at most `IDS_PER_SLICE` `getPrm` port calls at a time, each
+> briefly taking `Svc::PrmDb`'s mutex. At the default `IDS_PER_SLICE` of 64 that is a sixteenth of
+> the 1024 calls a maximum-width request makes.
 >
-> The probe loop runs to completion inside a single `REQUEST_DP` message handler. It does not
-> pace itself, break the range into chunks, or re-enqueue work, so for the duration of the
-> command this component's thread does not return to its message loop and does not service
-> `pingIn`. At the default `MAX_IDS_PER_REQUEST` of 1024, a single command performs up to 1024
-> `getPrm` port calls back-to-back, each briefly taking `Svc::PrmDb`'s mutex.
+> The ping still has to clear the other messages ahead of it. `pingIn` is declared `drop`, so a
+> full queue discards the ping, and `Svc::Health` waits for a *response*: a dropped ping is never
+> answered and eventually raises `HLTH_PING_WARN` and then `HLTH_PING_LATE`, which is **`severity
+> fatal`**. A request holds at most one continuation in the queue, so it does not by itself fill
+> it, but size the queue for the other traffic the instance receives.
 >
-> If that duration exceeds the ping budget `Svc::Health` has for this instance, the
-> consequence is not a warning. `Svc::Health` emits `HLTH_PING_WARN` after `warnCycles` and
-> then `HLTH_PING_LATE` after `fatalCycles` — and `HLTH_PING_LATE` is declared **`severity
-> fatal`**. A parameter snapshot is a routine housekeeping operation; it must not be able to
-> declare the flight software unresponsive.
->
-> `pingIn` is declared `drop`, so once the queue is full during a long request, further ping
-> requests are discarded rather than queued. That removes the backlog but does not help the
-> timeout: `Svc::Health` is waiting on a *response*, and a dropped request is never answered.
->
-> A deployment using this component must do at least one of the following:
-> * Lower `PrmDpWriterCfg::MAX_IDS_PER_REQUEST` so the worst-case request fits comfortably
->   inside the ping budget. This is the most direct control and is a compile-time guarantee.
-> * Size this instance's `Svc::Health` `warnCycles`/`fatalCycles` for the worst-case request
->   duration, not the typical one. Note that `fatalCycles = 0` disables the timeout FATAL
->   entirely, trading the hazard for loss of hang detection on this instance.
-> * Restrict operational use to narrow ranges and accept that a wide range is a hazard —
->   the weakest option, since nothing enforces it.
->
-> Measure the per-`getPrm` cost on the target platform rather than assuming it; the loop's
-> duration is dominated by port-call and mutex overhead in the parameter database, not by work
-> in this component.
+> Set `IDS_PER_SLICE` against this instance's `Svc::Health` ping budget: the worst-case time to
+> probe one slice must fit comfortably inside it. A smaller slice bounds the delay more tightly at
+> the cost of more queue round trips per request. Measure the per-`getPrm` cost on the target
+> platform rather than assuming it; the time is dominated by port-call and mutex overhead in the
+> parameter database, not by work in this component.
+
+Only one snapshot is in progress at a time. A `REQUEST_DP` that arrives while another is between
+slices is refused with `BUSY` and does not disturb the one in progress; send it again once the
+first has answered. `CLEAR_EVENT_THROTTLE` is not affected.
+
+If the component's queue has no room for a continuation, the snapshot cannot proceed. It is then
+finished as truncated: a `ContinuationFailed` warning gives the first ID not captured, `DpTruncated`
+reports what reached the ground, and the command responds `EXECUTION_ERROR`. Re-requesting
+`[stoppedId, endId]` recovers the remainder.
 
 An inverted range (`startId > endId`) is likewise rejected with `VALIDATION_ERROR` before any
 parameter is queried, reported with an `InvalidRange` event carrying the requested `startId` and
@@ -214,6 +219,13 @@ at all requires at least one valid lookup.
 and the throttle counts of its throttled events. Those counts accumulate over the component's
 lifetime and are reset only by `CLEAR_EVENT_THROTTLE`.
 
+While a snapshot is in progress the component also holds that snapshot's state between slices: the
+requested range, the next ID to probe, the open data product container, the counts reported at the
+end, and the opcode and sequence number of the command awaiting its response. The state is cleared
+when the snapshot finishes. One data product buffer therefore stays allocated from the first
+record until the snapshot ends, and is sent, never leaked, on every path out, including a failed
+continuation.
+
 ### 3.5 Algorithms
 
 `Svc::PrmDpWriter` has no significant algorithms.
@@ -225,7 +237,8 @@ lifetime and are reset only by `CLEAR_EVENT_THROTTLE`.
 Constant | Description
 -------- | -----------
 `DEFAULT_DP_PRIORITY` | The default priority of `EntryContainer` data products
-`MAX_IDS_PER_REQUEST` | The largest number of IDs a single `REQUEST_DP` command may probe. This also bounds how long a request occupies the component's thread, so it is the primary control over the health-ping hazard described in §3.2 — set it against this instance's ping budget, not just against the ID range of interest
+`MAX_IDS_PER_REQUEST` | The largest number of IDs a single `REQUEST_DP` command may probe. This bounds the total work of a request and how long it takes, but not how long the thread is away from its queue: that is `IDS_PER_SLICE`
+`IDS_PER_SLICE` | The most IDs probed before the component returns to its message queue. This bounds the health-ping delay described in §3.2 — set it against this instance's ping budget, not against the ID range of interest
 
 A deployment must also call `configureDp(bufferSize)` during topology setup, with `bufferSize`
 matching the buffer pool backing `productGetOut`.
@@ -243,8 +256,8 @@ matching the buffer pool backing `productGetOut`.
 > at least `Fw::DpContainer::MIN_PACKET_SIZE` plus the record overhead plus
 > `FW_PARAM_BUFFER_MAX_SIZE` to guarantee any single value fits.
 
-Integrating this component additionally requires sizing its `Svc::Health` ping entry for the
-worst-case `REQUEST_DP` duration. See the caution in §3.2.
+Integrating this component additionally requires checking that the time to probe one slice of
+`IDS_PER_SLICE` IDs fits inside this instance's `Svc::Health` ping budget. See the note in §3.2.
 
 ## 5. Dictionary
 
@@ -252,7 +265,7 @@ worst-case `REQUEST_DP` duration. See the caution in §3.2.
 
 Command | Kind | Description | Requirements
 ------- | ---- | ----------- | ------------
-`REQUEST_DP` | async, `hook` on queue full (responds `BUSY`) | Request a data product snapshot of the parameter values whose IDs fall within `[startId, endId]`, with an optional container priority | PRMDPWRITER-001 to 008, 010, 011
+`REQUEST_DP` | async, `hook` on queue full (responds `BUSY`) | Request a data product snapshot of the parameter values whose IDs fall within `[startId, endId]`, with an optional container priority. Answered when the last slice finishes | PRMDPWRITER-001 to 008, 010, 011, 013 to 015
 `CLEAR_EVENT_THROTTLE` | async, `hook` on queue full (responds `BUSY`) | Clear the throttling of every throttled event, and emit `EventThrottleCleared` | PRMDPWRITER-009
 
 ### 5.2 Events
@@ -267,6 +280,7 @@ Event | Severity | Description
 `RecordTooLarge` | warning low, throttled at 5 | A parameter entry was too large for any container and was dropped
 `DpComplete` | activity high | The snapshot finished: range, records, containers, dropped entries and container priority
 `DpTruncated` | activity high | The snapshot was cut short by an allocation failure: range, first ID not captured, records, containers, dropped entries and container priority
+`ContinuationFailed` | warning high | A snapshot was abandoned between slices because the queue had no room for its continuation; carries the first ID not captured
 `EventThrottleCleared` | activity high | Event throttling was cleared by command
 
 ### 5.3 Telemetry and Parameters

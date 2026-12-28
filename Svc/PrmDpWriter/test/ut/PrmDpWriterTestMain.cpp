@@ -45,6 +45,30 @@ TEST(Nominal, CommandedPriority) {
     tester.testCommandedPriority();
 }
 
+TEST(Nominal, SliceBoundaries) {
+    REQUIREMENT("PRMDPWRITER-013");
+    Svc::PrmDpWriterTester tester;
+    tester.testSliceBoundaries();
+}
+
+TEST(Nominal, PingServicedBetweenSlices) {
+    REQUIREMENT("PRMDPWRITER-013");
+    Svc::PrmDpWriterTester tester;
+    tester.testPingServicedBetweenSlices();
+}
+
+TEST(OffNominal, RequestBusyDuringSnapshot) {
+    REQUIREMENT("PRMDPWRITER-014");
+    Svc::PrmDpWriterTester tester;
+    tester.testRequestBusyDuringSnapshot();
+}
+
+TEST(OffNominal, ContinuationFailure) {
+    REQUIREMENT("PRMDPWRITER-015");
+    Svc::PrmDpWriterTester tester;
+    tester.testContinuationFailure();
+}
+
 TEST(Nominal, Ping) {
     REQUIREMENT("PRMDPWRITER-012");
     Svc::PrmDpWriterTester tester;

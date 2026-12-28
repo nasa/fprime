@@ -18,6 +18,15 @@ module Svc {
     @ Projects can adjust this value.
     constant MAX_IDS_PER_REQUEST = 1024;
 
+    @ The largest number of parameter IDs REQUEST_DP probes before it returns to the
+    @ component's message queue. A request wider than this is processed in slices, and the
+    @ queue is serviced between slices, so a health ping waits for at most one slice rather
+    @ than for the whole request. A smaller value bounds the delay more tightly at the cost
+    @ of more queue round trips per request. Set it against this instance's Svc::Health
+    @ ping budget, not against MAX_IDS_PER_REQUEST.
+    @ Projects can adjust this value.
+    constant IDS_PER_SLICE = 64;
+
   }
 
 }
