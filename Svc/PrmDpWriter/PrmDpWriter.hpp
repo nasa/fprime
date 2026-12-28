@@ -141,9 +141,7 @@ class PrmDpWriter final : public PrmDpWriterComponentBase {
     //!  \param stage which dpGet() call site this allocation is for
     //!  \param priority the priority to set, or USE_DEFAULT_PRIORITY to keep the default
     //!  \return true on success, false on allocation failure (BufferFailed already emitted)
-    bool allocateDpContainer(DpContainer& container,
-                             PrmDpWriter_BufferFailStage stage,
-                             FwDpPriorityType priority);
+    bool allocateDpContainer(DpContainer& container, PrmDpWriter_BufferFailStage stage, FwDpPriorityType priority);
 
     // ----------------------------------------------------------------------
     // Member variables

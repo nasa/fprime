@@ -612,7 +612,7 @@ void PrmDpWriterTester ::testRecordTooLargeThrottle() {
     }
     ASSERT_EVENTS_DpComplete_SIZE(1);
     ASSERT_EVENTS_DpComplete(0, largeIds[0], largeIds[numLargeEntries - 1], 0, 0, static_cast<U32>(numLargeEntries),
-                              DEFAULT_PRIORITY);
+                             DEFAULT_PRIORITY);
 
     // A dropped record does not stop the walk: every ID in the range is still probed
     this->assertProbedRange(largeIds[0], largeIds[numLargeEntries - 1]);
@@ -651,7 +651,7 @@ void PrmDpWriterTester ::testClearEventThrottle() {
     ASSERT_EVENTS_RecordTooLarge_SIZE(0);
     ASSERT_EVENTS_DpComplete_SIZE(1);
     ASSERT_EVENTS_DpComplete(0, largeIds[0], largeIds[numLargeEntries - 1], 0, 0, static_cast<U32>(numLargeEntries),
-                              DEFAULT_PRIORITY);
+                             DEFAULT_PRIORITY);
 
     // Clearing the throttle restores reporting on the next request
     this->clearEvents();
@@ -752,7 +752,8 @@ void PrmDpWriterTester ::testCommandsDroppedWhenQueueFull() {
     }
     ASSERT_CMD_RESPONSE_SIZE(static_cast<U32>(depth));
     for (FwSizeType i = 0; i < depth; i++) {
-        ASSERT_CMD_RESPONSE(static_cast<U32>(i), PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, static_cast<U32>(i), Fw::CmdResponse::OK);
+        ASSERT_CMD_RESPONSE(static_cast<U32>(i), PrmDpWriter::OPCODE_CLEAR_EVENT_THROTTLE, static_cast<U32>(i),
+                            Fw::CmdResponse::OK);
     }
 }
 

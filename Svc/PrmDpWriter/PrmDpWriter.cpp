@@ -174,7 +174,8 @@ void PrmDpWriter ::REQUEST_DP_cmdHandler(FwOpcodeType opCode,
         FW_ASSERT(Fw::FW_SERIALIZE_OK == serStat, static_cast<FwAssertArgType>(serStat));
 
         if (!haveContainer) {
-            haveContainer = this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER, priority);
+            haveContainer =
+                this->allocateDpContainer(container, PrmDpWriter_BufferFailStage::FIRST_CONTAINER, priority);
             if (!haveContainer) {
                 // This entry was read but never sent, so it is the first ID not captured
                 bufferFailed = true;
