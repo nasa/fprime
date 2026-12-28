@@ -5,6 +5,7 @@
  *      Author: tcanham
  */
 
+#include <Fw/Obj/SimpleObjRegistry.hpp>
 #include <Svc/PrmDb/PrmDbImpl.hpp>
 #include <Svc/PrmDb/test/ut/PrmDbTester.hpp>
 
@@ -12,6 +13,10 @@
 
 #include <Fw/Test/UnitTest.hpp>
 #include "STest/Random/Random.hpp"
+
+#if FW_OBJECT_REGISTRATION == 1
+static Fw::SimpleObjRegistry simpleReg;
+#endif
 
 void connectPorts(Svc::PrmDbImpl& impl, Svc::PrmDbTester& tester) {
     // command ports

@@ -140,25 +140,17 @@ class PrmDbImpl final : public PrmDbComponentBase {
     //!  \param file sandboxed file to configure
     void applySandbox(Os::SandboxedFile& file) const;
 
-    //! Write one chunk of the parameter file. Does not touch the lock or call any port (log or
-    //! command response); the caller is responsible for unlocking and reporting a failure once,
-    //! after its per-entry write loop.
-    //!
-    //! \param statusStage PrmWriteError stage to report if the underlying write fails
-    //! \param sizeStage PrmWriteError stage to report if fewer bytes are written than requested
-    //! \param crc running CRC, updated with the written bytes on success
-    //! \param outStage set to statusStage or sizeStage on failure; unspecified on success
-    //! \param outErrorValue set to the Os::File::Status (on write failure) or the actual byte
-    //!                      count written (on a size mismatch); unspecified on success
-    //! \return true on success, false on failure
+    //! Write one chunk of the parameter file while locked; on failure unlocks, emits PrmFileWriteError, responds
+    //! EXECUTION_ERROR
     bool writeSaveFileChunk(Os::SandboxedFile& paramFile,
                             const U8* data,
                             FwSizeType size,
                             PrmWriteError::T statusStage,
                             PrmWriteError::T sizeStage,
-                            Utils::Hash& crc,
-                            PrmWriteError::T& outStage,
-                            I32& outErrorValue);
+                            U32 numRecords,
+                            FwOpcodeType opCode,
+                            U32 cmdSeq,
+                            Utils::Hash& crc);
 
     //!  \brief PrmDb parameter get handler
     //!
