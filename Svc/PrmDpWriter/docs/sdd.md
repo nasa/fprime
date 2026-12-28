@@ -185,9 +185,10 @@ carries a `BufferFailStage` argument (`FIRST_CONTAINER` or `NEXT_CONTAINER`) so 
 
 A truncated snapshot also emits `DpTruncated`, which accounts for what did reach the ground:
 the records and containers sent before the failure, the entries dropped for being too large,
-and `stoppedId`. `BufferFailed` reports *why* the snapshot stopped; `DpTruncated` reports
-*what was captured*. The two always appear together, which is why `DpTruncated` is an activity
-event rather than a second warning on one condition.
+and `stoppedId`. A separate warning reports *why* the snapshot stopped: `BufferFailed` for a failed
+container allocation, or `ContinuationFailed` for a full component queue (§3.2). `DpTruncated`
+always follows exactly one of the two, which is why it is an activity event rather than a second
+warning on one condition.
 
 `stoppedId` is the **first ID of the range that was not captured**, not the last one that was.
 Re-requesting `[stoppedId, endId]` recovers the remainder of the range. Note that when the
