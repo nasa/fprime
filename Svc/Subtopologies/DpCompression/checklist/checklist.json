@@ -257,11 +257,59 @@
         "cmake/platform/unix/Platform",
         "default/config"
       ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Svc/Subtopologies/DpCompression",
+      "detail": "0 dependency module(s) checked; 3 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52263821998",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Comp",
+        "Fw/DataStructures",
+        "Fw/Dp",
+        "Fw/Fpy",
+        "Fw/Interfaces",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Linux",
+        "Os/Models",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Svc/BufferManager",
+        "Svc/DpCompressProc",
+        "Svc/DpCompressProc/Ports",
+        "Svc/DpCompressProc/Types",
+        "Svc/DpZLibCompressor",
+        "Svc/Sched",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
     }
   ],
   "summary": {
-    "YES": 7,
-    "NO": 10,
+    "YES": 6,
+    "NO": 11,
     "N/A": 12,
     "REVIEW": 11,
     "UNCHECKED": 33
@@ -1391,15 +1439,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "C3 pass (785 check run(s))"
+        "C3: check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "C3 pass (785 check run(s))"
+        "C3: check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
       ]
     }
   ],
@@ -1695,9 +1743,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/DpCompression",
-      "status": "pass",
-      "failures": [],
-      "detail": "785 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+      ],
+      "detail": "967 check run(s)"
     },
     "SDD": {
       "id": "SDD",

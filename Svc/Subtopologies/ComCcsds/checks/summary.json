@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T09:30:07Z",
+  "generated_at": "2026-12-28T10:52:15Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 5,
-  "failed": 8,
+  "passed": 4,
+  "failed": 9,
   "skipped": 17,
   "checks": [
     {
@@ -32,9 +32,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComCcsds",
-      "status": "pass",
-      "failures": [],
-      "detail": "785 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+      ],
+      "detail": "967 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +98,7 @@
       "category": "design",
       "module": "Svc/Subtopologies/ComCcsds",
       "failures": [],
-      "detail": "CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; topology imported by deployment ZephyrReference-pico2, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51294696929)]; topology imported by deployment ZephyrReference-teensy41, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51294696929)] (+32 more)",
+      "detail": "CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; topology imported by deployment ZephyrReference-pico2, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51294696929)]; topology imported by deployment ZephyrReference-teensy41, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51294696929)] (+37 more)",
       "status": "pass"
     },
     {
@@ -316,8 +318,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 9,
-      "NO": 8,
+      "YES": 8,
+      "NO": 9,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 33
@@ -758,7 +760,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

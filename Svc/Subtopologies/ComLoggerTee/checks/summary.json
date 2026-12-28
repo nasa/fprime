@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T09:30:07Z",
+  "generated_at": "2026-12-28T10:52:15Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 3,
-  "failed": 7,
+  "passed": 2,
+  "failed": 8,
   "skipped": 20,
   "checks": [
     {
@@ -32,9 +32,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/ComLoggerTee",
-      "status": "pass",
-      "failures": [],
-      "detail": "785 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+      ],
+      "detail": "967 check run(s)"
     },
     {
       "id": "D1",
@@ -294,8 +296,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 35,
-      "NO": 13,
+      "YES": 34,
+      "NO": 14,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 2
@@ -736,7 +738,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

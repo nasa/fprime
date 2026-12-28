@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T09:30:07Z",
+  "generated_at": "2026-12-28T10:52:15Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 5,
-  "failed": 4,
+  "passed": 4,
+  "failed": 5,
   "skipped": 21,
   "checks": [
     {
@@ -32,9 +32,11 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/TestUtils",
-      "status": "pass",
-      "failures": [],
-      "detail": "785 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+      ],
+      "detail": "967 check run(s)"
     },
     {
       "id": "D1",
@@ -253,7 +255,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TestUtils",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+7 more)",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+9 more)",
       "status": "pass"
     },
     {
@@ -271,7 +273,7 @@
       "category": "unit-testing",
       "module": "Svc/Ccsds/TestUtils",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+2 more)",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+3 more)",
       "status": "pass"
     },
     {
@@ -284,7 +286,8 @@
         "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]",
         "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]",
         "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51926175088)]",
-        "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/52086004989)]"
+        "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/52086004989)]",
+        "CI: line coverage 11.76% is below the required threshold 80.00% [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/52263756980)]"
       ],
       "detail": "",
       "status": "fail"
@@ -292,8 +295,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 5,
-      "NO": 10,
+      "YES": 4,
+      "NO": 11,
       "N/A": 40,
       "REVIEW": 11,
       "UNCHECKED": 7
@@ -734,7 +737,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }
