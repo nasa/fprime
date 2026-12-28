@@ -196,10 +196,11 @@ failure occurs at the `NEXT_CONTAINER` stage, the entry at `stoppedId` had alrea
 from the database successfully — it simply never made it into a container — so it is counted
 in neither `numRecords` nor `numDropped`.
 
-A range in which the database reports no valid value completes with a `NoEntriesInRange`
-event and no container is allocated or sent.
+A range in which the database reports no valid value, and that is probed to its end, completes
+with a `NoEntriesInRange` event and no container is allocated or sent.
 
-A snapshot with at least one valid value that completes without a container allocation failure
+A snapshot with at least one valid value that is not truncated — neither by a container
+allocation failure nor by a failed continuation (§3.2) —
 ends with a `DpComplete` event reporting the requested `[startId, endId]` range, the number of
 records sent (`numRecords`), the number of DP containers sent (`numContainers`), the number of
 entries dropped for being too large for any container (`numDropped`), and the priority applied
@@ -207,12 +208,12 @@ to every container of the snapshot (`dpPriority`). `DpTruncated` reports the sam
 the priority a request actually used is visible from downlink even when the command asked for
 the default with `0`. `DpComplete` is emitted when every
 value found was dropped, so `numContainers` can be `0`, but it is not emitted when the snapshot
-was truncated by a failed container allocation — in that case `BufferFailed` and `DpTruncated`
+was truncated — in that case `BufferFailed` or `ContinuationFailed`, together with `DpTruncated`,
 report the failure and the partial result, alongside `EXECUTION_ERROR`.
 
 Exactly one of `DpComplete`, `DpTruncated` or `NoEntriesInRange` is emitted per accepted
-request. Truncation and an empty range are mutually exclusive: reaching a container allocation
-at all requires at least one valid lookup.
+request. Truncation takes precedence: a snapshot cut short by a failed continuation before any
+valid value was found emits `DpTruncated`, not `NoEntriesInRange`.
 
 ### 3.4 State
 
