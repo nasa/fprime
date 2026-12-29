@@ -183,7 +183,7 @@ responds `EXECUTION_ERROR`, since the requested range was not fully captured. `B
 carries a `BufferFailStage` argument (`FIRST_CONTAINER` or `NEXT_CONTAINER`) so the two
 `dpGet()` call sites remain distinguishable from the downlinked event alone.
 
-A truncated snapshot also emits `DpTruncated`, which accounts for what did reach the ground:
+A truncated snapshot also emits `DpTruncated`, which accounts for what was sent on `productSendOut`:
 the records and containers sent before the failure, the entries dropped for being too large,
 and `stoppedId`. A separate warning reports *why* the snapshot stopped: `BufferFailed` for a failed
 container allocation, or `ContinuationFailed` for a full component queue (§3.2). `DpTruncated`
