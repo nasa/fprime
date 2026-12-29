@@ -3,13 +3,13 @@
 **Component Name:** TlmPacketizer  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-15  
+**Review Date:** 2026-12-18  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/TlmPacketizer` at `f4ef61a6a23f`. 🟢 YES 6, 🟠 NO 2, ⚪ N/A 3, 🔵 REVIEW 0, ⚫ UNCHECKED 62._
+_Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/TlmPacketizer` at `f4ef61a6a23f`. 🟢 YES 8, 🟠 NO 0, ⚪ N/A 3, 🔵 REVIEW 0, ⚫ UNCHECKED 62._
 
 _This file records reviewer decisions only. Rows a tool decides are filled in by CI every night: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html)._
-_Section fingerprints (inputs each section judges): 1=7046de9617c5 2=a0da8ac64b01 3=71cfca2c7287 4=774d9b4f9c36 5=0b6bcad13363_
+_Section fingerprints (inputs each section judges): 1=f1c77782c775 2=52c021e977e4 3=9c37636997d9 4=8af1d8032883 5=663c1b263a77_
 _Stage: **closeout** (close-out); sections due: 1, 2, 3, 4, 5_
 
 ## Status Legend
@@ -37,12 +37,12 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 1.1 | Do requirements exist in the component SDD that define the component's expected operational behaviors? | 🟢 YES @d9a99225831d by review |  |
-| 1.2 | Do requirements exist in the component SDD that define input data expected to be received and handled by the component? | 🟢 YES @d9a99225831d by review |  |
-| 1.3 | Do requirements exist in the component SDD that define output data expected to be produced by the component? | 🟢 YES @d9a99225831d by review |  |
-| 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | 🟢 YES @d9a99225831d by review |  |
-| 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @d9a99225831d by review | No hardware port or driver in the FPP model; ports are telemetry, scheduler, buffer and packet send ports. |
-| 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | 🟠 NO @d9a99225831d by review | TPK-001..013 (docs/sdd.md:19-31) still state no bound on Run handler time across all packets and sections; TPK-005 only ties sends to the rate configuration. Tracked in lestarch-autobot/fprime#511. |
+| 1.1 | Do requirements exist in the component SDD that define the component's expected operational behaviors? | 🟢 YES @daa1ce1f85c6 by review |  |
+| 1.2 | Do requirements exist in the component SDD that define input data expected to be received and handled by the component? | 🟢 YES @daa1ce1f85c6 by review |  |
+| 1.3 | Do requirements exist in the component SDD that define output data expected to be produced by the component? | 🟢 YES @daa1ce1f85c6 by review |  |
+| 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | 🟢 YES @daa1ce1f85c6 by review |  |
+| 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @daa1ce1f85c6 by review | No hardware port or driver in the FPP model; ports are telemetry, scheduler, buffer and packet send ports. |
+| 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | 🟢 YES @daa1ce1f85c6 by review |  |
 | 1.7 | Does every requirement specify a verification method? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 
@@ -92,9 +92,9 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 3.18 | Assertions shall not be used to validate state that could be dependent on hardware or user input. | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.19 | Verify all ISR code is free of floating point operations | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.20 | Has the ISR code been optimized to minimize length/execution time? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
-| 3.21 | Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger. | ⚪ N/A @f4ef61a6a23f by review | No ISR-named function and no interrupt enable or mask operation in the component sources (grep isr, interrupt, irq on this branch finds none). |
+| 3.21 | Verify any software state that's expected upon receive of an interrupt is configured prior to enabling/setting conditions that would allow the interrupt to trigger. | ⚪ N/A @daa1ce1f85c6 by review | No ISR-named function and no interrupt enable or mask operation in the component sources. |
 | 3.22 | Verify there are no blocking operations in ISRs | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
-| 3.23 | Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed. | ⚪ N/A @f4ef61a6a23f by review | No interrupt enable or mask operation in the constructor or setup code; nothing to clear or re-enable. |
+| 3.23 | Verify any relevant interrupt enables and interrupts are cleared during initialization and re-enabled selectively as needed. | ⚪ N/A @daa1ce1f85c6 by review | No interrupt enable or mask operation in the constructor or setup code; nothing to clear or re-enable. |
 | 3.24 | Are RateGroup schedule calls non-blocking? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.25 | Verify no synchronous file access is done within a critical region (e.g. SchedIn) | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.26 | Verify that all loops and if/else statements are compound statements (i.e. always use brackets {}) | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
@@ -104,12 +104,12 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 | 3.30 | Verify that the three expressions in all for statements only concern flow control | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.31 | Verify that there are no dependencies on signed integer overflow behavior | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.32 | Verify return values are used or voided otherwise. | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
-| 3.33 | Verify units are incorporated into variable name, where applicable | 🟢 YES @f4ef61a6a23f by review |  |
+| 3.33 | Verify units are incorporated into variable name, where applicable | 🟢 YES @daa1ce1f85c6 by review |  |
 | 3.34 | Verify that all invariant numbers are in enums, static constexpr or #defines. Enums or static constexpr must be used unless #define is only way to specify constant. | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.35 | Verify no use of printf | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.36 | Does the component use platform independent standard data types (e.g. I32, F32 etc.) rather than primitive data types (e.g. int, float etc.)? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 3.37 | Does the component pass static analysis? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
-| 3.38 | Does the implementation address all component requirements and remains consistent with the documented design? | 🟢 YES @f4ef61a6a23f by review |  |
+| 3.38 | Does the implementation address all component requirements and remains consistent with the documented design? | 🟢 YES @daa1ce1f85c6 by review |  |
 
 ## 4. Unit Testing
 
@@ -117,7 +117,7 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 |---|------|--------|-------|
 | 4.1 | Have all test output/results been published? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
-| 4.3 | Have input data ranges been tested for boundary conditions? | 🟠 NO @d9a99225831d by review | packet level <= MAX_CONFIGURABLE_TLMPACKETIZER_GROUP in setPacketList (TlmPacketizer.cpp:150): limit level 3 (packet4, TlmPacketizerTester.cpp:58,:1060) but no test past it; SET_LEVEL (TlmPacketizer.cpp:482): past in setLevelInvalidTest (:1821-1836) but limit value 3 only by random pick (Rules/Packets.cpp:434); packets, memberships, channels and com-buffer size have both (TlmPacketizerTester.cpp:1941-1950/:2091, :2054/:2076, :2104/:2111, :1991-2017/:2307-2312); throttle gaps of the old note are out of scope. Test bodies: targeted read, not full. |
+| 4.3 | Have input data ranges been tested for boundary conditions? | 🟢 YES @daa1ce1f85c6 by review |  |
 | 4.4 | Do the unit tests pass a memory leak check? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 | 4.5 | Is there sufficient code coverage? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html). |
 

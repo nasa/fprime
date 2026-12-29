@@ -27,6 +27,7 @@ class EventManagerTester : public Svc::EventManagerGTestBase {
     void runFilterIdNominal();
     void runFilterDump();
     void runFilterInvalidCommands();
+    void runInvalidSeverity();
     void runEventFatal(bool withArgs);
     void runDroppedTelemetry();
     void runFileDump();

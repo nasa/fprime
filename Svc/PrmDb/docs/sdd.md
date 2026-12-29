@@ -80,7 +80,7 @@ The `Svc::PrmDb` component uses the following port types:
 
 The `Svc::PrmDb` component stores parameter values in a table by parameter ID. The table is mutex protected to prevent reading and writing from occurring at the same time. When the parameter file is read, the ID and serialized value are extracted and placed in the table. If an error occurs during the file load, any entries not successfully loaded will return a status to the `getPrm` port of `PARAM_INVALID` will be returned, otherwise `PARAM_OK`. 
 
-When a new parameter value is written to the `setPrm` port, the table in memory is updated, and the flag indicating a valid value is set.
+The `setPrm` port queues a request. A successful update changes the active database when the component dispatches the request, not when the caller invokes the port. The guarded `getPrm` port reads the active database immediately. A read before the update is dispatched can return the previous value or `Fw::ParamValid::INVALID` if the ID has not yet been stored.
 
 When the component receives the `PRM_SAVE_FILE` command, it saves the entire table to the file, overwriting the old values. Unless the file is written, any parameter updates will be lost when the software is restarted.
 
