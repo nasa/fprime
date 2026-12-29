@@ -294,8 +294,8 @@ void PrmDpWriter ::finishRequest() {
     // The three outcomes are mutually exclusive. Truncation is tested first: a snapshot cut
     // short before any value was found is still a truncated snapshot, not an empty range. The
     // warning that reported the cause (BufferFailed or ContinuationFailed) is already out;
-    // DpTruncated is the accounting record of what did reach the ground, so it is an activity
-    // event rather than a second warning on one condition.
+    // DpTruncated is the accounting record of what was sent on productSendOut, so it is an
+    // activity event rather than a second warning on one condition.
     if (request.truncated) {
         this->log_ACTIVITY_HI_DpTruncated(request.startId, request.endId, request.stoppedId, request.numRecords,
                                           request.numContainers, request.numDropped, appliedPriority);
