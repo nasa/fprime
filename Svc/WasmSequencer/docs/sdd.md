@@ -530,7 +530,7 @@ A running sequence reaches the host through a single Wasm import module, `fprime
 Guest arguments are validated on every call; invalid input (bad pointers, oversized/undersized buffers, out-of-range or unconnected ports, reserved event severities) fails or traps the sequence and emits a warning event rather than faulting the host (WASM-SEQ-019).
 
 > [!WARNING]
-> An `args` function also exists for backwards compatibility but always returns 0 bytes. The sequencer support arguments to be passed to the sequence: the `args` of a `seqRunIn` request are ignored, and `WASM-SEQ-005` (run sequences with arguments) was withdrawn.
+> An `args` function also exists for backwards compatibility but always returns 0 bytes. The sequencer does not support passing arguments to the sequence: the `args` of a `seqRunIn` request are ignored, and `WASM-SEQ-005` (run sequences with arguments) was withdrawn.
 
 ### 3.14. Timeouts
 
