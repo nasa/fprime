@@ -27,7 +27,7 @@ PRMDPWRITER-007 | The `Svc::PrmDpWriter` component shall drop a parameter value 
 PRMDPWRITER-008 | The `Svc::PrmDpWriter` component shall reject a snapshot request with an `EXECUTION_ERROR` response when its ports are unconnected or `configureDp` has not been called | Unit Test
 PRMDPWRITER-009 | The `Svc::PrmDpWriter` component shall provide a command to clear the throttling of its throttled events | Unit Test
 PRMDPWRITER-010 | The `Svc::PrmDpWriter` component shall apply the commanded data product priority to every container a request generates, using the container's default priority when the commanded value is zero | Unit Test
-PRMDPWRITER-011 | The `Svc::PrmDpWriter` component shall report, for a snapshot truncated by a container allocation failure, how many records and containers reached the ground and the first ID of the range it did not capture | Unit Test
+PRMDPWRITER-011 | The `Svc::PrmDpWriter` component shall report, for a snapshot truncated by a container allocation failure, how many records and containers were sent on `productSendOut` and the first ID of the range it did not capture | Unit Test
 PRMDPWRITER-012 | The `Svc::PrmDpWriter` component shall respond to a health ping by returning the received key on its `pingOut` port | Unit Test
 PRMDPWRITER-013 | The `Svc::PrmDpWriter` component shall process a snapshot request in slices of at most `PrmDpWriterCfg::IDS_PER_SLICE` IDs, returning to its message queue between slices, so that a health ping is answered before a wide request finishes | Unit Test
 PRMDPWRITER-014 | The `Svc::PrmDpWriter` component shall refuse a snapshot request received while another is in progress with a `BUSY` response, without disturbing the snapshot in progress | Unit Test
