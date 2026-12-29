@@ -2,6 +2,7 @@
 // Created by mstarch on 12/7/20.
 //
 #include <gtest/gtest.h>
+#include <sys/socket.h>
 #include <Drv/Ip/IpSocket.hpp>
 #include <Drv/Ip/SocketComponentHelper.hpp>
 #include <Drv/Ip/TcpClientSocket.hpp>
@@ -15,6 +16,74 @@
 #include <csignal>
 
 Os::Console logger;
+
+// Replace the connection while I/O is in flight, before returning the old connection's failure.
+class ReconnectingClient final : public Drv::SocketComponentHelper {
+    struct Socket final : public Drv::IpSocket {
+        explicit Socket(ReconnectingClient& owner) : client(owner) {}
+        ReconnectingClient& client;
+
+        Drv::SocketIpStatus openProtocol(Drv::SocketDescriptor& descriptor) override {
+            descriptor.fd = ::socket(AF_INET, SOCK_STREAM, 0);
+            return descriptor.fd == -1 ? Drv::SOCK_FAILED_TO_GET_SOCKET : Drv::SOCK_SUCCESS;
+        }
+
+        FwSignedSizeType sendProtocol(const Drv::SocketDescriptor&, const U8* const, const FwSizeType) override {
+            client.replaceConnection();
+            errno = EPIPE;
+            return -1;
+        }
+
+        FwSignedSizeType recvProtocol(const Drv::SocketDescriptor&, U8* const, const FwSizeType) override {
+            client.replaceConnection();
+            return 0;
+        }
+    } socket{*this};
+
+    void replaceConnection() {
+        this->close();
+        EXPECT_EQ(this->open(), Drv::SOCK_SUCCESS);
+    }
+
+    Drv::IpSocket& getSocketHandler() override { return socket; }
+    void connected() override {}
+    U8 data[1] = {};
+    Fw::Buffer getBuffer() override { return Fw::Buffer(data, sizeof data); }
+    void sendBuffer(Fw::Buffer buffer, Drv::SocketIpStatus status) override {
+        EXPECT_EQ(status, Drv::SOCK_DISCONNECTED);
+        EXPECT_EQ(buffer.getSize(), 0u);
+        EXPECT_TRUE(this->isOpened());
+    }
+
+  public:
+    ~ReconnectingClient() override { this->close(); }
+
+    using Drv::SocketComponentHelper::readOnce;
+};
+
+TEST(ErrorHandling, SendPreservesReplacement) {
+    ReconnectingClient client;
+    ASSERT_EQ(client.open(), Drv::SOCK_SUCCESS);
+    U8 data[1] = {};
+    EXPECT_EQ(client.send(data, sizeof data), Drv::SOCK_DISCONNECTED);
+    EXPECT_TRUE(client.isOpened());
+}
+
+TEST(ErrorHandling, RecvPreservesReplacement) {
+    ReconnectingClient client;
+    ASSERT_EQ(client.open(), Drv::SOCK_SUCCESS);
+    U8 data[1] = {};
+    FwSizeType size = sizeof data;
+    EXPECT_EQ(client.recv(data, size), Drv::SOCK_DISCONNECTED);
+    EXPECT_TRUE(client.isOpened());
+}
+
+TEST(ErrorHandling, ReadLoopPreservesReplacement) {
+    ReconnectingClient client;
+    ASSERT_EQ(client.open(), Drv::SOCK_SUCCESS);
+    client.readOnce();
+    EXPECT_TRUE(client.isOpened());
+}
 
 class InterruptOnceSocket final : public Drv::IpSocket {
   public:

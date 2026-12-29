@@ -182,6 +182,7 @@ class SocketComponentHelper {
      * \brief receive off the TCP socket
      */
     virtual void readLoop();
+    void readOnce();  //!< Receive and dispatch one buffer on an open socket
 
     /**
      * \brief reconnect TCP socket
@@ -294,6 +295,19 @@ class SocketComponentHelper {
         Fw::TimeInterval(0, 50000);  // 50 ms, Interval at which reconnect task loop checks for requests
     Fw::TimeInterval m_reconnectWaitInterval =
         Fw::TimeInterval(0, 10000);  // 10 ms, Interval at which reconnect requesters wait for response
+
+  private:
+    // Descriptor numbers can be reused. Snapshot the generation with the descriptor before blocking I/O.
+    struct Connection {
+        SocketDescriptor descriptor;
+        U64 generation;
+    };
+    U64 m_generation = 0;  //!< Incremented under m_lock on each successful open
+
+    Connection getConnection();
+    SocketIpStatus recvFrom(const Connection& connection, U8* data, FwSizeType& size);
+    void closeIfCurrent(U64 generation);
+    void closeLocked();  //!< Caller holds m_lock
 };
 }  // namespace Drv
 #endif  // DRV_SocketComponentHelper_HPP
