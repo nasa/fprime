@@ -272,6 +272,48 @@
     },
     {
       "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "fpptest",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52488562086",
+        "workflow": "FppTest"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "15 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52488588180",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "15 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52488592144",
+        "workflow": "Ref"
+      }
+    },
+    {
+      "schema": 1,
       "kind": "dependencies",
       "status": "pass",
       "module": "Svc/Ccsds/Types",
@@ -449,11 +491,41 @@
         "cmake/platform/unix/Platform",
         "default/config"
       ]
+    },
+    {
+      "schema": 1,
+      "kind": "dependencies",
+      "status": "pass",
+      "module": "Svc/Ccsds/Types",
+      "detail": "0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52488588180",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Svc/Ccsds/Types/config/SdlsKeyConfig",
+        "cmake/platform/unix/Platform",
+        "default/config"
+      ]
     }
   ],
   "summary": {
-    "YES": 35,
-    "NO": 13,
+    "YES": 36,
+    "NO": 12,
     "N/A": 12,
     "REVIEW": 11,
     "UNCHECKED": 2
@@ -827,13 +899,13 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+15 more))"
+        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+18 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+15 more))"
+        "D6 pass (CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+18 more))"
       ]
     },
     {
@@ -1571,15 +1643,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+        "C3 pass (1235 check run(s))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+        "C3 pass (1235 check run(s))"
       ]
     }
   ],
@@ -1784,7 +1856,7 @@
       "category": "design",
       "module": "Svc/Ccsds/Types",
       "failures": [],
-      "detail": "CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+15 more)",
+      "detail": "CI: 15 auto-coded source file(s) generated and built in build-fprime-automatic-native-ut [FppTest / fpptest (https://github.com/nasa/fprime/actions/runs/51294716574)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 15 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)] (+18 more)",
       "status": "pass"
     },
     "I4": {
@@ -1852,11 +1924,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Ccsds/Types",
-      "status": "fail",
-      "failures": [
-        "check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
-      ],
-      "detail": "967 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "1235 check run(s)"
     },
     "SDD": {
       "id": "SDD",

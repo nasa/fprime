@@ -19,8 +19,8 @@
   "stage": null,
   "evidence": [],
   "summary": {
-    "YES": 2,
-    "NO": 13,
+    "YES": 3,
+    "NO": 12,
     "N/A": 8,
     "REVIEW": 11,
     "UNCHECKED": 39
@@ -1138,15 +1138,15 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "NO",
+      "status": "YES",
       "notes": [
-        "C3: check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+        "C3 pass (1235 check run(s))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "NO",
+      "tool_status": "YES",
       "tool_notes": [
-        "C3: check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
+        "C3 pass (1235 check run(s))"
       ]
     }
   ],
@@ -1419,11 +1419,9 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/FileWorker/test/FileTester",
-      "status": "fail",
-      "failures": [
-        "check 'Zephyr Build (all boards)' concluded failure: https://github.com/nasa/fprime/actions/runs/52263787207/job/161624079377"
-      ],
-      "detail": "967 check run(s)"
+      "status": "pass",
+      "failures": [],
+      "detail": "1235 check run(s)"
     },
     "SDD": {
       "id": "SDD",
