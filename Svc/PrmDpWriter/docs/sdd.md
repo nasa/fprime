@@ -130,7 +130,7 @@ first has answered. `CLEAR_EVENT_THROTTLE` is not affected.
 
 If the component's queue has no room for a continuation, the snapshot cannot proceed. It is then
 finished as truncated: a `ContinuationFailed` warning gives the first ID not captured, `DpTruncated`
-reports what reached the ground, and the command responds `EXECUTION_ERROR`. Re-requesting
+reports what was sent on `productSendOut`, and the command responds `EXECUTION_ERROR`. Re-requesting
 `[stoppedId, endId]` recovers the remainder.
 
 An inverted range (`startId > endId`) is likewise rejected with `VALIDATION_ERROR` before any
