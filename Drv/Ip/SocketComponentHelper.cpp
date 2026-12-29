@@ -76,6 +76,7 @@ SocketIpStatus SocketComponentHelper::open() {
             Os::ScopeLock scopeLock(m_lock);
             if (Drv::SOCK_SUCCESS == status) {
                 this->m_descriptor = descriptor;
+                ++this->m_generation;
                 this->m_open = OpenState::OPEN;
             } else {
                 this->m_open = OpenState::NOT_OPEN;
@@ -125,27 +126,28 @@ SocketIpStatus SocketComponentHelper::reopen() {
     return status;
 }
 
+SocketComponentHelper::Connection SocketComponentHelper::getConnection() {
+    Os::ScopeLock scopedLock(this->m_lock);
+    return {this->m_descriptor, this->m_generation};
+}
+
 SocketIpStatus SocketComponentHelper::send(const U8* const data, const FwSizeType size) {
     SocketIpStatus status = SOCK_SUCCESS;
-    this->m_lock.lock();
-    SocketDescriptor descriptor = this->m_descriptor;
-    this->m_lock.unlock();
+    Connection connection = this->getConnection();
     // Prevent transmission before connection, or after a disconnect
-    if (descriptor.fd == -1) {
+    if (connection.descriptor.fd == -1) {
         this->requestReconnect();
         SocketIpStatus reconnectStat = this->waitForReconnect();
         if (reconnectStat == SOCK_SUCCESS) {
             // Refresh local copy after reopen
-            this->m_lock.lock();
-            descriptor = this->m_descriptor;
-            this->m_lock.unlock();
+            connection = this->getConnection();
         } else {
             return reconnectStat;
         }
     }
-    status = this->getSocketHandler().send(descriptor, data, size);
+    status = this->getSocketHandler().send(connection.descriptor, data, size);
     if (status == SOCK_DISCONNECTED) {
-        this->close();
+        this->closeIfCurrent(connection.generation);
     }
     return status;
 }
@@ -157,6 +159,17 @@ void SocketComponentHelper::shutdown() {
 
 void SocketComponentHelper::close() {
     Os::ScopeLock scopedLock(this->m_lock);
+    this->closeLocked();
+}
+
+void SocketComponentHelper::closeIfCurrent(U64 generation) {
+    Os::ScopeLock scopedLock(this->m_lock);
+    if (this->m_open == OpenState::OPEN && this->m_generation == generation) {
+        this->closeLocked();
+    }
+}
+
+void SocketComponentHelper::closeLocked() {
     this->getSocketHandler().close(this->m_descriptor);
     this->m_descriptor.fd = -1;
     this->m_open = OpenState::NOT_OPEN;
@@ -189,29 +202,54 @@ bool SocketComponentHelper::running() {
     return running;
 }
 
-SocketIpStatus SocketComponentHelper::recv(U8* data, FwSizeType& size) {
-    SocketIpStatus status = SOCK_SUCCESS;
-    // Check for previously disconnected socket
-    this->m_lock.lock();
-    SocketDescriptor descriptor = this->m_descriptor;
-    this->m_lock.unlock();
-    if (descriptor.fd == -1) {
+SocketIpStatus SocketComponentHelper::recvFrom(const Connection& connection, U8* data, FwSizeType& size) {
+    if (connection.descriptor.fd == -1) {
         return SOCK_DISCONNECTED;
     }
-    status = this->getSocketHandler().recv(descriptor, data, size);
+    return this->getSocketHandler().recv(connection.descriptor, data, size);
+}
+
+SocketIpStatus SocketComponentHelper::recv(U8* data, FwSizeType& size) {
+    const Connection connection = this->getConnection();
+    SocketIpStatus status = this->recvFrom(connection, data, size);
     if (status == SOCK_DISCONNECTED) {
-        this->close();
+        this->closeIfCurrent(connection.generation);
     }
     return status;
 }
 
+void SocketComponentHelper::readOnce() {
+    Fw::Buffer buffer = this->getBuffer();
+    if (buffer.isValid()) {
+        U8* data = buffer.getData();
+        FW_ASSERT(data != nullptr);
+        FwSizeType size = buffer.getSize();
+        // recv blocks, so it may have been a while since its done an isOpened check
+        const Connection connection = this->getConnection();
+        const SocketIpStatus status = this->recvFrom(connection, data, size);
+        if ((status != SOCK_SUCCESS) && (status != SOCK_INTERRUPTED_TRY_AGAIN) &&
+            (status != SOCK_NO_DATA_AVAILABLE)) {
+            Fw::Logger::log("[WARNING] %s failed to recv from port with status %d and errno %d\n",
+                            this->m_task.getName().toChar(), status, errno);
+            this->closeIfCurrent(connection.generation);
+            buffer.setSize(0);
+        } else {
+            // Send out received data
+            buffer.setSize(size);
+        }
+        this->sendBuffer(buffer, status);
+    } else {
+        Fw::Logger::log("[WARNING] %s failed to get buffer for recv\n", this->m_task.getName().toChar());
+        (void)Os::Task::delay(SOCKET_RETRY_INTERVAL);
+    }
+}
+
 void SocketComponentHelper::readLoop() {
-    SocketIpStatus status = SOCK_SUCCESS;
     do {
         // Prevent transmission before connection, or after a disconnect
         if ((not this->isOpened()) and this->running()) {
             this->requestReconnect();
-            status = this->waitForReconnect();
+            const SocketIpStatus status = this->waitForReconnect();
             // When reopen is disabled, just break as this is a exit condition for the loop
             if (status == SOCK_AUTO_CONNECT_DISABLED) {
                 break;
@@ -219,28 +257,7 @@ void SocketComponentHelper::readLoop() {
         }
         // If the network connection is open, read from it
         if (this->isOpened() and this->running()) {
-            Fw::Buffer buffer = this->getBuffer();
-            if (buffer.isValid()) {
-                U8* data = buffer.getData();
-                FW_ASSERT(data != nullptr);
-                FwSizeType size = buffer.getSize();
-                // recv blocks, so it may have been a while since its done an isOpened check
-                status = this->recv(data, size);
-                if ((status != SOCK_SUCCESS) && (status != SOCK_INTERRUPTED_TRY_AGAIN) &&
-                    (status != SOCK_NO_DATA_AVAILABLE)) {
-                    Fw::Logger::log("[WARNING] %s failed to recv from port with status %d and errno %d\n",
-                                    this->m_task.getName().toChar(), status, errno);
-                    this->close();
-                    buffer.setSize(0);
-                } else {
-                    // Send out received data
-                    buffer.setSize(size);
-                }
-                this->sendBuffer(buffer, status);
-            } else {
-                Fw::Logger::log("[WARNING] %s failed to get buffer for recv\n", this->m_task.getName().toChar());
-                (void)Os::Task::delay(SOCKET_RETRY_INTERVAL);
-            }
+            this->readOnce();
         }
     }
     // This will loop until stopped. If auto-open is disabled, this will break when reopen returns disabled status
