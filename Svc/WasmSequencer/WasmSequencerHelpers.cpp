@@ -64,6 +64,7 @@ void WasmSequencer ::globalDealloc(const U8* ptr) {
 }
 
 U8* WasmSequencer ::guestAlloc(U64 size, U32 align) {
+    FW_ASSERT(this->m_guestPool != nullptr);
     if (size == 0) {
         return nullptr;
     }
@@ -95,11 +96,12 @@ U8* WasmSequencer ::guestRealloc(U8* ptr, U64 oldSize, U64 newSize, U32 align) {
     // 2. We have enough space free to actually do this request
     // 3. You buy me a donut.
 
-    std::ptrdiff_t moduleMemOffset = ptr - this->m_guestPool;
-
-    // The pointer must lie within our guest pool.
-    FW_ASSERT(moduleMemOffset >= 0, static_cast<FwAssertArgType>(moduleMemOffset));
-    const FwSizeType offset = static_cast<FwSizeType>(moduleMemOffset);
+    // The pointer must lie within our guest pool: spacewasm only grows memories it allocated from it
+    FW_ASSERT(ptr != nullptr);
+    FW_ASSERT(this->m_guestPool != nullptr);
+    FW_ASSERT(ptr >= this->m_guestPool);
+    FW_ASSERT(ptr <= this->m_guestPool + this->m_config.guestMemorySize);
+    const FwSizeType offset = static_cast<FwSizeType>(ptr - this->m_guestPool);
 
     // Check 1. i.e. the pointer is what we expect given old_size and current guest offset
     if ((offset <= this->m_guestPoolOffset) && (oldSize == this->m_guestPoolOffset - offset)) {
@@ -166,7 +168,8 @@ void WasmSequencer ::createStore() {
     options.max_backpatch_iterations = Svc::WasmSequencerConfig::MAX_BACKPATCH_ITERATIONS;
     options.max_code_pages = this->m_config.maxCodePages;
 
-    status = spacewasm_new(&host, this->m_config.stackSize, this->m_config.maxGuestModules, options, &this->m_wasm);
+    status =
+        spacewasm_new(&host, this->m_config.stackSizeWords, this->m_config.maxGuestModules, options, &this->m_wasm);
 
     this->m_guest_allocator =
         spacewasm_allocator_new(&WasmSequencer::guestAllocCallback, &WasmSequencer::guestReallocCallback,
@@ -182,7 +185,7 @@ void WasmSequencer ::createStore() {
     // If SPACEWASM_ERR_OUT_OF_MEMORY / SPACEWASM_ERR_ALLOC_FAILED:
     // - Increase heapPages in configure()
     // - Lower maxGuestModules in configure()
-    // - Lower stackSize in configure()
+    // - Lower stackSizeWords in configure()
     FW_ASSERT(status == SPACEWASM_OK, status);
 
     // Make sure the guest allocator creation succeeded
@@ -348,6 +351,9 @@ bool WasmSequencer ::readBacktrace(WasmSequencer_PcBacktrace& pcs, U32& depth) c
 }
 
 void WasmSequencer ::logBacktrace(WasmSequencer_HostFunction::T kind) {
+    // Only telemetry and parameter reads report a backtrace
+    FW_ASSERT(kind == WasmSequencer_HostFunction::TELEMETRY || kind == WasmSequencer_HostFunction::PARAMETER,
+              static_cast<FwAssertArgType>(kind));
     Fw::ParamValid prmValid;
     if (!this->paramGet_READ_BACKTRACE_ENABLED(prmValid)) {
         return;
@@ -418,6 +424,7 @@ void WasmSequencer ::setSequenceName(const Fw::StringBase& filePath, const Fw::S
     // Find the start of the basename (character after the last '/').
     FwSizeType nameLen = 0;
     const char* const base = WasmSequencer::pathBaseName(path, len, nameLen);
+    FW_ASSERT(nameLen <= len, static_cast<FwAssertArgType>(nameLen), static_cast<FwAssertArgType>(len));
 
     // Drop a trailing ".wasm" if present.
     static const char suffix[] = ".wasm";
@@ -435,12 +442,15 @@ void WasmSequencer ::setSequenceName(const Fw::StringBase& filePath, const Fw::S
         }
     }
 
+    // Copy the stem, truncated to what the buffer holds with its terminator
     char name[FileNameStringSize];
-    FwSizeType n = 0;
-    for (FwSizeType i = 0; i < nameLen && n < static_cast<FwSizeType>(sizeof(name) - 1); i++) {
-        name[n++] = base[i];
+    const FwSizeType maxNameLen = static_cast<FwSizeType>(sizeof(name) - 1);
+    const FwSizeType copyLen = (nameLen < maxNameLen) ? nameLen : maxNameLen;
+    for (FwSizeType i = 0; i < copyLen; i++) {
+        name[i] = base[i];
     }
-    name[n] = '\0';
+    FW_ASSERT(copyLen < static_cast<FwSizeType>(sizeof(name)), static_cast<FwAssertArgType>(copyLen));
+    name[copyLen] = '\0';
     this->m_tlm.sequenceName = name;
 }
 
@@ -475,10 +485,9 @@ bool WasmSequencer ::pathHasParentTraversal(const Fw::StringBase& path) {
     return false;
 }
 
+Os::Mutex WasmSequencer::s_globalAllocatorLock;
+
 Os::Mutex* WasmSequencer::getGlobalAllocatorLock() {
-    //! Process-wide lock serializing access to the spacewasm global-allocator registry.
-    //! Initialized by the first component instance's constructor
-    static Os::Mutex s_globalAllocatorLock;
     return &s_globalAllocatorLock;
 }
 

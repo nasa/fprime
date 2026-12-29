@@ -167,6 +167,8 @@ void WasmSequencer ::deinit() {
     }
 
     if (this->m_allocator != nullptr) {
+        // configure() allocated the page list before setting m_allocator
+        FW_ASSERT(this->m_heapPages != nullptr);
         // Deallocate each heap page
         for (FwSizeType i = 0; i < this->m_config.heapPages; i++) {
             this->m_allocator->deallocate(heapPageMemId(i), this->m_heapPages[i]);

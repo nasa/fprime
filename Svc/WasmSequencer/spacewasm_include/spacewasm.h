@@ -28,8 +28,6 @@
 #  endif
 #endif
 
-#define CustomSection_MAX_NAME_LENGTH 32
-
 /*
  Operation status returned by most `spacewasm_*` functions.
  [`spacewasm_status_t::SPACEWASM_OK`] (0) means success.

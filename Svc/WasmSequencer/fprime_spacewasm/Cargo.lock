@@ -18,18 +18,18 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "spacewasm"
-version = "0.8.0-rc.6"
+version = "0.8.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "13f13ea4aa0f3d8d92a5189cc470b3f4a9e7c674738bb4b65af493d05396577c"
+checksum = "3222433b941e8557ca993f2a0f348f8ad3e3fd90e4e85c991f1265087a0d9a48"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "spacewasm_c_api"
-version = "0.8.0-rc.6"
+version = "0.8.0-rc.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8fb1a1aaac25d41958ec409b51c40f04e9b5e60052a098eb84d3e5b5f24e9546"
+checksum = "1e7cc5cc9a6ef72c374a98653485d9e2ffc64aa5b5d26229d8627dcf2218b9ab"
 dependencies = [
  "spacewasm",
 ]
