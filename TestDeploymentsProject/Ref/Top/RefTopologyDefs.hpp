@@ -18,12 +18,14 @@
 #include "Svc/Subtopologies/ComCcsds/PingEntries.hpp"
 #include "Svc/Subtopologies/DataProducts/PingEntries.hpp"
 #include "Svc/Subtopologies/FileHandling/PingEntries.hpp"
+#include "Svc/Subtopologies/PrmDataProducts/PingEntries.hpp"
 
 // SubtopologyTopologyDefs includes
 #include "Svc/Subtopologies/CdhCore/SubtopologyTopologyDefs.hpp"
 #include "Svc/Subtopologies/ComCcsds/SubtopologyTopologyDefs.hpp"
 #include "Svc/Subtopologies/DataProducts/SubtopologyTopologyDefs.hpp"
 #include "Svc/Subtopologies/FileHandling/SubtopologyTopologyDefs.hpp"
+#include "Svc/Subtopologies/PrmDataProducts/SubtopologyTopologyDefs.hpp"
 // #include "Svc/Subtopologies/DpCompression/SubtopologyTopologyDefs.hpp"
 
 /**
@@ -80,6 +82,7 @@ struct TopologyState {
     ComCcsds::SubtopologyState comCcsds;          //!< Subtopology state for ComCcsds
     DataProducts::SubtopologyState dataProducts;  //!< Subtopology state for DataProducts
     FileHandling::SubtopologyState fileHandling;  //!< Subtopology state for FileHandling
+    PrmDataProducts::SubtopologyState prmDataProducts;  //!< Subtopology state for PrmDataProducts
     // DpCompression::SubtopologyState dpCompression;//!< Subtopology state for DpCompression
 };
 

@@ -5,6 +5,7 @@ add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/ComFprime/")
 add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/FileHandling/")
 add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/FileHandlingCfdp/")
 add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/DataProducts/")
+add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/PrmDataProducts/")
 
 # DpCompression requires zlib - only add if available
 find_package(ZLIB)
@@ -30,6 +31,8 @@ set(SUBTOPOLOGY_DEPS
     Svc_Subtopologies_FileHandlingCfdp_FileHandlingCfdpConfig
     Svc_Subtopologies_DataProducts
     Svc_Subtopologies_DataProducts_DataProductsConfig
+    Svc_Subtopologies_PrmDataProducts
+    Svc_Subtopologies_PrmDataProducts_PrmDataProductsConfig
     Svc_Subtopologies_ComLoggerTee
 )
 
