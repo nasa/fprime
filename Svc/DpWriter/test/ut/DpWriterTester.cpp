@@ -11,16 +11,20 @@ namespace Svc {
 //! One instance serves all testers: several exist at once (see Rules/Testers.cpp) and only one interceptor may be
 //! installed at a time.
 DpWriterTestFile DpWriterTestFile::data;
+DpWriterTestFileSystem DpWriterTestFileSystem::data;
 
 Os::File::Status DpWriterTestFile::open(Os::FileInterface& /*real*/,
                                         const char* /*path*/,
                                         Mode /*mode*/,
                                         OverwriteType /*overwrite*/) {
     this->pointer = 0;
+    this->isOpen = (this->openStatus == Os::File::Status::OP_OK);
     return this->openStatus;
 }
 
-void DpWriterTestFile::close(Os::FileInterface& /*real*/) {}
+void DpWriterTestFile::close(Os::FileInterface& /*real*/) {
+    this->isOpen = false;
+}
 
 Os::File::Status DpWriterTestFile::write(Os::FileInterface& /*real*/,
                                          const U8* buffer,
@@ -37,6 +41,20 @@ Os::File::Status DpWriterTestFile::write(Os::FileInterface& /*real*/,
     return this->writeStatus;
 }
 
+Os::FileSystem::Status DpWriterTestFileSystem::_removeFile(Os::FileSystemInterface& /*real*/, const char* path) {
+    this->removeCount++;
+    this->lastRemovedPath = path;
+    this->fileWasOpenOnRemove = DpWriterTestFile::data.isOpen;
+    return this->removeStatus;
+}
+
+void DpWriterTestFileSystem::reset() {
+    this->removeCount = 0;
+    this->lastRemovedPath = "";
+    this->fileWasOpenOnRemove = false;
+    this->removeStatus = Os::FileSystem::Status::OP_OK;
+}
+
 // ----------------------------------------------------------------------
 // Construction and destruction
 // ----------------------------------------------------------------------
@@ -45,11 +63,13 @@ DpWriterTester ::DpWriterTester()
     : DpWriterGTestBase("DpWriterTester", DpWriterTester::MAX_HISTORY_SIZE), component("DpWriter") {
     this->initComponents();
     this->connectPorts();
+    DpWriterTestFile::data.isOpen = false;
     DpWriterTestFile::data.openStatus = Os::File::OP_OK;
     DpWriterTestFile::data.writeStatus = Os::File::OP_OK;
     DpWriterTestFile::data.writeResult = this->abstractState.m_writeResultData;
     DpWriterTestFile::data.writeResultSize = sizeof(this->abstractState.m_writeResultData);
     DpWriterTestFile::data.pointer = 0;
+    DpWriterTestFileSystem::data.reset();
 }
 
 DpWriterTester ::~DpWriterTester() {

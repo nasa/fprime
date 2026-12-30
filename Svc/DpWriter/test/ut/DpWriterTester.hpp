@@ -7,6 +7,8 @@
 #ifndef Svc_DpWriterTester_HPP
 #define Svc_DpWriterTester_HPP
 
+#include "Os/FileSystem.hpp"
+#include "Os/test/ut/interceptors/FileSystemTestInterceptor.hpp"
 #include "Os/test/ut/interceptors/FileTestInterceptor.hpp"
 #include "Svc/DpWriter/DpWriter.hpp"
 #include "Svc/DpWriter/DpWriterGTestBase.hpp"
@@ -24,6 +26,8 @@ class DpWriterTestFile : public Os::Test::FileTestInterceptor {
     //! The one instance, installed for the whole test program
     static DpWriterTestFile data;
 
+    //! Whether the intercepted file is currently open
+    bool isOpen = false;
     //! File pointer
     FwSizeType pointer = 0;
     //! Status to return from open
@@ -36,6 +40,27 @@ class DpWriterTestFile : public Os::Test::FileTestInterceptor {
     FwSizeType writeResultSize = 0;
     //! Size reported by write when writeResult is null
     FwSizeType writeSizeResult = 0;
+};
+
+//! Intercepts Os::FileSystem::removeFile calls so unit tests record removals without touching disk
+class DpWriterTestFileSystem : public Os::Test::FileSystemTestInterceptor {
+  public:
+    Status _removeFile(Os::FileSystemInterface& real, const char* path) override;
+
+    //! Reset recorded removal state
+    void reset();
+
+    //! The one instance, installed for the whole test program
+    static DpWriterTestFileSystem data;
+
+    //! Number of removeFile calls observed since last reset
+    FwSizeType removeCount = 0;
+    //! Path passed to the most recent removeFile call
+    Fw::FileNameString lastRemovedPath;
+    //! Whether DpWriterTestFile::data.isOpen was true when removeFile ran
+    bool fileWasOpenOnRemove = false;
+    //! Status to return from removeFile
+    Os::FileSystem::Status removeStatus = Os::FileSystem::Status::OP_OK;
 };
 
 class DpWriterTester : public DpWriterGTestBase {

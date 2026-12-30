@@ -10,6 +10,7 @@
 #include "Fw/Types/FileNameString.hpp"
 #include "Fw/Types/Serializable.hpp"
 #include "Os/File.hpp"
+#include "Os/FileSystem.hpp"
 #include "Utils/Hash/Hash.hpp"
 #include "config/DpCfg.hpp"
 
@@ -291,9 +292,12 @@ Fw::Success::T DpWriter::writeFile(const Fw::DpContainer& container,
             // is the expected number, then record the success
             this->log_ACTIVITY_LO_FileWritten(static_cast<U32>(writeSize), fileName);
         } else {
-            // Otherwise record the failure
+            // Otherwise record the failure and remove the incomplete file
             this->log_WARNING_HI_FileWriteError(static_cast<U32>(fileStatus), static_cast<U32>(writeSize),
                                                 static_cast<U32>(fileSize), fileName);
+            file.close();
+            // Best-effort cleanup after FileWriteError is already logged; DpWriter defines no remove-error event
+            (void)Os::FileSystem::removeFile(fileName.toChar());
             status = Fw::Success::FAILURE;
         }
     }

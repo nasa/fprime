@@ -41,6 +41,7 @@ void TestState ::action__BufferSendIn__OK() {
     // Reset the file pointer in the stub file implementation
     auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
+    DpWriterTestFileSystem::data.reset();
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
     // Construct a random buffer
@@ -70,6 +71,7 @@ void TestState ::action__BufferSendIn__OK() {
     // Check file write
     ASSERT_EQ(buffer.getSize(), fileData.pointer);
     ASSERT_EQ(0, ::memcmp(buffer.getData(), fileData.writeResult, buffer.getSize()));
+    ASSERT_EQ(DpWriterTestFileSystem::data.removeCount, 0);
     // Check data checksum is valid for the container buffer
     Utils::HashBuffer storedHash;
     Utils::HashBuffer computedHash;
@@ -97,6 +99,7 @@ void TestState ::action__BufferSendIn__OKProcShrink() {
     // Reset the file pointer in the stub file implementation
     auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
+    DpWriterTestFileSystem::data.reset();
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
     // Construct a random buffer
@@ -136,6 +139,7 @@ void TestState ::action__BufferSendIn__OKProcShrink() {
     // Check file write
     ASSERT_EQ(exp_buffer_size, fileData.pointer);
     ASSERT_EQ(0, ::memcmp(buffer.getData(), fileData.writeResult, exp_buffer_size));
+    ASSERT_EQ(DpWriterTestFileSystem::data.removeCount, 0);
     // Check data checksum is valid for the container buffer
     Utils::HashBuffer storedHash;
     Utils::HashBuffer computedHash;
@@ -376,6 +380,7 @@ void TestState ::action__BufferSendIn__FileOpenError() {
     // Reset the file pointer in the stub file implementation
     auto& fileData = DpWriterTestFile::data;
     fileData.pointer = 0;
+    DpWriterTestFileSystem::data.reset();
     // Update m_NumBuffersReceived
     this->abstractState.m_NumBuffersReceived.value++;
     // Construct a valid buffer
@@ -398,8 +403,9 @@ void TestState ::action__BufferSendIn__FileOpenError() {
     } else {
         ASSERT_EVENTS_SIZE(0);
     }
-    // Verify no file output
+    // Verify no file output or removal
     ASSERT_EQ(fileData.pointer, 0);
+    ASSERT_EQ(DpWriterTestFileSystem::data.removeCount, 0);
     // Verify port output: processing ran before the open, so re-read the header
     ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
     this->checkProcTypes(container);
@@ -440,16 +446,18 @@ void TestState ::action__BufferSendIn__FileWriteError() {
     auto& fileData = DpWriterTestFile::data;
     U8* const savedWriteResult = fileData.writeResult;
     fileData.writeResult = nullptr;
+    DpWriterTestFileSystem::data.reset();
     // Adjust size result of write
     fileData.writeSizeResult = STest::Pick::lowerUpper(0, static_cast<U32>(fileSize));
     // Send the buffer
     this->invoke_to_bufferSendIn(0, buffer);
     this->doDispatch();
+    // Construct expected file name
+    Fw::FileNameString fileName;
+    this->constructDpFileName(container.getId(), container.getTimeTag(), fileName);
     // Check events
     if (this->abstractState.m_fileWriteErrorEventCount < Svc::DpWriterTester::getFileWriteErrorThrottle()) {
         ASSERT_EVENTS_SIZE(1);
-        Fw::FileNameString fileName;
-        this->constructDpFileName(container.getId(), container.getTimeTag(), fileName);
         const Os::File::Status writeStatus = DpWriterTestFile::data.writeStatus;
         ASSERT_EVENTS_FileWriteError(0, static_cast<U32>(writeStatus), static_cast<U32>(fileData.writeSizeResult),
                                      static_cast<U32>(fileSize), fileName.toChar());
@@ -457,6 +465,10 @@ void TestState ::action__BufferSendIn__FileWriteError() {
     } else {
         ASSERT_EVENTS_SIZE(0);
     }
+    // Verify the incomplete file was closed and removed
+    ASSERT_EQ(DpWriterTestFileSystem::data.removeCount, 1);
+    ASSERT_STREQ(DpWriterTestFileSystem::data.lastRemovedPath.toChar(), fileName.toChar());
+    ASSERT_FALSE(DpWriterTestFileSystem::data.fileWasOpenOnRemove);
     // Verify port output
     // Processing ran before the write, so re-read the header
     ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
@@ -496,6 +508,70 @@ void TestState ::testFileNameFormatError() {
             ASSERT_EVENTS_SIZE(0);
         }
     }
+}
+
+void TestState ::checkWriteFailureCleanup(Os::File::Status writeStatus,
+                                          FwSizeType writeSizeResult,
+                                          Os::FileSystem::Status removeStatus) {
+    this->clearHistory();
+    this->abstractState.m_procTypes = 0;
+    this->abstractState.m_NumBuffersReceived.value++;
+    Fw::Buffer buffer = this->abstractState.getDpBuffer();
+    Fw::DpContainer container;
+    container.setBuffer(buffer);
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+    const FwSizeType fileSize = container.getPacketSize();
+    ASSERT_GT(fileSize, 0);
+
+    auto& fileData = DpWriterTestFile::data;
+    U8* const savedWriteResult = fileData.writeResult;
+    const Os::File::Status savedWriteStatus = fileData.writeStatus;
+    fileData.openStatus = Os::File::Status::OP_OK;
+    fileData.writeStatus = writeStatus;
+    fileData.writeResult = nullptr;
+    fileData.writeSizeResult = (writeSizeResult < fileSize) ? writeSizeResult : (fileSize - 1);
+    DpWriterTestFileSystem::data.reset();
+    DpWriterTestFileSystem::data.removeStatus = removeStatus;
+
+    this->invoke_to_bufferSendIn(0, buffer);
+    this->doDispatch();
+
+    Fw::FileNameString fileName;
+    this->constructDpFileName(container.getId(), container.getTimeTag(), fileName);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileWriteError(0, static_cast<U32>(writeStatus), static_cast<U32>(fileData.writeSizeResult),
+                                 static_cast<U32>(fileSize), fileName.toChar());
+    ASSERT_EQ(DpWriterTestFileSystem::data.removeCount, 1);
+    ASSERT_STREQ(DpWriterTestFileSystem::data.lastRemovedPath.toChar(), fileName.toChar());
+    ASSERT_FALSE(DpWriterTestFileSystem::data.fileWasOpenOnRemove);
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+    this->checkProcTypes(container);
+    ASSERT_from_dpWrittenOut_SIZE(0);
+    ASSERT_from_deallocBufferSendOut_SIZE(1);
+    ASSERT_from_deallocBufferSendOut(0, buffer);
+
+    if (writeStatus == Os::File::Status::OP_OK) {
+        this->abstractState.m_NumBytesWritten.value += fileData.writeSizeResult;
+    }
+    this->abstractState.m_NumFailedWrites.value++;
+    this->abstractState.m_NumErrors.value++;
+    fileData.writeResult = savedWriteResult;
+    fileData.writeStatus = savedWriteStatus;
+    DpWriterTestFileSystem::data.reset();
+
+    // Verify telemetry counters match the updated model
+    this->clearHistory();
+    this->invoke_to_schedIn(0, 0);
+    this->doDispatch();
+    this->checkTelemetry();
+}
+
+void TestState ::testFileShortWriteError() {
+    this->checkWriteFailureCleanup(Os::File::Status::OP_OK, 1, Os::FileSystem::Status::OP_OK);
+}
+
+void TestState ::testFileWriteErrorRemoveFailure() {
+    this->checkWriteFailureCleanup(Os::File::Status::NO_SPACE, 0, Os::FileSystem::Status::NO_PERMISSION);
 }
 
 void TestState::testRoutingPorts() {
@@ -550,6 +626,16 @@ void Tester::FileOpenError() {
 void Tester::FileWriteError() {
     Testers::fileWriteStatus.ruleError.apply(this->testState);
     this->ruleFileWriteError.apply(this->testState);
+    this->testState.printEvents();
+}
+
+void Tester::FileShortWriteError() {
+    this->testState.testFileShortWriteError();
+    this->testState.printEvents();
+}
+
+void Tester::FileWriteErrorRemoveFailure() {
+    this->testState.testFileWriteErrorRemoveFailure();
     this->testState.printEvents();
 }
 

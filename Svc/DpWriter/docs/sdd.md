@@ -193,7 +193,9 @@ It does the following:
 
    1. Write `B` to a file, using the format described in the [**File
       Format**](#file_format) section. For the time stamp, use the time
-      tag recorded in the container header.
+      tag recorded in the container header. If the write fails or writes
+      fewer bytes than expected, emit `FileWriteError`, close the file,
+      and remove it.
 
 1. If the file write succeeded and `dpWrittenOut[N]` is connected, then send the
    file name, priority, and file size out on `dpWrittenOut[N]`.

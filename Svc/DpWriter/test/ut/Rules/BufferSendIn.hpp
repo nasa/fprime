@@ -55,6 +55,12 @@ class Tester {
     //! File write error
     void FileWriteError();
 
+    //! File short write error
+    void FileShortWriteError();
+
+    //! File write error with removeFile failure
+    void FileWriteErrorRemoveFailure();
+
     //! Routing ports
     void RoutingPorts();
 

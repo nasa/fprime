@@ -55,6 +55,19 @@ class TestState : public DpWriterTester {
     //! Test the FileNameFormatError event and its throttle
     void testFileNameFormatError();
 
+    //! Test that a short write with OP_OK emits FileWriteError and removes the incomplete file
+    void testFileShortWriteError();
+
+    //! Test that a failed removeFile during write cleanup still completes write-error handling cleanly
+    void testFileWriteErrorRemoveFailure();
+
+    //! Helper for testing failed or short file writes with configurable write and remove statuses
+    void checkWriteFailureCleanup(
+        Os::File::Status writeStatus,        //!< Status returned by Os::File::write
+        FwSizeType writeSizeResult,          //!< Bytes written reported by Os::File::write
+        Os::FileSystem::Status removeStatus  //!< Status returned by Os::FileSystem::removeFile
+    );
+
     //! Test that all fused routing ports preserve the input port index
     void testRoutingPorts();
 
