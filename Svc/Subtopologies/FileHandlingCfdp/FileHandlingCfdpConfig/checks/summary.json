@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T09:37:46Z",
+  "generated_at": "2026-12-30T09:33:38Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 4,
-  "failed": 7,
+  "passed": 3,
+  "failed": 8,
   "skipped": 19,
   "checks": [
     {
@@ -32,9 +32,12 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
-      "status": "pass",
-      "failures": [],
-      "detail": "1235 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52718481068/job/163158245693",
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/52718521697/job/163158151833"
+      ],
+      "detail": "1317 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +99,7 @@
       "category": "design",
       "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more)",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more)",
       "status": "pass"
     },
     {
@@ -145,7 +148,7 @@
       "category": "implementation",
       "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 0 dependency module(s) checked; 1 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]",
       "status": "pass"
     },
     {
@@ -154,7 +157,7 @@
       "category": "implementation",
       "module": "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more)",
       "status": "pass"
     },
     {
@@ -296,8 +299,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 35,
-      "NO": 14,
+      "YES": 34,
+      "NO": 15,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 1
@@ -738,7 +741,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

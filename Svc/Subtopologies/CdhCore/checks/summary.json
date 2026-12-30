@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T09:37:46Z",
+  "generated_at": "2026-12-30T09:33:38Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 6,
-  "failed": 7,
+  "passed": 5,
+  "failed": 8,
   "skipped": 17,
   "checks": [
     {
@@ -32,9 +32,12 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/Subtopologies/CdhCore",
-      "status": "pass",
-      "failures": [],
-      "detail": "1235 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52718481068/job/163158245693",
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/52718521697/job/163158151833"
+      ],
+      "detail": "1317 check run(s)"
     },
     {
       "id": "D1",
@@ -96,7 +99,7 @@
       "category": "design",
       "module": "Svc/Subtopologies/CdhCore",
       "failures": [],
-      "detail": "CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51294666817)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51294670692)]; topology imported by deployment ZephyrReference-pico2, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51294696929)] (+44 more)",
+      "detail": "CI: topology imported by deployment LedBlinker-aarch64-linux, whose build generated and compiled its auto-code [External Repo: AArch64 Linux LedBlinker / cross-compilation (https://github.com/nasa/fprime/actions/runs/51552673656)]; topology imported by deployment ExamplesDeployment, whose build generated and compiled its auto-code [External Repo: fprime-examples / build (https://github.com/nasa/fprime/actions/runs/51552678022)]; topology imported by deployment ZephyrReference-pico2, whose build generated and compiled its auto-code [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/51552698072)] (+44 more)",
       "status": "pass"
     },
     {
@@ -145,7 +148,7 @@
       "category": "implementation",
       "module": "Svc/Subtopologies/CdhCore",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]",
       "status": "pass"
     },
     {
@@ -324,8 +327,8 @@
   ],
   "checklist": {
     "rows": {
-      "YES": 8,
-      "NO": 8,
+      "YES": 7,
+      "NO": 9,
       "N/A": 12,
       "REVIEW": 11,
       "UNCHECKED": 34
@@ -766,7 +769,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }

@@ -28,34 +28,6 @@
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "autocode",
-      "status": "pass",
-      "module": "Svc/CmdDispatcher",
-      "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294748052",
-        "workflow": "Ref"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "autocode",
-      "status": "pass",
-      "module": "Svc/CmdDispatcher",
-      "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
         "run_url": "https://github.com/nasa/fprime/actions/runs/51552733915",
         "workflow": "Framework"
       }
@@ -216,16 +188,30 @@
     },
     {
       "schema": 1,
-      "kind": "build",
+      "kind": "autocode",
       "status": "pass",
       "module": "Svc/CmdDispatcher",
-      "detail": "built with -Werror in build-fprime-automatic-native",
+      "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
         "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
         "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "autocode",
+      "status": "pass",
+      "module": "Svc/CmdDispatcher",
+      "detail": "1 auto-coded source file(s) generated and built in build-fprime-automatic-native",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718528865",
+        "workflow": "Ref"
       }
     },
     {
@@ -314,29 +300,15 @@
     },
     {
       "schema": 1,
-      "kind": "unit-test",
+      "kind": "build",
       "status": "pass",
       "module": "Svc/CmdDispatcher",
-      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "detail": "built with -Werror in build-fprime-automatic-native",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
-        "workflow": "Framework"
-      }
-    },
-    {
-      "schema": 1,
-      "kind": "unit-test",
-      "status": "pass",
-      "module": "Svc/CmdDispatcher",
-      "detail": "1 test(s) ran; results in the CTest report of the run",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
         "workflow": "Framework"
       }
     },
@@ -510,15 +482,29 @@
     },
     {
       "schema": 1,
-      "kind": "leak",
+      "kind": "unit-test",
       "status": "pass",
       "module": "Svc/CmdDispatcher",
-      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
         "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
+        "workflow": "Framework"
+      }
+    },
+    {
+      "schema": 1,
+      "kind": "unit-test",
+      "status": "pass",
+      "module": "Svc/CmdDispatcher",
+      "detail": "1 test(s) ran; results in the CTest report of the run",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
         "workflow": "Framework"
       }
     },
@@ -608,18 +594,17 @@
     },
     {
       "schema": 1,
-      "kind": "coverage",
+      "kind": "leak",
       "status": "pass",
       "module": "Svc/CmdDispatcher",
-      "detail": "line coverage 100.00% (threshold 80.00%)",
+      "detail": "1 test(s) passed under AddressSanitizer with leak detection",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "coverage-update",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294658191",
-        "workflow": "Coverage Update"
-      },
-      "percent": 100.0
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
+        "workflow": "Framework"
+      }
     },
     {
       "schema": 1,
@@ -713,667 +698,18 @@
     },
     {
       "schema": 1,
-      "kind": "deployment",
+      "kind": "coverage",
       "status": "pass",
+      "module": "Svc/CmdDispatcher",
+      "detail": "line coverage 100.00% (threshold 80.00%)",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "cross-compilation",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294666817",
-        "workflow": "External Repo: AArch64 Linux LedBlinker"
+        "job": "coverage-update",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718463801",
+        "workflow": "Coverage Update"
       },
-      "modules": [
-        "Drv/LinuxGpioDriver",
-        "Drv/TcpServer",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "LedBlinker-aarch64-linux",
-      "platform": "aarch64-linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294670692",
-        "workflow": "External Repo: fprime-examples"
-      },
-      "modules": [
-        "Drv/TcpClient",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/Version"
-      ],
-      "deployment": "ExamplesDeployment",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build-and-test",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294681692",
-        "workflow": "External Repo: cFS Reference"
-      },
-      "modules": [
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/CmdDispatcher",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/Health",
-        "Svc/RateGroupDriver",
-        "Svc/TlmPacketizer",
-        "Svc/Version"
-      ],
-      "deployment": "CfsReference",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294696929",
-        "workflow": "External Repo: Zephyr Reference"
-      },
-      "modules": [
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/CmdDispatcher",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/EventManager",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/RateGroupDriver",
-        "Svc/Version"
-      ],
-      "deployment": "ZephyrReference-pico2",
-      "platform": "pico2"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294696929",
-        "workflow": "External Repo: Zephyr Reference"
-      },
-      "modules": [
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/CmdDispatcher",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/EventManager",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/RateGroupDriver",
-        "Svc/Version"
-      ],
-      "deployment": "ZephyrReference-teensy41",
-      "platform": "teensy41"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294702112",
-        "workflow": "External Repo: mlpack Reference"
-      },
-      "modules": [
-        "Drv/TcpClient",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "MlpackExampleDeployment",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "cross-compilation",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294707502",
-        "workflow": "External Repo: RPI LedBlinker"
-      },
-      "modules": [
-        "Drv/LinuxGpioDriver",
-        "Drv/TcpServer",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "LedBlinker-raspberrypi",
-      "platform": "raspberrypi"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/51294737964",
-        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/51295296177",
-        "workflow": "External CI: fprime-community/fprime-generic-hub-reference"
-      },
-      "modules": [
-        "Drv/ByteStreamBufferAdapter",
-        "Drv/TcpServer",
-        "Drv/Udp",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/CmdSplitter",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/GenericHub",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "generic-hub-reference.DeploymentB",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/51294737964",
-        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/51295296177",
-        "workflow": "External CI: fprime-community/fprime-generic-hub-reference"
-      },
-      "modules": [
-        "Drv/ByteStreamBufferAdapter",
-        "Drv/TcpServer",
-        "Drv/Udp",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/CmdSplitter",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/GenericHub",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "generic-hub-reference.DeploymentA",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/51294737964",
-        "run_url": "https://github.com/fprime-community/fprime-tutorial-hello-world/actions/runs/51295281485",
-        "workflow": "External CI: fprime-community/fprime-tutorial-hello-world"
-      },
-      "modules": [
-        "Drv/TcpClient",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "hello-world.FirstDeployment",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/51294737964",
-        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/51295273913",
-        "workflow": "External CI: fprime-community/fprime-workshop-led-blinker"
-      },
-      "modules": [
-        "Drv/LinuxGpioDriver",
-        "Drv/TcpServer",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "led-blinker.LedBlinkerDeployment",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/51294737964",
-        "run_url": "https://github.com/fprime-community/fprime-tutorial-math-component/actions/runs/51295289163",
-        "workflow": "External CI: fprime-community/fprime-tutorial-math-component"
-      },
-      "modules": [
-        "Drv/TcpClient",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version"
-      ],
-      "deployment": "math-component.MathDeployment",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/51294737964",
-        "run_url": "https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51295309354",
-        "workflow": "External CI: fprime-community/fprime-yamcs-reference"
-      },
-      "modules": [
-        "Drv/Udp",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/CcsdsSdlsDeframer",
-        "Svc/Ccsds/CcsdsSdlsFramer",
-        "Svc/Ccsds/SdlsFileKeyManager",
-        "Svc/Ccsds/SdlsSaRouter",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/ChronoTime",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/Version"
-      ],
-      "deployment": "yamcs-reference.YamcsDeployment",
-      "platform": "Linux"
-    },
-    {
-      "schema": 1,
-      "kind": "deployment",
-      "status": "pass",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294748052",
-        "workflow": "Ref"
-      },
-      "modules": [
-        "Drv/TcpClient",
-        "Svc/ActiveRateGroup",
-        "Svc/AssertFatalAdapter",
-        "Svc/BufferAccumulator",
-        "Svc/BufferManager",
-        "Svc/Ccsds/ApidManager",
-        "Svc/Ccsds/SpacePacketDeframer",
-        "Svc/Ccsds/SpacePacketFramer",
-        "Svc/Ccsds/TcDeframer",
-        "Svc/Ccsds/TmFramer",
-        "Svc/CmdDispatcher",
-        "Svc/CmdSequencer",
-        "Svc/ComAggregator",
-        "Svc/ComQueue",
-        "Svc/ComStub",
-        "Svc/DpCatalog",
-        "Svc/DpManager",
-        "Svc/DpWriter",
-        "Svc/EventManager",
-        "Svc/FatalHandler",
-        "Svc/FileDownlink",
-        "Svc/FileManager",
-        "Svc/FileUplink",
-        "Svc/FprimeRouter",
-        "Svc/FrameAccumulator",
-        "Svc/Health",
-        "Svc/LinuxTimer",
-        "Svc/PassiveConsoleTextLogger",
-        "Svc/PosixTime",
-        "Svc/PrmDb",
-        "Svc/RateGroupDriver",
-        "Svc/SystemResources",
-        "Svc/TlmChan",
-        "Svc/Version",
-        "Svc/WasmSequencer",
-        "TestDeploymentsProject/Ref/DpDemo",
-        "TestDeploymentsProject/Ref/SignalGen",
-        "TestDeploymentsProject/Ref/TypeDemo"
-      ],
-      "deployment": "Ref",
-      "platform": "Linux"
+      "percent": 100.0
     },
     {
       "schema": 1,
@@ -5366,9 +4702,303 @@
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
+        "job": "cross-compilation",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718470061",
+        "workflow": "External Repo: AArch64 Linux LedBlinker"
+      },
+      "modules": [
+        "Drv/LinuxGpioDriver",
+        "Drv/TcpServer",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "LedBlinker-aarch64-linux",
+      "platform": "aarch64-linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718474076",
+        "workflow": "External Repo: fprime-examples"
+      },
+      "modules": [
+        "Drv/TcpClient",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/Version"
+      ],
+      "deployment": "ExamplesDeployment",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build-and-test",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718481068",
+        "workflow": "External Repo: cFS Reference"
+      },
+      "modules": [
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/CmdDispatcher",
+        "Svc/EventManager",
+        "Svc/FileManager",
+        "Svc/Health",
+        "Svc/RateGroupDriver",
+        "Svc/TlmPacketizer",
+        "Svc/Version"
+      ],
+      "deployment": "CfsReference",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718491868",
+        "workflow": "External Repo: Zephyr Reference"
+      },
+      "modules": [
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/CmdDispatcher",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/EventManager",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/RateGroupDriver",
+        "Svc/Version"
+      ],
+      "deployment": "ZephyrReference-pico2",
+      "platform": "pico2"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718491868",
+        "workflow": "External Repo: Zephyr Reference"
+      },
+      "modules": [
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/CmdDispatcher",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/EventManager",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/RateGroupDriver",
+        "Svc/Version"
+      ],
+      "deployment": "ZephyrReference-teensy41",
+      "platform": "teensy41"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718495499",
+        "workflow": "External Repo: mlpack Reference"
+      },
+      "modules": [
+        "Drv/TcpClient",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "MlpackExampleDeployment",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "cross-compilation",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718499536",
+        "workflow": "External Repo: RPI LedBlinker"
+      },
+      "modules": [
+        "Drv/LinuxGpioDriver",
+        "Drv/TcpServer",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "LedBlinker-raspberrypi",
+      "platform": "raspberrypi"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52488583873",
-        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/52488901169",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/52718794850",
         "workflow": "External CI: fprime-community/fprime-generic-hub-reference"
       },
       "modules": [
@@ -5421,8 +5051,8 @@
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52488583873",
-        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/52488901169",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/52718794850",
         "workflow": "External CI: fprime-community/fprime-generic-hub-reference"
       },
       "modules": [
@@ -5475,8 +5105,8 @@
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52488583873",
-        "run_url": "https://github.com/fprime-community/fprime-tutorial-hello-world/actions/runs/52488884877",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-tutorial-hello-world/actions/runs/52718780120",
         "workflow": "External CI: fprime-community/fprime-tutorial-hello-world"
       },
       "modules": [
@@ -5526,8 +5156,8 @@
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52488583873",
-        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/52488878591",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/52718772886",
         "workflow": "External CI: fprime-community/fprime-workshop-led-blinker"
       },
       "modules": [
@@ -5578,8 +5208,8 @@
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52488583873",
-        "run_url": "https://github.com/fprime-community/fprime-tutorial-math-component/actions/runs/52488893734",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-tutorial-math-component/actions/runs/52718787954",
         "workflow": "External CI: fprime-community/fprime-tutorial-math-component"
       },
       "modules": [
@@ -5624,13 +5254,13 @@
     {
       "schema": 1,
       "kind": "deployment",
-      "status": "pass",
+      "status": "fail",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
         "job": "ci.yml",
-        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52488583873",
-        "run_url": "https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52488914598",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012",
         "workflow": "External CI: fprime-community/fprime-yamcs-reference"
       },
       "modules": [
@@ -5677,17 +5307,373 @@
     },
     {
       "schema": 1,
-      "kind": "hardware",
+      "kind": "deployment",
       "status": "pass",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "aarch64-integration",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294666817",
-        "workflow": "External Repo: AArch64 Linux LedBlinker"
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718528865",
+        "workflow": "Ref"
       },
-      "deployment": "LedBlinker-aarch64-linux",
-      "platform": "aarch64-linux"
+      "modules": [
+        "Drv/TcpClient",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PosixTime",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version",
+        "Svc/WasmSequencer",
+        "TestDeploymentsProject/Ref/DpDemo",
+        "TestDeploymentsProject/Ref/SignalGen",
+        "TestDeploymentsProject/Ref/TypeDemo"
+      ],
+      "deployment": "Ref",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "ci.yml",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/52718794850",
+        "workflow": "External CI: fprime-community/fprime-generic-hub-reference"
+      },
+      "modules": [
+        "Drv/ByteStreamBufferAdapter",
+        "Drv/TcpServer",
+        "Drv/Udp",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/CmdSplitter",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/GenericHub",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "generic-hub-reference.DeploymentB",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "ci.yml",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-generic-hub-reference/actions/runs/52718794850",
+        "workflow": "External CI: fprime-community/fprime-generic-hub-reference"
+      },
+      "modules": [
+        "Drv/ByteStreamBufferAdapter",
+        "Drv/TcpServer",
+        "Drv/Udp",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/CmdSplitter",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/GenericHub",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "generic-hub-reference.DeploymentA",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "ci.yml",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-tutorial-hello-world/actions/runs/52718780120",
+        "workflow": "External CI: fprime-community/fprime-tutorial-hello-world"
+      },
+      "modules": [
+        "Drv/TcpClient",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "hello-world.FirstDeployment",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "ci.yml",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-workshop-led-blinker/actions/runs/52718772886",
+        "workflow": "External CI: fprime-community/fprime-workshop-led-blinker"
+      },
+      "modules": [
+        "Drv/LinuxGpioDriver",
+        "Drv/TcpServer",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "led-blinker.LedBlinkerDeployment",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "pass",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "ci.yml",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-tutorial-math-component/actions/runs/52718787954",
+        "workflow": "External CI: fprime-community/fprime-tutorial-math-component"
+      },
+      "modules": [
+        "Drv/TcpClient",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/TlmChan",
+        "Svc/Version"
+      ],
+      "deployment": "math-component.MathDeployment",
+      "platform": "Linux"
+    },
+    {
+      "schema": 1,
+      "kind": "deployment",
+      "status": "fail",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "ci.yml",
+        "relayed_by": "https://github.com/nasa/fprime/actions/runs/52718521697",
+        "run_url": "https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012",
+        "workflow": "External CI: fprime-community/fprime-yamcs-reference"
+      },
+      "modules": [
+        "Drv/Udp",
+        "Svc/ActiveRateGroup",
+        "Svc/AssertFatalAdapter",
+        "Svc/BufferAccumulator",
+        "Svc/BufferManager",
+        "Svc/Ccsds/ApidManager",
+        "Svc/Ccsds/CcsdsSdlsDeframer",
+        "Svc/Ccsds/CcsdsSdlsFramer",
+        "Svc/Ccsds/SdlsFileKeyManager",
+        "Svc/Ccsds/SdlsSaRouter",
+        "Svc/Ccsds/SpacePacketDeframer",
+        "Svc/Ccsds/SpacePacketFramer",
+        "Svc/Ccsds/TcDeframer",
+        "Svc/Ccsds/TmFramer",
+        "Svc/ChronoTime",
+        "Svc/CmdDispatcher",
+        "Svc/CmdSequencer",
+        "Svc/ComAggregator",
+        "Svc/ComQueue",
+        "Svc/ComStub",
+        "Svc/DpCatalog",
+        "Svc/DpManager",
+        "Svc/DpWriter",
+        "Svc/EventManager",
+        "Svc/FatalHandler",
+        "Svc/FileDownlink",
+        "Svc/FileManager",
+        "Svc/FileUplink",
+        "Svc/FprimeRouter",
+        "Svc/FrameAccumulator",
+        "Svc/Health",
+        "Svc/LinuxTimer",
+        "Svc/PassiveConsoleTextLogger",
+        "Svc/PrmDb",
+        "Svc/RateGroupDriver",
+        "Svc/SystemResources",
+        "Svc/Version"
+      ],
+      "deployment": "yamcs-reference.YamcsDeployment",
+      "platform": "Linux"
     },
     {
       "schema": 1,
@@ -5780,12 +5766,12 @@
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "RPI-integration",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294707502",
-        "workflow": "External Repo: RPI LedBlinker"
+        "job": "aarch64-integration",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718470061",
+        "workflow": "External Repo: AArch64 Linux LedBlinker"
       },
-      "deployment": "LedBlinker-raspberrypi",
-      "platform": "raspberrypi"
+      "deployment": "LedBlinker-aarch64-linux",
+      "platform": "aarch64-linux"
     },
     {
       "schema": 1,
@@ -5873,45 +5859,17 @@
     },
     {
       "schema": 1,
-      "kind": "dependencies",
+      "kind": "hardware",
       "status": "pass",
-      "module": "Svc/CmdDispatcher",
-      "detail": "0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "build",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
-        "workflow": "Framework"
+        "job": "RPI-integration",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718499536",
+        "workflow": "External Repo: RPI LedBlinker"
       },
-      "modules": [
-        "Fw/Buffer",
-        "Fw/Cmd",
-        "Fw/Com",
-        "Fw/Comp",
-        "Fw/DataStructures",
-        "Fw/Fpy",
-        "Fw/Log",
-        "Fw/Logger",
-        "Fw/Obj",
-        "Fw/Port",
-        "Fw/Prm",
-        "Fw/Time",
-        "Fw/Tlm",
-        "Fw/Types",
-        "Os",
-        "Os/Generic",
-        "Os/Generic/Types",
-        "Os/Linux",
-        "Os/Models",
-        "Os/Posix",
-        "Os/Posix/Models",
-        "Svc/Ping",
-        "Svc/Sched",
-        "Utils/Hash",
-        "cmake/platform/unix/Platform",
-        "default/config"
-      ]
+      "deployment": "LedBlinker-raspberrypi",
+      "platform": "raspberrypi"
     },
     {
       "schema": 1,
@@ -6167,15 +6125,15 @@
     },
     {
       "schema": 1,
-      "kind": "ut-dependencies",
+      "kind": "dependencies",
       "status": "pass",
       "module": "Svc/CmdDispatcher",
-      "detail": "0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut",
+      "detail": "0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native",
       "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "source": {
         "event": "workflow_dispatch",
-        "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
+        "job": "build",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
         "workflow": "Framework"
       },
       "modules": [
@@ -6204,51 +6162,7 @@
         "Svc/Sched",
         "Utils/Hash",
         "cmake/platform/unix/Platform",
-        "default/config",
-        "googletest/googletest"
-      ]
-    },
-    {
-      "schema": 1,
-      "kind": "ut-dependencies",
-      "status": "pass",
-      "module": "Svc/CmdDispatcher",
-      "detail": "0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut",
-      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-      "source": {
-        "event": "workflow_dispatch",
-        "job": "unit-tests",
-        "run_url": "https://github.com/nasa/fprime/actions/runs/51294743231",
-        "workflow": "Framework"
-      },
-      "modules": [
-        "Fw/Buffer",
-        "Fw/Cmd",
-        "Fw/Com",
-        "Fw/Comp",
-        "Fw/DataStructures",
-        "Fw/Fpy",
-        "Fw/Log",
-        "Fw/Logger",
-        "Fw/Obj",
-        "Fw/Port",
-        "Fw/Prm",
-        "Fw/Time",
-        "Fw/Tlm",
-        "Fw/Types",
-        "Os",
-        "Os/Darwin",
-        "Os/Generic",
-        "Os/Generic/Types",
-        "Os/Models",
-        "Os/Posix",
-        "Os/Posix/Models",
-        "Svc/Ping",
-        "Svc/Sched",
-        "Utils/Hash",
-        "cmake/platform/unix/Platform",
-        "default/config",
-        "googletest/googletest"
+        "default/config"
       ]
     },
     {
@@ -6735,6 +6649,92 @@
         "event": "workflow_dispatch",
         "job": "unit-tests",
         "run_url": "https://github.com/nasa/fprime/actions/runs/52488588180",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Comp",
+        "Fw/DataStructures",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os",
+        "Os/Darwin",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Models",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Svc/Ping",
+        "Svc/Sched",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config",
+        "googletest/googletest"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "ut-dependencies",
+      "status": "pass",
+      "module": "Svc/CmdDispatcher",
+      "detail": "0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
+        "workflow": "Framework"
+      },
+      "modules": [
+        "Fw/Buffer",
+        "Fw/Cmd",
+        "Fw/Com",
+        "Fw/Comp",
+        "Fw/DataStructures",
+        "Fw/Fpy",
+        "Fw/Log",
+        "Fw/Logger",
+        "Fw/Obj",
+        "Fw/Port",
+        "Fw/Prm",
+        "Fw/Time",
+        "Fw/Tlm",
+        "Fw/Types",
+        "Os",
+        "Os/Generic",
+        "Os/Generic/Types",
+        "Os/Linux",
+        "Os/Models",
+        "Os/Posix",
+        "Os/Posix/Models",
+        "Svc/Ping",
+        "Svc/Sched",
+        "Utils/Hash",
+        "cmake/platform/unix/Platform",
+        "default/config",
+        "googletest/googletest"
+      ]
+    },
+    {
+      "schema": 1,
+      "kind": "ut-dependencies",
+      "status": "pass",
+      "module": "Svc/CmdDispatcher",
+      "detail": "0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut",
+      "sha": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
+      "source": {
+        "event": "workflow_dispatch",
+        "job": "unit-tests",
+        "run_url": "https://github.com/nasa/fprime/actions/runs/52718525283",
         "workflow": "Framework"
       },
       "modules": [
@@ -6769,8 +6769,8 @@
     }
   ],
   "summary": {
-    "YES": 65,
-    "NO": 1,
+    "YES": 64,
+    "NO": 2,
     "N/A": 7,
     "REVIEW": 0,
     "UNCHECKED": 0
@@ -7134,13 +7134,13 @@
       "text": "Does the component FPP compile and generate auto-code?",
       "status": "YES",
       "notes": [
-        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more))"
+        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51552737987)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more))"
+        "D6 pass (CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51552737987)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more))"
       ]
     },
     {
@@ -7149,13 +7149,13 @@
       "text": "Are all component source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "I1 pass (CI: 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)])"
+        "I1 pass (CI: 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)])"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I1 pass (CI: 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)])"
+        "I1 pass (CI: 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)])"
       ]
     },
     {
@@ -7164,13 +7164,13 @@
       "text": "Does the component compile without warnings for all required targets?",
       "status": "YES",
       "notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more))"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more))"
+        "I2 pass (CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more))"
       ]
     },
     {
@@ -7733,13 +7733,13 @@
       "text": "Have all test output/results been published?",
       "status": "YES",
       "notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more))"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more))"
+        "U1 pass (CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more))"
       ]
     },
     {
@@ -7748,13 +7748,13 @@
       "text": "Are all component unit test source dependencies listed in the CMakeLists.txt file for the component?",
       "status": "YES",
       "notes": [
-        "U3 pass (CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)])"
+        "U3 pass (CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)])"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U3 pass (CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)])"
+        "U3 pass (CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)])"
       ]
     },
     {
@@ -7776,13 +7776,13 @@
       "text": "Do the unit tests pass a memory leak check?",
       "status": "YES",
       "notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more))"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more))"
+        "U4 pass (CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more))"
       ]
     },
     {
@@ -7791,13 +7791,13 @@
       "text": "Is there sufficient code coverage?",
       "status": "YES",
       "notes": [
-        "U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)] (+4 more))"
+        "U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51926175088)] (+4 more))"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)] (+4 more))"
+        "U5 pass (CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51926175088)] (+4 more))"
       ]
     },
     {
@@ -7826,6 +7826,8 @@
         "C1: CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51760985056)]",
         "C1: CI: deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
         "C1: CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
+        "C1: CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]",
+        "C1: CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]",
         "Override dropped: a reviewer had overridden this row to YES at 8b0bab515a37; the component changed since then, so the tool's verdict stands. Override again if it still applies."
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
@@ -7834,7 +7836,9 @@
       "tool_notes": [
         "C1: CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51760985056)]",
         "C1: CI: deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
-        "C1: CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]"
+        "C1: CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
+        "C1: CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]",
+        "C1: CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]"
       ]
     },
     {
@@ -7843,14 +7847,14 @@
       "text": "Verify that the flight deployment with component instantiation/connections runs successfully on a hardware platform. Indicate hardware platform used for checkout in Notes.",
       "status": "YES",
       "notes": [
-        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)] (+11 more))",
+        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51926179485)] (+11 more))",
         "Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware)."
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "YES",
       "tool_notes": [
-        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)] (+11 more))",
+        "C2 pass (CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51926179485)] (+11 more))",
         "Attested by the hardware run checked by C2 (a record, or a CI deployment run on hardware)."
       ]
     },
@@ -7879,15 +7883,17 @@
       "id": "5.5",
       "section": "5",
       "text": "Validate that CI passes.",
-      "status": "YES",
+      "status": "NO",
       "notes": [
-        "C3 pass (1235 check run(s))"
+        "C3: check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52718481068/job/163158245693",
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/52718521697/job/163158151833"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
-      "tool_status": "YES",
+      "tool_status": "NO",
       "tool_notes": [
-        "C3 pass (1235 check run(s))"
+        "C3: check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52718481068/job/163158245693",
+        "C3: check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/52718521697/job/163158151833"
       ]
     }
   ],
@@ -8083,7 +8089,7 @@
       "category": "implementation",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
+      "detail": "CI: 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 0 dependency module(s) checked; 4 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]",
       "status": "pass"
     },
     "I3": {
@@ -8101,7 +8107,7 @@
       "category": "unit-testing",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
+      "detail": "CI: 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 0 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]",
       "status": "pass"
     },
     "C2": {
@@ -8110,7 +8116,7 @@
       "category": "close-out",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)] (+11 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51926179485)] (+11 more)",
       "status": "pass"
     },
     "D6": {
@@ -8119,7 +8125,7 @@
       "category": "design",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more)",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51552737987)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more)",
       "status": "pass"
     },
     "I4": {
@@ -8137,7 +8143,7 @@
       "category": "implementation",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more)",
       "status": "pass"
     },
     "U5": {
@@ -8146,7 +8152,7 @@
       "category": "unit-testing",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)] (+4 more)",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51926175088)] (+4 more)",
       "status": "pass"
     },
     "U4": {
@@ -8155,7 +8161,7 @@
       "category": "unit-testing",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more)",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more)",
       "status": "pass"
     },
     "C1": {
@@ -8166,7 +8172,9 @@
       "failures": [
         "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51760985056)]",
         "CI: deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
-        "CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]"
+        "CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
+        "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]",
+        "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]"
       ],
       "detail": "",
       "status": "fail"
@@ -8177,7 +8185,7 @@
       "category": "unit-testing",
       "module": "Svc/CmdDispatcher",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more)",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more)",
       "status": "pass"
     },
     "C3": {
@@ -8185,9 +8193,12 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/CmdDispatcher",
-      "status": "pass",
-      "failures": [],
-      "detail": "1235 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52718481068/job/163158245693",
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/52718521697/job/163158151833"
+      ],
+      "detail": "1317 check run(s)"
     },
     "SDD": {
       "id": "SDD",

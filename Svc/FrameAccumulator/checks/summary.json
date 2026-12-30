@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-29T09:37:46Z",
+  "generated_at": "2026-12-30T09:33:38Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "passed": 17,
-  "failed": 5,
+  "passed": 16,
+  "failed": 6,
   "skipped": 8,
   "checks": [
     {
@@ -15,7 +15,9 @@
       "failures": [
         "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/51760985056)]",
         "CI: deployment ZephyrReference-pico2 built on pico2 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
-        "CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]"
+        "CI: deployment ZephyrReference-teensy41 built on teensy41 [External Repo: Zephyr Reference / build (https://github.com/nasa/fprime/actions/runs/52263787207)]",
+        "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]",
+        "CI: deployment yamcs-reference.YamcsDeployment built on Linux [External CI: fprime-community/fprime-yamcs-reference / ci.yml (https://github.com/fprime-community/fprime-yamcs-reference/actions/runs/52718808012)]"
       ],
       "detail": "",
       "status": "fail"
@@ -26,7 +28,7 @@
       "category": "close-out",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51294666817)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)] (+18 more)",
+      "detail": "CI: deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51552673656)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51760731761)]; deployment LedBlinker-aarch64-linux run on hardware on aarch64-linux [External Repo: AArch64 Linux LedBlinker / aarch64-integration (https://github.com/nasa/fprime/actions/runs/51926179485)] (+18 more)",
       "status": "pass"
     },
     {
@@ -34,9 +36,12 @@
       "name": "CI passes on commit",
       "category": "close-out",
       "module": "/home/runner/work/fprime/fprime/Svc/FrameAccumulator",
-      "status": "pass",
-      "failures": [],
-      "detail": "1235 check run(s)"
+      "status": "fail",
+      "failures": [
+        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52718481068/job/163158245693",
+        "check 'Orchestrate' concluded failure: https://github.com/nasa/fprime/actions/runs/52718521697/job/163158151833"
+      ],
+      "detail": "1317 check run(s)"
     },
     {
       "id": "D1",
@@ -98,7 +103,7 @@
       "category": "design",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51294748052)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more)",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Ref / build (https://github.com/nasa/fprime/actions/runs/51552737987)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more)",
       "status": "pass"
     },
     {
@@ -143,13 +148,13 @@
       "category": "implementation",
       "module": "Svc/FrameAccumulator",
       "failures": [
-        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]",
         "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]",
         "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]",
         "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]",
         "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/52086042053)]",
         "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/52263821998)]",
-        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/52488588180)]"
+        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/52488588180)]",
+        "CI: dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in CMakeLists.txt (add it to DEPENDS as Svc_Ccsds_Utils) [Framework / build (https://github.com/nasa/fprime/actions/runs/52718525283)]"
       ],
       "detail": "",
       "status": "fail"
@@ -160,7 +165,7 @@
       "category": "implementation",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51294743231)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51552733915)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more)",
       "status": "pass"
     },
     {
@@ -268,7 +273,7 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)] (+11 more)",
+      "detail": "CI: 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 3 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+11 more)",
       "status": "pass"
     },
     {
@@ -277,8 +282,6 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [
-        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
-        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]",
         "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
         "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]",
         "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]",
@@ -290,7 +293,9 @@
         "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52263821998)]",
         "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52263821998)]",
         "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52488588180)]",
-        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52488588180)]"
+        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52488588180)]",
+        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52718525283)]",
+        "CI: unit-test dependency 'Svc/Ccsds/Utils' (from #include \"Svc/Ccsds/Utils/CRC16.hpp\") is not declared in the module's CMake files (add it to UT_DEPENDS/DEPENDS) [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52718525283)]"
       ],
       "detail": "",
       "status": "fail"
@@ -301,7 +306,7 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51294743231)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)] (+4 more)",
+      "detail": "CI: 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51552733915)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 3 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)] (+4 more)",
       "status": "pass"
     },
     {
@@ -310,14 +315,14 @@
       "category": "unit-testing",
       "module": "Svc/FrameAccumulator",
       "failures": [],
-      "detail": "CI: line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51294658191)]; line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)] (+4 more)",
+      "detail": "CI: line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51552664916)]; line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]; line coverage 95.90% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51926175088)] (+4 more)",
       "status": "pass"
     }
   ],
   "checklist": {
     "rows": {
-      "YES": 59,
-      "NO": 6,
+      "YES": 58,
+      "NO": 7,
       "N/A": 8,
       "REVIEW": 0,
       "UNCHECKED": 0
@@ -758,7 +763,7 @@
       },
       {
         "id": "5.5",
-        "status": "YES",
+        "status": "NO",
         "stale": false,
         "kind": "tool"
       }
