@@ -71,7 +71,9 @@ def strip_metadata(value):
     the parameter's value.
     """
     if isinstance(value, dict):
-        return {k: strip_metadata(v) for k, v in value.items() if k not in METADATA_KEYS}
+        return {
+            k: strip_metadata(v) for k, v in value.items() if k not in METADATA_KEYS
+        }
     if isinstance(value, list):
         return [strip_metadata(v) for v in value]
     return value
@@ -93,28 +95,40 @@ def decode(dictionary, bin_file=None, bin_dir=None, gds_src=None):
     if gds_src:
         command = [sys.executable, "-m", "fprime_gds.executables.data_products", "prm"]
         existing = environment.get("PYTHONPATH")
-        environment["PYTHONPATH"] = f"{gds_src}{os.pathsep}{existing}" if existing else gds_src
+        environment["PYTHONPATH"] = (
+            f"{gds_src}{os.pathsep}{existing}" if existing else gds_src
+        )
     else:
         command = ["fprime-dp", "prm"]
     command += ["--dictionary", dictionary, "--format", "json"]
     command += ["--bin-dir", bin_dir] if bin_dir else ["--bin-file", bin_file]
 
     try:
-        result = subprocess.run(command, capture_output=True, text=True, env=environment)
+        result = subprocess.run(
+            command, capture_output=True, text=True, env=environment
+        )
     except FileNotFoundError:
-        print(f"{command[0]} not found; is the fprime virtual environment active?", file=sys.stderr)
+        print(
+            f"{command[0]} not found; is the fprime virtual environment active?",
+            file=sys.stderr,
+        )
         return None
 
     if not result.stdout.strip():
-        print(f"fprime-dp prm produced no output (exit {result.returncode})", file=sys.stderr)
+        print(
+            f"fprime-dp prm produced no output (exit {result.returncode})",
+            file=sys.stderr,
+        )
         if result.stderr:
             print(result.stderr.strip(), file=sys.stderr)
         # The subcommand postdates some fprime-gds releases, so say how to supply it rather
         # than leaving the argparse error as the only clue.
         if "invalid choice: 'prm'" in result.stderr:
-            print("\nThe installed fprime-gds has no 'prm' subcommand. Pass --gds-src (or set "
-                  "FPRIME_GDS_SRC) to the src directory of an fprime-gds checkout that has it.",
-                  file=sys.stderr)
+            print(
+                "\nThe installed fprime-gds has no 'prm' subcommand. Pass --gds-src (or set "
+                "FPRIME_GDS_SRC) to the src directory of an fprime-gds checkout that has it.",
+                file=sys.stderr,
+            )
         return None
     try:
         return json.loads(result.stdout)
@@ -151,7 +165,9 @@ def verify(decoded):
     for component, found in parameters.items():
         for name in found:
             if name not in EXPECTED.get(component, {}):
-                print(f"{component + '.' + name:45} {'EXTRA':8} (not checked by this script)")
+                print(
+                    f"{component + '.' + name:45} {'EXTRA':8} (not checked by this script)"
+                )
 
     # Decode warnings do not fail a value comparison, but they mean the values may be
     # untrustworthy, so they are counted.
@@ -167,16 +183,28 @@ def verify(decoded):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__,
-                                     formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("-d", "--dictionary", required=True, help="Path to the F Prime JSON dictionary")
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument(
+        "-d", "--dictionary", required=True, help="Path to the F Prime JSON dictionary"
+    )
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("-b", "--bin-file", help="A single PrmDpWriter data product file (.fdp)")
-    source.add_argument("-B", "--bin-dir", help="A directory of data products; PrmDpWriter products are merged")
-    parser.add_argument("--gds-src", default=os.environ.get("FPRIME_GDS_SRC"),
-                        help="src directory of an fprime-gds checkout providing `fprime-dp prm`, "
-                             "when the installed fprime-gds does not have it "
-                             "(default: $FPRIME_GDS_SRC)")
+    source.add_argument(
+        "-b", "--bin-file", help="A single PrmDpWriter data product file (.fdp)"
+    )
+    source.add_argument(
+        "-B",
+        "--bin-dir",
+        help="A directory of data products; PrmDpWriter products are merged",
+    )
+    parser.add_argument(
+        "--gds-src",
+        default=os.environ.get("FPRIME_GDS_SRC"),
+        help="src directory of an fprime-gds checkout providing `fprime-dp prm`, "
+        "when the installed fprime-gds does not have it "
+        "(default: $FPRIME_GDS_SRC)",
+    )
     args = parser.parse_args()
 
     decoded = decode(args.dictionary, args.bin_file, args.bin_dir, args.gds_src)
