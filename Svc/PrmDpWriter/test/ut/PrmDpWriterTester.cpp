@@ -525,9 +525,9 @@ void PrmDpWriterTester ::testMidStreamBufferFailure() {
     ASSERT_EVENTS_BufferFailed(0, this->m_dpBufferSize, PrmDpWriter_BufferFailStage::NEXT_CONTAINER);
     ASSERT_EVENTS_DpComplete_SIZE(0);
     // The first entry's container was sent before the failure, so the accounting event must
-    // report that one record and one container did reach the ground, so the partial result is
-    // not lost. The walk stopped at the second entry, which was read but never sent, so
-    // re-requesting from ids[1] recovers the rest.
+    // report that one record and one container were sent on productSendOut, so the partial
+    // result is not lost. The walk stopped at the second entry, which was read but never
+    // sent, so re-requesting from ids[1] recovers the rest.
     ASSERT_EVENTS_DpTruncated_SIZE(1);
     ASSERT_EVENTS_DpTruncated(0, ids[0], endId, ids[1], 1, 1, 0, DEFAULT_PRIORITY);
 
@@ -922,7 +922,7 @@ void PrmDpWriterTester ::testContinuationFailure() {
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 94, Fw::CmdResponse::EXECUTION_ERROR);
     // Where it stopped is the first ID of the second slice, and what was captured is accounted
-    // for: the record found in the first slice reached the ground
+    // for: the record found in the first slice was sent on productSendOut
     ASSERT_EVENTS_ContinuationFailed_SIZE(1);
     ASSERT_EVENTS_ContinuationFailed(0, startId + 4);
     ASSERT_EVENTS_DpTruncated_SIZE(1);
