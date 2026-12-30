@@ -922,7 +922,7 @@ void PrmDpWriterTester ::testContinuationFailure() {
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, PrmDpWriter::OPCODE_REQUEST_DP, 94, Fw::CmdResponse::EXECUTION_ERROR);
     // Where it stopped is the first ID of the second slice, and what was captured is accounted
-    // for: the record found in the first slice reached the ground
+    // for: the record found in the first slice was sent on productSendOut
     ASSERT_EVENTS_ContinuationFailed_SIZE(1);
     ASSERT_EVENTS_ContinuationFailed(0, startId + 4);
     ASSERT_EVENTS_DpTruncated_SIZE(1);
