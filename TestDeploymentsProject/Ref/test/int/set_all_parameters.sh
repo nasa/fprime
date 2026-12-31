@@ -137,10 +137,10 @@ echo "All Ref parameters set, saved, and written to the parameter database."
 # database reports as valid land in the snapshot, so an ID in the range that was never set is
 # skipped rather than being recorded as empty.
 #
-# Each request is answered only when its last slice finishes, so fprime-cli returning means
-# the containers for that range have been sent to the data product manager. The short wait
-# after the loop lets prmDpFileWriter -- a separate active component, further down the
-# pipeline -- finish writing them to disk before the files are read back.
+# fprime-cli command-send returns once the command is sent; it does not wait for the command
+# response. The short wait after the loop therefore covers both the snapshot itself and
+# prmDpFileWriter -- a separate active component, further down the pipeline -- writing the
+# containers to disk before the files are read back.
 # ----------------------------------------------------------------------
 
 echo
