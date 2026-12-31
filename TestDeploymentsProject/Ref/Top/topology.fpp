@@ -20,6 +20,7 @@ module Ref {
     instance ComCcsds.Subtopology
     instance FileHandling.Subtopology
     instance DataProducts.Subtopology
+    instance PrmDataProducts.Subtopology
     #instance DpCompression.Subtopology
 
     # ----------------------------------------------------------------------
@@ -108,7 +109,10 @@ module Ref {
       rateGroup3Comp.RateGroupMemberOut[4] -> DataProducts.Subtopology.dpWriterSchedIn
       rateGroup3Comp.RateGroupMemberOut[5] -> DataProducts.Subtopology.dpMgrSchedIn
       rateGroup3Comp.RateGroupMemberOut[6] -> CdhCore.Subtopology.eventsRun
-      #rateGroup3Comp.RateGroupMemberOut[7] -> DpCompression.Subtopology.dpZLibBufferManagerSchedIn
+      rateGroup3Comp.RateGroupMemberOut[7] -> PrmDataProducts.Subtopology.prmDpBufferManagerSchedIn
+      rateGroup3Comp.RateGroupMemberOut[8] -> PrmDataProducts.Subtopology.prmDpFileWriterSchedIn
+      rateGroup3Comp.RateGroupMemberOut[9] -> PrmDataProducts.Subtopology.prmDpMgrSchedIn
+      #rateGroup3Comp.RateGroupMemberOut[?] -> DpCompression.Subtopology.dpZLibBufferManagerSchedIn
     }
 
     connections Communications {
@@ -168,6 +172,17 @@ module Ref {
       # Router <-> FileUplink
       ComCcsds.Subtopology.fileUplinkOut                    -> FileHandling.Subtopology.fileUplinkBufferSendIn
       FileHandling.Subtopology.fileUplinkBufferSendOut     -> ComCcsds.Subtopology.fileUplinkReturnIn
+    }
+
+    connections FileHandling_PrmDataProducts {
+      # Parameter snapshots read the parameter values out of the PrmDb in FileHandling.
+      PrmDataProducts.Subtopology.getPrmOut -> FileHandling.prmDb.getPrm
+
+      # PrmDataProducts.Subtopology.dpWrittenOut is intentionally left unconnected: the parameter
+      # data product files land in PrmDataProductsConfig::Paths::dpDir, which defaults to the
+      # DataProducts catalog directory, but are not handed to the DataProducts DpCatalog, so they
+      # stay on disk rather than being downlinked. Connect it to DataProducts.dpCat.addToCat to
+      # catalog them.
     }
 
     connections FileHandling_DataProducts {

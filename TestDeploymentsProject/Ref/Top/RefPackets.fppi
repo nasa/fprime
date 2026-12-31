@@ -208,6 +208,27 @@ telemetry packets RefPackets {
     DataProducts.dpBufferManager.EmptyBuffs
   }
 
+  packet PrmDataProducts id 40 group 3 {
+    PrmDataProducts.prmDpMgr.NumSuccessfulAllocations
+    PrmDataProducts.prmDpMgr.NumFailedAllocations
+    PrmDataProducts.prmDpMgr.NumDataProducts
+    PrmDataProducts.prmDpMgr.NumBytes
+
+    PrmDataProducts.prmDpFileWriter.NumBuffersReceived
+    PrmDataProducts.prmDpFileWriter.NumBytesWritten
+    PrmDataProducts.prmDpFileWriter.NumSuccessfulWrites
+    PrmDataProducts.prmDpFileWriter.NumFailedWrites
+    PrmDataProducts.prmDpFileWriter.NumErrors
+    PrmDataProducts.prmDpFileWriter.ProcOverrideState
+    PrmDataProducts.prmDpFileWriter.ProcOverrideMask
+
+    PrmDataProducts.prmDpBufferManager.TotalBuffs
+    PrmDataProducts.prmDpBufferManager.CurrBuffs
+    PrmDataProducts.prmDpBufferManager.HiBuffs
+    PrmDataProducts.prmDpBufferManager.NoBuffs
+    PrmDataProducts.prmDpBufferManager.EmptyBuffs
+  }
+
   packet Version1 id 22 group 2 {
     CdhCore.version.FrameworkVersion
     CdhCore.version.ProjectVersion
