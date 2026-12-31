@@ -105,8 +105,10 @@ module PrmDataProducts {
         port getPrmOut = prmDpWriter.getPrm
 
         @ Output port reporting each parameter data product file written. Connect to a
-        @ DpCatalog addToCat port for the files to be cataloged and downlinked; the writer
-        @ guards on connection, so leaving it unconnected only means the files stay on disk.
+        @ DpCatalog addToCat port for the files to be added to that catalog as they are written.
+        @ The writer guards on connection, so the port may be left unconnected. That does not
+        @ keep the files out of a catalog: one that scans Paths.dpDir (the default ./DpCat is
+        @ the DataProducts catalog directory) still catalogs and downlinks them.
         port dpWrittenOut = prmDpFileWriter.dpWrittenOut
 
         @ Output port for processing written parameter data products (e.g. compression)
