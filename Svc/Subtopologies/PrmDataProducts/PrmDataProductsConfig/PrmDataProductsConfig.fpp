@@ -4,6 +4,8 @@ module PrmDataProductsConfig {
 
     module QueueSizes {
         constant prmDpWriter       = 10
+        # prmDpMgr and prmDpFileWriter must be deeper than BuffMgr.dpBufferStoreCount, with room for
+        # commands: every buffer can be queued at once, and their input ports assert on a full queue.
         constant prmDpMgr          = 20
         constant prmDpFileWriter   = 20
     }
