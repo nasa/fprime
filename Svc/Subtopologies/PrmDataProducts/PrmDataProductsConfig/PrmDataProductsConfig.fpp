@@ -4,8 +4,8 @@ module PrmDataProductsConfig {
 
     module QueueSizes {
         constant prmDpWriter       = 10
-        constant prmDpMgr          = 10
-        constant prmDpFileWriter   = 10
+        constant prmDpMgr          = 20
+        constant prmDpFileWriter   = 20
     }
 
     module StackSizes {
