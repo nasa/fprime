@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "generated_at": "2026-12-30T09:33:39Z",
+  "generated_at": "2026-12-31T09:19:17Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -24,13 +24,13 @@
   },
   "overall_int": {
     "line_pct": 52.2,
-    "line_covered": 11340,
+    "line_covered": 11341,
     "line_total": 21724,
     "function_pct": 62.92,
     "function_covered": 1902,
     "function_total": 3023,
-    "branch_pct": 41.32,
-    "branch_covered": 4196,
+    "branch_pct": 41.36,
+    "branch_covered": 4200,
     "branch_total": 10154,
     "report": "int-coverage/coverage-all.html",
     "graded": false
@@ -1339,8 +1339,8 @@
         "function_pct": 68.18,
         "function_covered": 15,
         "function_total": 22,
-        "branch_pct": 58.9,
-        "branch_covered": 43,
+        "branch_pct": 60.27,
+        "branch_covered": 44,
         "branch_total": 73,
         "report": "Fw/Buffer/int-coverage/index.html",
         "graded": false
@@ -2972,14 +2972,14 @@
         "tier": "silver"
       },
       "int": {
-        "line_pct": 42.74,
-        "line_covered": 106,
+        "line_pct": 41.94,
+        "line_covered": 104,
         "line_total": 248,
         "function_pct": 40.68,
         "function_covered": 24,
         "function_total": 59,
-        "branch_pct": 35.4,
-        "branch_covered": 40,
+        "branch_pct": 34.51,
+        "branch_covered": 39,
         "branch_total": 113,
         "report": "Fw/Time/int-coverage/index.html",
         "graded": false
@@ -9369,8 +9369,8 @@
         "function_pct": 100.0,
         "function_covered": 7,
         "function_total": 7,
-        "branch_pct": 53.33,
-        "branch_covered": 32,
+        "branch_pct": 58.33,
+        "branch_covered": 35,
         "branch_total": 60,
         "report": "Svc/FprimeRouter/int-coverage/index.html",
         "graded": false
