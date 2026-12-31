@@ -111,7 +111,7 @@ The `Ref` test deployment wires `getPrmOut` and the three rate-group ports, and 
 Configure the subtopology in `Svc/Subtopologies/PrmDataProducts/PrmDataProductsConfig/PrmDataProductsConfig.fpp`:
 
 * **Base ID** — Base identifier for the subtopology (`0x08000000`); component IDs are offset from this base.
-* **QueueSizes / StackSizes / Priorities / CpuAffinities** — Per-instance task properties for the three active components.
+* **QueueSizes / StackSizes / Priorities / CpuAffinities** — Per-instance task properties for the three active components. Keep the `prmDpMgr` and `prmDpFileWriter` queue sizes larger than `BuffMgr.dpBufferStoreCount`, with room for commands: every buffer can be queued at once, and their input ports assert on a full queue.
 * **BuffMgr** — Buffer store size and count, and the buffer manager allocator ID. `dpBufferStoreSize` is both the buffer bin size and the container size passed to `configureDp()`: a parameter entry larger than `dpBufferStoreSize - Fw::DpContainer::MIN_PACKET_SIZE` is dropped from the snapshot with a throttled `RecordTooLarge` warning. The allocator ID must be unique among the IDs a deployment passes to a single allocator (`DataProducts` uses 300 and 301, `DpCompression` uses 301; this subtopology uses 302).
 * **Paths** — The directory the data product files are written to, defaulting to the `DataProducts` catalog directory `./DpCat`.
 
