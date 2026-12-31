@@ -39,7 +39,9 @@ module PrmDataProducts {
         phase Fpp.ToCpp.Phases.configComponents """
             // Creating the directory is idempotent, so sharing it with another subtopology's
             // writer (the default) is safe whichever of the two is configured first.
-            Os::FileSystem::createDirectory(dpDir.toChar());
+            // Status deliberately discarded: if the directory cannot be created, prmDpFileWriter
+            // reports FileOpenError on its first write.
+            (void)Os::FileSystem::createDirectory(dpDir.toChar());
             PrmDataProducts::prmDpFileWriter.configure(dpDir);
         """
     }
