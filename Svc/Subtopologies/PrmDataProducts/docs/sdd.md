@@ -55,7 +55,7 @@ The `PrmDataProducts` subtopology is not a stand-alone application. It requires 
 
 * **Parameter database** (required): Connect `getPrmOut` to a parameter database's `getPrm` port, e.g. `FileHandling.prmDb.getPrm`. Until it is connected, `REQUEST_DP` is rejected with a `NotConfigured` event and an `EXECUTION_ERROR` response.
 * **Rate group** (required for telemetry): Connect scheduler outputs to `prmDpBufferManagerSchedIn`, `prmDpFileWriterSchedIn` and `prmDpMgrSchedIn`.
-* **Cataloging** (optional): Connect `dpWrittenOut` to a `Svc::DpCatalog` `addToCat` port for the written files to be cataloged and downlinked. `prmDpFileWriter` guards on connection, so leaving it unconnected only means the files stay on disk.
+* **Cataloging** (optional): Connect `dpWrittenOut` to a `Svc::DpCatalog` `addToCat` port for the written files to be added to that catalog as they are written. `prmDpFileWriter` guards on connection, so the port may be left unconnected. Note that this does not keep the files out of a catalog: with the default `Paths.dpDir` (`./DpCat`) they are in the `DataProducts` catalog directory, so the next `BUILD_CATALOG` catalogs them and `START_XMIT_CATALOG` downlinks them. Point `Paths.dpDir` at a directory no catalog scans to keep them on disk only.
 * **Health** (optional): `prmDpWriter` supports the health-ping interface; `PingEntries.hpp` supplies its WARN/FATAL counts.
 
 ### 2.5 Timing
