@@ -30,7 +30,7 @@ module PrmDataProductsConfig {
     # Buffer management constants
     module BuffMgr {
         @ The size, in bytes, of each parameter data product buffer. This is both the bin size
-        @ of prmDpBufferManager and the size passed to PrmDataProducts::configureDp(), so the two
+        @ of prmDpBufferManager and the size passed to prmDpWriter.configureDp(), so the two
         @ cannot drift: a parameter entry larger than
         @ (dpBufferStoreSize - Fw::DpContainer::MIN_PACKET_SIZE) is dropped from the snapshot
         @ with a throttled RecordTooLarge warning. Projects can adjust this value.
