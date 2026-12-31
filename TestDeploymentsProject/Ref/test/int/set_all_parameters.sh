@@ -66,7 +66,8 @@ send() {
     fi
 }
 
-# Set then save, as a pair, so a failed set does not save a stale value.
+# Set then save, as a pair. command-send does not wait for the command response, so a rejected
+# set is not detected here: the save still runs and stores the value the component already held.
 set_and_save() {
     send "$1_PRM_SET" "$2"
     send "$1_PRM_SAVE"
