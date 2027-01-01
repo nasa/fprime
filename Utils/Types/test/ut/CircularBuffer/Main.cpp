@@ -16,6 +16,8 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <limits>
 
 #define STEP_COUNT 1000
 
@@ -136,6 +138,50 @@ TEST(CircularBufferTests, BasicPeekBadTest) {
     peekBad.apply(state);
     state.setRandom(1024, 3, 6);
     peekBad.apply(state);
+}
+
+/**
+ * Test that peeks are rejected when the size plus the offset exceeds the range of FwSizeType.
+ */
+TEST(CircularBufferTests, PeekOffsetOverflowTest) {
+    const FwSizeType max_offset = std::numeric_limits<FwSizeType>::max();
+    const U8 data[4] = {1, 2, 3, 4};
+    U8 store[8];
+    memset(store, 0xAA, sizeof(store));
+    Types::CircularBuffer circular(store, sizeof(store));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, circular.serialize(data, sizeof(data)));
+
+    char peek_char = 0x55;
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, circular.peek(peek_char, max_offset));
+    ASSERT_EQ(0x55, peek_char);
+
+    U8 peek_u8 = 0x55;
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, circular.peek(peek_u8, max_offset));
+    ASSERT_EQ(0x55, peek_u8);
+
+    U32 peek_u32 = 0x55555555;
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY, circular.peek(peek_u32, max_offset - (sizeof(U32) - 1)));
+    ASSERT_EQ(0x55555555U, peek_u32);
+
+    U8 peek_buffer[2] = {0x55, 0x55};
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY,
+              circular.peek(peek_buffer, sizeof(peek_buffer), max_offset - (sizeof(peek_buffer) - 1)));
+    ASSERT_EQ(0x55, peek_buffer[0]);
+    ASSERT_EQ(0x55, peek_buffer[1]);
+
+    U8 linear_store[2] = {0x55, 0x55};
+    Fw::ExternalSerializeBuffer linear(linear_store, sizeof(linear_store));
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY,
+              circular.peek(linear, sizeof(linear_store), max_offset - (sizeof(linear_store) - 1)));
+    ASSERT_EQ(0x55, linear_store[0]);
+    ASSERT_EQ(0x55, linear_store[1]);
+
+    // The reference model rejects the same requests
+    MockTypes::CircularState state;
+    ASSERT_TRUE(state.addInfinite(data, sizeof(data)));
+    U8* model_buffer = nullptr;
+    ASSERT_FALSE(state.peek(model_buffer, sizeof(U8), max_offset));
+    ASSERT_FALSE(state.peek(model_buffer, sizeof(peek_buffer), max_offset - (sizeof(peek_buffer) - 1)));
 }
 
 /**

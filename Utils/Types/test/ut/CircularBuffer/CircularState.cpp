@@ -79,11 +79,11 @@ bool CircularState::addInfinite(const U8* buffer, FwSizeType size) {
 }
 
 bool CircularState::peek(U8*& buffer, FwSizeType size, FwSizeType offset) {
-    FwSizeType final_offset = m_infinite_read + offset;
-    if ((final_offset + size) > m_infinite_write) {
+    const FwSizeType available = m_infinite_write - m_infinite_read;
+    if ((offset > available) || (size > (available - offset))) {
         return false;
     }
-    buffer = m_infinite_store + final_offset;
+    buffer = m_infinite_store + m_infinite_read + offset;
     return true;
 }
 
