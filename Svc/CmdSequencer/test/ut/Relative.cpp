@@ -100,7 +100,7 @@ void CmdSequencerTester ::DelayOverflow() {
     this->sendCmd_CS_RUN(0, 0, Fw::CmdStringArg(fileName), Svc::BlockState::NO_BLOCK);
     this->clearAndDispatch();
     ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, 0, Fw::CmdResponse::OK);
+    ASSERT_CMD_RESPONSE(0, getRunOpcode(), 0, Fw::CmdResponse::OK);
     this->assertDelayOverflow(fileName);
 }
 
@@ -113,7 +113,7 @@ void CmdSequencerTester ::DelayOverflowBlock() {
     this->sendCmd_CS_RUN(0, 0, Fw::CmdStringArg(fileName), Svc::BlockState::BLOCK);
     this->clearAndDispatch();
     ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, 0, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_CMD_RESPONSE(0, getRunOpcode(), 0, Fw::CmdResponse::EXECUTION_ERROR);
     this->assertDelayOverflow(fileName);
 }
 
@@ -128,7 +128,7 @@ void CmdSequencerTester ::DelayOverflowCarry() {
     this->sendCmd_CS_RUN(0, 0, Fw::CmdStringArg(fileName), Svc::BlockState::NO_BLOCK);
     this->clearAndDispatch();
     ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, 0, Fw::CmdResponse::OK);
+    ASSERT_CMD_RESPONSE(0, getRunOpcode(), 0, Fw::CmdResponse::OK);
     this->assertDelayOverflow(fileName);
 }
 
