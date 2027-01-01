@@ -273,15 +273,14 @@ class DpCatalog final : public DpCatalogComponentBase {
     /// @return WRITTEN, or the error (also reported by event)
     DpCatalog_StateFileWriteStatus pruneAndWriteStateFile();
 
-    //! Suffix of the temporary file that a rewrite of the state file writes, next to the state file
-    static constexpr const char* STATE_FILE_TEMP_SUFFIX = ".tmp";
-    //! Length of STATE_FILE_TEMP_SUFFIX
+    //! Length of the suffix of the temporary file that a rewrite of the state file writes, next to the
+    //! state file; stateFileTempName checks it against the suffix
     static constexpr FwSizeType STATE_FILE_TEMP_SUFFIX_LENGTH = 4;
     //! Name of the temporary file: a state file name of any length, and the suffix
     using StateFileTempName = Fw::StringTemplate<Fw::FileNameString::STRING_SIZE + STATE_FILE_TEMP_SUFFIX_LENGTH>;
 
     /// @brief get the name of the temporary file that a rewrite of the state file writes
-    /// @param name the state file name followed by STATE_FILE_TEMP_SUFFIX
+    /// @param name the state file name followed by the suffix
     void stateFileTempName(StateFileTempName& name) const;
 
     /// @brief load state data from file

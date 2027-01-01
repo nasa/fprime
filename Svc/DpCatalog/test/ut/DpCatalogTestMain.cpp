@@ -582,12 +582,14 @@ TEST(SetPriority, RuntimeAdd) {
 
 TEST(SetPriority, StateFileOpenError) {
     REQUIREMENT("SVC-DPCAT-022");
+    REQUIREMENT("SVC-DPCAT-029");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityStateFileOpenError();
 }
 
 TEST(SetPriority, StateFileRenameError) {
     REQUIREMENT("SVC-DPCAT-022");
+    REQUIREMENT("SVC-DPCAT-029");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityStateFileRenameError();
 }
@@ -624,6 +626,7 @@ TEST(StateFile, SlotExhausted) {
 }
 
 TEST(StateFile, StaleTempRemoved) {
+    REQUIREMENT("SVC-DPCAT-029");
     Svc::DpCatalogTester tester;
     tester.test_LoadStateFileRemovesStaleTemp();
 }
@@ -1021,6 +1024,7 @@ TEST(DpCatalogRules, StateFileWriteError) {
 
 // A rewrite of the state file fails after its first record: the state file is as it was
 TEST(DpCatalogRules, StateFileRewriteWriteError) {
+    REQUIREMENT("SVC-DPCAT-029");
     Fw::MallocAllocator allocator;
     DpCatalogTester tester;
     tester.rulesSetUp();
@@ -1051,6 +1055,7 @@ TEST(DpCatalogRules, StateFileRewriteWriteError) {
 
 // The temporary file of a rewrite cannot be opened: the state file is as it was
 TEST(DpCatalogRules, StateFileRewriteOpenError) {
+    REQUIREMENT("SVC-DPCAT-029");
     Fw::MallocAllocator allocator;
     DpCatalogTester tester;
     tester.rulesSetUp();

@@ -365,7 +365,9 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
 }
 
 void DpCatalog::stateFileTempName(StateFileTempName& name) const {
-    const Fw::FormatStatus status = name.format("%s%s", this->m_stateFile.toChar(), STATE_FILE_TEMP_SUFFIX);
+    static const char suffix[] = ".tmp";
+    static_assert(sizeof(suffix) - 1 == STATE_FILE_TEMP_SUFFIX_LENGTH, "The temporary name must hold the suffix");
+    const Fw::FormatStatus status = name.format("%s%s", this->m_stateFile.toChar(), suffix);
     // The capacity of the name is that of the state file name plus the suffix
     FW_ASSERT(status == Fw::FormatStatus::SUCCESS, static_cast<FwAssertArgType>(status));
 }

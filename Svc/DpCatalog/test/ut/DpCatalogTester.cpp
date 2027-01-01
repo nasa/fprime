@@ -2557,6 +2557,14 @@ void DpCatalogTester ::test_SetPriorityStateFileRenameError() {
     // A directory in place of the state file cannot be replaced by the rewritten file, even by root
     ASSERT_EQ(Os::FileSystem::removeFile(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(Os::FileSystem::createDirectory(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
+    // A file in that directory stands for the contents that the failed rewrite must not touch
+    const Fw::String marker("./DpTest_SetPrioStateRenameErr/dpState.dat/marker");
+    const U8 markerData[4] = {0xDE, 0xAD, 0xBE, 0xEF};
+    Os::File markerFile;
+    FwSizeType markerSize = sizeof(markerData);
+    ASSERT_EQ(markerFile.open(marker.toChar(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    ASSERT_EQ(markerFile.write(markerData, markerSize), Os::File::OP_OK);
+    markerFile.close();
 
     // The new priority applies in memory, but the command fails because it cannot be recorded
     this->sendCmd_SET_DP_PRIORITY(0, 11, SET_PRIO_IDS[2], SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds(), 1);
@@ -2569,6 +2577,13 @@ void DpCatalogTester ::test_SetPriorityStateFileRenameError() {
     ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_SET_DP_PRIORITY, 11, Fw::CmdResponse::EXECUTION_ERROR);
     // What is in place of the state file is untouched, and the temporary file is removed
     ASSERT_EQ(Os::FileSystem::getPathType(stateFile.toChar()), Os::FileSystem::PathType::DIRECTORY);
+    U8 markerRead[sizeof(markerData) + 1];
+    markerSize = sizeof(markerRead);
+    ASSERT_EQ(markerFile.open(marker.toChar(), Os::File::OPEN_READ), Os::File::OP_OK);
+    ASSERT_EQ(markerFile.read(markerRead, markerSize), Os::File::OP_OK);
+    markerFile.close();
+    ASSERT_EQ(markerSize, sizeof(markerData));
+    ASSERT_EQ(memcmp(markerData, markerRead, sizeof(markerData)), 0);
     ASSERT_FALSE(Os::FileSystem::exists(tempFile.toChar()));
 
     this->setPriorityXmitAll(12);
@@ -2579,6 +2594,7 @@ void DpCatalogTester ::test_SetPriorityStateFileRenameError() {
     for (FwIndexType dp = 0; dp < 3; dp++) {
         this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
     }
+    ASSERT_EQ(Os::FileSystem::removeFile(marker.toChar()), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(Os::FileSystem::removeDirectory(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
 }
 
