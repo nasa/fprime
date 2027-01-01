@@ -65,6 +65,41 @@ TEST(FileDownlink, ZeroSizeFile) {
     tester.zeroSizeFile();
 }
 
+TEST(FileDownlink, ConfiguredPacketSize) {
+    REQUIREMENT("FD-002");
+    const U32 packetSize = 64;
+    Svc::FileDownlinkTester tester(packetSize);
+    tester.downlinkConfiguredPacketSize(packetSize);
+}
+
+TEST(FileDownlink, StartPacketTooLarge) {
+    // Holds the start packet of short file names only
+    const U32 packetSize = 32;
+    Svc::FileDownlinkTester tester(packetSize);
+    tester.startPacketTooLarge();
+}
+
+TEST(FileDownlink, StartPacketBoundary) {
+    const U32 packetSize = Svc::FileDownlinkTester::startPacketSize("source.bin", "dest.bin");
+    Svc::FileDownlinkTester tester(packetSize);
+    tester.startPacketBoundary(packetSize);
+}
+
+TEST(FileDownlink, ConfigurePacketSizeBounds) {
+    // Smallest size holding a data packet header, the descriptor and one byte of file data
+    const U32 minPacketSize =
+        Fw::FilePacket::DataPacket::HEADERSIZE + static_cast<U32>(sizeof(FwPacketDescriptorType)) + 1;
+    {
+        Svc::FileDownlinkTester tester(minPacketSize);
+    }
+    {
+        Svc::FileDownlinkTester tester(Svc::FILEDOWNLINK_INTERNAL_BUFFER_SIZE);
+    }
+    ASSERT_DEATH_IF_SUPPORTED({ Svc::FileDownlinkTester tester(minPacketSize - 1); }, "FileDownlink.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(
+        { Svc::FileDownlinkTester tester(Svc::FILEDOWNLINK_INTERNAL_BUFFER_SIZE + 1); }, "FileDownlink.cpp");
+}
+
 TEST(FileDownlinkRules, Random) {
     COMMENT("Random dispatch of the Downlink rules against a shadow model");
     REQUIREMENT("FD-001");

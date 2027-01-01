@@ -77,8 +77,9 @@ The initial value is IDLE.
 
 ### 3.4. Configuration and Setup
 
-The downlink packet size is the compile-time configuration constant `FILEDOWNLINK_INTERNAL_BUFFER_SIZE`;
-packets are stored in an internal memory store.
+Packets are stored in an internal memory store. The compile-time configuration constant
+`FILEDOWNLINK_INTERNAL_BUFFER_SIZE` sizes that store and is therefore the largest downlink packet
+size any instance can be configured with.
 
 The compile-time configuration constant `FILEDOWNLINK_COMMAND_FAILURES_DISABLED` (default `true`)
 makes a failed downlink answer its command with `OK` so that it does not abort a sequence; see
@@ -91,6 +92,11 @@ makes a failed downlink answer its command with `OK` so that it does not abort a
 * *file queue depth*: The maximum number of files that can be held in the internal file downlink
   queue. Attempting to dispatch a SendFile command or port call while the queue is full will result
   in an error response (`STATUS_ERROR` on the port, `EXECUTION_ERROR` for the command).
+* *packetSize* (optional): The maximum size in bytes of a downlink packet sent on `bufferSendOut`,
+  including the packet descriptor. It defaults to `FILEDOWNLINK_INTERNAL_BUFFER_SIZE`, must not
+  exceed it, and must hold a data packet header and at least one byte of file data; `configure()`
+  asserts otherwise. A file whose start packet (which carries both file names) does not fit in
+  *packetSize* is refused with the `StartPacketTooLarge` event.
 
 ### 3.5. Port Handlers
 
@@ -134,12 +140,13 @@ downlinking the file answers the command with `OK`; the failure is reported only
 | Source file has zero size | `DownlinkZeroSizeFile` | `OK` | `VALIDATION_ERROR` |
 | `SendPartial` offset at or beyond the file size | `DownlinkPartialFail` | `OK` | `VALIDATION_ERROR` |
 | Data packet cannot be read from the file | `FileReadError` and `SendDataFail` | `OK` | `EXECUTION_ERROR` |
+| Start packet (with both file names) larger than the configured packet size | `StartPacketTooLarge` | `OK` | `VALIDATION_ERROR` |
 | File name too long for the queue entry | `FilenameSourceOverflow` or `FilenameDestinationOverflow` | `VALIDATION_ERROR` | `VALIDATION_ERROR` |
 | File queue full | - | `EXECUTION_ERROR` | `EXECUTION_ERROR` |
 
 The last two rows are answered by the command handler and do not depend on the configuration. For a
 file enqueued on the `SendFile` port, the same setting makes `FileComplete` report `STATUS_OK` for
-the four failures it masks.
+the failures it masks.
 
 #### Cancel
 
@@ -175,6 +182,7 @@ This component has no parameters.
 | `FilenameSourceOverflow` | warning high | Supplied filename has overflowed. This intentionally discards the filename to avoid cascading overflows. | - |
 | `FilenameDestinationOverflow` | warning high | Supplied filename has overflowed | - |
 | `SourceOutOfSandbox` | warning high | Source file path is outside the configured read sandbox | - |
+| `StartPacketTooLarge` | warning high | The start packet of a file, which carries both file names, does not fit in the configured downlink packet size | - |
 
 ## 5. Example Uses
 
@@ -213,7 +221,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| `Warnings`: the total number of warnings | Only `FileOpenError`, `FileReadError`, `DownlinkZeroSizeFile` and `SourceOutOfSandbox` increment the channel; `FilenameSourceOverflow`, `FilenameDestinationOverflow`, `DownlinkPartialFail`, `DownlinkPartialWarning` and `SendDataFail` do not |
+| `Warnings`: the total number of warnings | Only `FileOpenError`, `FileReadError`, `DownlinkZeroSizeFile` and `SourceOutOfSandbox` increment the channel; `FilenameSourceOverflow`, `FilenameDestinationOverflow`, `StartPacketTooLarge`, `DownlinkPartialFail`, `DownlinkPartialWarning` and `SendDataFail` do not |
 
 ### Assumptions
 
