@@ -157,6 +157,9 @@ class BufferLogger final : public BufferLoggerComponentBase {
         //! The number of bytes written to the current file
         FwSizeType m_bytesWritten;
 
+        //! Whether init has been called
+        bool m_initialized;
+
         //! Running hash computed incrementally as data is written
         Utils::Hash m_hash;
 
@@ -175,7 +178,7 @@ class BufferLogger final : public BufferLoggerComponentBase {
     // Public methods
     // ----------------------------------------------------------------------
 
-    //! Set up log file parameters
+    //! Set up log file parameters. May be called only once; a second call asserts.
     void initLog(
         const char* const logFilePrefix,  //!< The log file name prefix
         const char* const logFileSuffix,  //!< The log file name suffix

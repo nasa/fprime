@@ -14,6 +14,11 @@ TEST(Test, LogNoInit) {
     tester.LogNoInit();
 }
 
+TEST(Test, InitLogTwice) {
+    Svc::BufferLoggerTester tester;  // calls initLog once
+    tester.InitLogTwice();
+}
+
 // ----------------------------------------------------------------------
 // Test Errors
 // ----------------------------------------------------------------------

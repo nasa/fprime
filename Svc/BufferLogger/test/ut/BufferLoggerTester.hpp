@@ -45,6 +45,9 @@ class BufferLoggerTester : public BufferLoggerGTestBase {
     //! No-one called initLog
     void LogNoInit();
 
+    //! initLog called a second time
+    void InitLogTwice();
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports

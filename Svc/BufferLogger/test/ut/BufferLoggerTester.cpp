@@ -60,6 +60,12 @@ void BufferLoggerTester ::LogNoInit() {
     ASSERT_EVENTS_BL_NoLogFileOpenInitError_SIZE(3);
 }
 
+void BufferLoggerTester ::InitLogTwice() {
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.initLog("buf/log", ".buf", static_cast<U32>(MAX_BYTES_PER_FILE), sizeof(SIZE_TYPE)),
+        "Assert: ");
+}
+
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------
