@@ -476,6 +476,11 @@ Signal FpySequencer::waitAbs_directiveHandler(const FpySequencer_WaitAbsDirectiv
         return Signal::stmtResponse_failure;
     }
 
+    if (!TimeBase::isValid(base)) {
+        error = DirectiveError::INVALID_ARG;
+        return Signal::stmtResponse_failure;
+    }
+
     this->m_runtime.wakeupTime = Fw::Time(static_cast<TimeBase::T>(base), ctx, seconds, uSeconds);
     return Signal::stmtResponse_beginSleep;
 }
@@ -1592,8 +1597,6 @@ Signal FpySequencer::stackCmd_directiveHandler(const FpySequencer_StackCmdDirect
         // if we've already got the response back this should be harmless
         return Signal::stmtResponse_keepWaiting;
     }
-
-    return Signal::stmtResponse_success;
 }
 
 Signal FpySequencer::pushTime_directiveHandler(const FpySequencer_PushTimeDirective& directive, DirectiveError& error) {
@@ -1636,9 +1639,7 @@ Signal FpySequencer::pushRand_directiveHandler(const FpySequencer_PushRandDirect
 
     if (!this->m_runtime.rngSeeded) {
         Fw::Time currentTime = this->getTime();
-        std::seed_seq seedSeq{static_cast<U32>(currentTime.getTimeBase()), static_cast<U32>(currentTime.getContext()),
-                              currentTime.getSeconds(), currentTime.getUSeconds()};
-        this->m_runtime.rng.seed(seedSeq);
+        this->m_runtime.rng.seed(currentTime.getSeconds() ^ currentTime.getUSeconds());
         this->m_runtime.rngSeeded = true;
     }
 
