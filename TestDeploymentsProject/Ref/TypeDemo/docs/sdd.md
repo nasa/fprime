@@ -79,7 +79,7 @@ Every command is admitted. The type commands write their argument to the telemet
 |---|---|---|---|
 | `CHOICE_PRM` | `Choice` | Single enumeration parameter | REF-TYPEDEMO-003 |
 | `CHOICES_PRM` | `ManyChoices` | Multiple enumeration parameter via Array | REF-TYPEDEMO-003 |
-| `EXTRA_CHOICES_PRM` | `ManyChoices` | Too many enumeration parameter via Array | REF-TYPEDEMO-003 |
+| `EXTRA_CHOICES_PRM` | `TooManyChoices` | Too many enumeration parameter via Array | REF-TYPEDEMO-003 |
 | `CHOICE_PAIR_PRM` | `ChoicePair` | Multiple enumeration parameter via Structure | REF-TYPEDEMO-003 |
 | `GLUTTON_OF_CHOICE_PRM` | `ChoiceSlurry` | Multiple enumeration parameter via Complex Structure | REF-TYPEDEMO-003 |
 
