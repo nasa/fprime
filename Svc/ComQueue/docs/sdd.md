@@ -29,7 +29,7 @@ Queued messages from the highest priority source port are serviced first and a r
 | SVC-COMQUEUE-010 | `Svc::ComQueue` shall return ownership of incoming buffers once they have been enqueued.                                                | Memory management                                                       | Unit test           | 
 | SVC-COMQUEUE-011 | `Svc::ComQueue` shall provide a command to flush queued items.      | Queue management              | Unit test           | 
 | SVC-COMQUEUE-012 | `Svc::ComQueue` shall accept a configured depth of 0 for a port, allocating no storage for that queue and treating any message received on that port as an overflow. | Deployments may leave a port unused (e.g. no file downlink) without allocating memory or crashing. | Unit test | 
-| SVC-COMQUEUE-013 | `Svc::ComQueue` shall report cumulative, per-port message drops caused by async ingress and managed queue overflow separately, including both overflow policies and disabled queues. | Provide observability without generating additional messages during ingress saturation. | Unit test |
+| SVC-COMQUEUE-013 | `Svc::ComQueue` shall report cumulative, per-port message drops caused by async ingress and managed queue overflow separately, including both overflow policies and disabled (depth 0) queues. | Provide observability without generating additional messages during ingress saturation. | Unit test |
 | SVC-COMQUEUE-014 | `Svc::ComQueue` shall, while disabled, drop all incoming `Fw::Buffer` and `Fw::ComBuffer` messages without queueing them and without emitting queue overflow events, returning ownership of each `Fw::Buffer` to its sender. | A downlink that is nominally off should not build a backlog or report overflow warnings. | Unit test |
 | SVC-COMQUEUE-015 | `Svc::ComQueue` shall provide a command to enable and disable queueing of incoming messages. | Operators turn queueing off and on with the downlink. | Unit test |
 | SVC-COMQUEUE-016 | `Svc::ComQueue` shall accept its initial enabled or disabled state at configuration, defaulting to enabled. | A downlink may be off at start-up. | Unit test |
@@ -216,6 +216,10 @@ Looks up the configured depth of the queue at a given `m_queues` index from the 
 `SET_ENABLED` affects only messages dispatched after it. Messages already in the managed queues when the
 component is disabled are retained and are still sent on later `Fw::Success::SUCCESS` signals; send
 `FLUSH_ALL_QUEUES` to discard them. The state is not persisted: after a restart it is the state passed to `configure`.
+
+Disabling drops everything that arrives afterwards, including this component's own reports when events and
+telemetry are routed through the same `Svc::ComQueue`: the `QueueEnabledStateChanged` event and the command
+completion for `SET_ENABLED(DISABLED)` are then dropped and are not seen on that downlink.
 
 ### 4.2. Parameters
 
