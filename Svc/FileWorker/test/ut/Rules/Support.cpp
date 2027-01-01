@@ -190,6 +190,14 @@ void FileWorkerTester::readFile(U32 index, U32 size, Clock clock) {
 // ----------------------------------------------------------------------
 
 void FileWorkerTester::testClockStepsBack() {
+    // A time earlier than the start becomes the start, and the time after it is measured from there
+    Fw::Time start(TimeBase::TB_WORKSTATION_TIME, 10, 5);
+    const Fw::Time earlier(TimeBase::TB_WORKSTATION_TIME, 10, 4);
+    ASSERT_EQ(0U, FileWorker::elapsedUs(start, earlier));
+    ASSERT_EQ(earlier, start);
+    ASSERT_EQ(1000001U, FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, 11, 5)));
+    ASSERT_EQ(earlier, start);
+
     // Three chunks: the component reads the time four times, each one second earlier
     const U32 size = 3 * CHUNK_SIZE;
     this->m_seconds = LATE_SECONDS;
@@ -203,6 +211,13 @@ void FileWorkerTester::testClockStepsBack() {
 }
 
 void FileWorkerTester::testClockChangesBase() {
+    // A later time in another time base becomes the start, and the time after it is measured from there
+    Fw::Time start(TimeBase::TB_WORKSTATION_TIME, 10, 0);
+    const Fw::Time other(TimeBase::TB_PROC_TIME, 20, 0);
+    ASSERT_EQ(0U, FileWorker::elapsedUs(start, other));
+    ASSERT_EQ(other, start);
+    ASSERT_EQ(2000000U, FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_PROC_TIME, 22, 0)));
+
     const U32 size = 3 * CHUNK_SIZE;
     this->writeFile(0, size, Clock::CHANGE_BASE);
     ASSERT_EVENTS_WriteTimeout_SIZE(0);
