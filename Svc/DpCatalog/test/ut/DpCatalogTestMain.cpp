@@ -580,6 +580,12 @@ TEST(SetPriority, RuntimeAdd) {
     tester.test_SetPriorityRuntimeAdd();
 }
 
+TEST(SetPriority, StateFileOpenError) {
+    REQUIREMENT("SVC-DPCAT-022");
+    Svc::DpCatalogTester tester;
+    tester.test_SetPriorityStateFileOpenError();
+}
+
 TEST(SetPriority, StateFileRenameError) {
     REQUIREMENT("SVC-DPCAT-022");
     Svc::DpCatalogTester tester;
