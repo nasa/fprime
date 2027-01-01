@@ -6,6 +6,9 @@ This guide shows how to implement F Prime components in Rust, build and run a de
 
 For a complete project, see the [F Prime Rust Reference](https://github.com/lestarch-autobot/fprime-rust-reference). The commands and examples below come from it.
 
+> [!IMPORTANT]
+> This guide needs the branch [`rust-archive`](https://github.com/lestarch-autobot/fprime/tree/rust-archive) of the fork `lestarch-autobot/fprime`. The part of the build system that builds Rust code into an executable is not in `nasa/fprime`. The reference project already uses the branch; [Project Setup](#project-setup) shows how to use it in your own project.
+
 ---
 
 ## Contents
@@ -15,6 +18,7 @@ For a complete project, see the [F Prime Rust Reference](https://github.com/lest
 - [Prerequisites](#prerequisites)
 - [Rust in F Prime](#rust-in-f-prime)
 - [One Rust Archive per Executable](#one-rust-archive-per-executable)
+- [Panics](#panics)
 - [Project Setup](#project-setup)
 - [Create the Component](#create-the-component)
 - [Set Up the Deployment](#set-up-the-deployment)
@@ -45,13 +49,13 @@ Reasons to implement a component in Rust rather than C++:
 Prefer C++ for a component whose interface uses types `fprime-rust` does not yet support (structs, arrays, `Fw.Buffer`, see [Rust in F Prime](#rust-in-f-prime)), or that must share code with existing C++ libraries. The FPP model does not change when a component moves between the two languages.
 
 > [!CAUTION]
-> `fprime-rust` is a young project (version 0.1.0) and has not been through a flight qualification. A Rust panic ends the flight software, by design, through F Prime's assertion hook. The Rust standard library is available to components, so avoiding memory allocation after initialization is up to the author of the component. Evaluate with care before electing to use `fprime-rust` on a flight system.
+> `fprime-rust` is a young project (version 0.1.0) and has not been through a flight qualification. A Rust panic is a FATAL event, as a failed `FW_ASSERT` is, and with F Prime's `Svc.FatalHandler` it ends the flight software (see [Panics](#panics)). The Rust standard library is available to components, so avoiding memory allocation after initialization is up to the author of the component. Evaluate with care before electing to use `fprime-rust` on a flight system.
 
 ## Prerequisites
 
 - A working F Prime development environment and an F Prime project
 - Python 3.10 or newer in the virtual environment used to build the project
-- A Rust toolchain installed with [`rustup`](https://rustup.rs), providing `cargo` and `rustc` on the `PATH`. A deployment that includes `Svc.WasmSequencer` needs Rust 1.87 or newer, the minimum of F Prime's own Rust code.
+- A Rust toolchain installed with [`rustup`](https://rustup.rs), providing `cargo` and `rustc` on the `PATH`. F Prime needs Rust 1.81 or newer, and 1.87 or newer for a deployment that includes `Svc.WasmSequencer`. Versions older than 1.87 have not been tested.
 
     ```bash
     curl https://sh.rustup.rs -sSf | sh -s -- -y && source ~/.cargo/env
@@ -67,15 +71,16 @@ Tested versions:
 | --- | --- | --- |
 | `fprime-rust` tests, with Rust components and `Svc.WasmSequencer` in one executable | 1.87.0 and 1.100.0 | CI |
 | The reference project, with its unit, sequence, and integration tests | 1.100.0 | CI |
-| The commands in this guide | 1.100.0 | Ubuntu 22.04 x86_64, GCC 11, Python 3.10, F Prime `devel` at `921de8e2bc8` |
-| [Project Setup](#project-setup) and [Create the Component](#create-the-component) in a new project, without `Svc.WasmSequencer` | 1.100.0 | The same machine, F Prime 4.4.2 |
+| The commands in this guide | 1.100.0 | Ubuntu 22.04 x86_64, GCC 11, Python 3.10, F Prime `rust-archive` at `582b2110e6e` |
+| [Project Setup](#project-setup) and [Create the Component](#create-the-component) in a new project, without `Svc.WasmSequencer` | 1.100.0 | The same machine and F Prime revision |
 
 ## Rust in F Prime
 
 A component marked for Rust is modeled in FPP, registered in CMake, and implemented in a `<Component>.rs` file next to its model. The build does the rest:
 
 1. For each component annotated `@ fprime-rust`, the `fprime-rust-ac` autocoder reads the FPP model and generates a C++ *shim* and a Rust *base module* into the component's build directory. The shim derives from the autocoded `<Component>ComponentBase` and forwards every handler across an `extern "C"` boundary. The base module declares a `Component` trait with one method per handler and a `Context` type giving the implementation its output ports, events, telemetry channels, and parameters.
-2. For each executable that depends on at least one Rust component, the build compiles all of its Rust code into one static archive and links it, together with the `fprime-rust` runtime. See [One Rust Archive per Executable](#one-rust-archive-per-executable).
+2. The build wraps each Rust component in a Cargo library package, a *crate*, and registers it with F Prime. The crate is generated in the build directory too.
+3. F Prime compiles the crates that an executable depends on into one static library and links it. See [One Rust Archive per Executable](#one-rust-archive-per-executable).
 
 Components written in C++ run unchanged beside those written in Rust, and the ground system cannot tell them apart: the Rust component has the same commands, events, channels, and parameters, under the same names, as it would in C++.
 
@@ -98,64 +103,110 @@ A Rust component may not use the following. Each is rejected with an error namin
 
 ## One Rust Archive per Executable
 
-Every Rust static library contains its own copy of the Rust standard library and panic handling. Two of them in one executable fail to link (`multiple definition of rust_eh_personality`) or leave two Rust runtimes in one process. `fprime-rust` therefore builds **one Cargo workspace and one static archive per executable**. The archive holds:
+Every Rust static library contains its own copy of the Rust standard library, or of its `core`, and a panic handler. Two of them in one executable fail to link or leave two Rust runtimes in one process. F Prime therefore builds **one static library per executable**, its *Rust archive*. The archive holds:
 
 - every Rust component the executable depends on, from any module of the project and from any F Prime library
-- the interpreter of `Svc.WasmSequencer`, when the executable depends on it
-- the `fprime-rust` runtime and one Rust standard library
+- every other crate the executable depends on, such as the interpreter of `Svc.WasmSequencer`
+- one Rust standard library, and F Prime's crate that receives panics
 
 ```mermaid
 flowchart LR
-  A[Rust components of the project] --> S[one Rust archive, one standard library]
+  A[Rust components of the project] --> S[Rust archive of the executable]
   B[Rust components of F Prime libraries] --> S
-  W[spacewasm, the interpreter of Svc.WasmSequencer] --> S
+  W[fprime_spacewasm, the crate of Svc.WasmSequencer] --> S
+  P[fprime_panic, the panic support of F Prime] --> S
   S --> E[deployment executable]
   C[C++ components and generated shims] --> E
 ```
 
-Nothing in a project configures this. Do not add a `Cargo.toml` to a component, do not link a Rust archive yourself, and do not list the generated `.rs` or `.cpp` files in CMake. An executable without Rust components is left alone: `cargo` never runs for it. Each unit-test executable gets an archive of its own with the components it tests.
+Nothing in a project configures this. Do not add a `Cargo.toml` to a component, do not link a Rust static library yourself, and do not list the generated `.rs` or `.cpp` files in CMake. An executable without Rust code is left alone: `cargo` does not run for it. Each unit-test executable gets an archive of its own with the components it tests.
 
-**`Svc.WasmSequencer`.** The sequencer's WebAssembly interpreter, `spacewasm`, is written in Rust. F Prime builds it as a Rust static library of its own, which cannot be linked next to the one of the Rust components. In an executable that has both, `fprime-rust` compiles F Prime's `fprime_spacewasm` crate into the executable's archive instead, at exactly the versions in F Prime's `Cargo.lock`. F Prime is not modified, and executables without Rust components keep F Prime's archive.
+**Registering crates.** Rust code enters an archive in one way: a module registers a crate with the CMake function `register_fprime_rust_crate` and lists the crate's target under `DEPENDS`. `fprime-rust` does this for each Rust component. `Svc.WasmSequencer` does it for its WebAssembly interpreter, the third-party package `spacewasm`:
 
-**Panics.** All Rust code in the archive is built with `panic = "abort"`. A panic in a component or in the interpreter is logged with its message through `Fw::Logger`, then raised as an F Prime assertion with the Rust file and line. In a deployment without Rust components, F Prime's own handler for the interpreter writes the message to `Os::Console` and asserts at its own C++ location instead.
+```cmake
+register_fprime_rust_crate(Svc_WasmSequencer_spacewasm
+    CRATE "${FPRIME_SPACEWASM_DIR}"
+    NO_STD
+    ENVIRONMENT "WASM_SEQ_CONFIG_DIR=${WASM_SEQ_CONFIG_DIR}"
+)
+```
 
-**Cargo profile.** The profile follows the CMake build type: `Debug`, which unit-test builds use, selects `dev`, where an integer overflow panics; every other build type selects `release`, where it wraps. Override it with `-DFPRIME_RUST_PROFILE=dev` or `release` at `fprime-util generate`. Because the two profiles differ, use checked, saturating, or wrapping arithmetic where a value can overflow.
+Call the function yourself only for Rust code that is not a component, for example a Rust library that a C++ component calls through a C interface. [Rust Code in F´ Executables](https://github.com/lestarch-autobot/fprime/blob/rust-archive/docs/user-manual/build-system/rust.md) in the user manual describes the function and what such a crate has to look like.
 
-**Check after the link.** After each link `fprime-rust-ac verify` inspects the executable. The build fails, and the executable is deleted before it is installed, when Rust code came from a second archive, when there is more than one Rust standard library, or when the `spacewasm` version is not the one F Prime locks. A successful check prints nothing with Ninja, the default build tool.
+**Versions.** The archive uses the third-party versions pinned by the `Cargo.lock` of each crate. For `spacewasm` that is the file in F Prime. The build fails if two crates pin different versions of a package where Cargo can only use one.
 
-**Network access.** With `Svc.WasmSequencer` in the deployment, the first `fprime-util generate` downloads `spacewasm`, `spacewasm_c_api`, and `libm` from crates.io, checks them against F Prime's `Cargo.lock`, and unpacks them into the build cache. Later generates and builds in that cache need no network. For a machine without network access, fill Cargo's home directory (`~/.cargo` by default) on a connected machine and copy it over:
+**Cargo profile and target.** The profile follows the CMake build type: `Debug`, which unit-test builds use, selects `dev`, where an integer overflow panics; every other build type selects `release`, where it wraps. To run a deployment with the `dev` profile, generate it with `fprime-util generate -DCMAKE_BUILD_TYPE=Debug`, which also builds the C++ code for debugging. Because the two profiles differ, use checked, saturating, or wrapping arithmetic where a value can overflow. The target is the `RUST_TARGET_TRIPLE` of the CMake toolchain file, or else the host.
+
+**Check of the link.** The link fails when it takes Rust code from outside the archive, for example from a Rust static library built by other means. The new executable is deleted and not installed; one that an earlier build put in `build-artifacts/` stays there. A successful check prints nothing. The check has two limits:
+
+- It runs with CMake's Ninja generator, the default of `fprime-util`, and with its Makefile generators. With any other generator CMake warns that the check does not run.
+- It guards against mistakes, not intent. It does not find Rust code whose origin was removed on purpose.
+
+**Compiler wrappers.** To compile through a program such as `sccache`, set `RUSTC_WRAPPER` or `CARGO_BUILD_RUSTC_WRAPPER` in the environment of `fprime-util build`. Cargo runs only one wrapper and F Prime needs its own, which then runs yours. A `rustc-wrapper` set in a Cargo configuration file compiles nothing for the archive: the build is slower without it, and its result is the same.
+
+**Network access.** The first `fprime-util build` of a deployment with `Svc.WasmSequencer` downloads `spacewasm`, `spacewasm_c_api`, and `libm` from crates.io into Cargo's home directory (`~/.cargo` by default) and checks them against F Prime's `Cargo.lock`. Later builds need no network. For a machine without network access, run this on a connected machine and copy Cargo's home directory over:
 
 ```bash
 cargo fetch --locked --manifest-path lib/fprime/Svc/WasmSequencer/fprime_spacewasm/Cargo.toml
 ```
 
-The design and the alternatives considered are in the [`fprime-rust` software design document](https://github.com/lestarch-autobot/fprime-rust/blob/devel/docs/sdd.md#one-rust-standard-library-shared-with-f-primes-wasmsequencer).
+## Panics
+
+A Rust panic takes the path of a failed `FW_ASSERT`:
+
+1. The message of the panic is logged through `Fw::Logger`, and an F Prime assertion is raised at the Rust file and line.
+2. In a deployment with `Svc.AssertFatalAdapter`, which the `CdhCore` subtopology includes, the assertion becomes the FATAL event `AF_ASSERT_0`. Without an assertion hook, F Prime's default assertion handling terminates the program.
+3. `Svc.FatalHandler` decides what follows. F Prime's handler waits one second on Linux and terminates the process.
+4. The panicking thread does not continue. If the handler of your project keeps the flight software running, the thread waits forever.
+
+The waiting thread keeps every lock it holds, among them the lock of the component whose handler panicked. Any thread that then calls a `sync` or `guarded` port of the component waits forever too, and the queue of an active component fills up. Respond to the FATAL event by restarting; do not carry on with the component.
+
+A failed memory allocation takes the same path, with the size in the message. `Vec::try_reserve` and similar functions therefore raise the assertion instead of returning an error.
+
+These cases do not reach the assertion, because stable Rust offers no way to prevent them:
+
+- A second panic on a thread that is already handling one aborts the process, for example in a Rust component that receives the FATAL event.
+- A failed internal check of the Rust standard library (`fatal runtime error`) aborts the process.
+- Code that calls `std::process::abort` or `std::process::exit` ends the process, and code that calls `std::panic::set_hook` replaces this path. Do not use them in a component.
+- A stack overflow is a segmentation fault, as in C++.
+
+Avoid panics in the first place: validate inputs and use checked arithmetic. The design is described in the [`Fw/Rust` SDD](https://github.com/lestarch-autobot/fprime/blob/rust-archive/Fw/Rust/docs/sdd.md).
 
 ## Project Setup
 
 The reference project is already set up this way; these steps are for your own project.
 
-1. Add `fprime-rust` to the project as a submodule that tracks its `devel` branch:
+1. Switch the project's F Prime to the branch `rust-archive` of the fork. This assumes that F Prime is the submodule `lib/fprime`, as in a project made with `fprime-bootstrap`:
+
+    ```bash
+    git submodule set-url lib/fprime https://github.com/lestarch-autobot/fprime.git
+    git submodule set-branch --branch rust-archive lib/fprime
+    git -C lib/fprime fetch origin rust-archive
+    git -C lib/fprime checkout FETCH_HEAD
+    git -C lib/fprime submodule update --init --recursive
+    ```
+
+2. Add `fprime-rust` to the project as a submodule that tracks its `devel` branch:
 
     ```bash
     git submodule add -b devel https://github.com/lestarch-autobot/fprime-rust.git lib/fprime-rust
     ```
 
-2. List it as an F Prime library in the project's `settings.ini`. Separate multiple libraries with `:`.
+3. List it as an F Prime library in the project's `settings.ini`. Separate multiple libraries with `:`.
 
     ```ini
     [fprime]
     library_locations: ./lib/fprime-rust
     ```
 
-3. Install it into the project's virtual environment, after the F Prime requirements. This installs the `fprime-rust-ac` autocoder with its dependencies, `fprime-fpp-python` and `fprime-cpp-codegen`:
+4. Install it into the project's virtual environment, after the F Prime requirements. This installs the `fprime-rust-ac` autocoder with its dependencies, `fprime-fpp-python` and `fprime-cpp-codegen`:
 
     ```bash
     pip install -r lib/fprime/requirements.txt
     pip install -e lib/fprime-rust
     ```
 
-4. In the project's top-level `CMakeLists.txt`, include `FprimeRust` after `FPrime.cmake` and before `fprime_setup_included_code()`:
+5. In the project's top-level `CMakeLists.txt`, include `FprimeRust` after `FPrime.cmake` and before `fprime_setup_included_code()`:
 
     ```cmake
     include("${CMAKE_CURRENT_LIST_DIR}/lib/fprime/cmake/FPrime.cmake")
@@ -163,19 +214,21 @@ The reference project is already set up this way; these steps are for your own p
     fprime_setup_included_code()
     ```
 
-    This registers the `fprime_rust` autocoder and build target for normal and unit-test builds, locates `cargo`, and chooses the Cargo target triple and profile. When `cargo` is not on the `PATH`, pass `-DFPRIME_RUST_CARGO=<path to cargo>`.
+    This registers the `fprime_rust` autocoder for normal and unit-test builds. F Prime finds `cargo` and builds the Rust code.
 
-5. Generate the build cache from the root of the project:
+6. Generate the build cache from the root of the project:
 
     ```bash
     fprime-util generate
     ```
 
-    The output names the toolchain `fprime-rust` will use:
+    The output names the Rust toolchain:
 
     ```
-    -- [fprime_rust] cargo: /home/user/.cargo/bin/cargo; target: x86_64-unknown-linux-gnu; profile: release
+    -- [rust] cargo found at: /home/user/.cargo/bin/cargo
     ```
+
+    F Prime takes `cargo` and `rustc` from the `PATH`. To use another `cargo`, add `-DCARGO=<path to cargo>`; `rustc` must still be on the `PATH`.
 
 ## Create the Component
 
@@ -270,7 +323,7 @@ module FprimeRustReference {
     )
     ```
 
-    The build finds `HelloRust.rs` next to the model. List it under `SOURCES` only once it exists: F Prime rejects a listed file that is missing. When the implementation is split into several files with `mod`, list the additional `.rs` files under `SOURCES`, so that editing one of them rebuilds the archive. List the modules whose ports or types the model uses under `DEPENDS`, as for a C++ component.
+    The build finds `HelloRust.rs` next to the model. List it under `SOURCES` only once it exists: F Prime rejects a listed file that is missing. An implementation split into several files with `mod` needs no entry either: Cargo reports the files it read, and editing one of them rebuilds the archive. List the modules whose ports or types the model uses under `DEPENDS`, as for a C++ component.
 
 2. Generate the build cache:
 
@@ -324,7 +377,7 @@ module FprimeRustReference {
     > [!CAUTION]
     > `new` and `init` run while the topology initializes its components, before any port is connected. Initialize Rust state there, but do not send events, write telemetry, or call ports: `InitContext` deliberately offers none of them.
 
-4. Rebuild. Editing `<Component>.rs` alone needs no `fprime-util generate`; `fprime-util build` runs `cargo build` for every executable that contains the component.
+4. Rebuild. Editing `<Component>.rs` alone needs no `fprime-util generate`; `fprime-util build` rebuilds the Rust archive of every executable that contains the component. When nothing changed, `cargo` does not run.
 
 ### Queued Components
 
@@ -383,7 +436,7 @@ A Rust component is instantiated and connected like any other. The deployment ne
       priority 17
     ```
 
-    Then add it to the topology in `Top/topology.fpp`. Without this line the component is not part of the deployment:
+    Then add it to the topology in `Top/topology.fpp`. Without this line the build succeeds, but the component is not part of the deployment:
 
     ```fpp
     instance helloRust
@@ -431,19 +484,26 @@ rustMonitor.sampleOut -> rollingStats.sampleIn
     fprime-util build
     ```
 
-    `fprime-util generate` reports the one Rust archive of the deployment: `[fprime_rust] FprimeRustReference_ReferenceDeployment links .../libfprime_rust_FprimeRustReference_ReferenceDeployment.a`. The build then compiles the three components and the sequencer's interpreter into it (paths left out):
+    `fprime-util generate` lists the crates of the deployment's Rust archive:
 
     ```
-    [fprime_rust] cargo build of FprimeRustReference_ReferenceDeployment Rust components
+    -- [rust] FprimeRustReference_ReferenceDeployment links the Rust crates: fprimerustreference_rustcounter, fprimerustreference_rustmonitor, Svc_WasmSequencer_spacewasm, rustutilities_rollingstats
+    ```
+
+    The build then compiles them (paths left out):
+
+    ```
+    Building the Rust archive of FprimeRustReference_ReferenceDeployment
        Compiling libm v0.2.16
        Compiling fprime-rust v0.1.0
        Compiling spacewasm_c_api v0.8.0-rc.6
        Compiling fprime_spacewasm v0.0.0
+       Compiling fprime_panic v0.0.0
        Compiling fprimerustreference_rustcounter v0.1.0
        Compiling fprimerustreference_rustmonitor v0.1.0
        Compiling rustutilities_rollingstats v0.1.0
        Compiling spacewasm v0.8.0-rc.6
-       Compiling fprime_rust_FprimeRustReference_ReferenceDeployment v0.1.0
+       Compiling fprime_rust_FprimeRustReference_ReferenceDeployment v0.0.0
         Finished `release` profile [optimized] target(s)
     ```
 
@@ -492,7 +552,15 @@ rustMonitor.sampleOut -> rollingStats.sampleIn
 
     To watch from the command line instead of the GUI, start `fprime-cli events` and `fprime-cli channels` before sending the commands: they report what arrives after they connect.
 
-5. Stop the GDS and the flight software with CTRL-C.
+5. See what a panic does. The reference's `RustCounter` has a command that panics:
+
+    ```bash
+    fprime-cli command-send ReferenceDeployment.rustCounter.PANIC
+    ```
+
+    The *Events* tab shows the FATAL event `AF_ASSERT_0` with the file and line of the `panic!` in `RustCounter.rs`, and the flight software ends one second later. The command is never reported as completed, because its handler did not return.
+
+6. Stop the GDS and the flight software with CTRL-C. Start the GDS again to go on.
 
 ## Command Rust Components from a Sequence
 
@@ -543,7 +611,7 @@ A Rust component is commanded from a sequence like any other. The reference depl
 - Strings arrive in handlers as `&str` and are passed to events, telemetry, and output ports as `&str`. The shim copies them into the F Prime string of the declared size: a string that does not fit is truncated to that size, and at the first NUL character it contains. A `string` parameter or port return value must declare a `size`, which becomes the Rust buffer length.
 - `CmdResponse` mirrors `Fw::CmdResponse` (`Ok`, `InvalidOpcode`, `ValidationError`, `FormatError`, `ExecutionError`, `Busy`); `ParamValid` mirrors `Fw::ParamValid`.
 - `Context` borrows the shim's stack frame for one call: it is neither `Send` nor `Sync`, and cannot be stored in the component's state. Store values, not contexts.
-- A panic in a handler is not recoverable: the runtime's panic hook forwards the message and location to F Prime's assertion handler, which ends the flight software. Validate inputs and use checked arithmetic instead of letting a panic happen.
+- A panic in a handler is not recoverable: it is raised as an F Prime assertion, see [Panics](#panics). Validate inputs and use checked arithmetic instead of letting a panic happen.
 
 ## Testing
 
@@ -603,22 +671,28 @@ and run the tests in a second one:
 pytest test/int --dictionary build-artifacts/*/FprimeRustReference_ReferenceDeployment/dict/ReferenceDeploymentTopologyDictionary.json
 ```
 
-All eight tests pass in about one minute.
+All nine tests pass in about one minute. The last one makes `RustCounter` panic and checks that the FATAL event arrives. It ends the flight software, so start the GDS again before the next run.
+
+A tenth test shows that the panic itself stops only the thread that panicked. It needs the deployment of the unit-test build, which has a FATAL handler that does nothing; the [README of the reference](https://github.com/lestarch-autobot/fprime-rust-reference/blob/devel/README.md#testing) has the commands.
 
 ## Known Limits
 
-- **Platforms.** Nothing has been built on macOS or Windows, and no cross-compiled deployment has been built or run. For a cross build, `fprime-rust` compiles for the `RUST_TARGET_TRIPLE` of the CMake toolchain file, as F Prime does for `Svc.WasmSequencer`; `FPRIME_RUST_TARGET` overrides it.
-- **Shared libraries.** A shared library or module that links `Svc.WasmSequencer` keeps F Prime's Rust archive, and with it a Rust standard library of its own. An executable with Rust components that links or loads such a library holds two in one process. The check after the link examines the executable only and does not report this. Link the sequencer into the executable instead.
+- **F Prime version.** `fprime-rust` needs the fork branch named at the beginning of this guide. It does not build with `nasa/fprime`.
+- **Platforms.** Rust components have been built and run on Linux x86_64 only: not on macOS or Windows, and not on a target they were cross-compiled for.
+- **Shared libraries.** A shared library that an executable links takes the Rust code from the executable. One that is loaded at run time has a Rust archive of its own, so a process with Rust code that loads it holds two Rust runtimes. Link the code into the executable instead.
+- **Third-party crates.** A Rust component can use the Rust standard library and its own files, but no other crate: its generated `Cargo.toml` has no place to name one.
+- **Panics.** [Panics](#panics) lists the cases that end the process without a FATAL event.
 - **Interfaces.** The FPP elements listed in [Rust in F Prime](#rust-in-f-prime) are not supported.
 
 ## Troubleshooting
 
 | Symptom | Cause |
 | --- | --- |
-| `[fprime_rust] cargo not found, and <executable> has Rust components` at `fprime-util generate` | No Rust toolchain on the `PATH`. Install one with `rustup`, run `source ~/.cargo/env`, or pass `-DFPRIME_RUST_CARGO=<path to cargo>`. |
-| `cannot fetch the crates locked by .../fprime_spacewasm/Cargo.lock` at `fprime-util generate` | The first generate of a deployment with `Svc.WasmSequencer` has no network access and Cargo's cache lacks the crates. See *Network access* in [One Rust Archive per Executable](#one-rust-archive-per-executable). |
-| CMake cannot find `FprimeRust::add_Svc_WasmSequencer_to_DEPENDS_of_this_executable` | An executable with Rust components links the sequencer through `target_link_libraries`. Add `Svc_WasmSequencer` to its `DEPENDS`, so that the interpreter is compiled into its Rust archive. |
-| `expected Rust objects from ... only, the link took them from: ...` | The executable links another Rust static library. Turn that code into a dependency of a Rust component, or keep it out of the executable. |
+| `This F Prime has no register_fprime_rust_crate` at `fprime-util generate` | `lib/fprime` is a version of `nasa/fprime`. Switch it to the fork branch as in [Project Setup](#project-setup). |
+| `[rust] <executable> depends on the Rust crate <crate>: cargo not found`, or `ReferenceDeployment requires Rust 1.87 or newer` in the reference | No Rust toolchain on the `PATH`, or one that is too old. Install or update it with `rustup`, and run `source ~/.cargo/env`. |
+| `[rust] rustc cannot build for <target> with the Rust standard library` | `rustc` is not on the `PATH`, or the standard library of a cross-compilation target is missing: `rustup target add <target>`. |
+| ``failed to get `spacewasm` as a dependency`` at `fprime-util build` | The first build of a deployment with `Svc.WasmSequencer` has no network access and Cargo's home directory lacks the crates. See *Network access* in [One Rust Archive per Executable](#one-rust-archive-per-executable). |
+| `it links Rust code that is not from its Rust archive: ...` | The executable links another Rust static library. Register that code with `register_fprime_rust_crate`, or keep it out of the executable. |
 | `[fprime_rust] fprime-rust-ac failed for <module>` | The model uses an element `fprime-rust` rejects. The message that follows names it: `unsupported element <name>: <reason>`. |
 | `Could not find FPRIME_RUST_AC` | The autocoder is not installed in the active virtual environment: `pip install -e lib/fprime-rust`. |
 | `error: invalid telemetry packet set` | A new channel is not listed in the deployment's telemetry packets or `omit` list. |
@@ -627,12 +701,14 @@ All eight tests pass in about one minute.
 | `Address already in use` from `fprime-gds` | A GDS or flight software from an earlier run is still running. Stop it: `pgrep -af fprime` lists the processes. |
 | `FileOpenError` after an uplink from the GUI | The *Destination Folder* names a file or a folder that does not exist. Enter `.`. |
 | `fprime-cli events` shows no events for commands already sent | The command-line tools report only what arrives after they connect. Start them first, or use the GDS GUI. |
-| The flight software aborts with an assertion naming a Rust source location | A Rust handler or the sequencer's interpreter panicked. The message logged before the assertion gives the reason. |
+| The FATAL event `AF_ASSERT_0` names a Rust source file, and the flight software ends | A Rust handler or the sequencer's interpreter panicked, or an allocation failed. The message in the log of the flight software, before the assertion, gives the reason. See [Panics](#panics). |
+| A component stops responding after a FATAL event, and the flight software runs on | The FATAL handler does not end the process, and the thread that panicked waits forever with the component's lock. Restart the flight software. |
 
 ## References
 
 - [F Prime Rust](https://github.com/lestarch-autobot/fprime-rust): autocoder, runtime, and the [software design document](https://github.com/lestarch-autobot/fprime-rust/blob/devel/docs/sdd.md) with the type table and requirements
 - [F Prime Rust Reference](https://github.com/lestarch-autobot/fprime-rust-reference/tree/devel)
+- [Rust Code in F´ Executables](https://github.com/lestarch-autobot/fprime/blob/rust-archive/docs/user-manual/build-system/rust.md) and the [`Fw/Rust` SDD](https://github.com/lestarch-autobot/fprime/blob/rust-archive/Fw/Rust/docs/sdd.md): how F Prime builds Rust code and handles panics
 - [`fprime-rust` runtime crate](https://github.com/lestarch-autobot/fprime-rust/blob/devel/runtime/README.md)
 - [Advanced Sequencing in F´ with Rust](../../user-manual/gds/wasm-rust.md) and the [`Svc.WasmSequencer` SDD](../../../Svc/WasmSequencer/docs/sdd.md)
 - [Develop Components in Python](./python-development.md): the same approach for Python
