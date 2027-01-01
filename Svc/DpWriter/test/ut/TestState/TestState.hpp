@@ -29,6 +29,7 @@ class TestState : public DpWriterTester {
     TEST_STATE_DEF_RULE(BufferSendIn, BufferTooSmallForData)
     TEST_STATE_DEF_RULE(BufferSendIn, BufferTooSmallForPacket)
     TEST_STATE_DEF_RULE(BufferSendIn, FileOpenError)
+    TEST_STATE_DEF_RULE(BufferSendIn, FileShortWriteError)
     TEST_STATE_DEF_RULE(BufferSendIn, FileWriteError)
     TEST_STATE_DEF_RULE(BufferSendIn, InvalidBuffer)
     TEST_STATE_DEF_RULE(BufferSendIn, InvalidHeader)
@@ -55,17 +56,19 @@ class TestState : public DpWriterTester {
     //! Test the FileNameFormatError event and its throttle
     void testFileNameFormatError();
 
-    //! Test that a short write with OP_OK emits FileWriteError and removes the incomplete file
+    //! Test that short writes of boundary sizes emit FileWriteError and remove the incomplete file
     void testFileShortWriteError();
 
     //! Test that a failed removeFile during write cleanup still completes write-error handling cleanly
     void testFileWriteErrorRemoveFailure();
 
-    //! Helper for testing failed or short file writes with configurable write and remove statuses
-    void checkWriteFailureCleanup(
-        Os::File::Status writeStatus,        //!< Status returned by Os::File::write
-        FwSizeType writeSizeResult,          //!< Bytes written reported by Os::File::write
-        Os::FileSystem::Status removeStatus  //!< Status returned by Os::FileSystem::removeFile
+    //! Send a valid buffer whose file write fails with the current stub write status, then check the
+    //! error handling and update the model
+    void sendBufferWithWriteFailure(
+        Fw::Buffer buffer,           //!< The buffer to send
+        FwSizeType writeSizeResult,  //!< Bytes written reported by Os::File::write
+        Os::FileSystem::Status removeStatus =
+            Os::FileSystem::Status::OP_OK  //!< Status returned by Os::FileSystem::removeFile
     );
 
     //! Test that all fused routing ports preserve the input port index

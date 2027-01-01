@@ -283,13 +283,10 @@ Fw::Success::T DpWriter::writeFile(const Fw::DpContainer& container,
         // On return from the write call, this is the number of bytes written
         FwSizeType writeSize = static_cast<FwSizeType>(fileSize);
         fileStatus = file.write(buffer.getData(), writeSize);
-        // If a successful write occurred, then update the number of bytes written
-        if (fileStatus == Os::File::OP_OK) {
-            this->m_numBytesWritten += static_cast<U64>(writeSize);
-        }
         if ((fileStatus == Os::File::OP_OK) and (writeSize == static_cast<FwSizeType>(fileSize))) {
             // If the write status is success, and the number of bytes written
             // is the expected number, then record the success
+            this->m_numBytesWritten += static_cast<U64>(writeSize);
             this->log_ACTIVITY_LO_FileWritten(static_cast<U32>(writeSize), fileName);
         } else {
             // Otherwise record the failure and remove the incomplete file

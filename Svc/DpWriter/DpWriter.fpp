@@ -195,7 +195,7 @@ module Svc {
     @ The number of buffers received
     telemetry NumBuffersReceived: U32 update on change
 
-    @ The number of bytes written
+    @ The number of bytes written in successful writes
     telemetry NumBytesWritten: U64 update on change
 
     @ The number of successful writes

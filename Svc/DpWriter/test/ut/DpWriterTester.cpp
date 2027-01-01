@@ -15,8 +15,11 @@ DpWriterTestFileSystem DpWriterTestFileSystem::data;
 
 Os::File::Status DpWriterTestFile::open(Os::FileInterface& /*real*/,
                                         const char* /*path*/,
-                                        Mode /*mode*/,
-                                        OverwriteType /*overwrite*/) {
+                                        Mode mode,
+                                        OverwriteType overwrite) {
+    // Removal on write failure is safe only if open refuses an existing file
+    EXPECT_EQ(mode, OPEN_CREATE);
+    EXPECT_EQ(overwrite, NO_OVERWRITE);
     this->pointer = 0;
     this->isOpen = (this->openStatus == Os::File::Status::OP_OK);
     return this->openStatus;

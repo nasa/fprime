@@ -32,7 +32,7 @@ Requirement | Description | Rationale | Verification Method
 SVC-DPWRITER-001 | `Svc::DpWriter` shall provide an array of ports for receiving `Fw::Buffer` objects pointing to filled data product containers. | The purpose of `DpWriter` is to write the data products to disk. The array permits the fusion of multiple logical writer components with separate routing paths into a single component. This fusion increases resource efficiency (it requires fewer component instances and threads), but it restricts concurrency by forcing sequential execution of all routing paths on the same thread. The component allows developers to manage this tradeoff. | Unit Test
 SVC-DPWRITER-002 | `Svc::DpWriter` shall provide an array of ports for sending `Fw::Buffer` objects for processing. | This requirement supports downstream processing of the data in the buffer. | Unit Test
 SVC-DPWRITER-003 | On receiving a data product container _C_, `Svc::DpWriter` shall use the processing type field of the header of _C_, as modified by the processing override (SVC-DPWRITER-009), to select zero or more processing ports to invoke, in port order. | The processing type field is a bit mask. A one in bit `2^n` in the bit mask selects port index `n`. | Unit Test
-SVC-DPWRITER-004 | On receiving an `Fw::Buffer` _B_, and after performing any selected processing on _B_, `Svc::DpWriter` shall write _B_ to disk. | The purpose of `DpWriter` is to write data products to the disk. | Unit Test
+SVC-DPWRITER-004 | On receiving an `Fw::Buffer` _B_, and after performing any selected processing on _B_, `Svc::DpWriter` shall write _B_ to disk. If the write fails or is incomplete, `Svc::DpWriter` shall attempt to remove the incomplete file. | The purpose of `DpWriter` is to write data products to the disk. An incomplete file is not a valid data product. | Unit Test
 SVC-DPWRITER-005 | `Svc::DpWriter` shall provide an array of ports for notifying other components that data products have been written. A notification shall use the same routing port index as the corresponding input buffer. | The notification output allows `Svc::DpCatalog` or a similar component to update a data product catalog in real time. It is possible to notify a single instance of `Svc::DpCatalog` of all outputs, by connecting all the output ports of `Svc::DpWriter` to that component. It is also possible to notify different components via the different output ports. The array preserves symmetry across the port behaviors of this component (input, buffer return, and notification). | Unit Test
 SVC-DPWRITER-006 | `Svc::DpWriter` shall provide telemetry that reports the number of buffers received, the number of data products written, the number of bytes written, the number of failed writes, and the number of errors. | This requirement establishes the telemetry interface for the component. | Unit test
 SVC-DPWRITER-007 | On receiving an `Fw::Buffer` _B_, and after performing any selected processing on _B_, `Svc::DpWriter` shall re-parse the container header and shrink the size of the product. | Allows processing interfaces to compress data products and communicate that compressed state back to `Svc::DpWriter`. | Unit Test
@@ -86,7 +86,7 @@ The `bufferSendIn`, `dpWrittenOut`, and `deallocBufferSendOut` arrays form match
 | Member | Type | Description |
 | --- | --- | --- |
 | `m_numBuffersReceived` | `U32` | The number of buffers received |
-| `m_numBytesWritten` | `U64` | The number of bytes written |
+| `m_numBytesWritten` | `U64` | The number of bytes written in successful writes |
 | `m_numSuccessfulWrites` | `U32` | The number of successful writes |
 | `m_numFailedWrites` | `U32` | The number of failed writes |
 | `m_numErrors` | `U32` | The number of errors |
@@ -195,7 +195,9 @@ It does the following:
       Format**](#file_format) section. For the time stamp, use the time
       tag recorded in the container header. If the write fails or writes
       fewer bytes than expected, emit `FileWriteError`, close the file,
-      and remove it.
+      and attempt to remove it. The removal is best effort: its status is
+      not reported, so if it fails the incomplete file stays on disk and
+      must be removed by ground.
 
 1. If the file write succeeded and `dpWrittenOut[N]` is connected, then send the
    file name, priority, and file size out on `dpWrittenOut[N]`.
@@ -316,7 +318,7 @@ This component has no parameters.
 | Channel | Type | Description | Requirements |
 |---|---|---|---|
 | `NumBuffersReceived` | `U32` | The number of buffers received | SVC-DPWRITER-006 |
-| `NumBytesWritten` | `U64` | The number of bytes written | SVC-DPWRITER-006 |
+| `NumBytesWritten` | `U64` | The number of bytes written in successful writes | SVC-DPWRITER-006 |
 | `NumSuccessfulWrites` | `U32` | The number of successful writes | SVC-DPWRITER-006 |
 | `NumFailedWrites` | `U32` | The number of failed writes | SVC-DPWRITER-006 |
 | `NumErrors` | `U32` | The number of errors | SVC-DPWRITER-006 |

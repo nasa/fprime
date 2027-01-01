@@ -93,6 +93,9 @@ class Tester {
     //! Rule BufferSendIn::FileOpenError
     Rules::BufferSendIn::FileOpenError ruleFileOpenError;
 
+    //! Rule BufferSendIn::FileShortWriteError
+    Rules::BufferSendIn::FileShortWriteError ruleFileShortWriteError;
+
     //! Rule BufferSendIn::FileWriteError
     Rules::BufferSendIn::FileWriteError ruleFileWriteError;
 

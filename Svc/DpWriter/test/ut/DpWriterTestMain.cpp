@@ -42,6 +42,7 @@ TEST(BufferSendIn, FileOpenError) {
 TEST(BufferSendIn, FileWriteError) {
     COMMENT("Invoke bufferSendIn with a file write error.");
     REQUIREMENT("SVC-DPWRITER-001");
+    REQUIREMENT("SVC-DPWRITER-004");
     BufferSendIn::Tester tester;
     tester.FileWriteError();
 }
