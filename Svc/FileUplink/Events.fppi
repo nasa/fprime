@@ -93,3 +93,13 @@ event InvalidPacketReceived(
   severity warning high \
   id 10 \
   format "Invalid packet received. Wrong packet type: {}"
+
+@ At the end of a file, some bytes of the declared file size had not been received
+event FileIncomplete(
+                      fileName: string size 40 @< The name of the file
+                      received: U32 @< The number of distinct bytes counted; less than the bytes written if the range table was full
+                      expected: U32 @< The declared file size
+                    ) \
+  severity warning high \
+  id 11 \
+  format "Incomplete file {}: received {} of {} bytes"

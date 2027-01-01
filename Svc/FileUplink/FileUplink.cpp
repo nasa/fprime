@@ -156,16 +156,18 @@ void FileUplink::handleEndPacket(const Fw::FilePacket::EndPacket& endPacket) {
     this->m_packetsReceived.packetReceived();
     if (this->m_receiveMode == DATA) {
         this->checkSequenceIndex(endPacket.asHeader().getSequenceIndex());
-        if (this->compareChecksums(endPacket)) {
+        const bool complete = this->checkComplete();
+        const bool checksumMatch = this->compareChecksums(endPacket);
+        if (complete && checksumMatch) {
             this->m_filesReceived.fileReceived();
             this->log_ACTIVITY_HI_FileReceived(this->m_file.name);
             if (this->isConnected_fileAnnounce_OutputPort(0)) {
                 this->fileAnnounce_out(0, this->m_file.name);
             }
         } else {
-            // compareChecksums() has already issued the BadChecksum warning. The
-            // file failed its integrity check, so it is not announced or reported
-            // as successfully received; record the failed transfer instead.
+            // The failed checks have already issued their warnings. The file is not
+            // announced or reported as successfully received; record the failed
+            // transfer instead.
             this->m_filesReceivedFailed.fileReceivedFailed();
         }
     } else {
@@ -207,6 +209,15 @@ bool FileUplink::compareChecksums(const Fw::FilePacket::EndPacket& endPacket) {
         this->m_warnings.badChecksum(computed.getValue(), stored.getValue());
     }
     return match;
+}
+
+bool FileUplink::checkComplete() {
+    const U32 received = this->m_file.getBytesReceived();
+    const bool complete = (received == this->m_file.size);
+    if (!complete) {
+        this->m_warnings.fileIncomplete(received, this->m_file.size);
+    }
+    return complete;
 }
 
 void FileUplink::goToStartMode() {

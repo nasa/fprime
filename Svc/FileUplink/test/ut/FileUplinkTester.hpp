@@ -52,6 +52,22 @@ class FileUplinkTester : public FileUplinkGTestBase {
     //!
     void badChecksum();
 
+    //! Omit a packet of zeros, which leaves the checksum unchanged, then send the whole file
+    //!
+    void fileIncomplete();
+
+    //! Send the packets of a file in reverse order, one of them twice
+    //!
+    void packetsReversedAndRepeated();
+
+    //! Receive more separate ranges than the component can track
+    //!
+    void tooManyRanges();
+
+    //! Send a DATA packet whose offset is above the range of an I32
+    //!
+    void packetOffsetAboveI32Range();
+
     //! Cause a file open error
     //!
     void fileOpenError();
@@ -261,12 +277,13 @@ class FileUplinkTester : public FileUplinkGTestBase {
     bool m_rulesLastWriteOk = false;                         //!< Whether the last data packet was written
     std::string m_rulesName;                                 //!< Path of the file being received
     U32 m_rulesFileSize = 0;                                 //!< Announced size of the file being received
+    std::vector<bool> m_rulesReceived;                       //!< Whether each byte of the file was received
     CFDP::Checksum m_rulesChecksum;                          //!< Checksum of the data written so far
     std::map<std::string, std::vector<U8>> m_rulesContents;  //!< Contents of each file written
     U32 m_rulesPackets = 0;                                  //!< File packets received
     U32 m_rulesWarnings = 0;                                 //!< Warnings raised
     U32 m_rulesFilesReceived = 0;                            //!< Files received
-    U32 m_rulesFilesFailed = 0;                              //!< Files that failed their checksum
+    U32 m_rulesFilesFailed = 0;                              //!< Files that were rejected at END
     U32 m_rulesInvalidModeCount = 0;                         //!< Throttle count of InvalidReceiveMode
     U32 m_rulesOutOfBoundsCount = 0;                         //!< Throttle count of PacketOutOfBounds
     U32 m_rulesOutOfOrderCount = 0;                          //!< Throttle count of PacketOutOfOrder

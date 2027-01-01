@@ -12,6 +12,7 @@ Requirement | Description | Rationale | Verification Method
 ---- | ---- | ---- | ----
 FPRIME-FU-001 | `FileUplink` shall receive file packets, assemble them into files, and store the files in the on-board non-volatile storage. | This requirement provides the capability to uplink files to the spacecraft. | Unit Test, System Test
 FPRIME-FU-002 | `FileUplink` shall announce the completion of uplinked files.| This requirement provides the capability to inform other components of newly uplinked files | Unit Test, System Test
+FPRIME-FU-003 | `FileUplink` shall report a file as failed, and shall not announce it, if any byte of its declared size was not received. | The checksum does not detect missing bytes whose value is zero. | Unit Test
 
 ### 2.1. External References
 
@@ -59,6 +60,13 @@ An object representing the file, if any, that is currently open for
 writing. The underlying OS file is an `Os::SandboxedFile`, which restricts
 write locations to a configured sandbox directory.
 
+* <a name="rangesReceived">*rangesReceived*</a>:
+The byte ranges of the current file written so far. Overlapping and adjacent ranges are
+merged, and up to 32 separate ranges are kept. A range that would need another entry is
+written to the file but not counted, so the file is then reported as incomplete at END.
+Recovery is a new transfer of the whole file: bytes sent again in the same transfer are added
+to the checksum again, which gives a *BadChecksum* warning unless they are zero.
+
 * <a name="lastPacketWriteStatus">*lastPacketWriteStatus*</a>:
 The status of the last file write, used when deciding whether a
 duplicate packet may be skipped.
@@ -104,7 +112,7 @@ and issue an *InvalidReceiveMode* warning.
 
 3. If step 2 succeeded, then set
 [*lastSequenceIndex*](#lastSequenceIndex)
-to zero and go to DATA mode; otherwise issue a
+to zero, empty [*rangesReceived*](#rangesReceived), and go to DATA mode; otherwise issue a
 *FileOpenError* warning and go to START mode.
 
 #### DATA Packets
@@ -135,8 +143,10 @@ warning reporting *lastSequenceIndex* and *I*.
 packet at offset specified in the packet.
 
     2. If there was an error writing the file, then issue a
-*FileWriteError* warning. Record the write status in
-[*lastPacketWriteStatus*](#lastPacketWriteStatus).
+*FileWriteError* warning; otherwise add the bytes written to
+[*rangesReceived*](#rangesReceived). Record the write status in
+[*lastPacketWriteStatus*](#lastPacketWriteStatus). An offset that the file system
+cannot represent is a write error.
 
     d. Otherwise issue a *PacketOutOfBounds* warning.
 
@@ -153,16 +163,22 @@ then issue a *PacketOutOfOrder* warning reporting
 
     b. Use [*file*](#writeFileDescriptor) to do the following:
 
-    1. Use the method described in &sect; 4.1.2 of the
+    1. If [*rangesReceived*](#rangesReceived) does not cover the file size declared in the
+START packet, then issue a *FileIncomplete* warning with the number of bytes received and
+expected. The checksum alone cannot detect missing bytes whose value is zero.
+
+    2. Use the method described in &sect; 4.1.2 of the
 [CCSDS File Delivery Protocol (CFDP) Recommended Standard](https://public.ccsds.org/Pubs/727x0b4s.pdf)
 to compute the checksum value for the file.
 
-    2. Compare the value computed in the previous step against the
+    3. Compare the value computed in the previous step against the
 checksum value in the packet.
-If the two values are different, then issue a *BadChecksum* warning,
+If the two values are different, then issue a *BadChecksum* warning.
+
+    4. If step 1 or step 3 issued a warning, then
 increment the *FilesReceivedFailed* telemetry channel, and do **not**
 issue the *FileReceived* event or the `fileAnnounce` output.
-Otherwise (the checksums match) issue the *FileReceived* event and,
+Otherwise issue the *FileReceived* event and,
 if connected, the `fileAnnounce` output, and increment the
 *FilesReceived* telemetry channel.
 
@@ -203,13 +219,14 @@ This component has no parameters.
 | `FilesReceived` | `U32` | The total number of complete files received | - |
 | `PacketsReceived` | `U32` | The total number of packets received | - |
 | `Warnings` | `U32` | The total number of warnings issued | - |
-| `FilesReceivedFailed` | `U32` | The total number of files rejected because the computed checksum did not match the value in the END packet | - |
+| `FilesReceivedFailed` | `U32` | The total number of files rejected at the END packet because bytes were missing or the computed checksum did not match | FPRIME-FU-003 |
 
 ### 4.4. Events
 
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
 | `BadChecksum` | warning high | During receipt of a file, the computed checksum value did not match the stored value | - |
+| `FileIncomplete` | warning high | At the end of a file, some bytes of the declared file size had not been received. The received count leaves out bytes that did not fit in [*rangesReceived*](#rangesReceived) | FPRIME-FU-003 |
 | `FileOpenError` | warning high | An error occurred opening a file | - |
 | `FileReceived` | activity high | The File Uplink component successfully received a file | - |
 | `FileWriteError` | warning high | An error occurred writing to a file | - |
@@ -243,7 +260,7 @@ sequenceDiagram
     end
     Src->>FU: bufferSendIn (END packet)
     Note over FU: telemetry PacketsReceived
-    Note over FU: checksum matches
+    Note over FU: all bytes received and checksum matches
     Note over FU: telemetry FilesReceived
     Note over FU: event FileReceived
     opt fileAnnounce is connected
@@ -258,6 +275,16 @@ sequenceDiagram
 | Documented | Observed |
 |---|---|
 | `Warnings`: the total number of warnings issued | `InvalidPacketReceived` and `DecodeError` are warning events that do not increment the channel |
+
+A partial transfer (the GDS uplink of selected packets, or `Svc::FileDownlink` `SendPartial`
+connected to a `FileUplink`) declares the size of the whole file but sends only part of it. Its
+data is written in place, but the transfer ends with *FileIncomplete*: it counts in
+*FilesReceivedFailed* and the file is not announced. Coverage is not carried over from one
+transfer to the next, so this is also the result when the partial transfer fills the last gap
+in the file.
+
+The destination is not truncated. If it was longer than the received file, its old trailing bytes
+remain after a successful transfer.
 
 ### Assumptions
 

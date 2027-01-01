@@ -19,6 +19,33 @@ TEST(FileUplink, BadChecksum) {
     tester.badChecksum();
 }
 
+TEST(FileUplink, FileIncomplete) {
+    REQUIREMENT("FPRIME-FU-001");
+    REQUIREMENT("FPRIME-FU-003");
+    Svc::FileUplinkTester tester;
+    tester.fileIncomplete();
+}
+
+TEST(FileUplink, PacketsReversedAndRepeated) {
+    REQUIREMENT("FPRIME-FU-001");
+    REQUIREMENT("FPRIME-FU-003");
+    Svc::FileUplinkTester tester;
+    tester.packetsReversedAndRepeated();
+}
+
+TEST(FileUplink, TooManyRanges) {
+    REQUIREMENT("FPRIME-FU-001");
+    REQUIREMENT("FPRIME-FU-003");
+    Svc::FileUplinkTester tester;
+    tester.tooManyRanges();
+}
+
+TEST(FileUplink, PacketOffsetAboveI32Range) {
+    REQUIREMENT("FPRIME-FU-001");
+    Svc::FileUplinkTester tester;
+    tester.packetOffsetAboveI32Range();
+}
+
 TEST(FileUplink, FileOpenError) {
     REQUIREMENT("FPRIME-FU-001");
     Svc::FileUplinkTester tester;
@@ -107,6 +134,7 @@ TEST(FileUplinkRules, Random) {
     COMMENT("Random dispatch of the Uplink rules against a shadow model of the receive mode and of the file");
     REQUIREMENT("FPRIME-FU-001");
     REQUIREMENT("FPRIME-FU-002");
+    REQUIREMENT("FPRIME-FU-003");
     STest::Random::seed();
     Svc::FileUplinkTester tester;
     tester.runRandomRules(20000);

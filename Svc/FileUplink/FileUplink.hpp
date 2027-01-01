@@ -49,11 +49,29 @@ class FileUplink final : public FileUplinkComponentBase {
         Os::SandboxedFile osFile;
 
       private:
+        //! A range of received bytes: start is included, end is not
+        struct Range {
+            U32 start;
+            U32 end;
+        };
+
+        //! The maximum number of separate ranges tracked for one file
+        static constexpr U32 MAX_RANGES = 32;
+
         //! The checksum for the file
         ::CFDP::Checksum m_checksum;
 
+        //! The ranges of bytes received, in increasing order, with a gap between neighbors
+        Range m_ranges[MAX_RANGES] = {};
+
+        //! The number of ranges in use
+        U32 m_rangeCount = 0;
+
+        //! Add a range of bytes to the ranges received
+        void recordRange(const U32 start, const U32 end);
+
       public:
-        //! Open the OS file for writing and initialize the checksum
+        //! Open the OS file for writing and initialize the checksum and the ranges received
         Os::File::Status open(const Fw::FilePacket::StartPacket& startPacket);
 
         //! Write bytes into the OS file and update the checksum
@@ -62,6 +80,9 @@ class FileUplink final : public FileUplinkComponentBase {
 
         //! Get the checksum
         void getChecksum(::CFDP::Checksum& checksum) { checksum = this->m_checksum; }
+
+        //! Get the number of distinct bytes of the file received
+        U32 getBytesReceived() const;
     };
 
     //! Object to record files received
@@ -87,7 +108,7 @@ class FileUplink final : public FileUplinkComponentBase {
         FileUplink* const m_fileUplink;
     };
 
-    //! Object to record files rejected for a bad checksum
+    //! Object to record files rejected at END
     class FilesReceivedFailed {
         friend class FileUplinkTester;
 
@@ -96,14 +117,14 @@ class FileUplink final : public FileUplinkComponentBase {
         FilesReceivedFailed(FileUplink* const fileUplink) : m_failed_files_counter(0), m_fileUplink(fileUplink) {}
 
       public:
-        //! Record a file rejected for a bad checksum
+        //! Record a file rejected at END
         void fileReceivedFailed() {
             ++this->m_failed_files_counter;
             this->m_fileUplink->tlmWrite_FilesReceivedFailed(m_failed_files_counter);
         }
 
       private:
-        //! The total number of files rejected for a bad checksum
+        //! The total number of files rejected at END
         U32 m_failed_files_counter;
 
         //! The enclosing FileUplink object
@@ -162,6 +183,9 @@ class FileUplink final : public FileUplinkComponentBase {
 
         //! Record a Bad Checksum warning
         void badChecksum(const U32 computed, const U32 read);
+
+        //! Record a File Incomplete warning
+        void fileIncomplete(const U32 received, const U32 expected);
 
       private:
         //! Record a warning
@@ -246,6 +270,9 @@ class FileUplink final : public FileUplinkComponentBase {
     //! Compare checksums; returns true if the computed checksum matches the value in the END packet
     bool compareChecksums(const Fw::FilePacket::EndPacket& endPacket);
 
+    //! Check that every byte of the file was received
+    bool checkComplete();
+
     //! Go to START mode
     void goToStartMode();
 
@@ -272,7 +299,7 @@ class FileUplink final : public FileUplinkComponentBase {
     //! The total number of files received
     FilesReceived m_filesReceived;
 
-    //! The total number of files rejected for a bad checksum
+    //! The total number of files rejected at END
     FilesReceivedFailed m_filesReceivedFailed;
 
     //! The total number of packets received
