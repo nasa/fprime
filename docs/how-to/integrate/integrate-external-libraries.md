@@ -31,7 +31,7 @@ flowchart TD
         CMakeSourceSupport-->|No|ExternalProject_Add[<a href='#externalproject_add'>Approach 5: ExternalProject_Add</a>]  
     Source-->|No| CMakePackageSupport{Library provides <br>CMake integrations?}  
         CMakePackageSupport-->|Yes| find_package[<a href='#find_package'>Approach 4: find_package</a>]  
-        CMakePackageSupport-->|No| DEPENDS[<a href='#DEPENDS'>Approach 3: DEPENDS</a>]  
+        CMakePackageSupport-->|No| DEPENDS[<a href='#DEPENDS'>Approach 3: LINKS</a>]  
 ```
 
 
@@ -132,7 +132,7 @@ register_fprime_module(
 
 ---
 
-## <a id="DEPENDS"></a>Approach 3: DEPENDS - Depending on pre-compiled library files
+## <a id="DEPENDS"></a>Approach 3: LINKS - Depending on pre-compiled library files
 
 |     |     |
 | --- | --- |
@@ -142,7 +142,7 @@ register_fprime_module(
 
 A pre-compiled library file is a library that has already been compiled and is ready to be used, often named `lib<libName>.a` or `lib<libName>.so`. There are many ways to obtain pre-compiled libraries, such as downloading them from a vendor repository or building them from source yourself.
 
-To integrate a pre-compiled library, you need to add the path of that library file to the `DEPENDS` list of the module(s) that depend on it (DEPENDS = module dependencies). The following example demonstrates how to integrate the OpenSSL `libcrypto` library into an F´ wrapper component:
+To integrate a pre-compiled library, you need to add the path of that library file to the `LINKS` list of the module(s) that depend on it (LINKS = library files to link against; DEPENDS = targets the module depends on). The file must exist; a relative path is resolved against the directory of the `CMakeLists.txt`. The following example demonstrates how to integrate the OpenSSL `libcrypto` library into an F´ wrapper component:
 
 ```cmake
 register_fprime_module(
@@ -150,8 +150,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/OpenSslWrapper.cpp"
   AUTOCODER_INPUTS
     "${CMAKE_CURRENT_LIST_DIR}/OpenSslWrapper.fpp"
-  DEPENDS
-    ${FPRIME_PROJECT_ROOT}/lib/openssl/libcrypto.a # Full path to the pre-compiled library file - do not use relative paths here
+  LINKS
+    ${FPRIME_PROJECT_ROOT}/lib/openssl/libcrypto.a # Path to the pre-compiled library file
 )
 target_include_directories(${FPRIME_CURRENT_MODULE} PUBLIC "${FPRIME_PROJECT_ROOT}/lib/openssl/include")
 ```
@@ -310,4 +310,4 @@ It is ultimately up to the project to determine how to best use a library within
 
 ## Common Issues
 
-- `The dependency target "libfoo.a" of target "XYZ" does not exist.` this error can occur when a library file (`libfoo.a`) is specified using a relative path in the `DEPENDS` list of a module. The F´ build system requires absolute paths for library files in the `DEPENDS` list. To fix this, use the full path to the library file, such as `${FPRIME_PROJECT_ROOT}/lib/foo/libfoo.a`.
+- `The dependency target "libfoo.a" of target "XYZ" does not exist.` this error can occur when a library file (`libfoo.a`) is specified using a relative path in the `DEPENDS` list of a module. `DEPENDS` entries are target names and are not resolved as paths. To fix this, list the library file under `LINKS` instead, which resolves relative paths, or use the full path to the library file, such as `${FPRIME_PROJECT_ROOT}/lib/foo/libfoo.a`.
