@@ -28,7 +28,7 @@ component when allocation requests fail.
 
 The buffer repeater has a single `portIn` port of type `Fw.BufferSend` and an array of `portOut` ports of the same type.
 Each port call received on `portIn` is repeated to each connected `portOut` port. These repetitions emit a copy of the
-`Fw::Buffer` data.
+`Fw::Buffer` data. A zero-size `Fw::Buffer` is not repeated (see the `portIn` handler below).
 
 ### 3.1. Component Diagram
 
