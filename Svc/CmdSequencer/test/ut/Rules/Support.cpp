@@ -210,9 +210,9 @@ void CmdSequencerTester::sendRunPort(const Fw::String& name) {
     this->dispatch();
 }
 
-void CmdSequencerTester::sendResponse(Fw::CmdResponse response) {
+void CmdSequencerTester::sendResponse(FwOpcodeType opcode, Fw::CmdResponse response) {
     this->clearHistory();
-    this->invoke_to_cmdResponseIn(0, 0, 0, response);
+    this->invoke_to_cmdResponseIn(0, opcode, 0, response);
     this->dispatch();
 }
 
@@ -514,12 +514,14 @@ void CmdSequencerTester::runPort() {
 void CmdSequencerTester::commandResponse() {
     // One time in five, the command failed
     const bool good = STest::Pick::lowerUpper(0, 4) != 0;
-    const FwOpcodeType opcode = STest::Pick::lowerUpper(0, 100);
+    // Command i of a sequence file has opcode i. One time in four, the response is for some other command.
+    const FwOpcodeType awaited = this->m_loaded - this->m_remaining;
+    const FwOpcodeType opcode = (STest::Pick::lowerUpper(0, 3) != 0) ? awaited : STest::Pick::lowerUpper(0, 100);
     this->begin();
     this->invoke_to_cmdResponseIn(0, opcode, STest::Pick::any(),
                                   good ? Fw::CmdResponse::OK : Fw::CmdResponse::EXECUTION_ERROR);
     this->dispatch();
-    if (!this->m_running) {
+    if ((!this->m_running) || (opcode != awaited)) {
         ASSERT_EVENTS_CS_UnexpectedCompletion_SIZE(1);
     } else if (!good) {
         ASSERT_EVENTS_CS_CommandError_SIZE(1);
@@ -704,7 +706,7 @@ void CmdSequencerTester::rulesTestManualMode() {
     this->assertCommandsOut(1);
     this->assertSeqStart(1);
     // The end of the first command sends nothing
-    this->sendResponse(Fw::CmdResponse::OK);
+    this->sendResponse(0, Fw::CmdResponse::OK);
     this->assertCommandComplete(1);
     this->assertCommandsOut(0);
     // A step sends the second command, which is the last
@@ -718,7 +720,7 @@ void CmdSequencerTester::rulesTestManualMode() {
     this->assertNoSequenceActive(1);
     this->assertCommandsOut(0);
     // The end of the last command is the end of the sequence
-    this->sendResponse(Fw::CmdResponse::OK);
+    this->sendResponse(1, Fw::CmdResponse::OK);
     this->assertCommandComplete(1);
     this->assertSequenceComplete(1);
     this->assertSeqDone(Fw::CmdResponse::OK);
@@ -742,7 +744,7 @@ void CmdSequencerTester::rulesTestLoadSequence() {
     this->assertPortSequenceStarted(1);
     this->assertCommandsOut(1);
     this->assertSeqStart(1);
-    this->sendResponse(Fw::CmdResponse::OK);
+    this->sendResponse(0, Fw::CmdResponse::OK);
     this->assertSequenceComplete(1);
     this->assertSeqDone(Fw::CmdResponse::OK);
 }

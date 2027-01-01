@@ -86,9 +86,104 @@ void CmdSequencerTester ::StepWhileRecordPending() {
     ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
 }
 
+void CmdSequencerTester ::StaleCommandResponse() {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    const char* const fileName = file.getName().toChar();
+    this->runRelativeSequence(file);
+    // A response while record 0 still waits for its time tag answers no dispatched command
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::EXECUTION_ERROR);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_UnexpectedCompletion(0, 0);
+    ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    this->dispatchFirstRecord();
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimeoutTimer.m_state);
+    // A response for another opcode neither fails nor completes the dispatched command
+    const FwOpcodeType staleOpcode = 0x10;
+    const Fw::CmdResponse staleResponses[] = {Fw::CmdResponse::EXECUTION_ERROR, Fw::CmdResponse::OK};
+    for (const Fw::CmdResponse& staleResponse : staleResponses) {
+        this->invoke_to_cmdResponseIn(0, staleOpcode, 0, staleResponse);
+        this->clearAndDispatch();
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_CS_UnexpectedCompletion(0, staleOpcode);
+        ASSERT_TLM_SIZE(0);
+        ASSERT_from_seqDone_SIZE(0);
+    }
+    ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+    ASSERT_EQ(0U, this->component.m_executedCount);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimeoutTimer.m_state);
+    // The matching response completes the command and arms the timer for record 1
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_CommandComplete(0, fileName, 0, 0);
+    ASSERT_EQ(1U, this->component.m_executedCount);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+}
+
+void CmdSequencerTester ::TimeBaseChangeWhileRecordPending() {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    this->runRelativeSequence(file);
+    // The clock moves to another time base, far past the time tag
+    const Fw::Time pendingTime = this->component.m_cmdTimer.expirationTime;
+    this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, pendingTime.getSeconds() + 1000, 0));
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    this->assertCanceledForTimeBase(file.getName().toChar(), TimeBase::TB_PROC_TIME);
+}
+
+void CmdSequencerTester ::TimeBaseChangeWhileCommandRunning() {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    this->runRelativeSequence(file);
+    this->dispatchFirstRecord();
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimeoutTimer.m_state);
+    // The clock moves to another time base, before the command timeout
+    this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 0, 0));
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_CS_SequenceTimeout_SIZE(0);
+    this->assertCanceledForTimeBase(file.getName().toChar(), TimeBase::TB_PROC_TIME);
+}
+
 // ----------------------------------------------------------------------
 // Private helper methods
 // ----------------------------------------------------------------------
+
+void CmdSequencerTester ::runRelativeSequence(SequenceFiles::File& file) {
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 1, 0));
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    this->runSequence(0, fileName);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+}
+
+void CmdSequencerTester ::dispatchFirstRecord() {
+    this->setTestTime(this->component.m_cmdTimer.expirationTime);
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    Fw::ComBuffer comBuff;
+    CommandBuffers::create(comBuff, 0, 1);
+    ASSERT_from_comCmdOut_SIZE(1);
+    ASSERT_from_comCmdOut(0, comBuff, 0U);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimer.m_state);
+}
+
+void CmdSequencerTester ::assertCanceledForTimeBase(const char* const fileName, const TimeBase newTimeBase) {
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_TimeBaseMismatch_SIZE(1);
+    ASSERT_EVENTS_CS_TimeBaseMismatch(0, fileName, newTimeBase, TimeBase::TB_WORKSTATION_TIME);
+    ASSERT_TLM_CS_Errors_SIZE(1);
+    ASSERT_from_comCmdOut_SIZE(0);
+    ASSERT_from_seqDone_SIZE(1);
+    ASSERT_from_seqDone(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::EXECUTION_ERROR));
+    ASSERT_EQ(CmdSequencerComponentImpl::STOPPED, this->component.m_runMode);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimer.m_state);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimeoutTimer.m_state);
+}
 
 void CmdSequencerTester ::executeCommandsAuto(const char* const fileName,
                                               const U32 numCommands,

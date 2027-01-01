@@ -493,6 +493,31 @@ TEST(Relative, StepWhileRecordPending) {
     tester.StepWhileRecordPending();
 }
 
+TEST(Relative, StaleCommandResponse) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.StaleCommandResponse();
+}
+
+TEST(Relative, StaleCommandResponseAMPCS) {
+    Svc::Relative::CmdSequencerTester tester(Svc::SequenceFiles::File::Format::AMPCS);
+    tester.StaleCommandResponse();
+}
+
+TEST(Relative, TimeBaseChangeWhileRecordPending) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeWhileRecordPending();
+}
+
+TEST(Relative, TimeBaseChangeWhileRecordPendingAMPCS) {
+    Svc::Relative::CmdSequencerTester tester(Svc::SequenceFiles::File::Format::AMPCS);
+    tester.TimeBaseChangeWhileRecordPending();
+}
+
+TEST(Relative, TimeBaseChangeWhileCommandRunning) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeWhileCommandRunning();
+}
+
 TEST(Relative, Validate) {
     REQUIREMENT("ISF-CMDS-002");
     REQUIREMENT("ISF-CMDS-003");

@@ -70,6 +70,7 @@ void CmdSequencerTester ::test_join_wait_with_active_seq() {
     ASSERT_TRUE(this->component.m_join_waiting);
 
     // Send status back
+    this->dispatchPendingRecord();
     this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
     this->clearAndDispatch();
 
@@ -106,6 +107,7 @@ void CmdSequencerTester ::test_join_wait_with_blocking_seq() {
     ASSERT_FALSE(this->component.m_join_waiting);
 
     // Complete the sequence; BLOCK-mode caller receives its completion response
+    this->dispatchPendingRecord();
     this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
     this->clearAndDispatch();
     ASSERT_CMD_RESPONSE_SIZE(1);
@@ -145,11 +147,20 @@ void CmdSequencerTester ::test_join_wait_with_second_join_wait() {
     ASSERT_TRUE(this->component.m_join_waiting);
 
     // Complete the sequence; the first JOIN_WAIT caller receives the completion response
+    this->dispatchPendingRecord();
     this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
     this->clearAndDispatch();
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, CmdSequencerComponentImpl::OPCODE_CS_JOIN_WAIT, firstCmdSeq, Fw::CmdResponse::OK);
     ASSERT_FALSE(this->component.m_join_waiting);
+}
+
+void CmdSequencerTester ::dispatchPendingRecord() {
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    this->setTestTime(this->component.m_cmdTimer.expirationTime);
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    ASSERT_from_comCmdOut_SIZE(1);
 }
 
 }  // namespace JoinWait

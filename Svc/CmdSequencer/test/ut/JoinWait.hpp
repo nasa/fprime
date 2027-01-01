@@ -43,6 +43,10 @@ class CmdSequencerTester : public Svc::CmdSequencerTester {
     void test_join_wait_with_blocking_seq();
 
     void test_join_wait_with_second_join_wait();
+
+  private:
+    //! Advance the clock to the pending time tag so the relative record is dispatched
+    void dispatchPendingRecord();
 };
 
 }  // namespace JoinWait

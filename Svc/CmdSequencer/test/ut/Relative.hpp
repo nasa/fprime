@@ -44,10 +44,31 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Reject CS_STEP while the stepped record waits for its time tag
     void StepWhileRecordPending();
 
+    //! Ignore a command response that does not answer the dispatched command
+    void StaleCommandResponse();
+
+    //! Cancel the sequence when the time base changes under a pending time tag
+    void TimeBaseChangeWhileRecordPending();
+
+    //! Cancel the sequence when the time base changes under a running command timeout
+    void TimeBaseChangeWhileCommandRunning();
+
   private:
     // ----------------------------------------------------------------------
     // Private helper methods
     // ----------------------------------------------------------------------
+
+    //! Start an automatic sequence of relative records; the first record arms the command timer
+    void runRelativeSequence(SequenceFiles::File& file  //!< The sequence file
+    );
+
+    //! Advance the clock to the pending time tag and check that record 0 is dispatched
+    void dispatchFirstRecord();
+
+    //! Check that the sequence was canceled for a time base change and nothing was dispatched
+    void assertCanceledForTimeBase(const char* const fileName,  //!< The file name
+                                   const TimeBase newTimeBase   //!< The time base the clock changed to
+    );
 
     //! Execute sequence commands for an automatic sequence
     void executeCommandsAuto(const char* const fileName,  //!< The file name
