@@ -116,6 +116,12 @@ class TlmPacketizerTester : public TlmPacketizerGTestBase {
     //! A packet one byte larger than the com buffer trips the configuration-time assert
     void oversizedPacketTest(void);
 
+    //! A packet level one past MAX_CONFIGURABLE_TLMPACKETIZER_GROUP asserts at setPacketList; the limit is accepted
+    void packetLevelLimitTest();
+
+    //! SET_LEVEL at MAX_CONFIGURABLE_TLMPACKETIZER_GROUP is accepted
+    void setLevelLimitTest();
+
     //! Oversized channel value is rejected with a warning event
     void oversizedChannelTest(void);
 

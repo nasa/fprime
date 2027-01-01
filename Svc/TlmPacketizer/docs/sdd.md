@@ -29,6 +29,8 @@ The requirements for `Svc::TlmPacketizer` are as follows:
 | TPK-011 | The `Svc::TlmPacketizer` component shall event on a configuration referencing an unknown packet id, on a `packetOverrideIn` record carrying a section out of range, and on a `packetOverrideIn` buffer that could not be fully applied | Unit Test |
 | TPK-012 | The `Svc::TlmPacketizer` component shall event each per-packet override applied or cleared by command, and shall reject the command when the override could not be mirrored out `packetOverrideOut` | Unit Test |
 | TPK-013 | The `Svc::TlmPacketizer` component shall accept a packet list of at most `MAX_PACKETIZER_MEMBERSHIPS` channel entries and assert otherwise | Unit Test |
+| TPK-014 | The `Svc::TlmPacketizer` component shall store packets, channels and channel memberships in tables of fixed size, set by `MAX_PACKETIZER_PACKETS`, `MAX_PACKETIZER_CHANNELS` and `MAX_PACKETIZER_MEMBERSHIPS`, and shall not allocate memory after initialization | Inspection, Unit Test |
+| TPK-015 | The `Svc::TlmPacketizer` component shall bound channel lookup by O(log N) in the channel table size and packet lookup by packet ID by O(N) in the packet table size | Inspection |
 
 ### 2.1. External References
 
@@ -321,7 +323,11 @@ The following example demonstrates the structure composition of packet set speci
 
 ### 3.7. Algorithms
 
-Telemetry channel lookups for storing and reading values use an `Fw::RedBlackTreeMap` keyed by channel ID, sized by `MAX_PACKETIZER_CHANNELS`.
+Telemetry channel lookups for storing and reading values use an `Fw::RedBlackTreeMap` keyed by channel ID, sized by `MAX_PACKETIZER_CHANNELS`. A lookup is O(log N) in `MAX_PACKETIZER_CHANNELS` (TPK-015).
+
+Packet lookups by packet ID (the per-packet commands and the override reload) scan the packet table in order: O(N) in `MAX_PACKETIZER_PACKETS` (TPK-015).
+
+The packet, channel and membership tables are members of the component sized by those constants; the component allocates no memory after initialization (TPK-014).
 
 #### Membership Pool
 
@@ -508,5 +514,6 @@ Date | Description
 10/26/2026 | Renamed CONFIGURE_PACKET_SEND/RATES to OVERRIDE_PACKET_SEND/RATES; added packetOverrideReturnIn for mirror buffers
 10/27/2026 | Buffer lock taken with `Os::ScopeLock`; `Run` snapshots only the packet buffer and time tag under the lock; new configuration type `FwTlmPacketizeOffsetType` (default `U16`) types the per-channel packet offsets. **Migration:** a project that overrides `TlmPacketizerCfg.fpp` must add `type FwTlmPacketizeOffsetType = U16` to its copy (the generated `FwTlmPacketizeOffsetTypeAliasAc.h` is included by `TlmPacketizer.hpp`)
 11/24/2026 | Shared membership pool replaces the per-channel packet offset table (TPK-013); build-time membership sizing check; a channel listed twice in one packet is now written at both offsets. **Migration:** a project that overrides `TlmPacketizerCfg.hpp` must add `MAX_PACKETIZER_MEMBERSHIPS`; one that overrides `TlmPacketizerCfg.fpp` must add `type FwTlmPacketizePacketIndexType = U8` and `type FwTlmPacketizePoolIndexType = U16`. A packet list with more channel entries than `MAX_PACKETIZER_CHANNELS` (the default pool size) must raise `MAX_PACKETIZER_MEMBERSHIPS` to the value reported by the build-time check or the `setPacketList()` assert. A deployment that passes `IGNORE_OMIT_LIST` and sizes `MAX_PACKETIZER_CHANNELS` for used channels only must set `FPRIME_TLM_PACKETIZER_OMIT_LIST` to `OFF`.
+12/17/2026 | Added TPK-014 (fixed-size tables) and TPK-015 (lookup bounds)
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/TlmPacketizer/checks/index.html)

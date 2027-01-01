@@ -3,13 +3,13 @@
 **Component Name:** Health  
 **Component Owner:** _[Owner Name]_  
 **Component Contributors:** _[Contributor Names]_  
-**Review Date:** 2026-12-15  
+**Review Date:** 2026-12-22  
 **Checklist Version:** 1.2.0
 
-_Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/Health` at `f4ef61a6a23f`. 🟢 YES 5, 🟠 NO 2, ⚪ N/A 4, 🔵 REVIEW 0, ⚫ UNCHECKED 62._
+_Pre-filled by fprime-auto-checklist 0.2.16 for `Svc/Health` at `f4ef61a6a23f`. 🟢 YES 6, 🟠 NO 1, ⚪ N/A 4, 🔵 REVIEW 0, ⚫ UNCHECKED 62._
 
 _This file records reviewer decisions only. Rows a tool decides are filled in by CI every night: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html)._
-_Section fingerprints (inputs each section judges): 1=5822b7e95df1 2=0360716db899 3=4b02838ee362 4=c242c83afc42 5=c7803c906b02_
+_Section fingerprints (inputs each section judges): 1=5db7cfd2ef6c 2=61afc730362a 3=4b02838ee362 4=1a89edc99f5e 5=dc63d7bb5adb_
 _Stage: **closeout** (close-out); sections due: 1, 2, 3, 4, 5_
 
 ## Status Legend
@@ -37,12 +37,12 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 
 | # | Item | Status | Notes |
 |---|------|--------|-------|
-| 1.1 | Do requirements exist in the component SDD that define the component's expected operational behaviors? | 🟢 YES @d9a99225831d by review |  |
-| 1.2 | Do requirements exist in the component SDD that define input data expected to be received and handled by the component? | 🟢 YES @d9a99225831d by review |  |
-| 1.3 | Do requirements exist in the component SDD that define output data expected to be produced by the component? | 🟢 YES @d9a99225831d by review |  |
-| 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | ⚪ N/A @d9a99225831d by review | Memory-usage requirements are not required for this core F Prime component (project direction); the ping table is sized by HealthPingPorts; RAM-heavy components are tracked in lestarch-autobot/fprime#511. |
-| 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @d9a99225831d by review | No hardware I/O: the watchdog is reached through the WdogStroke port (HTH-007); HealthComponentImpl.cpp touches no device. |
-| 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | 🟢 YES @d9a99225831d by review |  |
+| 1.1 | Do requirements exist in the component SDD that define the component's expected operational behaviors? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.2 | Do requirements exist in the component SDD that define input data expected to be received and handled by the component? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.3 | Do requirements exist in the component SDD that define output data expected to be produced by the component? | 🟢 YES @d12bd601fe2d by review |  |
+| 1.4 | Do requirements exist in the component SDD for all relevant memory usage constraints for the component? | ⚪ N/A @d12bd601fe2d by review | Memory-usage requirements are not required for this core F Prime component (project direction); RAM-heavy components are tracked in lestarch-autobot/fprime#511; the ping table is sized by HealthPingPorts. |
+| 1.5 | Do requirements exist in the component SDD for all relevant hardware I/O usage constraints for the component? | ⚪ N/A @d12bd601fe2d by review | No hardware I/O: the watchdog is reached through the WdogStroke port (HTH-007); HealthComponentImpl.cpp touches no device. |
+| 1.6 | Do requirements exist in the component SDD for all relevant runtime performance constraints for the component? | 🟢 YES @d12bd601fe2d by review |  |
 | 1.7 | Does every requirement specify a verification method? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html). |
 | 1.8 | Are there any relevant external interface or functional requirements documented elsewhere such as ICDs/FDDs? If so, please specify in notes. | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html). |
 
@@ -117,7 +117,7 @@ _clang-tidy: 45 rules run; 0 finding(s) in autocoded files were set aside (autoc
 |---|------|--------|-------|
 | 4.1 | Have all test output/results been published? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html). |
 | 4.2 | Are all component unit test source dependencies listed in the CMakeLists.txt file for the component? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html). |
-| 4.3 | Have input data ranges been tested for boundary conditions? | 🟠 NO @f4ef61a6a23f by review | setPingEntries numPingEntries <= NUM_PINGSEND_OUTPUT_PORTS (HealthComponentImpl.cpp:49): limit in initComponents (HealthTester.cpp:108-119), no test past it; setPingEntries warnCycles <= fatalCycles (:56): limit in equalWarnFatalCycles (HealthTester.cpp:257-265), no warn > fatal test; HLTH_CHNG_PING warn <= fatal has both (limit 0,0 HealthTester.cpp:528; past 10,9 :730-737). Test bodies: targeted read, not full. |
+| 4.3 | Have input data ranges been tested for boundary conditions? | 🟢 YES @d12bd601fe2d by review |  |
 | 4.4 | Do the unit tests pass a memory leak check? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html). |
 | 4.5 | Is there sufficient code coverage? | ⚫ UNCHECKED @f4ef61a6a23f | Decided by CI: see the [published checklist](https://nasa.github.io/fprime/Svc/Health/checks/index.html). |
 
