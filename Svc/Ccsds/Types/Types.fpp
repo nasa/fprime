@@ -18,6 +18,8 @@ module Ccsds {
         AOS_INVALID_EPP = 11      @< CCSDS 133.1-B-3: Encapsulation Packet Protocol error
         AOS_VC_FRAME_COUNT_GAP = 12 @< CCSDS 732.0-B-5: AOS VC frame count discontinuity detected
         SDLS_DECRYPTION_FAILURE = 13 @< SDLS decryption failed
+        TC_INVALID_VERSION = 14   @< CCSDS 232.0-B-4: Transfer Frame Version Number mismatch (4.1.2.2.2)
+        TC_UNSUPPORTED_CONTROL_COMMAND = 15 @< CCSDS 232.0-B-4: Type-C (control command) frame is not supported (4.1.2.3)
     }
 
     @ Status of an SDLS (Space Data Link Security) encryption/decryption request
@@ -123,6 +125,7 @@ module Ccsds {
         constant ControlFlagMask  = 0x1000  @< 0b0001000000000000
         constant ReservedMask     = 0x0C00  @< 0b0000110000000000
         constant SpacecraftIdMask = 0x03FF  @< 0b0000001111111111
+        constant FrameVersionOffset = 14
         constant BypassFlagOffset = 13
         # vcIdAndLength sub-fields
         constant VcIdMask         = 0xFC00  @< 0b1111110000000000

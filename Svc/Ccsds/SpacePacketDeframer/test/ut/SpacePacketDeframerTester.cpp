@@ -43,7 +43,7 @@ void SpacePacketDeframerTester ::testDataReturnPassthrough() {
 }
 
 void SpacePacketDeframerTester ::testNominalDeframing() {
-    ComCfg::Apid::T apid = static_cast<ComCfg::Apid::T>(STest::Random::lowerUpper(0, 0x7FF));  // random 11 bit APID
+    ComCfg::Apid::T apid = static_cast<ComCfg::Apid::T>(STest::Random::lowerUpper(0, 0x7FE));  // random non-idle APID
     U16 seqCount = static_cast<U16>(STest::Random::lowerUpper(0, 0x3FFF));  // random 14 bit sequence count
     U16 dataLength =
         static_cast<U16>(STest::Random::lowerUpper(1, MAX_TEST_PACKET_DATA_SIZE));  // bytes of data, random length
@@ -84,7 +84,7 @@ void SpacePacketDeframerTester ::testNominalDeframing() {
 }
 
 void SpacePacketDeframerTester ::testDeframingIncorrectLength() {
-    ComCfg::Apid::T apid = static_cast<ComCfg::Apid::T>(STest::Random::lowerUpper(0, 0x7FF));  // random 11 bit APID
+    ComCfg::Apid::T apid = static_cast<ComCfg::Apid::T>(STest::Random::lowerUpper(0, 0x7FE));  // random non-idle APID
     U16 seqCount = static_cast<U16>(STest::Random::lowerUpper(0, 0x3FFF));  // random 14 bit sequence count
     U16 realDataLength =
         static_cast<U16>(STest::Random::lowerUpper(1, MAX_TEST_PACKET_DATA_SIZE));  // bytes of data, random length
@@ -252,7 +252,7 @@ void SpacePacketDeframerTester ::testSeqCountValidationEachPacket() {
     ComCfg::FrameContext nullContext;
     for (U32 i = 0; i < numPackets; i++) {
         this->clearHistory();
-        const U16 apid = static_cast<U16>(STest::Random::lowerUpper(0, 0x7FF));
+        const U16 apid = static_cast<U16>(STest::Random::lowerUpper(0, 0x7FE));  // random non-idle APID
         const U16 seqCount = static_cast<U16>(STest::Random::lowerUpper(0, 0x3FFF));
         const bool valid = (STest::Random::lowerUpper(0, 3) != 0);
         // An invalid packet claims more data than the buffer holds
@@ -275,6 +275,24 @@ void SpacePacketDeframerTester ::testSeqCountValidationEachPacket() {
             ASSERT_from_validateApidSeqCount_SIZE(0);
         }
     }
+}
+
+void SpacePacketDeframerTester ::testIdlePacketDiscarded() {
+    U8 payload[2] = {0xAA, 0xBB};
+    ComCfg::FrameContext nullContext;
+    Fw::Buffer buffer = this->assemblePacket(static_cast<U16>(ComCfg::Apid::SPP_IDLE_PACKET), 0x0012,
+                                             static_cast<U16>(sizeof(payload) - 1), payload, sizeof(payload));
+
+    this->invoke_to_dataIn(0, buffer, nullContext);
+
+    ASSERT_from_dataOut_SIZE(0);
+    ASSERT_from_validateApidSeqCount_SIZE(0);
+    ASSERT_from_errorNotify_SIZE(0);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_FROM_PORT_HISTORY_SIZE(1);  // only the buffer return
+    ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getData(), buffer.getData());
+    ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getSize(), buffer.getSize());
+    ASSERT_EVENTS_SIZE(0);
 }
 
 // ----------------------------------------------------------------------

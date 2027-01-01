@@ -103,6 +103,12 @@ TEST(SpacePacketDeframer, testSeqCountValidationEachPacket) {
     tester.testSeqCountValidationEachPacket();
 }
 
+TEST(SpacePacketDeframer, testIdlePacketDiscarded) {
+    REQUIREMENT("SVC-CCSDS-SPD-012");
+    Svc::Ccsds::SpacePacketDeframerTester tester;
+    tester.testIdlePacketDiscarded();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);

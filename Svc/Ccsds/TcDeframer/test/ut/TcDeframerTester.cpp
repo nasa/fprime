@@ -6,8 +6,10 @@
 
 #include "TcDeframerTester.hpp"
 #include "STest/Random/Random.hpp"
+#include "Svc/Ccsds/Types/FppConstantsAc.hpp"
 #include "Svc/Ccsds/Types/TCHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/TCTrailerSerializableAc.hpp"
+#include "Svc/Ccsds/Types/TfvnEnumAc.hpp"
 #include "Svc/Ccsds/Utils/CRC16.hpp"
 
 namespace Svc {
@@ -190,6 +192,87 @@ void TcDeframerTester::testInvalidCrc() {
     ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getSize(), buffer.getSize());
     ASSERT_EVENTS_SIZE(1);  // exactly 1 event emitted
     ASSERT_EVENTS_InvalidCrc_SIZE(1);
+}
+
+void TcDeframerTester::testInvalidTfvn() {
+    U8 data[10] = {};
+    ComCfg::FrameContext nullContext;
+    this->setComponentState();
+
+    for (U8 tfvn = 1; tfvn <= 3; tfvn++) {
+        this->clearHistory();
+        Fw::Buffer buffer = this->assembleFrameBuffer(data, sizeof(data));
+        this->setHeaderFlags(buffer, static_cast<U16>(tfvn << TCSubfields::FrameVersionOffset));
+
+        this->invoke_to_dataIn(0, buffer, nullContext);
+
+        this->assertFrameDropped(buffer, Svc::Ccsds::FrameError::TC_INVALID_VERSION);
+        ASSERT_EVENTS_InvalidTfvn_SIZE(1);
+        ASSERT_EVENTS_InvalidTfvn(0, tfvn, static_cast<U8>(Tfvn::TM_TC));
+    }
+}
+
+void TcDeframerTester::testControlCommandFrame() {
+    U8 data[10] = {};
+    ComCfg::FrameContext nullContext;
+    this->setComponentState();
+
+    // Type-BC and Type-AC frames: control command flag set, with and without the bypass flag
+    const U16 flags[] = {TCSubfields::ControlFlagMask, TCSubfields::ControlFlagMask | TCSubfields::BypassFlagMask};
+    for (FwSizeType i = 0; i < FW_NUM_ARRAY_ELEMENTS(flags); i++) {
+        this->clearHistory();
+        Fw::Buffer buffer = this->assembleFrameBuffer(data, sizeof(data));
+        this->setHeaderFlags(buffer, flags[i]);
+
+        this->invoke_to_dataIn(0, buffer, nullContext);
+
+        this->assertFrameDropped(buffer, Svc::Ccsds::FrameError::TC_UNSUPPORTED_CONTROL_COMMAND);
+        ASSERT_EVENTS_UnsupportedControlCommand_SIZE(1);
+    }
+
+    // The bypass flag alone (Type-BD) is deframed
+    this->clearHistory();
+    Fw::Buffer buffer = this->assembleFrameBuffer(data, sizeof(data));
+    this->setHeaderFlags(buffer, TCSubfields::BypassFlagMask);
+    this->invoke_to_dataIn(0, buffer, nullContext);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_FROM_PORT_HISTORY_SIZE(1);
+    ASSERT_EVENTS_SIZE(0);
+}
+
+void TcDeframerTester::testEmptyDataField() {
+    // A valid 7-octet frame (header and trailer, no data field) in a buffer one byte longer than the frame
+    U8 data[1] = {};
+    Fw::Buffer frame = this->assembleFrameBuffer(data, 0);
+    const FwSizeType frameLength = TCHeader::SERIALIZED_SIZE + TCTrailer::SERIALIZED_SIZE;
+    ASSERT_EQ(frame.getSize(), frameLength);
+    Fw::Buffer buffer(frame.getData(), frameLength + 1);
+    ComCfg::FrameContext nullContext;
+
+    this->setComponentState();
+    this->invoke_to_dataIn(0, buffer, nullContext);
+
+    this->assertFrameDropped(buffer, Svc::Ccsds::FrameError::TC_INVALID_LENGTH);
+    ASSERT_EVENTS_InvalidFrameLength_SIZE(1);
+    ASSERT_EVENTS_InvalidFrameLength(0, static_cast<U16>(frameLength), frameLength + 1);
+}
+
+void TcDeframerTester::setHeaderFlags(Fw::Buffer& buffer, U16 flags) {
+    const U32 crcOffset = static_cast<U32>(buffer.getSize() - TCTrailer::SERIALIZED_SIZE);
+    buffer.getData()[0] = static_cast<U8>(buffer.getData()[0] | static_cast<U8>(flags >> 8));
+    const U16 crc = Ccsds::Utils::CRC16::compute(buffer.getData(), crcOffset);
+    buffer.getData()[crcOffset] = static_cast<U8>(crc >> 8);
+    buffer.getData()[crcOffset + 1] = static_cast<U8>(crc & 0xFF);
+}
+
+void TcDeframerTester::assertFrameDropped(const Fw::Buffer& buffer, Svc::Ccsds::FrameError error) {
+    ASSERT_from_dataOut_SIZE(0);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_FROM_PORT_HISTORY_SIZE(2);  // two port calls, one for dataReturn, one for errorNotify
+    ASSERT_from_errorNotify(0, error);
+    ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getData(), buffer.getData());
+    ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data.getSize(), buffer.getSize());
+    ASSERT_EVENTS_SIZE(1);  // exactly 1 event emitted
 }
 
 void TcDeframerTester::setComponentState(U16 scid, U8 vcid, U8 sequenceNumber, bool acceptAllVcid) {

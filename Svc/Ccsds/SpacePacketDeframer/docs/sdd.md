@@ -25,6 +25,7 @@ The `Svc::Ccsds::SpacePacketDeframer` is typically used downstream of a componen
 | SVC-CCSDS-SPD-007 | The SpacePacketDeframer shall delegate sequence count validation to another component through the `validateApidSeqCount` port, when that port is connected. | Unit Test |
 | SVC-CCSDS-SPD-008 | The SpacePacketDeframer shall request sequence count validation via `validateApidSeqCount` for each valid packet when that port is connected. | Unit Test |
 | SVC-CCSDS-SPD-011 | The SpacePacketDeframer shall emit notifications on its `errorNotify` port when deframing errors occur. | Unit Test |
+| SVC-CCSDS-SPD-012 | The SpacePacketDeframer shall discard Idle Packets (APID `0x7FF`) by returning the buffer, without output on `dataOut`, sequence count validation, event or error notification. | Unit Test |
 
 ### 2.1. External References
 
@@ -44,9 +45,9 @@ Special ports: `timeCaller` (time get), `logTextOut` (text event), `logOut` (eve
 
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
-| `dataIn` | `guarded input` | `Svc.ComDataWithContext` | Port to receive data containing a Space Packet | SVC-CCSDS-SPD-001, SVC-CCSDS-SPD-003, SVC-CCSDS-SPD-004, SVC-CCSDS-SPD-010 |
+| `dataIn` | `guarded input` | `Svc.ComDataWithContext` | Port to receive data containing a Space Packet | SVC-CCSDS-SPD-001, SVC-CCSDS-SPD-003, SVC-CCSDS-SPD-004, SVC-CCSDS-SPD-010, SVC-CCSDS-SPD-012 |
 | `dataOut` | `output` | `Svc.ComDataWithContext` | Port to output the extracted Space Packet payload | SVC-CCSDS-SPD-001, SVC-CCSDS-SPD-002, SVC-CCSDS-SPD-005 |
-| `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Port for returning ownership of received buffers | SVC-CCSDS-SPD-006, SVC-CCSDS-SPD-010 |
+| `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Port for returning ownership of received buffers | SVC-CCSDS-SPD-006, SVC-CCSDS-SPD-010, SVC-CCSDS-SPD-012 |
 | `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Port receiving back ownership of sent buffers | SVC-CCSDS-SPD-006 |
 | `validateApidSeqCount` | `output` | `Ccsds.ApidSequenceCount` | Port to request validation of a sequence count for a given APID. Optional: if left unconnected, sequence counts are not validated | SVC-CCSDS-SPD-007, SVC-CCSDS-SPD-008 |
 | `errorNotify` | `output` | `Ccsds.ErrorNotify` | Port to send notification of deframing errors | SVC-CCSDS-SPD-011 |
@@ -113,7 +114,9 @@ sequenceDiagram
     participant Err as Error handler
     participant Events as Event log (logOut)
     Up->>SPD: dataIn(data, context)
-    alt header valid and packet length fits in data
+    alt Idle Packet (APID 0x7FF)
+        SPD->>Up: dataReturnOut(data, context)
+    else header valid and packet length fits in data
         opt validateApidSeqCount connected
             SPD->>Apid: validateApidSeqCount(apid, sequence count)
         end
@@ -135,9 +138,9 @@ The table lists the violations, simplifications and assumptions of this componen
 
 | Standard clause | Kind | Description | Code |
 |---|---|---|---|
-| 4.3.3.2 | Simplification | Packets are not demultiplexed by APID; every valid packet is emitted on `dataOut`, an APID outside `ComCfg.Apid` being reported as `INVALID_UNINITIALIZED`. | `SpacePacketDeframer.cpp:98-102`, `SpacePacketDeframer.cpp:129` |
-| 4.1.3.4.3.2 | Assumption | Bits 18–31 are always treated as a Packet Sequence Count, also for telecommand packets that may carry a Packet Name. | `SpacePacketDeframer.cpp:119-122` |
-| 4.1.2.1 | Assumption | Each buffer on `dataIn` holds one Space Packet starting at its first byte; bytes after the Packet Data Field are dropped. | `SpacePacketDeframer.cpp:64`, `SpacePacketDeframer.cpp:126-127` |
+| 4.3.3.2 | Simplification | Packets are not demultiplexed by APID; every valid packet other than an Idle Packet is emitted on `dataOut`, an APID outside `ComCfg.Apid` being reported as `INVALID_UNINITIALIZED`. | `SpacePacketDeframer.cpp:98-107`, `SpacePacketDeframer.cpp:134` |
+| 4.1.3.4.3.2 | Assumption | Bits 18–31 are always treated as a Packet Sequence Count, also for telecommand packets that may carry a Packet Name. | `SpacePacketDeframer.cpp:124-127` |
+| 4.1.2.1 | Assumption | Each buffer on `dataIn` holds one Space Packet starting at its first byte; bytes after the Packet Data Field are dropped. | `SpacePacketDeframer.cpp:64`, `SpacePacketDeframer.cpp:131-132` |
 
 ## 7. Tests
 

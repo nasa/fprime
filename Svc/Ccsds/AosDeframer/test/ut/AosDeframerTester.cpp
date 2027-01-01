@@ -1094,6 +1094,39 @@ void AosDeframerTester::testUntrustedFhp() {
     ASSERT_EVENTS_InvalidFhp_SIZE(1);
 }
 
+void AosDeframerTester::testDataZoneLargerThanIndexType() {
+    this->configureDefault();
+
+    // Frame larger than the default ComCfg::AosMaxFrameFixedSize, as in a project that raises that limit
+    static const U32 largeFrameSize = 65536;
+    static U8 largeFrame[largeFrameSize];
+    const FwSizeType dataZoneSize =
+        largeFrameSize - AOSHeader::SERIALIZED_SIZE - M_PDUHeader::SERIALIZED_SIZE - AOSTrailer::SERIALIZED_SIZE;
+    ASSERT_GT(dataZoneSize, static_cast<FwSizeType>(std::numeric_limits<FwIndexType>::max()));
+    this->component.m_fixedFrameSize = largeFrameSize;
+
+    U8 payload[100];
+    const FwSizeType sppSize = this->createSppPacket(payload, 0x001, 50);
+
+    // Headers, packet at FHP=0 and the EPP idle packet that ends extraction, then zero fill and FECF
+    Fw::Buffer smallFrame = this->assembleFrameBuffer(payload, sppSize, 0);
+    ::memset(largeFrame, 0, sizeof(largeFrame));
+    ::memcpy(largeFrame, smallFrame.getData(), AOSHeader::SERIALIZED_SIZE + M_PDUHeader::SERIALIZED_SIZE + sppSize + 1);
+    const U16 crc = Ccsds::Utils::CRC16::compute(largeFrame, largeFrameSize - AOSTrailer::SERIALIZED_SIZE);
+    largeFrame[largeFrameSize - 2] = static_cast<U8>(crc >> 8);
+    largeFrame[largeFrameSize - 1] = static_cast<U8>(crc & 0xFF);
+
+    Fw::Buffer buffer(largeFrame, largeFrameSize);
+    ComCfg::FrameContext context;
+    this->invoke_to_dataIn(0, buffer, context);
+
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_dataOut->at(0).data.getSize(), sppSize);
+    ASSERT_EQ(::memcmp(this->fromPortHistory_dataOut->at(0).data.getData(), payload, sppSize), 0);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_EVENTS_SIZE(0);
+}
+
 // ----------------------------------------------------------------------
 // Tests - Security regression (CVE: EPP integer overflow → heap buffer overflow)
 // ----------------------------------------------------------------------

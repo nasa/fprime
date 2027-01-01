@@ -64,6 +64,30 @@ TEST(TcDeframer, testInvalidCrc) {
     tester.testInvalidCrc();
 }
 
+TEST(TcDeframer, testInvalidTfvn) {
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-002");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-010");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-013");
+    Svc::Ccsds::TcDeframerTester tester;
+    tester.testInvalidTfvn();
+}
+
+TEST(TcDeframer, testControlCommandFrame) {
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-010");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-014");
+    Svc::Ccsds::TcDeframerTester tester;
+    tester.testControlCommandFrame();
+}
+
+TEST(TcDeframer, testEmptyDataField) {
+    COMMENT("A frame whose Frame Length leaves no data field is dropped with InvalidFrameLength.");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-002");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-006");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-010");
+    Svc::Ccsds::TcDeframerTester tester;
+    tester.testEmptyDataField();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);

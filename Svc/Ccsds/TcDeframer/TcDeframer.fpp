@@ -34,6 +34,16 @@ module Ccsds {
             severity warning high \
             format "Invalid checksum received. Trailer specified: {} | Computed on board: {}"
 
+        @ Deframing received an invalid Transfer Frame Version Number
+        event InvalidTfvn(transmitted: U8, expected: U8) \
+            severity warning high \
+            format "Invalid Transfer Frame Version Number received. Received: {} | Expected: {}"
+
+        @ Deframing received a Type-C (control command) frame, which is not supported
+        event UnsupportedControlCommand() \
+            severity warning low \
+            format "Control command (Type-C) frame received and dropped: not supported"
+
         ###############################################################################
         # Standard AC Ports: Required for Channels, Events, Commands, and Parameters  #
         ###############################################################################
