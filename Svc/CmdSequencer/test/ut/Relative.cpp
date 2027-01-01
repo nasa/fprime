@@ -217,7 +217,7 @@ void CmdSequencerTester ::TimeBaseChangeWhileBlocking() {
     this->assertCanceledForTimeBase(fileName, TimeBase::TB_PROC_TIME);
     // The blocked CS_RUN is answered with an error
     ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, runCmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_CMD_RESPONSE(0, getRunOpcode(), runCmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
 }
 
 void CmdSequencerTester ::DuplicateResponseInManualMode() {
