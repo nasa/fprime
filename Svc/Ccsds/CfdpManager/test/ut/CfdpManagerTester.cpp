@@ -1391,6 +1391,378 @@ void CfdpManagerTester::testClass2TxSourceTruncated() {
     runTxSourceTruncatedCase(Cfdp::Class::CLASS_2, "test/ut/output/tx_truncated_c2.bin");
 }
 
+void CfdpManagerTester::runClass2TxToEof(const char* srcFile, bool ackEof, TransactionSetup& setup) {
+    const U16 dataPerPdu = static_cast<U16>(this->component.getOutgoingFileChunkSizeParam());
+    const U8 channelId = TEST_CHANNEL_ID_0;
+
+    FwSizeType fileSize;
+    createAndVerifyTestFile(srcFile, 3 * dataPerPdu, fileSize);
+    setupTxTransaction(srcFile, "/dest/c2_after_eof.dat", channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2,
+                       TEST_PRIORITY, TxnState::TXN_STATE_S2, setup);
+
+    // Metadata and File Data, then the EOF (No error)
+    for (U32 cycle = 0; cycle < 2; cycle++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+    ASSERT_EQ(TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.send.sub_state);
+    ASSERT_FALSE(setup.txn->m_flags.tx.send_eof) << "EOF should have been sent";
+    ASSERT_EQ(1U, this->countSentEofPdus(0, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR));
+
+    if (ackEof) {
+        this->sendAckPdu(channelId, component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum,
+                         Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0,
+                         Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+        this->component.doDispatch();
+        ASSERT_TRUE(setup.txn->m_flags.tx.eof_ack_recv);
+    }
+}
+
+U32 CfdpManagerTester::countSentEofPdus(FwSizeType startIndex, Cfdp::ConditionCode conditionCode) {
+    U32 count = 0;
+    const FwSizeType descriptorSize = sizeof(FwPacketDescriptorType);
+    for (FwSizeType i = startIndex; i < this->fromPortHistory_dataOut->size(); i++) {
+        const Fw::Buffer& buffer = this->getSentPduBuffer(static_cast<FwIndexType>(i));
+        if (buffer.getSize() <= descriptorSize) {
+            continue;
+        }
+        Fw::Buffer pdu(buffer.getData() + descriptorSize, buffer.getSize() - descriptorSize);
+        if (Cfdp::peekPduType(pdu) == Cfdp::PduTypeEnum::FILE_DATA) {
+            continue;
+        }
+        Cfdp::EofPdu eof;
+        Fw::SerialBuffer sb(pdu.getData(), pdu.getSize());
+        sb.setBuffLen(pdu.getSize());
+        if ((eof.deserializeFrom(sb) == Fw::FW_SERIALIZE_OK) &&
+            (eof.asHeader().getType() == Cfdp::PduTypeEnum::END_OF_FILE) && (eof.getConditionCode() == conditionCode)) {
+            count++;
+        }
+    }
+    return count;
+}
+
+U32 CfdpManagerTester::countSentFileDataPdus(FwSizeType startIndex) {
+    U32 count = 0;
+    const FwSizeType descriptorSize = sizeof(FwPacketDescriptorType);
+    for (FwSizeType i = startIndex; i < this->fromPortHistory_dataOut->size(); i++) {
+        const Fw::Buffer& buffer = this->getSentPduBuffer(static_cast<FwIndexType>(i));
+        if (buffer.getSize() <= descriptorSize) {
+            continue;
+        }
+        Fw::Buffer pdu(buffer.getData() + descriptorSize, buffer.getSize() - descriptorSize);
+        if (Cfdp::peekPduType(pdu) == Cfdp::PduTypeEnum::FILE_DATA) {
+            count++;
+        }
+    }
+    return count;
+}
+
+void CfdpManagerTester::runClass2TxCancelAfterEofCase(const char* srcFile, bool ackEof) {
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U16 dataPerPdu = static_cast<U16>(this->component.getOutgoingFileChunkSizeParam());
+    const U32 localEid = this->component.getLocalEidParam();
+    const Cfdp::ConditionCode cancelCc = Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED;
+
+    TransactionSetup setup;
+    this->runClass2TxToEof(srcFile, ackEof, setup);
+    const U32 ackTimer = this->component.getAckTimerParam(channelId);
+    if (!ackEof) {
+        // The unacknowledged EOF (No error) is retransmitted once before the cancel
+        for (U32 cycle = 0; cycle < ackTimer + 1; cycle++) {
+            this->invoke_to_run1Hz(0, 0);
+            this->component.doDispatch();
+        }
+        ASSERT_EQ(1U, setup.txn->m_state_data.send.s2.acknak_count);
+    }
+    const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
+
+    this->clearEvents();
+    this->sendCmd_CancelTransaction(0, 0, channelId, setup.expectedSeqNum, localEid);
+    this->component.doDispatch();
+    ASSERT_EVENTS_TransactionCanceled_SIZE(1);
+    EXPECT_EQ(0U, setup.txn->m_state_data.send.s2.acknak_count) << "The EOF (cancel) has its own ACK limit";
+
+    // The cancel issues an EOF (cancel) in the next cycle
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    EXPECT_EQ(1U, this->countSentEofPdus(pdusBefore, cancelCc));
+    EXPECT_FALSE(setup.txn->m_flags.tx.eof_ack_recv) << "The EOF (cancel) is not yet acknowledged";
+    EXPECT_TRUE(setup.txn->m_flags.com.ack_timer_armed);
+
+    // A NAK received after the EOF (cancel) is ignored
+    Cfdp::SegmentRequest segments[2];
+    segments[0].offsetStart = 0;
+    segments[0].offsetEnd = 0;
+    segments[1].offsetStart = dataPerPdu;
+    segments[1].offsetEnd = 3 * dataPerPdu;
+    this->sendNakPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum, 0, 3 * dataPerPdu, 2, segments);
+    this->component.doDispatch();
+    EXPECT_FALSE(setup.txn->m_flags.tx.md_need_send) << "The ignored NAK requests no metadata";
+    EXPECT_EQ(nullptr, setup.txn->m_chunks->chunks.getFirstChunk()) << "The ignored NAK requests no file data";
+
+    // The EOF (cancel) is retransmitted until it is acknowledged
+    for (U32 cycle = 0; cycle < ackTimer + 1; cycle++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+    EXPECT_EQ(2U, this->countSentEofPdus(pdusBefore, cancelCc));
+    EXPECT_EQ(2U, this->fromPortHistory_dataOut->size() - pdusBefore) << "Only EOF (cancel) PDUs are sent";
+    ASSERT_EQ(TxnState::TXN_STATE_S2, setup.txn->m_state);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+
+    // The acknowledgment of the EOF (cancel) ends the transaction
+    this->sendAckPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0, cancelCc,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+    this->component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_2, setup.expectedSeqNum, localEid, srcFile,
+                                       TEST_GROUND_EID, "/dest/c2_after_eof.dat",
+                                       static_cast<U8>(TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED));
+
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testClass2TxCancelAfterEofAck() {
+    this->runClass2TxCancelAfterEofCase("test/ut/output/c2_cxl_acked.bin", true);
+}
+
+void CfdpManagerTester::testClass2TxCancelBeforeEofAck() {
+    this->runClass2TxCancelAfterEofCase("test/ut/output/c2_cxl_unacked.bin", false);
+}
+
+void CfdpManagerTester::testClass2TxCancelStaleEofAck() {
+    const char* srcFile = "test/ut/output/c2_cxl_stale_ack.bin";
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U32 localEid = this->component.getLocalEidParam();
+    const Cfdp::ConditionCode cancelCc = Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED;
+
+    TransactionSetup setup;
+    this->runClass2TxToEof(srcFile, false, setup);
+    const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
+
+    this->clearEvents();
+    this->sendCmd_CancelTransaction(0, 0, channelId, setup.expectedSeqNum, localEid);
+    this->component.doDispatch();
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    ASSERT_EQ(1U, this->countSentEofPdus(pdusBefore, cancelCc));
+
+    // The acknowledgment of the EOF (No error) arrives late: it does not acknowledge the EOF (cancel)
+    this->sendAckPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+    this->component.doDispatch();
+    ASSERT_EQ(TxnState::TXN_STATE_S2, setup.txn->m_state);
+    EXPECT_FALSE(setup.txn->m_flags.tx.eof_ack_recv);
+    EXPECT_TRUE(setup.txn->m_flags.com.ack_timer_armed);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+
+    // The EOF (cancel) is still retransmitted, and its own acknowledgment ends the transaction
+    const U32 ackTimer = this->component.getAckTimerParam(channelId);
+    for (U32 cycle = 0; cycle < ackTimer + 1; cycle++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+    EXPECT_EQ(2U, this->countSentEofPdus(pdusBefore, cancelCc));
+    ASSERT_EQ(TxnState::TXN_STATE_S2, setup.txn->m_state);
+
+    this->sendAckPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0, cancelCc,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+    this->component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_2, setup.expectedSeqNum, localEid, srcFile,
+                                       TEST_GROUND_EID, "/dest/c2_after_eof.dat",
+                                       static_cast<U8>(TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED));
+
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testClass2TxCancelPendingNak() {
+    const char* srcFile = "test/ut/output/c2_cxl_pending_nak.bin";
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U16 dataPerPdu = static_cast<U16>(this->component.getOutgoingFileChunkSizeParam());
+    const U32 localEid = this->component.getLocalEidParam();
+    const Cfdp::ConditionCode cancelCc = Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED;
+
+    TransactionSetup setup;
+    this->runClass2TxToEof(srcFile, true, setup);
+    const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
+
+    // A NAK for the metadata and two segments is accepted, and the cancel arrives before it is served
+    Cfdp::SegmentRequest segments[2];
+    segments[0].offsetStart = 0;
+    segments[0].offsetEnd = 0;
+    segments[1].offsetStart = dataPerPdu;
+    segments[1].offsetEnd = 3 * dataPerPdu;
+    this->sendNakPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum, 0, 3 * dataPerPdu, 2, segments);
+    this->component.doDispatch();
+    ASSERT_TRUE(setup.txn->m_flags.tx.md_need_send);
+    ASSERT_NE(nullptr, setup.txn->m_chunks->chunks.getFirstChunk());
+
+    this->sendCmd_CancelTransaction(0, 0, channelId, setup.expectedSeqNum, localEid);
+    this->component.doDispatch();
+
+    const U32 ackTimer = this->component.getAckTimerParam(channelId);
+    for (U32 cycle = 0; cycle < ackTimer + 2; cycle++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+
+    // Neither the metadata nor the file data requested before the cancel is sent
+    const U32 cancelEofs = this->countSentEofPdus(pdusBefore, cancelCc);
+    EXPECT_EQ(2U, cancelEofs);
+    EXPECT_EQ(cancelEofs, this->fromPortHistory_dataOut->size() - pdusBefore) << "Only EOF (cancel) PDUs are sent";
+    EXPECT_EQ(0U, this->countSentFileDataPdus(pdusBefore));
+
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testClass2TxInactivityAfterFault() {
+    const char* srcFile = "test/ut/output/c2_inact_twice.bin";
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U16 dataPerPdu = static_cast<U16>(this->component.getOutgoingFileChunkSizeParam());
+    const U32 localEid = this->component.getLocalEidParam();
+    const Cfdp::ConditionCode inactivityCc = Cfdp::ConditionCode::CONDITION_CODE_INACTIVITY_DETECTED;
+
+    TransactionSetup setup;
+    this->runClass2TxToEof(srcFile, true, setup);
+    const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
+    this->clearEvents();
+
+    // First expiry: the EOF (Inactivity detected) is issued and the send waits for its acknowledgment
+    setup.txn->m_inactivity_timer.setTimer(1);
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    ASSERT_EQ(1U, this->countSentEofPdus(pdusBefore, inactivityCc));
+    ASSERT_EQ(TxnState::TXN_STATE_S2, setup.txn->m_state);
+
+    // A PDU from the peer (an ignored NAK) restarts the inactivity timer
+    Cfdp::SegmentRequest segment;
+    segment.offsetStart = 0;
+    segment.offsetEnd = dataPerPdu;
+    this->sendNakPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum, 0, 3 * dataPerPdu, 1, &segment);
+    this->component.doDispatch();
+
+    // Second expiry: the send had already faulted, so it is finished and recycled without a new EOF
+    setup.txn->m_inactivity_timer.setTimer(1);
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    EXPECT_EQ(nullptr, findTransaction(channelId, setup.expectedSeqNum));
+    EXPECT_EQ(1U, this->fromPortHistory_dataOut->size() - pdusBefore) << "Only the first EOF is sent";
+    ASSERT_EVENTS_TxInactivityTimeout_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_2, setup.expectedSeqNum, localEid, srcFile,
+                                       TEST_GROUND_EID, "/dest/c2_after_eof.dat",
+                                       static_cast<U8>(TxnStatus::TXN_STATUS_INACTIVITY_DETECTED));
+
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::runClass2TxInactivityCase(const char* srcFile, bool ackFaultEof) {
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U32 localEid = this->component.getLocalEidParam();
+    const Cfdp::ConditionCode inactivityCc = Cfdp::ConditionCode::CONDITION_CODE_INACTIVITY_DETECTED;
+
+    TransactionSetup setup;
+    this->runClass2TxToEof(srcFile, true, setup);
+    const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
+    this->clearEvents();
+
+    // The peer never sends its Finished PDU: the inactivity timer expires in this cycle
+    setup.txn->m_inactivity_timer.setTimer(1);
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+
+    ASSERT_EVENTS_TxInactivityTimeout_SIZE(1);
+    ASSERT_EVENTS_TxInactivityTimeout(0, Cfdp::Class::CLASS_2, localEid, setup.expectedSeqNum);
+    EXPECT_EQ(1U, this->countSentEofPdus(pdusBefore, inactivityCc));
+    ASSERT_EQ(setup.txn, findTransaction(channelId, setup.expectedSeqNum));
+    ASSERT_EQ(TxnState::TXN_STATE_S2, setup.txn->m_state) << "The send waits for the EOF acknowledgment";
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+
+    if (ackFaultEof) {
+        this->sendAckPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum,
+                         Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0, inactivityCc,
+                         Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+        this->component.doDispatch();
+        EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+        ASSERT_EVENTS_TxAckLimitReached_SIZE(0);
+    } else {
+        // The EOF is retransmitted until the ACK limit ends the send, which is then recycled
+        const U32 ackTimer = this->component.getAckTimerParam(channelId);
+        const U32 ackLimit = this->component.getAckLimitParam(channelId);
+        const U32 maxCycles = (ackLimit + 4) * (ackTimer + 1);
+        for (U32 cycle = 0; (cycle < maxCycles) && (findTransaction(channelId, setup.expectedSeqNum) != nullptr);
+             cycle++) {
+            this->invoke_to_run1Hz(0, 0);
+            this->component.doDispatch();
+        }
+        ASSERT_EQ(nullptr, findTransaction(channelId, setup.expectedSeqNum));
+        ASSERT_EVENTS_TxAckLimitReached_SIZE(1);
+        EXPECT_EQ(1U + ackLimit, this->countSentEofPdus(pdusBefore, inactivityCc));
+        ASSERT_EVENTS_TxInactivityTimeout_SIZE(1);
+    }
+
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_2, setup.expectedSeqNum, localEid, srcFile,
+                                       TEST_GROUND_EID, "/dest/c2_after_eof.dat",
+                                       static_cast<U8>(TxnStatus::TXN_STATUS_INACTIVITY_DETECTED));
+    EXPECT_EQ(0U, this->countSentFileDataPdus(pdusBefore));
+
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testClass2TxInactivityEofAcked() {
+    this->runClass2TxInactivityCase("test/ut/output/c2_inact_acked.bin", true);
+}
+
+void CfdpManagerTester::testClass2TxInactivityEofNotAcked() {
+    this->runClass2TxInactivityCase("test/ut/output/c2_inact_unacked.bin", false);
+}
+
+void CfdpManagerTester::testClass2TxNakShortReadAfterEof() {
+    const char* srcFile = "test/ut/output/c2_nak_short.bin";
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const U16 dataPerPdu = static_cast<U16>(this->component.getOutgoingFileChunkSizeParam());
+    const U32 localEid = this->component.getLocalEidParam();
+
+    TransactionSetup setup;
+    this->runClass2TxToEof(srcFile, false, setup);
+    const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
+
+    // The source is emptied after the EOF, then the receiver requests the second segment
+    Os::File truncator;
+    ASSERT_EQ(Os::File::OP_OK, truncator.open(srcFile, Os::File::OPEN_CREATE, Os::File::OVERWRITE));
+    truncator.close();
+
+    Cfdp::SegmentRequest segment;
+    segment.offsetStart = dataPerPdu;
+    segment.offsetEnd = 2 * dataPerPdu;
+    this->sendNakPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum, 0, 3 * dataPerPdu, 1, &segment);
+    this->component.doDispatch();
+
+    this->clearEvents();
+    for (U32 cycle = 0; cycle < 3; cycle++) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+
+    ASSERT_EVENTS_TxFileShortRead_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_2, setup.expectedSeqNum, localEid, srcFile,
+                                       TEST_GROUND_EID, "/dest/c2_after_eof.dat",
+                                       static_cast<U8>(TxnStatus::TXN_STATUS_NAK_RESPONSE_ERROR));
+    // The receiver is told: NAK response error has no condition code of its own and is sent as cancel
+    EXPECT_EQ(1U, this->countSentEofPdus(pdusBefore, Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED));
+    EXPECT_EQ(0U, this->countSentFileDataPdus(pdusBefore));
+
+    cleanupTestFile(srcFile);
+}
+
 void CfdpManagerTester::testClass2RxTruncatedFileDataCrcSpin() {
     const char* groundSrcFile = "/ground/test_class2_rx_crcspin_source.bin";
     const char* dstFile = "test/ut/output/test_class2_rx_crcspin_received.bin";

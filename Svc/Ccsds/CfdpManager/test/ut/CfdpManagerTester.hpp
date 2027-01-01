@@ -438,6 +438,30 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void testClass2TxSourceTruncated();
     void runTxSourceTruncatedCase(Cfdp::Class::T cfdpClass, const char* srcFile);
 
+    //! Test that cancelling a Class 2 send after its EOF issues an acknowledged EOF (cancel)
+    //! and that NAKs are ignored from then on
+    void testClass2TxCancelAfterEofAck();
+    void testClass2TxCancelBeforeEofAck();
+    void runClass2TxCancelAfterEofCase(const char* srcFile, bool ackEof);
+
+    //! Test that a late acknowledgment of the EOF (No error) does not acknowledge the EOF (cancel)
+    void testClass2TxCancelStaleEofAck();
+
+    //! Test that a NAK accepted before the cancel is not served after it
+    void testClass2TxCancelPendingNak();
+
+    //! Test that a Class 2 send reaching the inactivity limit issues an acknowledged
+    //! EOF (Inactivity detected) before it ends
+    void testClass2TxInactivityEofAcked();
+    void testClass2TxInactivityEofNotAcked();
+    void runClass2TxInactivityCase(const char* srcFile, bool ackFaultEof);
+
+    //! Test that a second inactivity expiry after the fault EOF recycles the send without a new EOF
+    void testClass2TxInactivityAfterFault();
+
+    //! Test that a NAK that cannot be served after the EOF fails the Class 2 send once
+    void testClass2TxNakShortReadAfterEof();
+
     //! Test Class 2 RX handling of a truncated FileData PDU followed by a scheduler tick
     void testClass2RxTruncatedFileDataCrcSpin();
 
@@ -1128,6 +1152,16 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Start a Class 2 downlink and leave it on TXA in FILEDATA with one FileData PDU sent
     void startActiveClass2Tx(const char* srcFile, TransactionSetup& setup);
+
+    //! Run a Class 2 send of three File Data PDUs until its EOF (No error) is sent, and
+    //! optionally acknowledge that EOF
+    void runClass2TxToEof(const char* srcFile, bool ackEof, TransactionSetup& setup);
+
+    //! Count the EOF PDUs with the given condition code sent from startIndex on
+    U32 countSentEofPdus(FwSizeType startIndex, Cfdp::ConditionCode conditionCode);
+
+    //! Count the File Data PDUs sent from startIndex on
+    U32 countSentFileDataPdus(FwSizeType startIndex);
 
     //! Verify received file matches expected data
     void verifyReceivedFile(const char* filePath, const U8* expectedData, FwSizeType expectedSize);

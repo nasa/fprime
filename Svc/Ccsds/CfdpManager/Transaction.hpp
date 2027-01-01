@@ -315,6 +315,14 @@ class Transaction {
     void sCancel();
 
     /************************************************************************/
+    /** @brief Issue the EOF of a canceled or faulted S2 transaction whose EOF was already sent.
+     *
+     * The EOF carries the transaction status as its condition code and is
+     * retransmitted under the ACK timer until it is acknowledged.
+     */
+    void s2IssueFaultEof();
+
+    /************************************************************************/
     /** @brief Sends an EOF for S1.
      */
     void s1SubstateSendEof();

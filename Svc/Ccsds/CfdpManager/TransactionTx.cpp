@@ -197,13 +197,25 @@ void Transaction::sTick(I32* cont /* unused */) {
                 // HOLD state is the normal path to recycle transaction objects, not an error
                 // Canceled transactions timing out while waiting for EOF-ACK is also normal
                 // inactivity is abnormal in any other state
-                if (this->m_state != TxnState::TXN_STATE_HOLD && this->m_state == TxnState::TXN_STATE_S2 &&
-                    !this->m_flags.com.canceled) {
-                    this->m_cfdpManager->log_WARNING_LO_TxInactivityTimeout(this->getClass(), this->m_history->src_eid,
-                                                                            this->m_history->seq_num);
-                    this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
+                if (this->m_state == TxnState::TXN_STATE_S2 && !this->m_flags.com.canceled) {
+                    const bool faulted = TxnStatusIsError(this->m_history->txn_stat);
 
-                    this->m_cfdpManager->incrementFaultInactivityTimer(this->m_chan_num);
+                    // a send that already declared the inactivity fault is reported and counted once
+                    if (this->m_history->txn_stat != TxnStatus::TXN_STATUS_INACTIVITY_DETECTED) {
+                        this->m_cfdpManager->log_WARNING_LO_TxInactivityTimeout(
+                            this->getClass(), this->m_history->src_eid, this->m_history->seq_num);
+                        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
+
+                        this->m_cfdpManager->incrementFaultInactivityTimer(this->m_chan_num);
+                    }
+
+                    // The first fault of a send that is waiting on the peer cancels it: the EOF carrying
+                    // the fault goes out under the ACK timer, which ends the transaction. A send that
+                    // had already faulted is recycled below.
+                    if (!faulted && this->m_state_data.send.sub_state == TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC) {
+                        this->s2IssueFaultEof();
+                        this->m_flags.com.inactivity_fired = false;
+                    }
                 }
             }
         }
@@ -288,9 +300,15 @@ void Transaction::sTickNak(I32* cont) {
     // Only live Class 2 transactions should process NAKs. A finished transaction (HOLD) is
     // only waiting on its inactivity timer to be recycled and has nothing left to resend;
     // it may also never have been assigned a chunk list if it finished while still on PEND.
-    if (this->m_txn_class == Cfdp::Class::CLASS_2 && this->m_state != TxnState::TXN_STATE_HOLD) {
+    // A send that has faulted or been canceled stops sending metadata and file data.
+    if (this->m_txn_class == Cfdp::Class::CLASS_2 && this->m_state != TxnState::TXN_STATE_HOLD &&
+        !TxnStatusIsError(this->m_history->txn_stat)) {
         status = this->sCheckAndRespondNak(&nakProcessed);
-        if ((status == Cfdp::Status::SUCCESS) && nakProcessed) {
+        if (status != Cfdp::Status::SUCCESS) {
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_NAK_RESPONSE_ERROR);
+            this->m_flags.tx.send_eof = true;  // do not leave the remote hanging
+            this->m_engine->finishTransaction(this, true);
+        } else if (nakProcessed) {
             *cont = 1;  // cause dispatcher to re-enter this scheduler cycle
         }
     }
@@ -300,7 +318,21 @@ void Transaction::sCancel() {
     if (this->m_state_data.send.sub_state < TxSubState::TX_SUB_STATE_EOF) {
         // if state has not reached TxSubState::TX_SUB_STATE_EOF, then set it to TxSubState::TX_SUB_STATE_EOF now.
         this->m_state_data.send.sub_state = TxSubState::TX_SUB_STATE_EOF;
+    } else if (this->m_state == TxnState::TXN_STATE_S2 &&
+               this->m_state_data.send.sub_state == TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC) {
+        // The EOF was already issued: issue the EOF (cancel)
+        this->s2IssueFaultEof();
     }
+}
+
+void Transaction::s2IssueFaultEof() {
+    // set the flag, the EOF is sent by the tick handler
+    this->m_flags.tx.send_eof = true;
+
+    // an acknowledgment of the earlier EOF does not acknowledge this one
+    this->m_flags.tx.eof_ack_recv = false;
+    this->m_state_data.send.s2.acknak_count = 0;
+    this->m_engine->armAckTimer(this);
 }
 
 // ======================================================================
@@ -703,6 +735,11 @@ void Transaction::s2Nak(const Fw::Buffer& buffer) {
 
     bad_sr = 0;
 
+    // A NAK received after the send has faulted or been canceled is ignored
+    if (TxnStatusIsError(this->m_history->txn_stat)) {
+        return;
+    }
+
     // Deserialize NAK PDU from buffer
     NakPdu nak;
     // const_cast: Fw::SerialBuffer requires non-const U8* even for deserialization (read-only)
@@ -756,7 +793,9 @@ void Transaction::s2Nak(const Fw::Buffer& buffer) {
 }
 
 void Transaction::s2NakArm(const Fw::Buffer& buffer) {
-    this->m_engine->armAckTimer(this);
+    if (!TxnStatusIsError(this->m_history->txn_stat)) {
+        this->m_engine->armAckTimer(this);
+    }
     this->s2Nak(buffer);
 }
 
@@ -778,14 +817,21 @@ void Transaction::s2EofAck(const Fw::Buffer& buffer) {
     // ACK PDU has been validated during deserialization
     // Check if this is an EOF acknowledgment
     if (ack.getDirectiveCode() == FileDirective::FILE_DIRECTIVE_END_OF_FILE) {
+        // The EOF of a canceled or faulted send is acknowledged only by an ACK that carries its
+        // condition code: an ACK of the earlier EOF (No error) may still arrive
+        if (TxnStatusIsError(this->m_history->txn_stat) &&
+            (ack.getConditionCode() != TxnStatusToConditionCode(this->m_history->txn_stat))) {
+            return;
+        }
+
         this->m_flags.tx.eof_ack_recv = true;
         this->m_flags.com.ack_timer_armed = false;    // just wait for FIN now, nothing to re-send
         this->m_state_data.send.s2.acknak_count = 0;  // in case EOF retransmits had occurred
 
-        // For canceled transactions, finish immediately after receiving EOF-ACK
+        // For canceled and faulted transactions, finish immediately after receiving EOF-ACK
         // The remote side does not send FIN for canceled transactions per CFDP protocol
         // if FIN was also received then we are done (these can come out of order)
-        if (this->m_flags.com.canceled || this->m_flags.tx.fin_recv) {
+        if (this->m_flags.com.canceled || TxnStatusIsError(this->m_history->txn_stat) || this->m_flags.tx.fin_recv) {
             this->m_engine->finishTransaction(this, true);
         }
     }
