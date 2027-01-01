@@ -22,9 +22,10 @@ Python `configparser` module. Should a user wish to reference another key, the `
 
 https://docs.python.org/3/library/configparser.html#supported-ini-file-structure
 
-This file is expected in the directory of an F´ deployment and affects only the deployment it is
-defined in. This directory is the same directory that contains the project's base `CMakeLists.txt`
-(has a `project()` call).
+This file is expected in the directory that contains the project's base `CMakeLists.txt` (the one with the
+`project()` call) and affects everything built from that directory, including every deployment the project adds.
+A project has one `settings.ini`; a deployment that needs different settings must be its own project, see
+[Build Several Deployments in One Project](../../how-to/develop/multiple-deployments.md).
 
 > [!WARNING]
 > The changes to the `settings.ini` file only take effect during the `fprime-util generate` step, and thus builds **must** be regenerated after a change.

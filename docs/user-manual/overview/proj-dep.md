@@ -63,3 +63,6 @@ topology that represents the design of the system including, ports, and componen
 
 Projects are containers of related deployments to solve some problem. Deployments are a container for a topology and
 build configuration to create an executable for a specific device used on the project.
+
+To set up a project with more than one deployment, see
+[Build Several Deployments in One Project](../../how-to/develop/multiple-deployments.md).
