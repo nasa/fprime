@@ -34,6 +34,8 @@ Reference documentation for F Prime APIs and components.
 
 - [**F´ Numerical Types**](numerical-types.md)
 
+- [**Release Description Document**](release-description-document.md)
+
 <details markdown="1">
 <summary><strong>System Functional Documentation</strong></summary>
 

@@ -49,7 +49,9 @@ How-To guides offer step-by-step instructions for specific development tasks in 
 <details markdown="1">
 <summary><strong>Test</strong> — Learn how to test F´ components and applications.</summary>
 
+- [Generate a Release Description Document](test/generate-release-description.md)
 - [Write Rule-Based Tests for F Prime Components](test/rule-based-testing.md)
 - [Test-Driven Development in F Prime (F´)](test/test-driven-development.md)
+- [Write a System Software Design Document](test/write-system-design-document.md)
 
 </details>
