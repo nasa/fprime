@@ -194,8 +194,8 @@ class AtomicQueue {
 
     //! \brief Internal enqueue without semaphore interaction
     //!
-    //! Used by both enqueue() and enqueueBlocking() to avoid double-decrementing
-    //! the semaphore. Performs the lock-free enqueue operation only.
+    //! Used by both enqueue() and enqueueBlocking(), which reserve a free slot on the
+    //! semaphore first. Performs the lock-free enqueue operation only.
     //!
     //! \param buffer source buffer to copy from
     //! \param size size of data to copy

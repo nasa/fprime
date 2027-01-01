@@ -143,7 +143,7 @@ struct PriorityMemQueueHandle {
     FwSizeType m_numActivePriorities;      // Number of configured priorities
     std::atomic<U32> m_priorityMask;       // Bit mask of enabled priorities
     Os::CountingSemaphore* m_notEmptySem;  // Semaphore for blocking receive
-    std::atomic<U32>* m_highWaterMarks;    // Per-priority peak depth
+    std::atomic<U32> m_highWaterMark;      // Peak number of messages, summed over all priorities
 };
 ```
 
@@ -152,7 +152,7 @@ struct PriorityMemQueueHandle {
 1. Look up priority in sparse map: `index = m_priorityMap[priority]`
 2. Resolve to `AtomicQueue` at mapped index (or fallback to default priority 0)
 3. Enqueue via lock-free CAS: `atomicQueue->enqueue(buffer, size)`
-4. Update per-priority high water mark
+4. Update the high water mark with the number of messages queued across all priorities
 5. Post semaphore to wake receiver: `m_notEmptySem->post()`
 
 #### Receive Flow
@@ -164,13 +164,20 @@ struct PriorityMemQueueHandle {
    - If priority not configured (`index < 0`), skip to next
    - Get `AtomicQueue` at mapped index
    - Call `getSize()` as a cheap pre-filter (2 relaxed loads)
-   - If `getSize() > 0`, attempt `dequeue()` via lock-free CAS
+   - If `getSize() > 0`, check the enabled priorities above this one again; if one now holds a message, restart the scan
+   - Otherwise attempt `dequeue()` via lock-free CAS
    - On success, return message; on failure (MPSC contention), continue to next priority
 3. If no message found:
    - BLOCKING: `wait()` on semaphore, then re-scan
    - NONBLOCKING: return `EMPTY`
 
 Liveness is guaranteed by the semaphore — a spurious `getSize()` miss simply causes a re-scan after the next semaphore post.
+
+The second check of the higher priorities covers a send that interrupts the scan. Without it, a sender that queues a high priority message and then a low priority one, after the scan has passed the high priority, would have the low priority message received first.
+
+#### Priority Enable
+
+`enablePriority` sets the priority's bit in the mask. When the priority was disabled and holds messages, it also posts `m_notEmptySem` once, so a receiver that blocked while those messages were not receivable wakes and re-scans. A post with no blocked receiver costs one extra re-scan in a later blocking receive.
 
 #### Sparse Priority Optimization
 
@@ -179,7 +186,6 @@ When using non-consecutive priorities (e.g., {0, 15, 31}), allocating arrays siz
 To mitigate that, the priority queue uses a sparse priority map:
 - `m_priorityMap[32]`: Maps priority value → array index (-1 for unconfigured)
 - `m_atomicQueues`: Sized to `numActivePriorities` (not `maxPriority + 1`)
-- `m_highWaterMarks`: Sized to `numActivePriorities`
 
 **Memory Savings Example** (3 priorities: {0, 15, 31}):
 - Before: 32 × 84 bytes = 2,688 bytes per queue
@@ -205,7 +211,7 @@ Performance Impact: Negligible (<6 cycles for write operations, <2% overhead for
 - **Flexible Configuration**: Static configuration allows per-component, per-priority sizing
 - **Priority Management**: Runtime enable/disable of individual priority levels
 - **Blocking Support**: Optional blocking behavior for send and receive operations using counting semaphores
-- **High Water Mark Tracking**: Monitors peak queue usage for system analysis
+- **High Water Mark Tracking**: Records the peak number of messages queued across all priorities, for system analysis
 
 #### Synchronization
 
@@ -213,6 +219,7 @@ Performance Impact: Negligible (<6 cycles for write operations, <2% overhead for
 - **m_notEmpty**: Semaphore count represents number of messages available across all priorities
   - Initialized to 0 (queue starts empty)
   - `post()` called after successful enqueue to signal message availability
+  - `post()` called when a disabled priority that holds messages is re-enabled
   - `wait()` blocks receiver when count reaches 0 (queue empty)
   - After `wait()` returns, receiver dequeues from highest priority with messages
 

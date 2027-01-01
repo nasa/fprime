@@ -204,18 +204,20 @@ bool AtomicQueue::enqueueInternal(const U8* buffer, FwSizeType size) {
 }
 
 bool AtomicQueue::enqueue(const U8* buffer, FwSizeType size) {
+    // Reserve a free slot before enqueueing, as enqueueBlocking() does. A permit is posted only after
+    // its slot is released, so a slot that is still being read or is reserved by a blocking sender is not taken.
+    if (this->m_notFullSem != nullptr) {
+        if (this->m_notFullSem->tryWait() != Os::CountingSemaphoreInterface::Status::OP_OK) {
+            return false;  // Queue is full
+        }
+    }
+
     bool success = this->enqueueInternal(buffer, size);
 
-    // Decrement semaphore to track available slots (if semaphore exists)
-    // This ensures blocking sends see correct availability even when
-    // queue is filled via non-blocking sends.
-    //
-    // NOTE: tryWait() may fail due to race conditions when multiple threads
-    // concurrently enqueue. This is acceptable - the semaphore is a best-effort
-    // hint for blocking operations. The lock-free atomics in enqueueInternal()
-    // are the authoritative source of queue state.
-    if (success && this->m_notFullSem != nullptr) {
-        (void)this->m_notFullSem->tryWait();
+    // Return the reservation if the enqueue did not use it
+    if (!success && this->m_notFullSem != nullptr) {
+        Os::CountingSemaphoreInterface::Status status = this->m_notFullSem->post();
+        FW_ASSERT(status == Os::CountingSemaphoreInterface::Status::OP_OK, static_cast<FwAssertArgType>(status));
     }
 
     return success;
