@@ -40,11 +40,11 @@ PosixUartDriverTester ::~PosixUartDriverTester() {
 
 // Hardware flow control flags of the platform termios; 0 when it has none
 #if defined(CRTSCTS)
-static const tcflag_t HW_FLOW_FLAGS = CRTSCTS;
+static constexpr tcflag_t HW_FLOW_FLAGS = CRTSCTS;
 #elif defined(IHFLOW) && defined(OHFLOW)
-static const tcflag_t HW_FLOW_FLAGS = IHFLOW | OHFLOW;
+static constexpr tcflag_t HW_FLOW_FLAGS = IHFLOW | OHFLOW;
 #else
-static const tcflag_t HW_FLOW_FLAGS = 0;
+static constexpr tcflag_t HW_FLOW_FLAGS = 0;
 #endif
 
 // ----------------------------------------------------------------------
@@ -81,8 +81,11 @@ void PosixUartDriverTester ::testHardwareFlowControl() {
                                           PosixUartDriver::PARITY_NONE, DEFAULT_ALLOCATION_SIZE));
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_ConfigError_SIZE(1);
-        ASSERT_EQ(this->eventHistory_ConfigError->at(0).step, PosixUartDriver_ConfigStep::SET_FLOW_CONTROL);
-        ASSERT_EQ(this->eventHistory_ConfigError->at(0).error, ENOTSUP);
+        ASSERT_EVENTS_ConfigError(0, this->m_device, PosixUartDriver_ConfigStep::SET_FLOW_CONTROL, ENOTSUP);
+        ASSERT_from_ready_SIZE(0);
+        // The driver stays closed: sends are refused
+        U8 data[] = {1};
+        this->sendData(data, sizeof(data), ByteStreamStatus::OTHER_ERROR);
         return;
     }
     this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::HW_FLOW, PosixUartDriver::PARITY_NONE);

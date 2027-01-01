@@ -186,7 +186,7 @@ The component generates the following events:
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
 | `OpenError` | warning high | The device could not be opened | POSIX-UART-COMP-007 |
-| `ConfigError` | warning high | The device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device, the step that failed (`ConfigStep`, below) and the `errno` of the failed call; the device is closed again and `open` returns `false`. | - |
+| `ConfigError` | warning high | The device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device, the step that failed (`ConfigStep`, below) and the `errno` of the failed call (`ENOTSUP` when the platform has no hardware flow control flags); the device is closed again and `open` returns `false`. | - |
 | `WriteError` | warning high | Data transmission errors | POSIX-UART-COMP-007 |
 | `ReadError` | warning high | Data reception errors | POSIX-UART-COMP-007 |
 | `PortOpened` | activity high | Successful device configuration | - |

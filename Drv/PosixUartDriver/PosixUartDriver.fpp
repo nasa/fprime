@@ -38,7 +38,7 @@ module Drv {
       GET_ATTRIBUTES @< Reading the terminal attributes of the opened device
       SET_READ_TIMEOUT @< Writing the read timeout
       GET_FLOW_CONTROL @< Reading the terminal attributes before enabling hardware flow control
-      SET_FLOW_CONTROL @< Writing hardware flow control
+      SET_FLOW_CONTROL @< Writing hardware flow control, or the platform has no hardware flow control flags
       GET_LINE_SETTINGS @< Reading the terminal attributes before setting data bits, parity and baud rate
       SET_INPUT_BAUD @< Setting the input baud rate
       SET_OUTPUT_BAUD @< Setting the output baud rate

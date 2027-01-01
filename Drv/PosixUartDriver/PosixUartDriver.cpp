@@ -25,11 +25,11 @@ namespace Drv {
 
 // Hardware flow control flags of the platform termios; 0 when it has none
 #if defined(CRTSCTS)
-static const tcflag_t HW_FLOW_FLAGS = CRTSCTS;
+static constexpr tcflag_t HW_FLOW_FLAGS = CRTSCTS;
 #elif defined(IHFLOW) && defined(OHFLOW)
-static const tcflag_t HW_FLOW_FLAGS = IHFLOW | OHFLOW;
+static constexpr tcflag_t HW_FLOW_FLAGS = IHFLOW | OHFLOW;
 #else
-static const tcflag_t HW_FLOW_FLAGS = 0;
+static constexpr tcflag_t HW_FLOW_FLAGS = 0;
 #endif
 
 // ----------------------------------------------------------------------
