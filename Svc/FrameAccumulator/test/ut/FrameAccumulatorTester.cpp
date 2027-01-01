@@ -268,6 +268,52 @@ void FrameAccumulatorTester ::testChecksumFailed() {
     ASSERT_EVENTS_FrameChecksumError(throttle + 1, std::numeric_limits<U32>::max(), frame_size);
 }
 
+void FrameAccumulatorTester ::testValidFrameAfterChecksumFailed() {
+    constexpr FwSizeType HEADER_SIZE = FprimeProtocol::FrameHeader::SERIALIZED_SIZE;
+    constexpr FwSizeType PAYLOAD_SIZE = 4;
+    constexpr FwSizeType FRAME_SIZE = HEADER_SIZE + PAYLOAD_SIZE + FprimeProtocol::FrameTrailer::SERIALIZED_SIZE;
+    // Use the F Prime detector in place of the mock
+    const FrameDetectors::FprimeFrameDetector fprimeDetector;
+    this->component.m_detector = &fprimeDetector;
+
+    // Build a valid frame: header, payload, CRC over header and payload
+    U8 frame[FRAME_SIZE] = {};
+    FprimeProtocol::FrameHeader header;
+    header.set_lengthField(PAYLOAD_SIZE);
+    Fw::ExternalSerializeBuffer headerSerializer(frame, HEADER_SIZE);
+    ASSERT_EQ(header.serializeTo(headerSerializer), Fw::FW_SERIALIZE_OK);
+    for (FwSizeType i = 0; i < PAYLOAD_SIZE; i++) {
+        frame[HEADER_SIZE + i] = static_cast<U8>(i + 1);
+    }
+    Utils::Hash hash;
+    Utils::HashBuffer hashBuffer;
+    hash.update(frame, HEADER_SIZE + PAYLOAD_SIZE);
+    hash.finalize(hashBuffer);
+    for (FwSizeType i = 0; i < FprimeProtocol::FrameTrailer::SERIALIZED_SIZE; i++) {
+        frame[HEADER_SIZE + PAYLOAD_SIZE + i] = static_cast<U8>(hashBuffer.asBigEndianU32() >> (8 * (3 - i)));
+    }
+
+    // Stream: the frame with one corrupted payload byte, followed by the valid frame
+    U8 data[2 * FRAME_SIZE];
+    ::memcpy(data, frame, FRAME_SIZE);
+    ::memcpy(&data[FRAME_SIZE], frame, FRAME_SIZE);
+    data[HEADER_SIZE] ^= 0xFF;
+    Fw::Buffer buffer(data, sizeof(data));
+    ComCfg::FrameContext context;
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // The corrupted frame is reported once and discarded
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FrameChecksumError_SIZE(1);
+    ASSERT_EVENTS_FrameChecksumError(0, 1, FRAME_SIZE);
+    // The valid frame is emitted intact
+    ASSERT_from_dataOut_SIZE(1);
+    const Fw::Buffer& out = this->fromPortHistory_dataOut->at(0).data;
+    ASSERT_EQ(out.getSize(), FRAME_SIZE);
+    ASSERT_EQ(::memcmp(out.getData(), frame, FRAME_SIZE), 0);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);
+}
+
 void FrameAccumulatorTester ::testContextForwarded() {
     // Set up a context with non-default values
     ComCfg::FrameContext context;

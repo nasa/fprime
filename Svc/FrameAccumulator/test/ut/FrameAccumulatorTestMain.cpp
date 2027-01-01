@@ -73,8 +73,16 @@ TEST(FrameAccumulator, testDetectionErrorHandling) {
 }
 
 TEST(FrameAccumulator, testChecksumFailed) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
     Svc::FrameAccumulatorTester tester;
     tester.testChecksumFailed();
+}
+
+TEST(FrameAccumulator, testValidFrameAfterChecksumFailed) {
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-002");
+    REQUIREMENT("SVC-FRAME-ACCUMULATOR-005");
+    Svc::FrameAccumulatorTester tester;
+    tester.testValidFrameAfterChecksumFailed();
 }
 
 TEST(FrameAccumulator, testContextForwarded) {

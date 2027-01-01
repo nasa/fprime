@@ -75,6 +75,9 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     //! Test that a checksum failure discards data and emits a counted, throttled event
     void testChecksumFailed();
 
+    //! Test that a valid F Prime frame is emitted after a frame that failed its checksum
+    void testValidFrameAfterChecksumFailed();
+
     //! Test that the most recent context is forwarded when a frame is detected
     void testContextForwarded();
 
