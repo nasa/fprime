@@ -215,8 +215,36 @@ void FileDownlinkTester ::startPacketTooLarge() {
 
     // The file is refused before any packet is sent
     ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_FilenameDestinationOverflow_SIZE(1);
+    ASSERT_EVENTS_StartPacketTooLarge_SIZE(1);
+    ASSERT_EVENTS_StartPacketTooLarge(0, startPacketSize(sourceFileName, destFileName), this->component.m_packetSize);
     ASSERT_from_bufferSendOut_SIZE(0);
+    ASSERT_EQ(FileDownlink::Mode::IDLE, this->component.m_mode.get());
+    this->clearHistory();
+
+    // A partial downlink is refused the same way, with no length warning first
+    this->sendFilePartial(
+        sourceFileName, destFileName,
+        (FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? Fw::CmdResponse::OK : Fw::CmdResponse::VALIDATION_ERROR, 0,
+        sizeof(data) + 1);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_StartPacketTooLarge_SIZE(1);
+    ASSERT_from_bufferSendOut_SIZE(0);
+    this->clearHistory();
+
+    // A file enqueued on the SendFile port is refused the same way
+    Fw::String srcFileArg(sourceFileName);
+    Fw::String destFileArg(destFileName);
+    const Svc::SendFileResponse resp = this->invoke_to_SendFile(0, srcFileArg, destFileArg, 0, 0);
+    ASSERT_EQ(resp.get_status(), SendFileStatus::STATUS_OK);
+    this->component.Run_handler(0, 0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_StartPacketTooLarge_SIZE(1);
+    ASSERT_from_bufferSendOut_SIZE(0);
+    ASSERT_from_FileComplete_SIZE(1);
+    ASSERT_from_FileComplete(0, Svc::SendFileResponse(SendFileStatus(FILEDOWNLINK_COMMAND_FAILURES_DISABLED
+                                                                         ? SendFileStatus::STATUS_OK
+                                                                         : SendFileStatus::STATUS_INVALID),
+                                                      0));
     ASSERT_EQ(FileDownlink::Mode::IDLE, this->component.m_mode.get());
 
     this->removeFile(sourceFileName);
@@ -243,7 +271,7 @@ void FileDownlinkTester ::startPacketBoundary(U32 packetSize) {
     this->sendFile(sourceFileName, longDestFileName,
                    (FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? Fw::CmdResponse::OK : Fw::CmdResponse::VALIDATION_ERROR);
     ASSERT_EVENTS_SIZE(1);
-    ASSERT_EVENTS_FilenameDestinationOverflow_SIZE(1);
+    ASSERT_EVENTS_StartPacketTooLarge(0, packetSize + 1, packetSize);
     ASSERT_from_bufferSendOut_SIZE(0);
     this->clearHistory();
 

@@ -102,3 +102,12 @@ event SourceOutOfSandbox(
   severity warning high \
   id 0x12 \
   format "Source file {} is outside the configured read sandbox"
+
+@ The start packet of a file, which carries both file names, does not fit in the configured downlink packet size
+event StartPacketTooLarge(
+                           startPacketSize: U32 @< The size in bytes of the start packet, packet descriptor included
+                           packetSize: U32 @< The configured downlink packet size in bytes
+                         ) \
+  severity warning high \
+  id 0x13 \
+  format "Start packet of {} bytes exceeds the downlink packet size of {} bytes; shorten the file names"

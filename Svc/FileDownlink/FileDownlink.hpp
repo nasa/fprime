@@ -332,7 +332,7 @@ class FileDownlink final : public FileDownlinkComponentBase {
     Os::File::Status sendDataPacket(U32& byteOffset);
     void sendCancelPacket();
     void sendEndPacket();
-    void sendStartPacket();
+    void sendStartPacket(const Fw::FilePacket::StartPacket& startPacket);
     void sendFilePacket(const Fw::FilePacket& filePacket);
 
     // State-helper functions

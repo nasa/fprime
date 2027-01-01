@@ -96,7 +96,7 @@ makes a failed downlink answer its command with `OK` so that it does not abort a
   including the packet descriptor. It defaults to `FILEDOWNLINK_INTERNAL_BUFFER_SIZE`, must not
   exceed it, and must hold a data packet header and at least one byte of file data; `configure()`
   asserts otherwise. A file whose start packet (which carries both file names) does not fit in
-  *packetSize* is refused.
+  *packetSize* is refused with the `StartPacketTooLarge` event.
 
 ### 3.5. Port Handlers
 
@@ -140,7 +140,7 @@ downlinking the file answers the command with `OK`; the failure is reported only
 | Source file has zero size | `DownlinkZeroSizeFile` | `OK` | `VALIDATION_ERROR` |
 | `SendPartial` offset at or beyond the file size | `DownlinkPartialFail` | `OK` | `VALIDATION_ERROR` |
 | Data packet cannot be read from the file | `FileReadError` and `SendDataFail` | `OK` | `EXECUTION_ERROR` |
-| Start packet (with both file names) larger than the configured packet size | `FilenameDestinationOverflow` | `OK` | `VALIDATION_ERROR` |
+| Start packet (with both file names) larger than the configured packet size | `StartPacketTooLarge` | `OK` | `VALIDATION_ERROR` |
 | File name too long for the queue entry | `FilenameSourceOverflow` or `FilenameDestinationOverflow` | `VALIDATION_ERROR` | `VALIDATION_ERROR` |
 | File queue full | - | `EXECUTION_ERROR` | `EXECUTION_ERROR` |
 
@@ -182,6 +182,7 @@ This component has no parameters.
 | `FilenameSourceOverflow` | warning high | Supplied filename has overflowed. This intentionally discards the filename to avoid cascading overflows. | - |
 | `FilenameDestinationOverflow` | warning high | Supplied filename has overflowed | - |
 | `SourceOutOfSandbox` | warning high | Source file path is outside the configured read sandbox | - |
+| `StartPacketTooLarge` | warning high | The start packet of a file, which carries both file names, does not fit in the configured downlink packet size | - |
 
 ## 5. Example Uses
 
@@ -220,7 +221,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| `Warnings`: the total number of warnings | Only `FileOpenError`, `FileReadError`, `DownlinkZeroSizeFile` and `SourceOutOfSandbox` increment the channel; `FilenameSourceOverflow`, `FilenameDestinationOverflow`, `DownlinkPartialFail`, `DownlinkPartialWarning` and `SendDataFail` do not |
+| `Warnings`: the total number of warnings | Only `FileOpenError`, `FileReadError`, `DownlinkZeroSizeFile` and `SourceOutOfSandbox` increment the channel; `FilenameSourceOverflow`, `FilenameDestinationOverflow`, `StartPacketTooLarge`, `DownlinkPartialFail`, `DownlinkPartialWarning` and `SendDataFail` do not |
 
 ### Assumptions
 

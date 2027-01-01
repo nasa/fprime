@@ -308,6 +308,19 @@ void FileDownlink ::sendFile(const Fw::FileNameString& sourceFilename,
     }
     const U32 fileSize = this->m_file.getSize();
 
+    // The start packet carries both file names and must fit in one downlink packet
+    Fw::FilePacket::StartPacket startPacket;
+    startPacket.initialize(fileSize, this->m_file.getSourceName().toChar(), this->m_file.getDestName().toChar());
+    const U32 startPacketSize = startPacket.bufferSize() + static_cast<U32>(sizeof(FwPacketDescriptorType));
+    if (startPacketSize > this->m_packetSize) {
+        this->m_file.getOsFile().close();
+        this->m_mode.set(Mode::IDLE);
+        this->log_WARNING_HI_StartPacketTooLarge(startPacketSize, this->m_packetSize);
+        sendResponse(FILEDOWNLINK_COMMAND_FAILURES_DISABLED ? SendFileStatus::STATUS_OK
+                                                            : SendFileStatus::STATUS_INVALID);
+        return;
+    }
+
     if (fileSize == 0) {
         this->m_file.getOsFile().close();
         this->m_mode.set(Mode::IDLE);
@@ -333,21 +346,9 @@ void FileDownlink ::sendFile(const Fw::FileNameString& sourceFilename,
         length = fileSize - startOffset;
     }
 
-    // The start packet carries both file names and must fit in one downlink packet
-    Fw::FilePacket::StartPacket startPacket;
-    startPacket.initialize(fileSize, this->m_file.getSourceName().toChar(), this->m_file.getDestName().toChar());
-    if (startPacket.bufferSize() + sizeof(FwPacketDescriptorType) > this->m_packetSize) {
-        this->m_file.getOsFile().close();
-        this->m_mode.set(Mode::IDLE);
-        this->log_WARNING_HI_FilenameDestinationOverflow();
-        sendResponse(FILEDOWNLINK_COMMAND_FAILURES_DISABLED ? SendFileStatus::STATUS_OK
-                                                            : SendFileStatus::STATUS_INVALID);
-        return;
-    }
-
     // Send file and switch to WAIT mode
     this->getBuffer(this->m_buffer, FILE_PACKET);
-    this->sendStartPacket();
+    this->sendStartPacket(startPacket);
     this->m_mode.set(Mode::WAIT);
     this->m_sequenceIndex = 1;
     this->m_curTimerMs = 0;
@@ -445,10 +446,7 @@ void FileDownlink ::sendEndPacket() {
     this->sendFilePacket(filePacket);
 }
 
-void FileDownlink ::sendStartPacket() {
-    Fw::FilePacket::StartPacket startPacket;
-    startPacket.initialize(this->m_file.getSize(), this->m_file.getSourceName().toChar(),
-                           this->m_file.getDestName().toChar());
+void FileDownlink ::sendStartPacket(const Fw::FilePacket::StartPacket& startPacket) {
     Fw::FilePacket filePacket;
     filePacket.fromStartPacket(startPacket);
     this->sendFilePacket(filePacket);
