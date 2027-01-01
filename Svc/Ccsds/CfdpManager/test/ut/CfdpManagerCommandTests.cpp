@@ -1410,6 +1410,14 @@ void CfdpManagerTester::testResetCountersAllChannels() {
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_ResetCounters_SIZE(1);
     ASSERT_EVENTS_ResetCounters(0, allChannelsId);
+
+    // The emitted telemetry carries the current queue depths of every channel, not zeros
+    ASSERT_EQ(1u, this->tlmHistory_ChannelTelemetry->size());
+    for (U8 channelId = 0; channelId < Cfdp::NumChannels; channelId++) {
+        const Cfdp::ChannelTelemetry tlm = this->tlmHistory_ChannelTelemetry->at(0).arg[channelId];
+        ASSERT_GT(countQueueNodes(channelId, QueueId::FREE), 0);
+        EXPECT_EQ(countQueueNodes(channelId, QueueId::FREE), tlm.get_queueFree());
+    }
 }
 
 // ----------------------------------------------------------------------
