@@ -2,7 +2,7 @@
 #define FILEHANDLINGCFDPSUBTOPOLOGY_DEFS_HPP
 
 #include <Fw/Types/MallocAllocator.hpp>
-#include "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/FileHandlingCfdpSubtopologyConfig.hpp"
+#include "FileHandlingCfdpConfig/FileHandlingCfdpSubtopologyConfig.hpp"
 #include "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/FppConstantsAc.hpp"
 
 namespace FileHandlingCfdp {

@@ -22,6 +22,7 @@ _1 = cmake.get_build(
     },
     make_targets=[
         "TestModelOverride",
+        "TestSubtopologyModelOverride",
         "TestHeaderOverride",
         "TestFPrimeLibraryOverride",
         "library_config",
@@ -93,6 +94,11 @@ _4 = cmake.get_build(
 def test_fprime_model_override(CONFIG_BUILD):
     """Test that the config override works"""
     cmake.assert_process_success(CONFIG_BUILD, targets=["TestModelOverride"])
+
+
+def test_fprime_subtopology_model_override(CONFIG_BUILD):
+    """Test that a subtopology configuration model (FileHandlingCfdpConfig.fpp) can be overridden"""
+    cmake.assert_process_success(CONFIG_BUILD, targets=["TestSubtopologyModelOverride"])
 
 
 def test_fprime_header_override(CONFIG_BUILD):
