@@ -50,6 +50,9 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Send one error response to a BLOCK run whose first relative delay overflows
     void DelayOverflowBlock();
 
+    //! Cancel the sequence when the microseconds of a relative delay carry out of the seconds
+    void DelayOverflowCarry();
+
     //! Arm the command timer when a relative delay ends at the largest representable time
     void DelayAtLimit();
 

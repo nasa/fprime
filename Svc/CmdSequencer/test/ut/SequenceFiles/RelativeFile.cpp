@@ -20,7 +20,8 @@ namespace Svc {
 
 namespace SequenceFiles {
 
-RelativeFile ::RelativeFile(const U32 a_n, const Format::t a_format) : File(a_format), n(a_n) {
+RelativeFile ::RelativeFile(const U32 a_n, const Format::t a_format, const U32 a_microseconds)
+    : File(a_format), n(a_n), microseconds(a_microseconds) {
     Fw::String s;
     s.format("relative_%u", a_n);
     this->setName(s.toChar());
@@ -36,10 +37,9 @@ void RelativeFile ::serializeFPrime(Fw::LinearBufferBase& buffer) {
     // Records
     for (U32 i = 0; i < n; ++i) {
         const U32 seconds = 2;
-        const U32 microseconds = 0;
         const FwOpcodeType opcode = i;
         const U32 argument = i + 1;
-        Fw::Time t(TimeBase::TB_WORKSTATION_TIME, seconds, microseconds);
+        Fw::Time t(TimeBase::TB_WORKSTATION_TIME, seconds, this->microseconds);
         FPrime::Records::serialize(CmdSequencerComponentImpl::Sequence::Record::RELATIVE, t, opcode, argument, buffer);
     }
     // CRC

@@ -23,8 +23,9 @@ namespace SequenceFiles {
 class RelativeFile : public File {
   public:
     //! Construct a RelativeFile
-    RelativeFile(const U32 a_n,            //!< The number of records
-                 const Format::t a_format  //!< The file format
+    RelativeFile(const U32 a_n,                //!< The number of records
+                 const Format::t a_format,     //!< The file format
+                 const U32 a_microseconds = 0  //!< The microseconds of the relative time (F Prime format)
     );
 
   public:
@@ -39,6 +40,9 @@ class RelativeFile : public File {
   public:
     //! The number of records
     const U32 n;
+
+    //! The microseconds of the relative time of each record (F Prime format)
+    const U32 microseconds;
 };
 
 }  // namespace SequenceFiles

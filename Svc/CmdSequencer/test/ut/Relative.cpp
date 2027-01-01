@@ -117,6 +117,21 @@ void CmdSequencerTester ::DelayOverflowBlock() {
     this->assertDelayOverflow(fileName);
 }
 
+void CmdSequencerTester ::DelayOverflowCarry() {
+    // The records have a delay of 2 seconds and 999999 microseconds
+    SequenceFiles::RelativeFile file(1, this->format, 999999);
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    // The seconds fit in 32 bits; the carry out of the microseconds does not
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS - 2, 1);
+    this->setTestTime(testTime);
+    this->sendCmd_CS_RUN(0, 0, Fw::CmdStringArg(fileName), Svc::BlockState::NO_BLOCK);
+    this->clearAndDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, 0, Fw::CmdResponse::OK);
+    this->assertDelayOverflow(fileName);
+}
+
 void CmdSequencerTester ::DelayAtLimit() {
     SequenceFiles::RelativeFile file(1, this->format);
     const char* const fileName = file.getName().toChar();

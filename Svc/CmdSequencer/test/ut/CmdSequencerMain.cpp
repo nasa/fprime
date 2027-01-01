@@ -521,6 +521,11 @@ TEST(Relative, DelayOverflowBlock) {
     tester.DelayOverflowBlock();
 }
 
+TEST(Relative, DelayOverflowCarry) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DelayOverflowCarry();
+}
+
 TEST(Relative, DelayAtLimit) {
     Svc::Relative::CmdSequencerTester tester;
     tester.DelayAtLimit();
