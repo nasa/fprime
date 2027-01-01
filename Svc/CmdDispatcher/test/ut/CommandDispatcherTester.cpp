@@ -1122,9 +1122,14 @@ void CommandDispatcherTester::runCommandStatusQueueOverflow() {
     ASSERT_EVENTS_CommandStatusDroppedQueueOverflow_SIZE(throttle);
     ASSERT_EVENTS_CommandStatusDroppedQueueOverflow(0, getExpectedEventOpcode(testOpCode), pendingSeq);
 
-    // once the throttle interval has passed, a further drop is reported again
-    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 61, 0));
+    // a drop inside the throttle interval is still not reported
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 59, 0));
     this->clearEvents();
+    this->invoke_to_compCmdStat(0, testOpCode, pendingSeq, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(0);
+
+    // once the throttle interval has passed, a further drop is reported again
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 60, 0));
     this->invoke_to_compCmdStat(0, testOpCode, pendingSeq, Fw::CmdResponse::OK);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_CommandStatusDroppedQueueOverflow_SIZE(1);
