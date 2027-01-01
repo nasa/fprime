@@ -113,7 +113,7 @@ class StubFile : public FileInterface {
     //!
     Status read(U8* buffer, FwSizeType& size, WaitType wait) override;
 
-    //! \brief read data from this file into supplied buffer bounded by size
+    //! \brief write data to this file from supplied buffer bounded by size
     //!
     //! This implementation does nothing but return NOT_SUPPORTED.
     //!
@@ -121,8 +121,8 @@ class StubFile : public FileInterface {
     //! It is invalid to pass a negative `size`.
     //! It is invalid to supply wait as a non-enumerated value.
     //!
-    //! \param buffer: memory location to store data read from file
-    //! \param size: size of data to read
+    //! \param buffer: memory location of data to write to file
+    //! \param size: size of data to write
     //! \param wait: `WAIT` to wait for data to write to disk, `NO_WAIT` to return what is currently available
     //! \return NOT_SUPPORTED
     //!

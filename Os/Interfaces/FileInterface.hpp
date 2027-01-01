@@ -109,21 +109,21 @@ class FileInterface : public FileUserInterface {
     //!
     virtual Status read(U8* buffer, FwSizeType& size, WaitType wait) = 0;
 
-    //! \brief read data from this file into supplied buffer bounded by size
+    //! \brief write data to this file from supplied buffer bounded by size
     //!
     //! Write data to this file up to the `size` from the `buffer`.  When `wait` is set to `WAIT`, this
     //! will block until the requested size has been written successfully to disk. When `wait` is set to
     //! `NO_WAIT` it will return once the data is sent to the OS.
     //!
     //! `size` will be updated to the count of bytes actually written. Status will reflect the success/failure of
-    //! the read operation.
+    //! the write operation.
     //!
     //! It is invalid to pass `nullptr` to this function call.
     //! It is invalid to pass a negative `size`.
     //! It is invalid to supply wait as a non-enumerated value.
     //!
-    //! \param buffer: memory location to store data read from file
-    //! \param size: size of data to read
+    //! \param buffer: memory location of data to write to file
+    //! \param size: size of data to write
     //! \param wait: `WAIT` to wait for data to write to disk, `NO_WAIT` to return what is currently available
     //! \return OP_OK on success otherwise error status
     //!
