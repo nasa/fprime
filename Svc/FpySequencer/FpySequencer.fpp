@@ -64,6 +64,7 @@ module Svc {
         output port seqStartOut: Svc.CmdSeqIn
 
         @ called when a sequence finishes running, either successfully or not
+        @ also called with EXECUTION_ERROR when a seqRunIn request is rejected
         output port seqDoneOut: Fw.CmdResponse
 
         @ Ping out port
