@@ -249,6 +249,24 @@ Os::File::Status SyntheticFile::preallocate(const FwSizeType offset, const FwSiz
     return status;
 }
 
+Os::File::Status SyntheticFile::truncate(const FwSizeType size) {
+    FW_ASSERT(this->m_data != nullptr);
+    Os::File::Status status = Os::File::Status::OP_OK;
+    FW_ASSERT(this->m_data->m_mode < Os::File::Mode::MAX_OPEN_MODE);
+    // Check that the file is open before attempting operation
+    if (Os::File::Mode::OPEN_NO_MODE == this->m_data->m_mode) {
+        status = Os::File::Status::NOT_OPENED;
+    } else if (Os::File::Mode::OPEN_READ == this->m_data->m_mode) {
+        status = Os::File::Status::INVALID_MODE;
+    } else {
+        const FwSizeType original_pointer = this->m_data->m_pointer;
+        this->m_data->m_data.resize(static_cast<std::vector<U8>::size_type>(size), 0);
+        FW_ASSERT(this->m_data->m_data.size() == static_cast<size_t>(size));
+        FW_ASSERT(this->m_data->m_pointer == original_pointer);
+    }
+    return status;
+}
+
 Os::File::Status SyntheticFile::flush() {
     FW_ASSERT(this->m_data != nullptr);
     Os::File::Status status = Os::File::Status::OP_OK;

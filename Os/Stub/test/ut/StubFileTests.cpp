@@ -31,6 +31,7 @@ struct StaticData {
         SIZE_FN,
         POSITION_FN,
         PREALLOCATE_FN,
+        TRUNCATE_FN,
         SEEK_FN,
         FLUSH_FN,
         READ_FN,
@@ -49,6 +50,8 @@ struct StaticData {
     FwSizeType preallocateOffset = std::numeric_limits<FwSizeType>::max();
     //! Length of last preallocate call
     FwSizeType preallocateLength = std::numeric_limits<FwSizeType>::max();
+    //! Size of last truncate call
+    FwSizeType truncateSize = std::numeric_limits<FwSizeType>::max();
     //! Offset of last seek call
     FwSizeType seekOffset = std::numeric_limits<FwSizeType>::max();
     //! Absolute of last seek call
@@ -77,6 +80,8 @@ struct StaticData {
     Os::File::Status positionStatus = Os::File::Status::OP_OK;
     //! Status to return from preallocate
     Os::File::Status preallocateStatus = Os::File::Status::OP_OK;
+    //! Status to return from truncate
+    Os::File::Status truncateStatus = Os::File::Status::OP_OK;
     //! Status to return from seek
     Os::File::Status seekStatus = Os::File::Status::OP_OK;
     //! Status to return from flush
@@ -141,6 +146,7 @@ class TestFileInterceptor : public Os::Test::FileTestInterceptor {
     Status size(FileInterface& real, FwSizeType& size_result) override;
     Status position(FileInterface& real, FwSizeType& position_result) override;
     Status preallocate(FileInterface& real, FwSizeType offset, FwSizeType length) override;
+    Status truncate(FileInterface& real, FwSizeType size) override;
     Status seek(FileInterface& real, FwSignedSizeType offset, SeekType seekType) override;
     Status flush(FileInterface& real) override;
     Status read(FileInterface& real, U8* buffer, FwSizeType& size, WaitType wait) override;
@@ -154,6 +160,7 @@ void StaticData::setNextStatus(Os::File::Status status) {
     StaticData::data.sizeStatus = status;
     StaticData::data.positionStatus = status;
     StaticData::data.preallocateStatus = status;
+    StaticData::data.truncateStatus = status;
     StaticData::data.seekStatus = status;
     StaticData::data.flushStatus = status;
     StaticData::data.readStatus = status;
@@ -228,6 +235,12 @@ FileInterface::Status TestFileInterceptor::preallocate(FileInterface& /*real*/, 
     StaticData::data.preallocateLength = length;
     StaticData::data.lastCalled = StaticData::PREALLOCATE_FN;
     return StaticData::data.preallocateStatus;
+}
+
+FileInterface::Status TestFileInterceptor::truncate(FileInterface& /*real*/, FwSizeType size) {
+    StaticData::data.truncateSize = size;
+    StaticData::data.lastCalled = StaticData::TRUNCATE_FN;
+    return StaticData::data.truncateStatus;
 }
 
 FileInterface::Status TestFileInterceptor::seek(FileInterface& /*real*/, FwSignedSizeType offset, SeekType seekType) {
@@ -416,6 +429,18 @@ TEST_F(Interface, Preallocate) {
     ASSERT_EQ(Os::Stub::File::Test::StaticData::data.lastCalled, Os::Stub::File::Test::StaticData::PREALLOCATE_FN);
     ASSERT_EQ(Os::Stub::File::Test::StaticData::data.preallocateOffset, 0);
     ASSERT_EQ(Os::Stub::File::Test::StaticData::data.preallocateLength, 0);
+}
+
+// Ensure that Os::File properly routes truncate calls to the implementation.
+TEST_F(Interface, Truncate) {
+    Os::File file;
+    Os::Stub::File::Test::StaticData::setNextStatus(Os::File::OP_OK);
+    ASSERT_EQ(file.open("/does/not/matter", Os::File::OPEN_CREATE, Os::File::OverwriteType::OVERWRITE),
+              Os::File::OP_OK);
+    Os::Stub::File::Test::StaticData::setNextStatus(Os::File::OTHER_ERROR);
+    ASSERT_EQ(file.truncate(10), Os::File::Status::OTHER_ERROR);
+    ASSERT_EQ(Os::Stub::File::Test::StaticData::data.lastCalled, Os::Stub::File::Test::StaticData::TRUNCATE_FN);
+    ASSERT_EQ(Os::Stub::File::Test::StaticData::data.truncateSize, 10);
 }
 
 // Ensure that Os::File properly routes seek calls to the `seekInternal` function.

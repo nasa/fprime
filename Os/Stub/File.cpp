@@ -30,6 +30,11 @@ StubFile::Status StubFile::preallocate(FwSizeType offset, FwSizeType length) {
     return status;
 }
 
+StubFile::Status StubFile::truncate(FwSizeType size) {
+    Status status = Status::NOT_SUPPORTED;
+    return status;
+}
+
 StubFile::Status StubFile::seek(FwSignedSizeType offset, SeekType seekType) {
     Status status = Status::NOT_SUPPORTED;
     return status;

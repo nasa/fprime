@@ -107,6 +107,49 @@ TEST_F(SandboxedFileTest, WriteAndRead) {
     file.close();
 }
 
+TEST_F(SandboxedFileTest, Truncate) {
+    Os::SandboxedFile file;
+    file.configure("/tmp/sandbox_test/");
+
+    auto status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_CREATE);
+    ASSERT_EQ(Os::File::OP_OK, status);
+    const U8 writeData[] = {0x01, 0x02, 0x03, 0x04};
+    FwSizeType writeSize = sizeof(writeData);
+    status = file.write(writeData, writeSize, Os::File::WAIT);
+    ASSERT_EQ(Os::File::OP_OK, status);
+    ASSERT_EQ(sizeof(writeData), writeSize);
+
+    // Shrink: data past the new size is discarded and the file pointer is not moved
+    const FwSizeType shrunkSize = 2;
+    ASSERT_EQ(Os::File::OP_OK, file.truncate(shrunkSize));
+    FwSizeType size = 0;
+    ASSERT_EQ(Os::File::OP_OK, file.size(size));
+    ASSERT_EQ(shrunkSize, size);
+    FwSizeType position = 0;
+    ASSERT_EQ(Os::File::OP_OK, file.position(position));
+    ASSERT_EQ(sizeof(writeData), position);
+
+    // Grow: the added bytes read as zero
+    ASSERT_EQ(Os::File::OP_OK, file.truncate(sizeof(writeData)));
+    file.close();
+
+    status = file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_READ);
+    ASSERT_EQ(Os::File::OP_OK, status);
+    // A file open for reading is not truncated
+    ASSERT_EQ(Os::File::INVALID_MODE, file.truncate(0));
+    U8 readData[sizeof(writeData) + 1];
+    FwSizeType readSize = sizeof(readData);
+    status = file.read(readData, readSize, Os::File::WAIT);
+    ASSERT_EQ(Os::File::OP_OK, status);
+    ASSERT_EQ(sizeof(writeData), readSize);
+    const U8 expectedData[] = {0x01, 0x02, 0x00, 0x00};
+    ASSERT_EQ(0, std::memcmp(expectedData, readData, sizeof(expectedData)));
+    file.close();
+
+    // A closed file is not truncated
+    ASSERT_EQ(Os::File::NOT_OPENED, file.truncate(0));
+}
+
 TEST_F(SandboxedFileTest, GetSandboxDirectoryDefault) {
     Os::SandboxedFile file;
     ASSERT_STREQ("", file.getSandboxDirectory());  // fail-closed: no directory until configure()

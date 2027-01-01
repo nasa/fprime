@@ -232,6 +232,19 @@ PosixFile::Status PosixFile::preallocate(FwSizeType offset, FwSizeType length) {
     return status;
 }
 
+PosixFile::Status PosixFile::truncate(FwSizeType size) {
+    PosixFile::Status status = Os::File::Status::BAD_SIZE;
+    // Check for larger size than posix supports
+    if (size <= OFF_T_MAX_LIMIT) {
+        status = Os::File::Status::OP_OK;
+        if (-1 == ::ftruncate(this->m_handle.m_file_descriptor, static_cast<off_t>(size))) {
+            int errno_store = errno;
+            status = Os::Posix::errno_to_file_status(errno_store);
+        }
+    }
+    return status;
+}
+
 PosixFile::Status PosixFile::seek(FwSignedSizeType offset, PosixFile::SeekType seekType) {
     Status status = OP_OK;
     if (offset > std::numeric_limits<off_t>::max()) {

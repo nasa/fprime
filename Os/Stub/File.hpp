@@ -80,6 +80,15 @@ class StubFile : public FileInterface {
     //!
     Status preallocate(FwSizeType offset, FwSizeType length) override;
 
+    //! \brief set the size of the open file
+    //!
+    //! This implementation does nothing but return NOT_SUPPORTED.
+    //!
+    //! \param size: size of the file after the call
+    //! \return NOT_SUPPORTED
+    //!
+    Status truncate(FwSizeType size) override;
+
     //! \brief seek the file pointer to the given offset
     //!
     //! This implementation does nothing but return NOT_SUPPORTED.

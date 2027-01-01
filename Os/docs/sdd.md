@@ -26,7 +26,7 @@ Core services are those that directly wrap OS primitives and are implemented by 
 
 | Service | Purpose |
 |---|---|
-| **File** | Open, read, write, seek, flush, and CRC computation on files. |
+| **File** | Open, read, write, seek, flush, preallocate, truncate, and CRC computation on files. |
 | **Directory** | Open, iterate, and create directory entries. |
 | **FileSystem** | Higher-level operations: remove, move/rename, copy, stat, query free space, and working-directory management. |
 

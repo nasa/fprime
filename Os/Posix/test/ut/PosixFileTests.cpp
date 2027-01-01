@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <list>
 #include "Os/File.hpp"
 #include "Os/Posix/File.hpp"
@@ -211,6 +212,54 @@ TEST(PosixFileErrorHandling, WriteBadDescriptorSurfacesError) {
     EXPECT_NE(status, Os::File::Status::OP_OK);
     EXPECT_EQ(status, Os::File::Status::NOT_OPENED);  // EBADF maps to NOT_OPENED
     EXPECT_LT(size, static_cast<FwSizeType>(sizeof(buffer)));
+
+    // Avoid double-closing a possibly-reused descriptor during teardown.
+    handle->m_file_descriptor = Os::Posix::File::PosixFileHandle::INVALID_FILE_DESCRIPTOR;
+    file.close();
+    ::unlink(path_template);
+}
+
+//! A size that does not fit in off_t is refused before ftruncate is called, and the file is left unchanged.
+TEST(PosixFileErrorHandling, TruncateBadSize) {
+    if (static_cast<FwSizeType>(std::numeric_limits<off_t>::max()) == std::numeric_limits<FwSizeType>::max()) {
+        GTEST_SKIP() << "Every FwSizeType value fits in off_t on this platform";
+    }
+    char path_template[] = "/tmp/fprime-os-file-truncate-size-XXXXXX";
+    int tmp_fd = ::mkstemp(path_template);
+    ASSERT_GE(tmp_fd, 0) << "Failed to create temp file: " << ::strerror(errno);
+    ::close(tmp_fd);  // Os::File opens its own descriptor below
+
+    Os::File file;
+    ASSERT_EQ(file.open(path_template, Os::File::OPEN_WRITE), Os::File::Status::OP_OK);
+    U8 buffer[16] = {0};
+    FwSizeType size = sizeof(buffer);
+    ASSERT_EQ(file.write(buffer, size, Os::File::WaitType::NO_WAIT), Os::File::Status::OP_OK);
+
+    EXPECT_EQ(file.truncate(std::numeric_limits<FwSizeType>::max()), Os::File::Status::BAD_SIZE);
+    FwSizeType file_size = 0;
+    EXPECT_EQ(file.size(file_size), Os::File::Status::OP_OK);
+    EXPECT_EQ(file_size, static_cast<FwSizeType>(sizeof(buffer)));
+
+    file.close();
+    ::unlink(path_template);
+}
+
+//! Force a non-EINTR truncate error (EBADF) by closing the descriptor out from under an open Os::File.
+TEST(PosixFileErrorHandling, TruncateBadDescriptorSurfacesError) {
+    char path_template[] = "/tmp/fprime-os-file-badfd-truncate-XXXXXX";
+    int tmp_fd = ::mkstemp(path_template);
+    ASSERT_GE(tmp_fd, 0) << "Failed to create temp file: " << ::strerror(errno);
+    ::close(tmp_fd);  // Os::File opens its own descriptor below
+
+    Os::File file;
+    ASSERT_EQ(file.open(path_template, Os::File::OPEN_WRITE), Os::File::Status::OP_OK);
+
+    // Close the descriptor Os::File is holding so the next ::ftruncate() -> EBADF.
+    Os::Posix::File::PosixFileHandle* handle = static_cast<Os::Posix::File::PosixFileHandle*>(file.getHandle());
+    ASSERT_GE(handle->m_file_descriptor, 0);
+    ::close(handle->m_file_descriptor);
+
+    EXPECT_EQ(file.truncate(0), Os::File::Status::NOT_OPENED);  // EBADF maps to NOT_OPENED
 
     // Avoid double-closing a possibly-reused descriptor during teardown.
     handle->m_file_descriptor = Os::Posix::File::PosixFileHandle::INVALID_FILE_DESCRIPTOR;

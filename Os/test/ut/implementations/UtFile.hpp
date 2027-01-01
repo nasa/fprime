@@ -28,6 +28,7 @@ class UtFile : public FileInterface {
     Status size(FwSizeType& size_result) override;
     Status position(FwSizeType& position_result) override;
     Status preallocate(FwSizeType offset, FwSizeType length) override;
+    Status truncate(FwSizeType size) override;
     Status seek(FwSignedSizeType offset, SeekType seekType) override;
     Status flush() override;
     Status read(U8* buffer, FwSizeType& size, WaitType wait) override;

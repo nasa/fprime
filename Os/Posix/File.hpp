@@ -103,6 +103,18 @@ class PosixFile : public FileInterface {
     //!
     Status preallocate(FwSizeType offset, FwSizeType length) override;
 
+    //! \brief set the size of the open file
+    //!
+    //! Sets the size of the open file to `size` with `ftruncate`. Data past `size` is discarded. When `size` is
+    //! larger than the current size, the file is extended and the added bytes read as zero. The file pointer is
+    //! not moved. Whether a file can be shortened or extended depends on the file system in use.
+    //!
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success, BAD_SIZE when `size` does not fit in `off_t`, otherwise the status mapped from
+    //!         the `errno` set by `ftruncate`
+    //!
+    Status truncate(FwSizeType size) override;
+
     //! \brief seek the file pointer to the given offset
     //!
     //! Seek the file pointer to the given `offset`. If `seekType` is set to `ABSOLUTE` then the offset is calculated

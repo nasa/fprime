@@ -112,6 +112,11 @@ class SandboxedFile {
     //! \return OP_OK on success
     Os::FileInterface::Status preallocate(FwSizeType offset, FwSizeType length);
 
+    //! \brief Set the size of the open file
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success
+    Os::FileInterface::Status truncate(FwSizeType size);
+
     //! \brief Seek file pointer
     //! \param offset: offset to seek to
     //! \param seekType: ABSOLUTE or RELATIVE
