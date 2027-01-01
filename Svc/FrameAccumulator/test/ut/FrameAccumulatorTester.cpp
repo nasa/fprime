@@ -17,7 +17,8 @@ namespace Svc {
 FrameAccumulatorTester ::FrameAccumulatorTester()
     : FrameAccumulatorGTestBase("FrameAccumulatorTester", FrameAccumulatorTester::MAX_HISTORY_SIZE),
       component("FrameAccumulator"),
-      m_failBufferAllocate(false) {
+      m_failBufferAllocate(false),
+      m_undersizeBufferAllocate(false) {
     component.configure(this->mockDetector, 1, this->mallocator, 2048);
     this->initComponents();
     this->connectPorts();
@@ -183,6 +184,36 @@ void FrameAccumulatorTester ::testDropValidFrameWhenAllocationFailsAndRingIsFull
     ASSERT_EVENTS_FrameDetectionValidFrameDropped_SIZE(1);
 }
 
+void FrameAccumulatorTester ::testUndersizedAllocationIsReturnedUnused() {
+    const U8 fill = 0x5A;
+    const U8 canary = 0xA5;
+    U8 data[8];
+    ::memset(data, fill, sizeof(data));
+    Fw::Buffer buffer(data, sizeof(data));
+    ComCfg::FrameContext context;
+    // Canary in the byte just past the undersized allocation
+    this->m_buffer_slot[sizeof(data) - 1] = canary;
+
+    this->m_undersizeBufferAllocate = true;
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer.getSize());
+    this->invoke_to_dataIn(0, buffer, context);
+
+    ASSERT_from_dataReturnOut_SIZE(1);  // input buffer ownership was returned
+    ASSERT_from_dataOut_SIZE(0);        // no frame was sent because the allocation was too small
+    ASSERT_from_bufferAllocate_SIZE(1);
+    ASSERT_from_bufferAllocate(0, sizeof(data));
+    ASSERT_from_bufferDeallocate_SIZE(1);  // undersized buffer was returned to the provider
+    ASSERT_EQ(this->fromPortHistory_bufferDeallocate->at(0).fwBuffer.getData(), this->m_buffer_slot);
+    ASSERT_EQ(this->fromPortHistory_bufferDeallocate->at(0).fwBuffer.getSize(), sizeof(data) - 1);
+    ASSERT_EQ(this->m_buffer_slot[sizeof(data) - 1], canary);  // nothing written past the allocation
+    for (FwSizeType i = 0; i < sizeof(data) - 1; i++) {
+        ASSERT_EQ(this->m_buffer_slot[i], 0);  // nothing written into the allocation
+    }
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), sizeof(data));  // frame retained for a retry
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_NoBufferAvailable_SIZE(1);
+}
+
 void FrameAccumulatorTester ::testDetectionErrorHandling() {
     FwSizeType too_large_size = this->component.m_inRing.get_capacity() + 1;
     // Using buffer_size=1 to simplify test since otherwise Accumulator will loop `buffer_size` times
@@ -320,6 +351,10 @@ Fw::Buffer FrameAccumulatorTester ::from_bufferAllocate_handler(FwIndexType port
     if (this->m_failBufferAllocate) {
         this->m_failBufferAllocate = false;
         return Fw::Buffer();
+    }
+    if (this->m_undersizeBufferAllocate) {
+        this->m_undersizeBufferAllocate = false;
+        size -= 1;
     }
     this->m_buffer.set(this->m_buffer_slot, size);
     ::memset(this->m_buffer.getData(), 0, size);

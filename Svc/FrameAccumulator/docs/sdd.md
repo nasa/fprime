@@ -130,7 +130,7 @@ This component has no telemetry.
 
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
-| `NoBufferAvailable` | warning high | No valid buffer could be allocated to hold a detected frame | - |
+| `NoBufferAvailable` | warning high | No valid buffer large enough to hold a detected frame could be allocated | - |
 | `FrameDetectionSizeError` | warning high | A frame was detected whose size exceeds the internal accumulation buffer capacity. No choice but to drop the frame. | - |
 | `FrameDetectionValidFrameDropped` | warning high | A frame was detected but dropped because there was no buffer to hold it | - |
 
@@ -144,7 +144,7 @@ The `Svc::FrameAccumulator` component is used in the uplink stack of many refere
 
 | Documented | Observed |
 |---|---|
-| `FRAME_DETECTED`: a buffer is allocated, the frame copied out and emitted | When the allocation fails, `NoBufferAvailable` is emitted and the frame stays in the circular buffer; it is dropped (`FrameDetectionValidFrameDropped`) only when the circular buffer is full |
+| `FRAME_DETECTED`: a buffer is allocated, the frame copied out and emitted | When the allocation fails (the returned buffer is invalid or smaller than the frame), `NoBufferAvailable` is emitted and the frame stays in the circular buffer; it is dropped (`FrameDetectionValidFrameDropped`) only when the circular buffer is full. A valid buffer that is too small is returned through `bufferDeallocate` without being written |
 
 ## 7. Tests
 
