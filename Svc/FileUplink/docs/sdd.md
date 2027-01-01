@@ -62,8 +62,9 @@ write locations to a configured sandbox directory.
 * <a name="rangesReceived">*rangesReceived*</a>:
 The byte ranges of the current file written so far. Overlapping and adjacent ranges are
 merged, and up to 32 separate ranges are kept. A range that would need another entry is
-written to the file but not counted, so the file is then reported as incomplete at END
-unless those bytes are received again.
+written to the file but not counted, so the file is then reported as incomplete at END.
+Recovery is a new transfer of the whole file: bytes sent again in the same transfer are added
+to the checksum again, which gives a *BadChecksum* warning unless they are zero.
 
 * <a name="lastPacketWriteStatus">*lastPacketWriteStatus*</a>:
 The status of the last file write, used when deciding whether a

@@ -217,6 +217,7 @@ void FileUplinkTester ::packetsReversedAndRepeated() {
 
 void FileUplinkTester ::tooManyRanges() {
     const char* const destPath = "dest.bin";
+    // Zeros, because bytes sent again are added to the checksum again
     U8 zeros[PACKET_SIZE] = {};
     const CFDP::Checksum checksum;
     const U32 maxRanges = FileUplink::File::MAX_RANGES;
