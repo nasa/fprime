@@ -45,8 +45,11 @@ class BufferLoggerTester : public BufferLoggerGTestBase {
     //! No-one called initLog
     void LogNoInit();
 
-    //! initLog called a second time
+    //! initLog called a second time with no log file open
     void InitLogTwice();
+
+    //! initLog called a second time with a log file open
+    void InitLogTwiceFileOpen();
 
   private:
     // ----------------------------------------------------------------------

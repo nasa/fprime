@@ -44,8 +44,6 @@ void BufferLogger::File ::init(const char* const logFilePrefix,
                                const char* const logFileSuffix,
                                const FwSizeType maxFileSize,
                                const U8 sizeOfSize) {
-    // NOTE(mereweth) - only call this before opening the file
-    FW_ASSERT(this->m_mode == File::Mode::CLOSED);
     FW_ASSERT(!this->m_initialized);
     this->m_initialized = true;
 

@@ -72,7 +72,7 @@ class BufferLogger final : public BufferLoggerComponentBase {
         ~File();
 
       public:
-        //! Set File object parameters
+        //! Set File object parameters. May be called only once; a second call asserts.
         void init(const char* const prefix,  //!< The file name prefix
                   const char* const suffix,  //!< The file name suffix
                   const FwSizeType maxSize,  //!< The maximum file size
