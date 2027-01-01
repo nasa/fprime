@@ -28,6 +28,22 @@ def test_dp_send(fprime_test_api):
     assert Path(dp_file_path).is_file()
 
 
+def test_dp_async(fprime_test_api):
+    """Test that an asynchronous container request is answered to dpDemo and produces a DP"""
+
+    # The command completes only once dpDemo has received the container it requested
+    fprime_test_api.send_and_assert_command(
+        "Ref.dpDemo.Dp", ["ASYNC", 1, "PROC_TYPE_NONE"], max_delay=10
+    )
+    assert fprime_test_api.await_event("Ref.dpDemo.DpStarted", start=0, timeout=5)
+    assert fprime_test_api.await_event("Ref.dpDemo.DpComplete", start=0, timeout=10)
+    file_result = fprime_test_api.await_event(
+        "DataProducts.dpWriter.FileWritten", start=0, timeout=10
+    )
+    assert file_result
+    assert Path(file_result.get_display_text().split().pop()).is_file()
+
+
 def test_dp_decode(fprime_test_api):
     """Test that we can decode DPs on the ground via DataProductDecoder (`fprime-dp decode`)"""
 

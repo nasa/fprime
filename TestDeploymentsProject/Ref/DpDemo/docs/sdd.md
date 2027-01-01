@@ -8,11 +8,12 @@
 
 | ID | Requirement | Verification |
 |---|---|---|
-| REF-DPDEMO-001 | `Ref::DpDemo` shall provide a command to select a color and shall report the selected color in an event. | Inspection |
+| REF-DPDEMO-001 | `Ref::DpDemo` shall provide a command to select a color and shall report the selected color in an event. | Unit Test |
 | REF-DPDEMO-002 | `Ref::DpDemo` shall provide a command that, for an immediate request, gets a data product container and applies to it the commanded processing type and, when non-zero, the commanded priority. | Integration Test |
 | REF-DPDEMO-003 | `Ref::DpDemo` shall, on the first `run` call after a container is acquired, write its demonstration records to the container and send the container. | Integration Test |
-| REF-DPDEMO-004 | `Ref::DpDemo` shall fail the `Dp` command and emit an event when `productGetOut` or `productRequestOut` is not connected or a container buffer cannot be acquired. | Inspection |
-| REF-DPDEMO-005 | `Ref::DpDemo` shall provide a command that, for an asynchronous request, requests a data product container and, when it is received, applies to it the commanded processing type and, when non-zero, the commanded priority. | Inspection |
+| REF-DPDEMO-004 | `Ref::DpDemo` shall fail the `Dp` command and emit an event when `productGetOut` or `productRequestOut` is not connected or a container buffer cannot be acquired. | Unit Test |
+| REF-DPDEMO-005 | `Ref::DpDemo` shall provide a command that, for an asynchronous request, requests a data product container and, when it is received, applies to it the commanded processing type and, when non-zero, the commanded priority. | Unit Test |
+| REF-DPDEMO-006 | `Ref::DpDemo` shall respond `BUSY` to the `Dp` command, without requesting a container, while a container request is outstanding or a data product is in progress. | Unit Test |
 
 ### 2.1. External References
 
@@ -89,7 +90,7 @@ The Ports table states what each handler does.
 | Command | Kind | Description | Requirements |
 |---|---|---|---|
 | `SelectColor` | async | Select color | REF-DPDEMO-001 |
-| `Dp` | sync | Command for generating a DP | REF-DPDEMO-002, REF-DPDEMO-004, REF-DPDEMO-005 |
+| `Dp` | sync | Command for generating a DP | REF-DPDEMO-002, REF-DPDEMO-004, REF-DPDEMO-005, REF-DPDEMO-006 |
 
 ### 5.2. Parameters
 
@@ -142,10 +143,10 @@ sequenceDiagram
 | Documented | Observed |
 |---|---|
 | Event `DpRecordFull` reports a full container | The event is declared but never emitted |
-| `Dp` starts a data product | A `Dp` command while a product is in progress does not send that product first; its container can be replaced or abandoned unsent. A second `ASYNC` `Dp` before the first is answered takes over the command response, so the first command gets none |
+| `Dp` is refused while a product is requested or in progress | `Dp` (command thread), `run` (rate group thread) and the container response (component thread) read and write the product state without a lock, so the refusal is not guaranteed when they run at the same instant |
 
 ## 8. Tests
 
-This component has no unit tests. Integration tests are in [`test/int`](../test/int).
+Unit tests are in [`test/ut`](../test/ut). Integration tests are in [`test/int`](../test/int).
 
 Component Development Checklist: [checklist.md](checklist.md)

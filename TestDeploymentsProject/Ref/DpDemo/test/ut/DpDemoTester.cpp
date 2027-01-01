@@ -126,6 +126,50 @@ void DpDemoTester ::testAsyncMemoryFail() {
     this->runAndCheckNoProduct();
 }
 
+void DpDemoTester ::testBusyImmediate() {
+    const Fw::DpCfg::ProcType procType = this->sendDp(DpDemo_DpReqType::IMMEDIATE, 7);
+    this->checkDpResponse(Fw::CmdResponse::OK);
+
+    // A product is in progress: both request kinds are refused and request no buffer
+    this->sendDpAndCheckBusy(DpDemo_DpReqType::IMMEDIATE);
+    this->sendDpAndCheckBusy(DpDemo_DpReqType::ASYNC);
+
+    // The product in progress is sent as first commanded
+    this->runAndCheckProduct(7, procType);
+
+    // Once it is sent, a new request is accepted
+    (void)this->sendDp(DpDemo_DpReqType::IMMEDIATE, 0);
+    this->checkDpResponse(Fw::CmdResponse::OK);
+}
+
+void DpDemoTester ::testBusyAsync() {
+    const Fw::DpCfg::ProcType procType = this->sendDp(DpDemo_DpReqType::ASYNC, 7);
+    const U32 cmdSeq = this->m_cmdSeq;
+    ASSERT_PRODUCT_REQUEST_SIZE(1);
+    const FwDpIdType id = this->productRequestHistory->at(0).id;
+    const FwSizeType packetSize = this->productRequestHistory->at(0).size;
+
+    // The container request is outstanding: both request kinds are refused and request no buffer
+    this->sendDpAndCheckBusy(DpDemo_DpReqType::ASYNC);
+    this->sendDpAndCheckBusy(DpDemo_DpReqType::IMMEDIATE);
+
+    // The first command is still the one answered when its container arrives
+    this->clearHistory();
+    this->sendProductResponse(id, Fw::Buffer(this->m_dpStorage, static_cast<Fw::Buffer::SizeType>(packetSize)),
+                              Fw::Success::SUCCESS);
+    ASSERT_EQ(this->component.doDispatch(), Fw::QueuedComponentBase::MSG_DISPATCH_OK);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, DpDemo::OPCODE_DP, cmdSeq, Fw::CmdResponse::OK);
+    this->runAndCheckProduct(7, procType);
+
+    // A failed response also ends the outstanding request
+    (void)this->sendDp(DpDemo_DpReqType::ASYNC, 0);
+    this->sendProductResponse(id, Fw::Buffer(), Fw::Success::FAILURE);
+    ASSERT_EQ(this->component.doDispatch(), Fw::QueuedComponentBase::MSG_DISPATCH_OK);
+    (void)this->sendDp(DpDemo_DpReqType::ASYNC, 0);
+    ASSERT_PRODUCT_REQUEST_SIZE(1);
+}
+
 void DpDemoTester ::testNotConnected() {
     (void)this->sendDp(DpDemo_DpReqType::IMMEDIATE, 0);
     this->checkDpResponse(Fw::CmdResponse::EXECUTION_ERROR);
@@ -186,6 +230,14 @@ Fw::DpCfg::ProcType DpDemoTester ::sendDp(const DpDemo_DpReqType& reqType, U32 p
 void DpDemoTester ::checkDpResponse(Fw::CmdResponse response) {
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, DpDemo::OPCODE_DP, this->m_cmdSeq, response);
+}
+
+void DpDemoTester ::sendDpAndCheckBusy(const DpDemo_DpReqType& reqType) {
+    (void)this->sendDp(reqType, 9);
+    this->checkDpResponse(Fw::CmdResponse::BUSY);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_PRODUCT_GET_SIZE(0);
+    ASSERT_PRODUCT_REQUEST_SIZE(0);
 }
 
 void DpDemoTester ::runAndCheckNoProduct() {

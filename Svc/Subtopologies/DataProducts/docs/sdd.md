@@ -50,6 +50,7 @@ Every connected `bufferSendIn[N]` requires a connected `deallocBufferSendOut[N]`
 The `DataProducts` subtopology is not a stand-alone application. It requires connections from the including deployment topology:
 
 * **Client components**: Connect data-product-producing components to `productGetIn` / `productRequestIn` / `productSendIn` / `productResponseOut`.
+  `dpMgr` answers a request on the `productResponseOut` index equal to the `productRequestIn` index it arrived on, and allocates on the `bufferGetOut` index equal to the `productGetIn` or `productRequestIn` index. Give each asynchronous client its own index, used for both `productRequestIn` and `productResponseOut`. The subtopology connects only `dpMgr.bufferGetOut[0]`, so for every other index in use also connect `dpMgr.bufferGetOut[<index>] -> dpBufferManager.bufferGetCallee`.
 * **Rate groups**: Connect scheduler outputs to `dpMgrSchedIn`, `dpWriterSchedIn`, and `dpBufferManagerSchedIn` for telemetry output.
 * **File downlink**: Connect `dpCatFileOut` / `dpCatFileDone` to a file downlink component (e.g., via the `FileHandling` subtopology) so cataloged products can be downlinked.
 * **Optional processing**: `dpWriterProcOut` provides a hook for processing product buffers before they are written (e.g., compression via the [`DpCompression`](../../DpCompression/docs/sdd.md) subtopology).

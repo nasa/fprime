@@ -48,6 +48,24 @@ TEST(Nominal, DpAsync) {
     tester.test_dp_async();
 }
 
+TEST(OffNominal, DpBusyImmediate) {
+    REQUIREMENT("REF-SGN-009");
+    Ref::SignalGenTester tester;
+    tester.test_dp_busy_immediate();
+}
+
+TEST(OffNominal, DpBusyAsync) {
+    REQUIREMENT("REF-SGN-009");
+    Ref::SignalGenTester tester;
+    tester.test_dp_busy_async();
+}
+
+TEST(OffNominal, DpRecordFull) {
+    REQUIREMENT("REF-SGN-002");
+    Ref::SignalGenTester tester;
+    tester.test_dp_record_full();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

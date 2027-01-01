@@ -39,6 +39,7 @@ SignalGen ::SignalGen(const char* name)
       running(false),
       skipOne(false),
       m_dpInProgress(false),
+      m_dpRequested(false),
       m_numDps(0),
       m_currDp(0),
       m_dpBytes(0),
@@ -141,15 +142,17 @@ void SignalGen::schedIn_handler(FwIndexType portNum, /*!< The port number*/
     // if a Data product is being generated, store a record
     if (this->m_dpInProgress) {
         Fw::SerializeStatus stat = this->m_dpContainer.serializeRecord_DataRecord(sigInfo);
-        this->m_currDp++;
-        this->m_dpBytes += SignalInfo::SERIALIZED_SIZE;
         // check for full data product
         if (Fw::SerializeStatus::FW_SERIALIZE_NO_ROOM_LEFT == stat) {
             this->log_WARNING_LO_DpRecordFull(this->m_currDp, this->m_dpBytes);
             this->cleanupAndSendDp();
-        } else if (this->m_currDp == this->m_numDps) {  // if we reached the target number of DPs
-            this->log_ACTIVITY_LO_DpComplete(this->m_numDps, this->m_dpBytes);
-            this->cleanupAndSendDp();
+        } else {
+            this->m_currDp++;
+            this->m_dpBytes += SignalInfo::SERIALIZED_SIZE;
+            if (this->m_currDp == this->m_numDps) {  // if we reached the target number of DPs
+                this->log_ACTIVITY_LO_DpComplete(this->m_numDps, this->m_dpBytes);
+                this->cleanupAndSendDp();
+            }
         }
 
         this->tlmWrite_DpBytes(this->m_dpBytes);
@@ -226,6 +229,12 @@ void SignalGen::Dp_cmdHandler(FwOpcodeType opCode,
         return;
     }
 
+    // one data product at a time: a new container would replace the one being requested or filled
+    if (this->m_dpInProgress || this->m_dpRequested) {
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::BUSY);
+        return;
+    }
+
     // get DP buffer. Use sync or async request depending on
     // requested type
     FwSizeType dpSize = records * SIZE_OF_DataRecord_RECORD;
@@ -248,6 +257,7 @@ void SignalGen::Dp_cmdHandler(FwOpcodeType opCode,
             this->m_dpContainer.setPriority(this->m_dpPriority);
         }
     } else if (Ref::SignalGen_DpReqType::ASYNC == reqType) {
+        this->m_dpRequested = true;
         this->dpRequest_DataContainer(dpSize);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
     } else {
@@ -269,6 +279,7 @@ void SignalGen::cleanupAndSendDp() {
 // ----------------------------------------------------------------------
 
 void SignalGen ::dpRecv_DataContainer_handler(DpContainer& container, Fw::Success::T status) {
+    this->m_dpRequested = false;
     // Make sure we got the buffer we wanted or quit
     if (Fw::Success::SUCCESS == status) {
         this->m_dpContainer = container;

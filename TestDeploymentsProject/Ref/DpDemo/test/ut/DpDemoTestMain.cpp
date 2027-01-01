@@ -63,6 +63,18 @@ TEST(OffNominal, AsyncMemoryFail) {
     tester.testAsyncMemoryFail();
 }
 
+TEST(OffNominal, BusyImmediate) {
+    COMMENT("A request while a product is in progress is refused and the product is kept");
+    Ref::DpDemoTester tester;
+    tester.testBusyImmediate();
+}
+
+TEST(OffNominal, BusyAsync) {
+    COMMENT("A request while a container request is outstanding is refused");
+    Ref::DpDemoTester tester;
+    tester.testBusyAsync();
+}
+
 TEST(OffNominal, NotConnected) {
     COMMENT("A request with unconnected data product ports is refused");
     Ref::DpDemoTester tester(false);
