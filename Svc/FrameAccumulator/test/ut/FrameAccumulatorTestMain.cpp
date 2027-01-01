@@ -72,6 +72,21 @@ TEST(FrameAccumulator, testUndersizedAllocationIsReturnedUnused) {
     tester.testUndersizedAllocationIsReturnedUnused();
 }
 
+TEST(FrameAccumulator, testZeroSizeAllocationIsReturnedUnused) {
+    Svc::FrameAccumulatorTester tester;
+    tester.testZeroSizeAllocationIsReturnedUnused();
+}
+
+TEST(FrameAccumulator, testDropValidFrameWhenAllocationIsUndersizedAndRingIsFull) {
+    Svc::FrameAccumulatorTester tester;
+    tester.testDropValidFrameWhenAllocationIsUndersizedAndRingIsFull();
+}
+
+TEST(FrameAccumulator, testFrameEmittedOnRetryAfterUndersizedAllocation) {
+    Svc::FrameAccumulatorTester tester;
+    tester.testFrameEmittedOnRetryAfterUndersizedAllocation();
+}
+
 TEST(FrameAccumulator, testDetectionErrorHandling) {
     Svc::FrameAccumulatorTester tester;
     tester.testDetectionErrorHandling();

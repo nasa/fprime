@@ -72,6 +72,15 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     //! Test that a valid but undersized allocation is returned unused and the frame is retained
     void testUndersizedAllocationIsReturnedUnused();
 
+    //! Test that a non-null zero-size allocation is returned unused and the frame is retained
+    void testZeroSizeAllocationIsReturnedUnused();
+
+    //! Test dropping a detected frame when the allocation is undersized and the ring is full
+    void testDropValidFrameWhenAllocationIsUndersizedAndRingIsFull();
+
+    //! Test that a frame retained after an undersized allocation is emitted on the next attempt
+    void testFrameEmittedOnRetryAfterUndersizedAllocation();
+
     //! Test handling of errors from the FrameDetector (too large size_out)
     void testDetectionErrorHandling();
 
@@ -132,8 +141,8 @@ class FrameAccumulatorTester : public FrameAccumulatorGTestBase {
     Svc::FrameAccumulator component;
 
     bool m_failBufferAllocate;
-    bool m_undersizeBufferAllocate;  // return a valid buffer one byte smaller than requested
-    Fw::Buffer m_buffer;             // buffer to be returned by mocked bufferAllocate call
+    FwSizeType m_bufferAllocateShortfall;  // bytes removed from the next mocked allocation (0: none)
+    Fw::Buffer m_buffer;                   // buffer to be returned by mocked bufferAllocate call
     U8 m_buffer_slot[2048];
 };
 

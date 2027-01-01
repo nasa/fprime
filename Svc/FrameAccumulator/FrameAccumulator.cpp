@@ -149,8 +149,8 @@ void FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
                           static_cast<FwAssertArgType>(remaining), static_cast<FwAssertArgType>(size_out));
                 this->dataOut_out(0, buffer, context);
             } else {
-                // A valid buffer that is too small for the frame is returned unused
-                if (buffer.isValid()) {
+                // An allocated buffer that is too small for the frame is returned unused
+                if (buffer.getData() != nullptr) {
                     this->bufferDeallocate_out(0, buffer);
                 }
                 // No buffer is available

@@ -18,7 +18,7 @@ FrameAccumulatorTester ::FrameAccumulatorTester()
     : FrameAccumulatorGTestBase("FrameAccumulatorTester", FrameAccumulatorTester::MAX_HISTORY_SIZE),
       component("FrameAccumulator"),
       m_failBufferAllocate(false),
-      m_undersizeBufferAllocate(false) {
+      m_bufferAllocateShortfall(0) {
     component.configure(this->mockDetector, 1, this->mallocator, 2048);
     this->initComponents();
     this->connectPorts();
@@ -194,7 +194,7 @@ void FrameAccumulatorTester ::testUndersizedAllocationIsReturnedUnused() {
     // Canary in the byte just past the undersized allocation
     this->m_buffer_slot[sizeof(data) - 1] = canary;
 
-    this->m_undersizeBufferAllocate = true;
+    this->m_bufferAllocateShortfall = 1;
     this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer.getSize());
     this->invoke_to_dataIn(0, buffer, context);
 
@@ -212,6 +212,80 @@ void FrameAccumulatorTester ::testUndersizedAllocationIsReturnedUnused() {
     ASSERT_EQ(this->component.m_inRing.get_allocated_size(), sizeof(data));  // frame retained for a retry
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_NoBufferAvailable_SIZE(1);
+}
+
+void FrameAccumulatorTester ::testZeroSizeAllocationIsReturnedUnused() {
+    const U8 canary = 0xA5;
+    U8 data[8] = {};
+    Fw::Buffer buffer(data, sizeof(data));
+    ComCfg::FrameContext context;
+    this->m_buffer_slot[0] = canary;
+
+    this->m_bufferAllocateShortfall = sizeof(data);
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer.getSize());
+    this->invoke_to_dataIn(0, buffer, context);
+
+    ASSERT_from_dataReturnOut_SIZE(1);     // input buffer ownership was returned
+    ASSERT_from_dataOut_SIZE(0);           // no frame was sent because the allocation was empty
+    ASSERT_from_bufferDeallocate_SIZE(1);  // non-null buffer was returned to the provider
+    ASSERT_EQ(this->fromPortHistory_bufferDeallocate->at(0).fwBuffer.getData(), this->m_buffer_slot);
+    ASSERT_EQ(this->fromPortHistory_bufferDeallocate->at(0).fwBuffer.getSize(), 0);
+    ASSERT_EQ(this->m_buffer_slot[0], canary);                               // nothing written
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), sizeof(data));  // frame retained for a retry
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_NoBufferAvailable_SIZE(1);
+}
+
+void FrameAccumulatorTester ::testDropValidFrameWhenAllocationIsUndersizedAndRingIsFull() {
+    U8 data[2048] = {};
+    Fw::Buffer buffer(data, sizeof(data));
+    ComCfg::FrameContext context;
+    const FwSizeType ringCapacity = this->component.m_inRing.get_capacity();
+    ASSERT_EQ(ringCapacity, sizeof(data));
+
+    this->m_bufferAllocateShortfall = 1;
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer.getSize());
+    this->invoke_to_dataIn(0, buffer, context);
+
+    ASSERT_from_dataReturnOut_SIZE(1);     // input buffer ownership was returned
+    ASSERT_from_dataOut_SIZE(0);           // no frame was sent because the allocation was too small
+    ASSERT_from_bufferDeallocate_SIZE(1);  // undersized buffer was returned to the provider
+    ASSERT_EQ(this->fromPortHistory_bufferDeallocate->at(0).fwBuffer.getData(), this->m_buffer_slot);
+    ASSERT_EQ(this->fromPortHistory_bufferDeallocate->at(0).fwBuffer.getSize(), sizeof(data) - 1);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);  // frame dropped: no room to retry
+    ASSERT_EQ(this->component.m_inRing.get_free_size(), ringCapacity);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_NoBufferAvailable_SIZE(1);
+    ASSERT_EVENTS_FrameDetectionValidFrameDropped_SIZE(1);
+}
+
+void FrameAccumulatorTester ::testFrameEmittedOnRetryAfterUndersizedAllocation() {
+    const U8 fill = 0x5A;
+    U8 data[8];
+    ::memset(data, fill, sizeof(data));
+    Fw::Buffer buffer(data, sizeof(data));
+    ComCfg::FrameContext context;
+
+    // First attempt: undersized allocation, frame retained
+    this->m_bufferAllocateShortfall = 1;
+    this->mockDetector.set_next_result(FrameDetector::Status::FRAME_DETECTED, buffer.getSize());
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_from_dataOut_SIZE(0);
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), sizeof(data));
+
+    // Second attempt: allocations succeed, the retained frame and the new one are both emitted
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_from_dataReturnOut_SIZE(2);
+    ASSERT_from_dataOut_SIZE(2);
+    ASSERT_from_bufferDeallocate_SIZE(1);  // only the undersized buffer was returned
+    ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_NoBufferAvailable_SIZE(1);
+    const Fw::Buffer& frame = this->fromPortHistory_dataOut->at(0).data;
+    ASSERT_EQ(frame.getSize(), sizeof(data));
+    for (FwSizeType i = 0; i < sizeof(data); i++) {
+        ASSERT_EQ(frame.getData()[i], fill);
+    }
 }
 
 void FrameAccumulatorTester ::testDetectionErrorHandling() {
@@ -352,10 +426,9 @@ Fw::Buffer FrameAccumulatorTester ::from_bufferAllocate_handler(FwIndexType port
         this->m_failBufferAllocate = false;
         return Fw::Buffer();
     }
-    if (this->m_undersizeBufferAllocate) {
-        this->m_undersizeBufferAllocate = false;
-        size -= 1;
-    }
+    FW_ASSERT(this->m_bufferAllocateShortfall <= size);
+    size -= this->m_bufferAllocateShortfall;
+    this->m_bufferAllocateShortfall = 0;
     this->m_buffer.set(this->m_buffer_slot, size);
     ::memset(this->m_buffer.getData(), 0, size);
     return this->m_buffer;

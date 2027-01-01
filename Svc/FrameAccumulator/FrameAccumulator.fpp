@@ -7,7 +7,8 @@ module Svc {
         # ----------------------------------------------------------------------
         import Svc.FrameAccumulator
 
-        @ Port for deallocating buffers holding extracted frames
+        @ Port for deallocating buffers holding extracted frames, and allocated
+        @ buffers that are too small to hold a frame
         output port bufferDeallocate: Fw.BufferSend
 
         @ Port for allocating buffer to hold extracted frame

@@ -45,7 +45,7 @@ classDiagram
 | `dataIn` | `guarded input` | `Svc.ComDataWithContext` | Receives a stream of byte buffers from a [Communication Adapter](../../Interfaces/docs/sdd.md) | SVC-FRAME-ACCUMULATOR-001, SVC-FRAME-ACCUMULATOR-003, SVC-FRAME-ACCUMULATOR-004 |
 | `dataOut` | `output` | `Svc.ComDataWithContext` | Port for sending an extracted frame out | SVC-FRAME-ACCUMULATOR-002 |
 | `bufferAllocate` | `output` | `Fw.BufferGet` | Port for allocating buffer to hold extracted frame | SVC-FRAME-ACCUMULATOR-002 |
-| `bufferDeallocate` | `output` | `Fw.BufferSend` | Port for deallocating frame buffers returned on dataReturnIn. | - |
+| `bufferDeallocate` | `output` | `Fw.BufferSend` | Port for deallocating frame buffers returned on dataReturnIn, and buffers from `bufferAllocate` that are too small to hold the frame. | - |
 | `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Port for returning ownership of buffers received on dataIn | - |
 | `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Receiving back ownership of buffers sent on dataOut | - |
 | `timeCaller` | `time get` | `Fw.Time` | Time-tag events | - |
@@ -144,7 +144,7 @@ The `Svc::FrameAccumulator` component is used in the uplink stack of many refere
 
 | Documented | Observed |
 |---|---|
-| `FRAME_DETECTED`: a buffer is allocated, the frame copied out and emitted | When the allocation fails (the returned buffer is invalid or smaller than the frame), `NoBufferAvailable` is emitted and the frame stays in the circular buffer; it is dropped (`FrameDetectionValidFrameDropped`) only when the circular buffer is full. A valid buffer that is too small is returned through `bufferDeallocate` without being written |
+| `FRAME_DETECTED`: a buffer is allocated, the frame copied out and emitted | When the allocation fails (the returned buffer is invalid or smaller than the frame), `NoBufferAvailable` is emitted and the frame stays in the circular buffer; it is dropped (`FrameDetectionValidFrameDropped`) only when the circular buffer is full. An allocated (non-null) buffer that is too small is returned through `bufferDeallocate` without being written |
 
 ## 7. Tests
 
