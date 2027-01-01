@@ -35,7 +35,7 @@ if (ZLIB_FOUND)
             "${CMAKE_CURRENT_LIST_DIR}/DpZLibCompressor.fpp"
         SOURCES
             "${CMAKE_CURRENT_LIST_DIR}/DpZLibCompressor.cpp"
-       DEPENDS
+        LINKS
             ${ZLIB_LIBRARIES}
     )
 
@@ -53,6 +53,7 @@ if (ZLIB_FOUND)
             "${CMAKE_CURRENT_LIST_DIR}/test/ut/DpZLibCompressorTester.cpp"
         DEPENDS
             STest # For rules-based testing
+        LINKS
             ${ZLIB_LIBRARIES}
         UT_AUTO_HELPERS
     )
