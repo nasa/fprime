@@ -1465,12 +1465,22 @@ void CfdpManagerTester::runClass2TxCancelAfterEofCase(const char* srcFile, bool 
 
     TransactionSetup setup;
     this->runClass2TxToEof(srcFile, ackEof, setup);
+    const U32 ackTimer = this->component.getAckTimerParam(channelId);
+    if (!ackEof) {
+        // The unacknowledged EOF (No error) is retransmitted once before the cancel
+        for (U32 cycle = 0; cycle < ackTimer + 1; cycle++) {
+            this->invoke_to_run1Hz(0, 0);
+            this->component.doDispatch();
+        }
+        ASSERT_EQ(1U, setup.txn->m_state_data.send.s2.acknak_count);
+    }
     const FwSizeType pdusBefore = this->fromPortHistory_dataOut->size();
 
     this->clearEvents();
     this->sendCmd_CancelTransaction(0, 0, channelId, setup.expectedSeqNum, localEid);
     this->component.doDispatch();
     ASSERT_EVENTS_TransactionCanceled_SIZE(1);
+    EXPECT_EQ(0U, setup.txn->m_state_data.send.s2.acknak_count) << "The EOF (cancel) has its own ACK limit";
 
     // The cancel issues an EOF (cancel) in the next cycle
     this->invoke_to_run1Hz(0, 0);
@@ -1487,9 +1497,10 @@ void CfdpManagerTester::runClass2TxCancelAfterEofCase(const char* srcFile, bool 
     segments[1].offsetEnd = 3 * dataPerPdu;
     this->sendNakPdu(channelId, localEid, TEST_GROUND_EID, setup.expectedSeqNum, 0, 3 * dataPerPdu, 2, segments);
     this->component.doDispatch();
+    EXPECT_FALSE(setup.txn->m_flags.tx.md_need_send) << "The ignored NAK requests no metadata";
+    EXPECT_EQ(nullptr, setup.txn->m_chunks->chunks.getFirstChunk()) << "The ignored NAK requests no file data";
 
     // The EOF (cancel) is retransmitted until it is acknowledged
-    const U32 ackTimer = this->component.getAckTimerParam(channelId);
     for (U32 cycle = 0; cycle < ackTimer + 1; cycle++) {
         this->invoke_to_run1Hz(0, 0);
         this->component.doDispatch();
@@ -1642,6 +1653,7 @@ void CfdpManagerTester::testClass2TxInactivityAfterFault() {
     this->component.doDispatch();
     EXPECT_EQ(nullptr, findTransaction(channelId, setup.expectedSeqNum));
     EXPECT_EQ(1U, this->fromPortHistory_dataOut->size() - pdusBefore) << "Only the first EOF is sent";
+    ASSERT_EVENTS_TxInactivityTimeout_SIZE(1);
     ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
     ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_2, setup.expectedSeqNum, localEid, srcFile,
                                        TEST_GROUND_EID, "/dest/c2_after_eof.dat",

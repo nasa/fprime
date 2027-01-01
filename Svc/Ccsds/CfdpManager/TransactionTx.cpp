@@ -197,14 +197,17 @@ void Transaction::sTick(I32* cont /* unused */) {
                 // HOLD state is the normal path to recycle transaction objects, not an error
                 // Canceled transactions timing out while waiting for EOF-ACK is also normal
                 // inactivity is abnormal in any other state
-                if (this->m_state != TxnState::TXN_STATE_HOLD && this->m_state == TxnState::TXN_STATE_S2 &&
-                    !this->m_flags.com.canceled) {
+                if (this->m_state == TxnState::TXN_STATE_S2 && !this->m_flags.com.canceled) {
                     const bool faulted = TxnStatusIsError(this->m_history->txn_stat);
-                    this->m_cfdpManager->log_WARNING_LO_TxInactivityTimeout(this->getClass(), this->m_history->src_eid,
-                                                                            this->m_history->seq_num);
-                    this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
 
-                    this->m_cfdpManager->incrementFaultInactivityTimer(this->m_chan_num);
+                    // a send that already declared the inactivity fault is reported and counted once
+                    if (this->m_history->txn_stat != TxnStatus::TXN_STATUS_INACTIVITY_DETECTED) {
+                        this->m_cfdpManager->log_WARNING_LO_TxInactivityTimeout(
+                            this->getClass(), this->m_history->src_eid, this->m_history->seq_num);
+                        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
+
+                        this->m_cfdpManager->incrementFaultInactivityTimer(this->m_chan_num);
+                    }
 
                     // The first fault of a send that is waiting on the peer cancels it: the EOF carrying
                     // the fault goes out under the ACK timer, which ends the transaction. A send that
