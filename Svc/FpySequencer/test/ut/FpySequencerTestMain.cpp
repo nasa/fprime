@@ -88,6 +88,27 @@ TEST_F(FpySequencerTester, waitAbs_invalidUSeconds) {
     ASSERT_EQ(err, DirectiveError::INVALID_ARG);
 }
 
+TEST_F(FpySequencerTester, waitAbs_invalidTimeBase) {
+    REQUIREMENT("FPY-SEQ-008");
+    REQUIREMENT("FPY-SEQ-021");
+    FpySequencer_WaitAbsDirective directive{};
+    const Fw::Time wakeupTimeBefore = tester_get_m_runtime_ptr()->wakeupTime;
+
+    const FwTimeBaseStoreType invalidBases[] = {4, 16, 65534};
+    for (const FwTimeBaseStoreType base : invalidBases) {
+        tester_push<FwTimeBaseStoreType>(base);
+        tester_push<U8>(0);
+        tester_push<U32>(5);
+        tester_push<U32>(123);
+        DirectiveError err = DirectiveError::NO_ERROR;
+        Signal result = tester_waitAbs_directiveHandler(directive, err);
+        ASSERT_EQ(result, Signal::stmtResponse_failure);
+        ASSERT_EQ(err, DirectiveError::INVALID_ARG);
+        ASSERT_EQ(tester_get_m_runtime_ptr()->stack.size, 0);
+        ASSERT_EQ(tester_get_m_runtime_ptr()->wakeupTime, wakeupTimeBefore);
+    }
+}
+
 TEST_F(FpySequencerTester, goto) {
     REQUIREMENT("FPY-SEQ-001");
     REQUIREMENT("FPY-SEQ-017");
@@ -2281,9 +2302,7 @@ TEST_F(FpySequencerTester, pushRand) {
     Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 7, 123, 456);
     setTestTime(testTime);
     std::mt19937 expectedRng;
-    std::seed_seq seedSeq{static_cast<U32>(testTime.getTimeBase()), static_cast<U32>(testTime.getContext()),
-                          testTime.getSeconds(), testTime.getUSeconds()};
-    expectedRng.seed(seedSeq);
+    expectedRng.seed(testTime.getSeconds() ^ testTime.getUSeconds());
 
     tester_get_m_runtime_ptr()->stack.size = 0;
     Signal result = tester_pushRand_directiveHandler(directive, err);
