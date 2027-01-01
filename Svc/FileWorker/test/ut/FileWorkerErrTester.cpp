@@ -232,6 +232,21 @@ void FileWorkerTester ::testWriteHashErr() {
     ASSERT_EVENTS_OpenFileError_SIZE(1);
     fTest.setOpen(Os::FileInterface::OP_OK);
 
+    // The checksum file opens, and the write to it fails
+    this->clearHistory();
+    fTest.setWrite(Os::FileInterface::NO_SPACE);
+    ASSERT_FALSE(this->component.writeBufferHashToFile(buf, fnameChar, offsetBytes, false));
+    ASSERT_EVENTS_OpenFileError_SIZE(0);
+    ASSERT_EVENTS_WriteValidationError_SIZE(1);
+    fTest.setWrite(Os::FileInterface::OP_OK);
+
+    // An append whose checksum file cannot be read back
+    this->clearHistory();
+    fTest.setOpen(Os::FileInterface::INVALID_MODE);
+    ASSERT_FALSE(this->component.writeBufferHashToFile(buf, fnameChar, offsetBytes, true));
+    ASSERT_EVENTS_WriteValidationOpenError_SIZE(1);
+    fTest.setOpen(Os::FileInterface::OP_OK);
+
     // Construct hash filename
     const char* ext = Utils::Hash::getFileExtensionString();
     FW_ASSERT(ext != nullptr);

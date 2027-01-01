@@ -214,6 +214,17 @@ void FileWorkerTester::testClockChangesBase() {
 }
 
 void FileWorkerTester::testElapsedBeyond32Bits() {
+    // On each side of 2^32 microseconds, and at it
+    const U32 seconds = 4294;
+    const U32 useconds = 967296;
+    Fw::Time start(TimeBase::TB_WORKSTATION_TIME, 0, 0);
+    ASSERT_EQ(0xFFFFFFFFULL,
+              FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, seconds, useconds - 1)));
+    ASSERT_EQ(0x100000000ULL, FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, seconds, useconds)));
+    ASSERT_EQ(0x100000001ULL,
+              FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, seconds, useconds + 1)));
+    ASSERT_EQ(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 0, 0), start);
+
     // Ten chunks: ten seconds are allowed, and each reading is later by more than 2^32 microseconds
     const U32 size = 10 * CHUNK_SIZE;
     const U64 timeoutUs = 10U * 1000000U;
