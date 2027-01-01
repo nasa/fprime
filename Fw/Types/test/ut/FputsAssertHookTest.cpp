@@ -53,6 +53,16 @@ TEST(FputsAssertHook, PrintReadsAtMostAssertTextSize) {
     EXPECT_EQ(::testing::internal::GetCapturedStderr(), std::string(FW_ASSERT_TEXT_SIZE, 'a') + "\n");
 }
 
+TEST(FputsAssertHook, DefaultHookPrintStaysInsideUnterminatedBuffer) {
+    // No terminator at all: the address sanitizer of the unit test build reports any read past the buffer
+    CHAR message[FW_ASSERT_TEXT_SIZE];
+    (void)memset(message, 'b', sizeof(message));
+    Fw::AssertHook hook;
+    ::testing::internal::CaptureStderr();
+    hook.printAssert(message);
+    EXPECT_EQ(::testing::internal::GetCapturedStderr(), std::string(FW_ASSERT_TEXT_SIZE, 'b') + "\n");
+}
+
 TEST(FputsAssertHook, PrintToleratesNullMessage) {
     ::testing::internal::CaptureStderr();
     Fw::printAssertMessage(nullptr);
