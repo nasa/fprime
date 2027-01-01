@@ -39,7 +39,12 @@ FileDownlink ::FileDownlink(const char* const name)
       m_curEntry(),
       m_cntxId(0) {}
 
-void FileDownlink ::configure(U32 cooldownMs, U32 cycleTimeMs, U32 fileQueueDepth) {
+void FileDownlink ::configure(U32 cooldownMs, U32 cycleTimeMs, U32 fileQueueDepth, U32 packetSize) {
+    // A packet must hold at least one byte of file data and fit in the memory store
+    FW_ASSERT(packetSize > Fw::FilePacket::DataPacket::HEADERSIZE + sizeof(FwPacketDescriptorType),
+              static_cast<FwAssertArgType>(packetSize));
+    FW_ASSERT(packetSize <= FILEDOWNLINK_INTERNAL_BUFFER_SIZE, static_cast<FwAssertArgType>(packetSize));
+    this->m_packetSize = packetSize;
     this->m_cooldownMs = cooldownMs;
     this->m_cycleTimeMs = cycleTimeMs;
     this->m_configured = true;
@@ -328,6 +333,18 @@ void FileDownlink ::sendFile(const Fw::FileNameString& sourceFilename,
         length = fileSize - startOffset;
     }
 
+    // The start packet carries both file names and must fit in one downlink packet
+    Fw::FilePacket::StartPacket startPacket;
+    startPacket.initialize(fileSize, this->m_file.getSourceName().toChar(), this->m_file.getDestName().toChar());
+    if (startPacket.bufferSize() + sizeof(FwPacketDescriptorType) > this->m_packetSize) {
+        this->m_file.getOsFile().close();
+        this->m_mode.set(Mode::IDLE);
+        this->log_WARNING_HI_FilenameDestinationOverflow();
+        sendResponse(FILEDOWNLINK_COMMAND_FAILURES_DISABLED ? SendFileStatus::STATUS_OK
+                                                            : SendFileStatus::STATUS_INVALID);
+        return;
+    }
+
     // Send file and switch to WAIT mode
     this->getBuffer(this->m_buffer, FILE_PACKET);
     this->sendStartPacket();
@@ -350,7 +367,7 @@ void FileDownlink ::sendFile(const Fw::FileNameString& sourceFilename,
 
 Os::File::Status FileDownlink ::sendDataPacket(U32& byteOffset) {
     const U32 maxDataSize =
-        FILEDOWNLINK_INTERNAL_BUFFER_SIZE - Fw::FilePacket::DataPacket::HEADERSIZE - sizeof(FwPacketDescriptorType);
+        this->m_packetSize - Fw::FilePacket::DataPacket::HEADERSIZE - static_cast<U32>(sizeof(FwPacketDescriptorType));
     // The caller is required to maintain byteOffset < m_endOffset.
     if (byteOffset >= this->m_endOffset) {
         return Os::File::INVALID_ARGUMENT;
@@ -361,7 +378,9 @@ Os::File::Status FileDownlink ::sendDataPacket(U32& byteOffset) {
     // therefore always <= maxDataSize, i.e. never larger than the buffer below.
     const U32 remaining = this->m_endOffset - byteOffset;
     const U32 dataSize = (remaining < maxDataSize) ? remaining : maxDataSize;
-    U8 buffer[maxDataSize];
+    U8 buffer[FILEDOWNLINK_INTERNAL_BUFFER_SIZE - Fw::FilePacket::DataPacket::HEADERSIZE -
+              sizeof(FwPacketDescriptorType)];
+    FW_ASSERT(dataSize <= sizeof(buffer), static_cast<FwAssertArgType>(dataSize));
     // This will be last data packet sent
     if (dataSize + byteOffset == this->m_endOffset) {
         this->m_lastCompletedType = Fw::FilePacket::T_DATA;
@@ -454,7 +473,7 @@ void FileDownlink ::sendFilePacket(const Fw::FilePacket& filePacket) {
     this->m_buffer.setSize(bufferSize);
     this->bufferSendOut_out(0, this->m_buffer);
     // restore buffer size to max
-    this->m_buffer.setSize(FILEDOWNLINK_INTERNAL_BUFFER_SIZE);
+    this->m_buffer.setSize(this->m_packetSize);
     this->m_packetsSent.packetSent();
 }
 
@@ -514,7 +533,7 @@ void FileDownlink ::getBuffer(Fw::Buffer& buffer, PacketType type) {
     FW_ASSERT(type < COUNT_PACKET_TYPE && type >= 0, static_cast<FwAssertArgType>(type));
     // Wrap the buffer around our indexed memory.
     // Set a known ID (context) to look for later
-    buffer.set(this->m_memoryStore[type], FILEDOWNLINK_INTERNAL_BUFFER_SIZE, m_lastBufferId);
+    buffer.set(this->m_memoryStore[type], this->m_packetSize, m_lastBufferId);
     m_lastBufferId++;
 }
 }  // end namespace Svc

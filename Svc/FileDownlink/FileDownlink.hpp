@@ -232,9 +232,10 @@ class FileDownlink final : public FileDownlinkComponentBase {
 
     //! Configure FileDownlink component
     //!
-    void configure(U32 cooldownMs,     //!< Cooldown (in ms) between finishing a downlink and starting the next file.
-                   U32 cycleTimeMs,    //!< Period (in ms) at which Run is invoked
-                   U32 fileQueueDepth  //!< Max number of items in file downlink queue
+    void configure(U32 cooldownMs,      //!< Cooldown (in ms) between finishing a downlink and starting the next file.
+                   U32 cycleTimeMs,     //!< Period (in ms) at which Run is invoked
+                   U32 fileQueueDepth,  //!< Max number of items in file downlink queue
+                   U32 packetSize = FILEDOWNLINK_INTERNAL_BUFFER_SIZE  //!< Max size (in bytes) of a downlink packet
     );
 
     //! Restrict SendFile / SendPartial reads to paths under the configured directory.
@@ -362,6 +363,9 @@ class FileDownlink final : public FileDownlinkComponentBase {
 
     //! Buffer's memory backing
     U8 m_memoryStore[COUNT_PACKET_TYPE][FILEDOWNLINK_INTERNAL_BUFFER_SIZE] = {};
+
+    //! Maximum size in bytes of a downlink packet
+    U32 m_packetSize = FILEDOWNLINK_INTERNAL_BUFFER_SIZE;
 
     //! The mode
     Mode m_mode;

@@ -15,8 +15,9 @@ namespace Svc {
 // return success. This is recommended to avoid a non-serious FileDownlink error aborting a
 // sequence early. These errors will still be logged as events.
 static const bool FILEDOWNLINK_COMMAND_FAILURES_DISABLED = true;
-// Size of the internal file downlink buffer. This must now be static as
-// file down maintains its own internal buffer.
+// Size of the internal file downlink buffer. This must be static as file downlink maintains its
+// own internal buffer. It is the default and the upper bound of the per-instance downlink packet
+// size set through configure().
 static const U32 FILEDOWNLINK_INTERNAL_BUFFER_SIZE = FW_FILE_BUFFER_MAX_SIZE;
 
 }  // namespace Svc

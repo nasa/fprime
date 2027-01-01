@@ -65,6 +65,20 @@ TEST(FileDownlink, ZeroSizeFile) {
     tester.zeroSizeFile();
 }
 
+TEST(FileDownlink, ConfiguredPacketSize) {
+    REQUIREMENT("FD-002");
+    const U32 packetSize = 64;
+    Svc::FileDownlinkTester tester(packetSize);
+    tester.downlinkConfiguredPacketSize(packetSize);
+}
+
+TEST(FileDownlink, StartPacketTooLarge) {
+    // Holds the start packet of short file names only
+    const U32 packetSize = 32;
+    Svc::FileDownlinkTester tester(packetSize);
+    tester.startPacketTooLarge();
+}
+
 TEST(FileDownlinkRules, Random) {
     COMMENT("Random dispatch of the Downlink rules against a shadow model");
     REQUIREMENT("FD-001");

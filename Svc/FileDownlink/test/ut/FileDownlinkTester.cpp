@@ -30,9 +30,9 @@ namespace Svc {
 // Construction and destruction
 // ----------------------------------------------------------------------
 
-FileDownlinkTester ::FileDownlinkTester()
+FileDownlinkTester ::FileDownlinkTester(U32 packetSize)
     : FileDownlinkGTestBase("Tester", MAX_HISTORY_SIZE), component("FileDownlink"), buffers_index(0) {
-    this->component.configure(COOLDOWN_MS, CYCLE_MS, 10);
+    this->component.configure(COOLDOWN_MS, CYCLE_MS, 10, packetSize);
     this->connectPorts();
     this->initComponents();
     char cwd[Os::FilePathUtils::MAX_PATH_LENGTH] = {};
@@ -158,6 +158,66 @@ void FileDownlinkTester ::zeroSizeFile() {
     ASSERT_EVENTS_DownlinkZeroSizeFile_SIZE(1);
     ASSERT_EVENTS_DownlinkZeroSizeFile(0, sourceFileName);
     ASSERT_from_bufferSendOut_SIZE(0);
+
+    this->removeFile(sourceFileName);
+}
+
+void FileDownlinkTester ::downlinkConfiguredPacketSize(U32 packetSize) {
+    const char* const sourceFileName = "source.bin";
+    const char* const destFileName = "dest.bin";
+    const U32 maxDataSize = packetSize - Fw::FilePacket::DataPacket::HEADERSIZE - sizeof(FwPacketDescriptorType);
+    // One full data packet and one partial
+    const U32 dataSize = maxDataSize + 1;
+    U8 data[FILE_BUFFER_CAPACITY];
+    ASSERT_LE(dataSize, sizeof(data));
+    for (U32 i = 0; i < dataSize; i++) {
+        data[i] = static_cast<U8>(i);
+    }
+    FileBuffer fileBufferOut(data, dataSize);
+    fileBufferOut.write(sourceFileName);
+
+    this->sendFile(sourceFileName, destFileName, Fw::CmdResponse::OK);
+
+    // Start, two data and end packets
+    const U32 numPackets = 4;
+    ASSERT_TLM_PacketsSent_SIZE(numPackets);
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_SendStarted(0, dataSize, sourceFileName, destFileName);
+    ASSERT_EVENTS_FileSent(0, sourceFileName, destFileName);
+
+    History<Fw::FilePacket::DataPacket> dataPackets(MAX_HISTORY_SIZE);
+    CFDP::Checksum checksum;
+    fileBufferOut.getChecksum(checksum);
+    validatePacketHistory(*this->fromPortHistory_bufferSendOut, dataPackets, Fw::FilePacket::T_END, numPackets,
+                          checksum, 0);
+
+    // The full data packet is exactly the configured size; no packet exceeds it
+    ASSERT_EQ(packetSize, this->fromPortHistory_bufferSendOut->at(1).fwBuffer.getSize());
+    for (U32 i = 0; i < numPackets; i++) {
+        ASSERT_LE(this->fromPortHistory_bufferSendOut->at(i).fwBuffer.getSize(), packetSize);
+    }
+
+    FileBuffer fileBufferIn(dataPackets);
+    ASSERT_EQ(true, FileBuffer::compare(fileBufferIn, fileBufferOut));
+
+    this->removeFile(sourceFileName);
+}
+
+void FileDownlinkTester ::startPacketTooLarge() {
+    const char* const sourceFileName = "source.bin";
+    const char* const destFileName = "destination_too_long.bin";
+    U8 data[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    FileBuffer fileBufferOut(data, sizeof(data));
+    fileBufferOut.write(sourceFileName);
+
+    this->sendFile(sourceFileName, destFileName,
+                   (FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? Fw::CmdResponse::OK : Fw::CmdResponse::VALIDATION_ERROR);
+
+    // The file is refused before any packet is sent
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FilenameDestinationOverflow_SIZE(1);
+    ASSERT_from_bufferSendOut_SIZE(0);
+    ASSERT_EQ(FileDownlink::Mode::IDLE, this->component.m_mode.get());
 
     this->removeFile(sourceFileName);
 }

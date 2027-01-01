@@ -72,7 +72,8 @@ class FileDownlinkTester : public FileDownlinkGTestBase {
   public:
     //! Construct object FileDownlinkTester
     //!
-    FileDownlinkTester();
+    FileDownlinkTester(U32 packetSize = FILEDOWNLINK_INTERNAL_BUFFER_SIZE  //!< The downlink packet size
+    );
 
     //! Destroy object FileDownlinkTester
     //!
@@ -123,6 +124,14 @@ class FileDownlinkTester : public FileDownlinkGTestBase {
 
     //! Send a file that has no bytes
     void zeroSizeFile();
+
+    //! Downlink a file with a configured packet size
+    //! Verify that no packet exceeds that size and that the downlinked file matches
+    void downlinkConfiguredPacketSize(U32 packetSize  //!< The packet size the tester was constructed with
+    );
+
+    //! Refuse a file whose start packet does not fit in the configured packet size
+    void startPacketTooLarge();
 
   private:
     // ----------------------------------------------------------------------
