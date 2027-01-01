@@ -132,6 +132,58 @@ void CmdSequencerTester ::DelayOverflowCarry() {
     this->assertDelayOverflow(fileName);
 }
 
+void CmdSequencerTester ::DelayOverflowByPort() {
+    SequenceFiles::RelativeFile file(1, this->format);
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS, 0);
+    this->setTestTime(testTime);
+    // Invoke the seqRun port
+    Fw::String fArg(fileName);
+    Svc::SeqArgs emptyArgs{0, 0};
+    this->invoke_to_seqRunIn(0, fArg, emptyArgs);
+    this->clearAndDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(0);
+    ASSERT_EVENTS_SIZE(3);
+    ASSERT_EVENTS_CS_SequenceLoaded(0, fileName);
+    ASSERT_EVENTS_CS_PortSequenceStarted(0, fileName);
+    this->assertDelayOverflowCancel(fileName);
+}
+
+void CmdSequencerTester ::DelayOverflowManual() {
+    // Two records with a delay of 2 seconds
+    SequenceFiles::RelativeFile file(2, this->format);
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS - 2, 0);
+    this->setTestTime(testTime);
+    this->goToManualMode(0);
+    this->loadSequence(fileName);
+    // The first record is due at the largest seconds value
+    this->startSequence(0, fileName);
+    ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+    // Send the first command when it is due and complete it
+    testTime.set(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS, 0);
+    this->setTestTime(testTime);
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    ASSERT_from_comCmdOut_SIZE(1);
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse(Fw::CmdResponse::OK));
+    this->clearAndDispatch();
+    // The delay of the second record overflows when it is stepped
+    this->stepSequence(0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_RecordInvalid_SIZE(1);
+    ASSERT_EVENTS_CS_RecordInvalid(0, fileName, 1, Fw::FW_DESERIALIZE_FORMAT_ERROR);
+    ASSERT_from_comCmdOut_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::STOPPED, this->component.m_runMode);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimer.m_state);
+    ASSERT_TLM_CS_Errors_SIZE(1);
+    ASSERT_TLM_CS_Errors(0, 1);
+    ASSERT_from_seqDone_SIZE(1);
+    ASSERT_from_seqDone(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::EXECUTION_ERROR));
+}
+
 void CmdSequencerTester ::DelayAtLimit() {
     SequenceFiles::RelativeFile file(1, this->format);
     const char* const fileName = file.getName().toChar();
@@ -211,14 +263,18 @@ void CmdSequencerTester ::executeCommandsAuto(const char* const fileName,
 }
 
 void CmdSequencerTester ::assertDelayOverflow(const char* const fileName) {
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_CS_SequenceLoaded(0, fileName);
+    this->assertDelayOverflowCancel(fileName);
+}
+
+void CmdSequencerTester ::assertDelayOverflowCancel(const char* const fileName) {
     // The command is not sent and no timer is left running
     ASSERT_from_comCmdOut_SIZE(0);
     ASSERT_EQ(CmdSequencerComponentImpl::STOPPED, this->component.m_runMode);
     ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimer.m_state);
     ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimeoutTimer.m_state);
-    // Assert events
-    ASSERT_EVENTS_SIZE(2);
-    ASSERT_EVENTS_CS_SequenceLoaded(0, fileName);
+    ASSERT_EVENTS_CS_RecordInvalid_SIZE(1);
     ASSERT_EVENTS_CS_RecordInvalid(0, fileName, 0, Fw::FW_DESERIALIZE_FORMAT_ERROR);
     // Assert telemetry
     ASSERT_TLM_CS_Errors_SIZE(1);

@@ -526,6 +526,16 @@ TEST(Relative, DelayOverflowCarry) {
     tester.DelayOverflowCarry();
 }
 
+TEST(Relative, DelayOverflowByPort) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DelayOverflowByPort();
+}
+
+TEST(Relative, DelayOverflowManual) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DelayOverflowManual();
+}
+
 TEST(Relative, DelayAtLimit) {
     Svc::Relative::CmdSequencerTester tester;
     tester.DelayAtLimit();

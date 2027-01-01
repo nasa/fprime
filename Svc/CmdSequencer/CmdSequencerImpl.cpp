@@ -8,6 +8,7 @@
 // acknowledged.
 
 #include <Fw/Com/ComPacket.hpp>
+#include <Fw/Time/TimeConstants.hpp>
 #include <Fw/Types/Assert.hpp>
 #include <Fw/Types/SerialBuffer.hpp>
 #include <Fw/Types/Serializable.hpp>
@@ -543,9 +544,9 @@ void CmdSequencerComponentImpl::commandComplete(const FwOpcodeType opcode) {
 }
 
 void CmdSequencerComponentImpl ::performCmd_Step_RELATIVE(Fw::Time& currentTime) {
-    static constexpr U32 USECONDS_PER_SECOND = 1000000;
     const Fw::Time& delay = this->m_record.m_timeTag;
-    const U64 carry = (delay.getUSeconds() + currentTime.getUSeconds() >= USECONDS_PER_SECOND) ? 1 : 0;
+    const U64 carry =
+        (delay.getUSeconds() + currentTime.getUSeconds() >= Fw::TimeConstants::USECONDS_PER_SECOND) ? 1 : 0;
     const U64 seconds = static_cast<U64>(delay.getSeconds()) + static_cast<U64>(currentTime.getSeconds()) + carry;
     if (seconds > std::numeric_limits<U32>::max()) {
         // The time at which the command is due is not representable

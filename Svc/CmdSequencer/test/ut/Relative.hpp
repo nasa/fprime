@@ -53,6 +53,12 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Cancel the sequence when the microseconds of a relative delay carry out of the seconds
     void DelayOverflowCarry();
 
+    //! Cancel a sequence run through the seqRunIn port when its relative delay overflows
+    void DelayOverflowByPort();
+
+    //! Cancel a sequence in MANUAL step mode when the relative delay of a stepped record overflows
+    void DelayOverflowManual();
+
     //! Arm the command timer when a relative delay ends at the largest representable time
     void DelayAtLimit();
 
@@ -70,6 +76,10 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
 
     //! Assert that the run of a sequence was cancelled at record 0 for an overflowing delay
     void assertDelayOverflow(const char* const fileName  //!< The file name
+    );
+
+    //! Assert that a sequence was cancelled at record 0 without sending a command
+    void assertDelayOverflowCancel(const char* const fileName  //!< The file name
     );
 };
 
