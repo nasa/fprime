@@ -354,6 +354,11 @@ class FpySequencerTester : public FpySequencerGTestBase, public ::testing::Test 
     Fw::Success tester_readFooter();
     Fw::Success tester_readBody();
     Fw::Success tester_readHeader();
+    //! Assert that the only DirectiveDeserializeError event reports this statement
+    void assertDirectiveDeserializeError(const Fpy::Statement& stmt,
+                                         Fw::SerializeStatus errorCode,
+                                         U64 buffLeft,
+                                         U32 stmtIdx = 0);
     void tester_set_m_computedCRC(U32 crc);
     void tester_init_m_computedCRC();
     void tester_update_m_computedCRC(const U8* buffer, FwSizeType bufferSize);

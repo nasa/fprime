@@ -914,6 +914,15 @@ Fw::Success FpySequencerTester::tester_readHeader() {
     return this->cmp.readHeader();
 }
 
+void FpySequencerTester::assertDirectiveDeserializeError(const Fpy::Statement& stmt,
+                                                         Fw::SerializeStatus errorCode,
+                                                         U64 buffLeft,
+                                                         U32 stmtIdx) {
+    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_EVENTS_DirectiveDeserializeError(0, stmt.get_opCode(), stmtIdx, static_cast<I32>(errorCode), buffLeft,
+                                            stmt.get_argBuf().getSize());
+}
+
 // Get & Set cmp variables
 Fw::String FpySequencerTester::tester_get_m_sequenceFilePath() {
     return this->cmp.m_sequenceFilePath;
