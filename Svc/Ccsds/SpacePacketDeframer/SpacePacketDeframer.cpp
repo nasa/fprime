@@ -96,6 +96,11 @@ void SpacePacketDeframer ::dataIn_handler(FwIndexType portNum, Fw::Buffer& data,
     }
 
     U16 apidValue = header.get_packetIdentification() & SpacePacketSubfields::ApidMask;
+    // Idle Packets (APID all ones, which equals the APID mask) carry no user data and are discarded
+    if (apidValue == SpacePacketSubfields::ApidMask) {
+        this->dataReturnOut_out(0, data, context);
+        return;
+    }
     ComCfg::Apid::T apid = ComCfg::Apid::isValid(apidValue) ? static_cast<ComCfg::Apid::T>(apidValue)
                                                             : ComCfg::Apid::INVALID_UNINITIALIZED;
     ComCfg::FrameContext contextCopy = context;

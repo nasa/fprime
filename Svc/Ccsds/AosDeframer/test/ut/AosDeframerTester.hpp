@@ -196,6 +196,10 @@ class AosDeframerTester final : public AosDeframerGTestBase {
     //! Test untrusted inputs
     void testUntrustedFhp();
 
+    //! A packet at the start of a data zone larger than the maximum FwIndexType value is extracted
+    //! (frame of 65536 octets)
+    void testDataZoneLargerThanIndexType();
+
     //! Regression test: EPP lol=4 integer overflow in sizeEppPacket must not reach memcpy
     //! (CWE-190 / CWE-122). Single-frame delivery of the malicious header.
     void testEppSizeOverflowRejected();

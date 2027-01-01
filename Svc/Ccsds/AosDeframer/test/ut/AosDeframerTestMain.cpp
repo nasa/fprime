@@ -230,6 +230,11 @@ TEST(AosDeframer, testUntrustedFhp) {
     tester.testUntrustedFhp();
 }
 
+TEST(AosDeframer, testDataZoneLargerThanIndexType) {
+    Svc::Ccsds::AosDeframerTester tester;
+    tester.testDataZoneLargerThanIndexType();
+}
+
 // ----------------------------------------------------------------------
 // Tests - Security regression (CVE: EPP integer overflow → heap buffer overflow)
 // ----------------------------------------------------------------------

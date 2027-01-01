@@ -49,6 +49,10 @@ class TcDeframerTester final : public TcDeframerGTestBase {
     void testInvalidLengthToken();
     void testFrameTooShort();
     void testInvalidCrc();
+    void testInvalidTfvn();
+    void testControlCommandFrame();
+    void testEmptyDataField();
+    void testCheckPrecedence();
 
   private:
     // ----------------------------------------------------------------------
@@ -65,6 +69,12 @@ class TcDeframerTester final : public TcDeframerGTestBase {
     void setComponentState(U16 scid = 0, U8 vcid = 0, U8 seqNumber = 0, bool acceptAllVcid = true);
 
     Fw::Buffer assembleFrameBuffer(U8* data, U8 dataLength, U16 scid = 0, U8 vcid = 0, U8 seqNumber = 0);
+
+    //! Set bits of the first header word (flags and spacecraft ID) of the assembled frame and recompute its CRC
+    void setHeaderFlags(Fw::Buffer& buffer, U16 flags);
+
+    //! Assert that the frame was dropped: returned, one error notification, one event, no output
+    void assertFrameDropped(const Fw::Buffer& buffer, Svc::Ccsds::FrameError error);
 
   private:
     // ----------------------------------------------------------------------

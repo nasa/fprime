@@ -8,6 +8,7 @@
 #include "Svc/Ccsds/Types/FppConstantsAc.hpp"
 #include "Svc/Ccsds/Types/TCHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/TCTrailerSerializableAc.hpp"
+#include "Svc/Ccsds/Types/TfvnEnumAc.hpp"
 #include "Svc/Ccsds/Utils/CRC16.hpp"
 #include "config/FpConfig.hpp"
 
@@ -65,17 +66,25 @@ void TcDeframer ::dataIn_handler(FwIndexType portNum, Fw::Buffer& data, const Co
     U16 total_frame_length = static_cast<U16>((header.get_vcIdAndLength() & TCSubfields::FrameLengthMask) + 1);
     U8 vc_id = static_cast<U8>((header.get_vcIdAndLength() & TCSubfields::VcIdMask) >> TCSubfields::VcIdOffset);
     U16 spacecraft_id = header.get_flagsAndScId() & TCSubfields::SpacecraftIdMask;
+    U8 tfvn =
+        static_cast<U8>((header.get_flagsAndScId() & TCSubfields::FrameVersionMask) >> TCSubfields::FrameVersionOffset);
 
+    if (tfvn != static_cast<U8>(Tfvn::TM_TC)) {
+        this->log_WARNING_HI_InvalidTfvn(tfvn, static_cast<U8>(Tfvn::TM_TC));
+        this->errorNotifyHelper(Ccsds::FrameError::TC_INVALID_VERSION);
+        this->dataReturnOut_out(0, data, context);  // drop the frame
+        return;
+    }
     if (spacecraft_id != this->m_spacecraftId) {
         this->log_WARNING_LO_InvalidSpacecraftId(spacecraft_id, this->m_spacecraftId);
         this->errorNotifyHelper(Ccsds::FrameError::TC_INVALID_SCID);
         this->dataReturnOut_out(0, data, context);  // drop the frame
         return;
     }
-    // check that deserialized frame_length is at least large enough to hold header and trailer, and
-    // that it is not larger than the actual data available in the buffer
-    if ((data.getSize() < static_cast<Fw::Buffer::SizeType>(total_frame_length)) or
-        (total_frame_length < TCHeader::SERIALIZED_SIZE + TCTrailer::SERIALIZED_SIZE)) {
+    // check that deserialized frame_length is large enough to hold header, trailer and a non-empty
+    // data field, and that it is not larger than the actual data available in the buffer
+    if ((data.getSize() < static_cast<Fw::Buffer::SizeType>(total_frame_length)) ||
+        (total_frame_length <= TCHeader::SERIALIZED_SIZE + TCTrailer::SERIALIZED_SIZE)) {
         FwSizeType maxDataAvailable = static_cast<FwSizeType>(data.getSize());
         this->log_WARNING_HI_InvalidFrameLength(total_frame_length, maxDataAvailable);
         this->errorNotifyHelper(Ccsds::FrameError::TC_INVALID_LENGTH);
@@ -107,6 +116,14 @@ void TcDeframer ::dataIn_handler(FwIndexType portNum, Fw::Buffer& data, const Co
     if (transmitted_crc != computed_crc) {
         this->log_WARNING_HI_InvalidCrc(computed_crc, transmitted_crc);
         this->errorNotifyHelper(Ccsds::FrameError::TC_INVALID_CRC);
+        this->dataReturnOut_out(0, data, context);  // drop the frame
+        return;
+    }
+
+    // Type-C frames carry a control command for the FARM, not user data
+    if ((header.get_flagsAndScId() & TCSubfields::ControlFlagMask) != 0) {
+        this->log_WARNING_LO_UnsupportedControlCommand();
+        this->errorNotifyHelper(Ccsds::FrameError::TC_UNSUPPORTED_CONTROL_COMMAND);
         this->dataReturnOut_out(0, data, context);  // drop the frame
         return;
     }

@@ -103,6 +103,20 @@ TEST(SpacePacketDeframer, testSeqCountValidationEachPacket) {
     tester.testSeqCountValidationEachPacket();
 }
 
+TEST(SpacePacketDeframer, testIdlePacketDiscarded) {
+    REQUIREMENT("SVC-CCSDS-SPD-012");
+    Svc::Ccsds::SpacePacketDeframerTester tester;
+    tester.testIdlePacketDiscarded();
+}
+
+TEST(SpacePacketDeframer, testIdlePacketInvalidLength) {
+    COMMENT("An Idle Packet whose length does not fit in the buffer is reported as InvalidLength.");
+    REQUIREMENT("SVC-CCSDS-SPD-009");
+    REQUIREMENT("SVC-CCSDS-SPD-012");
+    Svc::Ccsds::SpacePacketDeframerTester tester;
+    tester.testIdlePacketInvalidLength();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);
