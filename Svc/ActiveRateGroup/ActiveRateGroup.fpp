@@ -62,7 +62,8 @@ module Svc {
     telemetry RgMaxCycleInterval: U32 id 2 update on change \
       format "{} us"
 
-    @ Messages (cycles and pings) waiting in the queue at the end of a cycle, reported when nonzero
+    @ Messages (cycles and pings) waiting in the queue at the end of a cycle, reported when nonzero and
+    @ once as zero when the backlog clears
     telemetry RgQueuedMessages: U32 id 3
 
     @ Messages (cycles and pings) dropped because the queue was full, reported when nonzero

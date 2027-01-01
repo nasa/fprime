@@ -17,7 +17,7 @@ ARG-002 | The `Svc::ActiveRateGroup` component shall invoke its output ports in 
 ARG-003 | The `Svc::ActiveRateGroup` component shall track the time required to execute the rate group and report it as telemetry | Unit Test
 ARG-004 | The `Svc::ActiveRateGroup` component shall report a warning event when a rate group cycle is started before previous is completed, throttled by an overrun counter: a cycle slip reports the event and increments the counter only while the counter is below `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE` (default 5), and a cycle without a slip decrements the counter by one down to zero | Unit Test
 ARG-005 | The `Svc::ActiveRateGroup` component shall report as telemetry the maximum time between the starts of consecutive rate group cycles | Unit Test
-ARG-006 | The `Svc::ActiveRateGroup` component shall report as telemetry the number of messages waiting in its queue at the end of a rate group cycle when that number is greater than zero | Unit Test
+ARG-006 | The `Svc::ActiveRateGroup` component shall report as telemetry the number of messages waiting in its queue at the end of a rate group cycle when that number is greater than zero, and once as zero when it returns to zero | Unit Test
 ARG-007 | The `Svc::ActiveRateGroup` component shall report as telemetry the number of messages dropped from its full queue when that number is greater than zero | Unit Test
 
 ### 2.1. External References
@@ -96,14 +96,16 @@ Three more channels help diagnose slips. All are written by the cycle handler on
 - `RgMaxCycleInterval` is the largest time between the start times (the `Os::RawTime` the cycle driver passes to `CycleIn`)
   of two consecutively executed cycles. It is written when a new maximum is seen, from the second cycle on. A value near
   a multiple of the rate group period means a cycle was lost before it reached the handler.
-- `RgQueuedMessages` is the number of messages left in the component queue at the end of a cycle. It is written only when
-  nonzero, on every such cycle.
+- `RgQueuedMessages` is the number of messages left in the component queue at the end of a cycle. It is written on every
+  cycle that ends with a nonzero count, and once as zero on the first cycle that ends with an empty queue after that, so
+  the channel does not keep showing a backlog that has cleared.
 - `RgDroppedMessages` is the number of messages discarded because the queue was full. It is written only when nonzero and
   only when it changes.
 
 `CycleIn` and `PingIn` share the component queue, so `RgQueuedMessages` and `RgDroppedMessages` count cycles and pings
 together: a ping that arrives while a cycle is running is reported as one queued message without a cycle slip, and a
-dropped message may be a ping. Both counts saturate at the maximum value of `U32`.
+dropped message may be a ping. Both counts and the cycle interval saturate at the maximum value of `U32`; for
+`RgMaxCycleInterval` that is about 71.6 minutes, after which the channel stays at that value.
 
 ### 3.6. Algorithms
 
@@ -126,7 +128,7 @@ This component has no parameters.
 | `RgMaxTime` | Max execution time rate group | ARG-003 |
 | `RgCycleSlips` | Cycle slips for rate group | - |
 | `RgMaxCycleInterval` | Max time between the starts of consecutive cycles in microseconds | ARG-005 |
-| `RgQueuedMessages` | Messages (cycles and pings) waiting in the queue at the end of a cycle, reported when nonzero | ARG-006 |
+| `RgQueuedMessages` | Messages (cycles and pings) waiting in the queue at the end of a cycle, reported when nonzero and once as zero when the backlog clears | ARG-006 |
 | `RgDroppedMessages` | Messages (cycles and pings) dropped because the queue was full, reported when nonzero | ARG-007 |
 
 ### 4.4. Events

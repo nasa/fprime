@@ -128,13 +128,14 @@ void ActiveRateGroupTester::rulesDispatchHead(bool slip) {
     this->m_rulesLastStart = message.start;
     this->m_rulesLastStartValid = true;
 
-    // RgQueuedMessages reports the messages left behind this cycle, only when there are any
-    if (this->m_rulesQueue.empty()) {
+    // RgQueuedMessages reports the messages left behind this cycle when there are any, and zero once after that
+    if (this->m_rulesQueue.empty() && !this->m_rulesQueuedReported) {
         ASSERT_TLM_RgQueuedMessages_SIZE(0);
     } else {
         ASSERT_TLM_RgQueuedMessages_SIZE(1);
         ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(this->m_rulesQueue.size()));
     }
+    this->m_rulesQueuedReported = !this->m_rulesQueue.empty();
 
     // RgDroppedMessages is "update on change" and is never written as zero
     if (this->m_rulesDropped != this->m_rulesDroppedReported) {

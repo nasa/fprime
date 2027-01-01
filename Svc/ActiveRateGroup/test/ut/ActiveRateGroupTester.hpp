@@ -35,6 +35,7 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     void runPingTest();
     void runCycleDiagnostics(FwSizeType queueDepth);
     void runConcurrentCycleSlip();
+    void runConcurrentCycleDrop();
 
     // ----------------------------------------------------------------------
     // Rules (group: Group)
@@ -138,6 +139,7 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     Os::RawTime m_rulesLastStart;           //!< Start time of the last dispatched cycle
     bool m_rulesLastStartValid = false;     //!< A cycle has been dispatched
     U32 m_rulesMaxInterval = 0;             //!< Expected maximum time between cycle starts
+    bool m_rulesQueuedReported = false;     //!< The last cycle reported a nonzero RgQueuedMessages
     U32 m_rulesDropped = 0;                 //!< Expected dropped messages
     U32 m_rulesDroppedReported = 0;         //!< Dropped messages last reported on RgDroppedMessages
 };

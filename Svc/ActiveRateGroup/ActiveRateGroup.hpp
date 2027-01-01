@@ -84,8 +84,9 @@ class ActiveRateGroup final : public ActiveRateGroupComponentBase {
     //!  The cycle port handler calls each component in the rate group in turn,
     //!  passing the context value. It computes the execution time each cycle,
     //!  and writes it to a telemetry value if it reaches a maximum time. It also
-    //!  reports the maximum time between cycle starts and, when nonzero, the
-    //!  messages left in the queue and the messages dropped.
+    //!  reports the maximum time between cycle starts, the messages left in the
+    //!  queue (when nonzero, then zero once when the backlog clears) and, when
+    //!  nonzero, the messages dropped.
     //!
     //!  \param portNum incoming port call. For this class, should always be zero
     //!  \param cycleStart value stored by the cycle driver, used to compute execution time.
@@ -130,6 +131,7 @@ class ActiveRateGroup final : public ActiveRateGroupComponentBase {
     Os::RawTime m_lastCycleStart;               //!< start time of the previous cycle
     bool m_lastCycleStartValid;                 //!< true once a cycle has stored its start time
     U32 m_maxCycleIntervalUsec;                 //!< maximum time between consecutive cycle starts in microseconds
+    bool m_queuedMessagesReported;              //!< true when the last cycle reported a nonzero RgQueuedMessages
 };
 
 }  // namespace Svc

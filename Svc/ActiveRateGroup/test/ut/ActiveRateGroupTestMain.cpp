@@ -124,6 +124,20 @@ TEST(ActiveRateGroupTest, ConcurrentCycleSlip) {
     tester.runConcurrentCycleSlip();
 }
 
+TEST(ActiveRateGroupTest, ConcurrentCycleDrop) {
+    Svc::ActiveRateGroup::ContextArray contexts;
+    for (FwIndexType i = 0; i < Svc::ActiveRateGroup::CONNECTION_COUNT_MAX; i++) {
+        contexts[static_cast<FwSizeType>(i)] = static_cast<U32>(i + 1);
+    }
+    Svc::ActiveRateGroup impl("ActiveRateGroup");
+    impl.configure(contexts);
+    Svc::ActiveRateGroupTester tester(impl);
+    tester.init();
+    impl.init(1, 0);
+    connectPorts(impl, tester);
+    tester.runConcurrentCycleDrop();
+}
+
 TEST(ActiveRateGroupTest, CycleDiagnostics) {
     static constexpr FwSizeType QUEUE_DEPTH = 10;
     Svc::ActiveRateGroup::ContextArray contexts;

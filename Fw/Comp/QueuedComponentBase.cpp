@@ -47,11 +47,11 @@ Os::Queue::Status QueuedComponentBase::createQueue(FwSizeType depth, FwSizeType 
 }
 
 FwSizeType QueuedComponentBase::getNumMsgsDropped() {
-    return this->m_msgsDropped;
+    return this->m_msgsDropped.load(std::memory_order_relaxed);
 }
 
 void QueuedComponentBase::incNumMsgDropped() {
-    this->m_msgsDropped++;
+    (void)this->m_msgsDropped.fetch_add(1, std::memory_order_relaxed);
 }
 
 Fw::QueuedComponentBase::MsgDispatchStatus QueuedComponentBase::dispatchAvailableMessages() {

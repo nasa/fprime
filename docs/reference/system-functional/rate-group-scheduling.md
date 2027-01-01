@@ -55,7 +55,7 @@ Rate groups report the maximum execution time observed for their cycle, allowing
 **ActiveRateGroup** also reports channels that help diagnose slips:
 - `RgCycleSlips` — Number of cycle slips (update on change)
 - `RgMaxCycleInterval` — Maximum time between the starts of consecutive cycles; a value near a multiple of the period means a cycle was lost before it reached the rate group (update on change)
-- `RgQueuedMessages` — Messages (cycles and health pings) left in the queue at the end of a cycle (sent only when nonzero)
+- `RgQueuedMessages` — Messages (cycles and health pings) left in the queue at the end of a cycle (sent when nonzero, and once as zero when the backlog clears)
 - `RgDroppedMessages` — Messages (cycles and health pings) dropped because the queue was full (sent only when nonzero, update on change)
 
 **PassiveRateGroup** provides detailed per-port telemetry:

@@ -37,7 +37,8 @@ ActiveRateGroup::ActiveRateGroup(const char* compName)
       m_overrunThrottle(0),
       m_cycleSlips(0),
       m_lastCycleStartValid(false),
-      m_maxCycleIntervalUsec(0) {}
+      m_maxCycleIntervalUsec(0),
+      m_queuedMessagesReported(false) {}
 
 void ActiveRateGroup::configure(const ContextArray& contexts) {
     static_assert(FW_NUM_ARRAY_ELEMENTS(m_contexts) == NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS,
@@ -135,11 +136,13 @@ void ActiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSta
         }
     }
 
-    // messages still queued at the end of a cycle mean the rate group is behind
+    // messages still queued at the end of a cycle mean the rate group is behind; a backlog that has
+    // cleared is reported once as zero so the channel does not keep showing it
     const FwSizeType queuedMessages = this->m_queue.getMessagesAvailable();
-    if (queuedMessages > 0) {
+    if ((queuedMessages > 0) || this->m_queuedMessagesReported) {
         this->tlmWrite_RgQueuedMessages(static_cast<U32>(FW_MIN(queuedMessages, TLM_COUNT_MAX)));
     }
+    this->m_queuedMessagesReported = (queuedMessages > 0);
 
     // messages dropped from a full queue mean cycles or pings were lost
     const FwSizeType droppedMessages = this->getNumMsgsDropped();
