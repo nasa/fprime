@@ -27,6 +27,7 @@ namespace Random {
 Rules::BufferSendIn::BufferTooSmallForData bufferSendInBufferTooSmallForData;
 Rules::BufferSendIn::BufferTooSmallForPacket bufferSendInBufferTooSmallForPacket;
 Rules::BufferSendIn::FileOpenError bufferSendInFileOpenError;
+Rules::BufferSendIn::FileShortWriteError bufferSendInFileShortWriteError;
 Rules::BufferSendIn::FileWriteError bufferSendInFileWriteError;
 Rules::BufferSendIn::InvalidBuffer bufferSendInInvalidBuffer;
 Rules::BufferSendIn::InvalidHeader bufferSendInInvalidHeader;
@@ -53,6 +54,7 @@ void Tester ::run(U32 maxNumSteps) {
     STest::Rule<TestState>* rules[] = {&bufferSendInBufferTooSmallForData,
                                        &bufferSendInBufferTooSmallForPacket,
                                        &bufferSendInFileOpenError,
+                                       &bufferSendInFileShortWriteError,
                                        &bufferSendInFileWriteError,
                                        &bufferSendInInvalidBuffer,
                                        &bufferSendInInvalidHeader,

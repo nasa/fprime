@@ -10,6 +10,7 @@
 #include "Fw/Types/FileNameString.hpp"
 #include "Fw/Types/Serializable.hpp"
 #include "Os/File.hpp"
+#include "Os/FileSystem.hpp"
 #include "Utils/Hash/Hash.hpp"
 #include "config/DpCfg.hpp"
 
@@ -282,18 +283,18 @@ Fw::Success::T DpWriter::writeFile(const Fw::DpContainer& container,
         // On return from the write call, this is the number of bytes written
         FwSizeType writeSize = static_cast<FwSizeType>(fileSize);
         fileStatus = file.write(buffer.getData(), writeSize);
-        // If a successful write occurred, then update the number of bytes written
-        if (fileStatus == Os::File::OP_OK) {
-            this->m_numBytesWritten += static_cast<U64>(writeSize);
-        }
         if ((fileStatus == Os::File::OP_OK) and (writeSize == static_cast<FwSizeType>(fileSize))) {
             // If the write status is success, and the number of bytes written
             // is the expected number, then record the success
+            this->m_numBytesWritten += static_cast<U64>(writeSize);
             this->log_ACTIVITY_LO_FileWritten(static_cast<U32>(writeSize), fileName);
         } else {
-            // Otherwise record the failure
+            // Otherwise record the failure and remove the incomplete file
             this->log_WARNING_HI_FileWriteError(static_cast<U32>(fileStatus), static_cast<U32>(writeSize),
                                                 static_cast<U32>(fileSize), fileName);
+            file.close();
+            // Best-effort cleanup after FileWriteError is already logged; DpWriter defines no remove-error event
+            (void)Os::FileSystem::removeFile(fileName.toChar());
             status = Fw::Success::FAILURE;
         }
     }

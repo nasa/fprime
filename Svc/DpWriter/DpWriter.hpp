@@ -175,7 +175,7 @@ class DpWriter final : public DpWriterComponentBase {
     //! The number of buffers received
     U32 m_numBuffersReceived = 0;
 
-    //! The number of bytes written
+    //! The number of bytes written in successful writes
     U64 m_numBytesWritten = 0;
 
     //! The number of successful writes

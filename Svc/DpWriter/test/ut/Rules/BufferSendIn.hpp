@@ -55,6 +55,12 @@ class Tester {
     //! File write error
     void FileWriteError();
 
+    //! File short write error
+    void FileShortWriteError();
+
+    //! File write error with removeFile failure
+    void FileWriteErrorRemoveFailure();
+
     //! Routing ports
     void RoutingPorts();
 
@@ -86,6 +92,9 @@ class Tester {
 
     //! Rule BufferSendIn::FileOpenError
     Rules::BufferSendIn::FileOpenError ruleFileOpenError;
+
+    //! Rule BufferSendIn::FileShortWriteError
+    Rules::BufferSendIn::FileShortWriteError ruleFileShortWriteError;
 
     //! Rule BufferSendIn::FileWriteError
     Rules::BufferSendIn::FileWriteError ruleFileWriteError;

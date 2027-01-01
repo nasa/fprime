@@ -52,5 +52,5 @@ The Data Product Catalog manages the inventory and downlink of stored data produ
 ### Off Nominal
 
 - Buffer allocation failures result in an invalid buffer being returned; the requesting component must handle this case.
-- File write failures are reported via events.
+- File write failures are reported via events, and the incomplete product file is removed (best effort).
 - If the catalog scan finds corrupt or unreadable data product files, they are skipped with a warning.

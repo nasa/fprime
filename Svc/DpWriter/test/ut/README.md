@@ -7,7 +7,7 @@
 | Variable | Type | Description | Initial Value |
 |----------|------|-------------|---------------|
 | `m_NumBuffersReceived` | `OnChangeChannel<U32>` | The number of buffers received | 0 |
-| `m_NumBytesWritten` | `OnChangeChannel<U64>` | The number of bytes written | 0 |
+| `m_NumBytesWritten` | `OnChangeChannel<U64>` | The number of bytes written in successful writes | 0 |
 | `m_NumErrors` | `OnChangeChannel<U32>` | The number of errors | 0 |
 | `m_NumFailedWrites` | `OnChangeChannel<U32>` | The number of failed writes | 0 |
 | `m_NumSuccessfulWrites` | `OnChangeChannel<U32>` | The number of successful writes | 0 |
@@ -351,18 +351,59 @@ This rule invokes `bufferSendIn` with a file write error.
 1. Update `m_NumBuffersReceived`.
 1. Construct a random buffer _B_ with valid packet data.
 1. Send _B_ to `bufferSendIn`.
-1. Assert that the event history contains one element.
-1. Assert that the event history for `FileWriteError` contains one element.
-1. Check the event arguments.
+1. If `m_fileWriteErrorEventCount` < `DpWriterComponentBase::EVENTID_FILEWRITEERROR_THROTTLE`,
+   then
+   1. Assert that the event history contains one element.
+   1. Assert that the event history for `FileWriteError` contains one element.
+   1. Check the event arguments.
+   1. Increment `m_fileWriteErrorEventCount`.
+1. Otherwise assert that the event history is empty.
 1. Assert no DP written notification.
 1. Assert buffer sent for deallocation.
-1. Verify no data product file.
+1. Verify that the incomplete file was closed and its removal attempted.
 1. Increment `m_NumFailedWrites`.
 1. Increment `m_NumErrors`.
 
 **Test:**
 1. Apply rule `FileWriteStatus::Error`.
 1. Apply rule `BufferSendIn::FileWriteError`.
+1. Apply rule `SchedIn::OK`.
+
+**Requirements tested:**
+`SVC-DPWRITER-004`
+
+#### 2.4.9. FileShortWriteError
+
+This rule invokes `bufferSendIn` with a file write that
+reports success but writes fewer bytes than requested.
+
+**Precondition:**
+`fileOpenStatus == Os::File::OP_OK` and
+`fileWriteStatus == Os::File::OP_OK`
+
+**Action:**
+1. Clear history.
+1. Update `m_NumBuffersReceived`.
+1. Construct a random buffer _B_ with valid packet data.
+1. Send _B_ to `bufferSendIn`.
+1. If `m_fileWriteErrorEventCount` < `DpWriterComponentBase::EVENTID_FILEWRITEERROR_THROTTLE`,
+   then
+   1. Assert that the event history contains one element.
+   1. Assert that the event history for `FileWriteError` contains one element.
+   1. Check the event arguments.
+   1. Increment `m_fileWriteErrorEventCount`.
+1. Otherwise assert that the event history is empty.
+1. Assert no DP written notification.
+1. Assert buffer sent for deallocation.
+1. Verify that the incomplete file was closed and its removal attempted.
+1. Increment `m_NumFailedWrites`.
+1. Increment `m_NumErrors`.
+
+**Test:**
+1. Send buffers of maximum size with write sizes of zero, one, and one less than the file size,
+   and check each as in the rule.
+1. Apply rule `BufferSendIn::FileShortWriteError`.
+1. Apply rule `SchedIn::OK`.
 
 **Requirements tested:**
 `SVC-DPWRITER-004`

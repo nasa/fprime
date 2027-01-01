@@ -42,8 +42,23 @@ TEST(BufferSendIn, FileOpenError) {
 TEST(BufferSendIn, FileWriteError) {
     COMMENT("Invoke bufferSendIn with a file write error.");
     REQUIREMENT("SVC-DPWRITER-001");
+    REQUIREMENT("SVC-DPWRITER-004");
     BufferSendIn::Tester tester;
     tester.FileWriteError();
+}
+
+TEST(BufferSendIn, FileShortWriteError) {
+    COMMENT("Invoke bufferSendIn with a short file write and verify the incomplete file is removed.");
+    REQUIREMENT("SVC-DPWRITER-004");
+    BufferSendIn::Tester tester;
+    tester.FileShortWriteError();
+}
+
+TEST(BufferSendIn, FileWriteErrorRemoveFailure) {
+    COMMENT("Invoke bufferSendIn with a file write error and a failing removeFile, verifying clean error handling.");
+    REQUIREMENT("SVC-DPWRITER-004");
+    BufferSendIn::Tester tester;
+    tester.FileWriteErrorRemoveFailure();
 }
 
 TEST(BufferSendIn, InvalidBuffer) {
