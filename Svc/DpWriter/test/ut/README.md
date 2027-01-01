@@ -310,27 +310,7 @@ hold the data size specified in the header.
 **Requirements tested:**
 `SVC-DPWRITER-001`
 
-#### 2.4.7. DataSizeOverflow
-
-This test invokes `bufferSendIn` with a header data size so large that
-adding the packet overhead to it can overflow `FwSizeType`.
-
-**Test:**
-1. Clear history.
-1. Construct a valid buffer _B_ with a valid packet header whose data size
-   is the maximum value of `FwSizeStoreType`.
-1. Send _B_ to `bufferSendIn`.
-1. Assert that the event history contains one element.
-1. Assert that the event history for `BufferTooSmallForData` contains one element.
-1. Check the event arguments.
-1. Verify no data product file.
-1. Assert no processing request and no DP written notification.
-1. Assert buffer sent for deallocation.
-
-**Requirements tested:**
-`SVC-DPWRITER-001`
-
-#### 2.4.8. FileOpenError
+#### 2.4.7. FileOpenError
 
 This rule invokes `bufferSendIn` with a file open error.
 
@@ -358,7 +338,7 @@ This rule invokes `bufferSendIn` with a file open error.
 **Requirements tested:**
 `SVC-DPWRITER-004`
 
-#### 2.4.9. FileWriteError
+#### 2.4.8. FileWriteError
 
 This rule invokes `bufferSendIn` with a file write error.
 
@@ -421,3 +401,31 @@ This rule sends the `CLEAR_EVENT_THROTTLE` command.
 
 See [the DpWriter test README](../../../DpWriter/test/ut/README.md)
 for a description of the pattern used to implement the tests.
+
+## 4. Non-Rule Tests
+
+### 4.1. DataSizeOverflow
+
+This test invokes `bufferSendIn` with header data sizes at the limits of
+the size check, including sizes so large that adding the packet overhead
+to them overflows `FwSizeType`.
+
+**Test:**
+For each of the following data sizes that `FwSizeStoreType` can hold:
+the data capacity of the buffer plus one, the largest size whose packet
+size fits in `FwSizeType`, that size plus one, and the maximum value of
+`FwSizeStoreType`:
+1. Clear history.
+1. Construct a valid buffer _B_ that requests no processing, with a valid
+   packet header holding the data size.
+1. Send _B_ to `bufferSendIn`.
+1. Assert that the event history contains one element.
+1. Assert that the event history for `BufferTooSmallForData` contains one element.
+1. Check the event arguments. The minimum required size is the packet
+   size, saturated at the `U32` maximum.
+1. Verify no data product file.
+1. Assert no processing request and no DP written notification.
+1. Assert buffer sent for deallocation.
+
+**Requirements tested:**
+`SVC-DPWRITER-001`

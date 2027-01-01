@@ -26,7 +26,7 @@ TEST(BufferSendIn, BufferTooSmallForPacket) {
 }
 
 TEST(BufferSendIn, DataSizeOverflow) {
-    COMMENT("Invoke bufferSendIn with a header data size that overflows the packet size computation.");
+    COMMENT("Invoke bufferSendIn with header data sizes at and beyond the overflow of the packet size computation.");
     REQUIREMENT("SVC-DPWRITER-001");
     BufferSendIn::Tester tester;
     tester.DataSizeOverflow();

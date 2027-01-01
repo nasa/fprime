@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "Svc/DpWriter/DpWriter.hpp"
+#include <limits>
 #include "Fw/Com/ComPacket.hpp"
 #include "Fw/FPrimeBasicTypes.hpp"
 #include "Fw/Types/FileNameString.hpp"
@@ -69,9 +70,17 @@ void DpWriter::bufferSendIn_handler(const FwIndexType portNum, Fw::Buffer& buffe
     // Check that the data size fits in the buffer
     // bufferSize >= MIN_PACKET_SIZE is checked above, so the subtraction cannot underflow
     if (status == Fw::Success::SUCCESS) {
-        const FwSizeType packetSize = container.getPacketSize();
-        if (container.getDataSize() > bufferSize - Fw::DpContainer::MIN_PACKET_SIZE) {
-            this->log_WARNING_HI_BufferTooSmallForData(static_cast<U32>(bufferSize), static_cast<U32>(packetSize));
+        const FwSizeType dataSize = container.getDataSize();
+        if (dataSize > bufferSize - Fw::DpContainer::MIN_PACKET_SIZE) {
+            // Report the packet size, saturated where it does not fit in FwSizeType or U32
+            U32 minSize = std::numeric_limits<U32>::max();
+            if (dataSize <= std::numeric_limits<FwSizeType>::max() - Fw::DpContainer::MIN_PACKET_SIZE) {
+                const FwSizeType packetSize = container.getPacketSize();
+                if (packetSize < std::numeric_limits<U32>::max()) {
+                    minSize = static_cast<U32>(packetSize);
+                }
+            }
+            this->log_WARNING_HI_BufferTooSmallForData(static_cast<U32>(bufferSize), minSize);
             status = Fw::Success::FAILURE;
         }
     }
