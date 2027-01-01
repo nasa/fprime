@@ -1843,6 +1843,30 @@ void CfdpManagerTester::testClass2RxEofCancelSendsFin() {
     cleanupTestFile(dstFile);
 }
 
+void CfdpManagerTester::testClass2RxEofFaultLocationTlv() {
+    // The EOF names a third entity as fault location: the FIN repeats it, not the sender or this entity
+    const U8 channelId = 0;
+    const U32 transactionSeq = 532;
+    const EntityId faultEid = TEST_GROUND_EID + 1;
+    const char* dstFile = "test/ut/output/test_class2_rx_fault_location_received.bin";
+    ASSERT_NE(faultEid, component.getLocalEidParam());
+    TransactionSetup setup{};
+    startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
+    ASSERT_NE(nullptr, setup.txn);
+
+    this->clearHistory();
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED, 0, 16, Cfdp::Class::CLASS_2, &faultEid);
+    component.doDispatch();
+    ASSERT_EVENTS_RxEofCancelReceived_SIZE(1);
+
+    expectNextCycleSendsEofAck(transactionSeq);
+    expectNextCycleSendsCancelFin(setup, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED,
+                                  faultEid);
+    sendFinAckAndExpectClosed(setup, transactionSeq);
+    cleanupTestFile(dstFile);
+}
+
 void CfdpManagerTester::testClass2RxEofCancelFinRetransmit() {
     const U32 transactionSeq = 511;
     const char* dstFile = "test/ut/output/test_class2_rx_cancel_retx_received.bin";

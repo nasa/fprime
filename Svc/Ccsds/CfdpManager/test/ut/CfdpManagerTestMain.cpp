@@ -239,6 +239,11 @@ TEST(Transaction, Class2RxEofCancelSendsFin) {
     tester.testClass2RxEofCancelSendsFin();
 }
 
+TEST(Transaction, Class2RxEofFaultLocationTlv) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofFaultLocationTlv();
+}
+
 TEST(Transaction, Class2RxNakScopeIsFileLength) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2RxNakScopeIsFileLength();

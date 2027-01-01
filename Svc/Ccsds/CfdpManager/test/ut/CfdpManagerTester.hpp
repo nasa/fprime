@@ -278,6 +278,7 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! @param checksum File checksum
     //! @param fileSize File size in octets
     //! @param class Transmission mode (Class 1 or Class 2)
+    //! @param faultLocation Entity ID for a Fault Location TLV, or nullptr to send none
     void sendEofPdu(U8 channelId,
                     EntityId sourceEid,
                     EntityId destEid,
@@ -285,7 +286,8 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
                     Cfdp::ConditionCode conditionCode,
                     U32 checksum,
                     FileSize fileSize,
-                    Cfdp::Class::T txmMode);
+                    Cfdp::Class::T txmMode,
+                    const EntityId* faultLocation = nullptr);
 
     //! Helper to send a FIN PDU to CfdpManager via dataIn
     //! @param channelId CFDP channel number
@@ -452,6 +454,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Class 2 RX: EOF (cancel) is answered with ACK(EOF) then FIN, and ACK(FIN) closes the transaction (#6376)
     void testClass2RxEofCancelSendsFin();
+
+    //! Class 2 RX: the FIN names the entity given in the Fault Location TLV of the EOF (#6629)
+    void testClass2RxEofFaultLocationTlv();
 
     //! Class 2 RX: the NAK scope ends at the file length once the EOF was received (#6628)
     void testClass2RxNakScopeIsFileLength();

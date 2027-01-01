@@ -538,11 +538,17 @@ void CfdpManagerTester::sendEofPdu(U8 channelId,
                                    Cfdp::ConditionCode conditionCode,
                                    U32 checksum,
                                    FileSize fileSize,
-                                   Cfdp::Class::T txmMode) {
+                                   Cfdp::Class::T txmMode,
+                                   const EntityId* faultLocation) {
     // Create and initialize EOF PDU
     Cfdp::EofPdu eofPdu;
     eofPdu.initialize(Cfdp::PduDirection::DIRECTION_TOWARD_RECEIVER, txmMode, sourceEid, transactionSeq, destEid,
                       conditionCode, checksum, fileSize);
+    if (faultLocation != nullptr) {
+        Cfdp::Tlv tlv;
+        tlv.initialize(*faultLocation);
+        ASSERT_TRUE(eofPdu.appendTlv(tlv)) << "Failed to append the Fault Location TLV";
+    }
 
     // Allocate buffer for PDU + packet descriptor
     const FwSizeType descriptorSize = sizeof(FwPacketDescriptorType);
