@@ -311,6 +311,8 @@ TEST(LocklessConcurrent, FifoSingleProducerSingleConsumer) {
         if (queue.receive(buffer, CONCURRENT_MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, actualSize,
                           priority) != Os::QueueInterface::Status::OP_OK) {
             emptyPolls++;
+            // Let the producer run when both threads share one processor.
+            std::this_thread::yield();
             continue;
         }
         emptyPolls = 0;
