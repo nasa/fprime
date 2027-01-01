@@ -227,8 +227,11 @@ class DpCatalogTester : public DpCatalogGTestBase {
     //! Runtime addToCat after SET_DP_PRIORITY and after transmit keeps the state file consistent
     void test_SetPriorityRuntimeAdd();
 
-    //! SET_DP_PRIORITY with a state file that cannot be opened for writing
-    void test_SetPriorityStateFileOpenError();
+    //! SET_DP_PRIORITY with a state file that the rewritten file cannot replace
+    void test_SetPriorityStateFileRenameError();
+
+    //! A temporary file left by an interrupted rewrite is removed by the state file load
+    void test_LoadStateFileRemovesStaleTemp();
 
     //! SET_DP_PRIORITY with full state file data
     void test_SetPriorityStateFileFull();
@@ -471,6 +474,7 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void rulesAssertStateFileOpenError(U32 size);
     void rulesAssertStateFileReadError(U32 size);
     void rulesAssertStateFileWriteError(U32 size);
+    void rulesAssertStateFileRenameError(U32 size);
     void rulesAssertDirectoryOpenError(U32 size);
     void rulesAssertFileNameFormatError(U32 size);
     void rulesAssertDirectoryNotManaged(U32 size);

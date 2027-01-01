@@ -256,6 +256,10 @@ void DpCatalogTester::rulesAssertStateFileWriteError(U32 size) {
     ASSERT_EVENTS_StateFileWriteError_SIZE(size);
 }
 
+void DpCatalogTester::rulesAssertStateFileRenameError(U32 size) {
+    ASSERT_EVENTS_StateFileRenameError_SIZE(size);
+}
+
 void DpCatalogTester::rulesAssertDirectoryOpenError(U32 size) {
     ASSERT_EVENTS_DirectoryOpenError_SIZE(size);
 }

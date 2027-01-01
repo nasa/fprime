@@ -2494,13 +2494,14 @@ void DpCatalogTester ::test_SetPriorityRuntimeAdd() {
     ASSERT_EQ(Os::FileSystem::removeFile(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
 }
 
-void DpCatalogTester ::test_SetPriorityStateFileOpenError() {
-    Fw::FileNameString dir("./DpTest_SetPrioStateOpenErr");
-    Fw::FileNameString stateFile("./DpTest_SetPrioStateOpenErr/dpState.dat");
+void DpCatalogTester ::test_SetPriorityStateFileRenameError() {
+    Fw::FileNameString dir("./DpTest_SetPrioStateRenameErr");
+    Fw::FileNameString stateFile("./DpTest_SetPrioStateRenameErr/dpState.dat");
+    const Fw::String tempFile("./DpTest_SetPrioStateRenameErr/dpState.dat.tmp");
     Fw::String dpFiles[3];
     this->setPriorityBuild(dir, stateFile, dpFiles);
 
-    // A directory in place of the state file cannot be opened for writing, even by root
+    // A directory in place of the state file cannot be replaced by the rewritten file, even by root
     ASSERT_EQ(Os::FileSystem::removeFile(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(Os::FileSystem::createDirectory(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
 
@@ -2508,9 +2509,14 @@ void DpCatalogTester ::test_SetPriorityStateFileOpenError() {
     this->sendCmd_SET_DP_PRIORITY(0, 11, SET_PRIO_IDS[2], SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds(), 1);
     this->component.doDispatch();
     ASSERT_EVENTS_DpPrioritySet_SIZE(1);
-    ASSERT_EVENTS_StateFileOpenError_SIZE(1);
-    ASSERT_EVENTS_StateFileOpenError(0, stateFile.toChar(), static_cast<I32>(Os::File::Status::OTHER_ERROR));
+    ASSERT_EVENTS_StateFileOpenError_SIZE(0);
+    ASSERT_EVENTS_StateFileWriteError_SIZE(0);
+    ASSERT_EVENTS_StateFileRenameError_SIZE(1);
+    ASSERT_EVENTS_StateFileRenameError(0, stateFile.toChar(), static_cast<I32>(Os::FileSystem::Status::OTHER_ERROR));
     ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_SET_DP_PRIORITY, 11, Fw::CmdResponse::EXECUTION_ERROR);
+    // What is in place of the state file is untouched, and the temporary file is removed
+    ASSERT_EQ(Os::FileSystem::getPathType(stateFile.toChar()), Os::FileSystem::PathType::DIRECTORY);
+    ASSERT_FALSE(Os::FileSystem::exists(tempFile.toChar()));
 
     this->setPriorityXmitAll(12);
     ASSERT_from_fileOut_SIZE(3);
@@ -2521,6 +2527,46 @@ void DpCatalogTester ::test_SetPriorityStateFileOpenError() {
         this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
     }
     ASSERT_EQ(Os::FileSystem::removeDirectory(stateFile.toChar()), Os::FileSystem::Status::OP_OK);
+}
+
+void DpCatalogTester ::test_LoadStateFileRemovesStaleTemp() {
+    Fw::FileNameString dir("./DpTest_StateStaleTemp");
+    Fw::FileNameString stateFile("./DpTest_StateStaleTemp/dpState.dat");
+    const Fw::String tempFile("./DpTest_StateStaleTemp/dpState.dat.tmp");
+    Fw::String dpFiles[3];
+    this->setPriorityBuild(dir, stateFile, dpFiles);
+    // Record a priority so that the state file holds a record
+    this->sendCmd_SET_DP_PRIORITY(0, 11, SET_PRIO_IDS[2], SET_PRIO_TIME.getSeconds(), SET_PRIO_TIME.getUSeconds(), 1);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_SET_DP_PRIORITY, 11, Fw::CmdResponse::OK);
+    ASSERT_FALSE(Os::FileSystem::exists(tempFile.toChar()));
+    FwSizeType stateFileSize = 0;
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), stateFileSize), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(stateFileSize, sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE);
+
+    // A reset during a rewrite left part of a record in the temporary file
+    Os::File stale;
+    ASSERT_EQ(stale.open(tempFile.toChar(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    const U8 part[3] = {0xA5, 0xA5, 0xA5};
+    FwSizeType partSize = sizeof(part);
+    ASSERT_EQ(stale.write(part, partSize), Os::File::OP_OK);
+    stale.close();
+
+    // The load removes the temporary file, and reads the state file alone
+    this->clearHistory();
+    this->component.resetStateFileData();
+    ASSERT_EQ(this->component.loadStateFile(), Fw::CmdResponse::OK);
+    ASSERT_FALSE(Os::FileSystem::exists(tempFile.toChar()));
+    ASSERT_EQ(this->component.m_stateFileEntries, 1);
+    ASSERT_EQ(this->component.m_stateFileData[0].entry.record.get_priority(), 1);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EQ(Os::FileSystem::getFileSize(stateFile.toChar(), stateFileSize), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(stateFileSize, sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE);
+    this->component.shutdown();
+
+    for (FwIndexType dp = 0; dp < 3; dp++) {
+        this->delDp(SET_PRIO_IDS[dp], SET_PRIO_TIME, dir.toChar());
+    }
 }
 
 void DpCatalogTester ::test_SetPriorityStateFileFull() {
