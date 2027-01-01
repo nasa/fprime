@@ -235,6 +235,64 @@ void CfdpManagerTester::testFailedCommandedSendWithoutDirectoryKeepsSource() {
     expectTxFailedAndSourceKept(srcFile);
 }
 
+void CfdpManagerTester::testFailedPlaybackFile(bool failDirSet) {
+    // A file sent by a PlaybackDirectory command (DELETE) whose transfer fails is moved to
+    // fail_dir; with no fail_dir it is left in place. It is never deleted.
+    const char* srcDir = "test/ut/output/playback_fail_src";
+    const char* srcFile = "test/ut/output/playback_fail_src/playback_fail.bin";
+    const char* failDirPath = "test/ut/output/playback_fail_dir";
+    const char* movedFile = "test/ut/output/playback_fail_dir/playback_fail.bin";
+    (void)Os::FileSystem::removeFile(movedFile);
+    (void)Os::FileSystem::removeDirectory(failDirPath);
+    (void)Os::FileSystem::removeFile(srcFile);
+    (void)Os::FileSystem::removeDirectory(srcDir);
+    ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::createDirectory(failDirPath));
+    ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::createDirectory(srcDir));
+    this->setKeepDirectoryParams(TEST_CHANNEL_ID_0, "", failDirSet ? failDirPath : "");
+
+    FwSizeType actualSize = 0;
+    createAndVerifyTestFile(srcFile, 200000, actualSize);
+    this->clearHistory();
+
+    const U32 seqNum = component.m_engine->m_seqNum + 1;
+    this->sendCmd_PlaybackDirectory(0, 0, TEST_CHANNEL_ID_0, TEST_GROUND_EID, Cfdp::Class::CLASS_1, Cfdp::Keep::DELETE,
+                                    TEST_PRIORITY, Fw::CmdStringArg(srcDir), Fw::CmdStringArg("/ground"));
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(0, CfdpManager::OPCODE_PLAYBACKDIRECTORY, 0, Fw::CmdResponse::OK);
+
+    // Run until the playback has started the send of the file, which is then still in progress
+    Transaction* txn = nullptr;
+    for (U32 i = 0; (i < 5) && ((txn == nullptr) || !txn->m_fd.isOpen()); ++i) {
+        this->runOneCycle();
+        txn = findTransaction(TEST_CHANNEL_ID_0, seqNum);
+    }
+    ASSERT_NE(nullptr, txn) << "Playback should have started a transaction";
+    ASSERT_NE(nullptr, txn->m_pb) << "Transaction should belong to the playback";
+    ASSERT_EQ(TxnState::TXN_STATE_S1, txn->m_state) << "Send should still be in progress";
+    ASSERT_EQ(TxSubState::TX_SUB_STATE_FILEDATA, txn->m_state_data.send.sub_state)
+        << "Send should still be in progress";
+
+    this->sendCmd_AbandonTransaction(0, 0, TEST_CHANNEL_ID_0, seqNum, component.getLocalEidParam());
+    this->component.doDispatch();
+
+    ASSERT_EVENTS_TxFileTransferCompleted_SIZE(0);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_FailPollFileMove_SIZE(0);
+    ASSERT_EVENTS_FileRemoveFailed_SIZE(0);
+    if (failDirSet) {
+        ASSERT_FALSE(Os::FileSystem::exists(srcFile)) << "Failed playback file should leave the source directory";
+        ASSERT_TRUE(Os::FileSystem::exists(movedFile)) << "Failed playback file should be moved to fail_dir";
+    } else {
+        ASSERT_TRUE(Os::FileSystem::exists(srcFile)) << "Failed playback file must be kept when there is no fail_dir";
+        ASSERT_FALSE(Os::FileSystem::exists(movedFile));
+    }
+
+    (void)Os::FileSystem::removeFile(movedFile);
+    (void)Os::FileSystem::removeDirectory(failDirPath);
+    (void)Os::FileSystem::removeFile(srcFile);
+    (void)Os::FileSystem::removeDirectory(srcDir);
+}
+
 void CfdpManagerTester::testSendFileNonExistent() {
     // Test that attempting to send a nonexistent file is accepted
     // but will fail later when the transaction tries to open the file

@@ -460,6 +460,16 @@ TEST(Command, FailedCommandedSendWithoutDirectoryKeepsSource) {
     tester.testFailedCommandedSendWithoutDirectoryKeepsSource();
 }
 
+TEST(Command, FailedPlaybackFileMovedToFailDir) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testFailedPlaybackFile(true);
+}
+
+TEST(Command, FailedPlaybackFileWithoutFailDirKept) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testFailedPlaybackFile(false);
+}
+
 TEST(Command, SendFileNonExistent) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testSendFileNonExistent();

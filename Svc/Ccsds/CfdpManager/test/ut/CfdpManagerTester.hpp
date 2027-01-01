@@ -538,6 +538,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! A failed commanded DELETE send of a file given without a directory keeps its source
     void testFailedCommandedSendWithoutDirectoryKeepsSource();
 
+    //! A failed PlaybackDirectory (DELETE) file is moved to fail_dir, or kept when there is none
+    void testFailedPlaybackFile(bool failDirSet);
+
     //! Test SendFile command with nonexistent file
     void testSendFileNonExistent();
 
