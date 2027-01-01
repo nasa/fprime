@@ -499,13 +499,13 @@ void FileDownlink ::downlinkPacket() {
 
 void FileDownlink ::finishHelper(bool cancel) {
     // Complete command and switch to IDLE
-    SendFileStatus resp = SendFileStatus::STATUS_OK;
+    const SendFileStatus resp = (cancel and not FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? SendFileStatus::STATUS_ERROR
+                                                                                        : SendFileStatus::STATUS_OK;
     if (not cancel) {
         this->m_filesSent.fileSent();
         this->log_ACTIVITY_HI_FileSent(this->m_file.getSourceName(), this->m_file.getDestName());
     } else {
         this->log_ACTIVITY_HI_DownlinkCanceled(this->m_file.getSourceName(), this->m_file.getDestName());
-        resp = FILEDOWNLINK_COMMAND_FAILURES_DISABLED ? SendFileStatus::STATUS_OK : SendFileStatus::STATUS_ERROR;
     }
     this->enterCooldown();
     sendResponse(resp);

@@ -240,6 +240,7 @@ void FileDownlinkTester ::cancelDownlinkPort() {
     ASSERT_from_FileComplete(0, Svc::SendFileResponse(status, enqueued.get_context()));
 
     ASSERT_EVENTS_DownlinkCanceled_SIZE(1);
+    ASSERT_EVENTS_DownlinkCanceled(0, sourceFileName, destFileName);
     ASSERT_EQ(FileDownlink::Mode::COOLDOWN, this->component.m_mode.get());
 
     this->removeFile(sourceFileName);

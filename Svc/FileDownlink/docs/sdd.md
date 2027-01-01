@@ -139,7 +139,9 @@ downlinking the file answers the command with `OK`; the failure is reported only
 
 The last two rows are answered by the command handler and do not depend on the configuration. For a
 file enqueued on the `SendFile` port, the same setting makes `FileComplete` report `STATUS_OK` for
-the four failures and the cancellation it masks.
+the four failures and the cancellation it masks. With failures enabled, `FileComplete` reports
+`STATUS_ERROR` where the table gives `EXECUTION_ERROR` and `STATUS_INVALID` where it gives
+`VALIDATION_ERROR`.
 
 #### Cancel
 
