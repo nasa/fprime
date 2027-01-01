@@ -4,6 +4,7 @@
 # CMake configuration handling function.
 ####
 include_guard()
+set(FPRIME_CONFIG_SOURCE_MAP "${CMAKE_BINARY_DIR}/config-source-map.txt" CACHE INTERNAL "Map of configuration build cache files to their sources" FORCE)
 
 
 ####
@@ -208,14 +209,20 @@ endfunction()
 # Writes every recorded configuration destination exactly once, from the source that won it. A
 # destination that already holds the winning content is left alone by `ONLY_IF_DIFFERENT`, which is
 # what keeps its timestamp, and everything including it, stable across configures.
+#
+# Each destination and the source that won it are also written to `FPRIME_CONFIG_SOURCE_MAP` as pairs
+# of lines. FPP tool errors are reported against the source using this map.
 ####
 function(fprime__internal_flush_configuration)
     get_property(RECORDED_DESTINATIONS GLOBAL PROPERTY FPRIME_CONFIG_DESTINATIONS)
     get_property(RECORDED_SOURCES GLOBAL PROPERTY FPRIME_CONFIG_SOURCES)
 
+    set(SOURCE_MAP "")
     foreach(DESTINATION SOURCE IN ZIP_LISTS RECORDED_DESTINATIONS RECORDED_SOURCES)
         file(COPY_FILE "${SOURCE}" "${DESTINATION}" ONLY_IF_DIFFERENT)
+        string(APPEND SOURCE_MAP "${DESTINATION}\n${SOURCE}\n")
     endforeach()
+    file(WRITE "${FPRIME_CONFIG_SOURCE_MAP}" "${SOURCE_MAP}")
 endfunction()
 
 ####

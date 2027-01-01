@@ -7,7 +7,10 @@
 include_guard()
 include(utilities)
 include(autocoder/helpers)
+include(config_assembler)
 set(FPRIME_FPP_TO_DICT_WRAPPER "${CMAKE_CURRENT_LIST_DIR}/scripts/fpp_to_dict_wrapper.py" CACHE INTERNAL "Internal path to fpp_to_dict_wrapper.py" FORCE)
+# Prefix for FPP tool invocations: reports errors in configuration files at their source, not the build cache copy
+set(FPRIME_FPP_CONFIG_PATH_FILTER "${PYTHON}" "${CMAKE_CURRENT_LIST_DIR}/scripts/fpp_config_path_filter.py" "${FPRIME_CONFIG_SOURCE_MAP}" CACHE INTERNAL "Internal helper reporting FPP errors at configuration sources" FORCE)
 
 autocoder_setup_for_multiple_sources()
 ####
@@ -252,7 +255,7 @@ function(fpp_setup_autocode MODULE_NAME AC_INPUT_FILES)
     if (GENERATED_CPP)
         add_custom_command(
                 OUTPUT ${GENERATED_CPP}
-                COMMAND ${FPP_TO_CPP} "-d" "${FPP_OUTPUT_DIRECTORY}" ${FPP_IMPORT_FLAGS} ${AC_INPUT_FILES}
+                COMMAND ${FPRIME_FPP_CONFIG_PATH_FILTER} ${FPP_TO_CPP} "-d" "${FPP_OUTPUT_DIRECTORY}" ${FPP_IMPORT_FLAGS} ${AC_INPUT_FILES}
                     "-p" "${FPP_LOCATIONS_COMMA_SEP}"
                 DEPENDS ${FILE_DEPENDENCIES}
         )
@@ -262,7 +265,7 @@ function(fpp_setup_autocode MODULE_NAME AC_INPUT_FILES)
         set(FPRIME_JSON_VERSION_FILE "${CMAKE_BINARY_DIR}/versions/version.json")
         add_custom_command(
             OUTPUT ${GENERATED_DICT}
-            COMMAND ${FPRIME_FPP_TO_DICT_WRAPPER}
+            COMMAND ${FPRIME_FPP_CONFIG_PATH_FILTER} ${FPRIME_FPP_TO_DICT_WRAPPER}
                 "--executable" "${FPP_TO_DICT}"
                 "--cmake-bin-dir" "${CMAKE_CURRENT_BINARY_DIR}"
                 "--jsonVersionFile" "${FPRIME_JSON_VERSION_FILE}"

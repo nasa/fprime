@@ -50,3 +50,28 @@ if (_TEST_CONFIG_BAD_NEW_FILE)
         INTERFACE
     )
 endif()
+# Special configs to test that FPP errors are reported at the source file, not the build cache copy
+if (_TEST_CONFIG_BAD_MODEL)
+    register_fprime_config(
+            project_config_bad_model
+        AUTOCODER_INPUTS
+            "${CMAKE_CURRENT_LIST_DIR}/BadModelConfig.fpp"
+        INTERFACE
+    )
+endif()
+if (_TEST_CONFIG_BAD_SYNTAX)
+    register_fprime_config(
+            project_config_bad_syntax
+        AUTOCODER_INPUTS
+            "${CMAKE_CURRENT_LIST_DIR}/BadSyntaxConfig.fpp"
+        INTERFACE
+    )
+endif()
+if (_TEST_CONFIG_BAD_MODEL_OVERRIDE)
+    register_fprime_config(
+            project_config_bad_model_override
+        CONFIGURATION_OVERRIDES
+            "${CMAKE_CURRENT_LIST_DIR}/../bad_model/ComLoggerDpCfg.fpp"
+        INTERFACE
+    )
+endif()

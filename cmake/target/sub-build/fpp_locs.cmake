@@ -24,6 +24,7 @@ function(fpp_locs_add_global_target TARGET)
         COMMAND 
             "${FPP__INTERNAL_LOCATE_DEFS_HELPER}"
             "${CMAKE_BINARY_DIR}/locs.fpp"
+            ${FPRIME_FPP_CONFIG_PATH_FILTER}
             "${FPP_LOCATE_DEFS}"
             -d "${FPRIME_BINARY_DIR}"
             $<TARGET_PROPERTY:${TARGET},GLOBAL_FPP_FILES>

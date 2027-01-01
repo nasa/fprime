@@ -79,6 +79,7 @@ function(fpp_depend_add_module_target MODULE TARGET SOURCES_UNUSED DEPENDENCIES)
             OUTPUT ${OUTPUT_FILES}
             COMMAND ${FPP__INTERNAL_LOCATE_DEFS_HELPER}
                 "${LOCAL_CACHE}/stdout.txt"
+                ${FPRIME_FPP_CONFIG_PATH_FILTER}
                 "${FPP_DEPEND}"
                 "${FPRIME_BINARY_DIR}/locs.fpp"
                 "-d" "${LOCAL_CACHE}/direct.txt"
