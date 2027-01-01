@@ -614,6 +614,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Queue depth telemetry follows a transmission through TXA and TXW and survives ResetCounters
     void testQueueDepthTelemetryTx();
 
+    //! Queue depth telemetry is refreshed while the channel is frozen
+    void testQueueDepthTelemetryFrozen();
+
     //! Count the nodes on a channel queue
     U16 countQueueNodes(U8 channelId, QueueId::T queue);
 

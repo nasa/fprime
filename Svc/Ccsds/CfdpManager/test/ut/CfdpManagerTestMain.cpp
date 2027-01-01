@@ -595,6 +595,11 @@ TEST(Telemetry, QueueDepthTx) {
     tester.testQueueDepthTelemetryTx();
 }
 
+TEST(Telemetry, QueueDepthFrozen) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testQueueDepthTelemetryFrozen();
+}
+
 TEST(Parameter, LocalEidSetGet) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testParamLocalEidSetGet();

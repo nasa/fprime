@@ -1514,6 +1514,33 @@ void CfdpManagerTester::testQueueDepthTelemetryTx() {
     cleanupTestFile(srcFile);
 }
 
+void CfdpManagerTester::testQueueDepthTelemetryFrozen() {
+    // A frozen channel still receives, so its depths must keep being refreshed
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const TransactionSeq transactionSeq = 611;
+    const char* dstFile = "test/ut/output/test_queue_tlm_frozen.bin";
+    const U16 freeAtStart = countQueueNodes(channelId, QueueId::FREE);
+    ASSERT_GT(freeAtStart, 0);
+
+    cleanupTestFile(dstFile);
+    this->sendCmd_SetChannelFlow(0, 0, channelId, Cfdp::Flow::FROZEN);
+    this->component.doDispatch();
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_queue_tlm_frozen.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1,
+                       8, transactionSeq, TxnState::TXN_STATE_R1, setup);
+    runCycleAndExpectQueueDepths(channelId, static_cast<U16>(freeAtStart - 1), 0, 0, 1);
+
+    this->sendCmd_SetChannelFlow(0, 0, channelId, Cfdp::Flow::NOT_FROZEN);
+    this->component.doDispatch();
+    this->sendCmd_AbandonTransaction(0, 0, channelId, transactionSeq, TEST_GROUND_EID);
+    this->component.doDispatch();
+    waitForTransactionRecycle(channelId, transactionSeq);
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+    cleanupTestFile(dstFile);
+}
+
 // ----------------------------------------------------------------------
 // Port Tests
 // ----------------------------------------------------------------------
