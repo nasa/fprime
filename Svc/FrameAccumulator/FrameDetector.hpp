@@ -17,7 +17,8 @@ class FrameDetector {
     enum Status {
         FRAME_DETECTED,     //!< Frame detected. Extract frame and return with new data.
         NO_FRAME_DETECTED,  //!< No frame detected. Discard data and return with new data.
-        MORE_DATA_NEEDED    //!< More data is needed to detect a frame. Keep current data and return with more.
+        MORE_DATA_NEEDED,   //!< More data is needed to detect a frame. Keep current data and return with more.
+        CHECKSUM_FAILED     //!< Frame found but its checksum failed. Discard data and return with new data.
     };
 
     //! \brief virtual destructor
@@ -41,6 +42,10 @@ class FrameDetector {
     //!     For example, if a frame start word is 4 bytes, and 3 bytes are available in the circular buffer then the
     //!     return status would be NO_FRAME_DETECTED and size_out must be set to 4 to ensure that at least the start
     //!     word is available.
+    //!
+    //!  4. CHECKSUM_FAILED status implies a complete frame is present at the current offset of the circular buffer
+    //!     but its checksum does not match. The data is discarded as with NO_FRAME_DETECTED. size_out must be set
+    //!     to the size of the frame that failed.
     //!
     //! \param data: circular buffer with read-only access
     //! \param size_out: set as output to caller indicating size when appropriate

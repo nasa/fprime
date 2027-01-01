@@ -72,6 +72,11 @@ TEST(FrameAccumulator, testDetectionErrorHandling) {
     tester.testDetectionErrorHandling();
 }
 
+TEST(FrameAccumulator, testChecksumFailed) {
+    Svc::FrameAccumulatorTester tester;
+    tester.testChecksumFailed();
+}
+
 TEST(FrameAccumulator, testContextForwarded) {
     Svc::FrameAccumulatorTester tester;
     tester.testContextForwarded();

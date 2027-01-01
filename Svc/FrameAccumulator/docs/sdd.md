@@ -103,6 +103,8 @@ sequenceDiagram
             A-->A: break
         else NO_FRAME_DETECTED
             A-->>A: ring.rotate(1)
+        else CHECKSUM_FAILED
+            A-->>A: FrameChecksumError, ring.rotate(1)
         else FRAME_DETECTED
             create participant Z as Output
             A-->>Z: Frame
@@ -133,6 +135,7 @@ This component has no telemetry.
 | `NoBufferAvailable` | warning high | No valid buffer could be allocated to hold a detected frame | - |
 | `FrameDetectionSizeError` | warning high | A frame was detected whose size exceeds the internal accumulation buffer capacity. No choice but to drop the frame. | - |
 | `FrameDetectionValidFrameDropped` | warning high | A frame was detected but dropped because there was no buffer to hold it | - |
+| `FrameChecksumError` | warning high | The detector reported `CHECKSUM_FAILED`: a frame was found but its checksum failed, and it is discarded. Reports the number of frames discarded for checksum failure since startup and the size of the frame that failed. Throttled to `FrameAccumulatorCfg.ChecksumErrorThrottle` events every `FrameAccumulatorCfg.ChecksumErrorThrottleSeconds` seconds (`config/FrameAccumulatorCfg.fpp`); throttled failures are still counted. | - |
 
 ## 5. Example Uses
 

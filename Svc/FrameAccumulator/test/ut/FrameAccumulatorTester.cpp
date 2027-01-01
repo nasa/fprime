@@ -226,6 +226,48 @@ void FrameAccumulatorTester ::testDetectionErrorHandling() {
     ASSERT_EVENTS_FrameDetectionSizeError(0, too_large_size);  // with expected size_out
 }
 
+void FrameAccumulatorTester ::testChecksumFailed() {
+    const FwSizeType frame_size = 16;
+    const U32 throttle = FrameAccumulatorCfg::ChecksumErrorThrottle;
+    // Each byte received triggers one detection, hence one checksum failure
+    U8 data[1] = {0};
+    Fw::Buffer buffer(data, sizeof(data));
+    ComCfg::FrameContext context;
+    Fw::Time time(TimeBase::TB_WORKSTATION_TIME, 0, 0);
+    this->setTestTime(time);
+    this->mockDetector.set_next_result(FrameDetector::Status::CHECKSUM_FAILED, frame_size);
+
+    // Failures up to the throttle limit each emit an event carrying the running count
+    for (U32 i = 0; i < throttle; i++) {
+        this->invoke_to_dataIn(0, buffer, context);
+        ASSERT_EVENTS_FrameChecksumError_SIZE(i + 1);
+        ASSERT_EVENTS_FrameChecksumError(i, i + 1, frame_size);
+        ASSERT_EQ(this->component.m_inRing.get_allocated_size(), 0);  // data was discarded
+    }
+    // Failures past the throttle limit are counted but not reported
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_FrameChecksumError_SIZE(throttle);
+    ASSERT_EQ(this->component.m_checksumErrorCount, throttle + 1);
+
+    // Once the throttle interval expires the event reports the full count
+    time.set(FrameAccumulatorCfg::ChecksumErrorThrottleSeconds, 0);
+    this->setTestTime(time);
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EVENTS_FrameChecksumError_SIZE(throttle + 1);
+    ASSERT_EVENTS_FrameChecksumError(throttle, throttle + 2, frame_size);
+    ASSERT_from_dataOut_SIZE(0);                   // No frame was sent out
+    ASSERT_from_dataReturnOut_SIZE(throttle + 2);  // every input buffer was returned
+
+    // The count saturates rather than wrapping
+    this->component.m_checksumErrorCount = std::numeric_limits<U32>::max();
+    time.set(2 * FrameAccumulatorCfg::ChecksumErrorThrottleSeconds, 0);
+    this->setTestTime(time);
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_EQ(this->component.m_checksumErrorCount, std::numeric_limits<U32>::max());
+    ASSERT_EVENTS_FrameChecksumError(throttle + 1, std::numeric_limits<U32>::max(), frame_size);
+}
+
 void FrameAccumulatorTester ::testContextForwarded() {
     // Set up a context with non-default values
     ComCfg::FrameContext context;

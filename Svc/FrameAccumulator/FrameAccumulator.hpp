@@ -83,6 +83,9 @@ class FrameAccumulator final : public FrameAccumulatorComponentBase {
 
     //! Identification used with the memory allocator
     FwEnumStoreType m_allocatorId;
+
+    //! Number of frames discarded for checksum failure (saturates at the U32 maximum)
+    U32 m_checksumErrorCount;
 };
 
 }  // namespace Svc

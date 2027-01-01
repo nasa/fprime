@@ -40,6 +40,10 @@ class FprimeFrameDetector : public FrameDetector {
     //!     return status would be NO_FRAME_DETECTED and size_out must be set to 4 to ensure that at least the start
     //!     word is available.
     //!
+    //!  4. CHECKSUM_FAILED status implies a complete frame is present at the current offset of the circular buffer
+    //!     but its checksum does not match. The data is discarded as with NO_FRAME_DETECTED. size_out must be set
+    //!     to the size of the frame that failed.
+    //!
     //! \param data: circular buffer with read-only access
     //! \param size_out: set as output to caller indicating size when appropriate
     //! \return status of the detection to be paired with size_out
