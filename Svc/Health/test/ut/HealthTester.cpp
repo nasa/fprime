@@ -12,6 +12,7 @@
 
 #include "HealthTester.hpp"
 #include <Fw/Test/UnitTest.hpp>
+#include <limits>
 #include <string>
 
 #define INSTANCE 0

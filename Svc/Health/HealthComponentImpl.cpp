@@ -13,6 +13,7 @@
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Fw/Types/Assert.hpp>
 #include <Svc/Health/HealthComponentImpl.hpp>
+#include <limits>
 
 namespace Svc {
 
