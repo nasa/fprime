@@ -354,6 +354,11 @@ class Channel {
     void moveTransaction(Transaction* txn, QueueId::T queue);
 
     /**
+     * @brief Write the current queue depths to the channel telemetry
+     */
+    void updateQueueTelemetry();
+
+    /**
      * @brief Frees and resets a transaction and returns it for later use
      *
      * @param txn Pointer to the transaction object
@@ -418,6 +423,14 @@ class Channel {
      * @param node      Node to insert
      */
     inline void insertBackInQueue(QueueId::T queueidx, CListNode* node);
+
+    /**
+     * @brief Depth of a channel queue as reported in telemetry
+     *
+     * @param queue  Queue index
+     * @return Number of nodes on the queue, saturated to the telemetry field width
+     */
+    U16 queueDepthTlm(QueueId::T queue) const;
 
     // ----------------------------------------------------------------------
     // Callback methods (public so wrappers can call them)
@@ -501,6 +514,7 @@ class Channel {
     Engine* m_engine;  //!< Parent CFDP engine
 
     CListNode* m_qs[QueueId::NUM];                                //!< Transaction queues
+    U32 m_qDepth[QueueId::NUM];                                   //!< Number of nodes on each queue
     CListNode* m_cs[static_cast<U32>(Direction::DIRECTION_NUM)];  //!< Command/history lists
 
     U32 m_numCmdTx;  //!< Number of commanded TX transactions
@@ -536,15 +550,22 @@ class Channel {
 // ----------------------------------------------------------------------
 
 inline void Channel::removeFromQueue(QueueId::T queueidx, CListNode* node) {
+    FW_ASSERT(queueidx < QueueId::NUM, queueidx);
+    FW_ASSERT(m_qDepth[queueidx] > 0, queueidx);
     CfdpCListRemove(&m_qs[queueidx], node);
+    m_qDepth[queueidx]--;
 }
 
 inline void Channel::insertAfterInQueue(QueueId::T queueidx, CListNode* start, CListNode* after) {
+    FW_ASSERT(queueidx < QueueId::NUM, queueidx);
     CfdpCListInsertAfter(&m_qs[queueidx], start, after);
+    m_qDepth[queueidx]++;
 }
 
 inline void Channel::insertBackInQueue(QueueId::T queueidx, CListNode* node) {
+    FW_ASSERT(queueidx < QueueId::NUM, queueidx);
     CfdpCListInsertBack(&m_qs[queueidx], node);
+    m_qDepth[queueidx]++;
 }
 
 }  // namespace Cfdp

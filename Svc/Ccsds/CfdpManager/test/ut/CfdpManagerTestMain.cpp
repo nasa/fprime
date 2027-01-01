@@ -585,6 +585,21 @@ TEST(Command, ResetCountersAllChannels) {
     tester.testResetCountersAllChannels();
 }
 
+TEST(Telemetry, QueueDepthRx) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testQueueDepthTelemetryRx();
+}
+
+TEST(Telemetry, QueueDepthTx) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testQueueDepthTelemetryTx();
+}
+
+TEST(Telemetry, QueueDepthFrozen) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testQueueDepthTelemetryFrozen();
+}
+
 TEST(Parameter, LocalEidSetGet) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testParamLocalEidSetGet();

@@ -426,6 +426,8 @@ Telemetry is emitted as the `ChannelTelemetry` array, one `ChannelTelemetry` str
 | faultTxEofError | U32 | Number of EOF PDUs sent with error condition code (other than cancel) |
 
 #### Queue Depths
+Queue depths are current values, not counters: each is refreshed every 1 Hz cycle from the number of entries on the corresponding channel queue. `ResetCounters` does not reset them: the telemetry it emits carries the current depths.
+
 | Field | Type | Description |
 |---|---|---|
 | queueFree | U16 | Number of transactions in FREE queue (available for allocation) |

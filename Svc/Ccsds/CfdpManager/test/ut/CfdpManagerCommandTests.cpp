@@ -1410,6 +1410,157 @@ void CfdpManagerTester::testResetCountersAllChannels() {
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_ResetCounters_SIZE(1);
     ASSERT_EVENTS_ResetCounters(0, allChannelsId);
+
+    // The emitted telemetry carries the current queue depths of every channel, not zeros
+    ASSERT_EQ(1u, this->tlmHistory_ChannelTelemetry->size());
+    for (U8 channelId = 0; channelId < Cfdp::NumChannels; channelId++) {
+        const Cfdp::ChannelTelemetry tlm = this->tlmHistory_ChannelTelemetry->at(0).arg[channelId];
+        ASSERT_GT(countQueueNodes(channelId, QueueId::FREE), 0);
+        EXPECT_EQ(countQueueNodes(channelId, QueueId::FREE), tlm.get_queueFree());
+    }
+}
+
+// ----------------------------------------------------------------------
+// Queue Depth Telemetry Tests
+// ----------------------------------------------------------------------
+
+U16 CfdpManagerTester::countQueueNodes(U8 channelId, QueueId::T queue) {
+    const CListNode* head = this->component.m_engine->m_channels[channelId]->m_qs[queue];
+    U16 count = 0;
+    if (head != nullptr) {
+        const CListNode* node = head;
+        do {
+            count++;
+            node = node->next;
+        } while (node != head);
+    }
+    return count;
+}
+
+void CfdpManagerTester::runCycleAndExpectQueueDepths(U8 channelId, U16 free, U16 txActive, U16 txWaiting, U16 rx) {
+    this->runOneCycle();
+    ASSERT_GE(this->tlmHistory_ChannelTelemetry->size(), 1u);
+    const Cfdp::ChannelTelemetry tlm =
+        this->tlmHistory_ChannelTelemetry->at(this->tlmHistory_ChannelTelemetry->size() - 1).arg[channelId];
+
+    EXPECT_EQ(free, tlm.get_queueFree());
+    EXPECT_EQ(txActive, tlm.get_queueTxActive());
+    EXPECT_EQ(txWaiting, tlm.get_queueTxWaiting());
+    EXPECT_EQ(rx, tlm.get_queueRx());
+
+    // The telemetry must also agree with the queues themselves
+    EXPECT_EQ(countQueueNodes(channelId, QueueId::FREE), tlm.get_queueFree());
+    EXPECT_EQ(countQueueNodes(channelId, QueueId::TXA), tlm.get_queueTxActive());
+    EXPECT_EQ(countQueueNodes(channelId, QueueId::TXW), tlm.get_queueTxWaiting());
+    EXPECT_EQ(countQueueNodes(channelId, QueueId::RX), tlm.get_queueRx());
+    EXPECT_EQ(countQueueNodes(channelId, QueueId::HIST), tlm.get_queueHistory());
+}
+
+void CfdpManagerTester::testQueueDepthTelemetryRx() {
+    // A reception takes one transaction from FREE to RX and back, and leaves one history entry
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const TransactionSeq transactionSeq = 610;
+    const char* dstFile = "test/ut/output/test_queue_tlm_rx.bin";
+    const U8 data[] = {1, 2, 3, 4, 5, 6, 7, 8};
+    const U16 freeAtStart = countQueueNodes(channelId, QueueId::FREE);
+    ASSERT_GT(freeAtStart, 0);
+
+    cleanupTestFile(dstFile);
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_queue_tlm_rx.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1,
+                       sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    runCycleAndExpectQueueDepths(channelId, static_cast<U16>(freeAtStart - 1), 0, 0, 1);
+
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    CFDP::Checksum crc;
+    crc.update(data, 0, sizeof(data));
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), sizeof(data), Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    waitForTransactionRecycle(channelId, transactionSeq);
+
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+    EXPECT_EQ(1, countQueueNodes(channelId, QueueId::HIST));
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testQueueDepthTelemetryTx() {
+    // A Class 2 transmission moves FREE -> PEND -> TXA -> TXW, and ResetCounters must not
+    // disturb the reported depths
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const char* srcFile = "test/ut/output/test_queue_tlm_tx.bin";
+    const U16 freeAtStart = countQueueNodes(channelId, QueueId::FREE);
+    ASSERT_GT(freeAtStart, 0);
+    const U16 freeInUse = static_cast<U16>(freeAtStart - 1);
+
+    // One more file data PDU than a cycle may send, so the transfer spans two cycles
+    const FwSizeType expectedFileSize =
+        static_cast<FwSizeType>(this->component.getMaxOutgoingPdusPerCycleParam(channelId)) *
+        this->component.getOutgoingFileChunkSizeParam();
+    FwSizeType fileSize;
+    createAndVerifyTestFile(srcFile, expectedFileSize, fileSize);
+
+    TransactionSetup setup;
+    setupTxTransaction(srcFile, "/ground/test_queue_tlm_tx.bin", channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2,
+                       TEST_PRIORITY, TxnState::TXN_STATE_S2, setup);
+    ASSERT_EQ(QueueId::PEND, setup.txn->m_flags.com.q_index);
+
+    // The first cycle activates the transaction (TXA) and sends as much of the file as it may
+    runCycleAndExpectQueueDepths(channelId, freeInUse, 1, 0, 0);
+    ASSERT_EQ(QueueId::TXA, setup.txn->m_flags.com.q_index);
+
+    // The telemetry ResetCounters emits carries the current depths, not zeros
+    this->sendCmd_ResetCounters(0, 0, channelId);
+    this->component.doDispatch();
+    ASSERT_GE(this->tlmHistory_ChannelTelemetry->size(), 1u);
+    const Cfdp::ChannelTelemetry resetTlm =
+        this->tlmHistory_ChannelTelemetry->at(this->tlmHistory_ChannelTelemetry->size() - 1).arg[channelId];
+    EXPECT_EQ(freeInUse, resetTlm.get_queueFree());
+    EXPECT_EQ(1, resetTlm.get_queueTxActive());
+    EXPECT_EQ(0, resetTlm.get_queueTxWaiting());
+
+    // The second cycle sends the rest of the file and parks the transaction to wait for the
+    // peer (TXW)
+    runCycleAndExpectQueueDepths(channelId, freeInUse, 0, 1, 0);
+    ASSERT_EQ(QueueId::TXW, setup.txn->m_flags.com.q_index);
+
+    // Retire the transaction: the depths return to the starting values without wrapping
+    this->sendCmd_AbandonTransaction(0, 0, channelId, setup.expectedSeqNum, component.getLocalEidParam());
+    this->component.doDispatch();
+    waitForTransactionRecycle(channelId, setup.expectedSeqNum);
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testQueueDepthTelemetryFrozen() {
+    // A frozen channel still receives, so its depths must keep being refreshed
+    const U8 channelId = TEST_CHANNEL_ID_0;
+    const TransactionSeq transactionSeq = 611;
+    const char* dstFile = "test/ut/output/test_queue_tlm_frozen.bin";
+    const U16 freeAtStart = countQueueNodes(channelId, QueueId::FREE);
+    ASSERT_GT(freeAtStart, 0);
+
+    cleanupTestFile(dstFile);
+    this->sendCmd_SetChannelFlow(0, 0, channelId, Cfdp::Flow::FROZEN);
+    this->component.doDispatch();
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_queue_tlm_frozen.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1,
+                       8, transactionSeq, TxnState::TXN_STATE_R1, setup);
+    runCycleAndExpectQueueDepths(channelId, static_cast<U16>(freeAtStart - 1), 0, 0, 1);
+
+    this->sendCmd_SetChannelFlow(0, 0, channelId, Cfdp::Flow::NOT_FROZEN);
+    this->component.doDispatch();
+    this->sendCmd_AbandonTransaction(0, 0, channelId, transactionSeq, TEST_GROUND_EID);
+    this->component.doDispatch();
+    waitForTransactionRecycle(channelId, transactionSeq);
+    runCycleAndExpectQueueDepths(channelId, freeAtStart, 0, 0, 0);
+    cleanupTestFile(dstFile);
 }
 
 // ----------------------------------------------------------------------
