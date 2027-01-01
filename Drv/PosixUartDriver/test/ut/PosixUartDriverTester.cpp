@@ -38,6 +38,15 @@ PosixUartDriverTester ::~PosixUartDriverTester() {
     this->closeMaster();
 }
 
+// Hardware flow control flags of the platform termios; 0 when it has none
+#if defined(CRTSCTS)
+static const tcflag_t HW_FLOW_FLAGS = CRTSCTS;
+#elif defined(IHFLOW) && defined(OHFLOW)
+static const tcflag_t HW_FLOW_FLAGS = IHFLOW | OHFLOW;
+#else
+static const tcflag_t HW_FLOW_FLAGS = 0;
+#endif
+
 // ----------------------------------------------------------------------
 // Tests
 // ----------------------------------------------------------------------
@@ -53,7 +62,7 @@ void PosixUartDriverTester ::testOpenConfiguresDevice() {
     // Local line, no hardware flow control. Character size and parity are not checked: a pseudo-terminal
     // forces 8 data bits without parity whatever is requested.
     ASSERT_NE(settings.c_cflag & static_cast<tcflag_t>(CLOCAL), 0U);
-    ASSERT_EQ(settings.c_cflag & static_cast<tcflag_t>(CRTSCTS), 0U);
+    ASSERT_EQ(settings.c_cflag & HW_FLOW_FLAGS, 0U);
     // Raw input and output: no echo, no line editing, no output translation
     ASSERT_EQ(settings.c_lflag, 0U);
     ASSERT_EQ(settings.c_oflag, 0U);
@@ -65,11 +74,22 @@ void PosixUartDriverTester ::testOpenConfiguresDevice() {
 
 void PosixUartDriverTester ::testHardwareFlowControl() {
     this->createPseudoTerminal();
+    if (HW_FLOW_FLAGS == 0U) {
+        // Without hardware flow control flags the driver must refuse the port with ConfigError
+        this->clearHistory();
+        ASSERT_FALSE(this->component.open(this->m_device, PosixUartDriver::BAUD_115K, PosixUartDriver::HW_FLOW,
+                                          PosixUartDriver::PARITY_NONE, DEFAULT_ALLOCATION_SIZE));
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_ConfigError_SIZE(1);
+        ASSERT_EQ(this->eventHistory_ConfigError->at(0).step, PosixUartDriver_ConfigStep::SET_FLOW_CONTROL);
+        ASSERT_EQ(this->eventHistory_ConfigError->at(0).error, ENOTSUP);
+        return;
+    }
     this->openDevice(PosixUartDriver::BAUD_115K, PosixUartDriver::HW_FLOW, PosixUartDriver::PARITY_NONE);
 
     struct termios settings;
     this->readDeviceSettings(settings);
-    ASSERT_NE(settings.c_cflag & static_cast<tcflag_t>(CRTSCTS), 0U);
+    ASSERT_EQ(settings.c_cflag & HW_FLOW_FLAGS, HW_FLOW_FLAGS);
 }
 
 void PosixUartDriverTester ::testBaudRate(PosixUartDriver::UartBaudRate baud, speed_t expectedSpeed) {

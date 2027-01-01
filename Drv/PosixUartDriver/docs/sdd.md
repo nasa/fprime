@@ -82,7 +82,7 @@ The component supports the following baud rates:
 | BAUD_38400 | 38400 | All platforms |
 | BAUD_57600 | 57600 | All platforms |
 | BAUD_115K | 115200 | All platforms |
-| BAUD_230K | 230400 | All platforms |
+| BAUD_230K | 230400 | Platform-dependent |
 | BAUD_460K | 460800 | Platform-dependent |
 | BAUD_921K | 921600 | Platform-dependent |
 | BAUD_1000K | 1000000 | Platform-dependent |
@@ -93,6 +93,12 @@ The component supports the following baud rates:
 | BAUD_3000K | 3000000 | Platform-dependent |
 | BAUD_3500K | 3500000 | Platform-dependent |
 | BAUD_4000K | 4000000 | Platform-dependent |
+
+A platform-dependent baud rate is available when the platform `<termios.h>` defines its `B<rate>` constant; requesting one that is not available asserts.
+
+#### Flow Control Options
+
+`HW_FLOW` sets `CRTSCTS` where the platform `<termios.h>` defines it, otherwise `IHFLOW | OHFLOW` (QNX). On a platform that defines neither, `open` with `HW_FLOW` emits `ConfigError` with step `SET_FLOW_CONTROL` and error `ENOTSUP` and returns `false`.
 
 #### Thread Configuration
 
@@ -192,7 +198,7 @@ The component generates the following events:
 | `GET_ATTRIBUTES` | `tcgetattr` on the opened device |
 | `SET_READ_TIMEOUT` | `tcsetattr` writing the read timeout |
 | `GET_FLOW_CONTROL` | `tcgetattr` before enabling hardware flow control |
-| `SET_FLOW_CONTROL` | `tcsetattr` writing hardware flow control |
+| `SET_FLOW_CONTROL` | `tcsetattr` writing hardware flow control, or the platform has no hardware flow control flags (`ENOTSUP`) |
 | `GET_LINE_SETTINGS` | `tcgetattr` before setting data bits, parity and baud rate |
 | `SET_INPUT_BAUD` | `cfsetispeed` |
 | `SET_OUTPUT_BAUD` | `cfsetospeed` |

@@ -2154,7 +2154,8 @@ TEST_F(PriorityMemQueueTestFixture, DoubleCreateAssertion) {
               queue.create(QUEUE_ID, Fw::String("Test1"), QUEUE_DEPTH, MESSAGE_SIZE));
 
     // Second create without teardown should assert (fail-fast design)
-    ASSERT_DEATH_IF_SUPPORTED({ queue.create(QUEUE_ID, Fw::String("Test2"), QUEUE_DEPTH, MESSAGE_SIZE); }, "Assertion");
+    ASSERT_DEATH_IF_SUPPORTED(
+        { queue.create(QUEUE_ID, Fw::String("Test2"), QUEUE_DEPTH, MESSAGE_SIZE); }, "Assert:.*PriorityMemQueue\\.cpp");
 
     queue.teardown();
 }
