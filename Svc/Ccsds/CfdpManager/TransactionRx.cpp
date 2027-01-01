@@ -697,12 +697,9 @@ void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
 
     Fw::SerializeStatus deserStatus = eof.deserializeFrom(sb);
     if (deserStatus != Fw::FW_SERIALIZE_OK) {
+        // Bad EOF: it is dropped, and the substate is kept so that a FIN closeout goes on
         this->m_cfdpManager->log_WARNING_LO_FailEofPduDeserialization(this->getChannelId(),
                                                                       static_cast<I32>(deserStatus));
-        if (!this->m_flags.rx.eof_recv) {
-            // Bad EOF, return to FILEDATA substate
-            this->m_state_data.receive.sub_state = RxSubState::RX_SUB_STATE_FILEDATA;
-        }
         return;
     }
 
@@ -1078,6 +1075,10 @@ Status::T Transaction::r2SubstateSendFin() {
                                        static_cast<ConditionCode>(TxnStatusToConditionCode(this->m_history->txn_stat)));
 
         /* Serialization error already logged in serializeAndSendPdu if ERROR returned */
+        if (this->m_state_data.receive.sub_state != RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC) {
+            /* the first FIN starts the ACK (FIN) retry count; earlier NAK retries do not count toward it */
+            this->m_state_data.receive.r2.acknak_count = 0;
+        }
         this->m_state_data.receive.sub_state =
             RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC; /* whether or not FIN send successful, ok to transition state */
         if (sret != Cfdp::Status::SUCCESS) {

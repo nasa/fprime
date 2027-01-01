@@ -284,6 +284,16 @@ TEST(Transaction, Class2RxEofSizeMismatchAckedFinRepeated) {
     tester.testClass2RxEofSizeMismatchAckedFinRepeated();
 }
 
+TEST(Transaction, Class2RxMalformedEofKeepsFinCloseout) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxMalformedEofKeepsFinCloseout();
+}
+
+TEST(Transaction, Class2RxFaultFinRepeatedAfterNaks) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxFaultFinRepeatedAfterNaks();
+}
+
 TEST(Transaction, Class2RxSuspendedAcksEof) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2RxSuspendedAcksEof();

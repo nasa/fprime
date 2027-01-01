@@ -480,6 +480,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! An EOF with a wrong file size is acknowledged and its FIN is repeated
     void testClass2RxEofSizeMismatchAckedFinRepeated();
 
+    //! An EOF that cannot be decoded does not take a reception out of its FIN closeout
+    void testClass2RxMalformedEofKeepsFinCloseout();
+
+    //! NAK retries made before a fault do not shorten the repetition of its FIN
+    void testClass2RxFaultFinRepeatedAfterNaks();
+
     //! A suspended reception acknowledges a received EOF
     void testClass2RxSuspendedAcksEof();
 

@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "CfdpManagerTester.hpp"
+#include <Fw/Com/ComPacket.hpp>
 #include <Os/File.hpp>
 #include <Os/FileSystem.hpp>
 #include <Svc/Ccsds/CfdpManager/Clist.hpp>
@@ -2011,6 +2012,84 @@ void CfdpManagerTester::testClass2RxEofSizeMismatchAckedFinRepeated() {
     EXPECT_FALSE(setup.txn->m_flags.com.inactivity_fired) << "Only the ACK timer may drive the retransmissions";
     ASSERT_EVENTS_RxAckLimitReached_SIZE(1);
     ASSERT_EVENTS_RxAckLimitReached(0, Cfdp::Class::CLASS_2, TEST_GROUND_EID, transactionSeq);
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxMalformedEofKeepsFinCloseout() {
+    // File data beyond the declared file size faults the reception; its FIN is sent
+    const U8 channelId = 0;
+    const U32 transactionSeq = 527;
+    const U16 dataSize = 16;
+    const char* dstFile = "test/ut/output/test_class2_rx_malformed_eof_received.bin";
+    U8 data[dataSize] = {};
+    memset(data, 0x3C, sizeof(data));
+    TransactionSetup setup{};
+    startClass2RxWithWholeFile(dstFile, transactionSeq, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, dataSize, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    this->runOneCycle();
+    ASSERT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.receive.sub_state);
+
+    // An EOF with its last octets cut off arrives
+    const FwSizeType descriptorSize = sizeof(FwPacketDescriptorType);
+    const FwPacketDescriptorType descriptor = static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_FILE);
+    const FwSizeType cutSize = 3;
+    Cfdp::EofPdu eof;
+    eof.initialize(Cfdp::PduDirection::DIRECTION_TOWARD_RECEIVER, Cfdp::Class::CLASS_2, TEST_GROUND_EID, transactionSeq,
+                   component.getLocalEidParam(), Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, dataSize);
+    U8 bytes[MAX_PDU_BUFFER_SIZE] = {};
+    Fw::ExternalSerializeBuffer whole(bytes, sizeof(bytes));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, whole.serializeFrom(descriptor));
+    Fw::SerialBuffer body(bytes + descriptorSize, eof.getBufferSize());
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, eof.serializeTo(body));
+    ASSERT_GT(body.getSize(), cutSize);
+    Fw::Buffer cutEof(bytes, descriptorSize + body.getSize() - cutSize);
+    this->clearHistory();
+    this->invoke_to_dataIn(channelId, cutEof);
+    component.doDispatch();
+    ASSERT_EVENTS_FailEofPduDeserialization_SIZE(1);
+    EXPECT_FALSE(setup.txn->m_flags.rx.eof_recv);
+    EXPECT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.receive.sub_state);
+
+    // The ACK (FIN) still closes the reception
+    this->sendAckPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_FIN, 1, Cfdp::ConditionCode::CONDITION_CODE_FILE_SIZE_ERROR,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+    this->component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxFaultFinRepeatedAfterNaks() {
+    // The file has a gap and no data follows: the ACK timer sends NAKs before the EOF arrives
+    const U8 channelId = 0;
+    const U32 transactionSeq = 528;
+    const U32 nakCycles = 12;
+    const char* dstFile = "test/ut/output/test_class2_rx_fin_after_naks_received.bin";
+    TransactionSetup setup{};
+    startClass2RxWithPartialFile(dstFile, transactionSeq, setup);
+    for (U32 i = 0; i < nakCycles; ++i) {
+        this->runOneCycle();
+    }
+    ASSERT_GT(setup.txn->m_state_data.receive.r2.acknak_count, 0u);
+    ASSERT_GE(countSentPdus(Cfdp::PduTypeEnum::NEGATIVE_ACK), 1u);
+
+    // The EOF declares a size other than the 64 octets of the Metadata PDU
+    this->clearHistory();
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, 80, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    ASSERT_EVENTS_RxFileSizeMismatch_SIZE(1);
+
+    // No ACK (FIN) arrives: the FIN is repeated up to the ACK limit, whatever the NAK count was
+    const U32 maxCycles = this->component.getInactivityTimerParam(channelId) - 1;
+    const U32 finCount = runCyclesCountingSentPdus(setup, Cfdp::PduTypeEnum::FINISHED, maxCycles, maxCycles);
+    EXPECT_EQ(static_cast<U32>(this->component.getAckLimitParam(channelId)), finCount);
+    EXPECT_FALSE(setup.txn->m_flags.com.inactivity_fired) << "Only the ACK timer may drive the retransmissions";
+    ASSERT_EVENTS_RxAckLimitReached_SIZE(1);
     EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
     cleanupTestFile(dstFile);
 }
