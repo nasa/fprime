@@ -822,8 +822,8 @@ Status::T Engine::abandonTransaction(U8 channelId, TransactionSeq transactionSeq
     // A finished transaction stays findable in HOLD until its inactivity timer recycles it.
     // There is nothing left to abandon, so report it the same as a transaction that is not found.
     if ((txn != nullptr) && (txn->m_state != TxnState::TXN_STATE_HOLD)) {
-        if ((txn->m_history != nullptr) && (txn->m_history->dir == Direction::DIRECTION_RX)) {
-            // An abandoned reception did not complete: report it failed, not completed
+        if (txn->m_history != nullptr) {
+            // An abandoned transaction did not complete: report it failed, not completed
             this->setTxnStatus(txn, TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED);
         }
         this->finishTransaction(txn, false);
@@ -1222,37 +1222,6 @@ void Engine::cancelTransaction(Transaction* txn) {
     }
 }
 
-bool Engine::isPollingDir(const Fw::StringBase& src_file, U8 chan_num) {
-    bool return_code = false;
-    Fw::String src_dir;
-    CfdpPollDir* pd;
-    U32 i;
-
-    // Extract directory portion (everything before last '/')
-    FwSizeType lastSlashPos = 0;
-    bool foundSlash = false;
-    for (FwSizeType pos = 0; pos < src_file.length(); ++pos) {
-        if (src_file.toChar()[pos] == '/') {
-            lastSlashPos = pos;
-            foundSlash = true;
-        }
-    }
-
-    if (foundSlash) {
-        src_dir.format("%.*s", static_cast<int>(lastSlashPos), src_file.toChar());
-    }
-
-    for (i = 0; i < MaxPollingDirPerChan; ++i) {
-        pd = m_channels[chan_num]->getPollDir(i);
-        if (src_dir == pd->srcDir) {
-            return_code = true;
-            break;
-        }
-    }
-
-    return return_code;
-}
-
 void Engine::handleNotKeepFile(Transaction* txn) {
     Os::FileSystem::Status fileStatus = Os::FileSystem::OTHER_ERROR;
     Fw::String failDir;
@@ -1289,8 +1258,8 @@ void Engine::handleNotKeepFile(Transaction* txn) {
                 }
             }
         } else {
-            // file inside a polling directory
-            if (this->isPollingDir(txn->m_history->fnames.src_filename, txn->getChannelId())) {
+            // file of a polling directory or of a directory playback
+            if (!txn->m_flags.tx.cmd_tx) {
                 // If fail directory is defined attempt move
                 failDir = m_manager->getFailDirParam(txn->getChannelId());
                 if (failDir.length() > 0) {
@@ -1308,14 +1277,6 @@ void Engine::handleNotKeepFile(Transaction* txn) {
                     if (fileStatus != Os::FileSystem::OP_OK) {
                         m_manager->log_WARNING_LO_FailPollFileMove(txn->m_history->fnames.src_filename, failDir,
                                                                    fileStatus);
-                    }
-                }
-
-                // If fail_dir is empty or move failed, delete the file
-                if (fileStatus != Os::FileSystem::OP_OK) {
-                    fileStatus = Os::FileSystem::removeFile(txn->m_history->fnames.src_filename.toChar());
-                    if (fileStatus != Os::FileSystem::OP_OK) {
-                        m_manager->log_WARNING_LO_FileRemoveFailed(txn->m_history->fnames.src_filename, fileStatus);
                     }
                 }
             }

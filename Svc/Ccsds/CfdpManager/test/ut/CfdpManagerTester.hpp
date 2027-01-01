@@ -517,8 +517,29 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     // Command Tests
     // ----------------------------------------------------------------------
 
-    //! Test SendFile command with zero-length file (fix verification)
-    void testSendFileZeroLength();
+    //! A zero-length file is sent as Metadata and EOF and completes
+    void testSendFileZeroLength(Cfdp::Class::T cfdpClass);
+
+    //! A Class 1 send completes, and its DELETE source is removed, only after the EOF is sent
+    void testClass1TxCompletesAfterEof();
+
+    //! A Class 1 send whose EOF cannot be sent fails and keeps its source
+    void testClass1TxEofNeverSentFails();
+
+    //! A Class 2 DELETE send keeps its source when the FIN does not report a delivered, retained file
+    void testClass2TxFinNotDeliveredKeepsSource();
+
+    //! Abandoning a send in progress reports it failed and keeps a DELETE source
+    void testAbandonTxInProgressKeepsSource();
+
+    //! Abandoning a port-initiated send reports STATUS_ERROR on fileDoneOut
+    void testAbandonPortTxReportsError();
+
+    //! A failed commanded DELETE send of a file given without a directory keeps its source
+    void testFailedCommandedSendWithoutDirectoryKeepsSource();
+
+    //! A failed PlaybackDirectory (DELETE) file is moved to fail_dir, or kept when there is none
+    void testFailedPlaybackFile(bool failDirSet);
 
     //! Test SendFile command with nonexistent file
     void testSendFileNonExistent();
@@ -923,6 +944,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
         U32 expectedSeqNum;
         Transaction* txn;
     };
+
+    //! Create a source file of the given size and command a DELETE send of it on channel 0
+    void startDeleteSend(const char* srcFile, FwSizeType fileSize, Cfdp::Class::T cfdpClass, TransactionSetup& setup);
+
+    //! Expect one TX failure event, no completion event, and the source still present; removes the source
+    void expectTxFailedAndSourceKept(const char* srcFile);
 
     //! Run scheduler cycles until the transaction is recycled, failing if it is not within maxCycles
     void runRxUntilRecycled(U8 channelId, TransactionSeq transactionSeq, U32 maxCycles);

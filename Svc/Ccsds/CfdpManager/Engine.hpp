@@ -758,16 +758,6 @@ class Engine {
     // Channel Processing
 
     /**
-     * @brief Check if source file came from polling directory
-     *
-     * @param src_file Source file path to check
-     * @param chan_num Channel number
-     *
-     * @retval true/false
-     */
-    bool isPollingDir(const Fw::StringBase& src_file, U8 chan_num);
-
-    /**
      * @brief Remove/Move file after transaction
      *
      * This helper is used to handle "not keep" file option after a transaction.
