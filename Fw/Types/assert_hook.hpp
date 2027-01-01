@@ -48,9 +48,11 @@ void formatAssertMessage(FILE_NAME_ARG file,
 //! \brief print an assert message
 //!
 //! Outputs a message formatted by formatAssertMessage. Called by the framework when no
-//! Fw::AssertHook is registered and by the default Fw::AssertHook::printAssert.
+//! Fw::AssertHook is registered and by the default Fw::AssertHook::printAssert. Implementations
+//! must read at most FW_ASSERT_TEXT_SIZE characters of msg, the size of the buffer the framework
+//! formats into, so that a message missing its terminator does not cause an unbounded read.
 //!
-//! \param msg: null-terminated string containing the formatted assert message
+//! \param msg: formatted assert message, null-terminated within FW_ASSERT_TEXT_SIZE characters
 void printAssertMessage(const CHAR* msg);
 
 //! \brief terminate after a failed assertion
