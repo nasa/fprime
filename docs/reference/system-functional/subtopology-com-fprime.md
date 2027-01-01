@@ -44,7 +44,7 @@ Two variants are available:
 ### Configuration
 
 - Base IDs, queue sizes, stack sizes, priorities, and CPU affinities are configurable via ComFprimeConfig.
-- The Communication Queue depth and priority levels are configurable.
+- The Communication Queue depth, priority and overflow mode (drop newest or drop oldest) of each queue are configurable.
 
 ### Required Inputs
 

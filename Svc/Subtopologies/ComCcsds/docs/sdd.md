@@ -21,7 +21,7 @@ Both variants provide the standard **router + ComQueue + CCSDS framers/deframers
 | SVC-COMCCSDS-003 | Provide an F´ **router** to route deframed packets (e.g., commands/files) into the flight software.            | Inspection |
 | SVC-COMCCSDS-004 | Provide a **subtopology variant that supplies `Svc::ComStub`** designed to connect to a ByteStream driver.     | Inspection |
 | SVC-COMCCSDS-005 | Provide a **subtopology variant that expects an external `Svc::ComInterface`** supplied by the deployment.     | Inspection |
-| SVC-COMCCSDS-006 | Support **configurable instance properties** (IDs, queue sizes, stack sizes, priorities, CPU affinities, aggregation size, packet spanning) via `ComCcsdsConfig`. | Inspection |
+| SVC-COMCCSDS-006 | Support **configurable instance properties** (IDs, queue sizes, stack sizes, priorities, CPU affinities, `comQueue` overflow modes, aggregation size, packet spanning) via `ComCcsdsConfig`. | Inspection |
 | SVC-COMCCSDS-007 | Provide **composable layer topologies**: a Space Packet packet layer (`SpacePacketFraming`, `SpacePacket`) and a TM/TC transfer frame layer (`TmTcFraming`), from which the full stack is composed. | Inspection |
 
 ---
@@ -204,7 +204,7 @@ topology Flight {
 ## 4. Configuration
 
 > Configure **only the instance properties** owned by the ComCcsds subtopologies. All knobs live under:
-> `Svc/Subtopologies/ComCcsds/ComCcsdsConfig/ComCcsdsConfig.fpp`
+> `Svc/Subtopologies/ComCcsds/ComCcsdsConfig/ComCcsdsConfig.fpp` (and `ComCcsdsQueueConfig.fpp` beside it for the `comQueue` overflow modes)
 
 ### 4.1 Component properties (`ComCcsdsConfig.fpp`)
 
@@ -213,6 +213,7 @@ topology Flight {
 * **Stack sizes** — Task stack allocations for active components (if any beyond `ComQueue`).
 * **Priorities** — RTOS priorities for active/queued components as applicable.
 * **CPU affinities** — Core pinning for active component tasks; defaults to `TASK_DEFAULT` (no pinning).
+* **ComQueue queues** — `QueueDepths` and `QueuePriorities` set the depth and priority of the `events`, `tlm` and `file` queues of `comQueue`. `QueueDropOldest`, in `ComCcsdsQueueConfig.fpp` beside `ComCcsdsConfig.fpp`, selects the overflow mode of each: `false` (default) drops the incoming message when the queue is full (`QUEUE_DROP_NEWEST`), `true` drops the oldest queued message (`QUEUE_DROP_OLDEST`). See the `Svc.ComQueue` SDD.
 * **Aggregator** — `Aggregator.aggregationSize` is the size of every aggregate the `aggregator` instance emits (idle-filled by the aggregator, see `Svc.ComAggregator`); it defaults to `Svc.Ccsds.TmDataFieldSize`, the TM Transfer Frame Data Field expected by `Svc.Ccsds.TmFramer`, and is passed to `aggregator.configure()` in the `configComponents` phase together with `Allocation.memAllocator`, which supplies the aggregate storage (released by `aggregator.cleanup()` in `tearDownComponents`). Any layer inserted between `aggregator` and `framer` that adds bytes (e.g. `ComCcsdsSdls`, +`Svc.Ccsds.SdlsSaIndexSize`) requires the project to reduce `Aggregator.aggregationSize` by that overhead; the phase `static_assert`s that the value does not exceed `Svc.Ccsds.TmDataFieldSize`. `Aggregator.enablePacketSpanning` controls whether the instance spans CCSDS TM packets across transfer frames; `false` by default.
 
   Projects supplying a pool-based `Allocation.memAllocator` must serve these allocation identifiers: `0` (`comQueue` and `commsBufferManager` bins), `1` (`frameAccumulator`, `BuffMgr.frameAccumulatorSize` bytes) and `2` (`aggregator`, `Aggregator.aggregationSize` bytes).

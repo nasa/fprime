@@ -230,7 +230,8 @@ message queue, configured by the FPP instance `queue size` (for example,
 `ComCcsdsConfig.QueueSizes.comQueue`). This queue is shared by the async input ports,
 including `run`, and is distinct from the per-port managed queues. The managed drop
 counters reflect the corresponding `QueueConfigurationTable` entry's `depth` and
-`overflowMode` (for example, `ComCcsdsConfig.QueueDepths.events` and `.tlm`).
+`overflowMode` (for example, `ComCcsdsConfig.QueueDepths.events` and
+`ComCcsdsConfig.QueueDropOldest.events`).
 Increasing a managed queue depth does not resolve saturation of the shared async queue.
 
 Deployments with an FPP telemetry packet set must include or explicitly omit the four
