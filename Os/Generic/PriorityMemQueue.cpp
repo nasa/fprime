@@ -717,6 +717,11 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
     // Tracks whether this receive has already consumed a semaphore credit via a blocking wait
     bool consumedCredit = false;
 
+    // Priorities whose queue reported a message that could not be dequeued in the current scan: the message
+    // is still being written by its sender (or was taken by another receiver). Such a priority holds nothing
+    // receivable, so it must not hold back a lower priority message. Cleared whenever the receiver blocks.
+    U32 unreadablePriorities = 0;
+
     // Bounded loop with compile-time limit
     for (U32 reps = 0; reps < LOOP_GUARD_LIMIT; ++reps) {
         U32 enabledPriorities = this->m_handle.m_priorityMask.load(std::memory_order_acquire);
@@ -737,7 +742,7 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
                 continue;
             }
             // A send may have reached a higher priority after the scan passed it: that message goes first
-            if (hasHigherPriorityMessage(this->m_handle, testPriority, enabledPriorities)) {
+            if (hasHigherPriorityMessage(this->m_handle, testPriority, enabledPriorities & ~unreadablePriorities)) {
                 rescan = true;
                 break;
             }
@@ -751,6 +756,7 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
                 priority = testPriority;
                 return QueueInterface::Status::OP_OK;
             }
+            unreadablePriorities |= priorityBitMask(testPriority);
         }
 
         if (rescan) {
@@ -764,6 +770,7 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
             FW_ASSERT(semStatus == Os::CountingSemaphoreInterface::Status::OP_OK,
                       static_cast<FwAssertArgType>(semStatus));
             consumedCredit = true;
+            unreadablePriorities = 0;
         } else {
             return QueueInterface::Status::EMPTY;
         }

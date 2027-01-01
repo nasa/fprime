@@ -54,6 +54,21 @@ class PriorityMemQueueTestHelper {
     static void resetConfig() { Os::Generic::PriorityMemQueue::resetConfig(); }
 };
 
+// Test-only accessor (friend of Types::AtomicQueue): reproduces a sender that claimed a slot but was preempted
+// before publishing it. The slot is counted by getSize() and cannot be dequeued.
+class AtomicQueueWrapAroundTest {
+  public:
+    // Claim the next slot without publishing it
+    static FwSizeType claimSlot(Types::AtomicQueue& queue) { return queue.m_enqueuePos.fetch_add(1); }
+    // Publish a slot claimed by claimSlot() with a one byte message
+    static void publishSlot(Types::AtomicQueue& queue, FwSizeType pos, U8 value) {
+        Types::AtomicQueue::Slot* slot = &queue.m_slots[queue.getIndex(pos)];
+        slot->buffer[0] = value;
+        slot->size = 1;
+        slot->sequence.store(pos + 1, std::memory_order_release);
+    }
+};
+
 // Test fixture for config-using tests — resets PriorityMemQueue state before and after each test
 class PriorityMemQueueTestFixture : public ::testing::Test {
   protected:
@@ -2204,6 +2219,67 @@ TEST_F(PriorityMemQueueTestFixture, PriorityOrderWithConcurrentSend) {
 
     receiverThread.join();
     EXPECT_EQ(0U, outOfOrder.load()) << "A lower priority message was received before a higher priority one";
+
+    queue.teardown();
+}
+
+// In-flight send test - a higher priority send that has claimed a slot and not yet published it must not stall
+// the receiver: the queued lower priority message is delivered and the higher one follows once it is published
+TEST_F(PriorityMemQueueTestFixture, InFlightHigherPrioritySendDoesNotStallReceive) {
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-007");
+    Os::Generic::PriorityMemQueue::configure(configs, 1, false,
+                                             Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
+
+    Os::Generic::PriorityMemQueue queue;
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.create(QUEUE_ID, Fw::String("InFlightTest"), QUEUE_DEPTH, MESSAGE_SIZE));
+
+    for (FwQueuePriorityType p = 0; p <= 2; ++p) {
+        queue.m_handle.enablePriority(p);
+    }
+
+    U8 sendBuf[MESSAGE_SIZE] = {0};
+    U8 recvBuf[MESSAGE_SIZE];
+    FwSizeType size = 0;
+    FwQueuePriorityType priority = 0;
+
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 0, Os::QueueInterface::BlockingType::NONBLOCKING));
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 1, Os::QueueInterface::BlockingType::NONBLOCKING));
+
+    // A priority 2 sender claims its slot and is preempted before publishing the message
+    const I8 index = queue.m_handle.getPriorityIndex(2);
+    ASSERT_GE(index, 0);
+    Types::AtomicQueue& highQueue = queue.m_handle.m_atomicQueues[index];
+    const FwSizeType pos = AtomicQueueWrapAroundTest::claimSlot(highQueue);
+    ASSERT_EQ(1U, highQueue.getSize());
+
+    // The receiver delivers the published messages, highest priority first, in both receive modes
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    EXPECT_EQ(1, priority);
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::BLOCKING, size, priority));
+    EXPECT_EQ(0, priority);
+
+    // Nothing else is receivable until the sender resumes
+    ASSERT_EQ(Os::QueueInterface::Status::EMPTY,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+
+    // The sender resumes and publishes: the priority 2 message is received ahead of a new lower priority message
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 0, Os::QueueInterface::BlockingType::NONBLOCKING));
+    AtomicQueueWrapAroundTest::publishSlot(highQueue, pos, 0xA5);
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    EXPECT_EQ(2, priority);
+    EXPECT_EQ(1U, size);
+    EXPECT_EQ(0xA5, recvBuf[0]);
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    EXPECT_EQ(0, priority);
 
     queue.teardown();
 }

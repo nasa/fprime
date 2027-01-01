@@ -166,7 +166,7 @@ struct PriorityMemQueueHandle {
    - Call `getSize()` as a cheap pre-filter (2 relaxed loads)
    - If `getSize() > 0`, check the enabled priorities above this one again; if one now holds a message, restart the scan
    - Otherwise attempt `dequeue()` via lock-free CAS
-   - On success, return message; on failure (MPSC contention), continue to next priority
+   - On success, return message; on failure (the message is still being written by its sender, or MPSC contention), mark the priority as unreadable for this receive and continue to next priority. An unreadable priority is left out of the second check above until the receiver next blocks
 3. If no message found:
    - BLOCKING: `wait()` on semaphore, then re-scan
    - NONBLOCKING: return `EMPTY`
@@ -174,6 +174,8 @@ struct PriorityMemQueueHandle {
 Liveness is guaranteed by the semaphore — a spurious `getSize()` miss simply causes a re-scan after the next semaphore post.
 
 The second check of the higher priorities covers a send that interrupts the scan. Without it, a sender that queues a high priority message and then a low priority one, after the scan has passed the high priority, would have the low priority message received first.
+
+A sender that has claimed a slot and not yet published it is counted by `getSize()` although its message cannot be dequeued. Such a send has not completed, so a lower priority message is delivered without waiting for it: the receiver does not spin on a preempted sender.
 
 #### Priority Enable
 
