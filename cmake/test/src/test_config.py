@@ -120,6 +120,21 @@ _6 = cmake.get_build(
     },
     make_targets=[],
 )
+_7 = cmake.get_build(
+    "CONFIG_BAD_MODEL_OVERRIDE_BUILD",
+    settings.DATA_DIR / "TestConfigDeployment",
+    {
+        "FPRIME_FRAMEWORK_PATH": settings.FRAMEWORK_PATH,
+        "FPRIME_PROJECT_ROOT": settings.DATA_DIR,
+        "FPRIME_LIBRARY_LOCATIONS": ";".join(
+            [
+                str(settings.DATA_DIR / "test-config-library"),
+            ]
+        ),
+        "_TEST_CONFIG_BAD_MODEL_OVERRIDE": "ON",
+    },
+    make_targets=["default_config"],
+)
 
 
 def assert_fpp_error_at_source(output, source, error):
@@ -280,3 +295,18 @@ def test_config_fpp_syntax_error_at_source(CONFIG_BAD_SYNTAX_BUILD):
         / "BadSyntaxConfig.fpp"
     )
     assert_fpp_error_at_source(CONFIG_BAD_SYNTAX_BUILD["cmake"], source, "error:")
+
+
+def test_config_fpp_override_error_at_source(CONFIG_BAD_MODEL_OVERRIDE_BUILD):
+    """Test that an FPP model error in an overriding configuration file is reported at the override"""
+    source = (
+        CONFIG_BAD_MODEL_OVERRIDE_BUILD["source"]
+        / "override"
+        / "bad_model"
+        / "ComLoggerDpCfg.fpp"
+    )
+    assert_fpp_error_at_source(
+        CONFIG_BAD_MODEL_OVERRIDE_BUILD["targets"]["default_config"],
+        source,
+        "symbol TestUndefinedOverride is not defined",
+    )

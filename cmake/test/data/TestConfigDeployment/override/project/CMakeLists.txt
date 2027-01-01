@@ -67,3 +67,11 @@ if (_TEST_CONFIG_BAD_SYNTAX)
         INTERFACE
     )
 endif()
+if (_TEST_CONFIG_BAD_MODEL_OVERRIDE)
+    register_fprime_config(
+            project_config_bad_model_override
+        CONFIGURATION_OVERRIDES
+            "${CMAKE_CURRENT_LIST_DIR}/../bad_model/ComLoggerDpCfg.fpp"
+        INTERFACE
+    )
+endif()
