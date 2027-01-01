@@ -34,6 +34,9 @@ namespace Os {
 namespace Test {
 namespace RawTime {
 
+//! Shadow time point: nanoseconds even where the system_clock tick is coarser, so that no RawTime precision is lost
+using ShadowTimePoint = std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds>;
+
 //! ------------------------------------------------------------------------------------------------------
 //! REQUIRED NOTICE TO PLATFORM IMPLEMENTORS
 //! ------------------------------------------------------------------------------------------------------
@@ -60,7 +63,7 @@ namespace RawTime {
 void assert_and_update_now(const Os::Test::RawTimeUnderTest& raw_time_under_test,
                            const std::chrono::system_clock::time_point& lower_time,
                            const std::chrono::system_clock::time_point& upper_time,
-                           std::chrono::system_clock::time_point& shadow_time  //!< reference to shadow time to update
+                           ShadowTimePoint& shadow_time  //!< reference to shadow time to update
 );
 
 struct Tester {
@@ -77,13 +80,12 @@ struct Tester {
     std::vector<Os::Test::RawTimeUnderTest> m_times;
 
     //! Shadow time for testing (vector of std time points)
-    std::vector<std::chrono::time_point<std::chrono::system_clock>> m_shadow_times;
+    std::vector<ShadowTimePoint> m_shadow_times;
 
     //! Get time for shadow state, at specified index
     void shadow_now(FwIndexType index) { this->m_shadow_times[index] = std::chrono::system_clock::now(); }
 
-    U32 shadow_getDiffUsec(std::chrono::time_point<std::chrono::system_clock>& t1,
-                           std::chrono::time_point<std::chrono::system_clock>& t2) const {
+    U32 shadow_getDiffUsec(ShadowTimePoint& t1, ShadowTimePoint& t2) const {
         // Signedness is important here so we compare and substract accordingly
         if (t1 < t2) {
             return std::chrono::duration_cast<std::chrono::microseconds>(t2 - t1).count();
@@ -95,7 +97,7 @@ struct Tester {
     //! with the result
     void shadow_getTimeInterval(FwIndexType index1, FwIndexType index2, Fw::TimeInterval& interval) {
         auto duration = this->m_shadow_times[index1] - this->m_shadow_times[index2];
-        if (duration < std::chrono::system_clock::duration::zero()) {
+        if (duration < ShadowTimePoint::duration::zero()) {
             duration = -duration;
         }
         U32 microseconds = std::chrono::duration_cast<std::chrono::microseconds>(duration).count() % 1000000;

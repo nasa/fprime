@@ -94,7 +94,7 @@ The component supports the following baud rates:
 | BAUD_3500K | 3500000 | Platform-dependent |
 | BAUD_4000K | 4000000 | Platform-dependent |
 
-A platform-dependent baud rate is available when the platform `<termios.h>` defines its `B<rate>` constant; requesting one that is not available asserts.
+A platform-dependent baud rate is in the `UartBaudRate` enumeration only when the platform `<termios.h>` defines its `B<rate>` constant, so code that names an unavailable rate does not compile. `open` asserts on a value outside the enumeration.
 
 #### Flow Control Options
 

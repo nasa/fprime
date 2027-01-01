@@ -40,7 +40,9 @@ class PosixUartDriver final : public PosixUartDriverComponentBase {
         BAUD_38400 = 38400,
         BAUD_57600 = 57600,
         BAUD_115K = 115200,
+#ifdef B230400
         BAUD_230K = 230400,
+#endif
 #ifdef B460800
         BAUD_460K = 460800,
 #endif

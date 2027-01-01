@@ -19,7 +19,7 @@
 void Os::Test::RawTime::assert_and_update_now(const Os::RawTime& raw_time_under_test,
                                               const std::chrono::system_clock::time_point& lower_time,
                                               const std::chrono::system_clock::time_point& upper_time,
-                                              std::chrono::system_clock::time_point& shadow_time) {
+                                              ShadowTimePoint& shadow_time) {
     // Extract POSIX timespec from raw_time_under_test
     const timespec& timespec_handle = static_cast<const Os::Posix::RawTime::PosixRawTimeHandle*>(
                                           const_cast<Os::RawTime&>(raw_time_under_test).getHandle())
@@ -44,8 +44,7 @@ void Os::Test::RawTime::assert_and_update_now(const Os::RawTime& raw_time_under_
     }
     // Update shadow time with values of raw_time_under_test
     auto duration = std::chrono::seconds{timespec_handle.tv_sec} + std::chrono::nanoseconds{timespec_handle.tv_nsec};
-    shadow_time = std::chrono::system_clock::time_point(
-        std::chrono::duration_cast<std::chrono::system_clock::duration>(duration));
+    shadow_time = ShadowTimePoint(duration);
 }
 
 // ----------------------------------------------------------------------
