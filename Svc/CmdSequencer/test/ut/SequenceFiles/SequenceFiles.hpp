@@ -25,6 +25,7 @@
 #include "Svc/CmdSequencer/test/ut/SequenceFiles/MissingCRCFile.hpp"
 #include "Svc/CmdSequencer/test/ut/SequenceFiles/MissingFile.hpp"
 #include "Svc/CmdSequencer/test/ut/SequenceFiles/MixedFile.hpp"
+#include "Svc/CmdSequencer/test/ut/SequenceFiles/RecordSizeFile.hpp"
 #include "Svc/CmdSequencer/test/ut/SequenceFiles/RelativeFile.hpp"
 #include "Svc/CmdSequencer/test/ut/SequenceFiles/SizeFieldTooLargeFile.hpp"
 #include "Svc/CmdSequencer/test/ut/SequenceFiles/SizeFieldTooSmallFile.hpp"

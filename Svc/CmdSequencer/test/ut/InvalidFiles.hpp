@@ -73,6 +73,25 @@ class CmdSequencerTester : public Svc::CmdSequencerTester {
 
     //! Size field too small
     void SizeFieldTooSmall();
+
+    //! Record size too small for a command packet descriptor and opcode
+    void RecordSizeTooSmall();
+
+    //! Record size larger than a com buffer
+    void RecordSizeTooLarge();
+
+    //! Smallest and largest valid record sizes
+    void RecordSizeLimits();
+
+  private:
+    // ----------------------------------------------------------------------
+    // Private helper methods
+    // ----------------------------------------------------------------------
+
+    //! Validate a file with one record of the given size and expect the record to be rejected
+    void validateRecordSizeRejected(const U32 recordSize,  //!< The value of the Record Size field
+                                    const U32 errorCount   //!< The expected value of CS_Errors
+    );
 };
 
 }  // namespace InvalidFiles

@@ -58,6 +58,7 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/MissingCRCFile.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/MissingFile.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/MixedFile.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/RecordSizeFile.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/RelativeFile.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/SizeFieldTooLargeFile.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/SequenceFiles/SizeFieldTooSmallFile.cpp"
