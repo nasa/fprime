@@ -76,6 +76,20 @@ module Svc {
       @ Port for emitting telemetry
       telemetry port Tlm
 
+      @ Port for getting parameter values
+      param get port prmGetOut
+
+      @ Port for setting parameter values
+      param set port prmSetOut
+
+      # ----------------------------------------------------------------------
+      # Parameters
+      # ----------------------------------------------------------------------
+
+      @ ENABLED to queue incoming data, DISABLED to drop it. While disabled, all incoming data is dropped without
+      @ overflow events; buffers requiring ownership return are returned via the bufferReturnOut port.
+      param ENABLED: Fw.Enabled default Fw.Enabled.ENABLED
+
       include "ComQueueCommands.fppi"
       include "ComQueueEvents.fppi"
       include "ComQueueTelemetry.fppi"

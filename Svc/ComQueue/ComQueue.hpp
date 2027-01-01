@@ -168,6 +168,15 @@ class ComQueue final : public ComQueueComponentBase {
         FwIndexType newPriority           //!< New priority value for the queue
         ) override;
 
+    //! Reports the ENABLED parameter when it is loaded or set
+    //!
+    void parameterUpdated(FwPrmIdType id  //!< The parameter ID
+                          ) override;
+
+    //! Whether incoming data is queued (true) or dropped (false), per the ENABLED parameter
+    //!
+    bool isEnabled();
+
   private:
     // ----------------------------------------------------------------------
     // Handler implementations for user-defined typed input ports

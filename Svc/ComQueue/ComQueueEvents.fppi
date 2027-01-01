@@ -14,3 +14,10 @@ event QueuePriorityChanged(
 ) \
 severity activity high \
 format "{} {} priority changed to {}"
+
+@ Emitted when the ENABLED parameter is loaded or set
+event QueueEnabledStateChanged(
+    enabled: Fw.Enabled @< The new state of the queues
+) \
+severity activity high \
+format "Queueing of incoming data is {}"

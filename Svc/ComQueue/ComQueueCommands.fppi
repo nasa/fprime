@@ -14,4 +14,3 @@ async command SET_QUEUE_PRIORITY(
                                 indexType: FwIndexType @< The index of the queue (within the supplied type) to modify
                                 newPriority: FwIndexType @< New priority value for the queue
                                 )
-

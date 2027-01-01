@@ -234,6 +234,22 @@ void ComQueue::SET_QUEUE_PRIORITY_cmdHandler(FwOpcodeType opCode,
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 
+void ComQueue ::parameterUpdated(FwPrmIdType id) {
+    FW_ASSERT(id == PARAMID_ENABLED, static_cast<FwAssertArgType>(id));
+    Fw::ParamValid valid;
+    const Fw::Enabled enabled = this->paramGet_ENABLED(valid);
+    this->log_ACTIVITY_HI_QueueEnabledStateChanged(enabled);
+}
+
+bool ComQueue ::isEnabled() {
+    // The parameter is set on the command dispatcher's thread: read it through the guarded getter on each use
+    Fw::ParamValid valid;
+    const Fw::Enabled enabled = this->paramGet_ENABLED(valid);
+    // Only a loaded or commanded DISABLED disables: without loaded parameters the component is enabled
+    const bool hasValue = (valid == Fw::ParamValid::VALID) || (valid == Fw::ParamValid::DEFAULT);
+    return !(hasValue && (enabled == Fw::Enabled::DISABLED));
+}
+
 // ----------------------------------------------------------------------
 // Handler implementations for user-defined typed input ports
 // ----------------------------------------------------------------------
@@ -241,6 +257,10 @@ void ComQueue::SET_QUEUE_PRIORITY_cmdHandler(FwOpcodeType opCode,
 void ComQueue::comPacketQueueIn_handler(const FwIndexType portNum, Fw::ComBuffer& data, U32 context) {
     // Ensure that the port number of comPacketQueueIn is consistent with the expectation
     FW_ASSERT(portNum >= 0 && portNum < COM_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
+    // While disabled, incoming data is dropped
+    if (!this->isEnabled()) {
+        return;
+    }
     (void)this->enqueue(portNum, data);
 }
 
@@ -250,7 +270,8 @@ void ComQueue::bufferQueueIn_handler(const FwIndexType portNum, Fw::Buffer& fwBu
     // Ensure that the port number of bufferQueueIn is consistent with the expectation
     FW_ASSERT(portNum >= 0 && portNum < BUFFER_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
     FW_ASSERT(queueNum < TOTAL_PORT_COUNT);
-    bool success = this->enqueue(queueNum, fwBuffer);
+    // While disabled, incoming data is dropped: ownership of the buffer goes straight back to the sender
+    bool success = this->isEnabled() && this->enqueue(queueNum, fwBuffer);
     if (!success) {
         this->bufferReturnOut_out(portNum, fwBuffer);
     }
