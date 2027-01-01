@@ -467,6 +467,42 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     // Receptions that do not complete (CfdpManagerRxDisposalTests.cpp)
 
+    //! Test a failed Class 1 reception leaves an existing destination file untouched
+    void testClass1RxFailedKeepsExistingDestination();
+
+    //! Test a failed Class 2 reception leaves an existing destination file untouched
+    void testClass2RxFailedKeepsExistingDestination();
+
+    //! Test a verified Class 1 reception replaces an existing destination file
+    void testClass1RxVerifiedReplacesExistingDestination();
+
+    //! Test repeated and overlapping Class 1 File Data does not change the checksum
+    void testClass1RxRepeatedFileDataCompletes();
+
+    //! Test Class 1 File Data arriving after the EOF completes the reception
+    void testClass1RxFileDataAfterEofCompletes();
+
+    //! Test a Class 1 reception missing data after the EOF ends with Check Limit Reached
+    void testClass1RxMissingFileDataAfterEofCheckLimit();
+
+    //! Test Class 1 File Data arriving between Check timer expirations completes the reception
+    void testClass1RxFileDataBetweenCheckExpirationsCompletes();
+
+    //! Test an EOF (Cancel) ends a Class 1 reception waiting for file data after its EOF
+    void testClass1RxCancelEofAfterEofEndsReception();
+
+    //! Test a Class 1 reception with more disjoint extents than its chunk list holds fails
+    void testClass1RxMoreExtentsThanChunkListFails();
+
+    //! Test a Class 1 reception starting with File Data is reported and dropped
+    void testClass1RxFileDataBeforeMetadataReported();
+
+    //! Test suspending a Class 1 reception is rejected and its inactivity timer keeps running
+    void testClass1RxSuspendRejected();
+
+    //! Test receptions are ticked after a throttled send with dequeue_enabled DISABLED
+    void testRxTickedAfterThrottleWithDequeueDisabled();
+
     //! Test Class 1 RX checksum mismatch is reported failed and the file removed
     void testClass1RxChecksumMismatchRemovesFile();
 
@@ -501,8 +537,6 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void testClass2RxLateMetadataDataPastSizeRemovesOnlyTempFile();
     void testClass2RxMoveFailedRemovesTempFile();
     void testClass2RxMoveFailedRetainsTempFile();
-    void testClass2RxReopenAfterMoveFailedRemovesFile();
-    void testClass2RxReopenAfterMoveFailedRetainsFile();
     void testClass2RxCrcReopenFailedRemovesFile();
     void testClass2RxCrcReopenFailedRetainsFile();
     void testClass1RxAbandonRemovesFile();
@@ -820,7 +854,6 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void testRxWriteFailedEvent();
     void testRxSeekFailedEvent();
     void testRxFileRenameFailedEvent();
-    void testRxFileReopenFailedEvent();
     void testTxFileSeekFailedEvent();
     void testTxSendMetadataFailedEvent();
 
@@ -942,6 +975,18 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Set ChannelConfig.rx_keep_incomplete for a channel
     void setRxKeepIncomplete(U8 channelId, Cfdp::Keep::T keep);
 
+    //! Part of a reception arrives, then nothing: an existing file at the destination must survive
+    void runRxFailedKeepsExistingDestinationCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq);
+
+    //! Set ChannelConfig.check_timer and ChannelConfig.check_limit of a channel
+    void setCheckTimer(U8 channelId, U32 checkTimer, U8 checkLimit);
+
+    //! Set ChannelConfig.tmp_dir of a channel
+    void setTmpDir(U8 channelId, const char* tmpDir);
+
+    //! Temp file a reception from TEST_GROUND_EID writes until its checksum is verified
+    Fw::String rxTempFile(U8 channelId, TransactionSeq transactionSeq);
+
     //! Send part of a file, then go quiet until the reception is given up
     void runRxInactivityCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
 
@@ -956,9 +1001,6 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Class 2 reception that fails on a late Metadata PDU naming an existing file as destination
     void runClass2RxLateMetadataCase(LateMetadataFailure failure, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
-
-    //! Class 2 reception whose file cannot be reopened after the move to the destination
-    void runClass2RxReopenAfterMoveFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);
 
     //! Class 2 reception whose file cannot be reopened for the checksum pass
     void runClass2RxCrcReopenFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);

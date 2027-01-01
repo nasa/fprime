@@ -464,6 +464,9 @@ void CfdpManager ::SuspendResumeTransaction_cmdHandler(FwOpcodeType opCode,
             } else {
                 log_ACTIVITY_LO_TransactionResumed(transactionSeq, entityId);
             }
+        } else if (status == Status::SUSPEND_REJECTED_ERROR) {
+            log_WARNING_LO_SuspendRejected(transactionSeq, entityId);
+            rspStatus = Fw::CmdResponse::EXECUTION_ERROR;
         } else {
             log_WARNING_LO_TransactionNotFound(transactionSeq, entityId);
             rspStatus = Fw::CmdResponse::EXECUTION_ERROR;
@@ -785,6 +788,28 @@ U32 CfdpManager::getInactivityTimerParam(U8 channelIndex) {
 
     // Now get individual parameter
     return paramArray[channelIndex].get_inactivity_timer();
+}
+
+U32 CfdpManager::getCheckTimerParam(U8 channelIndex) {
+    Fw::ParamValid valid;
+
+    FW_ASSERT(channelIndex < Cfdp::NumChannels, channelIndex, Cfdp::NumChannels);
+
+    ChannelArrayParams paramArray = paramGet_ChannelConfig(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    return paramArray[channelIndex].get_check_timer();
+}
+
+U8 CfdpManager::getCheckLimitParam(U8 channelIndex) {
+    Fw::ParamValid valid;
+
+    FW_ASSERT(channelIndex < Cfdp::NumChannels, channelIndex, Cfdp::NumChannels);
+
+    ChannelArrayParams paramArray = paramGet_ChannelConfig(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    return paramArray[channelIndex].get_check_limit();
 }
 
 Fw::Enabled CfdpManager::getDequeueEnabledParam(U8 channelIndex) {

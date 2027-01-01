@@ -974,14 +974,15 @@ void CfdpManagerTester::testRxFileCreateFailedEvent() {
     Cfdp::EntityId destEid = this->component.getLocalEidParam();
     Cfdp::TransactionSeq transactionSeq = 700;
 
-    // Use invalid destination path (directory doesn't exist)
+    // The reception is created in the temp directory, which doesn't exist
     const char* srcFile = "/ground/test.bin";
-    const char* dstFile = "/nonexistent_dir/subdir/file.bin";
+    const char* dstFile = "test/ut/output/rx_create_failed.bin";
     Cfdp::FileSize fileSize = 10;
 
+    setTmpDir(channelId, "/nonexistent_dir/subdir");
     this->clearHistory();
 
-    // Send Metadata PDU with invalid destination
+    // Send Metadata PDU (triggers file creation attempt)
     this->sendMetadataPdu(channelId, sourceEid, destEid, transactionSeq, fileSize, srcFile, dstFile,
                           Cfdp::Class::CLASS_1, 0);
     this->component.doDispatch();
@@ -1005,7 +1006,8 @@ void CfdpManagerTester::testRxFileCreateFailedEvent() {
     ASSERT_EQ(Cfdp::Class::CLASS_1, this->eventHistory_RxFileCreateFailed->at(0).cfdpClass);
     ASSERT_EQ(sourceEid, this->eventHistory_RxFileCreateFailed->at(0).srcEid);
     ASSERT_EQ(transactionSeq, this->eventHistory_RxFileCreateFailed->at(0).seqNum);
-    ASSERT_STREQ(dstFile, this->eventHistory_RxFileCreateFailed->at(0).filename.toChar());
+    ASSERT_STREQ(rxTempFile(channelId, transactionSeq).toChar(),
+                 this->eventHistory_RxFileCreateFailed->at(0).filename.toChar());
 }
 
 void CfdpManagerTester::testRxCrcMismatchEvent() {
@@ -2237,8 +2239,8 @@ void CfdpManagerTester::testFileRemoveFailedEvent() {
 
     // Modify transaction to point to a file in a protected/nonexistent location
     // Use /root which typically requires root permissions to write/delete
-    txn->m_history->fnames.dst_filename = "/root/protected_file_that_cannot_be_deleted.bin";
-    txn->m_history->dir = Direction::DIRECTION_RX;  // RX uses dst_filename
+    txn->m_rxFile = "/root/protected_file_that_cannot_be_deleted.bin";
+    txn->m_history->dir = Direction::DIRECTION_RX;  // RX removes its temp file
 
     // Directly call handleNotKeepFile which will try to delete the protected file
     this->component.m_engine->handleNotKeepFile(txn);
@@ -2251,7 +2253,7 @@ void CfdpManagerTester::testFileRemoveFailedEvent() {
                  this->eventHistory_FileRemoveFailed->at(0).filename.toChar());
 
     // Cleanup
-    Os::FileSystem::removeFile(dstFile);
+    Os::FileSystem::removeFile(rxTempFile(channelId, transactionSeq).toChar());
 }
 
 void CfdpManagerTester::testPlaybackDirOpenFailedEvent() {
@@ -2354,32 +2356,19 @@ void CfdpManagerTester::testRxSeekFailedEvent() {
 }
 
 void CfdpManagerTester::testRxFileRenameFailedEvent() {
-    // RxFileRenameFailed emitted in r2RecvMd() when the Class-2 receiver learns the true
-    // destination filename from a late Metadata PDU and the rename (moveFile) of the
-    // current/temp file to that final destination fails.
-    //
-    // r2RecvMd() logic (TransactionRx.cpp ~1013-1090):
-    //   fname = m_history->fnames.dst_filename;         // saved BEFORE parsing -> move SOURCE
-    //   engine->recvMd(...)  ->  m_history->fnames.dst_filename = md.getDestFilename();  // move DEST
-    //   m_fd.close();
-    //   moveFile(fname /*src*/, dst_filename /*dst*/);   // fails -> RxFileRenameFailed
-    //
-    // Strategy: the move SOURCE (the txn's initial dst_filename) must be a real file on disk,
-    // while the Metadata PDU's destination filename points to a nonexistent directory so
-    // moveFile() fails. eof_recv is left false so the EOF/MD size-mismatch check is skipped
-    // and control reaches the rename block with success==true.
+    // RxFileRenameFailed emitted in rCommitFile() when the move of a verified reception from
+    // its temp file to the destination fails.
 
     U8 channelId = 0;
     Cfdp::EntityId sourceEid = TEST_GROUND_EID;
-    Cfdp::FileSize fileSize = 1000;
+    Cfdp::FileSize fileSize = 4;
     Cfdp::TransactionSeq seq = 1;
 
-    // Move SOURCE: the transaction's initial dst_filename (must exist on disk before moveFile)
+    // Move SOURCE: the temp file of the reception (must exist on disk before moveFile)
     const char* moveSource = "test/ut/output/rename_src.bin";
-    // Move DEST: comes from the Metadata PDU; point at a nonexistent directory to force failure
+    // Move DEST: a nonexistent directory forces the failure
     const char* badDest = "/nonexistent_dir/subdir/renamed.bin";
 
-    // Create the move-source file on disk so moveFile()'s source is valid
     Os::File srcFile;
     Os::File::Status openStatus = srcFile.open(moveSource, Os::File::OPEN_CREATE, Os::File::OVERWRITE);
     ASSERT_EQ(Os::File::OP_OK, openStatus);
@@ -2388,55 +2377,20 @@ void CfdpManagerTester::testRxFileRenameFailedEvent() {
     srcFile.write(data, writeSize);
     srcFile.close();
 
-    // Set up Class 2 receiver transaction; its dst_filename is the move SOURCE
-    Transaction* txn = setupTestTransaction(TxnState::TXN_STATE_R2,  // Class 2 receiver
-                                            channelId,
-                                            "test_src.dat",  // srcFilename (unused for rename)
-                                            moveSource,      // dstFilename -> becomes the move SOURCE (fname)
-                                            fileSize, seq, sourceEid);
-
+    Transaction* txn =
+        setupTestTransaction(TxnState::TXN_STATE_R2, channelId, "test_src.dat", badDest, fileSize, seq, sourceEid);
     txn->m_engine = this->component.m_engine;
     txn->m_history->src_eid = sourceEid;
-
-    // Force the "metadata arriving late" rename path:
-    txn->m_flags.rx.md_recv = false;   // metadata not yet received -> enter rename branch
-    txn->m_flags.rx.eof_recv = false;  // skip EOF/MD size-mismatch check -> keep success==true
-
-    // Build the Metadata PDU whose destination filename is the (bad) rename target
-    Cfdp::MetadataPdu metadataPdu;
-    metadataPdu.initialize(Cfdp::PduDirection::DIRECTION_TOWARD_RECEIVER, Cfdp::Class::CLASS_2,
-                           sourceEid,                           // sourceEid
-                           seq,                                 // transactionSeq
-                           this->component.getLocalEidParam(),  // destEid
-                           fileSize,                            // fileSize
-                           "test_src.dat",                      // source filename
-                           badDest,                             // dest filename -> move DEST (bad dir)
-                           Cfdp::ChecksumType::CHECKSUM_TYPE_MODULAR,
-                           1);  // closureRequested for Class 2
-
-    // Serialize PDU to buffer (direct r2RecvMd call: no packet descriptor prefix)
-    U8 tempBuffer[300];
-    Fw::SerialBuffer sb(tempBuffer, sizeof(tempBuffer));
-    metadataPdu.serializeTo(sb);
-    Fw::Buffer pduBuffer(tempBuffer, sb.getSize());
+    txn->m_rxFile = moveSource;
 
     // preserve port/tlm history from setup; reset only events
     this->clearEvents();
 
-    // Directly call r2RecvMd -> parses MD (MetadataReceived) then moveFile fails (RxFileRenameFailed)
-    txn->r2RecvMd(pduBuffer);
+    ASSERT_EQ(Cfdp::Status::ERROR, txn->rCommitFile());
+    EXPECT_EQ(Cfdp::Keep::DELETE, txn->m_keep);
 
-    // Verify events: MetadataReceived (from recvMd) + RxFileRenameFailed (rename failure).
-    // The rename SOURCE (tempFile) is the transaction's initial dst_filename (moveSource); the
-    // rename DEST (finalFile) is the metadata's dest filename (badDest). The status field is an
-    // OS-dependent file-op code, so it is intentionally not asserted.
-    ASSERT_EVENTS_SIZE(2);
-    ASSERT_EVENTS_MetadataReceived_SIZE(1);
-    ASSERT_EVENTS_MetadataReceived(0,               // index
-                                   "test_src.dat",  // srcFile from metadata
-                                   badDest,         // destFile from metadata
-                                   seq              // transaction sequence number
-    );
+    // The status field is an OS-dependent file-op code, so it is intentionally not asserted.
+    ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_RxFileRenameFailed_SIZE(1);
     ASSERT_EQ(Cfdp::Class::CLASS_2, this->eventHistory_RxFileRenameFailed->at(0).cfdpClass);
     ASSERT_EQ(sourceEid, this->eventHistory_RxFileRenameFailed->at(0).srcEid);
@@ -3624,108 +3578,6 @@ void CfdpManagerTester::testPlaybackDirSlotUnavailableEvent() {
     ASSERT_EQ(status, Cfdp::Status::ERROR) << "playbackDir should fail when all slots are busy";
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_PlaybackDirSlotUnavailable_SIZE(1);
-}
-
-void CfdpManagerTester::testRxFileReopenFailedEvent() {
-    // RxFileReopenFailed emitted in r2RecvMd() (TransactionRx.cpp ~1073) on the SUCCESS branch
-    // of the file rename: moveFile(fname -> dst_filename) succeeds, but the immediately-following
-    // reopen open(dst_filename, OPEN_WRITE) fails.
-    //
-    // r2RecvMd() logic:
-    //   fname = m_history->fnames.dst_filename;          // saved BEFORE parsing -> move SOURCE
-    //   engine->recvMd(...) -> m_history->fnames.dst_filename = md.getDestFilename();  // move DEST
-    //   m_fd.close();
-    //   moveFile(fname /*src*/, dst_filename /*dst*/);    // must SUCCEED
-    //   m_fd.open(dst_filename, OPEN_WRITE);              // must FAIL -> RxFileReopenFailed
-    //
-    // White-box trigger (real Posix Os backend, verified against Os/Posix source):
-    //   - Os::FileSystem::moveFile() -> _rename() -> ::rename(2). rename(2) will happily rename a
-    //     DIRECTORY to a new name, so if the move SOURCE (the txn's initial dst_filename) is a
-    //     directory, the rename SUCCEEDS and the DEST path is now itself a directory.
-    //   - Os::File::open(OPEN_WRITE) -> ::open(dst, O_WRONLY | O_CREAT). Opening an existing
-    //     directory O_WRONLY fails with EISDIR, which errno_to_file_status() maps to a non-OP_OK
-    //     status -> RxFileReopenFailed is emitted.
-    //
-    // eof_recv is left false so the EOF/MD size-mismatch check is skipped and control reaches the
-    // rename block with success==true.
-
-    U8 channelId = 0;
-    Cfdp::EntityId sourceEid = TEST_GROUND_EID;
-    Cfdp::FileSize fileSize = 1000;
-    Cfdp::TransactionSeq seq = 1;
-
-    // Move SOURCE: the transaction's initial dst_filename. Make it a DIRECTORY so that
-    // rename(source_dir -> dest) succeeds and turns the DEST into a directory.
-    const char* moveSourceDir = "test/ut/output/reopen_src_dir";
-    // Move DEST: comes from the Metadata PDU. After the rename it is a directory; opening a
-    // directory for writing then fails with EISDIR.
-    const char* moveDest = "test/ut/output/reopen_dst_dir";
-
-    // Make sure neither path pre-exists (clean slate), then create the source directory on disk.
-    Os::FileSystem::removeDirectory(moveDest);
-    Os::FileSystem::removeDirectory(moveSourceDir);
-    Os::FileSystem::Status mkStatus = Os::FileSystem::createDirectory(moveSourceDir);
-    ASSERT_EQ(Os::FileSystem::OP_OK, mkStatus);
-
-    // Set up Class 2 receiver transaction; its dst_filename is the move SOURCE (the directory)
-    Transaction* txn = setupTestTransaction(TxnState::TXN_STATE_R2,  // Class 2 receiver
-                                            channelId,
-                                            "test_src.dat",  // srcFilename (unused for rename)
-                                            moveSourceDir,   // dstFilename -> becomes the move SOURCE (fname)
-                                            fileSize, seq, sourceEid);
-
-    txn->m_engine = this->component.m_engine;
-    txn->m_history->src_eid = sourceEid;
-
-    // Force the "metadata arriving late" rename path:
-    txn->m_flags.rx.md_recv = false;   // metadata not yet received -> enter rename branch
-    txn->m_flags.rx.eof_recv = false;  // skip EOF/MD size-mismatch check -> keep success==true
-
-    // Build the Metadata PDU whose destination filename is the rename target
-    Cfdp::MetadataPdu metadataPdu;
-    metadataPdu.initialize(Cfdp::PduDirection::DIRECTION_TOWARD_RECEIVER, Cfdp::Class::CLASS_2,
-                           sourceEid,                           // sourceEid
-                           seq,                                 // transactionSeq
-                           this->component.getLocalEidParam(),  // destEid
-                           fileSize,                            // fileSize
-                           "test_src.dat",                      // source filename
-                           moveDest,                            // dest filename -> move DEST (becomes a directory)
-                           Cfdp::ChecksumType::CHECKSUM_TYPE_MODULAR,
-                           1);  // closureRequested for Class 2
-
-    // Serialize PDU to buffer (direct r2RecvMd call: no packet descriptor prefix)
-    U8 tempBuffer[300];
-    Fw::SerialBuffer sb(tempBuffer, sizeof(tempBuffer));
-    metadataPdu.serializeTo(sb);
-    Fw::Buffer pduBuffer(tempBuffer, sb.getSize());
-
-    // preserve port/tlm history from setup; reset only events
-    this->clearEvents();
-
-    // Directly call r2RecvMd -> parses MD (MetadataReceived), rename of the directory succeeds,
-    // then reopen of the (now-directory) dest for writing fails -> RxFileReopenFailed.
-    txn->r2RecvMd(pduBuffer);
-
-    // Verify events: MetadataReceived (from recvMd) + RxFileReopenFailed (reopen failure).
-    // After the successful rename, the transaction's dst_filename is the metadata dest (moveDest),
-    // which is the file that failed to reopen. The status field is an OS-dependent file-op code,
-    // so it is intentionally not asserted.
-    ASSERT_EVENTS_SIZE(2);
-    ASSERT_EVENTS_MetadataReceived_SIZE(1);
-    ASSERT_EVENTS_MetadataReceived(0,               // index
-                                   "test_src.dat",  // srcFile from metadata
-                                   moveDest,        // destFile from metadata
-                                   seq              // transaction sequence number
-    );
-    ASSERT_EVENTS_RxFileReopenFailed_SIZE(1);
-    ASSERT_EQ(Cfdp::Class::CLASS_2, this->eventHistory_RxFileReopenFailed->at(0).cfdpClass);
-    ASSERT_EQ(sourceEid, this->eventHistory_RxFileReopenFailed->at(0).srcEid);
-    ASSERT_EQ(seq, this->eventHistory_RxFileReopenFailed->at(0).seqNum);
-    ASSERT_STREQ(moveDest, this->eventHistory_RxFileReopenFailed->at(0).filename.toChar());
-
-    // Cleanup: rename succeeded, so the source no longer exists; the dest is now the directory.
-    Os::FileSystem::removeDirectory(moveDest);
-    Os::FileSystem::removeDirectory(moveSourceDir);
 }
 
 void CfdpManagerTester::runPlaybackPathTooLongCase(const char* srcDir,

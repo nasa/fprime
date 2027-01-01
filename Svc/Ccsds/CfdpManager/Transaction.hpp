@@ -54,6 +54,7 @@ class Engine;
 class Channel;
 class Transaction;
 class FinPdu;
+class FileDataPdu;
 
 // ======================================================================
 // Dispatch Table Type Definitions
@@ -604,11 +605,57 @@ class Transaction {
     /************************************************************************/
     /** @brief Process receive EOF for R1.
      *
-     * Only need to confirm CRC for R1.
+     * A complete file is checked and ends the transaction. An incomplete
+     * file waits for the missing file data until the inactivity timer
+     * expires (the Check timer of CCSDS 727.0-B-5 4.6.3.3).
      *
      * @param pdu Buffer containing the EOF PDU to process
      */
     void r1SubstateRecvEof(const Fw::Buffer& pdu);
+
+    /************************************************************************/
+    /** @brief End an R1 transaction whose EOF arrived if no file data is missing.
+     *
+     * Verifies the checksum, moves the file to its destination and resets
+     * the transaction. Does nothing while the file has gaps.
+     *
+     * @returns true if no file data was missing and the transaction was ended
+     */
+    bool r1CheckComplete();
+
+    /************************************************************************/
+    /** @brief Run the Check timer of an R1 transaction waiting for missing file data.
+     *
+     * Declares Check Limit Reached and resets the transaction once the timer
+     * has expired ChannelConfig.check_limit times (CCSDS 727.0-B-5 4.6.3.3).
+     */
+    void r1CheckTimerTick();
+
+    /************************************************************************/
+    /** @brief Move a verified reception from its temp file to the destination.
+     *
+     * Marks the file as kept on success.
+     *
+     * @returns SUCCESS, or ERROR if the move failed (event and fault counter raised)
+     */
+    Status::T rCommitFile();
+
+    /** @brief Context of the gap callback that digests new R1 file data */
+    struct R1DigestContext {
+        Transaction* txn;       //!< Transaction receiving the file data
+        const FileDataPdu* fd;  //!< File data PDU being digested
+    };
+
+    /************************************************************************/
+    /** @brief Digest the part of a file data PDU that lies in a gap.
+     *
+     * @param gap Extent not received before
+     * @param fd  File data PDU being processed
+     */
+    void r1DigestGap(const Chunk* gap, const FileDataPdu& fd);
+
+    /** @brief Gap callback adapter for r1DigestGap(); opaque is an R1DigestContext */
+    static void r1DigestGapWrapper(const Chunk* chunk, void* opaque);
 
     /************************************************************************/
     /** @brief Process receive EOF for R2.
@@ -626,7 +673,8 @@ class Transaction {
     /************************************************************************/
     /** @brief Process received file data for R1.
      *
-     * For R1, only need to digest the CRC.
+     * For R1, digest the CRC of the octets not received before, record the
+     * extent, and check for completion if the EOF already arrived.
      *
      * @param pdu Buffer containing the file data PDU to process
      */
@@ -760,9 +808,16 @@ class Transaction {
     /**
      * @brief Pointer to chunk wrapper
      *
-     * For gap tracking, only used on class 2.
+     * For gap tracking of a reception, and of the NAK requests of a class 2 send.
      */
     CfdpChunkWrapper* m_chunks;
+
+    /**
+     * @brief File a reception writes
+     *
+     * Temp file under tmp_dir, moved to the destination once the checksum is verified.
+     */
+    Fw::String m_rxFile;
 
     /**
      * @brief Inactivity timer
@@ -777,6 +832,13 @@ class Transaction {
      * Called ack_timer, but is also nak_timer.
      */
     Timer m_ack_timer;
+
+    /**
+     * @brief Check timer of a class 1 reception
+     *
+     * Runs after an EOF (No error) that found file data missing (CCSDS 727.0-B-5 4.6.3.3).
+     */
+    Timer m_check_timer;
 
     /**
      * @brief File size

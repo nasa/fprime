@@ -62,8 +62,10 @@ Transaction::Transaction(Channel* channel, U8 channelId, Engine* engine, CfdpMan
       m_txn_class(Cfdp::Class::CLASS_1),
       m_history(nullptr),
       m_chunks(nullptr),
+      m_rxFile(),
       m_inactivity_timer(),
       m_ack_timer(),
+      m_check_timer(),
       m_fsize(0),
       m_foffs(0),
       m_fd(),
@@ -100,6 +102,7 @@ void Transaction::reset() {
     this->m_initType = TransactionInitType::INIT_BY_COMMAND;
     this->m_crc = CFDP::Checksum(0);
     this->m_pb = nullptr;
+    this->m_rxFile = "";
 
     // Fully zero the union storage
     memset(&this->m_state_data, 0, sizeof(this->m_state_data));
@@ -114,6 +117,7 @@ void Transaction::reset() {
     // This prevents stale timers from a previous transaction firing in a new context
     this->m_inactivity_timer.disableTimer();
     this->m_ack_timer.disableTimer();
+    this->m_check_timer.disableTimer();
 
     // The following state information is PRESERVED across reset (NOT modified):
     // - this->m_cfdpManager  // Channel binding
@@ -334,6 +338,8 @@ void Transaction::rTick(I32* cont /* unused */) {
     } else {
         /* transaction still valid so process the ACK timer, if relevant */
         this->rAckTimerTick();
+        /* and the class 1 Check timer. NOTE: this may finish the transaction, keep it last */
+        this->r1CheckTimerTick();
     }
 }
 
@@ -350,20 +356,19 @@ void Transaction::rCancel() {
 void Transaction::rInit() {
     Os::File::Status status;
     Fw::String tmpDir;
-    Fw::String dst;
+
+    // Every reception writes to a temp file named by the source entity ID and the sequence
+    // number, format: <tmpDir>/<src_eid>:<seq_num>.tmp. It replaces the destination only once
+    // the checksum of the complete file has been verified.
+    tmpDir = this->m_cfdpManager->getTmpDirParam(this->m_chan_num);
+    this->m_rxFile.format("%s/%" CFDP_PRI_ENTITY_ID ":%" CFDP_PRI_TRANSACTION_SEQ ".tmp", tmpDir.toChar(),
+                          this->m_history->src_eid, this->m_history->seq_num);
 
     if (this->m_state == TxnState::TXN_STATE_R2) {
         if (!this->m_flags.rx.md_recv) {
-            tmpDir = this->m_cfdpManager->getTmpDirParam(this->m_chan_num);
-            /* we need to make a temp file and then do a NAK for md PDU */
-            /* the transaction already has a history, and that has a buffer that we can use to
-             * hold the temp filename which is defined by the sequence number and the source entity ID */
-
-            // Create destination filepath with format: <tmpDir>/<src_eid>:<seq_num>.tmp
-            dst.format("%s/%" CFDP_PRI_ENTITY_ID ":%" CFDP_PRI_TRANSACTION_SEQ ".tmp", tmpDir.toChar(),
-                       this->m_history->src_eid, this->m_history->seq_num);
-
-            this->m_history->fnames.dst_filename = dst;
+            /* the destination is not known until the md PDU arrives (a NAK asks for it), so
+             * the history names the temp file until then */
+            this->m_history->fnames.dst_filename = this->m_rxFile;
 
             this->m_cfdpManager->log_ACTIVITY_LO_RxTempFileCreated(this->getClass(), this->m_history->src_eid,
                                                                    this->m_history->seq_num,
@@ -373,11 +378,10 @@ void Transaction::rInit() {
         this->m_engine->armAckTimer(this);
     }
 
-    status = this->m_fd.open(this->m_history->fnames.dst_filename.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE);
+    status = this->m_fd.open(this->m_rxFile.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE);
     if (status != Os::File::OP_OK) {
         this->m_cfdpManager->log_WARNING_LO_RxFileCreateFailed(this->getClass(), this->m_history->src_eid,
-                                                               this->m_history->seq_num,
-                                                               this->m_history->fnames.dst_filename, status);
+                                                               this->m_history->seq_num, this->m_rxFile, status);
         this->m_cfdpManager->incrementFaultFileOpen(this->m_chan_num);
         if (this->m_state == TxnState::TXN_STATE_R2) {
             this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
@@ -658,21 +662,28 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
         return;
     }
 
+    if (this->m_flags.rx.eof_recv && (eof.getConditionCode() == ConditionCode::CONDITION_CODE_NO_ERROR)) {
+        /* a repeated EOF (No error) while waiting for the missing file data changes nothing;
+         * an EOF that reports an error (e.g. Cancel) still ends the transaction below */
+        return;
+    }
+
     Status::T ret = this->rSubstateRecvEof(buffer);
-    U32 crc = eof.getChecksum();
     ConditionCode cc = eof.getConditionCode();
 
     if (ret == Cfdp::Status::SUCCESS) {
-        /* Only check CRC if no error condition code */
+        /* Only check completeness and CRC if no error condition code */
         if (cc == ConditionCode::CONDITION_CODE_NO_ERROR) {
-            /* Verify CRC */
-            if (this->rCheckCrc(crc) == Cfdp::Status::SUCCESS) {
-                /* successfully processed the file */
-                this->m_keep = Cfdp::Keep::KEEP; /* save the file */
-            } else {
-                /* rCheckCrc() generates the event; fail the transaction so it is reported failed */
-                this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
+            this->m_flags.rx.eof_recv = true;
+            this->m_state_data.receive.r2.eof_crc = eof.getChecksum();
+            /* CCSDS 727.0-B-5 4.6.3.3 b: an incomplete file starts the Check timer and waits
+             * for the missing data */
+            if (!this->r1CheckComplete()) {
+                this->m_state_data.receive.check_count = 0;
+                this->m_check_timer.setTimer(this->m_cfdpManager->getCheckTimerParam(this->m_chan_num));
+                this->m_flags.rx.check_timer_armed = true;
             }
+            return;
         }
     } else if (ret == Cfdp::Status::REC_PDU_FSIZE_MISMATCH_ERROR) {
         /* rSubstateRecvEof() generates the event */
@@ -681,9 +692,91 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
         this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_PROTOCOL_ERROR);
     }
 
-    /* after exit, always reset since we are done */
-    /* reset even if the EOF failed -- class 1, so it won't come again! */
+    /* an EOF that reports an error, or is itself in error, ends the transaction */
     this->r1Reset();
+}
+
+Status::T Transaction::rCommitFile() {
+    Status::T ret = Cfdp::Status::SUCCESS;
+
+    if (this->m_fd.isOpen()) {
+        this->m_fd.close();
+    }
+
+    const Os::FileSystem::Status fileSysStatus =
+        Os::FileSystem::moveFile(this->m_rxFile.toChar(), this->m_history->fnames.dst_filename.toChar());
+    if (fileSysStatus != Os::FileSystem::OP_OK) {
+        this->m_cfdpManager->log_WARNING_LO_RxFileRenameFailed(this->getClass(), this->m_history->src_eid,
+                                                               this->m_history->seq_num, this->m_rxFile,
+                                                               this->m_history->fnames.dst_filename, fileSysStatus);
+        this->m_cfdpManager->incrementFaultFileRename(this->m_chan_num);
+        ret = Cfdp::Status::ERROR;
+    } else {
+        this->m_keep = Cfdp::Keep::KEEP; /* save the file */
+    }
+
+    return ret;
+}
+
+bool Transaction::r1CheckComplete() {
+    FW_ASSERT(this->m_chunks != nullptr);
+    const bool complete = (this->m_chunks->chunks.computeGaps(1, this->m_fsize, 0, nullptr, nullptr) == 0);
+
+    if (complete) {
+        if (this->rCheckCrc(this->m_state_data.receive.r2.eof_crc) != Cfdp::Status::SUCCESS) {
+            /* rCheckCrc() generates the event; fail the transaction so it is reported failed */
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
+        } else if (this->rCommitFile() != Cfdp::Status::SUCCESS) {
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
+        }
+        this->r1Reset();
+    }
+
+    return complete;
+}
+
+void Transaction::r1CheckTimerTick() {
+    if ((this->m_state != TxnState::TXN_STATE_R1) || !this->m_flags.rx.check_timer_armed) {
+        /* nothing to do */
+        return;
+    }
+
+    if (this->m_check_timer.getStatus() == Timer::Status::RUNNING) {
+        this->m_check_timer.run();
+    }
+
+    if (this->m_check_timer.getStatus() != Timer::Status::RUNNING) {
+        /* File data that arrives after the EOF is checked for completeness on receipt, so the
+         * file is still incomplete at every expiration (CCSDS 727.0-B-5 4.6.3.3 b) */
+        if (this->m_state_data.receive.check_count < std::numeric_limits<U8>::max()) {
+            this->m_state_data.receive.check_count++;
+        }
+        if (this->m_state_data.receive.check_count >= this->m_cfdpManager->getCheckLimitParam(this->m_chan_num)) {
+            this->m_flags.rx.check_timer_armed = false;
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_CHECK_LIMIT_REACHED);
+            this->r1Reset();
+        } else {
+            this->m_check_timer.setTimer(this->m_cfdpManager->getCheckTimerParam(this->m_chan_num));
+        }
+    }
+}
+
+void Transaction::r1DigestGap(const Chunk* gap, const FileDataPdu& fd) {
+    const FileSize fdStart = fd.getOffset();
+    const FileSize fdEnd = fdStart + static_cast<FileSize>(fd.getDataSize());
+    const FileSize gapEnd = gap->offset + gap->size;
+    /* computeGaps() may report a gap that extends outside the PDU: digest the intersection */
+    const FileSize start = CfdpChunkMax(gap->offset, fdStart);
+    const FileSize end = (gapEnd < fdEnd) ? gapEnd : fdEnd;
+
+    if (start < end) {
+        this->m_crc.update(fd.getData() + (start - fdStart), start, static_cast<U32>(end - start));
+    }
+}
+
+void Transaction::r1DigestGapWrapper(const Chunk* chunk, void* opaque) {
+    R1DigestContext* ctx = static_cast<R1DigestContext*>(opaque);
+    ctx->txn->r1DigestGap(chunk, *ctx->fd);
 }
 
 void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
@@ -773,12 +866,24 @@ void Transaction::r1SubstateRecvFileData(const Fw::Buffer& buffer) {
         ret = this->rProcessFd(buffer);
     }
 
-    if (ret == Cfdp::Status::SUCCESS) {
-        /* class 1 digests CRC */
-        this->m_crc.update(fd.getData(), fd.getOffset(), static_cast<U32>(fd.getDataSize()));
-    } else {
+    if (ret != Cfdp::Status::SUCCESS) {
         /* Reset transaction on failure */
         this->r1Reset();
+    } else if (fd.getDataSize() > 0) {
+        FW_ASSERT(this->m_chunks != nullptr);
+        /* class 1 digests CRC: only the octets not received before, so that repeated data
+         * (CCSDS 727.0-B-5 4.6.1.2.7 a) does not change the checksum */
+        const FileSize fdEnd = fd.getOffset() + static_cast<FileSize>(fd.getDataSize());
+        R1DigestContext ctx = {this, &fd};
+        // No gap limit: every gap inside the PDU is digested
+        (void)this->m_chunks->chunks.computeGaps(std::numeric_limits<ChunkIdx>::max(), fdEnd, fd.getOffset(),
+                                                 &Transaction::r1DigestGapWrapper, &ctx);
+        this->m_chunks->chunks.add(fd.getOffset(), static_cast<FileSize>(fd.getDataSize()));
+
+        if (this->m_flags.rx.eof_recv) {
+            /* file data that arrived after the EOF may complete the file */
+            this->r1CheckComplete();
+        }
     }
 }
 
@@ -943,7 +1048,7 @@ Status::T Transaction::r2CalcCrcChunk() {
                 this->m_fd.close();
             }
 
-            fileStatus = this->m_fd.open(this->m_history->fnames.dst_filename.toChar(), Os::File::OPEN_READ);
+            fileStatus = this->m_fd.open(this->m_rxFile.toChar(), Os::File::OPEN_READ);
             if (fileStatus != Os::File::OP_OK) {
                 this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
                 ret = Cfdp::Status::ERROR;
@@ -1009,15 +1114,14 @@ Status::T Transaction::r2CalcCrcChunk() {
     if (ret == Cfdp::Status::SUCCESS) {
         if (this->m_state_data.receive.r2.rx_crc_calc_bytes == this->m_fsize) {
             /* all bytes calculated, so now check */
-            if (this->rCheckCrc(this->m_state_data.receive.r2.eof_crc) == Cfdp::Status::SUCCESS) {
-                /* CRC matched! We are happy */
-                this->m_keep = Cfdp::Keep::KEEP; /* save the file */
-
-                /* set FIN PDU status */
+            if (this->rCheckCrc(this->m_state_data.receive.r2.eof_crc) != Cfdp::Status::SUCCESS) {
+                this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
+            } else if (this->rCommitFile() != Cfdp::Status::SUCCESS) {
+                this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
+            } else {
+                /* CRC matched and the file is at its destination: set FIN PDU status */
                 this->m_state_data.receive.r2.dc = FinDeliveryCode::FIN_DELIVERY_CODE_COMPLETE;
                 this->m_state_data.receive.r2.fs = FinFileStatus::FIN_FILE_STATUS_RETAINED;
-            } else {
-                this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
             }
 
             this->m_flags.com.crc_calc = true;
@@ -1080,8 +1184,6 @@ void Transaction::r2RecvFinAck(const Fw::Buffer& buffer) {
 
 void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
     Fw::String fname;
-    Os::File::Status fileStatus;
-    Os::FileSystem::Status fileSysStatus;
     bool success = true;
 
     /* it isn't an error to get another MD PDU, right? */
@@ -1146,37 +1248,10 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
         }
 
         if (success) {
-            /* close and rename file */
-            this->m_fd.close();
-
-            fileSysStatus = Os::FileSystem::moveFile(fname.toChar(), this->m_history->fnames.dst_filename.toChar());
-            if (fileSysStatus != Os::FileSystem::OP_OK) {
-                this->m_cfdpManager->log_WARNING_LO_RxFileRenameFailed(
-                    this->getClass(), this->m_history->src_eid, this->m_history->seq_num, fname,
-                    this->m_history->fnames.dst_filename, fileSysStatus);
-                this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
-                this->m_cfdpManager->incrementFaultFileRename(this->m_chan_num);
-                this->m_history->fnames.dst_filename = fname;
-                success = false;
-            } else {
-                // File was successfully renamed, open for writing
-                fileStatus = this->m_fd.open(this->m_history->fnames.dst_filename.toChar(), Os::File::OPEN_WRITE);
-                if (fileStatus != Os::File::OP_OK) {
-                    this->m_cfdpManager->log_WARNING_LO_RxFileReopenFailed(
-                        this->getClass(), this->m_history->src_eid, this->m_history->seq_num,
-                        this->m_history->fnames.dst_filename, fileStatus);
-                    this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
-                    this->m_cfdpManager->incrementFaultFileOpen(this->m_chan_num);
-                    success = false;
-                }
-            }
-
-            if (success) {
-                this->m_state_data.receive.cached_pos = 0; /* reset psn due to open */
-                this->m_flags.rx.md_recv = true;
-                this->m_state_data.receive.r2.acknak_count = 0; /* in case part of NAK */
-                this->r2Complete(true);                         /* check for completion now that md is received */
-            }
+            /* the data stays in the temp file until the checksum is verified */
+            this->m_flags.rx.md_recv = true;
+            this->m_state_data.receive.r2.acknak_count = 0; /* in case part of NAK */
+            this->r2Complete(true);                         /* check for completion now that md is received */
         }
     }
 }

@@ -332,16 +332,6 @@ event RxFileRenameFailed(
     severity warning low \
     format "RX class {} transaction {}:{} failed to rename {} to {}, error={}"
 
-event RxFileReopenFailed(
-    cfdpClass: Cfdp.Class @< CFDP class
-    srcEid: U32 @< Source entity ID
-    seqNum: U32 @< Transaction sequence number
-    filename: string size MaxFilePathSize @< File that failed to reopen
-    status: I32 @< File operation status
-) \
-    severity warning low \
-    format "RX class {} transaction {}:{} failed to reopen file {} after rename, error={}"
-
 event RxInactivityTimeout(
     cfdpClass: Cfdp.Class @< CFDP class
     srcEid: U32 @< Source entity ID
@@ -683,3 +673,19 @@ event TxLateFinAcked(
 ) \
     severity diagnostic \
     format "Acknowledged late FIN for transaction {}:{}"
+
+@ Suspend of a Class 1 reception was refused (CCSDS 727.0-B-5 4.11.2.5.2)
+event SuspendRejected(
+    transactionSeq: Cfdp.TransactionSeq @< Transaction sequence number
+    entityId: Cfdp.EntityId @< Entity ID
+) \
+    severity warning low \
+    format "Suspend of transaction ({}, {}) rejected: Class 1 reception"
+
+@ A Class 1 reception was discarded because its first PDU was File Data, not Metadata
+event RxFileDataBeforeMetadata(
+    srcEid: Cfdp.EntityId @< Source entity ID
+    seqNum: Cfdp.TransactionSeq @< Transaction sequence number
+) \
+    severity warning low \
+    format "Class 1 RX transaction {}:{} discarded: File Data PDU received before Metadata PDU"
