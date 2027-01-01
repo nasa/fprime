@@ -10,6 +10,7 @@
 //
 // ======================================================================
 
+#include <climits>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -1045,14 +1046,16 @@ void FileManagerTester ::listDirectoryWithSubdirs() {
 
 void FileManagerTester ::listDirectoryLongEntryPath() {
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    // The component joins the canonical (absolute) directory path with each entry name
+    char cwd[PATH_MAX];
+    ASSERT_NE(nullptr, getcwd(cwd, sizeof(cwd)));
+    const std::string dirPath = std::string(cwd) + "/test_dir";
+    if (dirPath.size() + 1 >= static_cast<size_t>(FileNameStringSize)) {
+        GTEST_SKIP() << "No entry of " << dirPath << " has a path of FileNameStringSize characters";
+    }
     this->system("rm -rf test_dir");
     this->system("mkdir test_dir");
 
-    // The component joins the canonical (absolute) directory path with each entry name
-    char cwd[FileNameStringSize];
-    ASSERT_NE(nullptr, getcwd(cwd, sizeof(cwd)));
-    const std::string dirPath = std::string(cwd) + "/test_dir";
-    ASSERT_LT(dirPath.size() + 1, static_cast<size_t>(FileNameStringSize)) << "working directory too long";
     // Joined path of exactly FileNameStringSize characters
     const std::string fitName(FileNameStringSize - dirPath.size() - 1, 'a');
     // Joined path one character past FileNameStringSize
