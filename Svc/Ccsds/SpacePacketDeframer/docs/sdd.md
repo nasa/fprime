@@ -114,7 +114,7 @@ sequenceDiagram
     participant Err as Error handler
     participant Events as Event log (logOut)
     Up->>SPD: dataIn(data, context)
-    alt header valid and packet length fits in data
+    alt header valid, packet length fits in data and APID is not 0x7FF
         opt validateApidSeqCount connected
             SPD->>Apid: validateApidSeqCount(apid, sequence count)
         end
