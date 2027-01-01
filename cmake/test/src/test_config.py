@@ -98,9 +98,7 @@ def test_fprime_model_override(CONFIG_BUILD):
 
 def test_fprime_subtopology_model_override(CONFIG_BUILD):
     """Test that a subtopology configuration model (FileHandlingCfdpConfig.fpp) can be overridden"""
-    cmake.assert_process_success(
-        CONFIG_BUILD, targets=["TestSubtopologyModelOverride"]
-    )
+    cmake.assert_process_success(CONFIG_BUILD, targets=["TestSubtopologyModelOverride"])
 
 
 def test_fprime_header_override(CONFIG_BUILD):
