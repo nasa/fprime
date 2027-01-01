@@ -13,6 +13,7 @@
 #include <Drv/Ip/test/ut/PortSelector.hpp>
 #include <Drv/Ip/test/ut/SocketTestHelper.hpp>
 #include "Os/Console.hpp"
+#include "Os/test/ut/interceptors/MutexTestInterceptor.hpp"
 #include "STest/Pick/Pick.hpp"
 
 #include <sys/socket.h>
@@ -234,6 +235,43 @@ void TcpServerTester ::test_no_automatic_recv_connection() {
     // Clean-up even if the receive worked
     client.close(client_fd);
     this->component.terminate();
+}
+
+void TcpServerTester ::test_automatic_open_after_loop_exit() {
+    //! Turns automatic open on as soon as the read loop has read that it is off
+    class SwitchOn : public Os::Test::MutexTestInterceptor {
+      public:
+        explicit SwitchOn(TcpServerComponentImpl& component) : m_component(component) {}
+        Status release(Os::MutexInterface& real) override {
+            const Status status = real.release();
+            this->m_releases++;
+            // One release each in startup(), running() and getAutomaticOpen()
+            if (this->m_releases == 3) {
+                this->m_component.setAutomaticOpen(true);
+            }
+            return status;
+        }
+        TcpServerComponentImpl& m_component;
+        U32 m_releases = 0;
+    };
+
+    // Startup fails because another server listens on the port
+    Drv::TcpServerSocket other;
+    Drv::SocketDescriptor other_fd;
+    ASSERT_EQ(other.configure("127.0.0.1", 0, 0, 100), Drv::SOCK_SUCCESS);
+    ASSERT_EQ(other.startup(other_fd), Drv::SOCK_SUCCESS);
+    ASSERT_NE(this->component.configure("127.0.0.1", other.getListenPort(), 0, 100), Drv::SOCK_SUCCESS);
+
+    // Run the read loop on this thread, in the state in which start() leaves it
+    this->component.m_stop = false;
+    this->component.setAutomaticOpen(false);
+    {
+        SwitchOn interceptor(this->component);
+        this->component.readLoop();
+    }
+    other.terminate(other_fd);
+    ASSERT_TRUE(this->component.getAutomaticOpen());
+    ASSERT_FALSE(this->component.isStarted());
 }
 
 void TcpServerTester ::test_buffer_deallocation() {

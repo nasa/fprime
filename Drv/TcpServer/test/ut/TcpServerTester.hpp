@@ -75,6 +75,9 @@ class TcpServerTester : public TcpServerGTestBase {
 
     void test_no_automatic_recv_connection();
 
+    //! Test automatic open turned on directly after the read loop has ended because it was off
+    void test_automatic_open_after_loop_exit();
+
     void test_buffer_deallocation();
 
     //! Test the send timeout microseconds at the limit (999999) and one past the limit (1000000)
