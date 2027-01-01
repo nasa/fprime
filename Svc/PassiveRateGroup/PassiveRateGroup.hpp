@@ -37,6 +37,11 @@ class PassiveRateGroup final : public PassiveRateGroupComponentBase {
   public:
     static constexpr FwIndexType CONNECTION_COUNT_MAX = NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS;
 
+    //! Maximum compare-exchange attempts when raising a maximum-time value. An attempt fails only when
+    //! another context changed the value; when the attempts run out the value is not updated in that
+    //! cycle and a later longer cycle raises it.
+    static constexpr U32 MAX_UPDATE_ATTEMPTS = 8;
+
     //! Array of context values for rate group members, indexed by output port number
     using ContextArray = Fw::Array<U32, CONNECTION_COUNT_MAX>;
 
@@ -107,12 +112,15 @@ class PassiveRateGroup final : public PassiveRateGroupComponentBase {
     //!  \return RawTime object configured with m_rawTimeSource
     Os::RawTime createRawTime() const;
 
-    U32 m_cycles;                //!< cycles executed (no protection needed - single writer)
-    std::atomic<U32> m_maxTime;  //!< maximum execution time in microseconds (atomic for ISR safety)
+    U32 m_cycles;                    //!< cycles executed (no protection needed - single writer)
+    std::atomic<U32> m_maxTimeUsec;  //!< maximum execution time in microseconds (atomic for ISR safety)
+    std::atomic<U32>
+        m_cycleRunning;  //!< 1 while a cycle is executing, used to detect cycle slips (U32: no 8-bit atomics)
+    std::atomic<U32> m_cycleSlips;  //!< cycles started while the previous cycle was still executing
     std::atomic<U32> m_portCycleTimeHWMUsec[NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS];  //!< HWM per port in microseconds
     Os::RawTimeSource m_rawTimeSource;                                             //!< time source set by client
     FwIndexType m_numContexts;                                                     //!< number of contexts
-    U32 m_contexts[NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS];  //!< Must match number of output ports
+    U32 m_contexts[NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS] = {};  //!< Must match number of output ports
 };
 
 }  // namespace Svc

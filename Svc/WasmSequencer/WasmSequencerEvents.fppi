@@ -102,10 +102,36 @@ event SequenceFilePathNotContained(
     severity warning high \
     format "Sequence file {} is not contained within base dir {} (path traversal rejected)"
 
+enum ChecksumStatus : U8 {
+    @ The checksum exists in the module and matches against the computed checksum
+    CHECKSUM_MATCH
+
+    @ The fp1 section is missing entirely or it is not the first section
+    CHECKSUM_MISSING
+
+    @ The fp1 section is missing, which REQUIRE_CRC == false allows: the checksum is not checked
+    CHECKSUM_MISSING_IGNORED
+
+    @ The checksum exists in the wasm file but it does not match the computed checksum
+    CHECKSUM_MISMATCH
+
+    @ The checksum was not compared: the file could not be read to its end, or its
+    @ leading bytes could not be read to look for the fp1 section
+    CHECKSUM_NOT_EVALUATED
+}
+
 @ A module failed to decode/validate while loading
-event ModuleLoadFailed(status: Status) \
+event ModuleLoadFailed(status: Status, checksumStatus: ChecksumStatus) \
     severity warning high \
-    format "Module load failed: {}"
+    format "Module load failed: {}, {}"
+
+event ModuleMissingChecksumIgnored \
+    severity warning low \
+    format "Module does not contain an fp1 checksum section. Continuing as REQUIRE_CRC == false"
+
+event ModuleChecksumMismatch(storedChecksum: U32, computedChecksum: U32) \
+    severity warning high \
+    format "Module's stored and computed checksum do not match. Stored 0x{x}, Computed 0x{x}"
 
 @ Failed to invoke a module's main entrypoint
 event ModuleMainInvokeFailed(status: Status) \
@@ -174,9 +200,12 @@ event HostFunctionInvalidSeverity(
     format "Guest event at invalid/forbidden severity '{}': {}"
 
 @ A sequence is starting after the main entrypoint was invoked
-event SequenceStarting(index: ModuleIdx) \
+event SequenceStarting(
+    index: ModuleIdx
+    name: string size FileNameStringSize  @< As reported by SeqName: the module name, or the file name without .wasm
+) \
     severity activity high \
-    format "Sequence at index {} finished starting"
+    format "Sequence at index {} ({}) starting"
 
 @ The interpreter ran a program to completion
 event SequenceSucceeded(index: ModuleIdx) \
@@ -207,30 +236,71 @@ event SequenceExited(index: ModuleIdx, $phase: SequencePhase, code: I32) \
     severity warning high \
     format "Sequence at index {} exited during {} with non-zero code {}"
 
-@ The guest called fprime.panic
-event SequencePanic(index: ModuleIdx, $phase: SequencePhase, code: I32) \
+@ The guest called fprime.panic. `pcs` is the guest call stack at the panic,
+@ innermost first, padded with zeros past the outermost frame.
+event SequencePanic(
+    index: ModuleIdx
+    $phase: SequencePhase
+    code: I32
+    pcs: PcBacktrace
+) \
     severity warning high \
-    format "Sequence at index {} panicked during {} with code {}"
+    format "Sequence at index {} panicked during {} with code {} at {}"
 
-@ The interpreter aborted the sequence with a byte-code trap
+@ The interpreter aborted the sequence with a byte-code trap. `pcs` is the guest
+@ call stack at the trap, innermost first, padded with zeros past the outermost frame.
 event SequenceTrapped(
     index: ModuleIdx
     $phase: SequencePhase
     reason: TrapReason
+    pcs: PcBacktrace
 ) \
     severity warning high \
-    format "Sequence at index {} trapped during {}: {}"
+    format "Sequence at index {} trapped during {}: {} at {}"
 
 @ A host function the sequence was awaiting failed: an error reply, a reply
-@ timeout, an unexpected reply, or an incomparable timer
+@ timeout, an unexpected reply, or an incomparable timer. `pcs` is the guest call
+@ stack at the failed host call (e.g. a command whose response timed out),
+@ innermost first, padded with zeros past the outermost frame.
 event SequenceHostFailure(
     index: ModuleIdx
     $phase: SequencePhase
     reason: ExitReason
     hostFunction: HostFunction
+    pcs: PcBacktrace
 ) \
     severity warning high \
-    format "Sequence at index {} failed during {}: {} while awaiting host function {}"
+    format "Sequence at index {} failed during {}: {} while awaiting host function {} at {}"
+
+@ A command sent by the sequence completed successfully. `pcs` is the guest call
+@ stack at the command, innermost first, padded with zeros past the outermost frame.
+event CommandComplete($opcode: FwOpcodeType, pcs: PcBacktrace) \
+    severity activity low \
+    format "Command (opcode {}) complete at {}"
+
+@ A command sent by the sequence completed with an error. `pcs` is the guest call
+@ stack at the command, innermost first, padded with zeros past the outermost frame.
+event CommandError(
+    $opcode: FwOpcodeType
+    response: Fw.CmdResponse
+    pcs: PcBacktrace
+) \
+    severity warning high \
+    format "Command (opcode {}) completed with error {} at {}"
+
+@ The guest call stack at a telemetry or parameter host call, for tracing a
+@ sequence's reads. `depth` is the full stack depth; only the innermost
+@ BACKTRACE_DEPTH PCs are carried in `pcs` and the rest of the array is zero.
+@ Faults carry their call stack in their own event (SequenceTrapped,
+@ SequencePanic, SequenceHostFailure) instead.
+@ Emitted only while the READ_BACKTRACE_ENABLED parameter is set, once per read.
+event SequenceBacktrace(
+    hostFunction: HostFunction
+    depth: U32
+    pcs: PcBacktrace
+) \
+    severity diagnostic \
+    format "Backtrace at host function {} (depth {}): {}"
 
 @ Execution was paused at a breakpoint
 event SequencePaused() severity activity high format "Sequence execution paused"

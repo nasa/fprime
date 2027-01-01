@@ -11,11 +11,11 @@
 #ifndef OS_GENERIC_PRIORITYMEMQUEUE_HPP
 #define OS_GENERIC_PRIORITYMEMQUEUE_HPP
 
+#include <Os/Interfaces/QueueInterface.hpp>
 #include <atomic>
 #include "Fw/Types/MemAllocator.hpp"
 #include "Os/CountingSemaphore.hpp"
 #include "Os/Generic/Types/AtomicQueue.hpp"
-#include "Os/Queue.hpp"
 
 namespace Os {
 namespace Generic {
@@ -121,7 +121,8 @@ class PriorityMemQueue : public Os::QueueInterface {
 
     //!\brief Configuration for a queue with multiple priorities
     struct QueueConfig {
-        FwEnumStoreType instanceId;            // Per component creates pass in instance ID
+        FwEnumStoreType instanceId;            // Matched against the id given to create(): the component instance,
+                                               // unless Fw::QueuedComponentBase::setMemAllocIdentifier() was called
         FwSizeType numPriorities;              // Number of priorities
         QueuePriorityConfig* priorityConfigs;  // Array of priority configurations
     };

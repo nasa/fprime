@@ -27,7 +27,7 @@ void RateGroupDriverImplTester::clearPortCalls() {
 RateGroupDriverImplTester::~RateGroupDriverImplTester() {}
 
 FwSizeType RateGroupDriverImplTester::getRollover() const {
-    return this->m_impl.m_rollover;
+    return this->m_impl.m_rolloverTicks;
 }
 
 void RateGroupDriverImplTester::from_CycleOut_handler(FwIndexType portNum, Os::RawTime& cycleStart) {
@@ -62,8 +62,9 @@ void RateGroupDriverImplTester::runSchedNominal(Svc::RateGroupDriver::DividerSet
         ASSERT_EQ((cycle + 1) % expected_rollover, this->m_impl.m_ticks);
         // check for various intervals
         for (FwIndexType div = 0; div < numDividers; div++) {
-            const bool expectedCall = (dividersSet.dividers[div].divisor != 0) &&
-                                      (cycle % dividersSet.dividers[div].divisor == dividersSet.dividers[div].offset);
+            const bool expectedCall =
+                (dividersSet.dividers[div].divisor != 0) &&
+                (cycle % dividersSet.dividers[div].divisor == dividersSet.dividers[div].offsetTicks);
             EXPECT_EQ(this->m_portCalls[div], expectedCall);
         }
     }

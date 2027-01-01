@@ -48,10 +48,8 @@ void Version ::getVersion_handler(FwIndexType portNum,
                                   Fw::StringBase& version_string,
                                   Svc::VersionStatus& status) {
     FW_ASSERT(version_id.isValid(), version_id.e);
-    FW_ASSERT(static_cast<Svc::VersionCfg::VersionEnum::SerialType>(version_id.e) <
-                  Svc::VersionCfg::VersionEnum::NUM_CONSTANTS,
-              version_id.e);
-    U8 version_slot = VersionSlot(version_id.e);
+    const FwSizeType version_slot = static_cast<FwSizeType>(version_id.e);
+    FW_ASSERT(version_slot < FW_NUM_ARRAY_ELEMENTS(this->verId_db), static_cast<FwAssertArgType>(version_slot));
     version_string = static_cast<const Fw::StringBase&>(this->verId_db[version_slot].get_version_value());
     status = this->verId_db[version_slot].get_version_status();
 }
@@ -96,7 +94,10 @@ void Version ::ENABLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, const Svc::Ver
 
 // Command handler to event versions
 void Version ::VERSION_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, const Svc::VersionType& version_type) {
-    FW_ASSERT(version_type.isValid(), version_type.e);
+    if (!version_type.isValid()) {
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
+        return;
+    }
 
     switch (version_type) {
         case (Svc::VersionType::PROJECT):
@@ -208,7 +209,12 @@ void Version ::customVersion_tlm_all(bool sendEvent) {
     }
 }
 // Write custom version tlm; also emit the event when sendEvent is true (default in Version.hpp)
+// The switch is one case per telemetry channel: boilerplate that is longer than the function size
+// limit and kept as is, since each case can be read on its own.
 void Version ::customVersion_tlm(VersionSlot custom_slot, bool sendEvent) {
+    // Compared as an index: with all 32 slots configured, every VersionSlot value is in range
+    const FwSizeType slot_index = static_cast<FwSizeType>(custom_slot);
+    FW_ASSERT(slot_index < FW_NUM_ARRAY_ELEMENTS(this->verId_db), static_cast<FwAssertArgType>(slot_index));
     // Process custom version TLM only if verbosity is enabled and there are any valid writes to it;
     //  it doesn't necessarily have to be consecutive
     if ((this->verId_db[custom_slot].get_version_value() != "no_ver") &&

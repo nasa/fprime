@@ -72,7 +72,14 @@ void PrmDbImpl::readParamFile() {
     this->clearDb(PrmDbType::DB_STAGING);
 
     // Read parameter file to active database
-    (void)readParamFileImpl(this->m_fileName, PrmDbType::DB_ACTIVE);
+    U32 numRecords = 0;
+    const PrmLoadStatus status = readParamFileImpl(this->m_fileName, PrmDbType::DB_ACTIVE, numRecords);
+    // Records read before a failure remain in the active database
+    PrmDb_PrmFileLoadStatus tlmStatus = PrmDb_PrmFileLoadStatus::LOADED;
+    if (status != PrmLoadStatus::SUCCESS) {
+        tlmStatus = (numRecords > 0) ? PrmDb_PrmFileLoadStatus::PARTIAL : PrmDb_PrmFileLoadStatus::FAILED;
+    }
+    this->writeLoadTlm(tlmStatus, numRecords);
 }
 
 //! ----------------------------------------------------------------------
@@ -306,6 +313,7 @@ void PrmDbImpl::PRM_LOAD_FILE_cmdHandler(FwOpcodeType opCode,
     // Reject an empty file name before touching the staging database
     if (fileName.length() == 0) {
         this->log_WARNING_HI_PrmDbFileLoadFailed();
+        this->writeLoadTlm(PrmDb_PrmFileLoadStatus::FAILED, 0);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
         return;
     }
@@ -325,13 +333,16 @@ void PrmDbImpl::PRM_LOAD_FILE_cmdHandler(FwOpcodeType opCode,
     // Load the file into staging database
     // The readParamFileImpl will emit the relevant EVR if the file load fails
     // and also if it succeeds will emit EVRs with the number of records
-    PrmDbImpl::PrmLoadStatus success = PrmDbImpl::readParamFileImpl(fileName, PrmDbType::DB_STAGING);
+    U32 numRecords = 0;
+    PrmDbImpl::PrmLoadStatus success = PrmDbImpl::readParamFileImpl(fileName, PrmDbType::DB_STAGING, numRecords);
 
     if (success == PrmLoadStatus::SUCCESS) {
+        this->writeLoadTlm(PrmDb_PrmFileLoadStatus::LOADED, numRecords);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
         m_state = PrmDbFileLoadState::FILE_UPDATES_STAGED;
     } else {
         this->log_WARNING_HI_PrmDbFileLoadFailed();
+        this->writeLoadTlm(PrmDb_PrmFileLoadStatus::FAILED, numRecords);
         // clear the staging DB and reset to an IDLE state in case of issues
         this->clearDb(PrmDbType::DB_STAGING);
         m_state = PrmDbFileLoadState::IDLE;
@@ -364,11 +375,25 @@ void PrmDbImpl::PRM_COMMIT_STAGED_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 
+void PrmDbImpl::CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
+    this->log_WARNING_LO_PrmIdNotFound_ThrottleClear();
+    this->log_ACTIVITY_HI_PrmDbEventThrottleCleared();
+    this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
+}
+
 //! ----------------------------------------------------------------------
 //! Helpers for construction/destruction, init, & handlers
 //! ----------------------------------------------------------------------
 
-PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& fileName, PrmDbType dbType) {
+void PrmDbImpl::writeLoadTlm(PrmDb_PrmFileLoadStatus status, U32 numRecords) {
+    this->tlmWrite_PrmFileLoadStatus(status);
+    this->tlmWrite_PrmFileLoadRecords(numRecords);
+}
+
+PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& fileName,
+                                                      PrmDbType dbType,
+                                                      U32& recordNumTotal) {
+    recordNumTotal = 0;
     FW_ASSERT(dbType == PrmDbType::DB_ACTIVE or dbType == PrmDbType::DB_STAGING);
     FW_ASSERT(fileName.length() > 0);
 
@@ -429,10 +454,10 @@ PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& file
     }
     //===========================================================================
 
-    U32 recordNumTotal = 0;
     U32 recordNumAdded = 0;
     U32 recordNumUpdated = 0;
     U32 recordNumDropped = 0;
+    bool endOfFile = false;
 
     for (FwSizeType entry = 0; entry < PRMDB_NUM_DB_ENTRIES; entry++) {
         U8 delimiter;
@@ -444,6 +469,7 @@ PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& file
         // check for end of file (successful read of size 0); a failed read can
         // also yield size 0 and must not be mistaken for a clean EOF
         if ((Os::File::OP_OK == fStat) && (0 == readSize)) {
+            endOfFile = true;
             break;
         }
 
@@ -553,6 +579,18 @@ PrmDbImpl::PrmLoadStatus PrmDbImpl::readParamFileImpl(const Fw::StringBase& file
             recordNumDropped++;
         }
         recordNumTotal++;
+    }
+
+    // The record limit was reached: any data left in the file is records that were not read.
+    // A RECORD_COUNT error with an OP_OK status means data follows the last record.
+    if (not endOfFile) {
+        U8 extra = 0;
+        readSize = static_cast<FwSizeType>(sizeof(extra));
+        const Os::File::Status fStat = paramFile.read(&extra, readSize, Os::File::WaitType::WAIT);
+        if ((fStat != Os::File::OP_OK) || (readSize != 0)) {
+            this->log_WARNING_HI_PrmFileReadError(PrmReadError::RECORD_COUNT, static_cast<I32>(recordNumTotal), fStat);
+            return PrmLoadStatus::ERROR;
+        }
     }
 
     // Dropped records mean the database does not reflect the file: report an error

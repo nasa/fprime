@@ -20,6 +20,17 @@ module Svc {
         @ instructions to execute per interpreter cycle
         dictionary constant DEFAULT_INSTRUCTION_FUEL = 1000
 
+        @ Default value of the REQUIRE_CRC parameter: whether a module must begin
+        @ with an `fp1` CRC32 section to load. A module that has the section is
+        @ checked against it either way.
+        dictionary constant DEFAULT_REQUIRE_CRC = true
+
+        @ Maximum number of interpreter PCs (call-stack frames, innermost first)
+        @ carried by the CommandComplete, CommandError, SequenceBacktrace,
+        @ SequenceTrapped, SequencePanic and SequenceHostFailure events. Deeper
+        @ stacks are truncated.
+        dictionary constant BACKTRACE_DEPTH = 4
+
         @ Maximum number of serialOut ports per WasmSequencer instance.
         @ Each index may specify a distinct purpose.
         @ This contract is specified by the topology connection per-sequencer instance

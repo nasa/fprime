@@ -21,9 +21,9 @@ bool Os::Test::RawTime::Tester::SelfDiffIsZero::precondition(const Os::Test::Raw
 void Os::Test::RawTime::Tester::SelfDiffIsZero::action(Os::Test::RawTime::Tester& state) {
     U32 result;
     FwIndexType index = state.pick_random_index();
-    Os::RawTime& raw_time = state.m_times[index];
-    Os::RawTime::Status status = raw_time.getDiffUsec(raw_time, result);
-    ASSERT_EQ(status, Os::RawTime::Status::OP_OK);
+    Os::Test::RawTimeUnderTest& raw_time = state.m_times[index];
+    Os::Test::RawTimeUnderTest::Status status = raw_time.getDiffUsec(raw_time, result);
+    ASSERT_EQ(status, Os::Test::RawTimeUnderTest::Status::OP_OK);
     ASSERT_EQ(result, 0);
 }
 
@@ -38,12 +38,12 @@ bool Os::Test::RawTime::Tester::Now::precondition(const Os::Test::RawTime::Teste
 
 void Os::Test::RawTime::Tester::Now::action(Os::Test::RawTime::Tester& state) {
     FwIndexType index = state.pick_random_index();
-    Os::RawTime& raw_time_under_test = state.m_times[index];
+    Os::Test::RawTimeUnderTest& raw_time_under_test = state.m_times[index];
 
     auto lower_time = std::chrono::system_clock::now();
-    Os::RawTime::Status status = raw_time_under_test.now();
+    Os::Test::RawTimeUnderTest::Status status = raw_time_under_test.now();
     auto upper_time = std::chrono::system_clock::now();
-    ASSERT_EQ(status, Os::RawTime::Status::OP_OK);
+    ASSERT_EQ(status, Os::Test::RawTimeUnderTest::Status::OP_OK);
     // Assert that the RawTime now() call returned a time between lower_time and upper_time,
     // and update the shadow time accordingly. This helper is platform-specific and must be implemented
     // by the OSAL implementor.
@@ -65,9 +65,9 @@ void Os::Test::RawTime::Tester::GetTimeDiffU32::action(Os::Test::RawTime::Tester
     FwIndexType index1 = state.pick_random_index();
     FwIndexType index2 = state.pick_random_index();
 
-    Os::RawTime::Status status = state.m_times[index1].getDiffUsec(state.m_times[index2], result);
+    Os::Test::RawTimeUnderTest::Status status = state.m_times[index1].getDiffUsec(state.m_times[index2], result);
     U32 shadow_result = state.shadow_getDiffUsec(state.m_shadow_times[index1], state.m_shadow_times[index2]);
-    ASSERT_EQ(status, Os::RawTime::Status::OP_OK);
+    ASSERT_EQ(status, Os::Test::RawTimeUnderTest::Status::OP_OK);
 
     U32 result_diff = result - shadow_result;
     ASSERT_TRUE(result_diff == 0) << "Difference between results: " << result_diff << " microseconds";
@@ -88,8 +88,9 @@ void Os::Test::RawTime::Tester::GetTimeInterval::action(Os::Test::RawTime::Teste
     FwIndexType index1 = state.pick_random_index();
     FwIndexType index2 = state.pick_random_index();
 
-    Os::RawTime::Status status = state.m_times[index1].getTimeInterval(state.m_times[index2], measured_interval);
-    ASSERT_EQ(status, Os::RawTime::Status::OP_OK);
+    Os::Test::RawTimeUnderTest::Status status =
+        state.m_times[index1].getTimeInterval(state.m_times[index2], measured_interval);
+    ASSERT_EQ(status, Os::Test::RawTimeUnderTest::Status::OP_OK);
 
     // Get shadow interval and validate
     Fw::TimeInterval shadow_interval;
@@ -112,7 +113,7 @@ void Os::Test::RawTime::Tester::Serialization::action(Os::Test::RawTime::Tester&
     //    1. Serialize a RawTime object in a buffer
     //    2. Deserialize the buffer into a new (stack-allocated) RawTime object
     //    3. Compare the deserialized RawTime object with the original RawTime object
-    U8 data[Os::RawTime::SERIALIZED_SIZE] = {0};
+    U8 data[Os::Test::RawTimeUnderTest::SERIALIZED_SIZE] = {0};
     Fw::Buffer buffer(data, sizeof(data));
 
     FwIndexType index = state.pick_random_index();
@@ -123,15 +124,15 @@ void Os::Test::RawTime::Tester::Serialization::action(Os::Test::RawTime::Tester&
 
     auto deserializer = buffer.getDeserializer();
 
-    Os::RawTime raw_time;
+    Os::Test::RawTimeUnderTest raw_time;
     raw_time.deserializeFrom(deserializer);
 
     // We make sure that serialization and deserialization are successful by deserializing
-    // into a new Os::RawTime object and comparing the difference between the original RawTime
+    // into a new Os::Test::RawTimeUnderTest object and comparing the difference between the original RawTime
     // test and the deserialized RawTime
     U32 result = 1;  // initialize to non-zero value to ensure result is set by getDiffUsec
-    Os::RawTime::Status status = state.m_times[index].getDiffUsec(raw_time, result);
-    ASSERT_EQ(status, Os::RawTime::Status::OP_OK);
+    Os::Test::RawTimeUnderTest::Status status = state.m_times[index].getDiffUsec(raw_time, result);
+    ASSERT_EQ(status, Os::Test::RawTimeUnderTest::Status::OP_OK);
     // We expect the result to be 0 since the deserialized RawTime should be the same as the original
     ASSERT_EQ(result, 0) << "Serialization test failed";
 }
@@ -148,13 +149,13 @@ bool Os::Test::RawTime::Tester::DiffU32Overflow::precondition(const Os::Test::Ra
 
 void Os::Test::RawTime::Tester::DiffU32Overflow::action(Os::Test::RawTime::Tester& state) {
     U32 result;
-    Os::RawTime zero_time;  // uninitialized time object is zero
+    Os::Test::RawTimeUnderTest zero_time;  // uninitialized time object is zero
 
     FwIndexType index = state.pick_random_index();
-    Os::RawTime& now_time = state.m_times[index];
+    Os::Test::RawTimeUnderTest& now_time = state.m_times[index];
 
-    Os::RawTime::Status status = zero_time.getDiffUsec(now_time, result);
-    ASSERT_EQ(status, Os::RawTime::Status::OP_OVERFLOW);
+    Os::Test::RawTimeUnderTest::Status status = zero_time.getDiffUsec(now_time, result);
+    ASSERT_EQ(status, Os::Test::RawTimeUnderTest::Status::OP_OVERFLOW);
 }
 
 // ------------------------------------------------------------------------------------------------------
@@ -167,10 +168,10 @@ bool Os::Test::RawTime::Tester::Operators::precondition(const Os::Test::RawTime:
 }
 
 void Os::Test::RawTime::Tester::Operators::action(Os::Test::RawTime::Tester& state) {
-    Os::RawTime lhs_time;  // uninitialized time object is zero
+    Os::Test::RawTimeUnderTest lhs_time;  // uninitialized time object is zero
 
     FwIndexType index = state.pick_random_index();
-    Os::RawTime& rhs_time = state.m_times[index];
+    Os::Test::RawTimeUnderTest& rhs_time = state.m_times[index];
 
     // All state.m_times are set at constructions so should be non-zero
     ASSERT_FALSE(lhs_time == rhs_time);

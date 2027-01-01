@@ -27,6 +27,9 @@ class TmFramer final : public TmFramerComponentBase {
     static_assert(static_cast<FwSizeType>(TMTrailer::SERIALIZED_SIZE) == static_cast<FwSizeType>(TmTrailerSize),
                   "Svc.Ccsds.TmTrailerSize must match TMTrailer");
 
+    static_assert(static_cast<U32>(ComCfg::SpacecraftId) <= TMSubfields::spacecraftIdMask,
+                  "ComCfg.SpacecraftId must fit the 10 bit Spacecraft ID field of the TM Primary Header");
+
     //! Size of the frame data field: every dataIn payload must be exactly this size
     static constexpr FwSizeType TmPayloadCapacity = static_cast<FwSizeType>(TmDataFieldSize);
 
@@ -46,6 +49,14 @@ class TmFramer final : public TmFramerComponentBase {
 
     //! Destroy TmFramer object
     ~TmFramer();
+
+    //! \brief Configure the spacecraft ID written in the TM Primary Header
+    //!
+    //! By default, the TmFramer uses the spacecraft ID set in the config/ComCfg.fpp file. Projects that set the
+    //! spacecraft ID at runtime must call this method before the first frame is produced.
+    //!
+    //! \param spacecraftId The spacecraft ID to use, must fit the 10 bit TM spacecraft ID field
+    void configure(U16 spacecraftId);
 
   private:
     // ----------------------------------------------------------------------
@@ -83,8 +94,10 @@ class TmFramer final : public TmFramerComponentBase {
   private:
     // Because the TM protocol use fixed width frames, and only one frame is in transit between ComQueue and
     // ComInterface at a time, we can use a member fixed-size buffer to hold the frame data
-    U8 m_frameBuffer[ComCfg::TmFrameFixedSize];                        //!< Buffer to hold the frame data
+    U8 m_frameBuffer[ComCfg::TmFrameFixedSize] = {};                   //!< Buffer to hold the frame data
     BufferOwnershipState m_bufferState = BufferOwnershipState::OWNED;  //!< whether m_frameBuffer is owned by TmFramer
+
+    U16 m_spacecraftId = ComCfg::SpacecraftId;  //!< The spacecraft ID written in the TM Primary Header
 
     // Current implementation uses a single virtual channel, so we can use a single virtual frame count
     U8 m_masterFrameCount;   //!< Master Frame Count - 8 bits - wraps around at 255

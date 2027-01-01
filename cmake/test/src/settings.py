@@ -32,7 +32,6 @@ STANDARD_MODULES = [
     "Fw_Prm",
     "CFDP_Checksum",
     "Drv_ByteStreamDriverModel",
-    "Drv_Ports_DataTypes",
     "Drv_Ip",
     "Drv_TcpClient",
     "Utils_Hash",
@@ -65,10 +64,6 @@ REF_MODULES = [
     "Svc_StaticMemory",
     "Svc_Time",
     "Svc_TlmChan",
-    "Ref_BlockDriver",
-    "Ref_PingReceiver",
-    "Ref_RecvBuffApp",
-    "Ref_SendBuffApp",
     "Ref_SignalGen",
     "Ref_Top",
 ]

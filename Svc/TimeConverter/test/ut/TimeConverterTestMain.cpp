@@ -71,8 +71,8 @@ TEST(Nominal, FillTable) {
 }
 
 TEST(Nominal, OffsetBoundaries) {
+    REQUIREMENT("REQ-TIMECONVERTER-010");
     COMMENT("Offsets at the limits of the representable range are accepted");
-    REQUIREMENT("REQ-TIMECONVERTER-009");
     Svc::TimeConverterTester tester;
     tester.offsetBoundariesTest();
 }
@@ -92,8 +92,8 @@ TEST(OffNominal, TableFull) {
 }
 
 TEST(OffNominal, PortUpdateRejected) {
+    REQUIREMENT("REQ-TIMECONVERTER-002");
     COMMENT("Offsets rejected on the port are reported by event and not stored");
-    REQUIREMENT("REQ-TIMECONVERTER-010");
     Svc::TimeConverterTester tester;
     tester.portUpdateRejectedTest();
 }
@@ -141,8 +141,8 @@ TEST(OffNominal, UnusableTimeBase) {
 }
 
 TEST(OffNominal, SetOffsetOutOfRange) {
+    REQUIREMENT("REQ-TIMECONVERTER-010");
     COMMENT("An offset larger than the representable time range is rejected");
-    REQUIREMENT("REQ-TIMECONVERTER-009");
     Svc::TimeConverterTester tester;
     tester.setOffsetOutOfRangeTest();
 }

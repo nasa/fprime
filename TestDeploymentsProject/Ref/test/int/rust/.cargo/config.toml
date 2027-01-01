@@ -1,0 +1,22 @@
+[target.wasm32v1-none]
+# Builds each sequence for the on-board interpreter, and writes its `.sym`.
+linker = "fprime-wasm"
+
+rustflags = [
+    # The WebAssembly features F Prime 4.5.0's interpreter supports. Change them
+    # together with FPRIME_VERSION below.
+    "-Ctarget-cpu=mvp",
+    "-Ctarget-feature=+mutable-globals,+sign-ext,+nontrapping-fptoint,-bulk-memory,-simd128,-multivalue,-reference-types,-extended-const,-tail-call",
+
+    # Guest stack size, in bytes.
+    "-Clink-arg=-zstack-size=512",
+
+    "-Clink-arg=--page-size=1",
+]
+
+[env]
+# The F Prime release the sequences fly on.
+FPRIME_VERSION = "4.5.0"
+
+# How `wasm-opt` optimises release builds.
+SPACEWASM_OPT = "--low-memory-unused --converge -Os"

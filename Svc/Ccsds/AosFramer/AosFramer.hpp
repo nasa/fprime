@@ -162,7 +162,6 @@ class AosFramer final : public AosFramerComponentBase {
     //! Determine if the Fw::Buffer is within the backing character buffer
     static bool buffer_belongs(const Fw::Buffer& buffer, U8 const* start, FwSizeType size);
 
-    //! TODO: Implement multiple VCs
     //! Map frame context onto index into array of Virtual Channel structs
     //! currently returns 0th regardless
     AosVc& get_vc_struct(const ComCfg::FrameContext& context);

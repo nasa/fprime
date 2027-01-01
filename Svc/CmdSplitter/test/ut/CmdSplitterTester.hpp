@@ -44,6 +44,10 @@ class CmdSplitterTester : public CmdSplitterGTestBase {
     //!
     void test_remote_routing();
 
+    //! Test that opcode base - 1 routes locally and opcode base routes remotely
+    //!
+    void test_base_boundary_routing();
+
     //! Test that errored command route locally
     //!
     void test_error_routing();

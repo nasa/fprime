@@ -34,8 +34,8 @@ if (BUILD_TESTING)
             "${FPRIME_FRAMEWORK_PATH}/STest"
             "${FPRIME_FRAMEWORK_PATH}/googletest/googletest/include"
     )
-    add_dependencies(SocketTestHelper STest Fw_Buffer)
-    target_link_libraries(SocketTestHelper STest Fw_Buffer)
+    add_dependencies(SocketTestHelper STest Fw_Buffer Os)
+    target_link_libraries(SocketTestHelper STest Fw_Buffer Os)
 endif()
 
 

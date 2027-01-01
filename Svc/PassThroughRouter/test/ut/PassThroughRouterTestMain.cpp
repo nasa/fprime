@@ -9,12 +9,14 @@
 #include <Fw/Test/UnitTest.hpp>
 
 TEST(PassThroughRouter, TestRouteAPacket) {
+    REQUIREMENT("SVC-PASS_THROUGH_ROUTER-001");
     COMMENT("Route a packet");
     Svc::PassThroughRouterTester tester;
     tester.testRouteAPacket();
 }
 
 TEST(PassThroughRouter, TestAllPacketsReturn) {
+    REQUIREMENT("SVC-PASS_THROUGH_ROUTER-002");
     COMMENT("Test returning a packet");
     Svc::PassThroughRouterTester tester;
     tester.testAllPacketsReturn();

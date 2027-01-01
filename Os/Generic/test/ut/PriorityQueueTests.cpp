@@ -3,6 +3,7 @@
 // \brief tests using generic priority implementation for Os::Queue interface testing
 // ======================================================================
 #include <gtest/gtest.h>
+#include "Fw/Test/UnitTest.hpp"
 #include "Fw/Types/String.hpp"
 #include "Os/Generic/PriorityQueue.hpp"
 #include "STest/Random/Random.hpp"
@@ -14,6 +15,8 @@ int main(int argc, char** argv) {
 }
 
 TEST(PriorityQueue, ReceiveTooSmallReportsSizeMismatch) {
+    REQUIREMENT("PQ-010");
+    REQUIREMENT("PQ-012");
     Os::Generic::PriorityQueue queue;
     Fw::String name("receive-too-small");
     const U8 message[] = {1, 2, 3, 4};

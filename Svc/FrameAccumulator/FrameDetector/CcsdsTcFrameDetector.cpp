@@ -16,6 +16,11 @@
 namespace Svc {
 namespace FrameDetectors {
 
+void CcsdsTcFrameDetector::configure(U16 spacecraftId) {
+    FW_ASSERT(spacecraftId <= Ccsds::TCSubfields::SpacecraftIdMask, static_cast<FwAssertArgType>(spacecraftId));
+    this->m_expectedFlagsAndScIdToken = static_cast<U16>((0x1 << Ccsds::TCSubfields::BypassFlagOffset) | spacecraftId);
+}
+
 FrameDetector::Status CcsdsTcFrameDetector::detect(const Types::CircularBuffer& data, FwSizeType& size_out) const {
     if (data.get_allocated_size() < Ccsds::TCHeader::SERIALIZED_SIZE + Ccsds::TCTrailer::SERIALIZED_SIZE) {
         size_out = Ccsds::TCHeader::SERIALIZED_SIZE + Ccsds::TCTrailer::SERIALIZED_SIZE;

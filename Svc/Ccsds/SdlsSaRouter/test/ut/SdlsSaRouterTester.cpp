@@ -6,6 +6,8 @@
 
 #include "Svc/Ccsds/SdlsSaRouter/test/ut/SdlsSaRouterTester.hpp"
 #include "STest/Pick/Pick.hpp"
+#include "STest/Scenario/BoundedScenario.hpp"
+#include "STest/Scenario/RandomScenario.hpp"
 
 namespace Svc {
 
@@ -230,6 +232,79 @@ void SdlsSaRouterTester ::testSynchronousCryptoLoopback() {
     ASSERT_from_bufferReturnOut(0, buffer, context);
 
     this->m_synchronousLoopback = false;
+}
+
+void SdlsSaRouterTester ::testReplacementMap() {
+    // The compile-time map routes its first SA to a connected port
+    const U16 oldSa = this->m_mapSas[this->pickConnectedEntry()];
+    {
+        Route__KnownSa knownSa;
+        knownSa.apply(*this);
+        ASSERT_FALSE(::testing::Test::HasFatalFailure());
+    }
+
+    // Build a replacement map: the SA that had no connected port now has one, and a new
+    // SA takes the unconnected port. The SA that was routed before is in no entry.
+    U16 unconnectedSa = 0;
+    for (FwSizeType i = 0; i < SdlsCfg::SaRouterMapEntryCount; i++) {
+        if (this->m_mapPorts[i] == UNCONNECTED_PORT) {
+            unconnectedSa = this->m_mapSas[i];
+        }
+    }
+    U16 newSa = static_cast<U16>(STest::Pick::lowerUpper(0, 0xFFFF));
+    while (this->isMappedSa(newSa)) {
+        newSa++;
+    }
+    SdlsCfg::SaMap replacement;
+    for (SdlsCfg::SaMap::SizeType i = 0; i < SdlsCfg::SaMap::SIZE; i++) {
+        // Swap the ports of the two SAs; any further entries repeat the first two
+        const bool first = ((i % 2) == 0);
+        replacement[i].set(first ? unconnectedSa : newSa,
+                           first ? static_cast<FwIndexType>(SdlsCfg::SaRouterPorts::PLAINTEXT) : UNCONNECTED_PORT);
+    }
+    this->component.configure(replacement);
+    for (SdlsCfg::SaMap::SizeType i = 0; i < SdlsCfg::SaMap::SIZE; i++) {
+        this->m_mapSas[i] = replacement[i].get_securityAssociationIndex();
+        this->m_mapPorts[i] = replacement[i].get_portIndex();
+    }
+
+    // The SA of the compile-time map is unknown now
+    this->clearHistory();
+    ASSERT_FALSE(this->isMappedSa(oldSa));
+    U8* const storage = this->getFreePoolBuffer();
+    ASSERT_NE(storage, nullptr);
+    Fw::Buffer buffer = this->makePoolBuffer(storage);
+    ComCfg::FrameContext context;
+    this->invoke_to_dataIn(0, oldSa, buffer, context);
+    ASSERT_from_saDataOut_SIZE(0);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_from_dataOut(0, Svc::Ccsds::SdlsStatus::UNKNOWN_SA, buffer, context);
+    this->shadow.shadow_outstanding[storage] = ROUTER_ERROR_PORT;
+
+    // The SA that had no connected port is routed to the port of the replacement map
+    this->clearHistory();
+    U8 routed[TEST_BUFFER_SIZE];
+    Fw::Buffer routedBuffer(routed, sizeof routed);
+    this->invoke_to_dataIn(0, unconnectedSa, routedBuffer, context);
+    ASSERT_from_saDataOut_SIZE(1);
+    ASSERT_from_saDataOut(0, unconnectedSa, routedBuffer, context);
+    ASSERT_EQ(this->m_lastSaDataOutPort, static_cast<FwIndexType>(SdlsCfg::SaRouterPorts::PLAINTEXT));
+    ASSERT_from_dataOut_SIZE(0);
+
+    // The rules, which read the mirror of the map, hold for the replacement map
+    Route__KnownSa knownSa;
+    Route__UnknownSa unknownSa;
+    Route__UnknownPort unknownPort;
+    DataFlow__ProcessedData processedData;
+    DataFlow__ProcessedDataReturn processedDataReturn;
+    DataFlow__BufferReturn bufferReturn;
+    STest::Rule<SdlsSaRouterTester>* rules[] = {
+        &knownSa, &unknownSa, &unknownPort, &processedData, &processedDataReturn, &bufferReturn,
+    };
+    const U32 numRulesToApply = 2000;
+    STest::RandomScenario<SdlsSaRouterTester> random("Random Rules", rules, FW_NUM_ARRAY_ELEMENTS(rules));
+    STest::BoundedScenario<SdlsSaRouterTester> bounded("Replacement Map Scenario", random, numRulesToApply);
+    ASSERT_EQ(bounded.run(*this), numRulesToApply);
 }
 
 }  // namespace Ccsds

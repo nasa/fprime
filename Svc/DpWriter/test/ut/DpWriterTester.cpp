@@ -5,9 +5,37 @@
 // ======================================================================
 
 #include "DpWriterTester.hpp"
-#include "Os/Stub/test/File.hpp"
-
+#include <cstring>
 namespace Svc {
+
+//! One instance serves all testers: several exist at once (see Rules/Testers.cpp) and only one interceptor may be
+//! installed at a time.
+DpWriterTestFile DpWriterTestFile::data;
+
+Os::File::Status DpWriterTestFile::open(Os::FileInterface& /*real*/,
+                                        const char* /*path*/,
+                                        Mode /*mode*/,
+                                        OverwriteType /*overwrite*/) {
+    this->pointer = 0;
+    return this->openStatus;
+}
+
+void DpWriterTestFile::close(Os::FileInterface& /*real*/) {}
+
+Os::File::Status DpWriterTestFile::write(Os::FileInterface& /*real*/,
+                                         const U8* buffer,
+                                         FwSizeType& size,
+                                         WaitType /*wait*/) {
+    if (this->writeResult != nullptr) {
+        FW_ASSERT(this->pointer <= this->writeResultSize);
+        size = FW_MIN(size, this->writeResultSize - this->pointer);
+        (void)::memcpy(this->writeResult + this->pointer, buffer, static_cast<size_t>(size));
+        this->pointer += size;
+    } else {
+        size = this->writeSizeResult;
+    }
+    return this->writeStatus;
+}
 
 // ----------------------------------------------------------------------
 // Construction and destruction
@@ -17,10 +45,11 @@ DpWriterTester ::DpWriterTester()
     : DpWriterGTestBase("DpWriterTester", DpWriterTester::MAX_HISTORY_SIZE), component("DpWriter") {
     this->initComponents();
     this->connectPorts();
-    Os::Stub::File::Test::StaticData::data.setNextStatus(Os::File::OP_OK);
-    Os::Stub::File::Test::StaticData::data.writeResult = this->abstractState.m_writeResultData;
-    Os::Stub::File::Test::StaticData::data.writeResultSize = sizeof(this->abstractState.m_writeResultData);
-    Os::Stub::File::Test::StaticData::data.pointer = 0;
+    DpWriterTestFile::data.openStatus = Os::File::OP_OK;
+    DpWriterTestFile::data.writeStatus = Os::File::OP_OK;
+    DpWriterTestFile::data.writeResult = this->abstractState.m_writeResultData;
+    DpWriterTestFile::data.writeResultSize = sizeof(this->abstractState.m_writeResultData);
+    DpWriterTestFile::data.pointer = 0;
 }
 
 DpWriterTester ::~DpWriterTester() {
@@ -93,15 +122,23 @@ void DpWriterTester::constructDpFileName(FwDpIdType id, const Fw::Time& timeTag,
 }
 
 void DpWriterTester::checkProcTypes(const Fw::DpContainer& container) {
+    // The header must record the requested processing types with the override applied
+    const Fw::DpCfg::ProcType::SerialType expectedProcTypes =
+        this->abstractState.applyProcOverride(this->abstractState.m_requestedProcTypes);
+    ASSERT_EQ(container.getProcTypes(), expectedProcTypes);
+    // Exactly the recorded processing ports must have been invoked
     U32 expectedNumProcTypes = 0;
-    const Fw::DpCfg::ProcType::SerialType procTypes = container.getProcTypes();
-    for (FwIndexType i = 0; i < Fw::DpCfg::ProcType::NUM_CONSTANTS; i++) {
-        if (procTypes & (1 << i)) {
+    for (FwIndexType i = 0; i < DpWriterNumProcPorts; i++) {
+        if ((expectedProcTypes & (1U << i)) != 0) {
             ++expectedNumProcTypes;
         }
     }
     ASSERT_from_procBufferSendOut_SIZE(expectedNumProcTypes);
     ASSERT_EQ(container.getProcTypes(), this->abstractState.m_procTypes);
+    // The header hash must cover the recorded processing types
+    Utils::HashBuffer storedHash;
+    Utils::HashBuffer computedHash;
+    ASSERT_EQ(Fw::Success::SUCCESS, container.checkHeaderHash(storedHash, computedHash));
 }
 
 void DpWriterTester::checkTelemetry() {
@@ -110,6 +147,8 @@ void DpWriterTester::checkTelemetry() {
     TESTER_CHECK_CHANNEL(NumSuccessfulWrites);
     TESTER_CHECK_CHANNEL(NumFailedWrites);
     TESTER_CHECK_CHANNEL(NumErrors);
+    TESTER_CHECK_CHANNEL(ProcOverrideState);
+    TESTER_CHECK_CHANNEL(ProcOverrideMask);
 }
 
 void DpWriterTester::doDispatch() {

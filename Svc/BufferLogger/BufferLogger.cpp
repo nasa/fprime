@@ -26,7 +26,6 @@ BufferLogger ::BufferLogger(const char* const compName)
 // Public methods
 // ----------------------------------------------------------------------
 
-// TODO(mereweth) - only allow calling this once?
 void BufferLogger ::initLog(const char* const logFilePrefix,
                             const char* const logFileSuffix,
                             const FwSizeType maxFileSize,
@@ -63,7 +62,6 @@ void BufferLogger ::pingIn_handler(FwIndexType portNum, U32 key) {
 // Command handler implementations
 // ----------------------------------------------------------------------
 
-// TODO(mereweth) - should this command only set the base name?
 void BufferLogger ::BL_OpenFile_cmdHandler(const FwOpcodeType opCode, const U32 cmdSeq, const Fw::CmdStringArg& file) {
     m_file.setBaseName(file);
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);

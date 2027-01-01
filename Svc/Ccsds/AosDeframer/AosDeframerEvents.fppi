@@ -28,7 +28,7 @@
             severity warning high \
             format "Packet version number {} encountered on VC {} but it is invalid or disabled by configuration"
 
-        @ Frame was received with idle-only data on a virtual channel (CCSDS 732.0-B-5 Section 4.1.4.2.2.4)
+        @ Frame was received with idle-only data on a virtual channel (CCSDS 732.0-B-5 Section 4.1.4.2.2.5)
         event IdleFrame(vcId: U8) \
             severity activity low \
             format "Received frame containing only idle data on VC {}"

@@ -50,6 +50,10 @@ class TmFramerTester final : public TmFramerGTestBase {
     void testBufferOwnershipState();
     void testFirstHeaderPointerFromContext();
     void testPartialDataFieldAsserts();
+    void testVirtualChannelIdFromContext();
+    void testVirtualChannelIdMaskedWithoutAssert();
+    void testSingleVirtualChannel();
+    void testConfiguredSpacecraftId();
 
   private:
     // ----------------------------------------------------------------------

@@ -23,6 +23,19 @@
 
 namespace Svc {
 
+namespace {
+//! Number of FW_ASSERT arguments reported with an assertion; selects the AF_ASSERT_<n> event
+enum AssertArgCount : FwSizeType {
+    NO_ARGS = 0,
+    ONE_ARG = 1,
+    TWO_ARGS = 2,
+    THREE_ARGS = 3,
+    FOUR_ARGS = 4,
+    FIVE_ARGS = 5,
+    SIX_ARGS = 6
+};
+}  // namespace
+
 // ----------------------------------------------------------------------
 // Construction, initialization, and destruction
 // ----------------------------------------------------------------------
@@ -69,6 +82,20 @@ void AssertFatalAdapterComponentImpl::AssertFatalAdapter::doAssert() {
     // do nothing since there will be a FATAL
 }
 
+void AssertFatalAdapterComponentImpl::formatFileArg(U32 fileId, Fw::LogStringArg& fileArg) {
+    // "0x" and eight hexadecimal digits always fit: no status to act on
+    (void)fileArg.format("0x%08" PRIX32, fileId);
+}
+
+void AssertFatalAdapterComponentImpl::formatFileArg(const CHAR* fileName, Fw::LogStringArg& fileArg) {
+    const FwSizeType outputSize = std::min(static_cast<FwSizeType>(AssertFatalAdapterEventFileSize),
+                                           static_cast<FwSizeType>(FW_LOG_STRING_MAX_SIZE));
+    // File name argument is derived from a compiler string literal. Per the C++ standard, string literals are
+    // guaranteed to be null-terminated and whose maximum length is from U16_MAX to available system memory size. Thus,
+    // we choose a bound of the lowest allowed maximum literal length.
+    fileArg = Fw::StringUtils::string_last_n(fileName, outputSize, std::numeric_limits<U16>::max());
+}
+
 void AssertFatalAdapterComponentImpl::reportAssert(FILE_NAME_ARG file,
                                                    FwSizeType lineNo,
                                                    FwSizeType numArgs,
@@ -78,20 +105,9 @@ void AssertFatalAdapterComponentImpl::reportAssert(FILE_NAME_ARG file,
                                                    FwAssertArgType arg4,
                                                    FwAssertArgType arg5,
                                                    FwAssertArgType arg6) {
-    // Get file arg for events
-#if FW_ASSERT_LEVEL == FW_FILEID_ASSERT
+    // Get file arg for events: overload resolution selects the file ID or the file name form
     Fw::LogStringArg fileArg;
-    fileArg.format("0x%08" PRIX32, file);
-#else
-    const FwSizeType outputSize = std::min(static_cast<FwSizeType>(AssertFatalAdapterEventFileSize),
-                                           static_cast<FwSizeType>(FW_LOG_STRING_MAX_SIZE));
-    // File name argument is derived from a compiler string literal. Per the C++ standard, string literals are
-    // guaranteed to be null-terminated and whose maximum length is from U16_MAX to available system memory size. Thus,
-    // we choose a bound of the lowest allowed maximum literal length.
-    const CHAR* start = Fw::StringUtils::string_last_n(file, outputSize, std::numeric_limits<U16>::max());
-
-    Fw::LogStringArg fileArg(start);
-#endif
+    AssertFatalAdapterComponentImpl::formatFileArg(file, fileArg);
 
     CHAR msg[Fw::StringBase::BUFFER_SIZE(FW_ASSERT_TEXT_SIZE)] = {0};
     Fw::formatAssertMessage(file, lineNo, numArgs, arg1, arg2, arg3, arg4, arg5, arg6, msg,
@@ -112,30 +128,30 @@ void AssertFatalAdapterComponentImpl::reportAssert(FILE_NAME_ARG file,
     }
 
     switch (numArgs) {
-        case 0:
+        case NO_ARGS:
             this->log_FATAL_AF_ASSERT_0(fileArg, static_cast<U32>(lineNo));
             break;
-        case 1:
+        case ONE_ARG:
             this->log_FATAL_AF_ASSERT_1(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1));
             break;
-        case 2:
+        case TWO_ARGS:
             this->log_FATAL_AF_ASSERT_2(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2));
             break;
-        case 3:
+        case THREE_ARGS:
             this->log_FATAL_AF_ASSERT_3(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3));
             break;
-        case 4:
+        case FOUR_ARGS:
             this->log_FATAL_AF_ASSERT_4(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3), static_cast<U32>(arg4));
             break;
-        case 5:
+        case FIVE_ARGS:
             this->log_FATAL_AF_ASSERT_5(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3), static_cast<U32>(arg4),
                                         static_cast<U32>(arg5));
             break;
-        case 6:
+        case SIX_ARGS:
             this->log_FATAL_AF_ASSERT_6(fileArg, static_cast<U32>(lineNo), static_cast<U32>(arg1),
                                         static_cast<U32>(arg2), static_cast<U32>(arg3), static_cast<U32>(arg4),
                                         static_cast<U32>(arg5), static_cast<U32>(arg6));

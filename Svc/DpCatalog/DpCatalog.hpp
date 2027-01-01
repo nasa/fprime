@@ -180,6 +180,13 @@ class DpCatalog final : public DpCatalogComponentBase {
                                   U32 tSub              //!< Microseconds of the data product time tag
                                   ) override;
 
+    //! Handler implementation for command CLEAR_EVENT_THROTTLE
+    //!
+    //! Clear event throttling
+    void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode,  //!< The opcode
+                                         U32 cmdSeq            //!< The command sequence number
+                                         ) override;
+
     // ----------------------------------
     // Private data structures
     // ----------------------------------

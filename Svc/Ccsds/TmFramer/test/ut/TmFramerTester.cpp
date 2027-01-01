@@ -5,6 +5,8 @@
 // ======================================================================
 
 #include "TmFramerTester.hpp"
+#include "Fw/Test/UnitTestAssert.hpp"
+#include "STest/Random/Random.hpp"
 #include "Svc/Ccsds/Types/TMHeaderSerializableAc.hpp"
 #include "Svc/Ccsds/Types/TMTrailerSerializableAc.hpp"
 #include "Svc/Ccsds/Utils/IdlePacket.hpp"
@@ -187,6 +189,100 @@ void TmFramerTester ::testPartialDataFieldAsserts() {
         this->component.m_bufferState = TmFramer::BufferOwnershipState::OWNED;
         ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, buffer, context), "TmFramer.cpp");
     }
+}
+
+void TmFramerTester ::testVirtualChannelIdFromContext() {
+    U8 bufferData[TmFramer::TmPayloadCapacity] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+    ComCfg::FrameContext context;
+
+    // The largest VCID the 3-bit field holds is written unchanged, beside the configured SCID
+    context.set_vcId(TMSubfields::vcIdMask);
+    this->invoke_to_dataIn(0, buffer, context);
+    ASSERT_from_dataOut_SIZE(1);
+    U8* const frameData = this->fromPortHistory_dataOut->at(0).data.getData();
+    ASSERT_EQ(this->getFrameVcId(frameData), TMSubfields::vcIdMask);
+    ASSERT_EQ(this->getFrameScId(frameData), ComCfg::SpacecraftId);
+
+    // A VCID outside the 3-bit field is a caller error
+    this->component.m_bufferState = TmFramer::BufferOwnershipState::OWNED;
+    context.set_vcId(static_cast<U8>(TMSubfields::vcIdMask + 1));
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_dataIn(0, buffer, context), "TmFramer.cpp");
+}
+
+void TmFramerTester ::testSingleVirtualChannel() {
+    U8 bufferData[TmFramer::TmPayloadCapacity] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+    ComCfg::FrameContext context;
+
+    // The framer keeps one Virtual Channel Frame Count: whatever VCID the context names, the
+    // count goes up by one with each frame and stays equal to the Master Channel Frame Count
+    const U32 numFrames = 300;  // more than one wrap of the 8-bit counts
+    for (U32 iter = 0; iter < numFrames; iter++) {
+        this->clearHistory();
+        const U8 vcId = static_cast<U8>(STest::Random::lowerUpper(0, TMSubfields::vcIdMask));
+        context.set_vcId(vcId);
+        this->invoke_to_dataIn(0, buffer, context);
+        ASSERT_from_dataOut_SIZE(1);
+        Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+        ASSERT_EQ(this->getFrameVcId(outBuffer.getData()), vcId);
+        ASSERT_EQ(this->getFrameMcCount(outBuffer.getData()), static_cast<U8>(iter));
+        ASSERT_EQ(this->getFrameVcCount(outBuffer.getData()), static_cast<U8>(iter));
+        // Give the frame back so that the framer can build the next one
+        this->invoke_to_dataReturnIn(0, outBuffer, context);
+    }
+}
+
+void TmFramerTester ::testVirtualChannelIdMaskedWithoutAssert() {
+    U8 bufferData[TmFramer::TmPayloadCapacity] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+    ComCfg::FrameContext context;
+
+    // With a non-aborting assert hook (as when FW_ASSERT does not halt), an oversized VCID is still
+    // reported, and the mask keeps it out of the Spacecraft ID bits of the Primary Header
+    ::Test::UnitTestAssert assertHook;
+    const U8 oversizedVcId = 0xFF;  // unmasked, bits 3-7 would land in Spacecraft ID bits 0-4
+    context.set_vcId(oversizedVcId);
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // The VCID assert fired and reported the offending value (SVC-Ccsds-TM-FRAMER-016)
+    ASSERT_TRUE(assertHook.assertFailed());
+    ::Test::UnitTestAssert::File assertFile = ::Test::UnitTestAssert::fileInit;
+    FwSizeType assertLine = 0;
+    FwSizeType assertNumArgs = 0;
+    FwAssertArgType arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, arg5 = 0, arg6 = 0;
+    assertHook.retrieveAssert(assertFile, assertLine, assertNumArgs, arg1, arg2, arg3, arg4, arg5, arg6);
+    ASSERT_EQ(arg1, static_cast<FwAssertArgType>(oversizedVcId));
+
+    // The mask kept the oversized VCID out of the Spacecraft ID bits: VC is vcId & 0x7, SCID unchanged
+    ASSERT_from_dataOut_SIZE(1);
+    U8* const frameData = this->fromPortHistory_dataOut->at(0).data.getData();
+    ASSERT_EQ(this->getFrameVcId(frameData), oversizedVcId & TMSubfields::vcIdMask);
+    ASSERT_EQ(this->getFrameScId(frameData), ComCfg::SpacecraftId);
+}
+
+void TmFramerTester ::testConfiguredSpacecraftId() {
+    U8 bufferData[TmFramer::TmPayloadCapacity] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+    ComCfg::FrameContext context;
+
+    // Any value of the 10-bit field, including both bounds, is written in place of the ComCfg value
+    const U16 otherScId = static_cast<U16>((ComCfg::SpacecraftId + 1) & TMSubfields::spacecraftIdMask);
+    const U16 scIds[] = {otherScId, 0, TMSubfields::spacecraftIdMask};
+    for (U16 scId : scIds) {
+        this->clearHistory();
+        this->component.configure(scId);
+        this->invoke_to_dataIn(0, buffer, context);
+        ASSERT_from_dataOut_SIZE(1);
+        Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+        ASSERT_EQ(this->getFrameScId(outBuffer.getData()), scId);
+        ASSERT_EQ(this->getFrameVcId(outBuffer.getData()), context.get_vcId());
+        this->invoke_to_dataReturnIn(0, outBuffer, context);
+    }
+
+    // A spacecraft ID outside the 10-bit field is a caller error
+    ASSERT_DEATH_IF_SUPPORTED(this->component.configure(static_cast<U16>(TMSubfields::spacecraftIdMask + 1)),
+                              "TmFramer.cpp");
 }
 
 // ----------------------------------------------------------------------

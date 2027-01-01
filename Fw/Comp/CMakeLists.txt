@@ -16,6 +16,7 @@ register_fprime_module(
     Fw_Types
     Fw_Obj
     Fw_Port
+    Os_Models # generated headers used through Os/Task.hpp
 )
 # Makes active component its own library such that it can depend on Os where
 # passive components do not.
@@ -29,4 +30,20 @@ register_fprime_module("Fw_CompQueued"
     Fw_Port
     Os
     Fw_Comp
+)
+
+### UTs ###
+register_fprime_ut(
+    Fw_CompQueued_ut_exe
+  SOURCES
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/QueuedComponentBaseTest.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/BaseClassRulesTest.cpp"
+  DEPENDS
+    Fw_CompQueued
+    Fw_Comp
+    Fw_Logger
+    Fw_Obj
+    Fw_Port
+    Os
+    STest
 )

@@ -39,6 +39,8 @@ telemetry packets RefPackets {
     FileHandling.fileUplink.Warnings
     FileHandling.fileDownlink.Warnings
     FileHandling.fileManager.Errors
+    FileHandling.prmDb.PrmFileLoadStatus
+    FileHandling.prmDb.PrmFileLoadRecords
 
     cmdSeq.CS_Errors
     wasmSeq.SequencesFailed
@@ -55,21 +57,6 @@ telemetry packets RefPackets {
     rateGroup1Comp.RgCycleSlips
     rateGroup2Comp.RgCycleSlips
     rateGroup3Comp.RgCycleSlips
-  }
-
-  packet DriveTlm id 3 group 1 {
-    pingRcvr.PR_NumPings
-    sendBuffComp.PacketsSent
-    sendBuffComp.NumErrorsInjected
-    sendBuffComp.Parameter3
-    sendBuffComp.Parameter4
-    sendBuffComp.SendState
-    recvBuffComp.PktState
-    recvBuffComp.Sensor1
-    recvBuffComp.Sensor2
-    recvBuffComp.Parameter1
-    recvBuffComp.Parameter2
-    blockDrv.BD_Cycles
   }
 
   packet SigGenSum id 4 group 1 {
@@ -209,6 +196,8 @@ telemetry packets RefPackets {
     DataProducts.dpWriter.NumSuccessfulWrites
     DataProducts.dpWriter.NumFailedWrites
     DataProducts.dpWriter.NumErrors
+    DataProducts.dpWriter.ProcOverrideState
+    DataProducts.dpWriter.ProcOverrideMask
 
     DataProducts.dpBufferAccumulator.BA_NumQueuedBuffers
 

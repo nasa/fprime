@@ -37,12 +37,15 @@ class FileUplink final : public FileUplinkComponentBase {
 
       public:
         //! The file size
+        // NOLINTNEXTLINE(fprime-public-data-member): File is a plain data struct with no invariant
         U32 size;
 
         //! The file name
+        // NOLINTNEXTLINE(fprime-public-data-member): File is a plain data struct with no invariant
         Fw::LogStringArg name;
 
         //! The underlying OS file (sandboxed to restrict write locations)
+        // NOLINTNEXTLINE(fprime-public-data-member): File is a plain data struct with no invariant
         Os::SandboxedFile osFile;
 
       private:

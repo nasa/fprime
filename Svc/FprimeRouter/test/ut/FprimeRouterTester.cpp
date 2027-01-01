@@ -48,6 +48,35 @@ void FprimeRouterTester ::testRouteFileInterface() {
     ASSERT_from_dataReturnOut_SIZE(0);   // data ownership is not returned yet (will come back on fileBufferReturnIn)
 }
 
+void FprimeRouterTester ::testCommandSerializationError() {
+    // One byte more than a com buffer holds
+    static U8 data[FW_COM_BUFFER_MAX_SIZE + 1];
+    ComCfg::FrameContext context;
+    context.set_apid(ComCfg::Apid::FW_PACKET_COMMAND);
+    context.set_vcId(FprimeRouterTester::TEST_VC_ID);
+
+    // The largest packet that fits is routed without a warning
+    Fw::Buffer fits(data, FW_COM_BUFFER_MAX_SIZE);
+    this->invoke_to_dataIn(0, fits, context);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_from_commandOut_SIZE(1);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    this->clearHistory();
+
+    // The packet that does not fit raises the warning with the status, and no command goes out
+    Fw::Buffer tooLarge(data, sizeof(data));
+    this->invoke_to_dataIn(0, tooLarge, context);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_SerializationError_SIZE(1);
+    ASSERT_EVENTS_SerializationError(0, Fw::FW_SERIALIZE_NO_ROOM_LEFT);
+    ASSERT_from_commandOut_SIZE(0);
+    ASSERT_from_fileOut_SIZE(0);
+    ASSERT_from_unknownDataOut_SIZE(0);
+    // The buffer still goes back to its owner, with its context
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_from_dataReturnOut(0, tooLarge, context);
+}
+
 void FprimeRouterTester ::testRouteUnknownPacket() {
     this->mockReceivePacketType(Fw::ComPacketType::FW_PACKET_UNKNOWN);
     ASSERT_from_commandOut_SIZE(0);      // no command packet emitted

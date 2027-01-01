@@ -22,8 +22,10 @@ namespace Svc {
 // Construction and destruction
 // ----------------------------------------------------------------------
 
-TlmPacketizerTester ::TlmPacketizerTester()
-    : TlmPacketizerGTestBase("Tester", MAX_HISTORY_SIZE), component("TlmPacketizer") {
+TlmPacketizerTester ::TlmPacketizerTester(bool connectAllPktSend)
+    : TlmPacketizerGTestBase("Tester", MAX_HISTORY_SIZE),
+      component("TlmPacketizer"),
+      m_connectAllPktSend(connectAllPktSend) {
     this->initComponents();
     this->connectPorts();
     this->component.loadParameters();
@@ -1936,7 +1938,8 @@ void TlmPacketizerTester::duplicateChannelIdMatchingSizeTest() {
 
 void TlmPacketizerTester::channelInMaxPacketsTest() {
     this->stockConfiguration();
-    // One channel present in every one of MAX_PACKETIZER_PACKETS packets sets every packetOffset slot of its entry
+    // One channel present in every one of MAX_PACKETIZER_PACKETS packets takes MAX_PACKETIZER_PACKETS memberships, one
+    // per packet
     TlmPacketizerChannelEntry sharedList[] = {{10, 4}};
     TlmPacketizerPacket packets[MAX_PACKETIZER_PACKETS]{};
     TlmPacketizerPacketList maxPacketList{};
@@ -1991,10 +1994,8 @@ void TlmPacketizerTester::fullComBufferPacketTest() {
     TlmPacketizerPacket fullPacket = {fullList, 30, 1, FW_NUM_ARRAY_ELEMENTS(fullList)};
     TlmPacketizerPacketList fullPacketList = {{&fullPacket}, 1};
     this->component.setPacketList(fullPacketList, IGNORE_OMIT_LIST, 1);
-    ASSERT_EQ(this->component.m_channels[1].packetOffset[0], LAST_OFFSET);
-    // local copy: ASSERT_NE binds its arguments by reference, which would ODR-use the static constexpr member
-    constexpr FwTlmPacketizeOffsetType notInPacket = TlmPacketizer::NOT_IN_PACKET;
-    ASSERT_NE(this->component.m_channels[1].packetOffset[0], notInPacket);
+    ASSERT_EQ(this->component.m_channels[1].count, 1);
+    ASSERT_EQ(this->component.m_memberships[this->component.m_channels[1].first].offset, LAST_OFFSET);
 
     Fw::Time ts(5, 6);
     Fw::TlmBuffer buff;
@@ -2017,6 +2018,287 @@ void TlmPacketizerTester::fullComBufferPacketTest() {
     ASSERT_EQ(sent.getBuffAddr()[LAST_OFFSET], 0xA5);
 }
 
+void TlmPacketizerTester::fillSizedPacketList(SizedPacketList& sized, FwSizeType numEntries, FwSizeType numChannels) {
+    // local copy: ASSERT_LE binds its arguments by reference, which would ODR-use the static constexpr member
+    constexpr FwSizeType maxEntries = SizedPacketList::MAX_ENTRIES;
+    ASSERT_LE(numEntries, maxEntries);
+    ASSERT_GT(numChannels, 0U);
+    const FwSizeType perPacket = (numEntries + MAX_PACKETIZER_PACKETS - 1) / MAX_PACKETIZER_PACKETS;
+    for (FwSizeType i = 0; i < numEntries; i++) {
+        sized.entries[i] = {static_cast<FwChanIdType>((i % numChannels) + 1), 1};
+    }
+    sized.list = {};
+    FwSizeType used = 0;
+    while (used < numEntries) {
+        const FwSizeType count = std::min(perPacket, numEntries - used);
+        const FwChanIdType packet = sized.list.numEntries;
+        sized.packets[packet] = {&sized.entries[used], static_cast<FwTlmPacketizeIdType>(packet + 1), 1,
+                                 static_cast<FwChanIdType>(count)};
+        sized.list.list[packet] = &sized.packets[packet];
+        sized.list.numEntries++;
+        used += count;
+    }
+}
+
+FwSizeType TlmPacketizerTester::membershipsInUse() const {
+    FwSizeType total = 0;
+    for (FwSizeType i = 0; i < this->component.m_numChannels; i++) {
+        total += this->component.m_channels[i].count;
+    }
+    return total;
+}
+
+void TlmPacketizerTester::membershipCapacityExactTest() {
+    this->stockConfiguration();
+    SizedPacketList sized{};
+    fillSizedPacketList(sized, MAX_PACKETIZER_MEMBERSHIPS, MAX_PACKETIZER_CHANNELS);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    ASSERT_EQ(this->membershipsInUse(), MAX_PACKETIZER_MEMBERSHIPS);
+
+    // The channel of the last pool entry is written and read back
+    const FwChanIdType lastId = sized.entries[MAX_PACKETIZER_MEMBERSHIPS - 1].id;
+    Fw::Time ts(3, 4);
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(0x5A)));
+    this->invoke_to_TlmRecv(0, lastId, ts, buff);
+    Fw::Time time;
+    Fw::TlmBuffer val;
+    ASSERT_EQ(Fw::TlmValid::VALID, this->invoke_to_TlmGet(0, lastId, time, val));
+    U8 readBack = 0;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+    ASSERT_EQ(readBack, 0x5A);
+    ASSERT_EVENTS_NoChan_SIZE(0);
+}
+
+void TlmPacketizerTester::membershipOverflowTest() {
+    this->stockConfiguration();
+    SizedPacketList sized{};
+    fillSizedPacketList(sized, MAX_PACKETIZER_MEMBERSHIPS + 1, MAX_PACKETIZER_CHANNELS);
+    // The assert reports the total needed first, then the capacity
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+                              "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_MEMBERSHIPS + 1) + " " +
+                                  std::to_string(MAX_PACKETIZER_MEMBERSHIPS));
+}
+
+void TlmPacketizerTester::packetsPastLimitTest() {
+    this->stockConfiguration();
+    SizedPacketList sized{};
+    // One single-channel packet per packet slot is accepted
+    fillSizedPacketList(sized, MAX_PACKETIZER_PACKETS, MAX_PACKETIZER_PACKETS);
+    ASSERT_EQ(sized.list.numEntries, MAX_PACKETIZER_PACKETS);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    // One packet more is rejected before the list is read
+    sized.list.numEntries = MAX_PACKETIZER_PACKETS + 1;
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+                              "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_PACKETS + 1));
+}
+
+void TlmPacketizerTester::channelsPastLimitTest() {
+    this->stockConfiguration();
+    // local copies: the comparison macros bind their arguments by reference
+    constexpr FwSizeType maxEntries = SizedPacketList::MAX_ENTRIES;
+    constexpr FwSizeType pastChannels = MAX_PACKETIZER_CHANNELS + 1;
+    ASSERT_LE(pastChannels, maxEntries);
+    SizedPacketList sized{};
+    // MAX_PACKETIZER_CHANNELS distinct channels fill every channel slot
+    fillSizedPacketList(sized, MAX_PACKETIZER_CHANNELS, MAX_PACKETIZER_CHANNELS);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    ASSERT_EQ(this->component.m_numChannels, MAX_PACKETIZER_CHANNELS);
+    // One distinct channel more has no slot
+    fillSizedPacketList(sized, pastChannels, pastChannels);
+    // The channel storage rejects the index one past its last slot. It has the capacity of the channel
+    // map, so it asserts before the map insertion can fail.
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+                              "Array\\.hpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_CHANNELS) + "\n");
+}
+
+void TlmPacketizerTester::omittedChannelsUseNoPoolEntryTest() {
+    this->stockConfiguration();
+    // The pool is filled completely by the packets, so an omitted channel taking an entry would assert
+    constexpr FwSizeType NUM_OMITTED = 2;
+    static_assert(MAX_PACKETIZER_CHANNELS > NUM_OMITTED, "test needs channel slots for the omitted channels");
+    constexpr FwSizeType NUM_USED = MAX_PACKETIZER_CHANNELS - NUM_OMITTED;
+    SizedPacketList sized{};
+    fillSizedPacketList(sized, MAX_PACKETIZER_MEMBERSHIPS, NUM_USED);
+    TlmPacketizerChannelEntry omittedList[NUM_OMITTED] = {{static_cast<FwChanIdType>(NUM_USED + 1), 0},
+                                                          {static_cast<FwChanIdType>(NUM_USED + 2), 0}};
+    const TlmPacketizerPacket omitted = {omittedList, 0, 0, FW_NUM_ARRAY_ELEMENTS(omittedList)};
+    this->component.setPacketList(sized.list, omitted, 1);
+
+    // Each omitted channel has a slot of its own, and the slots hold no membership
+    ASSERT_EQ(this->component.m_numChannels, MAX_PACKETIZER_CHANNELS);
+    ASSERT_EQ(this->membershipsInUse(), MAX_PACKETIZER_MEMBERSHIPS);
+    for (FwSizeType i = NUM_USED; i < MAX_PACKETIZER_CHANNELS; i++) {
+        ASSERT_TRUE(this->component.m_channels[i].ignored);
+        ASSERT_EQ(this->component.m_channels[i].count, 0);
+    }
+
+    // A write to an omitted channel is dropped silently and marks no packet updated
+    Fw::Time ts;
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(1)));
+    this->invoke_to_TlmRecv(0, omittedList[0].id, ts, buff);
+    ASSERT_EVENTS_NoChan_SIZE(0);
+    this->invoke_to_Run(0, 0);
+    this->component.doDispatch();
+    ASSERT_from_PktSend_SIZE(0);
+}
+
+void TlmPacketizerTester::channelInTwoPacketsTest() {
+    this->stockConfiguration();
+    constexpr FwSizeType HEADER =
+        sizeof(FwPacketDescriptorType) + Fw::Time::SERIALIZED_SIZE + sizeof(FwTlmPacketizeIdType);
+    // Channel 10 sits at a different offset in each packet
+    TlmPacketizerChannelEntry firstList[] = {{10, 1}, {11, 1}};
+    TlmPacketizerChannelEntry secondList[] = {{12, 1}, {13, 1}, {10, 1}};
+    TlmPacketizerPacket first = {firstList, 1, 1, FW_NUM_ARRAY_ELEMENTS(firstList)};
+    TlmPacketizerPacket second = {secondList, 2, 1, FW_NUM_ARRAY_ELEMENTS(secondList)};
+    TlmPacketizerPacketList twoPacketList = {{&first, &second}, 2};
+    this->component.setPacketList(twoPacketList, IGNORE_OMIT_LIST, 1);
+
+    Fw::Time ts(7, 8);
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(0xC3)));
+    this->invoke_to_TlmRecv(0, 10, ts, buff);
+    this->invoke_to_Run(0, 0);
+    this->component.doDispatch();
+
+    // Both packets were updated by the one write and carry the value at the channel's offset
+    ASSERT_from_PktSend_SIZE(2 * Svc::TelemetrySection::NUM_SECTIONS);
+    const Fw::ComBuffer& sentFirst = this->fromPortHistory_PktSend->at(0).data;
+    ASSERT_EQ(sentFirst.getSize(), HEADER + 2);
+    ASSERT_EQ(sentFirst.getBuffAddr()[HEADER], 0xC3);
+    ASSERT_EQ(sentFirst.getBuffAddr()[HEADER + 1], 0);
+    const Fw::ComBuffer& sentSecond = this->fromPortHistory_PktSend->at(Svc::TelemetrySection::NUM_SECTIONS).data;
+    ASSERT_EQ(sentSecond.getSize(), HEADER + 3);
+    ASSERT_EQ(sentSecond.getBuffAddr()[HEADER], 0);
+    ASSERT_EQ(sentSecond.getBuffAddr()[HEADER + 1], 0);
+    ASSERT_EQ(sentSecond.getBuffAddr()[HEADER + 2], 0xC3);
+}
+
+void TlmPacketizerTester::channelTwiceInOnePacketTest() {
+    this->stockConfiguration();
+    constexpr FwSizeType HEADER =
+        sizeof(FwPacketDescriptorType) + Fw::Time::SERIALIZED_SIZE + sizeof(FwTlmPacketizeIdType);
+    TlmPacketizerChannelEntry twiceList[] = {{10, 1}, {11, 1}, {10, 1}};
+    TlmPacketizerPacket twicePacket = {twiceList, 1, 1, FW_NUM_ARRAY_ELEMENTS(twiceList)};
+    TlmPacketizerPacketList twicePacketList = {{&twicePacket}, 1};
+    this->component.setPacketList(twicePacketList, IGNORE_OMIT_LIST, 1);
+
+    Fw::Time ts(7, 8);
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(0x3C)));
+    this->invoke_to_TlmRecv(0, 10, ts, buff);
+    this->invoke_to_Run(0, 0);
+    this->component.doDispatch();
+
+    // The one packet carries the value at both offsets of channel 10; channel 11 between them is untouched
+    ASSERT_from_PktSend_SIZE(Svc::TelemetrySection::NUM_SECTIONS);
+    const Fw::ComBuffer& sent = this->fromPortHistory_PktSend->at(0).data;
+    ASSERT_EQ(sent.getSize(), HEADER + 3);
+    ASSERT_EQ(sent.getBuffAddr()[HEADER], 0x3C);
+    ASSERT_EQ(sent.getBuffAddr()[HEADER + 1], 0);
+    ASSERT_EQ(sent.getBuffAddr()[HEADER + 2], 0x3C);
+}
+
+void TlmPacketizerTester::tlmGetFirstMembershipTest() {
+    this->stockConfiguration();
+    constexpr FwSizeType HEADER =
+        sizeof(FwPacketDescriptorType) + Fw::Time::SERIALIZED_SIZE + sizeof(FwTlmPacketizeIdType);
+    // Channel 10 is first listed in the second packet of the list, then in the third
+    TlmPacketizerChannelEntry otherList[] = {{11, 1}};
+    TlmPacketizerChannelEntry firstList[] = {{12, 1}, {10, 1}};
+    TlmPacketizerChannelEntry laterList[] = {{10, 1}};
+    TlmPacketizerPacket other = {otherList, 1, 1, FW_NUM_ARRAY_ELEMENTS(otherList)};
+    TlmPacketizerPacket first = {firstList, 2, 1, FW_NUM_ARRAY_ELEMENTS(firstList)};
+    TlmPacketizerPacket later = {laterList, 3, 1, FW_NUM_ARRAY_ELEMENTS(laterList)};
+    TlmPacketizerPacketList threePacketList = {{&other, &first, &later}, 3};
+    this->component.setPacketList(threePacketList, IGNORE_OMIT_LIST, 1);
+
+    Fw::Time ts(9, 10);
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(0x11)));
+    this->invoke_to_TlmRecv(0, 10, ts, buff);
+
+    // Make the stored copies differ, so the read shows which packet it came from
+    this->component.m_fillBuffers[1].buffer.getBuffAddr()[HEADER + 1] = 0x22;
+    this->component.m_fillBuffers[2].buffer.getBuffAddr()[HEADER] = 0x33;
+    this->component.m_fillBuffers[2].latestTime = Fw::Time(99, 99);
+
+    Fw::Time time;
+    Fw::TlmBuffer val;
+    ASSERT_EQ(Fw::TlmValid::VALID, this->invoke_to_TlmGet(0, 10, time, val));
+    ASSERT_EQ(time, ts);
+    U8 readBack = 0;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+    ASSERT_EQ(readBack, 0x22);
+}
+
+void TlmPacketizerTester::tlmGetOmittedChannelTest() {
+    this->stockConfiguration();
+    this->component.setPacketList(packetList, ignore, 2);
+
+    Fw::Time ts;
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(20)));
+    this->invoke_to_TlmRecv(0, 25, ts, buff);
+
+    Fw::Time time;
+    Fw::TlmBuffer val;
+    ASSERT_EQ(Fw::TlmValid::INVALID, this->invoke_to_TlmGet(0, 25, time, val));
+    ASSERT_EQ(val.getSize(), 0U);
+    ASSERT_EVENTS_NoChan_SIZE(0);
+}
+
+void TlmPacketizerTester::ignoreOmitListTest() {
+    this->stockConfiguration();
+    // packetList lists six distinct channels; the omit list adds two
+    this->component.setPacketList(packetList, ignore, 2);
+    ASSERT_EQ(this->component.m_numChannels, 8U);
+    ASSERT_EQ(this->membershipsInUse(), 7U);
+
+    // Without the omit list the omitted channels take no slot and are reported as unknown
+    this->component.setPacketList(packetList, IGNORE_OMIT_LIST, 2);
+    ASSERT_EQ(this->component.m_numChannels, 6U);
+    // The pool is rebuilt by the second call: the packets' seven channel entries, each written where listed
+    ASSERT_EQ(this->membershipsInUse(), 7U);
+    Fw::Time ts;
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(20)));
+    this->invoke_to_TlmRecv(0, 25, ts, buff);
+    ASSERT_EVENTS_NoChan_SIZE(1);
+    ASSERT_EVENTS_NoChan(0, 25);
+
+    // Channel 22 is the last entry of the second packet, after channels of 4, 8 and 2 bytes
+    constexpr FwSizeType HEADER =
+        sizeof(FwPacketDescriptorType) + Fw::Time::SERIALIZED_SIZE + sizeof(FwTlmPacketizeIdType);
+    buff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(0x77)));
+    this->invoke_to_TlmRecv(0, 22, ts, buff);
+    this->invoke_to_Run(0, 0);
+    this->component.doDispatch();
+    ASSERT_from_PktSend_SIZE(Svc::TelemetrySection::NUM_SECTIONS);
+    const Fw::ComBuffer& sent = this->fromPortHistory_PktSend->at(0).data;
+    ASSERT_EQ(sent.getSize(), HEADER + 15);
+    ASSERT_EQ(sent.getBuffAddr()[HEADER + 14], 0x77);
+}
+
+void TlmPacketizerTester::portsBeforeSetPacketListAssertTest() {
+    Fw::Time ts;
+    Fw::TlmBuffer buff;
+    // The configured check reports no arguments, so its message ends at the file and line; this keeps the
+    // asserts of the file that report arguments from satisfying the check
+    const std::string notConfigured = "TlmPacketizer\\.cpp:[0-9]+\"\n";
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_TlmRecv(0, 10, ts, buff), notConfigured);
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_TlmGet(0, 10, ts, buff), notConfigured);
+    ASSERT_DEATH_IF_SUPPORTED(
+        {
+            this->invoke_to_Run(0, 0);
+            this->component.doDispatch();
+        },
+        notConfigured);
+}
+
 void TlmPacketizerTester::oversizedPacketTest() {
     this->stockConfiguration();
     constexpr FwSizeType HEADER =
@@ -2028,6 +2310,44 @@ void TlmPacketizerTester::oversizedPacketTest() {
     // Match the bound check's own arguments (packetLen, pktEntry) so a later assert in the same file cannot satisfy it
     ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(overPacketList, IGNORE_OMIT_LIST, 1),
                               "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(FW_COM_BUFFER_MAX_SIZE + 1) + " 0");
+}
+
+void TlmPacketizerTester::packetLevelLimitTest() {
+    this->stockConfiguration();
+    TlmPacketizerChannelEntry channelList[] = {{10, 4}};
+    TlmPacketizerPacket packet = {channelList, 31, MAX_CONFIGURABLE_TLMPACKETIZER_GROUP + 1,
+                                  FW_NUM_ARRAY_ELEMENTS(channelList)};
+    TlmPacketizerPacketList onePacketList = {{&packet}, 1};
+    // One level past the highest configurable group trips the configuration-time assert on the maximum level
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST, 1),
+        "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP + 1) + "\n");
+
+    // The highest configurable group is accepted
+    packet.level = MAX_CONFIGURABLE_TLMPACKETIZER_GROUP;
+    this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST, 1);
+    ASSERT_EQ(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP, this->component.m_fillBuffers[0].level);
+}
+
+void TlmPacketizerTester::setLevelLimitTest() {
+    this->stockConfiguration();
+    // packetList2 contains four packets at levels 1, 2, 2, 3
+    this->component.setPacketList(packetList2, IGNORE_OMIT_LIST, 3);
+
+    // The highest configurable group is a valid level and enables every group
+    const FwChanIdType limit = static_cast<FwChanIdType>(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP);
+    this->sendCmd_SET_LEVEL(0, 1, limit);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, TlmPacketizerComponentBase::OPCODE_SET_LEVEL, 1, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_LevelSet(0, limit);
+    for (FwSizeType section = 0; section < Svc::TelemetrySection::NUM_SECTIONS; section++) {
+        for (FwChanIdType group = 0; group <= limit; group++) {
+            ASSERT_EQ(Svc::TlmSendState::INHERIT_FROM_PARENT,
+                      this->component.m_groupConfigs[section][group].get_sendState());
+        }
+    }
 }
 
 void TlmPacketizerTester::duplicateChannelIdConflictingSizeTest() {
@@ -2674,6 +2994,34 @@ void TlmPacketizerTester ::groupSendCommandTest() {
     ASSERT_EVENTS_SIZE(0);
     ASSERT_TLM_SIZE(0);
     ASSERT_EQ(Svc::TlmSendState::SEND_ALWAYS, this->component.m_groupConfigs[0][1].get_sendState());
+    this->clearHistory();
+
+    // Invalid enumeration values: rejected, nothing changes. The command deserializer and the enumeration
+    // constructors reject these, so set the raw value and call the handlers directly. The value 3 is not an
+    // enumerator of either type, and is within the range of both raw enumerations.
+    Svc::TelemetrySection badSection;
+    badSection.e = static_cast<Svc::TelemetrySection::T>(3);
+    Svc::RateLogic badRateLogic;
+    badRateLogic.e = static_cast<Svc::RateLogic::T>(3);
+    const Svc::TelemetrySection section(Svc::TelemetrySection::REALTIME);
+    ASSERT_FALSE(badSection.isValid());
+    ASSERT_FALSE(badRateLogic.isValid());
+    this->component.ENABLE_SECTION_cmdHandler(TlmPacketizer::OPCODE_ENABLE_SECTION, 12, badSection,
+                                              Fw::Enabled::ENABLED);
+    this->component.CONFIGURE_GROUP_SEND_cmdHandler(TlmPacketizer::OPCODE_CONFIGURE_GROUP_SEND, 13, badSection, 1,
+                                                    Svc::TlmSendState::SEND_NEVER);
+    this->component.CONFIGURE_GROUP_RATES_cmdHandler(TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 14, badSection, 1,
+                                                     Svc::RateLogic::EVERY_MAX, 0, 0);
+    this->component.CONFIGURE_GROUP_RATES_cmdHandler(TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 15, section, 1,
+                                                     badRateLogic, 0, 0);
+    ASSERT_CMD_RESPONSE_SIZE(4);
+    ASSERT_CMD_RESPONSE(0, TlmPacketizer::OPCODE_ENABLE_SECTION, 12, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(1, TlmPacketizer::OPCODE_CONFIGURE_GROUP_SEND, 13, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(2, TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 14, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_CMD_RESPONSE(3, TlmPacketizer::OPCODE_CONFIGURE_GROUP_RATES, 15, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_TLM_SIZE(0);
+    ASSERT_EQ(Svc::TlmSendState::SEND_ALWAYS, this->component.m_groupConfigs[0][1].get_sendState());
 }
 
 void TlmPacketizerTester ::connectPorts() {
@@ -2721,7 +3069,9 @@ void TlmPacketizerTester ::connectPorts() {
     // TlmGet
     this->connect_to_TlmGet(0, this->component.get_TlmGet_InputPort(0));
 
-    for (FwIndexType index = 0; index < Svc::TELEMETRY_SEND_PORTS; index++) {
+    // Without all the ports, only the packets of the first port can be sent
+    const FwIndexType pktSendPorts = this->m_connectAllPktSend ? Svc::TELEMETRY_SEND_PORTS : 1;
+    for (FwIndexType index = 0; index < pktSendPorts; index++) {
         this->component.set_PktSend_OutputPort(index, this->get_from_PktSend(index));
     }
 

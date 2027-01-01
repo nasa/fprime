@@ -223,6 +223,18 @@ topology Flight {
 
 `module BuffMgr` provides constants for the bins configured for `commsBufferManager`.
 
+### 4.3 Runtime Spacecraft ID
+
+`ComCcsds::SubtopologyState::spacecraftId` sets the spacecraft ID of `frameAccumulator` (through its frame detector), `tcDeframer` and `framer`. It defaults to `ComCfg.SpacecraftId`. To override it, set the field before `configComponents(state)` is called in `setupTopology()`:
+
+```cpp
+MyDeployment::TopologyState state;
+state.comCcsds.spacecraftId = mySpacecraftId;  // must fit 10 bits, checked by assertion
+MyDeployment::setupTopology(state);
+```
+
+The deployment's `TopologyState` must have a `ComCcsds::SubtopologyState` member named `comCcsds` when the topology includes any of these instances. The dictionary still holds the `ComCfg.SpacecraftId` value, so the GDS needs the runtime value through its `--scid` option.
+
 ---
 
 ## 5. Traceability Matrix

@@ -152,11 +152,15 @@ state machine InterpreterStateMachine {
     @ spacewasm_engine_resume
     action resume
 
-    @ Signal to AWAITING_RESPONSE to resume the interpreter with an i32 host function return value
-    signal hostResumeI32: I32
+    # Signal to AWAITING_RESPONSE to resume the interpreter with a return value
 
-    @ spacewasm_engine_resume_some(I32(value))
+    signal hostResumeI32: I32
+    signal hostResumeI64: I64
+
+    # spacewasm_engine_resume_some(I32(value)/I64(value))
+
     action resumeI32: I32
+    action resumeI64: I64
 
     @ A periodic check on the pending timer to see if we can wake up
     action checkSleepTimers
@@ -279,6 +283,7 @@ state machine InterpreterStateMachine {
 
             on hostResume do { resume } enter PAUSE_CHECK
             on hostResumeI32 do { resumeI32 } enter PAUSE_CHECK
+            on hostResumeI64 do { resumeI64 } enter PAUSE_CHECK
             on hostResponseFailure do { setExitReason_HOST_FAILURE } enter IDLE
 
             on hostResponseTimeIncomparable do {

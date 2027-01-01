@@ -3,8 +3,11 @@
 // ----------------------------------------------------------------------
 
 #include "FileDownlinkTester.hpp"
+#include "Fw/Test/UnitTest.hpp"
+#include "STest/Random/Random.hpp"
 
 TEST(FileDownlink, Downlink) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.downlink();
 }
@@ -15,6 +18,7 @@ TEST(FileDownlink, FileOpenError) {
 }
 
 TEST(FileDownlink, CancelDownlink) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.cancelDownlink();
 }
@@ -25,21 +29,27 @@ TEST(FileDownlink, CancelInIdleMode) {
 }
 
 TEST(FileDownlink, DownlinkPartial) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.downlinkPartial();
 }
 
 TEST(FileDownlink, DownlinkPartialOffsetLengthOverflow) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.downlinkPartialOffsetLengthOverflow();
 }
 
 TEST(FileDownlink, SendDataPacketRejectsExhaustedRange) {
+    REQUIREMENT("FD-002");
     Svc::FileDownlinkTester tester;
     tester.sendDataPacketRejectsExhaustedRange();
 }
 
 TEST(FileDownlink, SendFilePort) {
+    REQUIREMENT("FD-001");
+    REQUIREMENT("FD-002");
+    REQUIREMENT("FD-003");
     Svc::FileDownlinkTester tester;
     tester.sendFilePort();
 }
@@ -47,6 +57,23 @@ TEST(FileDownlink, SendFilePort) {
 TEST(FileDownlink, SourceOutOfSandbox) {
     Svc::FileDownlinkTester tester;
     tester.sourceOutOfSandbox();
+}
+
+TEST(FileDownlink, ZeroSizeFile) {
+    REQUIREMENT("FD-004");
+    Svc::FileDownlinkTester tester;
+    tester.zeroSizeFile();
+}
+
+TEST(FileDownlinkRules, Random) {
+    COMMENT("Random dispatch of the Downlink rules against a shadow model");
+    REQUIREMENT("FD-001");
+    REQUIREMENT("FD-002");
+    REQUIREMENT("FD-003");
+    REQUIREMENT("FD-004");
+    STest::Random::seed();
+    Svc::FileDownlinkTester tester;
+    tester.runRandomRules(20000);
 }
 
 int main(int argc, char** argv) {

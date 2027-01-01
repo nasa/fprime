@@ -545,6 +545,10 @@ SerializeStatus PolyType::deserializeFrom(SerialBufferBase& buffer, Fw::Endianne
     if (stat != FW_SERIALIZE_OK) {
         return stat;
     } else {
+        // Validate before conversion: an out-of-range value must not be stored in the enumeration
+        if ((des < static_cast<FwEnumStoreType>(TYPE_NOTYPE)) || (des > static_cast<FwEnumStoreType>(TYPE_PTR))) {
+            return FW_DESERIALIZE_FORMAT_ERROR;
+        }
         this->m_dataType = static_cast<Type>(des);
         // switch on type
         switch (this->m_dataType) {
@@ -591,7 +595,7 @@ void PolyType::toString(StringBase& dest) const {
 }
 
 void PolyType::toString(StringBase& dest, bool append) const {
-    char format[21];  // U64 max fits into 20 decimal digits + 1 null terminator
+    char format[22];  // U64 max fits into 20 decimal digits + 1 separator + 1 null terminator
     Fw::ExternalString external(format, sizeof format);
     switch (this->m_dataType) {
         case TYPE_U8:

@@ -23,6 +23,19 @@ CPUS = multiprocessing.cpu_count()
 CMAKE = "cmake"
 MAKE_CALL = "make"
 MAKE_ARGS = [f"-j{CPUS}"]
+# Stable build paths let ccache reuse objects across runs: coverage objects embed their absolute build path
+BUILD_ROOT = Path(tempfile.gettempdir()) / "fprime-cmake-test"
+_STABLE_DIRECTORIES = set()
+
+
+def stable_directory(name):
+    """Create an empty directory whose path depends only on the supplied unique name"""
+    assert name not in _STABLE_DIRECTORIES, f"Directory name '{name}' is already used"
+    _STABLE_DIRECTORIES.add(name)
+    directory = BUILD_ROOT / name
+    shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir(parents=True)
+    return directory
 
 
 def subprocess_helper(args, cwd):
@@ -147,7 +160,7 @@ def get_build(
     base_cmake_arguments = {"FPRIME_SUB_BUILD_JOBS": f"{CPUS}"}
     cmake_arguments = {} if cmake_arguments is None else cmake_arguments
     cmake_arguments.update(base_cmake_arguments)
-    build_directory = Path(tempfile.mkdtemp())
+    build_directory = stable_directory(fixture_name)
     install_directory_calc = Path(
         Path(source_directory) / "build-artifacts"
         if install_directory is None

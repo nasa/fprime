@@ -10,7 +10,8 @@ module Svc {
         numDeferred: U32 @< Entries skipped (dropped) this invocation
         numTimesDeferredCountReached: U32 @< Cumulative invocations where cap was reached
     ) severity warning high \
-    format "TlmChan epoch processing cap reached: {} entries deferred (cumulative: {})"
+    format "TlmChan epoch processing cap reached: {} entries deferred (cumulative: {})" \
+    throttle 5
 
     @ Hash bucket pool is exhausted; the new telemetry channel was dropped
     event TlmChanBucketPoolExhausted(
@@ -18,6 +19,18 @@ module Svc {
     ) severity warning high \
     format "TlmChan bucket pool exhausted: dropping new telemetry ID 0x{x}" \
     throttle 10
+
+    @ Event throttling was cleared by command
+    event TlmChanEventThrottleCleared \
+    severity activity high \
+    format "Event throttling cleared"
+
+#-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+#Commands
+#-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+    @ Clear event throttling
+    async command CLEAR_EVENT_THROTTLE
 
 #-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 #Ports
@@ -49,5 +62,14 @@ module Svc {
 
     @ Event port for emitting text events
     text event port eventOutText
+
+    @ Command receive port
+    command recv port cmdIn
+
+    @ Command registration port
+    command reg port cmdRegOut
+
+    @ Command response port
+    command resp port cmdResponseOut
   }
 }

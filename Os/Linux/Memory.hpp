@@ -2,7 +2,7 @@
 // \title Os/Linux/Memory.hpp
 // \brief Linux implementation for Os::Memory, header and test definitions
 // ======================================================================
-#include <Os/Memory.hpp>
+#include <Os/Interfaces/MemoryInterface.hpp>
 #ifndef OS_Linux_Memory_HPP
 #define OS_Linux_Memory_HPP
 
@@ -44,7 +44,7 @@ class LinuxMemory : public MemoryInterface {
     //!
     //! \param memory_usage: (output) data structure used to store memory usage
     //! \return:  ERROR when error occurs, OK otherwise.
-    Status _getUsage(Os::Memory::Usage& memory_usage) override;
+    Status _getUsage(Os::MemoryInterface::Usage& memory_usage) override;
 
     //! \brief returns the raw console handle
     //!

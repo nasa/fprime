@@ -242,6 +242,36 @@ void SeqDispatcherTester::testRunArgsWithMaxSizedArguments() {
     ASSERT_TLM_dispatchedCount(0, 1);
 }
 
+// Test RUN_ARGS with a size field one past the argument capacity - the dispatcher does not interpret
+// the arguments, so the request reaches the sequencer unchanged for it to reject
+void SeqDispatcherTester::testRunArgsOnePastMaxSize() {
+    constexpr FwSizeType CAPACITY = SequenceArgumentsMaxSize;
+    Svc::SeqArgs oversizedArgs(CAPACITY + 1, 0);
+    U8* buffer = oversizedArgs.get_buffer();
+    for (FwSizeType i = 0; i < CAPACITY; i++) {
+        buffer[i] = static_cast<U8>(0xA0 + i);
+    }
+
+    sendCmd_RUN_ARGS(0, 0, Fw::String("test"), BlockState::NO_BLOCK, oversizedArgs);
+    this->component.doDispatch();
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, SeqDispatcher::OPCODE_RUN_ARGS, 0, Fw::CmdResponse::OK);
+
+    // The size field and every byte the buffer can hold are forwarded as received
+    ASSERT_from_seqRunOut_SIZE(1);
+    ASSERT_from_seqRunOut(0, Fw::String("test"), oversizedArgs);
+    const Svc::SeqArgs& forwarded = this->fromPortHistory_seqRunOut->at(0).args;
+    ASSERT_EQ(forwarded.get_size(), CAPACITY + 1);
+    for (FwSizeType i = 0; i < CAPACITY; i++) {
+        ASSERT_EQ(forwarded.get_buffer()[i], static_cast<U8>(0xA0 + i)) << "at byte " << i;
+    }
+
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_TLM_dispatchedCount(0, 1);
+    ASSERT_TLM_sequencersAvailable(0, SeqDispatcherSequencerPorts - 1);
+}
+
 // Test RUN_ARGS when no sequencers available - verify error handling
 void SeqDispatcherTester::testRunArgsNoSequencersAvailable() {
     // Fill all sequencers

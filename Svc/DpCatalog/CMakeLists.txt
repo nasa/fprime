@@ -11,6 +11,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/DpCatalog.cpp"
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/DpCatalog.hpp"
+  DEPENDS
+    Utils_Hash
 )
 ### UTs ###
 register_fprime_ut(
@@ -19,6 +21,7 @@ register_fprime_ut(
   SOURCES
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/DpCatalogTester.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/DpCatalogTestMain.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Catalog.cpp"
   DEPENDS
     STest
   UT_AUTO_HELPERS

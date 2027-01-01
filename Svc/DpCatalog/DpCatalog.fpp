@@ -18,7 +18,7 @@ module Svc {
   struct DpRecord {
     $id: FwDpIdType # The ID of the data product
     tSec: U32 # Generation time in seconds
-    tSub: U32 # Generation time in subseconds
+    tSub: U32 @< Generation time: microseconds part of the time tag
     $priority: U32 # Priority of the data product
     $size: U64 # Overall size of the data product
     blocks: U32 # Number of blocks transmitted
@@ -167,6 +167,10 @@ module Svc {
                                   tSub: U32 @< Microseconds of the data product time tag
                                 ) \
       opcode 7
+
+    @ Clear event throttling
+    async command CLEAR_EVENT_THROTTLE \
+      opcode 8
 
     # ----------------------------------------------------------------------
     # Events
@@ -654,6 +658,22 @@ module Svc {
       id 63 \
       format "State file {} record at offset {} has unconfigured directory index {}; skipped" \
       throttle 10
+
+    @ The path of a file is too long to name a data product file; the file is not cataloged
+    event FilePathTooLong(
+                           file: string size FileNameStringSize @< The start of the file path
+                           length: FwSizeType @< The length of the file path
+                         ) \
+      severity warning high \
+      id 64 \
+      format "DP file path {} of length {} is too long" \
+      throttle 10
+
+    @ Event throttling was cleared by command
+    event EventThrottleCleared \
+      severity activity high \
+      id 65 \
+      format "Event throttling cleared"
 
 
     # ----------------------------------------------------------------------

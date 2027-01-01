@@ -117,3 +117,9 @@ event PrmFileBadCrc(
     severity warning high \
     id 12 \
     format "Parameter file failed CRC. Read: 0x{x} Computed: 0x{x}"
+
+@ Event throttling was cleared by command
+event PrmDbEventThrottleCleared() \
+    severity activity high \
+    id 13 \
+    format "Event throttling cleared"

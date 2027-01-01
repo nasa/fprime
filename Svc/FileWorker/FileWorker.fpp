@@ -147,7 +147,7 @@ module Svc {
             bytesRead: FwSizeType
             readSize: FwSizeType
             fileName: string size FileNameStringSize
-            timeout: U64
+            timeout: U64 @< Timeout that was exceeded, in microseconds
         ) severity warning high \
         format "Failed after {} of {} bytes read to {} after exceeding timeout of {} microseconds"
 
@@ -207,7 +207,7 @@ module Svc {
             bytesWritten: FwSizeType
             writeSize: FwSizeType
             fileName: string size FileNameStringSize
-            timeout: U64
+            timeout: U64 @< Timeout that was exceeded, in microseconds
         ) severity warning high \
         format "Failed after {} of {} bytes written to {} after exceeding timeout of {} microseconds"
 
