@@ -159,7 +159,8 @@ void CfdpManagerTester::verifyMetadataPdu(const Fw::Buffer& pduBuffer,
         << "Expected modular checksum type";
 
     // Closure requested should be 0 for Class 1, 1 for Class 2
-    U8 expectedClosureRequested = (expectedClass == Cfdp::Class::CLASS_2) ? 1 : 0;
+    // Closure is never requested, and the flag is 0 in acknowledged mode (CCSDS 727.0-B-5 table 5-9)
+    const U8 expectedClosureRequested = 0;
     EXPECT_EQ(expectedClosureRequested, metadataPdu.getClosureRequested())
         << "Closure requested mismatch for class " << static_cast<int>(expectedClass);
 
@@ -945,7 +946,8 @@ void CfdpManagerTester::testAckPdu() {
     // Verify ACK PDU
     // ACK PDU is sent from receiver (component.getLocalEidParam()) to sender (testPeerId)
     // acknowledging the EOF directive
-    const U8 expectedSubtypeCode = 1;
+    // Subtype code 0: the acknowledged directive is not a Finished PDU (CCSDS 727.0-B-5 table 5-8)
+    const U8 expectedSubtypeCode = 0;
     verifyAckPdu(pduBuffer, component.getLocalEidParam(), testPeerId, testSequenceId,
                  static_cast<Cfdp::FileDirective>(testDirectiveCode), expectedSubtypeCode,
                  static_cast<Cfdp::ConditionCode>(testConditionCode),

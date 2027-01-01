@@ -212,7 +212,15 @@ In both settings such a reception is reported with `RxFileTransferFailed` instea
 
 With `DELETE`, the file removed is always one the reception itself created. A Class 2 reception that fails while its data is still in the temporary file (the Metadata PDU's destination was rejected by `rx_dir`, its declared size disagrees with the EOF or with data already received, or the move to the destination failed) removes the temporary file and never touches the destination named by the sender. A reception that fails after its file was closed (the move to the destination, or reopening the file after the move or for the CRC pass) is disposed of the same way as one whose file is still open.
 
-Received data is still written in place to the destination once the Metadata PDU has arrived, so an earlier file of the same name is overwritten when the reception opens it and is not restored if the reception fails. The FIN sent for a failed Class 2 reception reports the file status as discarded in both settings.
+Received data is still written in place to the destination once the Metadata PDU has arrived, so an earlier file of the same name is overwritten when the reception opens it and is not restored if the reception fails. The FIN sent for a failed Class 2 reception reports what happened to the file:
+
+| Reception ended by | `rx_keep_incomplete` | FIN file status |
+| --- | --- | --- |
+| Filestore rejection (`FILESTORE_REJECTION`) | either | Discarded (filestore rejection) |
+| Any other fault | `KEEP`, and a file was created | Retained |
+| Any other fault | `DELETE`, or no file was created | Discarded deliberately |
+
+The Fault Location TLV of that FIN names the entity at which the fault was declared: this entity for a fault detected here, and for a condition code taken from a received EOF the entity named in that EOF's Fault Location TLV, or the sender when the EOF carries none.
 
 ### 3.7. Main Class Hierarchy
 
@@ -660,6 +668,8 @@ sequenceDiagram
 
 **Key characteristics:**
 - Full acknowledgment and retransmission support
+- The Metadata PDU is sent with Closure Requested clear: transaction closure applies to unacknowledged mode only
+- An EOF sent with a fault condition (a cancel, or a fault declared here) carries the transmission progress as its file size: the offset after the last File Data PDU sent. An EOF (No error) carries the file size
 - EOF is acknowledged to confirm reception
 - Ground detects missing data and sends NAK with gap information
 - Spacecraft retransmits requested segments
@@ -736,10 +746,11 @@ sequenceDiagram
 **Key characteristics:**
 - Full acknowledgment and retransmission support
 - EOF is acknowledged to confirm reception
-- Spacecraft detects missing data and sends NAK with gap information
+- Spacecraft detects missing data and sends NAK with gap information. The scope of each NAK starts at 0 and ends at the file length (from the Metadata PDU, or from the EOF when the Metadata PDU is missing), or at the reception progress when neither has arrived. A NAK sent while the Metadata PDU is missing carries the Metadata request (segment 0 to 0) followed by the file data gaps in that scope
+- The ACK of the EOF carries directive subtype code 0; the ACK of a FIN carries 1
 - Ground retransmits requested segments
 - FIN PDU from receiver confirms final delivery status
-- An EOF with a non-zero condition code (for example, the ground cancels the upload) is still acknowledged, and the spacecraft then sends a FIN (delivery code incomplete, file status discarded) and waits for ACK(FIN) like any other FIN. The FIN carries the transaction's condition code: the EOF's, unless an earlier error was already recorded for the transaction. "File status discarded" is only the value reported in the FIN: whether the partially received file is retained or removed is set by `ChannelConfig.rx_keep_incomplete` (see Received File Disposal). With `KEEP` (the default) it stays where it was being written: at its destination path if it was created there (Metadata PDU received first) or successfully moved there, otherwise at `<tmp_dir>/<src_eid>:<seq_num>.tmp`. With `DELETE` it is removed. If the sender never answers this FIN with ACK(FIN), it is handled like any other unacknowledged FIN: the FIN is retransmitted until the ACK limit, which emits `RxAckLimitReached` and counts an ACK-limit fault, unless the inactivity timer ends the transaction first
+- An EOF with a non-zero condition code (for example, the ground cancels the upload) is still acknowledged, and the spacecraft then sends a FIN (delivery code incomplete) and waits for ACK(FIN) like any other FIN. The FIN carries the transaction's condition code: the EOF's, unless an earlier error was already recorded for the transaction. Whether the partially received file is retained or removed is set by `ChannelConfig.rx_keep_incomplete`, and the FIN file status reports it (see Received File Disposal). With `KEEP` (the default) it stays where it was being written: at its destination path if it was created there (Metadata PDU received first) or successfully moved there, otherwise at `<tmp_dir>/<src_eid>:<seq_num>.tmp`. With `DELETE` it is removed. If the sender never answers this FIN with ACK(FIN), it is handled like any other unacknowledged FIN: the FIN is retransmitted until the ACK limit, which emits `RxAckLimitReached` and counts an ACK-limit fault, unless the inactivity timer ends the transaction first
 - Timers ensure protocol progress and detect failures
   - Spacecraft NAK timer: Armed when NAK is sent with duration `ChannelConfig.ack_timer`, cancelled when **all** requested data is received. If the timer expires before receiving retransmitted data, the spacecraft sends another NAK and rearms the timer. After `ChannelConfig.nack_limit` retries without data, the transaction is abandoned with status `NAK_LIMIT_REACHED`
   - Spacecraft ACK timer: Armed when FIN is sent with duration `ChannelConfig.ack_timer`, cancelled when ACK(FIN) is received. If the timer expires, the spacecraft retransmits FIN and rearms the timer. After `ChannelConfig.ack_limit` retries without ACK(FIN), the transaction is abandoned

@@ -215,6 +215,8 @@ void CfdpManagerTester::testClass2RxChecksumMismatchRemovesFile() {
 
     ASSERT_EVENTS_RxCrcMismatch_SIZE(1);
     expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE, dstFile);
+    // The FIN reports the removal, and this entity as the one that declared the fault
+    expectLastFin(Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED, component.getLocalEidParam());
     cleanupTestFile(dstFile);
 }
 
@@ -533,6 +535,14 @@ void CfdpManagerTester::runClass2RxLateMetadataCase(LateMetadataFailure failure,
 
     // Only the temporary file is disposed of; the file at the sender-named destination is untouched
     expectRxFailedAndDisposed(keep, expectedStatus, tmpFile.toChar());
+    // The FIN file status follows the disposal, except that a filestore rejection is reported as such
+    Cfdp::FinFileStatus expectedFileStatus = (keep == Cfdp::Keep::KEEP)
+                                                 ? Cfdp::FinFileStatus::FIN_FILE_STATUS_RETAINED
+                                                 : Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED;
+    if (failure == LateMetadataFailure::MOVE_FAILED) {
+        expectedFileStatus = Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED_FILESTORE;
+    }
+    expectLastFin(expectedFileStatus, localEid);
     verifyReceivedFile(RX_DISPOSAL_VICTIM, RX_DISPOSAL_VICTIM_DATA, sizeof(RX_DISPOSAL_VICTIM_DATA));
     cleanupTestFile(tmpFile.toChar());
     cleanupTestFile(RX_DISPOSAL_VICTIM);

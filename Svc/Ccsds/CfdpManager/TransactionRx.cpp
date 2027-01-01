@@ -597,10 +597,9 @@ Status::T Transaction::rSubstateRecvEof(const Fw::Buffer& buffer) {
 
     if (ret == Cfdp::Status::SUCCESS) {
         // NOTE: Engine::recvEof() currently always returns SUCCESS, so the failure branch is
-        // omitted here. Once recvEof() performs real EOF-level validation (see the TLV
-        // "Future enhancement" TODO in Engine::recvEof) and can return an error status, add an
-        // else branch that emits log_WARNING_LO_RxInvalidEofPdu, increments recvErrors, and sets
-        // Cfdp::Status::REC_PDU_BAD_EOF_ERROR for the failure case.
+        // omitted here. Once recvEof() performs real EOF-level validation and can return an error
+        // status, add an else branch that emits log_WARNING_LO_RxInvalidEofPdu, increments
+        // recvErrors, and sets Cfdp::Status::REC_PDU_BAD_EOF_ERROR for the failure case.
         if (!this->m_engine->recvEof(this, eof)) {
             /* this function is only entered for PDUs identified as EOF type */
             ConditionCode cc = eof.getConditionCode();
@@ -861,59 +860,54 @@ Status::T Transaction::rSubstateSendNak() {
     NakPdu nakPdu;
     Cfdp::PduDirection direction = PduDirection::DIRECTION_TOWARD_SENDER;
 
+    // End of scope (CCSDS 727.0-B-5 4.6.4.3.3 d) 3): the file length when it is known, from the
+    // Metadata PDU or else from the EOF PDU, otherwise the reception progress
+    FileSize scopeEnd = this->m_state_data.receive.max_recv_end;
     if (this->m_flags.rx.md_recv) {
-        // We have metadata, so send NAK with file data gaps
-        nakPdu.initialize(direction,
-                          this->getClass(),                         // transmission mode
-                          this->m_history->peer_eid,                // source EID (receiver)
-                          this->m_history->seq_num,                 // transaction sequence number
-                          this->m_cfdpManager->getLocalEidParam(),  // destination EID (sender)
-                          0,                                        // scope start
-                          0                                         // scope end
-        );
+        scopeEnd = this->m_fsize;
+    } else if (this->m_flags.rx.eof_recv) {
+        scopeEnd = this->m_state_data.receive.r2.eof_size;
+    }
 
-        // Compute gaps and add segments to NAK PDU
-        U32 chunkCount = this->m_chunks->chunks.getCount();
-        U32 maxChunks = this->m_chunks->chunks.getMaxChunks();
-        U32 gapLimit = (chunkCount < maxChunks) ? maxChunks : (maxChunks - 1);
+    nakPdu.initialize(direction,
+                      this->getClass(),                         // transmission mode
+                      this->m_history->peer_eid,                // source EID (receiver)
+                      this->m_history->seq_num,                 // transaction sequence number
+                      this->m_cfdpManager->getLocalEidParam(),  // destination EID (sender)
+                      0,                                        // scope start
+                      scopeEnd                                  // scope end
+    );
 
-        // For each gap found, add it as a segment to the NAK PDU via callback
-        struct GapComputeContext {
-            Transaction* txn;
-            NakPdu* nak;
-        } gapCtx = {this, &nakPdu};
-
-        U32 gapCount = this->m_chunks->chunks.computeGaps(static_cast<ChunkIdx>(gapLimit), this->m_fsize, 0,
-                                                          &Transaction::r2GapComputeWrapper, &gapCtx);
-
-        if (!gapCount) {
-            // No gaps left, file reception is complete
-            this->m_flags.rx.complete = true;
-            status = Cfdp::Status::SUCCESS;
-        } else {
-            // Gaps are present, send the NAK PDU
-            status = this->m_engine->sendNak(this, nakPdu);
-            if (status == Cfdp::Status::SUCCESS) {
-                this->m_flags.rx.fd_nak_sent = true;
-                this->m_cfdpManager->addSentNakSegmentRequests(this->m_chan_num, nakPdu.getNumSegments());
-            }
-        }
-    } else {
-        // Need to send NAK to request metadata PDU again
-        // Special case: scope start/end and segment[0] all zeros requests metadata
-        nakPdu.initialize(direction,
-                          this->getClass(),                         // transmission mode
-                          this->m_history->peer_eid,                // source EID (receiver)
-                          this->m_history->seq_num,                 // transaction sequence number
-                          this->m_cfdpManager->getLocalEidParam(),  // destination EID (sender)
-                          0,                                        // scope start (special value)
-                          0                                         // scope end (special value)
-        );
-
-        // Add special segment [0,0] to request metadata
+    if (!this->m_flags.rx.md_recv) {
+        // Segment request [0,0] asks for the Metadata PDU
         nakPdu.addSegment(0, 0);
+    }
 
+    // Compute gaps and add segments to NAK PDU
+    U32 chunkCount = this->m_chunks->chunks.getCount();
+    U32 maxChunks = this->m_chunks->chunks.getMaxChunks();
+    U32 gapLimit = (chunkCount < maxChunks) ? maxChunks : (maxChunks - 1);
+
+    // For each gap found, add it as a segment to the NAK PDU via callback
+    struct GapComputeContext {
+        Transaction* txn;
+        NakPdu* nak;
+    } gapCtx = {this, &nakPdu};
+
+    U32 gapCount = this->m_chunks->chunks.computeGaps(static_cast<ChunkIdx>(gapLimit), scopeEnd, 0,
+                                                      &Transaction::r2GapComputeWrapper, &gapCtx);
+
+    if (this->m_flags.rx.md_recv && (gapCount == 0)) {
+        // No gaps left, file reception is complete
+        this->m_flags.rx.complete = true;
+    } else {
         status = this->m_engine->sendNak(this, nakPdu);
+        if ((status == Cfdp::Status::SUCCESS) && (gapCount > 0)) {
+            this->m_flags.rx.fd_nak_sent = true;
+            // The Metadata request is not counted as a file data segment request
+            const U8 mdRequests = this->m_flags.rx.md_recv ? 0 : 1;
+            this->m_cfdpManager->addSentNakSegmentRequests(this->m_chan_num, nakPdu.getNumSegments() - mdRequests);
+        }
     }
 
     return status;
@@ -1042,7 +1036,16 @@ Status::T Transaction::r2SubstateSendFin() {
     }
 
     if (ret != Cfdp::Status::ERROR) {
-        sret = this->m_engine->sendFin(this, this->m_state_data.receive.r2.dc, this->m_state_data.receive.r2.fs,
+        FinFileStatus fs = this->m_state_data.receive.r2.fs;
+        if (this->m_history->txn_stat == TxnStatus::TXN_STATUS_FILESTORE_REJECTION) {
+            fs = FinFileStatus::FIN_FILE_STATUS_DISCARDED_FILESTORE;
+        } else if (TxnStatusIsError(this->m_history->txn_stat) && this->m_flags.rx.file_created &&
+                   (this->m_keep == Cfdp::Keep::KEEP)) {
+            // The incomplete file stays in the filestore (ChannelConfig.rx_keep_incomplete)
+            fs = FinFileStatus::FIN_FILE_STATUS_RETAINED;
+        }
+
+        sret = this->m_engine->sendFin(this, this->m_state_data.receive.r2.dc, fs,
                                        static_cast<ConditionCode>(TxnStatusToConditionCode(this->m_history->txn_stat)));
 
         /* Serialization error already logged in serializeAndSendPdu if ERROR returned */
