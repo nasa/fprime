@@ -44,12 +44,13 @@ using ShadowTimePoint = std::chrono::time_point<std::chrono::system_clock, std::
 //! implementors of an OSAL must provide their own implementation of the `assert_and_update_now()` helper.
 //!
 //! This is because the "Now" rule must keep a Os::RawTime object synchronized with a "shadow" (acting as a
-//! tracker) time object (std::time_point), which is not possible without having knowledge of the platform
+//! tracker) time object (ShadowTimePoint), which is not possible without having knowledge of the platform
 //! specific time representation.
 //!
 //! The assert_and_update_now() method *must* therefore be implemented and have the following behavior:
 //! 1. Verify that raw_time_under_test represents a time between lower_time and upper_time
-//! 2. Update shadow_time reference to represent the same time as raw_time_under_test
+//! 2. Update shadow_time reference to represent the same time as raw_time_under_test, without rounding it to the
+//!    system_clock tick (shadow_time is a ShadowTimePoint, not a std::chrono::system_clock::time_point)
 //!
 //! An example of such implementation can be found in Os/Posix/test/ut/PosixRawTimeTests.cpp.
 //!
