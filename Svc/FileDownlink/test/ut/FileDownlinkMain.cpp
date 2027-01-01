@@ -23,6 +23,12 @@ TEST(FileDownlink, CancelDownlink) {
     tester.cancelDownlink();
 }
 
+TEST(FileDownlink, CancelDownlinkPort) {
+    REQUIREMENT("FD-002");
+    Svc::FileDownlinkTester tester;
+    tester.cancelDownlinkPort();
+}
+
 TEST(FileDownlink, CancelInIdleMode) {
     Svc::FileDownlinkTester tester;
     tester.cancelInIdleMode();

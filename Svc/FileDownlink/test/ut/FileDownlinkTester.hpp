@@ -97,6 +97,10 @@ class FileDownlinkTester : public FileDownlinkGTestBase {
     //!
     void cancelDownlink();
 
+    //! Start and then cancel a downlink enqueued on the SendFile port
+    //!
+    void cancelDownlinkPort();
+
     //! Send a cancel command in idle mode
     //!
     void cancelInIdleMode();

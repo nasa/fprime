@@ -129,7 +129,7 @@ downlinking the file answers the command with `OK`; the failure is reported only
 | Outcome | Reported by | Response, failures disabled (default) | Response, failures enabled |
 |---|---|---|---|
 | File sent | `FileSent` | `OK` | `OK` |
-| Downlink canceled | `DownlinkCanceled` | `OK` | `OK` |
+| Downlink canceled | `DownlinkCanceled` | `OK` | `EXECUTION_ERROR` |
 | Source file cannot be opened | `FileOpenError` or `SourceOutOfSandbox` | `OK` | `EXECUTION_ERROR` |
 | Source file has zero size | `DownlinkZeroSizeFile` | `OK` | `VALIDATION_ERROR` |
 | `SendPartial` offset at or beyond the file size | `DownlinkPartialFail` | `OK` | `VALIDATION_ERROR` |
@@ -139,7 +139,7 @@ downlinking the file answers the command with `OK`; the failure is reported only
 
 The last two rows are answered by the command handler and do not depend on the configuration. For a
 file enqueued on the `SendFile` port, the same setting makes `FileComplete` report `STATUS_OK` for
-the four failures it masks.
+the four failures and the cancellation it masks.
 
 #### Cancel
 
