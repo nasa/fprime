@@ -16,7 +16,7 @@ SVC-FILEMANAGER-001 | `Svc::FileManager` shall provide the `CreateDirectory` and
 SVC-FILEMANAGER-002 | `Svc::FileManager` shall provide the `MoveFile`, `RemoveFile` and `AppendFile` commands to move a file, remove a file and append one file to another. | Operators manage files from the ground. | Unit Test
 SVC-FILEMANAGER-003 | `Svc::FileManager` shall provide the `FileSize` command and report the size of the file in the `FileSizeSucceeded` event. | Operators need file sizes to plan downlink. | Unit Test
 SVC-FILEMANAGER-004 | `Svc::FileManager` shall provide the `CalculateCrc` command and report the CRC of the file in the `CalculateCrcSucceeded` event. | Operators verify file contents from the ground. | Unit Test
-SVC-FILEMANAGER-005 | `Svc::FileManager` shall provide the `ListDirectory` command and emit one `DirectoryListing` or `DirectoryListingSubdir` event per directory entry, or one `FileNameFormatError` event in place of the listing event for an entry whose full path fails to format, processing at most `FileManagerConfig::FILES_PER_RATE_TICK` entries per `schedIn` call and sending the command response when the listing ends. | Pacing the listing prevents event flooding. | Unit Test
+SVC-FILEMANAGER-005 | `Svc::FileManager` shall provide the `ListDirectory` command and emit one `DirectoryListing` or `DirectoryListingSubdir` event per directory entry, or one `FileNameFormatError` event in place of the listing event for an entry whose full path (the canonical directory path joined with the entry name) does not fit in `FileNameStringSize` characters, processing at most `FileManagerConfig::FILES_PER_RATE_TICK` entries per `schedIn` call and sending the command response when the listing ends. | Pacing the listing prevents event flooding. | Unit Test
 SVC-FILEMANAGER-006 | `Svc::FileManager` shall provide the `GenerateDp` command and write the requested byte range of the file to `FileDpContainer` data products, one `FileChunkHeaderRecord` and one `FileChunkDataRecord` per chunk. | Files are downlinked as data products and reassembled on the ground from the chunk offsets. | Unit Test
 SVC-FILEMANAGER-007 | In `PACED` mode `Svc::FileManager` shall write at most `FileManagerConfig::CHUNKS_PER_RATE_TICK` chunks per `schedIn` call and send the command response after the last chunk; in `IMMEDIATE` mode it shall write the whole range in the command handler. | Projects choose between spreading the work over time and finishing quickly. | Unit Test
 SVC-FILEMANAGER-008 | `Svc::FileManager` shall use `FileManagerConfig::GENERATE_DP_MAX_CHUNK_SIZE` as the chunk size when the commanded chunk size is zero or larger than that value. | The read buffer held by the component is bounded. | Unit Test
@@ -116,7 +116,12 @@ and defers the command response. The `schedIn` handler enqueues at most one
 internal `schedInInternal` call at a time (guarded by an atomic flag); the internal handler
 then processes up to `FileManagerConfig::FILES_PER_RATE_TICK` directory entries
 per rate tick to prevent event flooding, sending the command response when the
-listing completes. Paced (`PACED` mode) data product generation is metered the
+listing completes. The type and size of each entry are read through the
+canonical directory path joined with the entry name, so they describe the
+entries of the directory that was opened even when the commanded path crosses
+a symlink followed by `..`. An entry whose joined path is longer than
+`FileNameStringSize` is reported with `FileNameFormatError` and the listing
+continues. Paced (`PACED` mode) data product generation is metered the
 same way, processing `FileManagerConfig::CHUNKS_PER_RATE_TICK` chunks per tick.
 
 #### GenerateDp

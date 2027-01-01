@@ -91,6 +91,20 @@ TEST(Test, listDirectoryWithSubdirs) {
     tester.listDirectoryWithSubdirs();
 }
 
+TEST(Boundary, listDirectoryLongEntryPath) {
+    COMMENT("An entry path of FileNameStringSize characters is listed; one past it is reported and skipped.");
+    REQUIREMENT("SVC-FILEMANAGER-005");
+    Svc::FileManagerTester tester;
+    tester.listDirectoryLongEntryPath();
+}
+
+TEST(Test, listDirectorySymlinkDotDot) {
+    COMMENT("Entry types and sizes are read through the canonical directory path.");
+    REQUIREMENT("SVC-FILEMANAGER-005");
+    Svc::FileManagerTester tester;
+    tester.listDirectorySymlinkDotDot();
+}
+
 TEST(Test, generateDpSucceed) {
     Svc::FileManagerTester tester;
     tester.generateDpSucceed();

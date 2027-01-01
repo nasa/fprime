@@ -231,6 +231,9 @@ class FileManager final : public FileManagerComponentBase {
     //! Name of directory being listed (stored for event reporting)
     Fw::String m_currentDirName;
 
+    //! Canonical path of the directory being listed (used to build entry paths)
+    Fw::FileNameString m_currentResolvedDirName;
+
     //! Total entries processed (for completion event)
     U32 m_totalEntries;
 

@@ -114,6 +114,14 @@ class FileManagerTester : public FileManagerGTestBase {
     //!
     void listDirectoryWithSubdirs();
 
+    //! An entry whose canonical path has FileNameStringSize characters is listed with its size,
+    //! a longer one is reported with FileNameFormatError, and the listing continues
+    void listDirectoryLongEntryPath();
+
+    //! Entry types and sizes come from the canonical directory when the commanded path
+    //! has a symlink followed by ".."
+    void listDirectorySymlinkDotDot();
+
     //! Generate a data product from a file and check the emitted chunks
     void generateDpSucceed();
 
