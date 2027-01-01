@@ -301,6 +301,8 @@ void FrameAccumulatorTester ::testValidFrameAfterChecksumFailed() {
     Fw::Buffer buffer(data, sizeof(data));
     ComCfg::FrameContext context;
     this->invoke_to_dataIn(0, buffer, context);
+    // Restore the mock so the component does not keep a pointer to the local detector
+    this->component.m_detector = &this->mockDetector;
 
     // The corrupted frame is reported once and discarded
     ASSERT_EVENTS_SIZE(1);
