@@ -205,9 +205,8 @@ void AsmFramerTester ::testBufferOwnershipState() {
 }
 
 void AsmFramerTester ::testReentrantReturn() {
-    // AosFramer resumes packing when its buffer returns and may emit its next frame from inside
-    // dataReturnIn. The context returned for the first frame must be the one captured at dataIn,
-    // not whatever the re-entrant dataIn stored.
+    // An upstream framer may emit its next frame from inside dataReturnIn. The context returned for the first frame
+    // must be the one captured at dataIn, not whatever the re-entrant dataIn stored.
     U8 bufferData[10] = {};
     Fw::Buffer buffer(bufferData, sizeof(bufferData));
     ComCfg::FrameContext context;

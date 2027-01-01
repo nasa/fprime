@@ -42,9 +42,9 @@ TEST(AosFramer, testShortPackets) {
     tester.testShortPackets();
 }
 
-TEST(AosFramer, testIdleFillWithEppSelected) {
+TEST(AosFramer, testIdlePvnsRejected) {
     Svc::Ccsds::AosFramerTester tester;
-    tester.testIdleFillWithEppSelected();
+    tester.testIdlePvnsRejected();
 }
 
 TEST(AosFramer, testTailPackSingleStatus) {
@@ -55,6 +55,21 @@ TEST(AosFramer, testTailPackSingleStatus) {
 TEST(AosFramer, testIdleSpillSingleStatus) {
     Svc::Ccsds::AosFramerTester tester;
     tester.testIdleSpillSingleStatus();
+}
+
+TEST(AosFramer, testMultiFrameSingleStatus) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testMultiFrameSingleStatus();
+}
+
+TEST(AosFramer, testAsynchronousDriver) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testAsynchronousDriver();
+}
+
+TEST(AosFramer, testOutstandingPacketAsserts) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testOutstandingPacketAsserts();
 }
 
 int main(int argc, char** argv) {

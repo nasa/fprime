@@ -50,9 +50,12 @@ class AosFramerTester final : public AosFramerGTestBase {
     void testBufferOwnershipState();
     void testLongPacket();
     void testShortPackets();
-    void testIdleFillWithEppSelected();
+    void testIdlePvnsRejected();
     void testTailPackSingleStatus();
     void testIdleSpillSingleStatus();
+    void testMultiFrameSingleStatus();
+    void testAsynchronousDriver();
+    void testOutstandingPacketAsserts();
 
   private:
     // ----------------------------------------------------------------------
