@@ -346,6 +346,37 @@ def test_links_without_depends():
     )
 
 
+def test_links_directory_rejected():
+    """LINKS entries must be files, not directories"""
+    assert_rejected(
+        "is a directory but was specified as a LINKS",
+        args=["Foo", "SOURCES", STUB_CPP, "LINKS", str(SOURCE_DIRECTORY)],
+    )
+
+
+@pytest.mark.parametrize("path", ["./stub.ld", STUB_LD])
+def test_depends_file_path_deprecated(path):
+    """DEPENDS entries holding a path separator and naming a file still resolve, with a deprecation warning"""
+    return_code, outputs, stderr = run_parser(
+        args=["Foo", "SOURCES", STUB_CPP, "DEPENDS", path, "Fw_Types"]
+    )
+    assert return_code == 0, f"Parser rejected valid arguments:\n{stderr}"
+    assert outputs == base_outputs(SOURCES=[STUB_CPP], DEPENDS=["Fw_Types", STUB_LD])
+    assert "Library files should be specified as LINKS" in " ".join(stderr.split())
+
+
+def test_depends_without_file_not_deprecated():
+    """DEPENDS entries that are not existing file paths produce no deprecation warning"""
+    return_code, outputs, stderr = run_parser(
+        args=["Foo", "SOURCES", STUB_CPP, "DEPENDS", "stub.ld", "-L/does/not/exist"]
+    )
+    assert return_code == 0, f"Parser rejected valid arguments:\n{stderr}"
+    assert outputs == base_outputs(
+        SOURCES=[STUB_CPP], DEPENDS=["stub.ld", "-L/does/not/exist"]
+    )
+    assert "LINKS" not in stderr
+
+
 # ---- Flag directives ----
 
 

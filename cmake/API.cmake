@@ -201,6 +201,8 @@ endfunction()
 # > DEPENDS entries are target names or linker items (e.g. `-lm`) and are used as written. The LINKS
 # > directive accepts library files (e.g. `.a`, `.so`) to link against: each file must exist, and a relative
 # > path is resolved against the current source directory.
+# > Deprecated: a DEPENDS entry that holds a path separator and names an existing file is still resolved
+# > to an absolute path, with a deprecation warning. Move such entries to LINKS.
 #
 # **MODULE_NAME**: (optional) module name. Default: ${FPRIME_CURRENT_MODULE}
 # **ARGN**: sources, autocoder inputs, etc preceded by a directive (i.e. SOURCES or DEPENDS)
@@ -285,6 +287,8 @@ endfunction()
 # > DEPENDS entries are target names or linker items (e.g. `-lm`) and are used as written. The LINKS
 # > directive accepts library files (e.g. `.a`, `.so`) to link against: each file must exist, and a relative
 # > path is resolved against the current source directory.
+# > Deprecated: a DEPENDS entry that holds a path separator and names an existing file is still resolved
+# > to an absolute path, with a deprecation warning. Move such entries to LINKS.
 #
 # **MODULE_NAME**: (optional) module name. Default: ${FPRIME_CURRENT_MODULE}
 # **ARGN**: sources, autocoder inputs, etc preceded by a directive (i.e. SOURCES or DEPENDS)
@@ -356,6 +360,8 @@ endfunction()
 # > DEPENDS entries are target names or linker items (e.g. `-lm`) and are used as written. The LINKS
 # > directive accepts library files (e.g. `.a`, `.so`) to link against: each file must exist, and a relative
 # > path is resolved against the current source directory.
+# > Deprecated: a DEPENDS entry that holds a path separator and names an existing file is still resolved
+# > to an absolute path, with a deprecation warning. Move such entries to LINKS.
 #
 # **MODULE_NAME**: (optional) module name. Default: ${FPRIME_CURRENT_MODULE}
 # **ARGN**: sources, autocoder inputs, etc preceded by a directive (i.e. SOURCES or DEPENDS)
@@ -399,7 +405,7 @@ endfunction()
 #
 # Registers a configuration module using the fprime build system. This comes with dependency management and fprime
 # autocoding capabilities. The call format is identical to `register_fprime_library` (SOURCES, AUTOCODER_INPUTS,
-# HEADERS, DEPENDS, INTERFACE, EXCLUDE_FROM_ALL) and additionally supports the following directives:
+# HEADERS, DEPENDS, LINKS, INTERFACE, EXCLUDE_FROM_ALL) and additionally supports the following directives:
 #
 # - **CONFIGURATION_OVERRIDES**: files replacing configuration files supplied by a previously registered configuration
 #   module (framework defaults, platform, library, or subtopology configuration). An override is matched to the file it
@@ -566,8 +572,8 @@ endfunction()
 #
 #
 # Registers a unit test using the fprime build system. This comes with dependency management and fprime
-# autocoding capabilities. The call format is identical to `register_fprime_library`. Unit tests come
-# with custom target and autocoding support.
+# autocoding capabilities. The call format is identical to `register_fprime_library`, including the DEPENDS
+# and LINKS directives. Unit tests come with custom target and autocoding support.
 #
 # This function only creates a target when unit test support is enabled on the build.
 #

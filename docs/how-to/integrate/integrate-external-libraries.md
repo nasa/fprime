@@ -31,7 +31,7 @@ flowchart TD
         CMakeSourceSupport-->|No|ExternalProject_Add[<a href='#externalproject_add'>Approach 5: ExternalProject_Add</a>]  
     Source-->|No| CMakePackageSupport{Library provides <br>CMake integrations?}  
         CMakePackageSupport-->|Yes| find_package[<a href='#find_package'>Approach 4: find_package</a>]  
-        CMakePackageSupport-->|No| DEPENDS[<a href='#DEPENDS'>Approach 3: LINKS</a>]  
+        CMakePackageSupport-->|No| DEPENDS[<a href='#DEPENDS'>Approach 3: LINKS</a>]
 ```
 
 
@@ -310,4 +310,5 @@ It is ultimately up to the project to determine how to best use a library within
 
 ## Common Issues
 
-- `The dependency target "libfoo.a" of target "XYZ" does not exist.` this error can occur when a library file (`libfoo.a`) is specified using a relative path in the `DEPENDS` list of a module. `DEPENDS` entries are target names and are not resolved as paths. To fix this, list the library file under `LINKS` instead, which resolves relative paths, or use the full path to the library file, such as `${FPRIME_PROJECT_ROOT}/lib/foo/libfoo.a`.
+- `The dependency target "libfoo.a" of target "XYZ" does not exist.` this error can occur when a library file (`libfoo.a`) is specified using a relative path in the `DEPENDS` list of a module. `DEPENDS` entries are target names and are not resolved as paths. To fix this, list the library file under `LINKS` instead, which resolves relative paths.
+- `<path> is a file specified as a DEPENDS. Library files should be specified as LINKS.` this deprecation warning is printed when a `DEPENDS` entry is a path (it holds a path separator) to an existing file. The entry still links for now; move it to `LINKS`.

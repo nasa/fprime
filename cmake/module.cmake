@@ -178,6 +178,8 @@ function(fprime__process_module_setup FPRIME_MODULE_TYPE ADDITIONAL_CONTROL_SETS
         # Check that file types' files exist
         elseif(DEFINED CURRENT_LIST_NAME AND CURRENT_LIST_NAME IN_LIST FILE_CONTROL_SETS AND NOT EXISTS "${RESOLVED_ARGUMENT}")
             fprime_cmake_fatal_error("${ARGUMENT} does not exist but was specified as a ${CURRENT_LIST_NAME}")
+        elseif(DEFINED CURRENT_LIST_NAME AND CURRENT_LIST_NAME STREQUAL "LINKS" AND IS_DIRECTORY "${RESOLVED_ARGUMENT}")
+            fprime_cmake_fatal_error("${ARGUMENT} is a directory but was specified as a ${CURRENT_LIST_NAME}")
         # Add in an element to the active control list
         elseif(DEFINED CURRENT_LIST_NAME)
             list(APPEND "LIST_${CURRENT_LIST_NAME}" "${ARGUMENT}")
@@ -188,6 +190,19 @@ function(fprime__process_module_setup FPRIME_MODULE_TYPE ADDITIONAL_CONTROL_SETS
         endif()
     endforeach()
     fprime__internal_close_control_set()
+    # Deprecated: a DEPENDS entry holding a path separator cannot be a target name. When it names an existing
+    # file it is still resolved, as it was before LINKS existed.
+    set(LIST_DEPENDS_FILES)
+    foreach (DEPENDENCY IN LISTS LIST_DEPENDS)
+        get_filename_component(DEPENDENCY_PATH "${DEPENDENCY}" ABSOLUTE)
+        if (DEPENDENCY MATCHES "[/\\\\]" AND EXISTS "${DEPENDENCY_PATH}" AND NOT IS_DIRECTORY "${DEPENDENCY_PATH}")
+            message(DEPRECATION "${DEPENDENCY} is a file specified as a DEPENDS. Library files should be specified as LINKS.")
+            list(REMOVE_ITEM LIST_DEPENDS "${DEPENDENCY}")
+            list(APPEND LIST_DEPENDS_FILES "${DEPENDENCY}")
+        endif()
+    endforeach()
+    resolve_path_variables(LIST_DEPENDS_FILES)
+    list(APPEND LIST_DEPENDS ${LIST_DEPENDS_FILES})
     # LINKS are library files: resolve them to absolute paths and link them with the other dependencies
     if (DEFINED LIST_LINKS)
         resolve_path_variables(LIST_LINKS)

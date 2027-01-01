@@ -15,5 +15,7 @@
 // ======================================================================
 #include <type_traits>
 #include <cstdint>
+#include "config/FppConstantsAc.hpp"
 #include "config/FwChanIdTypeAliasAc.h"
 static_assert(std::is_same<FwChanIdType,uint64_t>::value, "FwChanIdType not a U64, model override failed");
+static_assert(StaticMemoryAllocations == 7, "StaticMemoryAllocations not 7, AcConstants.fpp override failed");
