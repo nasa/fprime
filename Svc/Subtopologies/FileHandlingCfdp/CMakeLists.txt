@@ -12,6 +12,6 @@ register_fprime_module(
         Svc_Subtopologies_FileHandlingCfdp_FileHandlingCfdpConfig
 )
 
-if (BUILD_TESTING)
+if (BUILD_TESTING AND NOT __FPRIME_NO_UT_GEN__)
     add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/test/ut/")
 endif()
