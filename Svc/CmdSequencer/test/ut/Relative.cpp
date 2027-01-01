@@ -255,6 +255,44 @@ void CmdSequencerTester ::DuplicateResponseInManualMode() {
     }
 }
 
+void CmdSequencerTester ::ResponseWhileSteppedRecordPending() {
+    const U32 numRecords = 3;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 1, 0));
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    this->goToManualMode(10);
+    this->runSequence(0, fileName);
+    this->startSequence(14, fileName);
+    this->dispatchFirstRecord();
+    // Step past record 0 before it is answered: record 1 waits for its time tag
+    this->stepSequence(13);
+    ASSERT_from_comCmdOut_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    // Neither the late response to record 0 nor a response with the opcode of record 1 is awaited
+    const FwOpcodeType opcodes[] = {0, 1};
+    for (const FwOpcodeType opcode : opcodes) {
+        this->invoke_to_cmdResponseIn(0, opcode, 0, Fw::CmdResponse::EXECUTION_ERROR);
+        this->clearAndDispatch();
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_CS_UnexpectedCompletion(0, opcode);
+        ASSERT_EQ(0U, this->component.m_executedCount);
+        ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+        ASSERT_from_seqDone_SIZE(0);
+        ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    }
+    // Record 1 is dispatched at its time tag and its response is then accepted
+    this->setTestTime(this->component.m_cmdTimer.expirationTime);
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    ASSERT_from_comCmdOut_SIZE(1);
+    this->invoke_to_cmdResponseIn(0, 1, 0, Fw::CmdResponse::OK);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_CommandComplete(0, fileName, 0, 1);
+    ASSERT_EQ(1U, this->component.m_executedCount);
+}
+
 // ----------------------------------------------------------------------
 // Private helper methods
 // ----------------------------------------------------------------------

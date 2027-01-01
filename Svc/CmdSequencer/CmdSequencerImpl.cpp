@@ -526,6 +526,8 @@ void CmdSequencerComponentImpl ::commandError(const U32 number, const FwOpcodeTy
 
 void CmdSequencerComponentImpl::performCmd_Step() {
     this->m_sequence->nextRecord(m_record);
+    // Nothing has been dispatched from the new record yet
+    this->m_cmdOutstanding = false;
     // set clock time base and context from value set when sequence was loaded
     const Sequence::Header& header = this->m_sequence->getHeader();
     this->m_record.m_timeTag.setTimeBase(header.m_timeBase);

@@ -543,6 +543,11 @@ TEST(Relative, DuplicateResponseInManualMode) {
     tester.DuplicateResponseInManualMode();
 }
 
+TEST(Relative, ResponseWhileSteppedRecordPending) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.ResponseWhileSteppedRecordPending();
+}
+
 TEST(Relative, Validate) {
     REQUIREMENT("ISF-CMDS-002");
     REQUIREMENT("ISF-CMDS-003");

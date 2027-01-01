@@ -66,6 +66,9 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Ignore a second response to a stepped command in manual mode
     void DuplicateResponseInManualMode();
 
+    //! Ignore responses while a record stepped over an unanswered command waits for its time tag
+    void ResponseWhileSteppedRecordPending();
+
   private:
     // ----------------------------------------------------------------------
     // Private helper methods
