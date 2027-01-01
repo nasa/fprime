@@ -67,7 +67,9 @@ TEST(Boundary, EmptyBufferNullData) {
 }
 
 TEST(Boundary, EmptyBufferThrottle) {
-    COMMENT("The zero-size buffer warning stops at its throttle limit; every buffer is still returned.");
+    COMMENT(
+        "The zero-size buffer warning stops at its throttle limit and resumes after the interval; every buffer is "
+        "still returned.");
     REQUIREMENT("BUFFER_REPEATER_05");
     Svc::BufferRepeaterTester tester;
     tester.testEmptyBufferThrottle();

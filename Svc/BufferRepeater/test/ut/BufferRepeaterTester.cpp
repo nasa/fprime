@@ -183,6 +183,17 @@ void BufferRepeaterTester ::testEmptyBufferThrottle() {
     ASSERT_EVENTS_SIZE(throttle);
     ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle);
     ASSERT_from_deallocate_SIZE(throttle + 1);
+
+    // Still throttled just before the interval ends, emitted again once it has passed
+    this->setTestTime(Fw::Time(59, 999999));
+    invoke_to_portIn(0, m_initial_buffer);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle);
+    this->setTestTime(Fw::Time(60, 0));
+    invoke_to_portIn(0, m_initial_buffer);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle + 1);
+    ASSERT_from_allocate_SIZE(0);
+    ASSERT_from_portOut_SIZE(0);
+    ASSERT_from_deallocate_SIZE(throttle + 3);
     delete[] m_initial_buffer.getData();
     m_initial_buffer.set(nullptr, 0);
 }

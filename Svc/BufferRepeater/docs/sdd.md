@@ -16,7 +16,7 @@ component when allocation requests fail.
 | BUFFER_REPEATER_02 | The buffer repeater shall copy the incoming data before each repeated send    | Unit Test  |
 | BUFFER_REPEATER_03 | The buffer repeater shall only send a copy to connected components            | Unit Test  |
 | BUFFER_REPEATER_04 | The buffer repeater shall have a configurable response to allocation failures | Unit Test  |
-| BUFFER_REPEATER_05 | The buffer repeater shall drop zero-size buffers without an allocation request  | Unit Test  |
+| BUFFER_REPEATER_05 | The buffer repeater shall drop zero-size buffers without allocating           | Unit Test  |
 
 ### 2.1. External References
 
