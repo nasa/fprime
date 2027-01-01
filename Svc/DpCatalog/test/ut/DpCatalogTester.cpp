@@ -1558,8 +1558,8 @@ void DpCatalogTester::test_InsertWhenFull() {
 }
 
 void DpCatalogTester::test_InsertBeforeBuild() {
-    // A product reported before BUILD_CATALOG (or after CLEAR_CATALOG) is not recorded and is reported
-    // with NotLoaded; the file on disk is then found by the next BUILD_CATALOG
+    // A product reported before BUILD_CATALOG (or after CLEAR_CATALOG) is not recorded and no event is
+    // reported; the file on disk is then found by the next BUILD_CATALOG
     Fw::MallocAllocator alloc;
     Fw::FileNameString dir("./DpTest_InsertBeforeBuild");
     Fw::FileNameString stateFile("");
@@ -1573,9 +1573,7 @@ void DpCatalogTester::test_InsertBeforeBuild() {
     this->component.configure(Fw::ExternalArray<Fw::FileNameString>(&dir, 1), stateFile, 100, alloc);
     this->invoke_to_addToCat(0, dpFile, 10, 0);
     this->component.doDispatch();
-    ASSERT_EVENTS_NotLoaded_SIZE(1);
-    ASSERT_EVENTS_NotLoaded(0, dpFile.toChar());
-    ASSERT_EVENTS_DpFileAdded_SIZE(0);
+    ASSERT_EVENTS_SIZE(0);
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), 0);
     ASSERT_EQ(this->component.m_pendingFiles, 0);
 
@@ -1592,11 +1590,10 @@ void DpCatalogTester::test_InsertBeforeBuild() {
     this->component.doDispatch();
     ASSERT_CMD_RESPONSE_SIZE(2);
     ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_CLEAR_CATALOG, 11, Fw::CmdResponse::OK);
+    this->clearEvents();
     this->invoke_to_addToCat(0, dpFile, 10, 0);
     this->component.doDispatch();
-    ASSERT_EVENTS_NotLoaded_SIZE(2);
-    ASSERT_EVENTS_NotLoaded(1, dpFile.toChar());
-    ASSERT_EVENTS_DpFileAdded_SIZE(1);
+    ASSERT_EVENTS_SIZE(0);
     ASSERT_EQ(this->component.m_dpCatalog.getSize(), 0);
 
     this->delDp(id, time, dir.toChar());
@@ -2022,26 +2019,77 @@ void DpCatalogTester::test_XmitPriorityRangeStopThenRuntimeAdd() {
     EXPECT_FALSE(this->component.m_xmitInProgress);
     EXPECT_EQ(this->component.m_dpCatalog.getSize(), 1);
 
-    // A runtime DP outside the range arrives: remainActive resumes the stopped walk because the pending
-    // priority-15 product is inside the stored range, with no new range-started event
-    Fw::String outside =
-        this->genDP(3, 30, PRIORITY_RANGE_TIME, PRIORITY_RANGE_DATA_SIZE, Fw::DpState::UNTRANSMITTED, false, dir);
-    ASSERT_STRNE(outside.toChar(), "");
-    this->invoke_to_addToCat(0, outside, 30, 0);
+    // A runtime DP inside the range arrives: the stop ended remainActive, so nothing is sent (#6674)
+    Fw::String added =
+        this->genDP(3, 12, PRIORITY_RANGE_TIME, PRIORITY_RANGE_DATA_SIZE, Fw::DpState::UNTRANSMITTED, false, dir);
+    ASSERT_STRNE(added.toChar(), "");
+    this->invoke_to_addToCat(0, added, 12, 0);
     while (this->component.m_queue.getMessagesAvailable() > 0) {
         this->component.doDispatch();
     }
     ASSERT_EVENTS_DpFileAdded_SIZE(1);
-    ASSERT_from_fileOut_SIZE(2);
-    ASSERT_EVENTS_SendingProduct_SIZE(2);
-    EXPECT_EQ(this->eventHistory_SendingProduct->at(1).prio, 15);
-    ASSERT_EVENTS_CatalogXmitRangeStarted_SIZE(1);
-    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_from_fileOut_SIZE(1);
+    ASSERT_EVENTS_SendingProduct_SIZE(1);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(0);
     EXPECT_FALSE(this->component.m_xmitInProgress);
-    // Only the out-of-range product remains pending
-    EXPECT_EQ(this->component.m_dpCatalog.getSize(), 1);
+    EXPECT_EQ(this->component.m_dpCatalog.getSize(), 2);
+
+    // The next transmit command is accepted and sends both pending products in priority order
+    this->sendCmd_START_XMIT_CATALOG_WITH_PRIORITY(0, 13, Fw::Wait::NO_WAIT, false, 10, 20);
+    while (this->component.m_queue.getMessagesAvailable() > 0) {
+        this->component.doDispatch();
+    }
+    ASSERT_CMD_RESPONSE(2, DpCatalog::OPCODE_START_XMIT_CATALOG_WITH_PRIORITY, 13, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_DpXmitInProgress_SIZE(0);
+    ASSERT_from_fileOut_SIZE(3);
+    ASSERT_EVENTS_SendingProduct_SIZE(3);
+    EXPECT_EQ(this->eventHistory_SendingProduct->at(1).prio, 12);
+    EXPECT_EQ(this->eventHistory_SendingProduct->at(2).prio, 15);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    EXPECT_EQ(this->component.m_dpCatalog.getSize(), 0);
 
     this->cleanPriorityCatalog(dir, 3);  // ids 1..3: the built products plus the runtime additions
+}
+
+void DpCatalogTester::test_StopAfterCompletionEndsRemainActive() {
+    const char* dir = "./DpTest_StopEndsRemainActive";
+    const FwDpPriorityType prios[] = {10};
+    this->buildPriorityCatalog(dir, prios, FW_NUM_ARRAY_ELEMENTS(prios));
+
+    // Transmit with remainActive until the catalog is drained
+    ASSERT_NO_FATAL_FAILURE(this->xmitAll(11, true));
+    ASSERT_from_fileOut_SIZE(1);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    EXPECT_TRUE(this->component.m_remainActive);
+
+    // Stop with no transmission in progress: reported as not active, and remainActive ends
+    this->sendCmd_STOP_XMIT_CATALOG(0, 12);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_STOP_XMIT_CATALOG, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_XmitNotActive_SIZE(1);
+    EXPECT_FALSE(this->component.m_remainActive);
+
+    // A runtime DP is cataloged but not sent
+    Fw::String added =
+        this->genDP(2, 10, PRIORITY_RANGE_TIME, PRIORITY_RANGE_DATA_SIZE, Fw::DpState::UNTRANSMITTED, false, dir);
+    ASSERT_STRNE(added.toChar(), "");
+    this->invoke_to_addToCat(0, added, 10, 0);
+    while (this->component.m_queue.getMessagesAvailable() > 0) {
+        this->component.doDispatch();
+    }
+    ASSERT_EVENTS_DpFileAdded_SIZE(1);
+    ASSERT_from_fileOut_SIZE(1);
+    EXPECT_FALSE(this->component.m_xmitInProgress);
+    EXPECT_EQ(this->component.m_dpCatalog.getSize(), 1);
+
+    // The next transmit command is accepted and sends it
+    ASSERT_NO_FATAL_FAILURE(this->xmitAll(13, false));
+    ASSERT_EVENTS_DpXmitInProgress_SIZE(0);
+    ASSERT_from_fileOut_SIZE(1);
+    ASSERT_from_fileOut(0, added, added, 0, 0);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+
+    this->cleanPriorityCatalog(dir, 2);  // ids 1..2: the built product plus the runtime addition
 }
 
 void DpCatalogTester::test_XmitLegacyCommandSendsFullRange() {
@@ -3917,8 +3965,8 @@ void DpCatalogTester ::test_RetransmitNoStateFileDir() {
 }
 
 void DpCatalogTester ::test_RetransmitAfterStop() {
-    // Retransmit after STOP_XMIT_CATALOG with a file still in flight (remainActive): the stopped transmission
-    // resumes without re-sending the file in flight, and the retransmitted product is sent exactly once after it
+    // Retransmit after STOP_XMIT_CATALOG with a file still in flight (remainActive): the stop ended remainActive,
+    // so the retransmitted product waits for the next transmit command and is then sent exactly once
     Fw::MallocAllocator alloc;
     Fw::FileNameString dir("./DpTest_RetransmitStop");
     Fw::FileNameString stateFile("./DpTest_RetransmitStop/dpState.dat");
@@ -3957,8 +4005,15 @@ void DpCatalogTester ::test_RetransmitAfterStop() {
     ASSERT_EVENTS_DpRetransmitScheduled(0, files[0].toChar(), 10);
     ASSERT_from_fileOut_SIZE(0);
 
-    // the completion of the file in flight continues the walk: the first file is sent once more, then done
+    // the completion of the file in flight does not continue the walk
     this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, inFlight));
+    this->component.doDispatch();
+    ASSERT_from_fileOut_SIZE(0);
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_FALSE(this->component.m_xmitInProgress);
+
+    // the next transmit command sends the first file once more, then done
+    this->sendCmd_START_XMIT_CATALOG(0, 14, Fw::Wait::NO_WAIT, false);
     this->component.doDispatch();
     ASSERT_from_fileOut_SIZE(1);
     ASSERT_from_fileOut(0, files[0], files[0], 0, 0);

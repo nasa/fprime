@@ -135,7 +135,7 @@ module Svc {
                                   ) \
       opcode 4
 
-    @ Stop transmitting catalog
+    @ Stop transmitting catalog; also ends remainActive, so runtime additions wait for the next transmit command
     async command STOP_XMIT_CATALOG \
       opcode 2
 
@@ -468,13 +468,6 @@ module Svc {
       severity activity high \
       id 43 \
       format "DP file {} added at runtime"
-
-    event NotLoaded(
-                            file: string size FileNameStringSize @< The file
-    ) \
-      severity activity high \
-      id 44 \
-      format "Not adding file {} now; Catalog not yet loaded"
 
     @ Skipped a transmitted file
     event DpFileSkipped(

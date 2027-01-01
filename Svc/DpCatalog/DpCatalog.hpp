@@ -373,8 +373,9 @@ class DpCatalog final : public DpCatalogComponentBase {
     ///         file is configured)
     DpCatalog_StateFileUpdateStatus updateStateFileData(const DpStateEntry& entry);
 
-    /// @brief resume a finished or stopped transmission after an entry was inserted, if the last transmit command
-    ///        had remainActive set and a pending entry lies inside its priority range
+    /// @brief resume a finished transmission after an entry was inserted, if the last transmit command
+    ///        had remainActive set, no STOP_XMIT_CATALOG followed it, and a pending entry lies inside its priority
+    ///        range
     void resumeIfRemainActive();
 
     /// @brief reschedule a transmitted data product named by id and time tag for downlink: catalog its file again
