@@ -31,6 +31,8 @@ class CommandDispatcherTester : public CommandDispatcherGTestBase {
     void runNonZeroPortDispatch();
     void runDispatchTableLimit();
     void runDispatchTableOverflow();
+    void runRegistrationConflict();
+    void runCommandStatusQueueOverflow();
     void runPing();
     void runRunQueueOverflow();
 

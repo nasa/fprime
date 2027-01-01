@@ -15,7 +15,7 @@ module Svc {
     guarded input port compCmdReg: [CmdDispatcherComponentCommandPorts] Fw.CmdReg
 
     @ Input Command Status Port
-    async input port compCmdStat: Fw.CmdResponse
+    async input port compCmdStat: Fw.CmdResponse hook
 
     @ Output Command Status Port
     output port seqCmdStatus: [CmdDispatcherSequencePorts] Fw.CmdResponse
@@ -198,6 +198,35 @@ module Svc {
       severity warning high \
       id 11 \
       format "Opcode 0x{x} was dropped due to buffer overflow and not processed. Context {}" \
+      throttle 5
+
+    @ A registration was rejected because the opcode is already registered to a different port
+    event OpCodeRegistrationConflict(
+                              $opcode: FwOpcodeType @< The opcode whose registration was rejected
+                              $port: I32 @< The rejected registration port
+                              registeredPort: I32 @< The port the opcode is already registered to
+                            ) \
+      severity warning high \
+      id 12 \
+      format "Opcode 0x{x} registration on port {} rejected: already registered to port {}"
+
+    @ A registration was rejected because the dispatch table is full
+    event DispatchTableFull(
+                              $opcode: FwOpcodeType @< The opcode whose registration was rejected
+                              $port: I32 @< The rejected registration port
+                            ) \
+      severity warning high \
+      id 13 \
+      format "Opcode 0x{x} registration on port {} rejected: dispatch table full"
+
+    @ This log event reports the command status port queue has overflowed.
+    event CommandStatusDroppedQueueOverflow(
+                              $opcode: FwOpcodeType @< The opcode of the command whose status was dropped
+                              cmdSeq: U32 @< The sequence number of the command whose status was dropped
+                            ) \
+      severity warning high \
+      id 14 \
+      format "Status of opcode 0x{x} sequence {} was dropped due to buffer overflow and not processed" \
       throttle 5
 
     # ----------------------------------------------------------------------

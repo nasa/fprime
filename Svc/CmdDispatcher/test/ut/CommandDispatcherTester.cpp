@@ -1003,7 +1003,129 @@ void CommandDispatcherTester::runDispatchTableLimit() {
 
 void CommandDispatcherTester::runDispatchTableOverflow() {
     const FwOpcodeType lastOpCode = this->fillDispatchTable();
-    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_compCmdReg(0, lastOpCode + 1), "Assert: ");
+    const FwOpcodeType rejectedOpCode = lastOpCode + 1;
+
+    // one registration more than the table holds is rejected with a warning
+    this->clearEvents();
+    this->invoke_to_compCmdReg(0, rejectedOpCode);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_DispatchTableFull_SIZE(1);
+    ASSERT_EVENTS_DispatchTableFull(0, getExpectedEventOpcode(rejectedOpCode), 0);
+    ASSERT_EQ(this->m_impl.m_entryTable.getSize(), CMD_DISPATCHER_DISPATCH_TABLE_SIZE);
+    FwIndexType port;
+    ASSERT_EQ(Fw::Success::FAILURE, this->m_impl.m_entryTable.find(rejectedOpCode, port));
+
+    // the rejected opcode does not dispatch
+    Fw::ComBuffer buff;
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)),
+              Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(buff.serializeFrom(rejectedOpCode), Fw::FW_SERIALIZE_OK);
+    this->clearEvents();
+    this->m_cmdSendRcvd = false;
+    this->invoke_to_seqCmdBuff(0, buff, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_FALSE(this->m_cmdSendRcvd);
+    ASSERT_EVENTS_InvalidCommand_SIZE(1);
+    ASSERT_EVENTS_InvalidCommand(0, getExpectedEventOpcode(rejectedOpCode));
+
+    // an opcode registered before the rejection still dispatches
+    buff.resetSer();
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)),
+              Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(buff.serializeFrom(lastOpCode), Fw::FW_SERIALIZE_OK);
+    this->invoke_to_seqCmdBuff(0, buff, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_cmdSendRcvd);
+    ASSERT_EQ(this->m_cmdSendOpCode, lastOpCode);
+}
+
+void CommandDispatcherTester::runRegistrationConflict() {
+    this->registerBuiltinCommands();
+    const FwOpcodeType testOpCode = 0x50;
+    this->invoke_to_compCmdReg(0, testOpCode);
+    const FwSizeType registered = this->m_impl.m_entryTable.getSize();
+
+    // registering the opcode on a different port is rejected with a warning
+    this->clearEvents();
+    this->invoke_to_compCmdReg(2, testOpCode);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_OpCodeRegistrationConflict_SIZE(1);
+    ASSERT_EVENTS_OpCodeRegistrationConflict(0, getExpectedEventOpcode(testOpCode), 2, 0);
+
+    // the existing registration is kept
+    ASSERT_EQ(this->m_impl.m_entryTable.getSize(), registered);
+    FwIndexType port;
+    ASSERT_EQ(Fw::Success::SUCCESS, this->m_impl.m_entryTable.find(testOpCode, port));
+    ASSERT_EQ(port, 0);
+
+    // the opcode still dispatches to the port it was first registered on
+    Fw::ComBuffer buff;
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)),
+              Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(buff.serializeFrom(testOpCode), Fw::FW_SERIALIZE_OK);
+    this->clearEvents();
+    this->m_cmdSendRcvd = false;
+    this->invoke_to_seqCmdBuff(0, buff, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_cmdSendRcvd);
+    ASSERT_EQ(this->m_cmdSendOpCode, testOpCode);
+    ASSERT_EQ(this->m_cmdSendPortNum, 0);
+
+    // and its completion is reported to the command source
+    this->m_seqStatusRcvd = false;
+    this->invoke_to_compCmdStat(0, testOpCode, this->m_cmdSendCmdSeq, Fw::CmdResponse::OK);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_seqStatusRcvd);
+    ASSERT_EQ(this->m_seqStatusOpCode, testOpCode);
+    ASSERT_EQ(this->m_seqStatusCmdResponse, Fw::CmdResponse::OK);
+}
+
+void CommandDispatcherTester::runCommandStatusQueueOverflow() {
+    this->registerBuiltinCommands();
+    const FwOpcodeType testOpCode = 0x50;
+    this->invoke_to_compCmdReg(0, testOpCode);
+
+    // dispatch a command so one entry is pending
+    Fw::ComBuffer buff;
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)),
+              Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(buff.serializeFrom(testOpCode), Fw::FW_SERIALIZE_OK);
+    this->m_cmdSendRcvd = false;
+    this->invoke_to_seqCmdBuff(0, buff, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_cmdSendRcvd);
+    const U32 pendingSeq = this->m_cmdSendCmdSeq;
+    ASSERT_EQ(this->m_impl.m_sequenceTracker.getSize(), 1);
+
+    // fill the message queue with statuses for a sequence number that is not pending
+    const U32 untrackedSeq = pendingSeq + 1;
+    this->clearEvents();
+    while (this->m_impl.m_queue.getMessagesAvailable() < this->m_impl.m_queue.getDepth()) {
+        this->invoke_to_compCmdStat(0, testOpCode, untrackedSeq, Fw::CmdResponse::OK);
+    }
+    ASSERT_EVENTS_SIZE(0);
+
+    // statuses arriving on the full queue are dropped with a throttled warning
+    const U32 throttle = CommandDispatcherImpl::EVENTID_COMMANDSTATUSDROPPEDQUEUEOVERFLOW_THROTTLE;
+    for (U32 drop = 0; drop <= throttle; drop++) {
+        this->invoke_to_compCmdStat(0, testOpCode, pendingSeq, Fw::CmdResponse::OK);
+    }
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_CommandStatusDroppedQueueOverflow_SIZE(throttle);
+    ASSERT_EVENTS_CommandStatusDroppedQueueOverflow(0, getExpectedEventOpcode(testOpCode), pendingSeq);
+
+    // the dropped status was not processed: the command is still pending and its source was not told
+    this->m_seqStatusRcvd = false;
+    this->dispatchCurrentMessages(this->m_impl);
+    ASSERT_FALSE(this->m_seqStatusRcvd);
+    ASSERT_EQ(this->m_impl.m_sequenceTracker.getSize(), 1);
+
+    // a status delivered once the queue has room completes the command
+    this->invoke_to_compCmdStat(0, testOpCode, pendingSeq, Fw::CmdResponse::OK);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_seqStatusRcvd);
+    ASSERT_EQ(this->m_seqStatusOpCode, testOpCode);
+    ASSERT_EQ(this->m_impl.m_sequenceTracker.getSize(), 0);
 }
 
 void CommandDispatcherTester::runPing() {
