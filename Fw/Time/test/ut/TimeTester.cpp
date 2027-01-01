@@ -146,15 +146,6 @@ void Fw::TimeTester::test_FloatOperations() {
     EXPECT_EQ(time.getSeconds(), 3001);
     EXPECT_EQ(time.getUSeconds(), 6000);
 
-    // Fraction rounds up to a whole second while the time holds the largest microsecond count
-    Fw::Time carryTime(TimeBase::TB_NONE, 0, 1, 999999);
-    carryTime.add(0.9999999);
-    EXPECT_EQ(carryTime.getSeconds(), 2);
-    EXPECT_EQ(carryTime.getUSeconds(), 999999);
-    carryTime += 0.9999999;
-    EXPECT_EQ(carryTime.getSeconds(), 3);
-    EXPECT_EQ(carryTime.getUSeconds(), 999999);
-
     // Add assign float value
     time += 1000.005000;
     EXPECT_EQ(time.getSeconds(), 4001);
@@ -239,6 +230,23 @@ void TimeTester::test_InstantiateFromFloatCarry() {
     Fw::Time time(static_cast<F64>(1.9999999));
     ASSERT_EQ(time.getSeconds(), 2);
     ASSERT_EQ(time.getUSeconds(), 0);
+}
+
+void TimeTester::test_AddFloatCarry() {
+    // The fraction rounds up to a whole second while the time holds the largest microsecond count
+    Fw::Time time(TimeBase::TB_NONE, 0, 1, 999999);
+    time.add(0.9999999);
+    ASSERT_EQ(time.getSeconds(), 2);
+    ASSERT_EQ(time.getUSeconds(), 999999);
+    time += 0.9999999;
+    ASSERT_EQ(time.getSeconds(), 3);
+    ASSERT_EQ(time.getUSeconds(), 999999);
+
+    // Just below the rounding boundary the fraction stays at 999999 microseconds
+    Fw::Time below(TimeBase::TB_NONE, 0, 1, 999999);
+    below.add(0.9999994);
+    ASSERT_EQ(below.getSeconds(), 2);
+    ASSERT_EQ(below.getUSeconds(), 999998);
 }
 
 void TimeTester::test_DeserializeRejectsOutOfRangeUSeconds() {
