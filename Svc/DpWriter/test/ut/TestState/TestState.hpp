@@ -52,6 +52,9 @@ class TestState : public DpWriterTester {
     // Non-rule tests
     // ----------------------------------------------------------------------
 
+    //! Test that a data size that overflows the packet size is rejected
+    void testDataSizeOverflow();
+
     //! Test the FileNameFormatError event and its throttle
     void testFileNameFormatError();
 

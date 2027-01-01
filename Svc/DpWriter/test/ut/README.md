@@ -310,7 +310,27 @@ hold the data size specified in the header.
 **Requirements tested:**
 `SVC-DPWRITER-001`
 
-#### 2.4.7. FileOpenError
+#### 2.4.7. DataSizeOverflow
+
+This test invokes `bufferSendIn` with a header data size so large that
+adding the packet overhead to it can overflow `FwSizeType`.
+
+**Test:**
+1. Clear history.
+1. Construct a valid buffer _B_ with a valid packet header whose data size
+   is the maximum value of `FwSizeStoreType`.
+1. Send _B_ to `bufferSendIn`.
+1. Assert that the event history contains one element.
+1. Assert that the event history for `BufferTooSmallForData` contains one element.
+1. Check the event arguments.
+1. Verify no data product file.
+1. Assert no processing request and no DP written notification.
+1. Assert buffer sent for deallocation.
+
+**Requirements tested:**
+`SVC-DPWRITER-001`
+
+#### 2.4.8. FileOpenError
 
 This rule invokes `bufferSendIn` with a file open error.
 
@@ -338,7 +358,7 @@ This rule invokes `bufferSendIn` with a file open error.
 **Requirements tested:**
 `SVC-DPWRITER-004`
 
-#### 2.4.8. FileWriteError
+#### 2.4.9. FileWriteError
 
 This rule invokes `bufferSendIn` with a file write error.
 

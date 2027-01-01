@@ -498,6 +498,33 @@ void TestState ::testFileNameFormatError() {
     }
 }
 
+void TestState ::testDataSizeOverflow() {
+    this->clearHistory();
+    auto& fileData = DpWriterTestFile::data;
+    fileData.pointer = 0;
+    // Construct a valid buffer whose header holds the largest storable data size
+    Fw::Buffer buffer = this->abstractState.getDpBuffer();
+    Fw::DpContainer container;
+    container.setBuffer(buffer);
+    ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+    container.setDataSize(static_cast<FwSizeType>(std::numeric_limits<FwSizeStoreType>::max()));
+    container.updateHeaderHash();
+    container.serializeHeader();
+    // Send the buffer
+    this->invoke_to_bufferSendIn(0, buffer);
+    this->doDispatch();
+    // Check events
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), static_cast<U32>(container.getPacketSize()));
+    // Verify no file output
+    ASSERT_EQ(fileData.pointer, 0);
+    // Verify port output
+    ASSERT_from_procBufferSendOut_SIZE(0);
+    ASSERT_from_dpWrittenOut_SIZE(0);
+    ASSERT_from_deallocBufferSendOut_SIZE(1);
+    ASSERT_from_deallocBufferSendOut(0, buffer);
+}
+
 void TestState::testRoutingPorts() {
     auto& fileData = DpWriterTestFile::data;
     for (FwIndexType portNum = 0; portNum < DpWriterNumPorts; ++portNum) {
@@ -533,6 +560,11 @@ void Tester::BufferTooSmallForData() {
 
 void Tester::BufferTooSmallForPacket() {
     this->ruleBufferTooSmallForPacket.apply(this->testState);
+    this->testState.printEvents();
+}
+
+void Tester::DataSizeOverflow() {
+    this->testState.testDataSizeOverflow();
     this->testState.printEvents();
 }
 

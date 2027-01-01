@@ -25,6 +25,13 @@ TEST(BufferSendIn, BufferTooSmallForPacket) {
     tester.BufferTooSmallForPacket();
 }
 
+TEST(BufferSendIn, DataSizeOverflow) {
+    COMMENT("Invoke bufferSendIn with a header data size that overflows the packet size computation.");
+    REQUIREMENT("SVC-DPWRITER-001");
+    BufferSendIn::Tester tester;
+    tester.DataSizeOverflow();
+}
+
 TEST(BufferSendIn, FileNameFormatError) {
     COMMENT("Invoke bufferSendIn with a file name format error and verify the event throttle.");
     REQUIREMENT("SVC-DPWRITER-001");
