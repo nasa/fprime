@@ -526,12 +526,16 @@ void CfdpManager ::ResetCounters_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, U8 
     if (channelId == 0xFF) {
         for (U8 i = 0; i < Cfdp::NumChannels; i++) {
             this->m_channelTelemetry[i] = Cfdp::ChannelTelemetry();
+            // Queue depths are current values, not counters
+            this->m_engine->updateQueueTelemetry(i);
         }
         this->log_ACTIVITY_HI_ResetCounters(0xFF);
     }
     // Otherwise reset specific channel
     else if (channelId < Cfdp::NumChannels) {
         this->m_channelTelemetry[channelId] = Cfdp::ChannelTelemetry();
+        // Queue depths are current values, not counters
+        this->m_engine->updateQueueTelemetry(channelId);
         this->log_ACTIVITY_HI_ResetCounters(channelId);
     } else {
         // Invalid channel ID

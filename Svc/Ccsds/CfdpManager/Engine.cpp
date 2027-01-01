@@ -776,6 +776,11 @@ void Engine::setChannelFlowState(U8 channelId, Flow::T flowState) {
     m_channels[channelId]->setFlowState(flowState);
 }
 
+void Engine::updateQueueTelemetry(U8 channelId) {
+    FW_ASSERT(channelId < Cfdp::NumChannels, channelId, Cfdp::NumChannels);
+    m_channels[channelId]->updateQueueTelemetry();
+}
+
 Status::T Engine::setSuspendResumeTransaction(U8 channelId,
                                               TransactionSeq transactionSeq,
                                               EntityId entityId,

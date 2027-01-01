@@ -1489,22 +1489,36 @@ void CfdpManagerTester::testQueueDepthTelemetryTx() {
     ASSERT_GT(freeAtStart, 0);
     const U16 freeInUse = static_cast<U16>(freeAtStart - 1);
 
+    // One more file data PDU than a cycle may send, so the transfer spans two cycles
+    const FwSizeType expectedFileSize =
+        static_cast<FwSizeType>(this->component.getMaxOutgoingPdusPerCycleParam(channelId)) *
+        this->component.getOutgoingFileChunkSizeParam();
     FwSizeType fileSize;
-    createAndVerifyTestFile(srcFile, 64, fileSize);
+    createAndVerifyTestFile(srcFile, expectedFileSize, fileSize);
 
     TransactionSetup setup;
     setupTxTransaction(srcFile, "/ground/test_queue_tlm_tx.bin", channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2,
                        TEST_PRIORITY, TxnState::TXN_STATE_S2, setup);
     ASSERT_EQ(QueueId::PEND, setup.txn->m_flags.com.q_index);
 
-    // The first cycle activates the transaction (TXA), sends the whole file, and parks the
-    // transaction to wait for the peer (TXW)
-    runCycleAndExpectQueueDepths(channelId, freeInUse, 0, 1, 0);
-    ASSERT_EQ(QueueId::TXW, setup.txn->m_flags.com.q_index);
+    // The first cycle activates the transaction (TXA) and sends as much of the file as it may
+    runCycleAndExpectQueueDepths(channelId, freeInUse, 1, 0, 0);
+    ASSERT_EQ(QueueId::TXA, setup.txn->m_flags.com.q_index);
 
+    // The telemetry ResetCounters emits carries the current depths, not zeros
     this->sendCmd_ResetCounters(0, 0, channelId);
     this->component.doDispatch();
+    ASSERT_GE(this->tlmHistory_ChannelTelemetry->size(), 1u);
+    const Cfdp::ChannelTelemetry resetTlm =
+        this->tlmHistory_ChannelTelemetry->at(this->tlmHistory_ChannelTelemetry->size() - 1).arg[channelId];
+    EXPECT_EQ(freeInUse, resetTlm.get_queueFree());
+    EXPECT_EQ(1, resetTlm.get_queueTxActive());
+    EXPECT_EQ(0, resetTlm.get_queueTxWaiting());
+
+    // The second cycle sends the rest of the file and parks the transaction to wait for the
+    // peer (TXW)
     runCycleAndExpectQueueDepths(channelId, freeInUse, 0, 1, 0);
+    ASSERT_EQ(QueueId::TXW, setup.txn->m_flags.com.q_index);
 
     // Retire the transaction: the depths return to the starting values without wrapping
     this->sendCmd_AbandonTransaction(0, 0, channelId, setup.expectedSeqNum, component.getLocalEidParam());

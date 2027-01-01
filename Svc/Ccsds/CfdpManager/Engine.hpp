@@ -218,6 +218,13 @@ class Engine {
     void setChannelFlowState(U8 channelId, Flow::T flowState);
 
     /**
+     * @brief Write the current queue depths of a channel to its telemetry
+     *
+     * @param channelId Channel index
+     */
+    void updateQueueTelemetry(U8 channelId);
+
+    /**
      * @brief Set transaction suspend state
      *
      * @param channelId Channel ID
