@@ -21,8 +21,18 @@ namespace Cpu {
 // cpu3 59199 209 20462 2127387 3981 2363 1024 108 0 0
 // ...
 
-// Needed format, and compliant with kernel < 2.5
-enum ProcCpuMeasures { CPU_NUMBER = 0, USER = 1, NICE = 2, SYSTEM = 3, IDLE = 4, MAX_CPU_TICK_TYPES = 8 };
+// Fields read from each line. IRQ and SOFTIRQ require kernel 2.6.0 or later.
+enum ProcCpuMeasures {
+    CPU_NUMBER = 0,
+    USER = 1,
+    NICE = 2,
+    SYSTEM = 3,
+    IDLE = 4,
+    IOWAIT = 5,
+    IRQ = 6,
+    SOFTIRQ = 7,
+    MAX_CPU_TICK_TYPES = 8
+};
 
 using ProcCpuData = FwSizeType[ProcCpuMeasures::MAX_CPU_TICK_TYPES];
 constexpr FwSizeType LINE_SIZE = 255;  // log10(max(U64)) * 11 fields (kernel 2.6.33) = 220. Round to 256 - 1 (\0)
@@ -90,8 +100,9 @@ CpuInterface::Status LinuxCpu::_getTicks(Os::CpuInterface::Ticks& ticks, FwSizeT
     }
     ProcCpuData cpu_data = {0, 0, 0, 0, 0, 0, 0, 0};
     status = getCpuData(cpu_index, cpu_data);
-    ticks.used = cpu_data[ProcCpuMeasures::USER] + cpu_data[ProcCpuMeasures::NICE] + cpu_data[ProcCpuMeasures::SYSTEM];
-    ticks.total = ticks.used + cpu_data[ProcCpuMeasures::IDLE];
+    ticks.used = cpu_data[ProcCpuMeasures::USER] + cpu_data[ProcCpuMeasures::NICE] + cpu_data[ProcCpuMeasures::SYSTEM] +
+                 cpu_data[ProcCpuMeasures::IRQ] + cpu_data[ProcCpuMeasures::SOFTIRQ];
+    ticks.total = ticks.used + cpu_data[ProcCpuMeasures::IDLE] + cpu_data[ProcCpuMeasures::IOWAIT];
 
     return status;
 }
