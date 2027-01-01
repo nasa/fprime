@@ -159,6 +159,21 @@ class BufferTester {
         ASSERT_FALSE(buffer.isValid());
         auto serializer = buffer.getSerializer();
         ASSERT_DEATH_IF_SUPPORTED((void)serializer.serializeFrom(static_cast<U32>(1)), "");
+        auto deserializer = buffer.getDeserializer();
+        ASSERT_DEATH_IF_SUPPORTED((void)deserializer.serializeFrom(static_cast<U32>(1)), "");
+    }
+
+    // A zero-size buffer with a non-null data pointer is invalid but not null: a write returns a status
+    void test_empty_buffer_serializer() {
+        U8 data[4] = {};
+        Fw::Buffer buffer(data, 0);
+        ASSERT_FALSE(buffer.isValid());
+        auto serializer = buffer.getSerializer();
+        ASSERT_EQ(serializer.serializeFrom(static_cast<U32>(1)), Fw::FW_SERIALIZE_NO_ROOM_LEFT);
+        auto deserializer = buffer.getDeserializer();
+        ASSERT_EQ(deserializer.serializeFrom(static_cast<U32>(1)), Fw::FW_SERIALIZE_NO_ROOM_LEFT);
+        U32 out = 0;
+        ASSERT_EQ(deserializer.deserializeTo(out), Fw::FW_DESERIALIZE_BUFFER_EMPTY);
     }
 
     void test_serialization() {
@@ -201,6 +216,11 @@ TEST(Nominal, Representations) {
 TEST(OffNominal, InvalidBufferSerializer) {
     Fw::BufferTester tester;
     tester.test_invalid_buffer_serializer();
+}
+
+TEST(OffNominal, EmptyBufferSerializer) {
+    Fw::BufferTester tester;
+    tester.test_empty_buffer_serializer();
 }
 
 TEST(Nominal, Serialization) {
