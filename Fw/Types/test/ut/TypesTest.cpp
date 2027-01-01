@@ -1450,6 +1450,117 @@ TEST(TypesTest, StringTest) {
     ASSERT_EQ(es2, "ExternalString");
 }
 
+// Fill expected with a string length token in the given byte order followed by the characters
+static void fillExpectedString(U8* expected, const CHAR* chars, FwSizeType length, Fw::Endianness mode) {
+    const FwSizeType tokenSize = sizeof(FwSizeStoreType);
+    memset(expected, 0, static_cast<size_t>(tokenSize));
+    expected[(mode == Fw::Endianness::LITTLE) ? 0 : (tokenSize - 1)] = static_cast<U8>(length);
+    memcpy(&expected[tokenSize], chars, static_cast<size_t>(length));
+}
+
+TEST(TypesTest, StringSerializeEndiannessTest) {
+    const Fw::String str("abc");
+    const FwSizeType fullLength = str.length();
+    const FwSizeType truncLength = fullLength - 1;
+    const FwSizeType tokenSize = sizeof(FwSizeStoreType);
+    U8 expected[sizeof(FwSizeStoreType) + 3];
+    U8 actual[sizeof(FwSizeStoreType) + 3];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        // Full string
+        fillExpectedString(expected, str.toChar(), fullLength, mode);
+        Fw::ExternalSerializeBuffer fullBuff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, fullBuff.serializeFrom(str, mode));
+        ASSERT_EQ(tokenSize + fullLength, fullBuff.getSize());
+        ASSERT_EQ(0, memcmp(expected, actual, static_cast<size_t>(tokenSize + fullLength)));
+
+        Fw::String fullOut;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, fullBuff.deserializeTo(fullOut, mode));
+        ASSERT_EQ(str, fullOut);
+
+        // String truncated to maxLength
+        fillExpectedString(expected, str.toChar(), truncLength, mode);
+        Fw::ExternalSerializeBuffer truncBuff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, str.serializeTo(truncBuff, truncLength, mode));
+        ASSERT_EQ(tokenSize + truncLength, truncBuff.getSize());
+        ASSERT_EQ(0, memcmp(expected, actual, static_cast<size_t>(tokenSize + truncLength)));
+
+        Fw::String truncOut;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, truncBuff.deserializeTo(truncOut, mode));
+        ASSERT_EQ(truncOut, "ab");
+    }
+}
+
+TEST(TypesTest, StringDeserializeEndiannessTest) {
+    const CHAR chars[] = "abc";
+    const FwSizeType length = sizeof(chars) - 1;
+    const FwSizeType size = sizeof(FwSizeStoreType) + length;
+    U8 data[sizeof(FwSizeStoreType) + sizeof(chars) - 1];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        fillExpectedString(data, chars, length, mode);
+        Fw::ExternalSerializeBuffer buff(data, sizeof(data));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.setBuffLen(size));
+        Fw::String out;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(out, mode));
+        ASSERT_EQ(out, chars);
+        ASSERT_EQ(0U, buff.getDeserializeSizeLeft());
+    }
+}
+
+// A string read with the wrong byte order is rejected and the destination is left unmodified.
+// A one-byte length token has no byte order, so both modes then read the same string.
+TEST(TypesTest, StringDeserializeMismatchedEndiannessTest) {
+    const bool hasByteOrder = sizeof(FwSizeStoreType) > 1;
+    const Fw::SerializeStatus expectedStatus = hasByteOrder ? Fw::FW_DESERIALIZE_SIZE_MISMATCH : Fw::FW_SERIALIZE_OK;
+    const CHAR chars[] = "abc";
+    const FwSizeType length = sizeof(chars) - 1;
+    const FwSizeType size = sizeof(FwSizeStoreType) + length;
+    U8 data[sizeof(FwSizeStoreType) + sizeof(chars) - 1];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        const Fw::Endianness otherMode =
+            (mode == Fw::Endianness::LITTLE) ? Fw::Endianness::BIG : Fw::Endianness::LITTLE;
+        fillExpectedString(data, chars, length, mode);
+        Fw::ExternalSerializeBuffer buff(data, sizeof(data));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.setBuffLen(size));
+        Fw::String out("previous");
+        ASSERT_EQ(expectedStatus, buff.deserializeTo(out, otherMode));
+        ASSERT_EQ(out, hasByteOrder ? "previous" : chars);
+    }
+}
+
+// A string between two scalars, serialized in the order a struct serializes its members
+TEST(TypesTest, StringMemberEndiannessTest) {
+    const U32 first = 0x01020304;
+    const Fw::String str("abc");
+    const U32 last = 0x0A0B0C0D;
+    const FwSizeType stringSize = sizeof(FwSizeStoreType) + str.length();
+    U8 expectedString[sizeof(FwSizeStoreType) + 3];
+    U8 actual[sizeof(U32) + sizeof(FwSizeStoreType) + 3 + sizeof(U32)];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        Fw::ExternalSerializeBuffer buff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(first, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(str, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(last, mode));
+        ASSERT_EQ(sizeof(actual), buff.getSize());
+
+        fillExpectedString(expectedString, str.toChar(), str.length(), mode);
+        ASSERT_EQ(0, memcmp(expectedString, &actual[sizeof(U32)], static_cast<size_t>(stringSize)));
+
+        U32 firstOut = 0;
+        Fw::String strOut;
+        U32 lastOut = 0;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(firstOut, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(strOut, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(lastOut, mode));
+        ASSERT_EQ(first, firstOut);
+        ASSERT_EQ(str, strOut);
+        ASSERT_EQ(last, lastOut);
+    }
+}
+
 TEST(TypesTest, ObjectNameTest) {
     Fw::ObjectName str;
     str = "foo";
