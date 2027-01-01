@@ -98,6 +98,7 @@ Framer implementations may choose to implement a different behavior. For example
 |-----------------|----------------------------------------|----------------------------------------------------------|
 | 0               | Send one `Fw::Success::SUCCESS` status | Data must continue to flow to produce a frame            |
 | 1               | Pass through received status from ComQueue | Frame produced and communication adapter produces status |
+| N > 1           | Consume the `Fw::Success::SUCCESS` of the first N-1 frames, pass through the status of the last | One status per message from `Svc::ComQueue`      |
 
 > [!IMPORTANT]
 > All framer implementations must pass through the initiation message from the communication adapter to start data flow.

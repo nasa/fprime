@@ -106,8 +106,7 @@ void AsmFramer ::dataReturnIn_handler(FwIndexType portNum,
     this->m_bufferState = BufferOwnershipState::OWNED;
 
     // Now that the com adapter has released our buffer, return the upstream frame
-    // Copy both halves to locals: the port call may re-enter dataIn (AosFramer continues
-    // packing when its frame returns) and overwrite the members
+    // Copy both halves to locals: the port call may re-enter dataIn and overwrite the members
     Fw::Buffer upstream = this->m_upstreamBuffer;
     const ComCfg::FrameContext upstreamContext = this->m_upstreamContext;
     this->m_upstreamBuffer = Fw::Buffer();

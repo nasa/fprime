@@ -50,6 +50,12 @@ class AosFramerTester final : public AosFramerGTestBase {
     void testBufferOwnershipState();
     void testLongPacket();
     void testShortPackets();
+    void testIdlePvnsRejected();
+    void testTailPackSingleStatus();
+    void testIdleSpillSingleStatus();
+    void testMultiFrameSingleStatus();
+    void testAsynchronousDriver();
+    void testOutstandingPacketAsserts();
 
   private:
     // ----------------------------------------------------------------------
@@ -61,6 +67,9 @@ class AosFramerTester final : public AosFramerGTestBase {
 
     //! Initialize components
     void initComponents();
+
+    //! Record the frame; when m_synchronousDriver is set, return it and report SUCCESS as a driver would
+    void from_dataOut_handler(FwIndexType portNum, Fw::Buffer& data, const ComCfg::FrameContext& context) override;
 
     U8 getFrameTfVn(U8* frameData);      //!< Get the transfer frame version number from the frame - no boundary check
     U16 getFrameScId(U8* frameData);     //!< Get the Spacecraft ID from the frame - no boundary check
@@ -75,6 +84,9 @@ class AosFramerTester final : public AosFramerGTestBase {
 
     //! The component under test
     AosFramer component;
+
+    //! Whether from_dataOut_handler acts as a driver returning the frame synchronously
+    bool m_synchronousDriver = false;
 };
 
 }  // namespace Ccsds

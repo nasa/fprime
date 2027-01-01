@@ -42,6 +42,36 @@ TEST(AosFramer, testShortPackets) {
     tester.testShortPackets();
 }
 
+TEST(AosFramer, testIdlePvnsRejected) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testIdlePvnsRejected();
+}
+
+TEST(AosFramer, testTailPackSingleStatus) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testTailPackSingleStatus();
+}
+
+TEST(AosFramer, testIdleSpillSingleStatus) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testIdleSpillSingleStatus();
+}
+
+TEST(AosFramer, testMultiFrameSingleStatus) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testMultiFrameSingleStatus();
+}
+
+TEST(AosFramer, testAsynchronousDriver) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testAsynchronousDriver();
+}
+
+TEST(AosFramer, testOutstandingPacketAsserts) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testOutstandingPacketAsserts();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
