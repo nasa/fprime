@@ -104,7 +104,7 @@ class PrmDbRulesFile {
         return Status::OP_OK;
     }
 
-    Status flush() { return Status::OP_OK; }
+    Status flush() { return this->count(); }
 
     Status read(U8* buffer, FwSizeType& size, WaitType wait) {
         const Status fault = this->count();

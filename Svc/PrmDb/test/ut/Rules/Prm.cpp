@@ -264,8 +264,8 @@ bool PrmDbTester::Prm__Save__precondition() const {
 void PrmDbTester::Prm__Save__action() {
     this->clearHistory();
     // Saving opens a temporary file, writes a placeholder and four items per parameter,
-    // then finds its position, seeks, writes, seeks again and renames the file
-    rulesArmRandomFault(static_cast<U32>(4 * this->m_rulesActive.size() + 7));
+    // then finds its position, seeks, writes, seeks again, flushes and renames the file
+    rulesArmRandomFault(static_cast<U32>(4 * this->m_rulesActive.size() + 8));
     this->sendCmd_PRM_SAVE_FILE(0, RULES_CMD_SEQ);
     this->rulesDispatch();
 

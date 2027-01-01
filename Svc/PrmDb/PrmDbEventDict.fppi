@@ -43,7 +43,7 @@ event PrmIdAdded(
 event PrmFileWriteError(
                             stage: PrmWriteError @< The write stage
                             $record: I32 @< The record that had the failure
-                            error: I32 @< The error code
+                            error: I32 @< The error code: an Os::FileSystem status in stage RENAME, otherwise an Os::File status
                         ) \
     severity warning high \
     id 4 \

@@ -683,12 +683,12 @@ void PrmDbTester::runSaveReplacesFile() {
 
     // A save that fails at any of its file operations leaves the parameter file as it was.
     // With one parameter these are: open, placeholder, four writes of the record, position,
-    // seek, checksum, seek, rename
+    // seek, checksum, seek, flush, rename
     pBuff.resetSer();
     ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(UNSAVED_VAL));
     this->invoke_to_setPrm(0, ids[0], pBuff);
     ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
-    const U32 numOperations = 11;
+    const U32 numOperations = 12;
     for (U32 operation = 1; operation <= numOperations; operation++) {
         this->clearHistory();
         PrmDbRulesFile::arm(operation);
@@ -700,12 +700,15 @@ void PrmDbTester::runSaveReplacesFile() {
         ASSERT_CMD_RESPONSE_SIZE(1);
         ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::EXECUTION_ERROR);
         ASSERT_EQ(saved, PrmDbRulesFile::s_files[fileName]) << "operation " << operation;
+        if (operation == numOperations - 1) {
+            ASSERT_EVENTS_PrmFileWriteError(0, PrmWriteError::FLUSH, 0, Os::File::OTHER_ERROR);
+        }
     }
     // The last operation is the rename
     ASSERT_EVENTS_PrmFileWriteError(0, PrmWriteError::RENAME, 0, Os::FileSystem::OTHER_ERROR);
-    PrmDbRulesFile::arm(0);
 
     // The next start loads the parameter saved last
+    PrmDbRulesFile::arm(0);
     this->clearHistory();
     this->m_impl.readParamFile();
     ASSERT_EVENTS_SIZE(1);
@@ -716,6 +719,22 @@ void PrmDbTester::runSaveReplacesFile() {
     ASSERT_EQ(Fw::ParamValid::VALID, this->invoke_to_getPrm(0, ids[0], pBuff).e);
     ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.deserializeTo(value));
     ASSERT_EQ(SAVED_VAL, value);
+
+    // A platform that does not support flush does not fail the save
+    pBuff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(UNSAVED_VAL));
+    this->invoke_to_setPrm(0, ids[0], pBuff);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    this->clearHistory();
+    PrmDbRulesFile::arm(numOperations - 1, Os::File::NOT_SUPPORTED);
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(PrmDbRulesFile::s_failed);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmFileSaveComplete_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::OK);
+    ASSERT_NE(saved, PrmDbRulesFile::s_files[fileName]);
+    PrmDbRulesFile::arm(0);
 
     PrmDbRulesFile::s_files.clear();
 }

@@ -277,6 +277,15 @@ void PrmDbImpl::PRM_SAVE_FILE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
         return;
     }
 
+    // Flush the temporary file to storage, so that the rename cannot replace the parameter file
+    // with a file whose contents are not stored yet. Platforms without flush are accepted.
+    stat = paramFile.flush();
+    if ((stat != Os::File::OP_OK) && (stat != Os::File::NOT_SUPPORTED)) {
+        this->log_WARNING_HI_PrmFileWriteError(PrmWriteError::FLUSH, 0, stat);
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
+        return;
+    }
+
     // Replace the parameter file with the complete temporary file
     paramFile.close();
     const Os::FileSystem::Status renameStat = Os::FileSystem::rename(tempFileName.toChar(), this->m_fileName.toChar());
