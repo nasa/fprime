@@ -89,6 +89,55 @@ _4 = cmake.get_build(
     make_targets=[],
 )
 
+_5 = cmake.get_build(
+    "CONFIG_BAD_MODEL_BUILD",
+    settings.DATA_DIR / "TestConfigDeployment",
+    {
+        "FPRIME_FRAMEWORK_PATH": settings.FRAMEWORK_PATH,
+        "FPRIME_PROJECT_ROOT": settings.DATA_DIR,
+        "FPRIME_LIBRARY_LOCATIONS": ";".join(
+            [
+                str(settings.DATA_DIR / "test-config-library"),
+            ]
+        ),
+        "_TEST_CONFIG_BAD_MODEL": "ON",
+    },
+    make_targets=["project_config_bad_model"],
+)
+
+_6 = cmake.get_build(
+    "CONFIG_BAD_SYNTAX_BUILD",
+    settings.DATA_DIR / "TestConfigDeployment",
+    {
+        "FPRIME_FRAMEWORK_PATH": settings.FRAMEWORK_PATH,
+        "FPRIME_PROJECT_ROOT": settings.DATA_DIR,
+        "FPRIME_LIBRARY_LOCATIONS": ";".join(
+            [
+                str(settings.DATA_DIR / "test-config-library"),
+            ]
+        ),
+        "_TEST_CONFIG_BAD_SYNTAX": "ON",
+    },
+    make_targets=[],
+)
+
+
+def assert_fpp_error_at_source(output, source, error):
+    """Assert a failed run reported the FPP error at the source file and not at a build cache copy"""
+    return_code, stdout, stderr = output
+    lines = stdout + stderr
+    assert return_code != 0, "FPP error did not fail the run"
+    assert any(
+        error in line for line in lines
+    ), f"FPP error not reported:\n{''.join(lines)}"
+    reported = [line for line in lines if source.name in line]
+    assert any(
+        line.strip().startswith(f"{source}:") for line in reported
+    ), f"FPP error not reported at {source}:\n{''.join(lines)}"
+    assert not any(
+        str(cmake.BUILD_ROOT) in line for line in reported
+    ), f"FPP error reported in the build cache:\n{''.join(reported)}"
+
 
 def test_fprime_model_override(CONFIG_BUILD):
     """Test that the config override works"""
@@ -208,3 +257,26 @@ def test_config_include_path_conflict(CONFIG_INCLUDE_CONFLICT_BUILD):
     """Test that config files with conflicting source and build cache include paths fail"""
     with pytest.raises(AssertionError):
         cmake.assert_process_success(CONFIG_INCLUDE_CONFLICT_BUILD, targets=[])
+
+
+def test_config_fpp_model_error_at_source(CONFIG_BAD_MODEL_BUILD):
+    """Test that an FPP model error in a configuration file is reported at the original file"""
+    source = (
+        CONFIG_BAD_MODEL_BUILD["source"] / "override" / "project" / "BadModelConfig.fpp"
+    )
+    assert_fpp_error_at_source(
+        CONFIG_BAD_MODEL_BUILD["targets"]["project_config_bad_model"],
+        source,
+        "symbol TestUndefinedModule is not defined",
+    )
+
+
+def test_config_fpp_syntax_error_at_source(CONFIG_BAD_SYNTAX_BUILD):
+    """Test that an FPP syntax error in a configuration file is reported at the original file"""
+    source = (
+        CONFIG_BAD_SYNTAX_BUILD["source"]
+        / "override"
+        / "project"
+        / "BadSyntaxConfig.fpp"
+    )
+    assert_fpp_error_at_source(CONFIG_BAD_SYNTAX_BUILD["cmake"], source, "error:")

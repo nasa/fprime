@@ -92,6 +92,8 @@ earlier module put it. In detail:
    contents changed, so re-running `fprime-util generate` does not trigger rebuilds. Every configuration source
    is a configure dependency: editing it re-runs CMake. Removing an override restores the previously supplied
    file.
+6. **FPP errors point at the source.** Although a configuration `.fpp` file is built from its copy, errors
+   printed by the FPP tools name the file the copy was made from: the original, or the file overriding it.
 
 Because configuration is included from the build cache, a configuration directory **must not sit directly
 under a source include root** (the project root, the framework root, or a library root). If it did, the
