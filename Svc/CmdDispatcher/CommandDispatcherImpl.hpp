@@ -158,6 +158,20 @@ class CommandDispatcherImpl final : public CommandDispatcherComponentBase {
     //!  \param context call value defined by user
     void seqCmdBuff_overflowHook(FwIndexType portNum, Fw::ComBuffer& data, U32 context) override;
 
+    //!  \brief Called when the command status queue overflows
+    //!
+    //!  Generate event to the user that the command status was dropped. The
+    //!  command stays in the pending command table.
+    //!
+    //!  \param portNum the number of the incoming port.
+    //!  \param opCode the opcode of the completed command.
+    //!  \param cmdSeq the sequence number assigned to the command when it was dispatched
+    //!  \param response the completion status of the command
+    void compCmdStat_overflowHook(FwIndexType portNum,
+                                  FwOpcodeType opCode,
+                                  U32 cmdSeq,
+                                  const Fw::CmdResponse& response) override;
+
     //! \brief Increment m_seq, latching m_seqWrapped when the U32 counter wraps
     void advanceSequenceNumber();
 

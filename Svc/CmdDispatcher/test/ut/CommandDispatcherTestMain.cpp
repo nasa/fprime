@@ -389,8 +389,9 @@ TEST(CmdDispTestNominal, Ping) {
 
 TEST(CmdDispTestOffNominal, DispatchTableOverflow) {
     REQUIREMENT("CD-008");
+    REQUIREMENT("CD-010");
     TEST_CASE(102.2.12, "Dispatch Table Past Capacity");
-    COMMENT("Verify registering one opcode more than the dispatch table holds asserts.");
+    COMMENT("Verify registering one opcode more than the dispatch table holds is rejected with a warning event.");
 
     Svc::CommandDispatcherImpl impl("CmdDispImpl");
     impl.init(10, 0);
@@ -400,6 +401,9 @@ TEST(CmdDispTestOffNominal, DispatchTableOverflow) {
 
     // connect ports
     connectPorts(impl, tester);
+
+    // connect a second registration port
+    tester.connect_to_compCmdReg(2, impl.get_compCmdReg_InputPort(2));
 
     tester.runDispatchTableOverflow();
 }
@@ -418,6 +422,43 @@ TEST(CmdDispTestOffNominal, RunQueueOverflow) {
     connectPorts(impl, tester);
 
     tester.runRunQueueOverflow();
+}
+
+TEST(CmdDispTestOffNominal, RegistrationConflict) {
+    REQUIREMENT("CD-010");
+    TEST_CASE(102.2.14, "Opcode Registered On A Second Port");
+    COMMENT("Verify registering an opcode already registered to another port is rejected with a warning event.");
+
+    Svc::CommandDispatcherImpl impl("CmdDispImpl");
+    impl.init(10, 0);
+
+    Svc::CommandDispatcherTester tester(impl);
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    // connect a second registration port
+    tester.connect_to_compCmdReg(2, impl.get_compCmdReg_InputPort(2));
+
+    tester.runRegistrationConflict();
+}
+
+TEST(CmdDispTestOffNominal, CommandStatusQueueOverflow) {
+    REQUIREMENT("CD-011");
+    TEST_CASE(102.2.15, "Command Status Queue Overflow");
+    COMMENT("Verify a command status arriving on a full queue is dropped with a throttled warning event.");
+
+    Svc::CommandDispatcherImpl impl("CmdDispImpl");
+    impl.init(10, 0);
+
+    Svc::CommandDispatcherTester tester(impl);
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runCommandStatusQueueOverflow();
 }
 
 int main(int argc, char* argv[]) {

@@ -68,14 +68,21 @@ U32 CommandDispatcherImpl::allocateSequenceNumber() {
 void CommandDispatcherImpl::compCmdReg_handler(FwIndexType portNum, FwOpcodeType opCode) {
     FwIndexType existingPort;
     if (this->m_entryTable.find(opCode, existingPort) == Fw::Success::SUCCESS) {
-        // Opcode already present — must be the same port (re-registration)
-        FW_ASSERT(existingPort == portNum, static_cast<FwAssertArgType>(opCode));
-        this->log_DIAGNOSTIC_OpCodeReregistered(CmdDispatcherCfg::getEventOpcode(opCode), portNum);
+        if (existingPort == portNum) {
+            this->log_DIAGNOSTIC_OpCodeReregistered(CmdDispatcherCfg::getEventOpcode(opCode), portNum);
+        } else {
+            // The existing registration is kept
+            this->log_WARNING_HI_OpCodeRegistrationConflict(CmdDispatcherCfg::getEventOpcode(opCode), portNum,
+                                                            existingPort);
+        }
     } else {
         const I32 slot = static_cast<I32>(this->m_entryTable.getSize());
         const Fw::Success status = this->m_entryTable.insert(opCode, portNum);
-        FW_ASSERT(status == Fw::Success::SUCCESS, static_cast<FwAssertArgType>(opCode));
-        this->log_DIAGNOSTIC_OpCodeRegistered(CmdDispatcherCfg::getEventOpcode(opCode), portNum, slot);
+        if (status == Fw::Success::SUCCESS) {
+            this->log_DIAGNOSTIC_OpCodeRegistered(CmdDispatcherCfg::getEventOpcode(opCode), portNum, slot);
+        } else {
+            this->log_WARNING_HI_DispatchTableFull(CmdDispatcherCfg::getEventOpcode(opCode), portNum);
+        }
     }
 }
 
@@ -249,6 +256,13 @@ void CommandDispatcherImpl::seqCmdBuff_overflowHook(FwIndexType portNum, Fw::Com
     this->log_WARNING_HI_CommandDroppedQueueOverflow(CmdDispatcherCfg::getEventOpcode(opcode), context);
     // This hook runs on the caller's thread; the counter is atomic so no lock is needed
     (void)this->m_numCmdsDropped.fetch_add(1, std::memory_order_relaxed);
+}
+
+void CommandDispatcherImpl::compCmdStat_overflowHook(FwIndexType portNum,
+                                                     FwOpcodeType opCode,
+                                                     U32 cmdSeq,
+                                                     const Fw::CmdResponse& response) {
+    this->log_WARNING_HI_CommandStatusDroppedQueueOverflow(CmdDispatcherCfg::getEventOpcode(opCode), cmdSeq);
 }
 
 }  // namespace Svc
