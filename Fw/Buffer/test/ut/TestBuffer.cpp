@@ -158,9 +158,9 @@ class BufferTester {
         Fw::Buffer buffer;
         ASSERT_FALSE(buffer.isValid());
         auto serializer = buffer.getSerializer();
-        ASSERT_DEATH_IF_SUPPORTED((void)serializer.serializeFrom(static_cast<U32>(1)), "");
+        ASSERT_DEATH_IF_SUPPORTED((void)serializer.serializeFrom(static_cast<U32>(1)), "Assert: ");
         auto deserializer = buffer.getDeserializer();
-        ASSERT_DEATH_IF_SUPPORTED((void)deserializer.serializeFrom(static_cast<U32>(1)), "");
+        ASSERT_DEATH_IF_SUPPORTED((void)deserializer.serializeFrom(static_cast<U32>(1)), "Assert: ");
     }
 
     // A zero-size buffer with a non-null data pointer is invalid but not null: a write returns a status
