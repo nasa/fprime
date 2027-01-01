@@ -48,6 +48,7 @@ The FpySequencer runs files compiled by `fprime-fpyc` (in the `fprime-gds` packa
 | FPY-SEQ-026 | The sequencer shall count completed, failed and cancelled sequences in `SequencesSucceeded`, `SequencesFailed` and `SequencesCancelled`. | Unit Test (succeeded and failed counts), Inspection (cancelled count, channel write) |
 | FPY-SEQ-027 | The sequencer shall write `State`, `SeqPath`, `StatementsDispatched` and `StatementsFailed` each time it processes a `tlmWrite` call. | Inspection |
 | FPY-SEQ-028 | The sequencer shall report the last directive error in `LastDirectiveError`, `DirectiveErrorIndex` and `DirectiveErrorId`. | Inspection |
+| FPY-SEQ-029 | The sequencer shall emit `InvalidSeqRunCall` and send `EXECUTION_ERROR` on `seqDoneOut`, without disturbing the sequence in progress, when a `seqRunIn` request arrives while it is not idle. | Unit Test |
 
 ### 2.1. External References
 
@@ -75,10 +76,10 @@ Special ports: `timeCaller` (time get), `cmdRegOut` (command registration), `cmd
 | `checkTimersInternal` | `internal` | - | Run the timer check on the component thread (priority 4, assert) | FPY-SEQ-007, FPY-SEQ-008 |
 | `tlmWrite` | `sync input` | `Svc.Sched` | Trigger a write of all telemetry | FPY-SEQ-027 |
 | `tlmWriteInternal` | `internal` | - | Write telemetry on the component thread (priority 1, hook) | - |
-| `seqRunIn` | `async input` | `Svc.CmdSeqIn` | Request a sequence run from a component (priority 7, assert) | FPY-SEQ-011, FPY-SEQ-012, FPY-SEQ-014 |
+| `seqRunIn` | `async input` | `Svc.CmdSeqIn` | Request a sequence run from a component (priority 7, assert) | FPY-SEQ-011, FPY-SEQ-012, FPY-SEQ-014, FPY-SEQ-029 |
 | `seqCancelIn` | `async input` | `Svc.CmdSeqCancel` | Request cancel of the current sequence (priority 8, assert) | - |
 | `seqStartOut` | `output` | `Svc.CmdSeqIn` | Notify that a sequence started | FPY-SEQ-022 |
-| `seqDoneOut` | `output` | `Fw.CmdResponse` | Notify that a sequence finished | FPY-SEQ-023, FPY-SEQ-024, FPY-SEQ-025 |
+| `seqDoneOut` | `output` | `Fw.CmdResponse` | Notify that a sequence finished or that a `seqRunIn` request was rejected | FPY-SEQ-023, FPY-SEQ-024, FPY-SEQ-025, FPY-SEQ-029 |
 | `getTlmChan` | `output` | `Fw.TlmGet` | Read a telemetry channel for a directive | FPY-SEQ-003 |
 | `getParam` | `output` | `Fw.PrmGet` | Read a parameter value for a directive | FPY-SEQ-004 |
 | `serialOut` | `output [Svc.Fpy.SerialPortIndex.MAX_SERIAL_PORTS]` | `serial` | Send serializable data popped from the stack | FPY-SEQ-019 |
@@ -285,7 +286,7 @@ The FpySequencer has a set of debugging commands which can be used to pause and 
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
 | `InvalidCommand` | warning high | "Cannot execute command in state {}" | - |
-| `InvalidSeqRunCall` | warning high | "Cannot run sequence from a port in state {}" | - |
+| `InvalidSeqRunCall` | warning high | "Cannot run sequence from a port in state {}" | FPY-SEQ-029 |
 | `InvalidSeqCancelCall` | warning high | "Cannot cancel sequence from a port in state {}" | - |
 | `FileOpenError` | warning high | "File open error encountered while opening {}: {}" | - |
 | `FileWriteError` | warning high | "File write error encountered while writing {} bytes to {}: {}" | - |

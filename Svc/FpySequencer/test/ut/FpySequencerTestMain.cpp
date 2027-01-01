@@ -4991,6 +4991,12 @@ TEST_F(FpySequencerTester, seqRunIn) {
     // dispatch cmd
     this->tester_doDispatch();
     ASSERT_EVENTS_InvalidSeqRunCall_SIZE(1);
+    // the rejected request is answered on the done port and starts nothing
+    REQUIREMENT("FPY-SEQ-029");
+    ASSERT_from_seqStartOut_SIZE(0);
+    ASSERT_from_seqDoneOut_SIZE(1);
+    ASSERT_from_seqDoneOut(0, 0, 0, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EQ(this->tester_getState(), State::RUNNING_DISPATCH_STATEMENT);
     removeFile("test.bin");
 }
 

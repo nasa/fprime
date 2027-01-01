@@ -443,6 +443,10 @@ void FpySequencer::seqRunIn_handler(FwIndexType portNum, const Fw::StringBase& f
     // can only run a seq while in idle
     if (sequencer_getState() != State::IDLE) {
         this->log_WARNING_HI_InvalidSeqRunCall(static_cast<I32>(sequencer_getState()));
+        if (this->isConnected_seqDoneOut_OutputPort(0)) {
+            // every run request gets exactly one done report, including a rejected one
+            this->seqDoneOut_out(0, 0, 0, Fw::CmdResponse::EXECUTION_ERROR);
+        }
         return;
     }
 
