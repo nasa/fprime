@@ -1508,11 +1508,11 @@ TEST(TypesTest, StringDeserializeEndiannessTest) {
     }
 }
 
-// A byte order mismatch is only detectable when the length token has more than one byte
+// A string read with the wrong byte order is rejected and the destination is left unmodified.
+// A one-byte length token has no byte order, so both modes then read the same string.
 TEST(TypesTest, StringDeserializeMismatchedEndiannessTest) {
-    if (sizeof(FwSizeStoreType) == 1) {
-        GTEST_SKIP();
-    }
+    const bool hasByteOrder = sizeof(FwSizeStoreType) > 1;
+    const Fw::SerializeStatus expectedStatus = hasByteOrder ? Fw::FW_DESERIALIZE_SIZE_MISMATCH : Fw::FW_SERIALIZE_OK;
     const CHAR chars[] = "abc";
     const FwSizeType length = sizeof(chars) - 1;
     const FwSizeType size = sizeof(FwSizeStoreType) + length;
@@ -1524,8 +1524,9 @@ TEST(TypesTest, StringDeserializeMismatchedEndiannessTest) {
         fillExpectedString(data, chars, length, mode);
         Fw::ExternalSerializeBuffer buff(data, sizeof(data));
         ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.setBuffLen(size));
-        Fw::String out;
-        ASSERT_NE(Fw::FW_SERIALIZE_OK, buff.deserializeTo(out, otherMode));
+        Fw::String out("previous");
+        ASSERT_EQ(expectedStatus, buff.deserializeTo(out, otherMode));
+        ASSERT_EQ(out, hasByteOrder ? "previous" : chars);
     }
 }
 
