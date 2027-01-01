@@ -222,6 +222,52 @@ void FileDownlinkTester ::startPacketTooLarge() {
     this->removeFile(sourceFileName);
 }
 
+U32 FileDownlinkTester ::startPacketSize(const char* const sourceFileName, const char* const destFileName) {
+    Fw::FilePacket::StartPacket startPacket;
+    startPacket.initialize(0, sourceFileName, destFileName);
+    return startPacket.bufferSize() + static_cast<U32>(sizeof(FwPacketDescriptorType));
+}
+
+void FileDownlinkTester ::startPacketBoundary(U32 packetSize) {
+    const char* const sourceFileName = "source.bin";
+    const char* const destFileName = "dest.bin";
+    // One character more than fits
+    const char* const longDestFileName = "dest1.bin";
+    ASSERT_EQ(packetSize, startPacketSize(sourceFileName, destFileName));
+    ASSERT_EQ(packetSize + 1, startPacketSize(sourceFileName, longDestFileName));
+    U8 data[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    FileBuffer fileBufferOut(data, sizeof(data));
+    fileBufferOut.write(sourceFileName);
+
+    // One byte over the packet size is refused
+    this->sendFile(sourceFileName, longDestFileName,
+                   (FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? Fw::CmdResponse::OK : Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FilenameDestinationOverflow_SIZE(1);
+    ASSERT_from_bufferSendOut_SIZE(0);
+    this->clearHistory();
+
+    // The refusal leaves the component able to downlink; an exact fit is sent
+    this->sendFile(sourceFileName, destFileName, Fw::CmdResponse::OK);
+    // Start, data and end packets
+    const U32 numPackets = 3;
+    ASSERT_from_bufferSendOut_SIZE(numPackets);
+    ASSERT_EQ(packetSize, this->fromPortHistory_bufferSendOut->at(0).fwBuffer.getSize());
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_SendStarted(0, sizeof(data), sourceFileName, destFileName);
+    ASSERT_EVENTS_FileSent(0, sourceFileName, destFileName);
+
+    History<Fw::FilePacket::DataPacket> dataPackets(MAX_HISTORY_SIZE);
+    CFDP::Checksum checksum;
+    fileBufferOut.getChecksum(checksum);
+    validatePacketHistory(*this->fromPortHistory_bufferSendOut, dataPackets, Fw::FilePacket::T_END, numPackets,
+                          checksum, 0);
+    FileBuffer fileBufferIn(dataPackets);
+    ASSERT_EQ(true, FileBuffer::compare(fileBufferIn, fileBufferOut));
+
+    this->removeFile(sourceFileName);
+}
+
 void FileDownlinkTester ::cancelDownlink() {
     // Create a file
     const char* const sourceFileName = "source.bin";

@@ -79,6 +79,12 @@ TEST(FileDownlink, StartPacketTooLarge) {
     tester.startPacketTooLarge();
 }
 
+TEST(FileDownlink, StartPacketBoundary) {
+    const U32 packetSize = Svc::FileDownlinkTester::startPacketSize("source.bin", "dest.bin");
+    Svc::FileDownlinkTester tester(packetSize);
+    tester.startPacketBoundary(packetSize);
+}
+
 TEST(FileDownlinkRules, Random) {
     COMMENT("Random dispatch of the Downlink rules against a shadow model");
     REQUIREMENT("FD-001");
