@@ -529,6 +529,9 @@ SerializeStatus PolyType::serializeTo(SerialBufferBase& buffer, Fw::Endianness m
         case TYPE_PTR:
             stat = buffer.serializeFrom(this->m_val.ptrVal, mode);
             break;
+        case TYPE_NOTYPE:
+            // no value to store
+            break;
         default:
             stat = FW_SERIALIZE_FORMAT_ERROR;
             break;
@@ -582,6 +585,9 @@ SerializeStatus PolyType::deserializeFrom(SerialBufferBase& buffer, Fw::Endianne
                 return buffer.deserializeTo(this->m_val.boolVal, mode);
             case TYPE_PTR:
                 return buffer.deserializeTo(this->m_val.ptrVal, mode);
+            case TYPE_NOTYPE:
+                // no value stored
+                return FW_SERIALIZE_OK;
             default:
                 return FW_DESERIALIZE_FORMAT_ERROR;
         }
