@@ -617,9 +617,10 @@ bool Engine::recvInit(Transaction* txn, const Fw::Buffer& buffer) {
         if (txn->m_chunks == nullptr) {
             this->m_manager->log_WARNING_LO_ChunklistUnavailable(transactionSeq);
         } else {
-            if (pduType == Cfdp::PduTypeEnum::FILE_DATA) {
-                // file data PDU
-                // being idle and receiving a file data PDU means that no active transaction knew
+            if ((pduType == Cfdp::PduTypeEnum::FILE_DATA) ||
+                ((pduType == Cfdp::PduTypeEnum::END_OF_FILE) && (txmMode == Cfdp::Class::CLASS_2))) {
+                // file data PDU, or class 2 EOF PDU
+                // being idle and receiving one of these means that no active transaction knew
                 // about the transaction in progress, so most likely PDUs were missed.
 
                 if (txmMode == Cfdp::Class::CLASS_1) {

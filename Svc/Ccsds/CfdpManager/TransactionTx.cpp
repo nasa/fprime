@@ -694,6 +694,11 @@ void Transaction::s2HandleFin(const FinPdu& fin) {
             // to the peer, regardless of whether we got every ACK we expected.
             this->m_engine->finishTransaction(this, true);
         }
+
+        // the tick that sends the ACK does not run while suspended or frozen, so send it now
+        if (this->isTickPaused() && (this->sSendFinAck() != Cfdp::Status::SEND_PDU_NO_BUF_AVAIL_ERROR)) {
+            this->m_flags.tx.send_fin_ack = false;
+        }
     }
 }
 

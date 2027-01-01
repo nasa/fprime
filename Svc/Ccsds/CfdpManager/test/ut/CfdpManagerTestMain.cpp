@@ -259,6 +259,46 @@ TEST(Transaction, Class2RxEofCancelKeepsEarlierError) {
     tester.testClass2RxEofCancelKeepsEarlierError();
 }
 
+TEST(Transaction, Class2RxRepeatedEofAcked) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxRepeatedEofAcked();
+}
+
+TEST(Transaction, Class2RxEofCancelAfterEof) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofCancelAfterEof();
+}
+
+TEST(Transaction, Class2RxStartsFromEof) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxStartsFromEof();
+}
+
+TEST(Transaction, Class2RxFileDataFaultSendsFin) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxFileDataFaultSendsFin();
+}
+
+TEST(Transaction, Class2RxEofSizeMismatchAckedFinRepeated) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofSizeMismatchAckedFinRepeated();
+}
+
+TEST(Transaction, Class2RxSuspendedAcksEof) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxSuspendedAcksEof();
+}
+
+TEST(Transaction, Class2RxFrozenAcksEof) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxFrozenAcksEof();
+}
+
+TEST(Transaction, Class2TxSuspendedAcksFin) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxSuspendedAcksFin();
+}
+
 TEST(Transaction, Class1RxChecksumMismatchRemovesFile) {
     REQUIREMENT("CFDP-004");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
