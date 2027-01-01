@@ -604,13 +604,16 @@ void HealthTester ::watchdogStopsOnLatePing() {
     this->component.m_pingTrackerEntries[0].entry.warnCycles = warnCycles;
     this->component.m_pingTrackerEntries[0].entry.fatalCycles = fatalCycles;
 
-    // No ping is returned. The watchdog is stroked until entry 0 reaches its FATAL threshold
+    // No ping is returned. The watchdog is stroked until entry 0 reaches its FATAL threshold,
+    // also on the cycle that dispatches a reply with a wrong key
+    this->invoke_to_PingReturn(0, FLAG_KEY_VALUE);
     for (U32 cycle = 0; cycle < fatalCycles; cycle++) {
         this->invoke_to_Run(0, 0);
         ASSERT_from_WdogStroke_SIZE(cycle + 1);
         ASSERT_from_WdogStroke(cycle, this->watchDogCode);
     }
     ASSERT_EVENTS_HLTH_PING_LATE_SIZE(0);
+    ASSERT_EVENTS_HLTH_PING_WRONG_KEY_SIZE(1);
     U32 strokes = fatalCycles;
 
     // FATAL cycle and the cycles after it: no stroke
@@ -624,6 +627,18 @@ void HealthTester ::watchdogStopsOnLatePing() {
     this->sendCmd_HLTH_CHNG_PING(0, 10, task, warnCycles + 100, fatalCycles + 100);
     this->invoke_to_Run(0, 0);
     ASSERT_EVENTS_HLTH_PING_UPDATED_SIZE(1);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // Neither does a zero FATAL threshold set after HLTH_PING_LATE
+    this->sendCmd_HLTH_CHNG_PING(0, 10, task, 0, 0);
+    this->invoke_to_Run(0, 0);
+    ASSERT_EVENTS_HLTH_PING_UPDATED_SIZE(2);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // A reply with a wrong key does not resume stroking
+    this->invoke_to_PingReturn(0, this->component.m_pingTrackerEntries[0].key + 1);
+    this->invoke_to_Run(0, 0);
+    ASSERT_EVENTS_HLTH_PING_WRONG_KEY_SIZE(2);
     ASSERT_from_WdogStroke_SIZE(strokes);
 
     // A disabled entry does not hold back the stroke

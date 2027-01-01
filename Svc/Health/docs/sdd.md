@@ -77,9 +77,9 @@ The `Svc::Health` component monitors health by iterating through a table of port
 
 ##### Watchdog
 
-At the end of each `SchedIn` port call, the component calls the `WdogStroke` port with the watchdog code given to `setPingEntries`, if the port is connected. The stroke is withheld while any monitored ping is past its FATAL limit, that is, from the call that emits `HLTH_PING_LATE` for an entry until a valid ping response for that entry is received. Raising the thresholds of the late ping through `HLTH_CHNG_PING` does not resume the stroke. The watchdog receiver is thereby a backstop when the FATAL event does not lead to a reset.
+At the end of each `SchedIn` port call, the component calls the `WdogStroke` port with the watchdog code given to `setPingEntries`, if the port is connected. The stroke is withheld while any monitored ping is past its FATAL limit, that is, from the call that emits `HLTH_PING_LATE` for an entry until a valid ping response for that entry is received. Changing the thresholds of the late ping through `HLTH_CHNG_PING`, including setting its FATAL threshold to zero, does not resume the stroke, and neither does a reply with a wrong key. The watchdog receiver is thereby a backstop when the FATAL event does not lead to a reset.
 
-An entry is not monitored, and does not withhold the stroke, while all monitoring is disabled (`HLTH_ENABLE`), while the entry is disabled (`HLTH_PING_ENABLE`), or when its FATAL threshold is zero. Re-enabling monitoring of an entry whose ping is still late withholds the stroke again. A `HLTH_PING_WRONG_KEY` event does not by itself withhold the stroke.
+An entry is not monitored, and does not withhold the stroke, while all monitoring is disabled (`HLTH_ENABLE`), while the entry is disabled (`HLTH_PING_ENABLE`), or when its FATAL threshold is zero before its ping is late. Re-enabling monitoring of an entry whose ping is still late withholds the stroke again. A `HLTH_PING_WRONG_KEY` event does not by itself withhold the stroke.
 
 ### 3.6. Algorithms
 
@@ -256,11 +256,13 @@ Requirement verified: `HTH-003`, `HTH-006`
 This test verifies that the watchdog stroke is withheld while a monitored
 ping is past its FATAL limit. One entry is left unanswered: the watchdog
 is stroked on each cycle before `HLTH_PING_LATE` and on no cycle from
-then on, including after its thresholds are raised with `HLTH_CHNG_PING`.
+then on, including after its thresholds are raised or set to zero with
+`HLTH_CHNG_PING` and after a reply with a wrong key.
 The stroke is sent while that entry or all monitoring is disabled and is
 withheld again when monitoring is re-enabled. It resumes once the late
 ping returns. Entries with a zero FATAL threshold and an outstanding
-ping do not withhold the stroke.
+ping do not withhold the stroke, and neither does a reply with a wrong
+key before the FATAL limit.
 
 Requirement verified: `HTH-007`
 
