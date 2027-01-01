@@ -278,6 +278,7 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! @param checksum File checksum
     //! @param fileSize File size in octets
     //! @param class Transmission mode (Class 1 or Class 2)
+    //! @param faultLocation Entity ID for a Fault Location TLV, or nullptr to send none
     void sendEofPdu(U8 channelId,
                     EntityId sourceEid,
                     EntityId destEid,
@@ -285,7 +286,8 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
                     Cfdp::ConditionCode conditionCode,
                     U32 checksum,
                     FileSize fileSize,
-                    Cfdp::Class::T txmMode);
+                    Cfdp::Class::T txmMode,
+                    const EntityId* faultLocation = nullptr);
 
     //! Helper to send a FIN PDU to CfdpManager via dataIn
     //! @param channelId CFDP channel number
@@ -452,6 +454,21 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Class 2 RX: EOF (cancel) is answered with ACK(EOF) then FIN, and ACK(FIN) closes the transaction (#6376)
     void testClass2RxEofCancelSendsFin();
+
+    //! Class 2 RX: the FIN names the entity given in the Fault Location TLV of the EOF (#6629)
+    void testClass2RxEofFaultLocationTlv();
+
+    //! Class 2 RX: the NAK scope ends at the file length once the EOF was received (#6628)
+    void testClass2RxNakScopeIsFileLength();
+
+    //! Class 2 RX: a NAK sent while Metadata is missing also requests the missing file data (#6628)
+    void testClass2RxNakWithoutMetadataRequestsGaps();
+
+    //! Test that the NAK scope ends at the reception progress when the file length is unknown
+    void testClass2RxNakScopeIsReceptionProgress();
+
+    //! Test that no NAK segment request extends past the end of scope
+    void testClass2RxNakSegmentsStayInScope();
 
     //! Class 2 RX: the FIN for EOF (cancel) is retransmitted by the ACK timer when ACK(FIN) is missing (#6376)
     void testClass2RxEofCancelFinRetransmit();
@@ -1017,9 +1034,20 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void expectNextCycleSendsEofAck(U32 transactionSeq);
 
     //! Run one cycle and check it sends exactly the FIN for EOF (cancel), carrying the given condition code
+    //! and fault location
     void expectNextCycleSendsCancelFin(TransactionSetup& setup,
                                        U32 transactionSeq,
-                                       Cfdp::ConditionCode expectedConditionCode);
+                                       Cfdp::ConditionCode expectedConditionCode,
+                                       EntityId expectedFaultEid);
+
+    //! Check the file status and the fault location of the last FIN sent (the FIN of a failed reception)
+    void expectLastFin(Cfdp::FinFileStatus expectedFileStatus, EntityId expectedFaultEid);
+
+    //! Run two cycles and check they send the ACK(EOF), then one NAK with scope 0 to expectedScopeEnd
+    void expectNextCycleSendsNak(U32 transactionSeq,
+                                 FileSize expectedScopeEnd,
+                                 U8 expectedNumSegments,
+                                 const Cfdp::SegmentRequest* expectedSegments);
 
     //! Deliver ACK(FIN) and check the transaction closes as cancelled
     void sendFinAckAndExpectClosed(TransactionSetup& setup, U32 transactionSeq);

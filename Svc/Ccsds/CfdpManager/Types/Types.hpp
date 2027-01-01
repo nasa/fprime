@@ -93,6 +93,11 @@ enum class FinDeliveryCode : U8 {
     FIN_DELIVERY_CODE_INCOMPLETE = 1  // Data incomplete
 };
 
+// CFDP ACK Directive Subtype Code
+// Blue Book section 5.2.4, table 5-8
+static constexpr U8 ACK_SUBTYPE_CODE_OTHER = 0;  // ACK of any directive other than Finished
+static constexpr U8 ACK_SUBTYPE_CODE_FIN = 1;    // ACK of a Finished PDU
+
 // CFDP FIN File Status
 // Blue Book section 5.2.3, table 5-7
 enum class FinFileStatus : U8 {
@@ -338,7 +343,8 @@ struct CfdpRxS2Data {
     FileSize rx_crc_calc_bytes;
     FinDeliveryCode dc;
     FinFileStatus fs;
-    U8 eof_cc; /**< \brief remember the cc in the received EOF PDU to echo in eof-ack */
+    EntityId fault_eid; /**< \brief entity at which a fault was declared, for the FIN fault location */
+    U8 eof_cc;          /**< \brief remember the cc in the received EOF PDU to echo in eof-ack */
     U8 acknak_count;
 };
 

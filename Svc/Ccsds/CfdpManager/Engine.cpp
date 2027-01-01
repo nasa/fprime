@@ -194,9 +194,9 @@ Status::T Engine::sendMd(Transaction* txn) {
     // Create and initialize Metadata PDU
     MetadataPdu md;
 
-    // Set closure requested flag based on transaction class
-    // Class 1: closure not requested (0), Class 2: closure requested (1)
-    U8 closureRequested = (txn->m_state == TxnState::TXN_STATE_S2) ? 1 : 0;
+    // Closure is never requested: it applies to Class 1 only (not supported), and CCSDS 727.0-B-5
+    // table 5-9 sets the flag to 0 in acknowledged mode
+    const U8 closureRequested = 0;
 
     // Direction is toward receiver for metadata PDU sent by sender
     Cfdp::PduDirection direction = PduDirection::DIRECTION_TOWARD_RECEIVER;
@@ -239,6 +239,9 @@ Status::T Engine::sendEof(Transaction* txn) {
         this->m_manager->incrementFaultTxEofError(txn->getChannelId());
     }
 
+    // CCSDS 727.0-B-5 4.11.2.2.1 b): an EOF with a fault condition carries the transmission progress
+    const FileSize fileSize = (conditionCode == ConditionCode::CONDITION_CODE_NO_ERROR) ? txn->m_fsize : txn->m_foffs;
+
     eof.initialize(direction,
                    txn->getClass(),                // transmission mode
                    m_manager->getLocalEidParam(),  // source EID
@@ -246,7 +249,7 @@ Status::T Engine::sendEof(Transaction* txn) {
                    txn->m_history->peer_eid,       // destination EID
                    conditionCode,                  // condition code
                    txn->m_crc.getValue(),          // checksum
-                   txn->m_fsize                    // file size
+                   fileSize                        // file size
     );
 
     // Add entity ID TLV on error conditions (optional per CCSDS spec)
@@ -288,13 +291,17 @@ Status::T Engine::sendAck(Transaction* txn,
                                        ? Cfdp::PduDirection::DIRECTION_TOWARD_SENDER
                                        : Cfdp::PduDirection::DIRECTION_TOWARD_RECEIVER;
 
+    // CCSDS 727.0-B-5 table 5-8: subtype code 1 for an ACK of a Finished PDU, 0 for any other directive
+    const U8 subtypeCode =
+        (dir_code == FileDirective::FILE_DIRECTIVE_FIN) ? ACK_SUBTYPE_CODE_FIN : ACK_SUBTYPE_CODE_OTHER;
+
     ack.initialize(direction,
                    txn->getClass(),  // transmission mode
                    src_eid,          // source EID
                    tsn,              // transaction sequence number
                    dst_eid,          // destination EID
                    dir_code,         // directive being acknowledged
-                   1,                // directive subtype code (always 1)
+                   subtypeCode,      // directive subtype code
                    cc,               // condition code
                    ts                // transaction status
     );
@@ -319,10 +326,10 @@ Status::T Engine::sendFin(Transaction* txn, FinDeliveryCode dc, FinFileStatus fs
                    static_cast<FinFileStatus>(fs)     // file status
     );
 
-    // Add entity ID TLV on error conditions (optional per CCSDS spec)
+    // Fault location (CCSDS 727.0-B-5 table 5-7): the entity at which the cancellation was initiated
     if (cc != ConditionCode::CONDITION_CODE_NO_ERROR) {
         Cfdp::Tlv tlv;
-        tlv.initialize(m_manager->getLocalEidParam());  // Local entity ID
+        tlv.initialize(txn->m_state_data.receive.r2.fault_eid);
         fin.appendTlv(tlv);
     }
 
@@ -394,7 +401,7 @@ Status::T Engine::sendFinAckStateless(Channel& chan,
                    tsn,                                       // transaction sequence number
                    finDstEid,                                 // destination EID (the peer/receiver)
                    FileDirective::FILE_DIRECTIVE_FIN,         // directive being acknowledged
-                   1,                                         // directive subtype code (always 1)
+                   ACK_SUBTYPE_CODE_FIN,                      // directive subtype code
                    cc,                                        // echo the FIN's condition code
                    AckTxnStatus::ACK_TXN_STATUS_UNRECOGNIZED  // we no longer recognize this transaction
     );
@@ -505,13 +512,20 @@ Status::T Engine::recvFd(Transaction* txn, const FileDataPdu& fd) {
 Status::T Engine::recvEof(Transaction* txn, const EofPdu& eofPdu) {
     // EOF PDU has been validated during fromBuffer()
 
+    // A fault condition in the EOF becomes the transaction status only when no error was recorded
+    // before; the fault was then declared at the sender unless the EOF names another entity
+    const bool faultFromEof = (eofPdu.getConditionCode() != ConditionCode::CONDITION_CODE_NO_ERROR) &&
+                              !TxnStatusIsError(txn->m_history->txn_stat);
+    if (faultFromEof) {
+        txn->m_state_data.receive.r2.fault_eid = txn->m_history->peer_eid;
+    }
+
     // Process TLVs if present
     const Cfdp::TlvList& tlvList = eofPdu.getTlvList();
     for (U8 i = 0; i < tlvList.getNumTlv(); i++) {
         const Cfdp::Tlv& tlv = tlvList.getTlv(i);
-        if (tlv.getType() == Cfdp::TlvType::TLV_TYPE_ENTITY_ID) {
-            // Entity ID TLV present - validation not currently performed
-            // Future enhancement: Add validation or logging if required
+        if (faultFromEof && (tlv.getType() == Cfdp::TlvType::TLV_TYPE_ENTITY_ID)) {
+            txn->m_state_data.receive.r2.fault_eid = tlv.getData().getEntityId();
         }
         // Other TLV types can be processed here in the future
     }
@@ -918,6 +932,8 @@ Transaction* Engine::startRxTransaction(U8 chan_num) {
         // set default FIN status
         txn->m_state_data.receive.r2.dc = FinDeliveryCode::FIN_DELIVERY_CODE_INCOMPLETE;
         txn->m_state_data.receive.r2.fs = FinFileStatus::FIN_FILE_STATUS_DISCARDED;
+        // A fault is declared locally unless it is taken from a received EOF
+        txn->m_state_data.receive.r2.fault_eid = this->m_manager->getLocalEidParam();
         // Disposition of the file if the reception does not complete; a verified checksum sets KEEP
         txn->m_keep = this->m_manager->getRxKeepIncompleteParam(chan_num);
 

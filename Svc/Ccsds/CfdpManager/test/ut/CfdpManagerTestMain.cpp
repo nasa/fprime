@@ -239,6 +239,31 @@ TEST(Transaction, Class2RxEofCancelSendsFin) {
     tester.testClass2RxEofCancelSendsFin();
 }
 
+TEST(Transaction, Class2RxEofFaultLocationTlv) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxEofFaultLocationTlv();
+}
+
+TEST(Transaction, Class2RxNakScopeIsFileLength) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNakScopeIsFileLength();
+}
+
+TEST(Transaction, Class2RxNakWithoutMetadataRequestsGaps) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNakWithoutMetadataRequestsGaps();
+}
+
+TEST(Transaction, Class2RxNakScopeIsReceptionProgress) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNakScopeIsReceptionProgress();
+}
+
+TEST(Transaction, Class2RxNakSegmentsStayInScope) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNakSegmentsStayInScope();
+}
+
 TEST(Transaction, Class2RxEofCancelFinRetransmit) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2RxEofCancelFinRetransmit();
