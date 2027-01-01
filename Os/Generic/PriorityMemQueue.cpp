@@ -15,6 +15,7 @@
 #include <limits>
 #include "Fw/LanguageHelpers.hpp"
 #include "Fw/Types/Assert.hpp"
+#include "Fw/Types/MathUtils.hpp"
 #include "Fw/Types/MemAllocator.hpp"
 #include "config/MemoryAllocatorTypeEnumAc.hpp"
 
@@ -191,23 +192,7 @@ static inline I32 findMSB(U32 value) {
     if (value == 0) {
         return -1;
     }
-    // Use compiler builtin for CLZ (count leading zeros) if available
-#if defined(__GNUC__) || defined(__clang__)
-    I32 msb = 31 - __builtin_clz(value);
-    return msb;
-#else
-    // Fallback: software implementation with explicit bound (32 bits maximum)
-    I32 msb = 31;
-    U32 mask = 0x80000000;
-    for (FwSizeType bit = 0; bit < 32; ++bit) {
-        if (mask & value) {
-            return msb;
-        }
-        --msb;
-        mask >>= 1;
-    }
-    return -1;
-#endif
+    return 31 - static_cast<I32>(Fw::countLeadingZeros(value));
 }
 
 FwQueuePriorityType PriorityMemQueue::findHighestPriority(U32 priorities) {
