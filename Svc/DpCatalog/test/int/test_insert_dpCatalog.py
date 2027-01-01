@@ -82,7 +82,7 @@ def reset_catalog(fprime_test_api):
 
 
 def test_insert_before_build(fprime_test_api):
-    """A product written while the catalog is not built is not recorded and is reported with NotLoaded
+    """A product written while the catalog is not built is not recorded and no event is reported
 
     Covers: SVC-DPCAT-009
     """
@@ -90,13 +90,16 @@ def test_insert_before_build(fprime_test_api):
     send_dp_catalog_command(fprime_test_api, "CLEAR_CATALOG")
 
     start = fprime_test_api.get_event_test_history().size()
-    file_name = write_product(fprime_test_api)
+    write_product(fprime_test_api)
+    # No event marks the ignored report, so wait on a command queued behind it: DpCatalog handles its
+    # queue in order, and its events reach the ground before the command completion
+    send_dp_catalog_command(fprime_test_api, "STOP_XMIT_CATALOG")
 
-    fprime_test_api.assert_event(
-        dp_catalog(fprime_test_api, "NotLoaded"), [file_name], start=start, timeout=5
-    )
     fprime_test_api.assert_event_count(
         0, dp_catalog(fprime_test_api, "DpFileAdded"), start=start
+    )
+    fprime_test_api.assert_event_count(
+        0, dp_catalog(fprime_test_api, "ProcessingFile"), start=start
     )
 
 

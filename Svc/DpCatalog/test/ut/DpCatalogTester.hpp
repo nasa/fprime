@@ -203,6 +203,10 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void test_XmitPriorityRangeInverted();
     void test_XmitPriorityRangeRuntimeAdd();
     void test_XmitPriorityRangeStopThenRuntimeAdd();
+    //! STOP_XMIT_CATALOG after the transmission finished ends remainActive
+    void test_StopAfterCompletionEndsRemainActive();
+    //! STOP_XMIT_CATALOG during a waited remainActive transmission: a later runtime product is not sent
+    void test_StopWaitedXmitThenRuntimeAdd();
     void test_XmitPriorityRangeStartAfterStopAppliesRangeToNextFile();
     void test_XmitLegacyCommandSendsFullRange();
 
@@ -293,7 +297,7 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void test_RetransmitNameError();
     //! A state file that cannot be rewritten fails the command after the product is rescheduled
     void test_RetransmitNoStateFileDir();
-    //! A retransmit after STOP_XMIT_CATALOG resumes the stopped transmission once the file in flight completes
+    //! A retransmit after STOP_XMIT_CATALOG waits for the next transmit command
     void test_RetransmitAfterStop();
     //! The product file is searched in every managed directory
     void test_RetransmitSecondDirectory();

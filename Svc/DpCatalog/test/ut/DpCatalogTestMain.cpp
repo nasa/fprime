@@ -472,6 +472,18 @@ TEST(NominalManual, XmitPriorityRangeStopThenRuntimeAdd) {
     tester.test_XmitPriorityRangeStopThenRuntimeAdd();
 }
 
+TEST(NominalManual, StopAfterCompletionEndsRemainActive) {
+    REQUIREMENT("SVC-DPCAT-009");
+    Svc::DpCatalogTester tester;
+    tester.test_StopAfterCompletionEndsRemainActive();
+}
+
+TEST(NominalManual, StopWaitedXmitThenRuntimeAdd) {
+    REQUIREMENT("SVC-DPCAT-009");
+    Svc::DpCatalogTester tester;
+    tester.test_StopWaitedXmitThenRuntimeAdd();
+}
+
 TEST(NominalManual, XmitPriorityRangeStartAfterStopAppliesRangeToNextFile) {
     REQUIREMENT("SVC-DPCAT-014");
     Svc::DpCatalogTester tester;
