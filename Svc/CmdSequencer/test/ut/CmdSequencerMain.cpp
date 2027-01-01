@@ -493,6 +493,61 @@ TEST(Relative, StepWhileRecordPending) {
     tester.StepWhileRecordPending();
 }
 
+TEST(Relative, StaleCommandResponse) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.StaleCommandResponse();
+}
+
+TEST(Relative, StaleCommandResponseAMPCS) {
+    Svc::Relative::CmdSequencerTester tester(Svc::SequenceFiles::File::Format::AMPCS);
+    tester.StaleCommandResponse();
+}
+
+TEST(Relative, MalformedCommandResponseWrongPacketType) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.MalformedCommandResponse(false);
+}
+
+TEST(Relative, MalformedCommandResponseTruncated) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.MalformedCommandResponse(true);
+}
+
+TEST(Relative, TimeBaseChangeWhileRecordPending) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeWhileRecordPending();
+}
+
+TEST(Relative, TimeBaseChangeWhileRecordPendingAMPCS) {
+    Svc::Relative::CmdSequencerTester tester(Svc::SequenceFiles::File::Format::AMPCS);
+    tester.TimeBaseChangeWhileRecordPending();
+}
+
+TEST(Relative, TimeBaseChangeWhileCommandRunning) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeWhileCommandRunning();
+}
+
+TEST(Relative, TimeBaseChangeBetweenCommands) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeBetweenCommands();
+}
+
+TEST(Relative, TimeBaseChangeWhileBlocking) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeWhileBlocking();
+}
+
+TEST(Relative, DuplicateResponseInManualMode) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DuplicateResponseInManualMode();
+}
+
+TEST(Relative, ResponseWhileSteppedRecordPending) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.ResponseWhileSteppedRecordPending();
+}
+
 TEST(Relative, Validate) {
     REQUIREMENT("ISF-CMDS-002");
     REQUIREMENT("ISF-CMDS-003");

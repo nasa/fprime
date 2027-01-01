@@ -115,7 +115,7 @@ event CS_RecordMismatch(
   id 12 \
   format "Sequence file {} header records mismatch: {} in header, found {} extra bytes."
 
-@ The running time base doesn't match the time base in the sequence files
+@ The running time base doesn't match the time base in the sequence files, or changed while a sequence command was pending
 event CS_TimeBaseMismatch(
                            fileName: string size 60 @< The name of the sequence file
                            time_base: U16 @< The current time
@@ -143,13 +143,13 @@ event CS_PortSequenceStarted(
   id 15 \
   format "Local request for sequence {} started."
 
-@ A command status came back when no sequence was running
+@ A command status came back when no sequence was running, or did not answer the command the running sequence dispatched
 event CS_UnexpectedCompletion(
                                $opcode: FwOpcodeType @< The reported opcode
                              ) \
   severity warning high \
   id 16 \
-  format "Command complete status received while no sequences active. Opcode: {}"
+  format "Unexpected command complete status received. Opcode: {}"
 
 @ Switched step mode
 event CS_ModeSwitched(

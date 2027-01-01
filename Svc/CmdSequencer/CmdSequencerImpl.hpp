@@ -461,10 +461,10 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
         ) {
             if (this->m_state == CLEAR) {
                 return false;
-            } else if (Fw::Time::compare(this->expirationTime, time) == Fw::TimeComparison::GT) {
-                return false;
             }
-            return true;
+            // A time in another time base (INCOMPARABLE) is not an expiration
+            const Fw::TimeComparison comparison = Fw::Time::compare(this->expirationTime, time);
+            return (comparison == Fw::TimeComparison::LT) or (comparison == Fw::TimeComparison::EQ);
         }
 
       private:
@@ -635,6 +635,16 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
     //! Perform a Cancel command
     void performCmd_Cancel();
 
+    //! Determine whether a command response answers the command dispatched from the current record
+    //! \return Yes or no
+    bool isAwaitedResponse(const FwOpcodeType opcode  //!< The opcode reported with the response
+    );
+
+    //! Determine whether the time base changed under a set timer
+    //! \return Yes or no
+    bool timeBaseChanged(const Fw::Time& currTime  //!< The current time
+    ) const;
+
     //! Perform a Step command
     void performCmd_Step();
 
@@ -730,6 +740,9 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
 
     //! timeout timer
     Timer m_cmdTimeoutTimer;
+
+    //! Whether a dispatched command is waiting for its response
+    bool m_cmdOutstanding;
 
     //! Block mode for command status
     Svc::BlockState::t m_blockState;

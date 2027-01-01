@@ -476,7 +476,7 @@ class CmdSequencerTester : public CmdSequencerGTestBase {
     void sendRunPort(const Fw::String& name);
 
     //! Report the end of a command
-    void sendResponse(Fw::CmdResponse response);
+    void sendResponse(FwOpcodeType opcode, Fw::CmdResponse response);
 
     //! Load a file with the call that the component offers for use at startup
     void loadSequence(const Fw::String& name);

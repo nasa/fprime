@@ -137,11 +137,15 @@ topology setup code. Path checking is textual and does not follow symbolic links
 
 #### schedIn
 
-The `schedIn` port checks to see if there is a timed command pending. If the timer for a pending command has expired, the command is dispatched. If there is a command being executed, the command timeout timer is also checked. If it has expired, a warning event is emitted and the sequence is aborted.
+The `schedIn` port checks to see if there is a timed command pending. If the timer for a pending command has expired, the command is dispatched. If there is a command being executed, the command timeout timer is also checked. If it has expired, a warning event is emitted and the sequence is aborted. A time in a different time base never counts as an expiration.
+
+If the time base reported by the time source differs from the time base of a pending command timer or of the command timeout timer, the timer can no longer be evaluated. `schedIn` then emits the `CS_TimeBaseMismatch` event, increments the error count, and cancels the sequence as `CS_Cancel` does (including the `seqDone` error status). No command is dispatched and no timeout is declared on that call. A time base change between commands is detected the same way on the next `schedIn` call, because the timer for the next command is set in the time base the sequence was loaded with.
 
 #### cmdResponseIn
 
-The `cmdResponseIn` port is called when a command in a sequence is completed. If the command status is successful, the next command in the sequence is executed.
+The `cmdResponseIn` port is called when a command in a sequence is completed. If the command status is successful, the next command in the sequence is executed. If the command status is not successful, the sequence is aborted.
+
+A response is accepted only when it answers the command the sequencer dispatched from the current record: a sequence must be running, a dispatched command must be waiting for its response, and the opcode reported with the response must equal the opcode of the dispatched command. Any other response, such as a late response to a command of a sequence that already timed out or was canceled, is reported with the `CS_UnexpectedCompletion` event and otherwise ignored: the sequence keeps running and the command timeout keeps counting. A response that arrives while the current record still waits for its time tag, a second response to a command already answered, and a response in manual step mode before the next step therefore all count as unexpected. In manual step mode, stepping to the next record before the previous command is answered abandons that command: its late response is unexpected as well. Only the opcode is compared, so a late response that carries the same opcode as the command now awaited is not distinguished from the awaited response. If the record does not hold a command packet with a readable opcode, the opcode check is skipped, so that the command dispatcher's rejection of the malformed command still fails the sequence.
 
 <a name="seqRunIn"></a>
 #### seqRunIn
@@ -416,10 +420,10 @@ This component has no parameters.
 | `CS_CommandError` | warning high | The Command Sequencer issued a command and received an error status in return. | ISF-CMDS-004, ISF-CMDS-013 |
 | `CS_InvalidMode` | warning high | The Command Sequencer received a command that was invalid for its current mode. | - |
 | `CS_RecordMismatch` | warning high | Number of records in header doesn't match number in file | - |
-| `CS_TimeBaseMismatch` | warning high | The running time base doesn't match the time base in the sequence files | ISF-CMDS-013 |
+| `CS_TimeBaseMismatch` | warning high | The running time base doesn't match the time base in the sequence files, or changed while a sequence command was waiting for its time tag or its completion | ISF-CMDS-013 |
 | `CS_TimeContextMismatch` | warning high | The running time base doesn't match the time base in the sequence files | ISF-CMDS-013 |
 | `CS_PortSequenceStarted` | activity high | A local port request to run a sequence was started | - |
-| `CS_UnexpectedCompletion` | warning high | A command status came back when no sequence was running | - |
+| `CS_UnexpectedCompletion` | warning high | A command status came back when no sequence was running, or did not answer the command the running sequence dispatched | - |
 | `CS_ModeSwitched` | activity high | Switched step mode | - |
 | `CS_NoSequenceActive` | warning low | A sequence related command came with no active sequence | - |
 | `CS_SequenceValid` | activity high | A sequence passed validation | ISF-CMDS-003 |
