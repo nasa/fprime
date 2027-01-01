@@ -78,8 +78,9 @@ module Svc {
     @ Outcome of rewriting the state file from the state file data
     enum StateFileWriteStatus : U8 {
       WRITTEN = 0 @< The state file was rewritten
-      OPEN_ERROR = 1 @< The state file could not be opened (StateFileOpenError reported)
+      OPEN_ERROR = 1 @< The temporary file could not be opened (StateFileOpenError reported)
       WRITE_ERROR = 2 @< A record could not be written (StateFileWriteError reported)
+      RENAME_ERROR = 3 @< The rewritten file could not replace the state file (StateFileRenameError reported)
     }
 
     @ Outcome of recording an entry in the state file data
@@ -674,6 +675,15 @@ module Svc {
       severity activity high \
       id 65 \
       format "Event throttling cleared"
+
+    @ The rewritten state file could not replace the state file; the state file is unchanged
+    event StateFileRenameError(
+                                file: string size FileNameStringSize @< The state file
+                                stat: I32 @< The rename status
+                              ) \
+      severity warning high \
+      id 66 \
+      format "Error replacing state file {}, stat {}"
 
 
     # ----------------------------------------------------------------------

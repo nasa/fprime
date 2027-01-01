@@ -115,6 +115,13 @@ Fw::CmdResponse DpCatalog::loadStateFile() {
         return Fw::CmdResponse::OK;
     }
 
+    // A reset during a rewrite of the state file leaves a temporary file behind. It is of no use: the
+    // state file is complete. A failure to remove it is not reported, since the next rewrite starts
+    // the temporary file over
+    StateFileTempName tempName;
+    this->stateFileTempName(tempName);
+    (void)Os::FileSystem::removeFile(tempName.toChar());
+
     // buffer for reading entries
 
     BYTE buffer[sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE];
@@ -297,11 +304,15 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
     // the entries that were visited during the last catalog build. This will
     // remove any entries that are no longer valid.
 
-    // open the state file
+    // The entries are written to a temporary file next to the state file, which then replaces the
+    // state file by rename, so that the state file on disk is always a complete one
+    StateFileTempName tempName;
+    this->stateFileTempName(tempName);
+
+    // open the temporary file
     Os::File stateFile;
     // we open it as a new file so we don't accumulate invalid entries
-    Os::File::Status stat =
-        stateFile.open(this->m_stateFile.toChar(), Os::File::OPEN_CREATE, Os::FileInterface::OVERWRITE);
+    Os::File::Status stat = stateFile.open(tempName.toChar(), Os::File::OPEN_CREATE, Os::FileInterface::OVERWRITE);
 
     if (stat != Os::File::OP_OK) {
         this->log_WARNING_HI_StateFileOpenError(this->m_stateFile, stat);
@@ -332,14 +343,33 @@ DpCatalog_StateFileWriteStatus DpCatalog::pruneAndWriteStateFile() {
             if (stat != Os::File::OP_OK) {
                 this->log_WARNING_HI_StateFileWriteError(this->m_stateFile, stat);
                 stateFile.close();
+                // The state file is untouched; the incomplete temporary file is of no use
+                (void)Os::FileSystem::removeFile(tempName.toChar());
                 return DpCatalog_StateFileWriteStatus::WRITE_ERROR;
             }
         }
     }
 
-    // close the state file
+    // close the temporary file
     stateFile.close();
+
+    // replace the state file with the temporary file
+    const Os::FileSystem::Status renameStat = Os::FileSystem::rename(tempName.toChar(), this->m_stateFile.toChar());
+    if (renameStat != Os::FileSystem::OP_OK) {
+        this->log_WARNING_HI_StateFileRenameError(this->m_stateFile, renameStat);
+        // The state file is untouched
+        (void)Os::FileSystem::removeFile(tempName.toChar());
+        return DpCatalog_StateFileWriteStatus::RENAME_ERROR;
+    }
     return DpCatalog_StateFileWriteStatus::WRITTEN;
+}
+
+void DpCatalog::stateFileTempName(StateFileTempName& name) const {
+    static const char suffix[] = ".tmp";
+    static_assert(sizeof(suffix) - 1 == STATE_FILE_TEMP_SUFFIX_LENGTH, "The temporary name must hold the suffix");
+    const Fw::FormatStatus status = name.format("%s%s", this->m_stateFile.toChar(), suffix);
+    // The capacity of the name is that of the state file name plus the suffix
+    FW_ASSERT(status == Fw::FormatStatus::SUCCESS, static_cast<FwAssertArgType>(status));
 }
 
 void DpCatalog::appendFileState(const DpStateEntry& entry) {
@@ -424,9 +454,8 @@ Fw::CmdResponse DpCatalog::doCatalogBuild() {
         return response;
     }
 
-    // prune and rewrite the state file. A failure is reported by event; the file then holds the records
-    // written before the failure (or the previous contents if it could not be opened), and the build
-    // still completes from the catalog in memory
+    // prune and rewrite the state file. A failure is reported by event; the file then holds its
+    // previous contents, and the build still completes from the catalog in memory
     (void)this->pruneAndWriteStateFile();
 
     this->log_ACTIVITY_HI_CatalogBuildComplete();

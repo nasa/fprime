@@ -4,13 +4,16 @@
 // \brief  cpp file for DpCatalog component test main function
 // ======================================================================
 
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #include <Svc/DpCatalog/DpCatalog.hpp>
+#include <csignal>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <list>
 #include <string>
 #include <vector>
@@ -579,8 +582,16 @@ TEST(SetPriority, RuntimeAdd) {
 
 TEST(SetPriority, StateFileOpenError) {
     REQUIREMENT("SVC-DPCAT-022");
+    REQUIREMENT("SVC-DPCAT-029");
     Svc::DpCatalogTester tester;
     tester.test_SetPriorityStateFileOpenError();
+}
+
+TEST(SetPriority, StateFileRenameError) {
+    REQUIREMENT("SVC-DPCAT-022");
+    REQUIREMENT("SVC-DPCAT-029");
+    Svc::DpCatalogTester tester;
+    tester.test_SetPriorityStateFileRenameError();
 }
 
 TEST(SetPriority, StateFileFull) {
@@ -612,6 +623,12 @@ TEST(SetPriority, NamesakeDirsSamePriority) {
 TEST(StateFile, SlotExhausted) {
     Svc::DpCatalogTester tester;
     tester.test_LoadStateFileSlotExhausted();
+}
+
+TEST(StateFile, StaleTempRemoved) {
+    REQUIREMENT("SVC-DPCAT-029");
+    Svc::DpCatalogTester tester;
+    tester.test_LoadStateFileRemovesStaleTemp();
 }
 
 TEST(StateFile, DirectoryInvalid) {
@@ -837,6 +854,26 @@ void writeBytes(const std::string& name, const std::vector<U8>& bytes) {
     ASSERT_TRUE(stream.good());
 }
 
+//! The size of a record of the state file
+const size_t STATE_RECORD_SIZE = sizeof(FwIndexType) + DpRecord::SERIALIZED_SIZE;
+
+//! Read the bytes of a file
+std::vector<U8> readBytes(const std::string& name) {
+    std::ifstream stream(name, std::ios::binary);
+    EXPECT_TRUE(stream.good());
+    return std::vector<U8>(std::istreambuf_iterator<char>(stream), std::istreambuf_iterator<char>());
+}
+
+//! Build a catalog of two products and transmit both, so that the state file holds their two records
+void transmitTwoProducts(DpCatalogTester& tester) {
+    tester.rulesWriteFile(0, 1, 10, false, false);
+    tester.rulesWriteFile(1, 2, 10, false, false);
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesCheckStart(Fw::CmdResponse::OK);
+    tester.rulesFinishFile();
+    tester.rulesFinishFile();
+}
+
 }  // namespace
 
 // The allocator gives no memory: the component refuses to work
@@ -957,6 +994,7 @@ TEST(DpCatalogRules, StateFileCorrupted) {
 
 // The state file cannot be written: the component says so, and goes on
 TEST(DpCatalogRules, StateFileWriteError) {
+    REQUIREMENT("SVC-DPCAT-029");
     // Only some platforms have a device that is always full
     if (access("/dev/full", W_OK) != 0) {
         GTEST_SKIP() << "/dev/full not available on this platform";
@@ -968,9 +1006,11 @@ TEST(DpCatalogRules, StateFileWriteError) {
     tester.rulesWriteFile(0, 1, 10, false, false);
     tester.rulesWriteFile(1, 2, 10, false, false);
     tester.rulesCheckBuild(Fw::CmdResponse::OK);
-    // From now on the state file is a device that is always full
+    // From now on the state file is a device that is always full, and so is the temporary file of a rewrite
     (void)unlink(tester.rulesStateFile().c_str());
     ASSERT_EQ(0, symlink("/dev/full", tester.rulesStateFile().c_str()));
+    const std::string tempFile = tester.rulesStateFile() + ".tmp";
+    ASSERT_EQ(0, symlink("/dev/full", tempFile.c_str()));
     // The record of a transmitted product is not written
     tester.rulesCheckStart(Fw::CmdResponse::OK);
     tester.rulesFinishFile();
@@ -979,6 +1019,67 @@ TEST(DpCatalogRules, StateFileWriteError) {
     // The record of a new priority is not written
     tester.rulesCheckSetPriority(1, 3, Fw::CmdResponse::EXECUTION_ERROR);
     tester.rulesAssertStateFileWriteError(1);
+    // The temporary file is removed
+    ASSERT_NE(0, access(tempFile.c_str(), F_OK));
+}
+
+// A rewrite of the state file fails after its first record: the state file is as it was
+TEST(DpCatalogRules, StateFileRewriteWriteError) {
+    REQUIREMENT("SVC-DPCAT-029");
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    transmitTwoProducts(tester);
+    const std::vector<U8> before = readBytes(tester.rulesStateFile());
+    ASSERT_EQ(2 * STATE_RECORD_SIZE, before.size());
+    // From now on no file may grow past one record
+    struct rlimit limit;
+    ASSERT_EQ(0, getrlimit(RLIMIT_FSIZE, &limit));
+    const struct rlimit unlimited = limit;
+    limit.rlim_cur = STATE_RECORD_SIZE;
+    void (*const handler)(int) = signal(SIGXFSZ, SIG_IGN);
+    ASSERT_EQ(0, setrlimit(RLIMIT_FSIZE, &limit));
+    // The build goes on without the rewrite
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    ASSERT_EQ(0, setrlimit(RLIMIT_FSIZE, &unlimited));
+    (void)signal(SIGXFSZ, handler);
+    tester.rulesAssertStateFileWriteError(1);
+    tester.rulesAssertSkipped(2);
+    ASSERT_EQ(before, readBytes(tester.rulesStateFile()));
+    ASSERT_NE(0, access((tester.rulesStateFile() + ".tmp").c_str(), F_OK));
+    // The records are still there for the next build
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertSkipped(2);
+    tester.rulesAssertAdded(0);
+}
+
+// The temporary file of a rewrite cannot be opened: the state file is as it was
+TEST(DpCatalogRules, StateFileRewriteOpenError) {
+    REQUIREMENT("SVC-DPCAT-029");
+    Fw::MallocAllocator allocator;
+    DpCatalogTester tester;
+    tester.rulesSetUp();
+    tester.rulesConfigure(allocator);
+    transmitTwoProducts(tester);
+    const std::vector<U8> before = readBytes(tester.rulesStateFile());
+    ASSERT_EQ(2 * STATE_RECORD_SIZE, before.size());
+    // A directory in place of the temporary file cannot be opened for writing, even by root
+    const std::string tempFile = tester.rulesStateFile() + ".tmp";
+    ASSERT_EQ(0, mkdir(tempFile.c_str(), 0777));
+    // The build goes on without the rewrite
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertStateFileOpenError(1);
+    tester.rulesAssertSkipped(2);
+    ASSERT_EQ(before, readBytes(tester.rulesStateFile()));
+    ASSERT_EQ(0, rmdir(tempFile.c_str()));
+    // The next rewrite replaces the state file, and leaves no temporary file
+    tester.rulesCheckBuild(Fw::CmdResponse::OK);
+    tester.rulesAssertStateFileOpenError(0);
+    tester.rulesAssertStateFileRenameError(0);
+    tester.rulesAssertSkipped(2);
+    ASSERT_EQ(2 * STATE_RECORD_SIZE, readBytes(tester.rulesStateFile()).size());
+    ASSERT_NE(0, access(tempFile.c_str(), F_OK));
 }
 
 // A directory of data products is gone: the build fails
