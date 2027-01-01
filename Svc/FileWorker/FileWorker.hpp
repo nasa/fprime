@@ -44,6 +44,7 @@ class FileWorker : public FileWorkerComponentBase {
     static constexpr U64 BLOCK_SIZE_BYTES = 4096;
     static constexpr U32 TIMEOUT_US = 1000000;
     static constexpr U32 MAX_LOOP_ITERATIONS = 32;
+    static constexpr U64 USEC_PER_SEC = 1000000;
 
     Svc::FileWorkerState m_state;
     std::atomic<bool> m_abort;
@@ -93,7 +94,11 @@ class FileWorker : public FileWorkerComponentBase {
     //! True if path plus the hash-file extension fits in an Fw::FileNameString
     static bool pathFitsWithHashExtension(const Fw::StringBase& path);
     bool writeBufferToFile(Fw::Buffer& buffer, const char* fileName, FwSizeType offset, bool append);
-    void writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName, FwSizeType offset, bool append);
+    //! Write the checksum file of a file just written. False if the checksum file could not be written.
+    bool writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName, FwSizeType offset, bool append);
+    //! Microseconds from start to now. When now is earlier than start or in another time base,
+    //! start is set to now and the result is 0.
+    static U64 elapsedUs(Fw::Time& start, const Fw::Time& now);
     FwSizeType writeToFile(const U8* data, FwSizeType size, Os::File& file, const char* fileName);
 };
 

@@ -164,7 +164,7 @@ sequenceDiagram
     fw->>fw: write buffer contents from offsetBytes
     fw->>fw: event WriteCompleted
     fw->>fw: write .CRC32 hash file
-    fw->>client: writeDoneOut(DONE_WRITE, bytes written)
+    fw->>client: writeDoneOut(DONE_WRITE, bytes written), or writeDoneOut(FAILED_TO_WRITE, 0) when the .CRC32 file could not be written
     fw->>fw: set state to IDLE
 ```
 
@@ -174,7 +174,8 @@ sequenceDiagram
 |---|---|
 | `readIn` reads the file into the client-provided buffer | Exactly the buffer size is read; a file shorter than the buffer ends in `ReadError` |
 | `writeIn` opens the file (truncating it unless appending) and writes a `.CRC32` file | A write of zero bytes (offset equal to the buffer size) opens no file, writes no `.CRC32` file, and still reports `WriteCompleted` |
-| A `.CRC32` sidecar is written alongside each file | A failure to write the sidecar is reported by event only; the client still receives the write-done status of a successful write |
+| A `.CRC32` sidecar is written alongside each file | A failure to write the sidecar is reported by event and by a `FAILED_TO_WRITE` status with zero bytes written; the data already written stays in the file |
+| A read or write is allowed one second per chunk | The time allowed is measured again from the current time when the time steps back or changes time base during the operation |
 | FileWorker-005: malformed inputs are reported, not asserted | An append to a file whose `.CRC32` file is shorter than 4 bytes can assert in `Utils::Hash::setHashValue` |
 
 ## 7. Tests

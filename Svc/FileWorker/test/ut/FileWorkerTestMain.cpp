@@ -107,6 +107,37 @@ TEST(FileWorkerRules, Random) {
     tester.runRandomScenario(20000);
 }
 
+TEST(FileWorkerClock, testClockStepsBack) {
+    REQUIREMENT("FileWorker-001");
+    REQUIREMENT("FileWorker-002");
+    FileWorkerTester tester;
+    tester.rulesSetUp();
+    tester.testClockStepsBack();
+}
+
+TEST(FileWorkerClock, testClockChangesBase) {
+    REQUIREMENT("FileWorker-001");
+    REQUIREMENT("FileWorker-002");
+    FileWorkerTester tester;
+    tester.rulesSetUp();
+    tester.testClockChangesBase();
+}
+
+TEST(FileWorkerClock, testElapsedBeyond32Bits) {
+    REQUIREMENT("FileWorker-001");
+    REQUIREMENT("FileWorker-002");
+    FileWorkerTester tester;
+    tester.rulesSetUp();
+    tester.testElapsedBeyond32Bits();
+}
+
+TEST(FileWorkerChecksum, testWriteChecksumFailure) {
+    REQUIREMENT("FileWorker-002");
+    FileWorkerTester tester;
+    tester.rulesSetUp();
+    tester.testWriteChecksumFailure();
+}
+
 }  // namespace Svc
 
 int main(int argc, char** argv) {

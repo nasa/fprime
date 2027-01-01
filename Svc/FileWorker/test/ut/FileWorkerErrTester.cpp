@@ -224,11 +224,11 @@ void FileWorkerTester ::testWriteHashErr() {
 
     this->clearHistory();
     fTest.setOpen(Os::FileInterface::OP_OK);
-    this->component.writeBufferHashToFile(buf, fnameChar, offsetBytes, false);
+    ASSERT_TRUE(this->component.writeBufferHashToFile(buf, fnameChar, offsetBytes, false));
 
     this->clearHistory();
     fTest.setOpen(Os::FileInterface::INVALID_MODE);
-    this->component.writeBufferHashToFile(buf, fnameChar, offsetBytes, false);
+    ASSERT_FALSE(this->component.writeBufferHashToFile(buf, fnameChar, offsetBytes, false));
     ASSERT_EVENTS_OpenFileError_SIZE(1);
     fTest.setOpen(Os::FileInterface::OP_OK);
 
