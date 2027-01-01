@@ -34,6 +34,7 @@ CmdSequencerComponentImpl::CmdSequencerComponentImpl(const char* name)
       m_totalExecutedCount(0),
       m_sequencesCompletedCount(0),
       m_timeoutSeconds(0),
+      m_cmdOutstanding(false),
       m_blockState(Svc::BlockState::NO_BLOCK),
       m_opCode(0),
       m_cmdSeq(0),
@@ -321,6 +322,7 @@ void CmdSequencerComponentImpl::performCmd_Cancel() {
     this->m_runMode = STOPPED;
     this->m_cmdTimer.clear();
     this->m_cmdTimeoutTimer.clear();
+    this->m_cmdOutstanding = false;
     this->m_executedCount = 0;
     // write sequence done port with error, if connected
     if (this->isConnected_seqDone_OutputPort(0)) {
@@ -346,6 +348,7 @@ void CmdSequencerComponentImpl ::cmdResponseIn_handler(FwIndexType portNum,
     } else {
         // clear command timeout
         this->m_cmdTimeoutTimer.clear();
+        this->m_cmdOutstanding = false;
         if (response != Fw::CmdResponse::OK) {
             this->commandError(this->m_executedCount, opcode, response.e);
             this->performCmd_Cancel();
@@ -371,8 +374,8 @@ void CmdSequencerComponentImpl ::cmdResponseIn_handler(FwIndexType portNum,
 }
 
 bool CmdSequencerComponentImpl ::isAwaitedResponse(const FwOpcodeType opcode) {
-    if (this->m_cmdTimer.isSet()) {
-        // The current record is still waiting for its time tag, so no command is outstanding
+    if (not this->m_cmdOutstanding) {
+        // No dispatched command is waiting for its response
         return false;
     }
     Fw::ComBuffer& command = this->m_record.m_command;
@@ -390,30 +393,27 @@ bool CmdSequencerComponentImpl ::isAwaitedResponse(const FwOpcodeType opcode) {
     return opcode == dispatchedOpcode;
 }
 
-bool CmdSequencerComponentImpl ::timeBaseChanged(const Fw::Time& currTime) {
+bool CmdSequencerComponentImpl ::timeBaseChanged(const Fw::Time& currTime) const {
     const TimeBase currTimeBase = currTime.getTimeBase();
-    const bool changed =
-        (this->m_cmdTimer.isSet() and (this->m_cmdTimer.getExpirationTime().getTimeBase() != currTimeBase)) or
-        (this->m_cmdTimeoutTimer.isSet() and
-         (this->m_cmdTimeoutTimer.getExpirationTime().getTimeBase() != currTimeBase));
-    if (changed) {
-        this->log_WARNING_HI_CS_TimeBaseMismatch(this->m_sequence->getLogFileName(), currTimeBase,
-                                                 this->m_sequence->getHeader().m_timeBase);
-        this->error();
-    }
-    return changed;
+    return (this->m_cmdTimer.isSet() and (this->m_cmdTimer.getExpirationTime().getTimeBase() != currTimeBase)) or
+           (this->m_cmdTimeoutTimer.isSet() and
+            (this->m_cmdTimeoutTimer.getExpirationTime().getTimeBase() != currTimeBase));
 }
 
 void CmdSequencerComponentImpl ::schedIn_handler(FwIndexType portNum, U32 order) {
     Fw::Time currTime = this->getTime();
     if (this->timeBaseChanged(currTime)) {
         // A pending time tag or command timeout cannot be evaluated in the new time base
+        this->log_WARNING_HI_CS_TimeBaseMismatch(this->m_sequence->getLogFileName(), currTime.getTimeBase(),
+                                                 this->m_sequence->getHeader().m_timeBase);
+        this->error();
         this->performCmd_Cancel();
         return;
     }
     // check to see if a command time is pending
     if (this->m_cmdTimer.isExpiredAt(currTime)) {
         this->comCmdOut_out(0, m_record.m_command, 0);
+        this->m_cmdOutstanding = true;
         this->m_cmdTimer.clear();
         // start command timeout timer
         this->setCmdTimeout(currTime);
@@ -586,6 +586,7 @@ void CmdSequencerComponentImpl ::performCmd_Step_RELATIVE(Fw::Time& currentTime)
 void CmdSequencerComponentImpl ::performCmd_Step_ABSOLUTE(Fw::Time& currentTime) {
     if (currentTime >= this->m_record.m_timeTag) {
         this->comCmdOut_out(0, m_record.m_command, 0);
+        this->m_cmdOutstanding = true;
         this->setCmdTimeout(currentTime);
     } else {
         this->m_cmdTimer.set(this->m_record.m_timeTag);

@@ -640,10 +640,10 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
     bool isAwaitedResponse(const FwOpcodeType opcode  //!< The opcode reported with the response
     );
 
-    //! Determine whether the time base changed under a set timer; emits CS_TimeBaseMismatch if so
+    //! Determine whether the time base changed under a set timer
     //! \return Yes or no
     bool timeBaseChanged(const Fw::Time& currTime  //!< The current time
-    );
+    ) const;
 
     //! Perform a Step command
     void performCmd_Step();
@@ -740,6 +740,9 @@ class CmdSequencerComponentImpl final : public CmdSequencerComponentBase {
 
     //! timeout timer
     Timer m_cmdTimeoutTimer;
+
+    //! Whether a dispatched command is waiting for its response
+    bool m_cmdOutstanding;
 
     //! Block mode for command status
     Svc::BlockState::t m_blockState;

@@ -177,6 +177,84 @@ void CmdSequencerTester ::TimeBaseChangeWhileCommandRunning() {
     this->assertCanceledForTimeBase(file.getName().toChar(), TimeBase::TB_PROC_TIME);
 }
 
+void CmdSequencerTester ::TimeBaseChangeBetweenCommands() {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    this->runRelativeSequence(file);
+    this->dispatchFirstRecord();
+    // The clock moves to another time base while no timer is set
+    this->component.m_cmdTimeoutTimer.clear();
+    this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 1000, 0));
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+    // Record 0 completes: the time tag of record 1 is set in the time base of the sequence
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
+    this->clearAndDispatch();
+    ASSERT_from_comCmdOut_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    // The next schedIn call detects the change
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    this->assertCanceledForTimeBase(file.getName().toChar(), TimeBase::TB_PROC_TIME);
+}
+
+void CmdSequencerTester ::TimeBaseChangeWhileBlocking() {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 1, 0));
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    const U32 runCmdSeq = 7;
+    this->sendCmd_CS_RUN(0, runCmdSeq, Fw::CmdStringArg(fileName), Svc::BlockState::BLOCK);
+    this->clearAndDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 1000, 0));
+    this->invoke_to_schedIn(0, 0);
+    this->clearAndDispatch();
+    this->assertCanceledForTimeBase(fileName, TimeBase::TB_PROC_TIME);
+    // The blocked CS_RUN is answered with an error
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, runCmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
+}
+
+void CmdSequencerTester ::DuplicateResponseInManualMode() {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 1, 0));
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    this->goToManualMode(10);
+    this->runSequence(0, fileName);
+    // A response before any command is dispatched answers nothing
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_UnexpectedCompletion(0, 0);
+    ASSERT_EQ(0U, this->component.m_executedCount);
+    // Start: record 0 is dispatched once its time tag is reached, then completes
+    this->startSequence(14, fileName);
+    this->dispatchFirstRecord();
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_CommandComplete(0, fileName, 0, 0);
+    ASSERT_EQ(1U, this->component.m_executedCount);
+    // A second response with the same opcode, successful or not, is ignored until the next step
+    const Fw::CmdResponse duplicates[] = {Fw::CmdResponse::OK, Fw::CmdResponse::EXECUTION_ERROR};
+    for (const Fw::CmdResponse& duplicate : duplicates) {
+        this->invoke_to_cmdResponseIn(0, 0, 0, duplicate);
+        this->clearAndDispatch();
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_CS_UnexpectedCompletion(0, 0);
+        ASSERT_EQ(1U, this->component.m_executedCount);
+        ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+        ASSERT_from_seqDone_SIZE(0);
+    }
+}
+
 // ----------------------------------------------------------------------
 // Private helper methods
 // ----------------------------------------------------------------------

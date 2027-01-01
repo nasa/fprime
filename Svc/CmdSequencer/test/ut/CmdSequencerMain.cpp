@@ -528,6 +528,21 @@ TEST(Relative, TimeBaseChangeWhileCommandRunning) {
     tester.TimeBaseChangeWhileCommandRunning();
 }
 
+TEST(Relative, TimeBaseChangeBetweenCommands) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeBetweenCommands();
+}
+
+TEST(Relative, TimeBaseChangeWhileBlocking) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.TimeBaseChangeWhileBlocking();
+}
+
+TEST(Relative, DuplicateResponseInManualMode) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DuplicateResponseInManualMode();
+}
+
 TEST(Relative, Validate) {
     REQUIREMENT("ISF-CMDS-002");
     REQUIREMENT("ISF-CMDS-003");

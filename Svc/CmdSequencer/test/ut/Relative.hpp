@@ -57,6 +57,15 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Cancel the sequence when the time base changes under a running command timeout
     void TimeBaseChangeWhileCommandRunning();
 
+    //! Cancel the sequence on the next schedIn call when the time base changes between commands
+    void TimeBaseChangeBetweenCommands();
+
+    //! Answer a blocking CS_RUN with an error when the time base change cancels the sequence
+    void TimeBaseChangeWhileBlocking();
+
+    //! Ignore a second response to a stepped command in manual mode
+    void DuplicateResponseInManualMode();
+
   private:
     // ----------------------------------------------------------------------
     // Private helper methods
