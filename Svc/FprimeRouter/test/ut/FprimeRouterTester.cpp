@@ -189,12 +189,43 @@ void FprimeRouterTester ::testContextTableFull(Fw::ComPacketType packetType) {
     delete[] blocks;
 }
 
+void FprimeRouterTester ::testReturnDuringCall(Fw::ComPacketType packetType) {
+    this->m_returnDuringCall = true;
+    const Fw::Buffer buffer = this->mockReceivePacketType(packetType);
+    ASSERT_from_fileOut_SIZE((packetType == Fw::ComPacketType::FW_PACKET_FILE) ? 1 : 0);
+    ASSERT_from_unknownDataOut_SIZE((packetType == Fw::ComPacketType::FW_PACKET_FILE) ? 0 : 1);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).data, buffer);
+    ASSERT_EQ(this->fromPortHistory_dataReturnOut->at(0).context.get_vcId(), FprimeRouterTester::TEST_VC_ID);
+    ASSERT_EVENTS_SIZE(0);
+}
+
 void FprimeRouterTester ::testCommandResponse() {
     const U32 opcode = 0;
     const U32 cmdSeq = 0;
     const Fw::CmdResponse cmdResp(Fw::CmdResponse::OK);
     this->invoke_to_cmdResponseIn(0, opcode, cmdSeq, cmdResp);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+// ----------------------------------------------------------------------
+// Handlers for typed from ports
+// ----------------------------------------------------------------------
+
+void FprimeRouterTester::from_fileOut_handler(FwIndexType portNum, Fw::Buffer& fwBuffer) {
+    this->pushFromPortEntry_fileOut(fwBuffer);
+    if (this->m_returnDuringCall) {
+        this->invoke_to_fileBufferReturnIn(0, fwBuffer);
+    }
+}
+
+void FprimeRouterTester::from_unknownDataOut_handler(FwIndexType portNum,
+                                                     Fw::Buffer& data,
+                                                     const ComCfg::FrameContext& context) {
+    this->pushFromPortEntry_unknownDataOut(data, context);
+    if (this->m_returnDuringCall) {
+        this->invoke_to_fileBufferReturnIn(0, data);
+    }
 }
 
 // ----------------------------------------------------------------------

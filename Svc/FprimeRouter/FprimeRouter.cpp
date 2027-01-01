@@ -115,6 +115,7 @@ void FprimeRouter ::fileBufferReturnIn_handler(FwIndexType portNum, Fw::Buffer& 
 // ----------------------------------------------------------------------
 
 Fw::Success FprimeRouter ::insertContext(const Fw::Buffer& buffer, const ComCfg::FrameContext& context) {
+    Os::ScopeLock lock(this->m_bufferContextLock);
     const U8* key = buffer.getData();
     for (FwSizeType i = 0; i < FW_NUM_ARRAY_ELEMENTS(this->m_bufferContextTable); i++) {
         if (this->m_bufferContextTable[i].state == Fw::Active::INACTIVE) {
@@ -129,6 +130,7 @@ Fw::Success FprimeRouter ::insertContext(const Fw::Buffer& buffer, const ComCfg:
 }
 
 Fw::Success FprimeRouter ::takeContext(const Fw::Buffer& buffer, ComCfg::FrameContext& context) {
+    Os::ScopeLock lock(this->m_bufferContextLock);
     const U8* key = buffer.getData();
     for (FwSizeType i = 0; i < FW_NUM_ARRAY_ELEMENTS(this->m_bufferContextTable); i++) {
         if (this->m_bufferContextTable[i].state == Fw::Active::ACTIVE && this->m_bufferContextTable[i].key == key) {

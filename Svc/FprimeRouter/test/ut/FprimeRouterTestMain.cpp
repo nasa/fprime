@@ -82,6 +82,22 @@ TEST(FprimeRouter, TestUnknownDataOutContextTableFull) {
     Svc::FprimeRouterTester tester;
     tester.testContextTableFull(Fw::ComPacketType::FW_PACKET_UNKNOWN);
 }
+TEST(FprimeRouter, TestFileOutReturnDuringCall) {
+    REQUIREMENT("SVC-ROUTER-006");
+    REQUIREMENT("SVC-ROUTER-007");
+    REQUIREMENT("SVC-ROUTER-008");
+    COMMENT("A receiver returns the buffer from within the fileOut call");
+    Svc::FprimeRouterTester tester;
+    tester.testReturnDuringCall(Fw::ComPacketType::FW_PACKET_FILE);
+}
+TEST(FprimeRouter, TestUnknownDataOutReturnDuringCall) {
+    REQUIREMENT("SVC-ROUTER-006");
+    REQUIREMENT("SVC-ROUTER-007");
+    REQUIREMENT("SVC-ROUTER-008");
+    COMMENT("A receiver returns the buffer from within the unknownDataOut call");
+    Svc::FprimeRouterTester tester;
+    tester.testReturnDuringCall(Fw::ComPacketType::FW_PACKET_UNKNOWN);
+}
 
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);

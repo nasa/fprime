@@ -9,6 +9,7 @@
 
 #include "Fw/Types/ActiveEnumAc.hpp"
 #include "Fw/Types/SuccessEnumAc.hpp"
+#include "Os/Mutex.hpp"
 #include "Svc/FprimeRouter/FprimeRouterComponentAc.hpp"
 #include "config/FppConstantsAc.hpp"
 
@@ -77,6 +78,9 @@ class FprimeRouter final : public FprimeRouterComponentBase {
 
     //! Fixed-size buffer-to-context table (all entries initialized unused)
     BufferContextEntry m_bufferContextTable[FprimeRouterCfg::BufferContextTableSize];
+
+    //! Guards m_bufferContextTable; never held across a port call
+    Os::Mutex m_bufferContextLock;
 };
 }  // namespace Svc
 
