@@ -252,10 +252,9 @@ where
   not exists(Operator op |
     op.getName() = ["operator++", "operator--"] and d = op.getAParameter()
   ) and
-  // F Prime: exclude vendored third-party code, which is not maintained to the
-  // F Prime coding standard, and the Python virtual environment (toolchain
-  // files such as CMake's compiler ABI probes live inside it).
-  not d.getFile().getRelativePath().matches(["Utils/Hash/libcrc/%", "%fprime-venv/%"])
+  // F Prime: exclude the Python virtual environment (toolchain files such as
+  // CMake's compiler ABI probes live inside it).
+  not d.getFile().getRelativePath().matches("%fprime-venv/%")
 select d,
   d.getName() + " uses the basic integral type " + usedType.getName() +
     " rather than a typedef with size and signedness."
