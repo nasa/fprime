@@ -50,6 +50,13 @@ TEST(AutoConnect, AutoConnectOnRecvOff) {
     tester.test_no_automatic_recv_connection();
 }
 
+TEST(AutoConnect, AutoConnectOnAfterLoopExit) {
+    REQUIREMENT("TCP-SERVER-COMP-002");
+    REQUIREMENT("TCP-SERVER-COMP-016");
+    Drv::TcpServerTester tester;
+    tester.test_automatic_open_after_loop_exit();
+}
+
 TEST(Boundary, TcpServerSendTimeoutMicroseconds) {
     REQUIREMENT("TCP-SERVER-COMP-003");
     COMMENT("send_timeout_microseconds at the limit (999999) and one past the limit (1000000)");

@@ -96,6 +96,8 @@ void TcpServerComponentImpl::terminate() {
 
 void TcpServerComponentImpl::readLoop() {
     Drv::SocketIpStatus status = Drv::SocketIpStatus::SOCK_NOT_STARTED;
+    bool stillRunning = true;
+    bool automaticOpen = true;
     // Keep trying to reconnect until the status is good, told to stop, or reconnection is turned off
     // @non-terminating@: retry loop bounded by stop request
     do {
@@ -103,12 +105,12 @@ void TcpServerComponentImpl::readLoop() {
         if (status != SOCK_SUCCESS) {
             Fw::Logger::log("[WARNING] Failed to listen on port %hu with status %d\n", this->getListenPort(), status);
             (void)Os::Task::delay(SOCKET_RETRY_INTERVAL);
-            continue;
         }
-    } while (this->running() && status != SOCK_SUCCESS && this->getAutomaticOpen());
+        // Read each flag once per pass so the loop condition and the assertion check the same values
+        stillRunning = this->running();
+        automaticOpen = this->getAutomaticOpen();
+    } while (stillRunning && status != SOCK_SUCCESS && automaticOpen);
     // Loop exit implies startup succeeded, a stop was requested, or reopen is disabled
-    const bool stillRunning = this->running();
-    const bool automaticOpen = this->getAutomaticOpen();
     FW_ASSERT(status == SOCK_SUCCESS || (not stillRunning) || (not automaticOpen),
               static_cast<FwAssertArgType>(status));
     // If start up was successful then perform normal operations
