@@ -130,6 +130,12 @@ void DpDemo ::Dp_cmdHandler(FwOpcodeType opCode,
         return;
     }
 
+    // one data product at a time: a new container would replace the one being requested or filled
+    if (this->dpInProgress || this->dpRequested) {
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::BUSY);
+        return;
+    }
+
     const U32 demoRecordCount = 14;  // 14 records in current demo
     this->numRecords = demoRecordCount;
 
@@ -173,6 +179,7 @@ void DpDemo ::Dp_cmdHandler(FwOpcodeType opCode,
         // Response is deferred until the requested container arrives
         this->pendingOpCode = opCode;
         this->pendingCmdSeq = cmdSeq;
+        this->dpRequested = true;
         this->dpRequest_DpDemoContainer(dpSize);
     } else {
         // should never get here
@@ -185,6 +192,7 @@ void DpDemo ::Dp_cmdHandler(FwOpcodeType opCode,
 // ----------------------------------------------------------------------
 
 void DpDemo ::dpRecv_DpDemoContainer_handler(DpContainer& container, Fw::Success::T status) {
+    this->dpRequested = false;
     // Make sure we got the buffer we wanted or quit
     if (Fw::Success::SUCCESS == status) {
         this->dpContainer = container;

@@ -214,6 +214,85 @@ void SignalGenTester ::test_dp_async() {
     this->checkSentProduct(records, 5);
 }
 
+void SignalGenTester ::test_dp_busy_immediate() {
+    const U32 records = 2;
+    this->toggle();
+    this->sendDp(SignalGen_DpReqType::IMMEDIATE, records, 7, Fw::CmdResponse::OK);
+    this->invoke_to_schedIn(0, 0);
+
+    // A product is being filled: both request kinds are refused and request no buffer
+    this->sendDp(SignalGen_DpReqType::IMMEDIATE, 3, 8, Fw::CmdResponse::BUSY);
+    this->sendDp(SignalGen_DpReqType::ASYNC, 3, 8, Fw::CmdResponse::BUSY);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_PRODUCT_GET_SIZE(0);
+    ASSERT_PRODUCT_REQUEST_SIZE(0);
+
+    // The product in progress completes as first commanded
+    this->invoke_to_schedIn(0, 0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_DpComplete(0, records, records * SignalInfo::SERIALIZED_SIZE);
+    this->checkSentProduct(records, 7);
+
+    // Once it is sent, a new request is accepted
+    this->sendDp(SignalGen_DpReqType::IMMEDIATE, 1, 8, Fw::CmdResponse::OK);
+    ASSERT_PRODUCT_GET_SIZE(1);
+}
+
+void SignalGenTester ::test_dp_busy_async() {
+    const U32 records = 1;
+    const U32 dataSize = records * static_cast<U32>(SignalGen::SIZE_OF_DataRecord_RECORD);
+    const FwDpIdType id = this->component.getIdBase() + SignalGen::ContainerId::DataContainer;
+    const FwSizeType packetSize = Fw::DpContainer::getPacketSizeForDataSize(dataSize);
+    this->toggle();
+    this->sendDp(SignalGen_DpReqType::ASYNC, records, 5, Fw::CmdResponse::OK);
+    ASSERT_PRODUCT_REQUEST_SIZE(1);
+
+    // The container request is outstanding: both request kinds are refused and request no buffer
+    this->sendDp(SignalGen_DpReqType::ASYNC, 3, 6, Fw::CmdResponse::BUSY);
+    this->sendDp(SignalGen_DpReqType::IMMEDIATE, 3, 6, Fw::CmdResponse::BUSY);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_PRODUCT_GET_SIZE(0);
+    ASSERT_PRODUCT_REQUEST_SIZE(0);
+
+    // The requested product completes as first commanded
+    Fw::Buffer buffer(this->m_dpBuff, static_cast<Fw::Buffer::SizeType>(packetSize));
+    this->sendProductResponse(id, buffer, Fw::Success::SUCCESS);
+    this->invoke_to_schedIn(0, 0);
+    ASSERT_EVENTS_DpStarted(0, records);
+    ASSERT_EVENTS_DpComplete(0, records, records * SignalInfo::SERIALIZED_SIZE);
+    this->checkSentProduct(records, 5);
+
+    // A failed response also ends the outstanding request
+    this->sendDp(SignalGen_DpReqType::ASYNC, records, 5, Fw::CmdResponse::OK);
+    this->sendProductResponse(id, Fw::Buffer(), Fw::Success::FAILURE);
+    this->invoke_to_schedIn(0, 0);
+    this->sendDp(SignalGen_DpReqType::ASYNC, records, 5, Fw::CmdResponse::OK);
+    ASSERT_PRODUCT_REQUEST_SIZE(1);
+}
+
+void SignalGenTester ::test_dp_record_full() {
+    const U32 stored = 1;
+    const U32 dataSize = stored * static_cast<U32>(SignalGen::SIZE_OF_DataRecord_RECORD);
+    const FwDpIdType id = this->component.getIdBase() + SignalGen::ContainerId::DataContainer;
+    this->toggle();
+
+    // The container received holds one record fewer than commanded
+    this->sendDp(SignalGen_DpReqType::ASYNC, stored + 1, 5, Fw::CmdResponse::OK);
+    this->clearHistory();
+    Fw::Buffer buffer(this->m_dpBuff,
+                      static_cast<Fw::Buffer::SizeType>(Fw::DpContainer::getPacketSizeForDataSize(dataSize)));
+    this->sendProductResponse(id, buffer, Fw::Success::SUCCESS);
+    this->invoke_to_schedIn(0, 0);
+    ASSERT_PRODUCT_SEND_SIZE(0);
+
+    // The record that does not fit is not counted
+    this->clearHistory();
+    this->invoke_to_schedIn(0, 0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_DpRecordFull(0, stored, stored * SignalInfo::SERIALIZED_SIZE);
+    this->checkSentProduct(stored, 5);
+}
+
 // ----------------------------------------------------------------------
 // Helper methods
 // ----------------------------------------------------------------------

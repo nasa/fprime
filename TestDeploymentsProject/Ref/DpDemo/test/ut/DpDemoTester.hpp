@@ -64,6 +64,12 @@ class DpDemoTester final : public DpDemoGTestBase {
     //! An asynchronous request whose buffer request fails responds with an error
     void testAsyncMemoryFail();
 
+    //! Dp is refused while a product is in progress, and that product is sent as commanded
+    void testBusyImmediate();
+
+    //! Dp is refused while an asynchronous container request is outstanding
+    void testBusyAsync();
+
     //! A request with unconnected data product ports is refused
     void testNotConnected();
 
@@ -97,6 +103,9 @@ class DpDemoTester final : public DpDemoGTestBase {
 
     //! Check the single response to the Dp command
     void checkDpResponse(Fw::CmdResponse response);
+
+    //! Send Dp and check that it is refused as busy without requesting a buffer
+    void sendDpAndCheckBusy(const DpDemo_DpReqType& reqType);
 
     //! Run one cycle and check that no product is sent
     void runAndCheckNoProduct();

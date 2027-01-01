@@ -95,6 +95,7 @@ class SignalGen final : public SignalGenComponentBase {
     bool skipOne;
     DpContainer m_dpContainer;
     bool m_dpInProgress;            //!< flag to indicate data products are being generated
+    bool m_dpRequested;             //!< flag to indicate an asynchronous container request is outstanding
     U32 m_numDps;                   //!< number of DPs to store
     U32 m_currDp;                   //!< current DP number
     U32 m_dpBytes;                  //!< currently serialized records

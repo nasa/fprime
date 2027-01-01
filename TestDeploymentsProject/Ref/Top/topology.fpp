@@ -129,9 +129,10 @@ module Ref {
       ### Moved this out of DataProducts Subtopology --> anything specific to deployment should live in Ref connections
       # Synchronous request. Will have both request kinds for demo purposes, not typical
       SG1.productGetOut -> DataProducts.Subtopology.productGetIn
-      # Asynchronous request
-      SG1.productRequestOut -> DataProducts.Subtopology.productRequestIn
-      DataProducts.Subtopology.productResponseOut -> SG1.productRecvIn
+      # Asynchronous request. dpMgr answers a request on the response port with the request's index, and
+      # allocates on the bufferGetOut port with that index, so each client uses one index for all three
+      SG1.productRequestOut -> DataProducts.Subtopology.productRequestIn[0]
+      DataProducts.Subtopology.productResponseOut[0] -> SG1.productRecvIn
       # Send filled DP
       SG1.productSendOut -> DataProducts.Subtopology.productSendIn
       # Synchronous request
@@ -139,8 +140,9 @@ module Ref {
       # Send filled DP
       dpDemo.productSendOut -> DataProducts.Subtopology.productSendIn
       # Asynchronous request
-      dpDemo.productRequestOut -> DataProducts.Subtopology.productRequestIn
-      DataProducts.Subtopology.productResponseOut -> dpDemo.productRecvIn
+      dpDemo.productRequestOut -> DataProducts.Subtopology.productRequestIn[1]
+      DataProducts.Subtopology.productResponseOut[1] -> dpDemo.productRecvIn
+      DataProducts.dpMgr.bufferGetOut[1] -> DataProducts.dpBufferManager.bufferGetCallee
 
       wasmSeq.getTlmChan -> CdhCore.tlmSend.TlmGet
       wasmSeq.getParam ->   FileHandling.prmDb.getPrm

@@ -74,6 +74,7 @@ class DpDemo final : public DpDemoComponentBase {
     Fw::DpCfg::ProcType dpProc;
     DpContainer dpContainer;
     bool dpInProgress;
+    bool dpRequested = false;
     FwOpcodeType pendingOpCode = 0;
     U32 pendingCmdSeq = 0;
 };

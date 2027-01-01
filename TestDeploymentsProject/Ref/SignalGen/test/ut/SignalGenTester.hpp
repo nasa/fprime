@@ -66,6 +66,15 @@ class SignalGenTester : public SignalGenGTestBase {
     //! Dp asynchronous request starts on a successful response and aborts on a failed one
     void test_dp_async();
 
+    //! Dp is refused while a product is being filled, and that product completes as commanded
+    void test_dp_busy_immediate();
+
+    //! Dp is refused while an asynchronous container request is outstanding
+    void test_dp_busy_async();
+
+    //! A container that fills early is closed with the count of records it holds
+    void test_dp_record_full();
+
   private:
     // ----------------------------------------------------------------------
     // Helper methods
