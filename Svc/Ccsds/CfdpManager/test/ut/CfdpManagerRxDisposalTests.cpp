@@ -64,6 +64,21 @@ void createVictimFile() {
 
 }  // namespace
 
+Fw::String CfdpManagerTester::rxTempFile(U8 channelId, TransactionSeq transactionSeq) {
+    Fw::String path;
+    path.format("%s/%" CFDP_PRI_ENTITY_ID ":%" CFDP_PRI_TRANSACTION_SEQ ".tmp",
+                this->component.getTmpDirParam(channelId).toChar(), TEST_GROUND_EID, transactionSeq);
+    return path;
+}
+
+void CfdpManagerTester::setTmpDir(U8 channelId, const char* tmpDir) {
+    Fw::ParamValid valid;
+    ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
+    config[channelId].set_tmp_dir(Fw::String(tmpDir));
+    this->paramSet_ChannelConfig(config, Fw::ParamValid::VALID);
+    this->paramSend_ChannelConfig(0, 0);
+}
+
 void CfdpManagerTester::setRxKeepIncomplete(U8 channelId, Cfdp::Keep::T keep) {
     Fw::ParamValid valid;
     ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
@@ -143,7 +158,8 @@ void CfdpManagerTester::testClass1RxChecksumMismatchRemovesFile() {
     sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
                     Cfdp::Class::CLASS_1);
     component.doDispatch();
-    ASSERT_TRUE(fileExists(dstFile));
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    ASSERT_FALSE(fileExists(dstFile));
 
     sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
                Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, checksumOf(data, sizeof(data)) + 1, sizeof(data),
@@ -151,7 +167,10 @@ void CfdpManagerTester::testClass1RxChecksumMismatchRemovesFile() {
     component.doDispatch();
 
     ASSERT_EVENTS_RxCrcMismatch_SIZE(1);
-    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE, dstFile);
+    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE,
+                             rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+    cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     cleanupTestFile(dstFile);
 }
 
@@ -173,7 +192,8 @@ void CfdpManagerTester::testClass1RxSizeMismatchRemovesFile() {
     sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
                     Cfdp::Class::CLASS_1);
     component.doDispatch();
-    ASSERT_TRUE(fileExists(dstFile));
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    ASSERT_FALSE(fileExists(dstFile));
 
     // Correct checksum, but the EOF declares a different size than the metadata
     sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
@@ -182,7 +202,9 @@ void CfdpManagerTester::testClass1RxSizeMismatchRemovesFile() {
     component.doDispatch();
 
     ASSERT_EVENTS_RxFileSizeMismatch_SIZE(1);
-    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, dstFile);
+    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+    cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     cleanupTestFile(dstFile);
 }
 
@@ -208,13 +230,17 @@ void CfdpManagerTester::testClass2RxChecksumMismatchRemovesFile() {
                Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, checksumOf(data, sizeof(data)) + 1, sizeof(data),
                Cfdp::Class::CLASS_2);
     component.doDispatch();
-    ASSERT_TRUE(fileExists(dstFile));
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    ASSERT_FALSE(fileExists(dstFile));
 
     // The sender never acknowledges the FIN, so the transaction ends on its retry limits
     runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
 
     ASSERT_EVENTS_RxCrcMismatch_SIZE(1);
-    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE, dstFile);
+    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE,
+                             rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+    cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     cleanupTestFile(dstFile);
 }
 
@@ -238,18 +264,25 @@ void CfdpManagerTester::runRxInactivityCase(Cfdp::Class::T cfdpClass,
     sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
                     cfdpClass);
     component.doDispatch();
-    ASSERT_TRUE(fileExists(dstFile));
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    ASSERT_FALSE(fileExists(dstFile));
 
     runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
 
     if (cfdpClass == Cfdp::Class::CLASS_1) {
         // Class 1 has no retries: the inactivity timer ends it and recycles the slot directly
         ASSERT_EVENTS_RxInactivityTimeout_SIZE(1);
-        expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED, dstFile);
+        expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED,
+                                  rxTempFile(channelId, transactionSeq).toChar());
+        EXPECT_FALSE(fileExists(dstFile));
+        cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     } else {
         // Class 2 keeps NAKing the missing data and gives up on the NAK limit first
         ASSERT_EVENTS_RxNakLimitReached_SIZE(1);
-        expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_NAK_LIMIT_REACHED, dstFile);
+        expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_NAK_LIMIT_REACHED,
+                                  rxTempFile(channelId, transactionSeq).toChar());
+        EXPECT_FALSE(fileExists(dstFile));
+        cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     }
     cleanupTestFile(dstFile);
 }
@@ -323,8 +356,11 @@ void CfdpManagerTester::testClass1RxChecksumMismatchRetainsFile() {
 
     // Reported failed exactly as in discard mode; only the file differs
     ASSERT_EVENTS_RxCrcMismatch_SIZE(1);
-    expectRxFailedAndRetained(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE, dstFile);
-    verifyReceivedFile(dstFile, data, sizeof(data));
+    expectRxFailedAndRetained(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE,
+                              rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+    verifyReceivedFile(rxTempFile(channelId, transactionSeq).toChar(), data, sizeof(data));
+    cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     cleanupTestFile(dstFile);
 }
 
@@ -371,17 +407,20 @@ void CfdpManagerTester::testClass1RxVerifiedFileKeptWhenDiscarding() {
 }
 
 void CfdpManagerTester::testClass1RxFileCreateFailureReportsFailed() {
-    // The destination cannot be created: reported failed, and there is no file to dispose of
+    // The temp file cannot be created: reported failed, and there is no file to dispose of
     const U8 channelId = 0;
     const TransactionSeq transactionSeq = 535;
 
     setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    setTmpDir(channelId, "/nonexistent_dir");
     this->clearHistory();
 
     sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, RX_DISPOSAL_DATA_SIZE,
-                    "/ground/test_rx_disposal_nocreate.bin", "/nonexistent_dir/test_rx_disposal_nocreate.bin",
+                    "/ground/test_rx_disposal_nocreate.bin", "test/ut/output/test_rx_disposal_nocreate.bin",
                     Cfdp::Class::CLASS_1, 0);
     component.doDispatch();
+
+    ASSERT_EVENTS_RxFileCreateFailed_SIZE(1);
 
     ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
     ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
@@ -413,7 +452,8 @@ void CfdpManagerTester::runClass1RxMalformedPduCase(bool malformedEof,
                        transactionSeq, TxnState::TXN_STATE_R1, setup);
     sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, sizeof(data), data, Cfdp::Class::CLASS_1);
     component.doDispatch();
-    ASSERT_TRUE(fileExists(dstFile));
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    ASSERT_FALSE(fileExists(dstFile));
 
     // Serialize a valid PDU behind the packet descriptor, then cut its body short
     const FwSizeType descriptorSize = sizeof(FwPacketDescriptorType);
@@ -443,7 +483,10 @@ void CfdpManagerTester::runClass1RxMalformedPduCase(bool malformedEof,
     } else {
         ASSERT_EVENTS_FailFileDataPduDeserialization_SIZE(1);
     }
-    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_PROTOCOL_ERROR, dstFile);
+    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_PROTOCOL_ERROR,
+                              rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+    cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     cleanupTestFile(dstFile);
 }
 
@@ -505,9 +548,13 @@ void CfdpManagerTester::runClass2RxLateMetadataCase(LateMetadataFailure failure,
             mdSize = sizeof(data) / 2;
             break;
         case LateMetadataFailure::MOVE_FAILED:
-            // The temporary file cannot be moved to the destination
+            // The verified temporary file cannot be moved to the destination
             dstFile = "/nonexistent_dir/test_rx_disposal_late_md.bin";
             expectedStatus = TxnStatus::TXN_STATUS_FILESTORE_REJECTION;
+            sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq,
+                       Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, checksumOf(data, sizeof(data)), sizeof(data),
+                       Cfdp::Class::CLASS_2);
+            component.doDispatch();
             break;
         default:
             FAIL() << "unknown case";
@@ -524,12 +571,15 @@ void CfdpManagerTester::runClass2RxLateMetadataCase(LateMetadataFailure failure,
             ASSERT_EVENTS_RxDataPastMdSize_SIZE(1);
             break;
         default:
-            ASSERT_EVENTS_RxFileRenameFailed_SIZE(1);
+            // The move is attempted once the checksum pass over the temporary file is done
             break;
     }
 
     // The sender never acknowledges the FIN, so the transaction ends on its retry limits
     runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+    if (failure == LateMetadataFailure::MOVE_FAILED) {
+        ASSERT_EVENTS_RxFileRenameFailed_SIZE(1);
+    }
 
     // Only the temporary file is disposed of; the file at the sender-named destination is untouched
     expectRxFailedAndDisposed(keep, expectedStatus, tmpFile.toChar());
@@ -562,53 +612,6 @@ void CfdpManagerTester::testClass2RxMoveFailedRetainsTempFile() {
 // Class 2 failures after the reception closed its file
 // ----------------------------------------------------------------------
 
-void CfdpManagerTester::runClass2RxReopenAfterMoveFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep) {
-    const U8 channelId = 0;
-    const EntityId localEid = component.getLocalEidParam();
-    const char* dstFile = "test/ut/output/test_rx_disposal_reopen_received.bin";
-    U8 data[RX_DISPOSAL_DATA_SIZE];
-    fillData(data, sizeof(data));
-
-    (void)::unlink(dstFile);
-    setRxKeepIncomplete(channelId, keep);
-    // Keep the temp file on the destination's filesystem so the move is a rename, never a copy
-    Fw::ParamValid valid;
-    ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
-    config[channelId].set_tmp_dir(Fw::String("test/ut/output"));
-    this->paramSet_ChannelConfig(config, Fw::ParamValid::VALID);
-    this->paramSend_ChannelConfig(0, 0);
-    this->clearHistory();
-
-    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, sizeof(data), data, Cfdp::Class::CLASS_2);
-    component.doDispatch();
-    ASSERT_EVENTS_RxTempFileCreated_SIZE(1);
-    const Fw::String tmpFile = this->eventHistory_RxTempFileCreated->at(0).filename;
-
-    // The move to the destination will succeed, and reopening the moved entry will fail
-    replaceWithUnopenableLink(tmpFile.toChar());
-
-    sendMetadataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, sizeof(data),
-                    "/ground/test_rx_disposal_reopen_source.bin", dstFile, Cfdp::Class::CLASS_2, 1);
-    component.doDispatch();
-    ASSERT_EVENTS_RxFileRenameFailed_SIZE(0);
-    ASSERT_EVENTS_RxFileReopenFailed_SIZE(1);
-    ASSERT_FALSE(pathEntryExists(tmpFile.toChar()));
-    ASSERT_TRUE(pathEntryExists(dstFile));
-
-    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
-
-    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_FILESTORE_REJECTION, dstFile);
-    (void)::unlink(dstFile);
-}
-
-void CfdpManagerTester::testClass2RxReopenAfterMoveFailedRemovesFile() {
-    runClass2RxReopenAfterMoveFailedCase(560, Cfdp::Keep::DELETE);
-}
-
-void CfdpManagerTester::testClass2RxReopenAfterMoveFailedRetainsFile() {
-    runClass2RxReopenAfterMoveFailedCase(561, Cfdp::Keep::KEEP);
-}
-
 void CfdpManagerTester::runClass2RxCrcReopenFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep) {
     const U8 channelId = 0;
     const EntityId localEid = component.getLocalEidParam();
@@ -627,7 +630,8 @@ void CfdpManagerTester::runClass2RxCrcReopenFailedCase(TransactionSeq transactio
     component.doDispatch();
 
     // The file is closed and reopened for reading to verify its checksum; that reopen will fail
-    replaceWithUnopenableLink(dstFile);
+    const Fw::String tmpFile = rxTempFile(channelId, transactionSeq);
+    replaceWithUnopenableLink(tmpFile.toChar());
 
     sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
                checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_2);
@@ -635,8 +639,9 @@ void CfdpManagerTester::runClass2RxCrcReopenFailedCase(TransactionSeq transactio
 
     runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
 
-    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, dstFile);
-    (void)::unlink(dstFile);
+    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_FILE_SIZE_ERROR, tmpFile.toChar());
+    EXPECT_FALSE(pathEntryExists(dstFile));
+    (void)::unlink(tmpFile.toChar());
 }
 
 void CfdpManagerTester::testClass2RxCrcReopenFailedRemovesFile() {
@@ -668,7 +673,8 @@ void CfdpManagerTester::runRxAbandonCase(Cfdp::Class::T cfdpClass, TransactionSe
     sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
                     cfdpClass);
     component.doDispatch();
-    ASSERT_TRUE(fileExists(dstFile));
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    ASSERT_FALSE(fileExists(dstFile));
 
     this->sendCmd_AbandonTransaction(0, 0, channelId, transactionSeq, TEST_GROUND_EID);
     component.doDispatch();
@@ -677,7 +683,10 @@ void CfdpManagerTester::runRxAbandonCase(Cfdp::Class::T cfdpClass, TransactionSe
     ASSERT_EVENTS_TransactionAbandoned_SIZE(1);
 
     // An abandoned reception did not complete: failed, never completed, in both settings
-    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED, dstFile);
+    expectRxFailedAndDisposed(keep, TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED,
+                              rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+    cleanupTestFile(rxTempFile(channelId, transactionSeq).toChar());
     cleanupTestFile(dstFile);
 }
 
@@ -691,6 +700,273 @@ void CfdpManagerTester::testClass2RxAbandonRemovesFile() {
 
 void CfdpManagerTester::testClass2RxAbandonRetainsFile() {
     runRxAbandonCase(Cfdp::Class::CLASS_2, 572, Cfdp::Keep::KEEP);
+}
+
+// ----------------------------------------------------------------------
+// The destination is written only by a verified reception
+// ----------------------------------------------------------------------
+
+void CfdpManagerTester::runRxFailedKeepsExistingDestinationCase(Cfdp::Class::T cfdpClass,
+                                                                TransactionSeq transactionSeq) {
+    const U8 channelId = 0;
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    // A file already on board, at the destination the sender names
+    createVictimFile();
+    setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    this->clearHistory();
+
+    // Metadata first, then part of the data; the EOF never arrives
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_existing_source.bin", RX_DISPOSAL_VICTIM, channelId, TEST_GROUND_EID, cfdpClass,
+                       2 * sizeof(data), transactionSeq,
+                       (cfdpClass == Cfdp::Class::CLASS_1) ? TxnState::TXN_STATE_R1 : TxnState::TXN_STATE_R2, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
+                    cfdpClass);
+    component.doDispatch();
+    verifyReceivedFile(RX_DISPOSAL_VICTIM, RX_DISPOSAL_VICTIM_DATA, sizeof(RX_DISPOSAL_VICTIM_DATA));
+
+    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
+    EXPECT_FALSE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    verifyReceivedFile(RX_DISPOSAL_VICTIM, RX_DISPOSAL_VICTIM_DATA, sizeof(RX_DISPOSAL_VICTIM_DATA));
+    cleanupTestFile(RX_DISPOSAL_VICTIM);
+}
+
+void CfdpManagerTester::testClass1RxFailedKeepsExistingDestination() {
+    runRxFailedKeepsExistingDestinationCase(Cfdp::Class::CLASS_1, 580);
+}
+
+void CfdpManagerTester::testClass2RxFailedKeepsExistingDestination() {
+    runRxFailedKeepsExistingDestinationCase(Cfdp::Class::CLASS_2, 581);
+}
+
+void CfdpManagerTester::testClass1RxVerifiedReplacesExistingDestination() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 582;
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    createVictimFile();
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_existing_source.bin", RX_DISPOSAL_VICTIM, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    verifyReceivedFile(RX_DISPOSAL_VICTIM, RX_DISPOSAL_VICTIM_DATA, sizeof(RX_DISPOSAL_VICTIM_DATA));
+
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, checksumOf(data, sizeof(data)), sizeof(data),
+               Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    EXPECT_FALSE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    verifyReceivedFile(RX_DISPOSAL_VICTIM, data, sizeof(data));
+    cleanupTestFile(RX_DISPOSAL_VICTIM);
+}
+
+// ----------------------------------------------------------------------
+// Class 1 File Data that is repeated, or arrives out of order
+// ----------------------------------------------------------------------
+
+void CfdpManagerTester::testClass1RxRepeatedFileDataCompletes() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 583;
+    const char* dstFile = "test/ut/output/test_rx_repeated_fd_received.bin";
+    const EntityId localEid = component.getLocalEidParam();
+    const U16 half = RX_DISPOSAL_DATA_SIZE / 2;
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_repeated_fd_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    // The first half twice, then a PDU that overlaps it and extends to the end of the file
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, half, data, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, half, data, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, half / 2, sizeof(data) - half / 2,
+                    data + half / 2, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+               checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    verifyReceivedFile(dstFile, data, sizeof(data));
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass1RxFileDataAfterEofCompletes() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 584;
+    const char* dstFile = "test/ut/output/test_rx_late_fd_received.bin";
+    const EntityId localEid = component.getLocalEidParam();
+    const U16 half = RX_DISPOSAL_DATA_SIZE / 2;
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_late_fd_source.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1,
+                       sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, half, data, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    // The EOF overtakes the last File Data PDU: the reception waits, and a repeated EOF changes nothing
+    for (U8 i = 0; i < 2; ++i) {
+        sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                   checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_1);
+        component.doDispatch();
+        ASSERT_EQ(setup.txn, findTransaction(channelId, transactionSeq));
+        ASSERT_EQ(TxnState::TXN_STATE_R1, setup.txn->m_state);
+    }
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    ASSERT_FALSE(fileExists(dstFile));
+
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, half, half, data + half,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    verifyReceivedFile(dstFile, data, sizeof(data));
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass1RxMissingFileDataAfterEofCheckLimit() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 585;
+    const char* dstFile = "test/ut/output/test_rx_check_limit_received.bin";
+    const EntityId localEid = component.getLocalEidParam();
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_check_limit_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, sizeof(data) / 2, data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+               checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    // The missing File Data never arrives
+    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    ASSERT_EVENTS_RxInactivityTimeout_SIZE(1);
+    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_CHECK_LIMIT_REACHED, rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+}
+
+void CfdpManagerTester::testClass1RxFileDataBeforeMetadataReported() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 586;
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    this->clearHistory();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxFileDataBeforeMetadata_SIZE(1);
+    ASSERT_EVENTS_RxFileDataBeforeMetadata(0, TEST_GROUND_EID, transactionSeq);
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn);
+    EXPECT_EQ(TxnState::TXN_STATE_DROP, txn->m_state);
+}
+
+// ----------------------------------------------------------------------
+// A Class 1 reception is always ticked
+// ----------------------------------------------------------------------
+
+void CfdpManagerTester::testClass1RxSuspendRejected() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 587;
+    const char* dstFile = "test/ut/output/test_rx_suspend_received.bin";
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_suspend_source.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1,
+                       2 * sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    this->clearHistory();
+
+    this->sendCmd_SuspendResumeTransaction(0, 0, channelId, transactionSeq, TEST_GROUND_EID,
+                                           Cfdp::SuspendResume::SUSPEND);
+    component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CfdpManagerComponentBase::OPCODE_SUSPENDRESUMETRANSACTION, 0,
+                        Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_SuspendRejected_SIZE(1);
+    ASSERT_EVENTS_SuspendRejected(0, transactionSeq, TEST_GROUND_EID);
+    EXPECT_FALSE(setup.txn->m_flags.com.suspended);
+
+    // Not suspended, so the inactivity timer still ends the reception
+    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+    ASSERT_EVENTS_RxInactivityTimeout_SIZE(1);
+}
+
+void CfdpManagerTester::testRxTickedAfterThrottleWithDequeueDisabled() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 588;
+    const char* dstFile = "test/ut/output/test_rx_dequeue_disabled_received.bin";
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    Fw::ParamValid valid;
+    ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
+    config[channelId].set_dequeue_enabled(Fw::Enabled::DISABLED);
+    this->paramSet_ChannelConfig(config, Fw::ParamValid::VALID);
+    this->paramSend_ChannelConfig(0, 0);
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_dequeue_disabled_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, 2 * sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    this->clearHistory();
+
+    // A throttled send leaves another transaction of the channel as the one to resume from
+    Channel* chan = this->component.m_engine->m_channels[channelId];
+    const Transaction* other = &chan->m_transactions[0];
+    if (other == setup.txn) {
+        other = &chan->m_transactions[1];
+    }
+    chan->setCurrentTxn(other);
+
+    // The reception is still ticked, so its inactivity timer ends it
+    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+    ASSERT_EVENTS_RxInactivityTimeout_SIZE(1);
 }
 
 }  // namespace Cfdp

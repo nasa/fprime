@@ -1319,7 +1319,8 @@ void CfdpManagerTester::testClass2RxDataBeforeMdAtDeclaredSize() {
     ASSERT_EVENTS_RxDataPastMdSize_SIZE(0);
     EXPECT_FALSE(TxnStatusIsError(txn->m_history->txn_stat));
     EXPECT_TRUE(txn->m_flags.rx.md_recv);
-    EXPECT_TRUE(Os::FileSystem::exists(dstFile)) << "In-bounds temp file must be moved to the destination";
+    EXPECT_TRUE(Os::FileSystem::exists(tempFile.toChar())) << "In-bounds temp file must be kept";
+    EXPECT_FALSE(Os::FileSystem::exists(dstFile)) << "The destination must not be written before the checksum";
 
     cleanupTestFile(tempFile.toChar());
     cleanupTestFile(dstFile);

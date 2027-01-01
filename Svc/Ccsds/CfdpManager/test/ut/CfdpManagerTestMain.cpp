@@ -259,6 +259,51 @@ TEST(Transaction, Class2RxEofCancelKeepsEarlierError) {
     tester.testClass2RxEofCancelKeepsEarlierError();
 }
 
+TEST(Transaction, Class1RxFailedKeepsExistingDestination) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxFailedKeepsExistingDestination();
+}
+
+TEST(Transaction, Class2RxFailedKeepsExistingDestination) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxFailedKeepsExistingDestination();
+}
+
+TEST(Transaction, Class1RxVerifiedReplacesExistingDestination) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxVerifiedReplacesExistingDestination();
+}
+
+TEST(Transaction, Class1RxRepeatedFileDataCompletes) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxRepeatedFileDataCompletes();
+}
+
+TEST(Transaction, Class1RxFileDataAfterEofCompletes) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxFileDataAfterEofCompletes();
+}
+
+TEST(Transaction, Class1RxMissingFileDataAfterEofCheckLimit) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxMissingFileDataAfterEofCheckLimit();
+}
+
+TEST(Transaction, Class1RxFileDataBeforeMetadataReported) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxFileDataBeforeMetadataReported();
+}
+
+TEST(Transaction, Class1RxSuspendRejected) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxSuspendRejected();
+}
+
+TEST(Transaction, RxTickedAfterThrottleWithDequeueDisabled) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testRxTickedAfterThrottleWithDequeueDisabled();
+}
+
 TEST(Transaction, Class1RxChecksumMismatchRemovesFile) {
     REQUIREMENT("CFDP-004");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
@@ -375,16 +420,6 @@ TEST(Transaction, Class2RxMoveFailedRemovesTempFile) {
 TEST(Transaction, Class2RxMoveFailedRetainsTempFile) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2RxMoveFailedRetainsTempFile();
-}
-
-TEST(Transaction, Class2RxReopenAfterMoveFailedRemovesFile) {
-    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
-    tester.testClass2RxReopenAfterMoveFailedRemovesFile();
-}
-
-TEST(Transaction, Class2RxReopenAfterMoveFailedRetainsFile) {
-    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
-    tester.testClass2RxReopenAfterMoveFailedRetainsFile();
 }
 
 TEST(Transaction, Class2RxCrcReopenFailedRemovesFile) {
@@ -1107,11 +1142,6 @@ TEST(Timer, ZeroInactivityTimerExpiresOnFirstTick) {
     REQUIREMENT("CFDP-015");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testZeroInactivityTimerExpiresOnFirstTick();
-}
-
-TEST(Event, RxFileReopenFailed) {
-    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
-    tester.testRxFileReopenFailedEvent();
 }
 
 TEST(Event, RxDestPathRejected) {

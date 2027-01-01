@@ -625,6 +625,7 @@ bool Engine::recvInit(Transaction* txn, const Fw::Buffer& buffer) {
                 if (txmMode == Cfdp::Class::CLASS_1) {
                     // R1, can't do anything without metadata first
                     txn->m_state = TxnState::TXN_STATE_DROP;  // drop all incoming
+                    this->m_manager->log_WARNING_LO_RxFileDataBeforeMetadata(sourceEid, transactionSeq);
                     // use inactivity timer to ultimately free the state
                 } else {
                     // R2 can handle missing metadata, so go ahead and create a temp file
@@ -788,8 +789,16 @@ Status::T Engine::setSuspendResumeTransaction(U8 channelId,
     Transaction* txn = chan->findTransactionBySequenceNumber(transactionSeq, entityId);
 
     if (txn != nullptr) {
-        txn->m_flags.com.suspended = (action == SuspendResume::SUSPEND);
-        status = Status::SUCCESS;
+        // CCSDS 727.0-B-5 4.11.2.5.2: the receiving entity ignores a suspension of a transaction
+        // sent in unacknowledged mode. A suspended transaction is not ticked, so its inactivity
+        // timer would stop and nothing else ends a Class 1 reception.
+        if ((action == SuspendResume::SUSPEND) && (txn->m_history != nullptr) &&
+            (txn->m_history->dir == Direction::DIRECTION_RX) && (txn->getClass() == Cfdp::Class::CLASS_1)) {
+            status = Status::SUSPEND_REJECTED_ERROR;
+        } else {
+            txn->m_flags.com.suspended = (action == SuspendResume::SUSPEND);
+            status = Status::SUCCESS;
+        }
     }
 
     return status;
@@ -1323,9 +1332,10 @@ void Engine::handleNotKeepFile(Transaction* txn) {
     }
     // Not Sender
     else {
-        fileStatus = Os::FileSystem::removeFile(txn->m_history->fnames.dst_filename.toChar());
+        // An unverified reception only ever wrote its temp file
+        fileStatus = Os::FileSystem::removeFile(txn->m_rxFile.toChar());
         if (fileStatus != Os::FileSystem::OP_OK) {
-            m_manager->log_WARNING_LO_FileRemoveFailed(txn->m_history->fnames.dst_filename, fileStatus);
+            m_manager->log_WARNING_LO_FileRemoveFailed(txn->m_rxFile, fileStatus);
         }
     }
 }

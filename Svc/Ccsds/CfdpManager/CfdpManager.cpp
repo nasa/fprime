@@ -464,6 +464,9 @@ void CfdpManager ::SuspendResumeTransaction_cmdHandler(FwOpcodeType opCode,
             } else {
                 log_ACTIVITY_LO_TransactionResumed(transactionSeq, entityId);
             }
+        } else if (status == Status::SUSPEND_REJECTED_ERROR) {
+            log_WARNING_LO_SuspendRejected(transactionSeq, entityId);
+            rspStatus = Fw::CmdResponse::EXECUTION_ERROR;
         } else {
             log_WARNING_LO_TransactionNotFound(transactionSeq, entityId);
             rspStatus = Fw::CmdResponse::EXECUTION_ERROR;

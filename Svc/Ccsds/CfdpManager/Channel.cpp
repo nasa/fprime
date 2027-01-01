@@ -292,10 +292,12 @@ void Channel::cycleTx() {
                 this->moveTransaction(txn, QueueId::TXA);
             }
         }
-
-        // in case the loop exited due to no message buffers, clear it and start from the top next time
-        this->m_currentTxn = nullptr;
     }
+
+    // in case a loop exited due to no message buffers, clear it and start from the top next time.
+    // This is done whether or not dequeue is enabled: tick processing only matches the current
+    // transaction, so a stale value would stop every other transaction from being ticked.
+    this->m_currentTxn = nullptr;
 }
 
 void Channel::tickTransactions() {
