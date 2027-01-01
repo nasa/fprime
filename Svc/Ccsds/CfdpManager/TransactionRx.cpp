@@ -420,7 +420,8 @@ Status::T Transaction::rCheckCrc(U32 expected_crc) {
     // - Never stores a partial word internally
     // - Never needs to "flush" anything
     // - Always accounts for padding at update time
-    crc_result = this->m_crc.getValue();
+    // The null checksum is always 0 (CCSDS 727.0-B-5 4.2.2.4)
+    crc_result = this->m_flags.rx.null_checksum ? 0 : this->m_crc.getValue();
     if (crc_result != expected_crc) {
         this->m_cfdpManager->log_WARNING_LO_RxCrcMismatch(this->getClass(), this->m_history->src_eid,
                                                           this->m_history->seq_num, expected_crc, crc_result);
@@ -1073,7 +1074,12 @@ void Transaction::r2RecvFinAck(const Fw::Buffer& buffer) {
         return;
     }
 
-    // ACK PDU has been validated during deserialization
+    // Only the ACK of the Finished PDU closes the transaction
+    if (ack.getDirectiveCode() != FileDirective::FILE_DIRECTIVE_FIN) {
+        this->m_cfdpManager->incrementRecvErrors(this->m_chan_num);
+        return;
+    }
+
     // Got fin-ack, so time to close the state
     this->r2Reset();
 }

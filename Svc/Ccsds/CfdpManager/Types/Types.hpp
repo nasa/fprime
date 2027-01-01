@@ -378,9 +378,10 @@ struct CfdpFlagsRx {
     bool send_nak;
     bool send_fin;
     bool send_eof_ack;
-    bool complete;     /**< \brief r2 */
-    bool fd_nak_sent;  /**< \brief latches that at least one NAK has been sent for file data */
-    bool file_created; /**< \brief the reception created the file named by dst_filename */
+    bool complete;      /**< \brief r2 */
+    bool fd_nak_sent;   /**< \brief latches that at least one NAK has been sent for file data */
+    bool file_created;  /**< \brief the reception created the file named by dst_filename */
+    bool null_checksum; /**< \brief the Metadata PDU declared the null checksum: the file checksum is 0 */
 };
 
 /**

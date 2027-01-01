@@ -472,6 +472,19 @@ Status::T Engine::recvMd(Transaction* txn, const MetadataPdu& md) {
         return Status::PDU_METADATA_ERROR;
     }
 
+    /* only the modular and the null checksum are implemented: refuse any other type, again before
+     * committing anything, so the file is not reported as a checksum failure */
+    const ChecksumType checksumType = md.getChecksumType();
+    if ((checksumType != ChecksumType::CHECKSUM_TYPE_MODULAR) &&
+        (checksumType != ChecksumType::CHECKSUM_TYPE_NULL_CHECKSUM)) {
+        this->m_manager->log_WARNING_LO_RxUnsupportedChecksumType(
+            txn->m_chan_num, txn->m_history->src_eid, txn->m_history->seq_num, static_cast<U8>(checksumType));
+        this->m_manager->incrementRecvErrors(txn->m_chan_num);
+        this->setTxnStatus(txn, TxnStatus::TXN_STATUS_UNSUPPORTED_CHECKSUM_TYPE);
+        return Status::PDU_METADATA_ERROR;
+    }
+    txn->m_flags.rx.null_checksum = (checksumType == ChecksumType::CHECKSUM_TYPE_NULL_CHECKSUM);
+
     /* store the expected file size in transaction */
     txn->m_fsize = md.getFileSize();
 
@@ -759,11 +772,24 @@ void Engine::receivePdu(U8 chan_id, const Fw::Buffer& buffer) {
             }
         }
 
+        else if ((txn->m_history->dir == Direction::DIRECTION_RX) && (destEid != this->m_manager->getLocalEidParam())) {
+            // The destination entity ID is the same in every PDU of a transaction, in both
+            // directions: a PDU of a reception that names another destination is mis-delivered
+            this->m_manager->log_WARNING_LO_InvalidDestinationEid(destEid);
+            txn = nullptr;
+        } else if (((txn->m_state == TxnState::TXN_STATE_R1) || (txn->m_state == TxnState::TXN_STATE_R2) ||
+                    (txn->m_state == TxnState::TXN_STATE_S1) || (txn->m_state == TxnState::TXN_STATE_S2)) &&
+                   (header.getTxmMode() != txn->getClass())) {
+            // A transaction keeps the transmission mode it started with
+            this->m_manager->incrementRecvErrors(chan_id);
+            txn = nullptr;
+        }
+
         if (txn != nullptr) {
             // found one! Send it to the transaction state processor
             this->dispatchRecv(txn, buffer);
         } else {
-            // Transaction limit reached - EVR already emitted by findOrStartRxTransaction
+            // PDU dropped above: the reason was already reported or counted
         }
     } else {
         // Invalid PDU header, drop packet

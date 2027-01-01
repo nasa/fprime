@@ -137,28 +137,26 @@ Fw::SerializeStatus Tlv::fromSerialBuffer(Fw::SerialBufferBase& serialBuffer) {
 
     // Deserialize data
     if (this->m_type == TlvType::TLV_TYPE_ENTITY_ID) {
-        // For Entity ID, read length bytes and convert to EntityId
-        // Per CFDP spec, Entity IDs can be 1, 2, 4, or 8 bytes
-        // We support up to sizeof(EntityId) bytes
-        if (length > sizeof(EntityId)) {
+        // An entity ID is 1 to 8 octets on the wire (CCSDS 727.0-B-5 table 5-1); as in the PDU
+        // header, any such width is accepted but the value must fit the configured EntityId
+        if (length > sizeof(U64)) {
             return Fw::FW_DESERIALIZE_FORMAT_ERROR;
         }
 
-        // Read length bytes as raw data, then convert to EntityId (big-endian)
-        U8 rawData[sizeof(EntityId)];
-        (void)memset(rawData, 0, sizeof(rawData));  // Zero-pad
-
+        // Decode the big-endian value
+        U64 value = 0;
         for (U8 i = 0; i < length; i++) {
-            status = serialBuffer.deserializeTo(rawData[i]);
+            U8 byte = 0;
+            status = serialBuffer.deserializeTo(byte);
             if (status != Fw::FW_SERIALIZE_OK) {
                 return status;
             }
+            value = (value << 8) | byte;
         }
 
-        // Convert big-endian bytes to EntityId
-        EntityId eid = 0;
-        for (U8 i = 0; i < length; i++) {
-            eid = (eid << 8) | rawData[i];
+        const EntityId eid = static_cast<EntityId>(value);
+        if (static_cast<U64>(eid) != value) {
+            return Fw::FW_DESERIALIZE_FORMAT_ERROR;
         }
 
         this->m_data.setEntityId(eid);

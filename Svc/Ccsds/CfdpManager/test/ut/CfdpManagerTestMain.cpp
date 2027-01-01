@@ -161,6 +161,31 @@ TEST(Transaction, Class2RxNack) {
     tester.testClass2RxNack();
 }
 
+TEST(Transaction, RxTransmissionModeMismatchDropped) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testRxTransmissionModeMismatchDropped();
+}
+
+TEST(Transaction, RxExistingTransactionWrongDestinationDropped) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testRxExistingTransactionWrongDestinationDropped();
+}
+
+TEST(Transaction, Class2RxOnlyFinAckCloses) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxOnlyFinAckCloses();
+}
+
+TEST(Transaction, Class1RxNullChecksum) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxNullChecksum();
+}
+
+TEST(Transaction, Class1RxUnsupportedChecksumType) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxUnsupportedChecksumType();
+}
+
 TEST(Transaction, Class2TxPortBased) {
     REQUIREMENT("CFDP-002");
     REQUIREMENT("CFDP-011");

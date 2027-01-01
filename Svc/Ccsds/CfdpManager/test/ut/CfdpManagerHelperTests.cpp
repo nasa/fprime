@@ -118,12 +118,48 @@ TEST(TlvHelper, RoundTripMaxData255) {
     EXPECT_EQ(0, memcmp(testData, rxTlv.getData().getData(), 255));
 }
 
-TEST(TlvHelper, DeserializeEntityIdTooLong) {
-    // Hand-craft a TLV: type = ENTITY_ID, length > sizeof(EntityId)
-    U8 buffer[8];
+TEST(TlvHelper, DeserializeEntityIdWiderThanConfigured) {
+    // An entity ID may be encoded in up to 8 octets: a value that fits EntityId is accepted
+    U8 buffer[2 + sizeof(U64)];
+    memset(buffer, 0, sizeof(buffer));
     buffer[0] = static_cast<U8>(TlvType::TLV_TYPE_ENTITY_ID);
-    buffer[1] = static_cast<U8>(sizeof(EntityId) + 1);  // one byte too long
-    memset(&buffer[2], 0, sizeof(buffer) - 2);
+    buffer[1] = static_cast<U8>(sizeof(U64));
+    buffer[sizeof(buffer) - 1] = 42;
+
+    Fw::SerialBuffer serialBuffer(buffer, sizeof(buffer));
+    serialBuffer.fill();
+
+    Tlv rxTlv;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, rxTlv.fromSerialBuffer(serialBuffer));
+    EXPECT_EQ(TlvType::TLV_TYPE_ENTITY_ID, rxTlv.getType());
+    EXPECT_EQ(static_cast<EntityId>(42), rxTlv.getData().getEntityId());
+    EXPECT_EQ(0U, serialBuffer.getDeserializeSizeLeft());
+}
+
+TEST(TlvHelper, DeserializeEntityIdValueTooLarge) {
+    if (sizeof(EntityId) >= sizeof(U64)) {
+        GTEST_SKIP() << "Every 8-octet value fits the configured EntityId";
+    }
+    // A value that does not fit the configured EntityId is rejected, not truncated
+    U8 buffer[2 + sizeof(U64)];
+    memset(buffer, 0, sizeof(buffer));
+    buffer[0] = static_cast<U8>(TlvType::TLV_TYPE_ENTITY_ID);
+    buffer[1] = static_cast<U8>(sizeof(U64));
+    buffer[2] = 1;
+
+    Fw::SerialBuffer serialBuffer(buffer, sizeof(buffer));
+    serialBuffer.fill();
+
+    Tlv rxTlv;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_FORMAT_ERROR, rxTlv.fromSerialBuffer(serialBuffer));
+}
+
+TEST(TlvHelper, DeserializeEntityIdTooLong) {
+    // Hand-craft a TLV: type = ENTITY_ID, length above the 8 octets an entity ID can have
+    U8 buffer[2 + sizeof(U64) + 1];
+    memset(buffer, 0, sizeof(buffer));
+    buffer[0] = static_cast<U8>(TlvType::TLV_TYPE_ENTITY_ID);
+    buffer[1] = static_cast<U8>(sizeof(U64) + 1);
 
     Fw::SerialBuffer serialBuffer(buffer, sizeof(buffer));
     serialBuffer.fill();
