@@ -64,27 +64,25 @@ done, it does not do it.
    **stop and ask the user**. Wrong assumptions in flight software are
    costly.
 
-2. **Each phase gates the next — with explicit user approval.** When
-   an agent orchestrates this skill, the requirements, design and
-   test-design phases first pass the review loop of
+2. **One design gate — Approve SDD — with explicit user approval.**
+   When an agent orchestrates this skill, the requirements, design and
+   test-design phases each pass the review loop of
    `.github/agents/_shared/phase-review-loop.md`; the writing skills
-   themselves do not iterate. Present the requirements (with their
-   review record, when the loop ran) to the user and obtain approval
-   before starting design. Present the design (FPP model, port layout,
-   behavior, and any
-   configuration) to the user and obtain explicit confirmation before
-   test design. Present the test design (system test plan, fault menu,
-   unit-test list — written from requirements and model, not code) and
-   obtain **explicit confirmation before writing any implementation or
+   themselves do not iterate, and a phase whose loop has stopped feeds
+   the next without a user approval in between. After the test-design
+   phase, present the SDD (`docs/sdd.md`) — requirements, design (FPP
+   model, port layout, behavior, and any configuration) and tests
+   (unit-test list, written from requirements and model, not code) —
+   and obtain **explicit approval before writing any implementation or
    unit-test code**. This applies even to trivial or pass-through
-   components; simplicity does not waive the gate. At every gate the
-   SDD (`docs/sdd.md`) is the one document the user reads —
-   requirements, design and tests are its sections; review records and
-   the plan are attachments, never a second document or a pack in its
-   place. Once the test design
-   is confirmed, write the unit tests it lists before the
+   components; simplicity does not waive the gate. The SDD is the one
+   document the user reads; the model, review records and the plan are
+   attachments, never a second document or a pack in its place. A
+   rejection redoes the affected phase and those after it, then
+   returns to the gate. Once the SDD
+   is approved, write the unit tests it lists before the
    implementation, following the test-driven development pattern
-   (see `docs/how-to/test-driven-development.md`).
+   (see `docs/how-to/test/test-driven-development.md`).
 
 3. **Reference the C++ design skill.** All implementation must comply
    with `fprime-cpp-design` (CPP-1 through CPP-39). Consult
@@ -94,7 +92,7 @@ done, it does not do it.
    → design tests (phase 3) → write the listed unit tests → implement
    to pass them; phases 4 and 5 interleave this way, the rest of the
    sequence is strict. See the
-   [TDD guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test-driven-development.md).
+   [TDD guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test/test-driven-development.md).
 
 5. **Document as you go.** Each component should have an SDD
    (`docs/sdd.md`) that records requirements coverage, port

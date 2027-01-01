@@ -4,7 +4,7 @@ description: >-
   FPP design phase of F Prime component development. Guides the agent
   through creating the FPP model that codifies the component's
   interface — ports, commands, events, telemetry, and parameters.
-  Trigger when the requirements are confirmed and the next step is to
+  Trigger when the requirements are reviewed and the next step is to
   write the .fpp file. Keywords: F Prime, FPP, design, model, ports,
   commands, telemetry, events, parameters, component definition.
 ---
@@ -39,7 +39,9 @@ solutions exist for common needs:
 Before writing any FPP:
 
 1. **Requirements must be confirmed** (see
-   `fprime-component-requirements`).
+   `fprime-component-requirements`) — under `fprime-development` or
+   `fprime-component-development`, reviewed: its review loop has
+   stopped.
 2. **Ask the user** about any ambiguity in:
    - Port types (does a suitable port already exist, or do we need a
      new one?)
@@ -116,7 +118,7 @@ for naming conventions:
 - Parameters: `PascalCase`
 
 For each construct, derive names, types, and semantics from the
-confirmed requirements. Define an event for each command that
+requirements. Define an event for each command that
 describes what the command did, including the command arguments, so
 the implementation can emit it (CPP-37). Every event emission must be
 traceable to a single call site (CPP-36): give each site its own
@@ -166,7 +168,7 @@ Numbered sections, in this order and nothing more:
 
 1. **Introduction** — what the component manages and for whom, one
    paragraph. No out-of-scope list here (see Idiosyncrasies).
-2. **Requirements** — the approved table.
+2. **Requirements** — the requirements table.
    Followed by the **External References** table (Document | Identifier /
    Revision | Type | Governs; a single `None` row when there are none) —
    the datasheets, ICDs and FDDs the requirements lean on, once, by
@@ -260,6 +262,9 @@ pushing — GitHub shows a parse error, not the diagram.
 Present the SDD draft — the one document the user reads, with the
 FPP model attached — and **wait for confirmation**. The model is the
 interface contract — implementation and tests are written against it.
+Under `fprime-development` or `fprime-component-development` this
+confirmation is given once, with the requirements and the tests, at the Approve SDD gate: proceed to test
+design when the review loop stops.
 
 ---
 

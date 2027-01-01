@@ -23,13 +23,18 @@ review. **Never begin it on your own initiative.** Before executing:
    and the iteration exit criteria (§3).
 2. Obtain the user's **explicit approval to run this skill**. A
    general request to "develop X" is not approval to iterate; ask.
-3. Do not start Phase 1 (§1) until that approval is given.
+   A request that itself says to iterate is that approval.
+3. Do not start the loop (§2) until that approval is given. For
+   component work the plan is attached to the SDD and approved with it
+   at the Approve SDD gate of `fprime-development` §2 — no separate
+   gate.
 
 ## 1. Phase 1 — development (ask-heavy)
 
 Follow `.claude/agents/fprime-development.md`, which classifies
-the task and sequences the development skills with their phase gates
-(requirements and FPP-design approval before implementation). This is
+the task and sequences the development skills with their gate
+(Approve SDD — requirements, FPP design and test design — before
+implementation). This is
 the phase to ask questions — front-load every question you can
 anticipate so the iteration loop does not need to block on the user.
 
@@ -84,8 +89,7 @@ environment/hardware access). Do not spin in place or guess.
    agent) | disposition | reason (one sentence) | who ruled`. Every
    reviewer kickoff from the next iteration on names the ledger and
    says: do not re-raise a ledger row unless new evidence is cited.
-   Attach the ledger with every review summary; the human reads it
-   before the findings.
+   Attach the ledger with every review summary as supporting record.
 7. **Loop**: return to step 1.
 
 ### Adversarial children
@@ -119,8 +123,12 @@ Stop iterating when:
 Deliverables: the implementation and tests (delivered per the user's
 PR workflow; the PR description may summarize the final local review
 outcome, but never post the raw review as PR comments/reviews), plus
-the final iteration's `review-iter-N/` artifacts (per-agent findings
-and summary) and the ledger shared with the user.
+the test results with coverage and a V&V matrix — one row per SDD
+requirement, its verification method, the tests or inspection that
+verify it, and the result — which are what the user reads at the
+final review. The final iteration's `review-iter-N/`
+artifacts (per-agent findings and summary) and the ledger are the
+supporting record, attached and not required reading.
 
 ## Forbidden actions
 
@@ -129,8 +137,7 @@ and summary) and the ledger shared with the user.
   comments, issue comments, commit statuses, or labels from the local
   review pipeline. Validation: zero comments/reviews/statuses created
   by this run on any PR or commit.
-- Never skip the requirements/design approval gates of
-  `fprime-development`.
+- Never skip the Approve SDD gate of `fprime-development`.
 - Never modify or weaken tests to make them pass.
 - Do not give reviewer subagents a token with write scope; grant read
   access only when needed for context.

@@ -16,7 +16,7 @@ from the one that drafted the design.
 - The `.fpp` model and any new port definitions.
 - The `docs/sdd.md` draft (component kind and port table with
   rationale; command, event, telemetry, parameter tables).
-- The approved requirements table and the request. Not the code.
+- The reviewed requirements table and the request. Not the code.
 
 ## Procedure
 

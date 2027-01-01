@@ -37,7 +37,7 @@ see below):
 2. **Design (FPP)** — `fprime-component-design-fpp`
 3. **Test design** — `fprime-system-test-design` (system test plan and
    fault menu) and the unit-test list (`fprime-component-unit-test`,
-   "Test list", kept in `docs/sdd.md`), from the approved
+   "Test list", kept in `docs/sdd.md`), from the reviewed
    requirements, SDD and FPP model — code, if any, read last
 4. **Implementation (C++)** — `fprime-component-implementation`
 5. **Unit test** — `fprime-component-unit-test` (with `fprime-unit-testing`)
@@ -51,24 +51,25 @@ review loop and before the SDD is presented for approval (it also
 appends the SDD's last line, `Component Development Checklist: [checklist.md](checklist.md)`);
 `fprime-checklist-implementation` after phase 5; `fprime-checklist-closeout`
 after the run-for-record (test-process contract §1), auditing every
-tool-decided row. The checklist is presented with the SDD at each gate
+tool-decided row. The checklist is presented with the SDD at the gate
 as an attachment, never pasted.
 
 This agent — not the writing skills — runs the review loop of
 `.github/agents/_shared/phase-review-loop.md` after phases 1, 2 and
 3 (reviewers, bound, prompt override and fallback are defined
-there; local only): draft with the skill, loop, then the skill's
-confirmation step with the review record. Then respect the phase
-gates, and keep them short: the artifact the user reads at every gate
-is the component's `docs/sdd.md` — §Requirements after phase 1,
-§Design after phase 2, §Tests after phase 3 — each in the terse form
-its skill prescribes; the full test plan, fault menu, review records
-and dispositions are attachments the user may open, never pasted into
-the message. Present SDD §Requirements with a ≤ 10-line review
-summary and obtain user approval before design; present the FPP model
-and SDD §Design likewise and obtain explicit user confirmation before
-test design; present SDD §Tests likewise and obtain approval before
-writing implementation or test code. The approved test design is the
+there; local only): draft with the skill, then loop. A phase whose loop has
+stopped feeds the next directly: there is no user approval between
+phases 1, 2 and 3. The design phases end at **one gate, Approve SDD**,
+after phase 3 and before any implementation or test code: present the
+component's `docs/sdd.md` — §Requirements, §Design and §Tests, each in
+the terse form its skill prescribes — with one ≤ 10-line review
+summary covering the three loops, and obtain the user's approval. The
+SDD is the one document the user reads; the FPP model, full test plan,
+fault menu, review records and dispositions are attachments the user
+may open, never pasted into the message. A rejection redoes the
+affected phase and those after it, then returns to the gate. Before
+the gate, stop for the user only for an elicitation question
+(`phase-review-loop.md`, Close). The approved test design is the
 baseline: a later change to it is a plan change and returns to the
 user with a diff (`test-process-contract.md` §2). Phases 4 and 5
 interleave: each unit test in the list is written before the code it
@@ -114,8 +115,9 @@ loop. That skill **requires explicit user approval before use** (its
 enter the loop on your own initiative. The phase review loops of §2
 belong to component development, not to that skill: they run whether
 or not that skill is in use and need no §0 approval. When that skill
-is in use, its §0 approval precedes all of it, Phase 1 included; the
-§2 loops then run inside Phase 1 as usual.
+is in use, the §2 loops run inside its Phase 1 as usual, and its §0
+approval is given in the request or at the Approve SDD gate — not at a
+separate gate.
 
 ## 6. Standing rules for every phase
 

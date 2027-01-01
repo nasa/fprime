@@ -16,8 +16,8 @@ orchestrating agent loops them.
 | Phase | Artifact under review | Reviewer(s) | Intent input |
 |---|---|---|---|
 | Requirements | Requirements table (`fprime-component-requirements` Step 2 form) | `requirements-review` | The request (issue / human goals, quoted) |
-| Design | The `.fpp` model, the `docs/sdd.md` draft (`fprime-component-design-fpp` Step 5), any new port definitions — as a design-only diff | `design-review` (categories 1, 3, 4, 6, 7, 9; categories 2, 5, 8 need an implementation and are n/a); `architecture-review` (whole model); `design-principles-review` | The approved requirements table and the request |
-| Test design | The system test plan and `faults-menu.json` (`fprime-system-test-design` §2–§4) and the unit-test list (`fprime-component-unit-test`, "Test list", in `docs/sdd.md`) — written from the approved requirements, SDD and FPP model; normally no implementation exists yet — where one does, `fprime-system-test-design` §1 code-read-last applies | `system-test-review` Mode A | The approved requirements table, SDD and FPP model, and the request |
+| Design | The `.fpp` model, the `docs/sdd.md` draft (`fprime-component-design-fpp` Step 5), any new port definitions — as a design-only diff | `design-review` (categories 1, 3, 4, 6, 7, 9; categories 2, 5, 8 need an implementation and are n/a); `architecture-review` (whole model); `design-principles-review` | The reviewed requirements table and the request |
+| Test design | The system test plan and `faults-menu.json` (`fprime-system-test-design` §2–§4) and the unit-test list (`fprime-component-unit-test`, "Test list", in `docs/sdd.md`) — written from the reviewed requirements, SDD and FPP model; normally no implementation exists yet — where one does, `fprime-system-test-design` §1 code-read-last applies | `system-test-review` Mode A | The reviewed requirements table, SDD and FPP model, and the request |
 
 Reviewer agent files are read fresh from `nasa/fprime` `devel`, not
 from the branch being worked on; a reviewer not yet on `devel` is read
@@ -135,8 +135,9 @@ per step 2, then one close by the author. Review k is the k-th such review.
 
 A design finding that invalidates a requirement reopens the
 requirements phase: run the requirements loop on the changed rows
-(a fresh bound of N, set-level checks on the whole set), present the delta to
-the user and obtain approval again, then resume design. The
+(a fresh bound of N, set-level checks on the whole set), then resume
+design; after the Approve SDD gate, present the delta to the user and
+obtain approval again first. The
 requirement is never edited silently. A test-design finding that
 invalidates a requirement or the FPP design reopens that phase the
 same way; the approved test design is the baseline for everything
@@ -146,9 +147,12 @@ after it (`test-process-contract.md` §2, "never weaken a test").
 
 Keep one `review-<phase>-<reviewer>-round-N.md` per reviewer per
 review (or the name the reviewer's own agent file fixes), outside the
-component tree or attached, with a running disagreement log. At the
-human gate hand the human one document — the SDD, whose section the
-phase produced — and a review summary of at most ten lines: routed
+component tree or attached, with a running disagreement log. There is
+one human gate, Approve SDD, after the test-design loop stops
+(`fprime-development` §2); the phases before it are not separately
+approved. At the
+human gate hand the human one document — the SDD, whose sections the
+three phases produced — and a review summary of at most ten lines: routed
 adjudication items first, then the residual list if the bound or
 plateau was hit, the final counts per step 5, the bound and
 its source, and which reviews ran inline; the full review records and

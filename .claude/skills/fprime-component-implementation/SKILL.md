@@ -4,7 +4,7 @@ description: >-
   C++ implementation phase of F Prime component development. Guides
   the agent through implementing handler functions generated from the
   FPP model. Must follow fprime-cpp-design rules (CPP-1 through
-  CPP-39). Trigger when the FPP model is confirmed and the next step
+  CPP-39). Trigger when the SDD is approved (Approve SDD) and the next step
   is to write the C++ implementation. Keywords: F Prime, C++,
   implementation, handler, component, flight software, autocoded.
 ---
@@ -35,10 +35,10 @@ for naming and code style.
 
 ## Prerequisites
 
-The FPP model must be confirmed (see
-`fprime-component-design-fpp`) and C++ design rules
+The SDD must be approved (Approve SDD; see
+`fprime-component-development`) and C++ design rules
 (`fprime-cpp-design`, CPP-1 through CPP-39) are mandatory.
-The confirmed requirements and FPP model should provide all the
+The approved requirements and FPP model should provide all the
 information needed for implementation.
 
 ---

@@ -42,7 +42,7 @@ implementation procedure, see `fprime-unit-testing` and the
 
 The unit-test list is written in the test-design phase (before any
 implementation; `fprime-development` §2 phase 3) from the
-approved requirements and FPP model, lives in the component's
+reviewed requirements and FPP model, lives in the component's
 `docs/sdd.md` under a "Unit-test list" heading, and is reviewed with
 the system test plan (`.github/agents/_shared/phase-review-loop.md`).
 Adding this section does not reopen the design phase; any other SDD
@@ -76,7 +76,7 @@ Key decisions within the lifecycle:
    components with multiple ports or stateful behavior.
 2. **TDD**: Implement the test list before the component (tests before
    implementation); see
-   [TDD guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test-driven-development.md).
+   [TDD guide](https://github.com/nasa/fprime/blob/devel/docs/how-to/test/test-driven-development.md).
    The FPP model is sufficient to write tests — implementation is not
    required.
 3. **Coverage**: Run `fprime-util check --coverage` and review

@@ -156,7 +156,10 @@ requirement):
 Present the introduction and the requirements table to the user — that
 is all the user reads —
 and **wait for confirmation** before proceeding to design. Requirements are the
-contract — everything downstream is verified against them.
+contract — everything downstream is verified against them. Under
+`fprime-development` or `fprime-component-development` this confirmation is given once, with the design
+and the tests, at the Approve SDD gate: proceed to design when the
+review loop stops.
 
 ---
 

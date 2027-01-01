@@ -2,7 +2,7 @@
 name: fprime-checklist-design
 description: >-
   Design-stage pass of the F Prime Component Development Checklist. Run after
-  the SDD and FPP model are approved and before implementation: creates the
+  the test-design review loop stops and before Approve SDD: creates the
   checklist with fprime-auto-checklist, decides the Requirements (section 1)
   and Design (section 2) review rows from the SDD and model, records each
   decision with `decide`, and leaves the tool-decided rows alone. Keywords:
@@ -13,7 +13,7 @@ description: >-
 # Checklist — design stage
 
 Produces `docs/checklist.md` — the only record — for a component whose
-SDD and FPP model have just been approved. The tool decides everything it can;
+SDD and FPP model have just been reviewed. The tool decides everything it can;
 this skill decides the rows the tool queues for the **design** stage and
 nothing else. It performs no development step: it does not build unit tests,
 run coverage, or touch the component.
