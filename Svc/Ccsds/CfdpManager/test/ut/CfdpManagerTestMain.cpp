@@ -294,6 +294,16 @@ TEST(Transaction, Class1RxFileDataBetweenCheckExpirationsCompletes) {
     tester.testClass1RxFileDataBetweenCheckExpirationsCompletes();
 }
 
+TEST(Transaction, Class1RxCancelEofAfterEofEndsReception) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxCancelEofAfterEofEndsReception();
+}
+
+TEST(Transaction, Class1RxMoreExtentsThanChunkListFails) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxMoreExtentsThanChunkListFails();
+}
+
 TEST(Transaction, Class1RxFileDataBeforeMetadataReported) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass1RxFileDataBeforeMetadataReported();

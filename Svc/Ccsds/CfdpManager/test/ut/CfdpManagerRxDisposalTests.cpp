@@ -961,6 +961,86 @@ void CfdpManagerTester::testClass1RxFileDataBetweenCheckExpirationsCompletes() {
     cleanupTestFile(dstFile);
 }
 
+void CfdpManagerTester::testClass1RxCancelEofAfterEofEndsReception() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 590;
+    const char* dstFile = "test/ut/output/test_rx_cancel_after_eof_received.bin";
+    const EntityId localEid = component.getLocalEidParam();
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_cancel_after_eof_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, sizeof(data) / 2, data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+               checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    ASSERT_EQ(TxnState::TXN_STATE_R1, setup.txn->m_state);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+
+    // The sender cancels while the reception waits for the missing File Data
+    sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED, 0, sizeof(data) / 2, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_NE(TxnState::TXN_STATE_R1, setup.txn->m_state);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
+    EXPECT_FALSE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+    EXPECT_FALSE(fileExists(dstFile));
+}
+
+void CfdpManagerTester::testClass1RxMoreExtentsThanChunkListFails() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 591;
+    const char* dstFile = "test/ut/output/test_rx_extent_overflow_received.bin";
+    const EntityId localEid = component.getLocalEidParam();
+    // One more disjoint extent than the chunk list holds: extents of EXTENT octets, every other one sent
+    const U32 maxChunks =
+        this->component.m_engine->m_channels[channelId]->m_dirMaxChunks[static_cast<U32>(Direction::DIRECTION_RX)];
+    constexpr U32 EXTENT = 2;
+    const U32 fileSize = 2 * EXTENT * (maxChunks + 1);
+    U8 data[512];
+    ASSERT_LE(fileSize, sizeof(data));
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_extent_overflow_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, fileSize, transactionSeq, TxnState::TXN_STATE_R1, setup);
+    for (U32 i = 0; i <= maxChunks; ++i) {
+        const U32 offset = 2 * EXTENT * i;
+        sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, offset, EXTENT, data + offset,
+                        Cfdp::Class::CLASS_1);
+        component.doDispatch();
+    }
+    sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+               checksumOf(data, static_cast<U16>(fileSize)), fileSize, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    ASSERT_EQ(TxnState::TXN_STATE_R1, setup.txn->m_state);
+
+    // The whole file arrives again: the extent the list lost track of is digested twice, so the
+    // reception fails instead of delivering a file it cannot vouch for
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, static_cast<U16>(fileSize), data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+    expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE,
+                             rxTempFile(channelId, transactionSeq).toChar());
+    EXPECT_FALSE(fileExists(dstFile));
+}
+
 void CfdpManagerTester::testClass1RxFileDataBeforeMetadataReported() {
     const U8 channelId = 0;
     const TransactionSeq transactionSeq = 586;

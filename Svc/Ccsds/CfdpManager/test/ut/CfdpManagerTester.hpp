@@ -488,6 +488,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 1 File Data arriving between Check timer expirations completes the reception
     void testClass1RxFileDataBetweenCheckExpirationsCompletes();
 
+    //! Test an EOF (Cancel) ends a Class 1 reception waiting for file data after its EOF
+    void testClass1RxCancelEofAfterEofEndsReception();
+
+    //! Test a Class 1 reception with more disjoint extents than its chunk list holds fails
+    void testClass1RxMoreExtentsThanChunkListFails();
+
     //! Test a Class 1 reception starting with File Data is reported and dropped
     void testClass1RxFileDataBeforeMetadataReported();
 

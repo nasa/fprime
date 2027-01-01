@@ -662,8 +662,9 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
         return;
     }
 
-    if (this->m_flags.rx.eof_recv) {
-        /* a repeated EOF while waiting for the missing file data changes nothing */
+    if (this->m_flags.rx.eof_recv && (eof.getConditionCode() == ConditionCode::CONDITION_CODE_NO_ERROR)) {
+        /* a repeated EOF (No error) while waiting for the missing file data changes nothing;
+         * an EOF that reports an error (e.g. Cancel) still ends the transaction below */
         return;
     }
 
