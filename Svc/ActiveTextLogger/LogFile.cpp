@@ -87,8 +87,9 @@ bool LogFile::set_log_file(const char* fileName, const FwSizeType maxSize, const
     bool failedSuffix = true;
     FwSizeType fileSize = 0;
     for (U32 suffix = 0; suffix <= maxBackups; ++suffix) {
-        // A non-existing file was found, so use it:
-        if (Os::FileSystem::getFileSize(searchFilename.toChar(), fileSize) != Os::FileSystem::OP_OK) {
+        // A non-existing file was found, so use it. A directory of that name cannot be used:
+        const Os::FileSystem::Status sizeStatus = Os::FileSystem::getFileSize(searchFilename.toChar(), fileSize);
+        if ((sizeStatus != Os::FileSystem::OP_OK) && (sizeStatus != Os::FileSystem::IS_DIR)) {
             failedSuffix = false;
             break;
         }
