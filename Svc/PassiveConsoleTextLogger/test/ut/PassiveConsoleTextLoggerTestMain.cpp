@@ -29,6 +29,13 @@ TEST(Filtering, IdFilterLimits) {
     tester.testIdFilterLimits();
 }
 
+TEST(OffNominal, InvalidSeverity) {
+    COMMENT("An event with a severity outside the enumeration is printed with a severity error label.");
+    REQUIREMENT("ISF-PTL-001");
+    Svc::PassiveConsoleTextLoggerTester tester;
+    tester.testInvalidSeverity();
+}
+
 // ----------------------------------------------------------------------
 // Tests
 // ----------------------------------------------------------------------

@@ -47,6 +47,22 @@ class AssertFatalAdapterTester : public AssertFatalAdapterGTestBase {
     //!
     void testTruncation();
 
+    //! Test the file ID form of the event file argument
+    //!
+    void testFileIdFormat();
+
+    //! Test FW_ASSERT_COUNT_MAX asserts in progress, and one more
+    //!
+    void testAssertCountLimit();
+
+    //! Test an assert while the Log port is not connected
+    //!
+    void testUnconnectedLog();
+
+    //! Test an assert while the adapter has no component to report to
+    //!
+    void testUnregisteredAdapter();
+
   private:
     // ----------------------------------------------------------------------
     // Helper methods

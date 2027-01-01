@@ -84,7 +84,7 @@ L = review rule in this skill, H = human.
 | 3.10 float precision / margins / loops | Q `float-loop-control`, `float-narrowing` + L CL-6 |
 | 3.11 initialised before use | Q `uninitialized-member` + stock `cpp/uninitialized-local` |
 | 3.12 DP priority configurable | S I3 |
-| 3.13 command acknowledged | Q `command-response` |
+| 3.13 command acknowledged | Q `command-response`, Q `duplicate-command-response` |
 | 3.14 validation failure returns | Q `validation-failure-return` |
 | 3.15 internal port invoke() | Q `internal-port-invoke` |
 | 3.16 pointer args asserted | Q `checking-parameter-values` |
