@@ -89,6 +89,7 @@ constexpr U32 countLeadingZeros(U64 value) {
 //!
 //! The comparison is absolute: the values are equal when they compare equal or when |a - b| <= epsilon.
 //! NaN is equal to nothing. A negative or NaN epsilon reduces the check to exact equality.
+//! An infinite epsilon accepts any two values that are not NaN, including infinities of opposite sign.
 //!
 //! \param a first value
 //! \param b second value
@@ -102,6 +103,7 @@ constexpr bool equalWithinEpsilon(F32 a, F32 b, F32 epsilon = std::numeric_limit
 //!
 //! The comparison is absolute: the values are equal when they compare equal or when |a - b| <= epsilon.
 //! NaN is equal to nothing. A negative or NaN epsilon reduces the check to exact equality.
+//! An infinite epsilon accepts any two values that are not NaN, including infinities of opposite sign.
 //!
 //! \param a first value
 //! \param b second value

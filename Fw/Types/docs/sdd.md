@@ -26,8 +26,9 @@ If an attempt is made to retrieve a value type other than the one stored, an `Fw
 
 Use `Fw::equalWithinEpsilon` instead of testing floating point values with `==`. The comparison is absolute, not
 relative: the default epsilon is the spacing of values near 1.0, so callers comparing larger magnitudes must pass an
-epsilon scaled to their data. NaN is equal to nothing, infinities are equal only to themselves, and a negative or NaN
-`epsilon` reduces the check to exact equality.
+epsilon scaled to their data. NaN is equal to nothing, and a negative or NaN `epsilon` reduces the check to exact
+equality. With a finite `epsilon` an infinity is equal only to itself; an infinite `epsilon` accepts any two values
+that are not NaN, including infinities of opposite sign.
 
 `Fw::countLeadingZeros` is the F Prime equivalent of C++20 `std::countl_zero`. It uses the `__builtin_clz` family on
 GCC and Clang and falls back to `Fw::Portable::countLeadingZeros` on other compilers. Pass a `U32` or `U64` (cast

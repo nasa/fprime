@@ -104,6 +104,11 @@ TEST(MathUtilsTest, EqualWithinEpsilonF32NonFinite) {
     ASSERT_FALSE(Fw::equalWithinEpsilon(inf, max, max));
     // The difference overflows to infinity
     ASSERT_FALSE(Fw::equalWithinEpsilon(max, -max, max));
+    // An infinite epsilon accepts every pair without a NaN
+    ASSERT_TRUE(Fw::equalWithinEpsilon(max, -max, inf));
+    ASSERT_TRUE(Fw::equalWithinEpsilon(inf, 1.0F, inf));
+    ASSERT_TRUE(Fw::equalWithinEpsilon(inf, -inf, inf));
+    ASSERT_FALSE(Fw::equalWithinEpsilon(nan, inf, inf));
 }
 
 TEST(MathUtilsTest, EqualWithinEpsilonF64) {
@@ -134,4 +139,9 @@ TEST(MathUtilsTest, EqualWithinEpsilonF64NonFinite) {
     ASSERT_TRUE(Fw::equalWithinEpsilon(inf, inf));
     ASSERT_FALSE(Fw::equalWithinEpsilon(inf, -inf, max));
     ASSERT_FALSE(Fw::equalWithinEpsilon(max, -max, max));
+    // An infinite epsilon accepts every pair without a NaN
+    ASSERT_TRUE(Fw::equalWithinEpsilon(max, -max, inf));
+    ASSERT_TRUE(Fw::equalWithinEpsilon(inf, 1.0, inf));
+    ASSERT_TRUE(Fw::equalWithinEpsilon(inf, -inf, inf));
+    ASSERT_FALSE(Fw::equalWithinEpsilon(nan, inf, inf));
 }
