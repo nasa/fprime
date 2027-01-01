@@ -205,6 +205,47 @@ void FileDownlinkTester ::cancelDownlink() {
     this->removeFile(sourceFileName);
 }
 
+void FileDownlinkTester ::cancelDownlinkPort() {
+    // Create a file
+    const char* const sourceFileName = "source.bin";
+    const char* const destFileName = "dest.bin";
+    U8 data[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
+    FileBuffer fileBufferOut(data, sizeof(data));
+    fileBufferOut.write(sourceFileName);
+
+    // Enqueue a file on the port
+    Fw::String srcFileArg(sourceFileName);
+    Fw::String destFileArg(destFileName);
+    Svc::SendFileResponse enqueued = this->invoke_to_SendFile(0, srcFileArg, destFileArg, 0, 0);
+    ASSERT_EQ(enqueued.get_status(), SendFileStatus::STATUS_OK);
+
+    // Queue the cancel command ahead of the return of the start packet
+    this->sendCmd_Cancel(INSTANCE, CMD_SEQ);
+    this->component.Run_handler(0, 0);  // Start processing file
+    this->component.doDispatch();       // Dispatch cancel command
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileDownlink::OPCODE_CANCEL, CMD_SEQ, Fw::CmdResponse::OK);
+    this->cmdResponseHistory->clear();
+    ASSERT_EQ(FileDownlink::Mode::CANCEL, this->component.m_mode.get());
+    ASSERT_from_FileComplete_SIZE(0);
+
+    this->component.doDispatch();  // Process return of original buffer and send cancel packet
+    this->component.doDispatch();  // Process return of cancel packet
+
+    // The canceled file is reported on the port, not by a command response
+    const SendFileStatus status =
+        (FILEDOWNLINK_COMMAND_FAILURES_DISABLED) ? SendFileStatus::STATUS_OK : SendFileStatus::STATUS_ERROR;
+    ASSERT_CMD_RESPONSE_SIZE(0);
+    ASSERT_from_FileComplete_SIZE(1);
+    ASSERT_from_FileComplete(0, Svc::SendFileResponse(status, enqueued.get_context()));
+
+    ASSERT_EVENTS_DownlinkCanceled_SIZE(1);
+    ASSERT_EVENTS_DownlinkCanceled(0, sourceFileName, destFileName);
+    ASSERT_EQ(FileDownlink::Mode::COOLDOWN, this->component.m_mode.get());
+
+    this->removeFile(sourceFileName);
+}
+
 void FileDownlinkTester ::cancelInIdleMode() {
     // Assert idle mode
     ASSERT_EQ(FileDownlink::Mode::IDLE, this->component.m_mode.get());
