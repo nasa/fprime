@@ -16,6 +16,9 @@ ARG-001 | The `Svc::ActiveRateGroup` component shall be active and will be woken
 ARG-002 | The `Svc::ActiveRateGroup` component shall invoke its output ports in order, passing the value contained in a table based on port number | Unit Test
 ARG-003 | The `Svc::ActiveRateGroup` component shall track the time required to execute the rate group and report it as telemetry | Unit Test
 ARG-004 | The `Svc::ActiveRateGroup` component shall report a warning event when a rate group cycle is started before previous is completed, throttled by an overrun counter: a cycle slip reports the event and increments the counter only while the counter is below `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE` (default 5), and a cycle without a slip decrements the counter by one down to zero | Unit Test
+ARG-005 | The `Svc::ActiveRateGroup` component shall report as telemetry the maximum time between the starts of consecutive rate group cycles | Unit Test
+ARG-006 | The `Svc::ActiveRateGroup` component shall report as telemetry the number of messages waiting in its queue at the end of a rate group cycle when that number is greater than zero, and once as zero when it returns to zero | Unit Test
+ARG-007 | The `Svc::ActiveRateGroup` component shall report as telemetry the number of messages dropped from its full queue when that number is greater than zero | Unit Test
 
 ### 2.1. External References
 
@@ -46,7 +49,7 @@ The `Svc::ActiveRateGroup` component uses the following port types:
 | `Log` | `event` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | Emit events | ARG-004 |
 | `LogText` | `text event` | [`Fw.LogText`](../../../Fw/Log/docs/sdd.md) | Emit text events | - |
 | `Time` | `time get` | [`Fw.Time`](../../../Fw/Time/docs/sdd.md) | Get time for event and telemetry timestamps | - |
-| `Tlm` | `telemetry` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Emit telemetry channels | ARG-003 |
+| `Tlm` | `telemetry` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Emit telemetry channels | ARG-003, ARG-005, ARG-006, ARG-007 |
 
 ### 3.3. State
 
@@ -88,6 +91,22 @@ only while the counter is below `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE`; a cycle wi
 down to zero. Once the counter reaches the limit, further slips are counted in `RgCycleSlips` but emit no event until
 cycles without a slip have lowered the counter.
 
+Three more channels help diagnose slips. All are written by the cycle handler on the component thread:
+
+- `RgMaxCycleInterval` is the largest time between the start times (the `Os::RawTime` the cycle driver passes to `CycleIn`)
+  of two consecutively executed cycles. It is written when a new maximum is seen, from the second cycle on. A value near
+  a multiple of the rate group period means a cycle was lost before it reached the handler.
+- `RgQueuedMessages` is the number of messages left in the component queue at the end of a cycle. It is written on every
+  cycle that ends with a nonzero count, and once as zero on the first cycle that ends with an empty queue after that, so
+  the channel does not keep showing a backlog that has cleared.
+- `RgDroppedMessages` is the number of messages discarded because the queue was full. It is written only when nonzero and
+  only when it changes.
+
+`CycleIn` and `PingIn` share the component queue, so `RgQueuedMessages` and `RgDroppedMessages` count cycles and pings
+together: a ping that arrives while a cycle is running is reported as one queued message without a cycle slip, and a
+dropped message may be a ping. Both counts and the cycle interval saturate at the maximum value of `U32`; for
+`RgMaxCycleInterval` that is about 71.6 minutes, after which the channel stays at that value.
+
 ### 3.6. Algorithms
 
 `Svc::ActiveRateGroup` has no significant algorithms.
@@ -108,6 +127,9 @@ This component has no parameters.
 |---|---|---|
 | `RgMaxTime` | Max execution time rate group | ARG-003 |
 | `RgCycleSlips` | Cycle slips for rate group | - |
+| `RgMaxCycleInterval` | Max time between the starts of consecutive cycles in microseconds | ARG-005 |
+| `RgQueuedMessages` | Messages (cycles and pings) waiting in the queue at the end of a cycle, reported when nonzero and once as zero when the backlog clears | ARG-006 |
+| `RgDroppedMessages` | Messages (cycles and pings) dropped because the queue was full, reported when nonzero | ARG-007 |
 
 ### 4.4. Events
 
@@ -166,5 +188,6 @@ Date | Description
 8/10/2015 | Updated to cycle input port 
 8/31/2015 | Unit test review updates
 10/29/2026 | Cycle-started flag made atomic (nasa/fprime#6040 items 1 and 3)
+12/31/2026 | Added cycle interval, queued message and dropped message channels (nasa/fprime#6031)
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ActiveRateGroup/checks/index.html)

@@ -15,6 +15,7 @@
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Os/Queue.hpp>
 #include <Os/Task.hpp>
+#include <atomic>
 
 namespace Fw {
 class QueuedComponentBase : public PassiveComponentBase {
@@ -65,7 +66,8 @@ class QueuedComponentBase : public PassiveComponentBase {
     FwSizeType getNumMsgsDropped();  //!< return number of messages dropped
     void incNumMsgDropped();         //!< increment the number of messages dropped
   private:
-    FwSizeType m_msgsDropped;         //!< number of messages dropped from full queue
+    //! number of messages dropped from full queue: incremented on sender threads, read on any thread
+    std::atomic<FwSizeType> m_msgsDropped;
     FwEnumStoreType m_memIdentifier;  //!< memory allocation identifier set by setMemAllocIdentifier()
     bool m_customMemIdentifierSet;    //!< true when setMemAllocIdentifier() has been called
 };

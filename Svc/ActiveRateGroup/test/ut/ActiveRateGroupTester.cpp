@@ -20,6 +20,7 @@
 
 #include <cstdio>
 #include <cstring>
+#include <limits>
 
 namespace Svc {
 ActiveRateGroupTester::ActiveRateGroupTester(Svc::ActiveRateGroup& inst)
@@ -50,8 +51,7 @@ void ActiveRateGroupTester::from_RateGroupMemberOut_handler(FwIndexType portNum,
     // we can cause an overrun by calling the cycle port in the middle of the rate
     // group execution
     if (this->m_causeOverrun) {
-        Os::RawTime zero;
-        this->invoke_to_CycleIn(0, zero);
+        this->invoke_to_CycleIn(0, this->m_overrunStart);
         this->m_causeOverrun = false;
     }
     // cross-thread variant: hand off to the caller task mid-cycle. Relaxed so the handshake
@@ -112,6 +112,32 @@ void ActiveRateGroupTester::runConcurrentCycleSlip() {
     ASSERT_TLM_RgCycleSlips_SIZE(0);
 }
 
+void ActiveRateGroupTester::runConcurrentCycleDrop() {
+    TEST_CASE(101.3.2, "Run cross-thread dropped cycle scenario");
+    REQUIREMENT("ARG-007");
+    this->clearHistory();
+    this->clearPortCalls();
+
+    // The component queue holds one message. The member handler fills it from this thread, then
+    // the caller task sends a tick to the full queue while the cycle is still running.
+    this->m_causeOverrun = true;
+    this->m_concurrent = true;
+    Os::Task task;
+    Os::Task::Arguments arguments(Fw::String("ArgCycleCaller"), ActiveRateGroupTester::cycleCallerTask, this);
+    ASSERT_EQ(Os::Task::Status::OP_OK, task.start(arguments));
+
+    ASSERT_EQ(Os::RawTime::OP_OK, this->m_overrunStart.now());
+    this->invoke_to_CycleIn(0, this->m_overrunStart);
+    this->m_impl.doDispatch();
+    ASSERT_EQ(Os::Task::Status::OP_OK, task.join());
+
+    // the drop counted on the caller thread was read on the component thread
+    ASSERT_TLM_RgDroppedMessages_SIZE(1);
+    ASSERT_TLM_RgDroppedMessages(0, 1u);
+    ASSERT_TLM_RgQueuedMessages_SIZE(1);
+    ASSERT_TLM_RgQueuedMessages(0, 1u);
+}
+
 void ActiveRateGroupTester ::from_PingOut_handler(const FwIndexType portNum, U32 key) {
     this->pushFromPortEntry_PingOut(key);
 }
@@ -162,6 +188,10 @@ void ActiveRateGroupTester::runNominal(U32 contexts[], FwIndexType numContexts, 
     ASSERT_EVENTS_RateGroupCycleSlip_SIZE(0);
     // Should not have increased cycle slip counter
     ASSERT_TLM_RgCycleSlips_SIZE(0);
+    // A single on-time cycle has no interval, backlog or drops to report
+    ASSERT_TLM_RgMaxCycleInterval_SIZE(0);
+    ASSERT_TLM_RgQueuedMessages_SIZE(0);
+    ASSERT_TLM_RgDroppedMessages_SIZE(0);
 }
 
 void ActiveRateGroupTester::runCycleOverrun(U32 contexts[], FwIndexType numContexts, FwEnumStoreType instance) {
@@ -218,12 +248,15 @@ void ActiveRateGroupTester::runCycleOverrun(U32 contexts[], FwIndexType numConte
 
         // check to see if max time was put out
         if (this->tlmHistory_RgMaxTime->size() == 1) {
-            ASSERT_TLM_SIZE(2);
+            ASSERT_TLM_SIZE(3);
         } else {
-            ASSERT_TLM_SIZE(1);
+            ASSERT_TLM_SIZE(2);
         }
         ASSERT_TLM_RgCycleSlips_SIZE(1);
         ASSERT_TLM_RgCycleSlips(0, static_cast<U32>(cycle) + 1);
+        // each slipped cycle leaves one more cycle message in the queue
+        ASSERT_TLM_RgQueuedMessages_SIZE(1);
+        ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(cycle) + 1);
     }
 
     // Running one more time should show event throttled
@@ -264,12 +297,14 @@ void ActiveRateGroupTester::runCycleOverrun(U32 contexts[], FwIndexType numConte
     // verify channel updated
     // check to see if max time was put out
     if (this->tlmHistory_RgMaxTime->size() == 1) {
-        ASSERT_TLM_SIZE(2);
+        ASSERT_TLM_SIZE(3);
     } else {
-        ASSERT_TLM_SIZE(1);
+        ASSERT_TLM_SIZE(2);
     }
     ASSERT_TLM_RgCycleSlips_SIZE(1);
     ASSERT_TLM_RgCycleSlips(0, static_cast<U32>(ACTIVE_RATE_GROUP_OVERRUN_THROTTLE) + 1);
+    ASSERT_TLM_RgQueuedMessages_SIZE(1);
+    ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(ACTIVE_RATE_GROUP_OVERRUN_THROTTLE) + 1);
 
     // A good cycle should count down the throttle value
 
@@ -306,9 +341,11 @@ void ActiveRateGroupTester::runCycleOverrun(U32 contexts[], FwIndexType numConte
     // verify cycle slip counter is counting down
     ASSERT_EQ(this->m_impl.m_overrunThrottle, ACTIVE_RATE_GROUP_OVERRUN_THROTTLE - 1);
 
-    // verify channel not updated
-    ASSERT_TLM_SIZE(0);
+    // verify slip channel not updated; the cycles queued by the earlier slips are still reported
+    ASSERT_TLM_SIZE(1);
     ASSERT_TLM_RgCycleSlips_SIZE(0);
+    ASSERT_TLM_RgQueuedMessages_SIZE(1);
+    ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(ACTIVE_RATE_GROUP_OVERRUN_THROTTLE) + 1);
 
     // Now one more slip to verify event is sent again
 
@@ -347,12 +384,159 @@ void ActiveRateGroupTester::runCycleOverrun(U32 contexts[], FwIndexType numConte
     // verify channel updated
     // check to see if max time was put out
     if (this->tlmHistory_RgMaxTime->size() == 1) {
-        ASSERT_TLM_SIZE(2);
+        ASSERT_TLM_SIZE(3);
     } else {
-        ASSERT_TLM_SIZE(1);
+        ASSERT_TLM_SIZE(2);
     }
     ASSERT_TLM_RgCycleSlips_SIZE(1);
     ASSERT_TLM_RgCycleSlips(0, static_cast<U32>(ACTIVE_RATE_GROUP_OVERRUN_THROTTLE) + 2);
+    ASSERT_TLM_RgQueuedMessages_SIZE(1);
+    ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(ACTIVE_RATE_GROUP_OVERRUN_THROTTLE) + 2);
+}
+
+void ActiveRateGroupTester::runCycleDiagnostics(FwSizeType queueDepth) {
+    TEST_CASE(101.3.1, "Run cycle interval, queued message and dropped message telemetry scenario");
+    REQUIREMENT("ARG-005");
+    REQUIREMENT("ARG-006");
+    REQUIREMENT("ARG-007");
+
+    // Three strictly increasing times t0 < t1 < t2
+    static constexpr FwSizeType NUM_TIMES = 3;
+    Os::RawTime times[NUM_TIMES];
+    for (FwSizeType i = 0; i < NUM_TIMES; i++) {
+        ASSERT_EQ(Os::RawTime::OP_OK, times[i].now());
+        if (i > 0) {
+            U32 stepUsec = 0;
+            ASSERT_EQ(Os::RawTime::OP_OK, times[i].getDiffUsec(times[i - 1], stepUsec));
+            ASSERT_GT(stepUsec, 0u);
+        }
+        ASSERT_EQ(Os::Task::Status::OP_OK, Os::Task::delay(Fw::TimeInterval(0, 1000)));
+    }
+    // Cycle starts t1, t2, t0, t1: the intervals are (t2 - t1), then the longer (t2 - t0), then the shorter (t1 - t0)
+    static constexpr FwSizeType NUM_STARTS = 4;
+    const Os::RawTime starts[NUM_STARTS] = {times[1], times[2], times[0], times[1]};
+    U32 intervals[NUM_STARTS - 1] = {};
+    for (FwSizeType i = 1; i < NUM_STARTS; i++) {
+        ASSERT_EQ(Os::RawTime::OP_OK, starts[i].getDiffUsec(starts[i - 1], intervals[i - 1]));
+    }
+    ASSERT_GT(intervals[0], 0u);
+    ASSERT_GT(intervals[1], intervals[0]);
+    ASSERT_LT(intervals[2], intervals[1]);
+    Os::RawTime start;
+
+    // First cycle, alone in the queue: no previous cycle, no backlog, no drops
+    this->clearHistory();
+    start = starts[0];
+    this->invoke_to_CycleIn(0, start);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgMaxCycleInterval_SIZE(0);
+    ASSERT_TLM_RgQueuedMessages_SIZE(0);
+    ASSERT_TLM_RgDroppedMessages_SIZE(0);
+
+    // Second cycle reports the first interval; a ping queued behind it is reported as backlog
+    this->clearHistory();
+    start = starts[1];
+    this->invoke_to_CycleIn(0, start);
+    this->invoke_to_PingIn(0, 0x456);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgMaxCycleInterval_SIZE(1);
+    ASSERT_TLM_RgMaxCycleInterval(0, intervals[0]);
+    ASSERT_TLM_RgQueuedMessages_SIZE(1);
+    ASSERT_TLM_RgQueuedMessages(0, 1u);
+    ASSERT_TLM_RgDroppedMessages_SIZE(0);
+    // A ping reports nothing
+    this->clearHistory();
+    this->m_impl.doDispatch();
+    ASSERT_TLM_SIZE(0);
+
+    // A longer interval raises the maximum
+    this->clearHistory();
+    start = starts[2];
+    this->invoke_to_CycleIn(0, start);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgMaxCycleInterval_SIZE(1);
+    ASSERT_TLM_RgMaxCycleInterval(0, intervals[1]);
+    // The backlog reported by the previous cycle has cleared: reported once as zero
+    ASSERT_TLM_RgQueuedMessages_SIZE(1);
+    ASSERT_TLM_RgQueuedMessages(0, 0u);
+
+    // A shorter interval does not
+    this->clearHistory();
+    start = starts[3];
+    this->invoke_to_CycleIn(0, start);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgMaxCycleInterval_SIZE(0);
+    ASSERT_TLM_RgQueuedMessages_SIZE(0);
+    ASSERT_TLM_RgDroppedMessages_SIZE(0);
+
+    // Fill the queue with cycles, then overflow it with one cycle and one ping
+    this->clearHistory();
+    for (FwSizeType i = 0; i < queueDepth; i++) {
+        this->invoke_to_CycleIn(0, start);
+    }
+    this->invoke_to_CycleIn(0, start);
+    this->invoke_to_PingIn(0, 0x789);
+    ASSERT_TLM_SIZE(0);
+
+    // Each queued cycle reports the remaining backlog; the drop count is reported once
+    for (FwSizeType i = 0; i < queueDepth; i++) {
+        this->clearHistory();
+        this->m_impl.doDispatch();
+        ASSERT_TLM_RgMaxCycleInterval_SIZE(0);
+        // the last cycle reports the cleared backlog as zero
+        const FwSizeType remaining = queueDepth - i - 1;
+        ASSERT_TLM_RgQueuedMessages_SIZE(1);
+        ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(remaining));
+        if (i == 0) {
+            ASSERT_TLM_RgDroppedMessages_SIZE(1);
+            ASSERT_TLM_RgDroppedMessages(0, 2u);
+        } else {
+            ASSERT_TLM_RgDroppedMessages_SIZE(0);
+        }
+    }
+    // The dropped ping was never answered
+    ASSERT_from_PingOut_SIZE(0);
+
+    // A cycle after the cleared backlog was reported writes nothing more
+    this->clearHistory();
+    this->invoke_to_CycleIn(0, start);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgQueuedMessages_SIZE(0);
+
+    // One more drop raises the count on the next cycle
+    this->clearHistory();
+    for (FwSizeType i = 0; i < queueDepth; i++) {
+        this->invoke_to_PingIn(0, static_cast<U32>(i));
+    }
+    this->invoke_to_CycleIn(0, start);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.dispatchAvailableMessages());
+    ASSERT_TLM_SIZE(0);
+    this->invoke_to_CycleIn(0, start);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgDroppedMessages_SIZE(1);
+    ASSERT_TLM_RgDroppedMessages(0, 3u);
+
+    // An interval too long for a U32 of microseconds saturates the channel. The raw time of this
+    // platform serializes its seconds first, so a start two hours later is built through serialization.
+    U8 storage[Os::RawTime::SERIALIZED_SIZE];
+    Fw::ExternalSerializeBuffer buffer(storage, sizeof(storage));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, start.serializeTo(buffer));
+    U32 seconds = 0;
+    U32 nanoseconds = 0;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.deserializeTo(seconds));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.deserializeTo(nanoseconds));
+    buffer.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(static_cast<U32>(seconds + 7200)));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buffer.serializeFrom(nanoseconds));
+    Os::RawTime late;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, late.deserializeFrom(buffer));
+    U32 lateInterval = 0;
+    ASSERT_EQ(Os::RawTime::OP_OVERFLOW, late.getDiffUsec(start, lateInterval));
+    this->clearHistory();
+    this->invoke_to_CycleIn(0, late);
+    this->m_impl.doDispatch();
+    ASSERT_TLM_RgMaxCycleInterval_SIZE(1);
+    ASSERT_TLM_RgMaxCycleInterval(0, std::numeric_limits<U32>::max());
 }
 
 void ActiveRateGroupTester::runPingTest() {
