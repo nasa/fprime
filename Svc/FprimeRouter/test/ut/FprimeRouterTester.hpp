@@ -11,6 +11,8 @@
 #include "Svc/FprimeRouter/FprimeRouterGTestBase.hpp"
 
 #include <Fw/Com/ComPacket.hpp>
+#include <Os/test/ut/interceptors/MutexTestInterceptor.hpp>
+#include <vector>
 
 namespace Svc {
 
@@ -87,7 +89,22 @@ class FprimeRouterTester : public FprimeRouterGTestBase {
     //! \param packetType FW_PACKET_FILE (fileOut path) or FW_PACKET_UNKNOWN (unknownDataOut path)
     void testReturnDuringCall(Fw::ComPacketType packetType);
 
+    //! dataIn and fileBufferReturnIn lock the same mutex to access the context table
+    //! \param packetType FW_PACKET_FILE (fileOut path) or FW_PACKET_UNKNOWN (unknownDataOut path)
+    void testContextTableLocked(Fw::ComPacketType packetType);
+
   private:
+    //! Records each Os::Mutex in the order taken
+    class MutexRecorder : public Os::Test::MutexTestInterceptor {
+      public:
+        Status take(Os::MutexInterface& real) override {
+            this->m_taken.push_back(&real);
+            return real.take();
+        }
+
+        std::vector<const Os::MutexInterface*> m_taken;
+    };
+
     // ----------------------------------------------------------------------
     // Handlers for typed from ports
     // ----------------------------------------------------------------------

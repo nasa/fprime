@@ -200,6 +200,23 @@ void FprimeRouterTester ::testReturnDuringCall(Fw::ComPacketType packetType) {
     ASSERT_EVENTS_SIZE(0);
 }
 
+void FprimeRouterTester ::testContextTableLocked(Fw::ComPacketType packetType) {
+    MutexRecorder recorder;
+    Fw::Buffer buffer = this->mockReceivePacketType(packetType);
+    // dataIn takes the component guard, then the context table mutex
+    ASSERT_EQ(recorder.m_taken.size(), 2);
+    const Os::MutexInterface* const tableMutex = recorder.m_taken.at(1);
+    ASSERT_NE(recorder.m_taken.at(0), tableMutex);
+    recorder.m_taken.clear();
+
+    // fileBufferReturnIn takes only the context table mutex
+    this->invoke_to_fileBufferReturnIn(0, buffer);
+    ASSERT_EQ(recorder.m_taken.size(), 1);
+    ASSERT_EQ(recorder.m_taken.at(0), tableMutex);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_EVENTS_SIZE(0);
+}
+
 void FprimeRouterTester ::testCommandResponse() {
     const U32 opcode = 0;
     const U32 cmdSeq = 0;
