@@ -139,7 +139,7 @@ Fw::SerializeStatus Tlv::fromSerialBuffer(Fw::SerialBufferBase& serialBuffer) {
     if (this->m_type == TlvType::TLV_TYPE_ENTITY_ID) {
         // An entity ID is 1 to 8 octets on the wire (CCSDS 727.0-B-5 table 5-1); as in the PDU
         // header, any such width is accepted but the value must fit the configured EntityId
-        if (length > sizeof(U64)) {
+        if ((length == 0) || (length > sizeof(U64))) {
             return Fw::FW_DESERIALIZE_FORMAT_ERROR;
         }
 

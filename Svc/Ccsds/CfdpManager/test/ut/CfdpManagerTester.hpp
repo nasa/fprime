@@ -419,6 +419,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! A PDU of an existing reception with another transmission mode is dropped
     void testRxTransmissionModeMismatchDropped();
 
+    //! The same for a Class 1 reception receiving an acknowledged-mode PDU
+    void testClass1RxTransmissionModeMismatchDropped();
+
+    //! A Class 2 reception whose Metadata PDU declares the null checksum completes with EOF checksum 0
+    void testClass2RxNullChecksum();
+
     //! A PDU of an existing reception addressed to another destination entity is dropped
     void testRxExistingTransactionWrongDestinationDropped();
 

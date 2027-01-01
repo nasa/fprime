@@ -168,6 +168,19 @@ TEST(TlvHelper, DeserializeEntityIdTooLong) {
     EXPECT_EQ(Fw::FW_DESERIALIZE_FORMAT_ERROR, rxTlv.fromSerialBuffer(serialBuffer));
 }
 
+TEST(TlvHelper, DeserializeEntityIdZeroLength) {
+    // An entity ID has at least one octet: an empty Entity ID TLV is not entity 0
+    U8 buffer[2];
+    buffer[0] = static_cast<U8>(TlvType::TLV_TYPE_ENTITY_ID);
+    buffer[1] = 0;
+
+    Fw::SerialBuffer serialBuffer(buffer, sizeof(buffer));
+    serialBuffer.fill();
+
+    Tlv rxTlv;
+    EXPECT_EQ(Fw::FW_DESERIALIZE_FORMAT_ERROR, rxTlv.fromSerialBuffer(serialBuffer));
+}
+
 TEST(TlvHelper, ListAppendUpToMaxAndReject) {
     TlvList list;
     for (U8 i = 0; i < MaxTlv; i++) {

@@ -166,6 +166,16 @@ TEST(Transaction, RxTransmissionModeMismatchDropped) {
     tester.testRxTransmissionModeMismatchDropped();
 }
 
+TEST(Transaction, Class1RxTransmissionModeMismatchDropped) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxTransmissionModeMismatchDropped();
+}
+
+TEST(Transaction, Class2RxNullChecksum) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNullChecksum();
+}
+
 TEST(Transaction, RxExistingTransactionWrongDestinationDropped) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testRxExistingTransactionWrongDestinationDropped();
