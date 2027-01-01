@@ -82,7 +82,7 @@ The component supports the following baud rates:
 | BAUD_38400 | 38400 | All platforms |
 | BAUD_57600 | 57600 | All platforms |
 | BAUD_115K | 115200 | All platforms |
-| BAUD_230K | 230400 | All platforms |
+| BAUD_230K | 230400 | Platform-dependent |
 | BAUD_460K | 460800 | Platform-dependent |
 | BAUD_921K | 921600 | Platform-dependent |
 | BAUD_1000K | 1000000 | Platform-dependent |
@@ -93,6 +93,12 @@ The component supports the following baud rates:
 | BAUD_3000K | 3000000 | Platform-dependent |
 | BAUD_3500K | 3500000 | Platform-dependent |
 | BAUD_4000K | 4000000 | Platform-dependent |
+
+A platform-dependent baud rate is in the `UartBaudRate` enumeration only when the platform `<termios.h>` defines its `B<rate>` constant, so code that names an unavailable rate does not compile. `open` asserts on a value outside the enumeration.
+
+#### Flow Control Options
+
+`HW_FLOW` sets `CRTSCTS` where the platform `<termios.h>` defines it, otherwise `IHFLOW | OHFLOW` (QNX). On a platform that defines neither, `open` with `HW_FLOW` emits `ConfigError` with step `SET_FLOW_CONTROL` and error `ENOTSUP` and returns `false`.
 
 #### Thread Configuration
 
@@ -180,7 +186,7 @@ The component generates the following events:
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
 | `OpenError` | warning high | The device could not be opened | POSIX-UART-COMP-007 |
-| `ConfigError` | warning high | The device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device, the step that failed (`ConfigStep`, below) and the `errno` of the failed call; the device is closed again and `open` returns `false`. | - |
+| `ConfigError` | warning high | The device was opened but a step of its configuration failed (reading or writing the terminal attributes, setting flow control, or setting the baud rate). The event carries the device, the step that failed (`ConfigStep`, below) and the `errno` of the failed call (`ENOTSUP` when the platform has no hardware flow control flags); the device is closed again and `open` returns `false`. | - |
 | `WriteError` | warning high | Data transmission errors | POSIX-UART-COMP-007 |
 | `ReadError` | warning high | Data reception errors | POSIX-UART-COMP-007 |
 | `PortOpened` | activity high | Successful device configuration | - |
@@ -192,7 +198,7 @@ The component generates the following events:
 | `GET_ATTRIBUTES` | `tcgetattr` on the opened device |
 | `SET_READ_TIMEOUT` | `tcsetattr` writing the read timeout |
 | `GET_FLOW_CONTROL` | `tcgetattr` before enabling hardware flow control |
-| `SET_FLOW_CONTROL` | `tcsetattr` writing hardware flow control |
+| `SET_FLOW_CONTROL` | `tcsetattr` writing hardware flow control, or the platform has no hardware flow control flags (`ENOTSUP`) |
 | `GET_LINE_SETTINGS` | `tcgetattr` before setting data bits, parity and baud rate |
 | `SET_INPUT_BAUD` | `cfsetispeed` |
 | `SET_OUTPUT_BAUD` | `cfsetospeed` |

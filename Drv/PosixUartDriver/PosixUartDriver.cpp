@@ -23,6 +23,15 @@
 
 namespace Drv {
 
+// Hardware flow control flags of the platform termios; 0 when it has none
+#if defined(CRTSCTS)
+static constexpr tcflag_t HW_FLOW_FLAGS = CRTSCTS;
+#elif defined(IHFLOW) && defined(OHFLOW)
+static constexpr tcflag_t HW_FLOW_FLAGS = IHFLOW | OHFLOW;
+#else
+static constexpr tcflag_t HW_FLOW_FLAGS = 0;
+#endif
+
 // ----------------------------------------------------------------------
 // Construction, initialization, and destruction
 // ----------------------------------------------------------------------
@@ -116,9 +125,15 @@ bool PosixUartDriver::open(const char* const device,
         }
 
         // modify flow control flags
-        t.c_cflag |= CRTSCTS;
+        t.c_cflag |= HW_FLOW_FLAGS;
 
-        stat = tcsetattr(fd, TCSANOW, &t);
+        if (HW_FLOW_FLAGS == 0U) {
+            // Without hardware flow control flags the request fails as not supported
+            errno = ENOTSUP;
+            stat = -1;
+        } else {
+            stat = tcsetattr(fd, TCSANOW, &t);
+        }
         if (-1 == stat) {
             const I32 configErrno = static_cast<I32>(errno);
             (void)close(fd);
@@ -145,9 +160,11 @@ bool PosixUartDriver::open(const char* const device,
         case BAUD_115K:
             relayRate = B115200;
             break;
+#ifdef B230400
         case BAUD_230K:
             relayRate = B230400;
             break;
+#endif
 #ifdef B460800
         case BAUD_460K:
             relayRate = B460800;

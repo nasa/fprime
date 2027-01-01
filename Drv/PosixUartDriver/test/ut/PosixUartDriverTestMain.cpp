@@ -31,7 +31,9 @@ TEST(Nominal, BaudRates) {
     } rates[] = {
         {Drv::PosixUartDriver::BAUD_19200, B19200},   {Drv::PosixUartDriver::BAUD_38400, B38400},
         {Drv::PosixUartDriver::BAUD_57600, B57600},   {Drv::PosixUartDriver::BAUD_115K, B115200},
+#ifdef B230400
         {Drv::PosixUartDriver::BAUD_230K, B230400},
+#endif
 #ifdef B460800
         {Drv::PosixUartDriver::BAUD_460K, B460800},
 #endif
@@ -107,9 +109,12 @@ TEST(Boundary, BaudRateHighest) {
 #ifdef B4000000
     const Drv::PosixUartDriver::UartBaudRate highest = Drv::PosixUartDriver::BAUD_4000K;
     const speed_t highestSpeed = B4000000;
-#else
+#elif defined(B230400)
     const Drv::PosixUartDriver::UartBaudRate highest = Drv::PosixUartDriver::BAUD_230K;
     const speed_t highestSpeed = B230400;
+#else
+    const Drv::PosixUartDriver::UartBaudRate highest = Drv::PosixUartDriver::BAUD_115K;
+    const speed_t highestSpeed = B115200;
 #endif
     {
         Drv::PosixUartDriverTester tester;

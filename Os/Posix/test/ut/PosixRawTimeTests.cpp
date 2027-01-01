@@ -19,18 +19,20 @@
 void Os::Test::RawTime::assert_and_update_now(const Os::RawTime& raw_time_under_test,
                                               const std::chrono::system_clock::time_point& lower_time,
                                               const std::chrono::system_clock::time_point& upper_time,
-                                              std::chrono::system_clock::time_point& shadow_time) {
+                                              ShadowTimePoint& shadow_time) {
     // Extract POSIX timespec from raw_time_under_test
     const timespec& timespec_handle = static_cast<const Os::Posix::RawTime::PosixRawTimeHandle*>(
                                           const_cast<Os::RawTime&>(raw_time_under_test).getHandle())
                                           ->m_timespec;
     // Ensure timespec_handle is between lower_time and upper_time
     auto lower_time_sec = std::chrono::duration_cast<std::chrono::seconds>(lower_time.time_since_epoch()).count();
-    auto upper_time_sec = std::chrono::duration_cast<std::chrono::seconds>(upper_time.time_since_epoch()).count();
+    // system_clock may be coarser than the nanoseconds of the timespec: round the upper bound up by one tick
+    const auto upper_bound = upper_time + std::chrono::system_clock::duration{1};
+    auto upper_time_sec = std::chrono::duration_cast<std::chrono::seconds>(upper_bound.time_since_epoch()).count();
     auto lower_time_nsec =
         std::chrono::duration_cast<std::chrono::nanoseconds>(lower_time.time_since_epoch()).count() % 1000000000;
     auto upper_time_nsec =
-        std::chrono::duration_cast<std::chrono::nanoseconds>(upper_time.time_since_epoch()).count() % 1000000000;
+        std::chrono::duration_cast<std::chrono::nanoseconds>(upper_bound.time_since_epoch()).count() % 1000000000;
 
     EXPECT_GE(timespec_handle.tv_sec, lower_time_sec);
     EXPECT_LE(timespec_handle.tv_sec, upper_time_sec);
@@ -42,8 +44,7 @@ void Os::Test::RawTime::assert_and_update_now(const Os::RawTime& raw_time_under_
     }
     // Update shadow time with values of raw_time_under_test
     auto duration = std::chrono::seconds{timespec_handle.tv_sec} + std::chrono::nanoseconds{timespec_handle.tv_nsec};
-    shadow_time = std::chrono::system_clock::time_point(
-        std::chrono::duration_cast<std::chrono::system_clock::duration>(duration));
+    shadow_time = ShadowTimePoint(duration);
 }
 
 // ----------------------------------------------------------------------

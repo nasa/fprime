@@ -396,7 +396,7 @@ bool Os::Test::FileSystem::Tester::GetFreeSpace::precondition(const Os::Test::Fi
 void Os::Test::FileSystem::Tester::GetFreeSpace::action(Os::Test::FileSystem::Tester& state) {
     Os::FileSystem::Status status;
     FwSizeType totalBytes = 0, freeBytes = 0;
-    status = Os::FileSystem::getSingleton().getFreeSpace("/", totalBytes, freeBytes);
+    status = Os::FileSystem::getSingleton().getFreeSpace(".", totalBytes, freeBytes);
     ASSERT_EQ(status, Os::FileSystem::Status::OP_OK) << "Failed to run getFreeSpace";
     ASSERT_GT(totalBytes, 0) << "Total bytes should be greater than 0";
     ASSERT_GT(freeBytes, 0) << "Free bytes should be greater than 0";
