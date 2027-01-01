@@ -42,6 +42,7 @@ The component integrates a [WebAssembly interpreter](https://github.com/nasa/spa
 | WASM-SEQ-026 | The sequencer shall report the guest call stack, as interpreter program counters innermost first, with each command response (`CommandComplete` / `CommandError`), when a sequence reads telemetry or a parameter while the `READ_BACKTRACE_ENABLED` parameter is set (`SequenceBacktrace`), and with the event reporting a sequence that trapped, panicked or failed while awaiting a host function (`SequenceTrapped` / `SequencePanic` / `SequenceHostFailure`). | Ground resolves the program counters against the sequence's symbol file (`fprime-wasm backtrace`) to the source lines that made each call, so operators can trace a sequence's execution and locate a fault without a full instruction trace. Program counters are store-wide: they resolve directly only when a single module is loaded. | Unit Test       |
 | WASM-SEQ-027 | The sequencer shall refuse to load a module whose `fp1` CRC32 does not match the bytes that follow it, and shall refuse a module without a leading `fp1` section while the `REQUIRE_CRC` parameter is set. | A sequence corrupted between the ground and the store (uplink, file storage, a partial write) must not run. Clearing `REQUIRE_CRC` admits modules from toolchains that do not yet write the section, with a warning, without weakening the check on modules that carry one. | Unit Test       |
 | WASM-SEQ-028 | The sequencer shall let a sequence read the ID base of the sequencer instance executing it. | A deployment may run the same sequence on any of several sequencer instances, each with its own ID base. Reading the ID base lets the sequence derive the command opcodes, telemetry channel ids and event ids of the instance running it (for example, to read its own telemetry) instead of hard-coding one deployment's ids. | Unit Test       |
+| WASM-SEQ-029 | The sequencer shall return the key received on `pingIn` on `pingOut` from its own thread, whether idle or running a sequence. | `Svc::Health` detects a hung sequencer thread by a missing ping reply, as it does for `Svc::CmdSequencer`. | Unit Test |
 
 ### 2.1. External References
 
@@ -72,6 +73,8 @@ The design of this component is tightly coupled with the [spacewasm](https://git
 | `serialIn` | `guarded input [Wasm.MAX_SERIAL_IN_PORTS]` | `serial` | Inbound serial messages, queued per port. | WASM-SEQ-017 |
 | `seqRunIn` | `async input` | `Svc.CmdSeqIn` | Request to run a sequence (as the `RUN` command). | WASM-SEQ-025 |
 | `seqCancelIn` | `sync input` | `Svc.CmdSeqCancel` | Request to cancel the running sequence (as `CANCEL`). | WASM-SEQ-010 |
+| `pingIn` | `async input` | `Svc.Ping` | Health ping request. Dropped when the queue is full. | WASM-SEQ-029 |
+| `pingOut` | `output` | `Svc.Ping` | Returns the ping key to `Svc::Health`. | WASM-SEQ-029 |
 | `seqStartOut` | `output` | `Svc.CmdSeqIn` | Signalled when a sequence begins running. | - |
 | `seqDoneOut` | `output` | `Fw.CmdResponse` | Signalled when a sequence run ends. See the run-reporting contract. | WASM-SEQ-025 |
 | `writeTelemetryInternal` | `internal` | - | Performs the `writeTelemetry` work on the component thread. Queued asynchronously, with an overflow hook. | WASM-SEQ-020, WASM-SEQ-021 |

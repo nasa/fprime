@@ -171,6 +171,13 @@ class WasmSequencer final : public WasmSequencerComponentBase {
                                const Fw::CmdResponse& response  //!< The command response argument
                                ) override;
 
+    //! Handler implementation for pingIn
+    //!
+    //! Ping in port
+    void pingIn_handler(FwIndexType portNum,  //!< The port number
+                        U32 key               //!< Value to return to pinger
+                        ) override;
+
     //! Handler implementation for seqCancelIn
     //!
     //! port for requesting to cancel the currently running sequence

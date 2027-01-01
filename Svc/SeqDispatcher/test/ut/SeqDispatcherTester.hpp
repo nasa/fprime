@@ -52,6 +52,8 @@ class SeqDispatcherTester : public SeqDispatcherGTestBase {
     void testCancelNameNotFound();
     void testCancelAll();
     void testCancelAllNoneRunning();
+    void testPing();
+    void testPingQueueFull();
 
   private:
     // ----------------------------------------------------------------------

@@ -53,6 +53,10 @@ void SeqDispatcher::runSequence(FwIndexType sequencerIdx,
     this->seqRunOut_out(sequencerIdx, this->m_entryTable[sequencerIdx].sequenceRunning, args);
 }
 
+void SeqDispatcher::pingIn_handler(FwIndexType portNum, U32 key) {
+    this->pingOut_out(0, key);
+}
+
 void SeqDispatcher::seqStartIn_handler(FwIndexType portNum,             //!< The port number
                                        const Fw::StringBase& fileName,  //!< The sequence file name
                                        const Svc::SeqArgs& args         //!< Sequence arguments (not currently used)

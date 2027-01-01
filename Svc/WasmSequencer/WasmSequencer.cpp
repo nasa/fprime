@@ -318,6 +318,10 @@ void WasmSequencer ::writeTelemetryInternal_internalInterfaceHandler() {
     this->tlmWrite_SeqName(this->m_tlm.sequenceName, now);
 }
 
+void WasmSequencer ::pingIn_handler(FwIndexType portNum, U32 key) {
+    this->pingOut_out(0, key);
+}
+
 void WasmSequencer ::seqRunIn_handler(FwIndexType portNum, const Fw::StringBase& filename, const Svc::SeqArgs& args) {
     FW_ASSERT(this->m_wasm != nullptr);
 

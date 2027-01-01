@@ -22,6 +22,7 @@
 | SVC-SEQ-DISPATCHER-012 | On a `CANCEL_NAME` command, for every running sequencer whose file name matches and whose `seqCancelOut` port is connected, `Svc::SeqDispatcher` shall call `seqCancelOut`, emit `SequenceCanceled` and increment `canceledCount`. It shall respond `OK` if at least one sequencer was canceled, and otherwise emit `CancelSequenceNotFound` and respond `EXECUTION_ERROR`. | Unit Test |
 | SVC-SEQ-DISPATCHER-013 | On a `CANCEL_ALL` command, for every running sequencer whose `seqCancelOut` port is connected, `Svc::SeqDispatcher` shall call `seqCancelOut`, emit `SequenceCanceled` and increment `canceledCount`, and shall respond `OK` whether or not any sequencer was canceled. | Unit Test |
 | SVC-SEQ-DISPATCHER-014 | `Svc::SeqDispatcher` shall report the `dispatchedCount`, `sequencersAvailable` and `canceledCount` channels. | Unit Test |
+| SVC-SEQ-DISPATCHER-015 | On a `pingIn` call, `Svc::SeqDispatcher` shall return the received key on `pingOut` from its own thread. | Unit Test |
 
 ### 2.1. External References
 
@@ -44,6 +45,8 @@
 | `seqCancelOut` | `output [SeqDispatcherSequencerPorts]` | `Svc.CmdSeqCancel` | This is used by the SeqDispatcher to cancel a running sequence on a specific sequencer. Cancels the sequence on sequencer i | SVC-SEQ-DISPATCHER-012, SVC-SEQ-DISPATCHER-013 |
 | `seqDoneIn` | `async input [SeqDispatcherSequencerPorts]` | `Fw.CmdResponse` | Called by a command sequencer whenever it has finished any sequence. Receives sequence completion from sequencer i | SVC-SEQ-DISPATCHER-005, SVC-SEQ-DISPATCHER-006, SVC-SEQ-DISPATCHER-007, SVC-SEQ-DISPATCHER-010 |
 | `seqStartIn` | `async input [SeqDispatcherSequencerPorts]` | `Svc.CmdSeqIn` | Called by a command sequencer whenever it starts any sequence. Receives sequence start from sequencer i | SVC-SEQ-DISPATCHER-008, SVC-SEQ-DISPATCHER-009 |
+| `pingIn` | `async input` | `Svc.Ping` | Health ping request. Dropped when the queue is full | SVC-SEQ-DISPATCHER-015 |
+| `pingOut` | `output` | `Svc.Ping` | Returns the ping key to `Svc::Health` | SVC-SEQ-DISPATCHER-015 |
 | `timeCaller` | `time get` | `Fw.Time` | Gets time for event and telemetry timestamps | - |
 | `cmdRegOut` | `command reg` | `Fw.CmdReg` | Registers commands | - |
 | `cmdIn` | `command recv` | `Fw.Cmd` | Receives commands | SVC-SEQ-DISPATCHER-001, SVC-SEQ-DISPATCHER-003, SVC-SEQ-DISPATCHER-004, SVC-SEQ-DISPATCHER-005, SVC-SEQ-DISPATCHER-011, SVC-SEQ-DISPATCHER-012, SVC-SEQ-DISPATCHER-013 |
@@ -149,6 +152,8 @@ Add unit test descriptions in the chart below
 |testCancelNameNotFound|Tests that CANCEL_NAME with an unmatched file name errors and cancels nothing|
 |testCancelAll|Tests that CANCEL_ALL cancels every running sequencer and clears state on seqDoneIn|
 |testCancelAllNoneRunning|Tests that CANCEL_ALL with no running sequences succeeds and cancels nothing|
+|testPing|Tests that a `pingIn` key is returned on `pingOut` once the component dispatches it|
+|testPingQueueFull|Tests that a `pingIn` call on a full queue is dropped without an assert|
 |testRunArgsOnePastMaxSize|Tests that RUN_ARGS with an argument size one past `SequenceArgumentsMaxSize` is forwarded to the sequencer unchanged|
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/SeqDispatcher/checks/index.html)
