@@ -49,9 +49,9 @@ class BufferRepeaterTester : public BufferRepeaterGTestBase {
     //!
     void testUndersizedAllocation();
 
-    //! Test that a zero-size buffer is repeated to every output port
+    //! Test that a zero-size buffer is dropped and returned without any allocation request
     //!
-    void testEmptyBuffer();
+    void testEmptyBuffer(BufferRepeater::BufferRepeaterFailureOption failure_option);
 
     //! Test a failure response one past the last valid option
     //!

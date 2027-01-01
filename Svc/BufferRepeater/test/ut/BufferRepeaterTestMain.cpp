@@ -39,10 +39,17 @@ TEST(Boundary, UndersizedAllocation) {
 }
 
 TEST(Boundary, EmptyBuffer) {
-    COMMENT("A zero-size buffer is repeated to every output port, first through last.");
-    REQUIREMENT("BUFFER_REPEATER_01");
+    COMMENT("A zero-size buffer is dropped with a warning and returned; no allocation is requested.");
+    REQUIREMENT("BUFFER_REPEATER_05");
     Svc::BufferRepeaterTester tester;
-    tester.testEmptyBuffer();
+    tester.testEmptyBuffer(Svc::BufferRepeater::WARNING_ON_OUT_OF_MEMORY);
+}
+
+TEST(Boundary, EmptyBufferFatalResponse) {
+    COMMENT("A zero-size buffer does not trip the FATAL out-of-memory response.");
+    REQUIREMENT("BUFFER_REPEATER_05");
+    Svc::BufferRepeaterTester tester;
+    tester.testEmptyBuffer(Svc::BufferRepeater::FATAL_ON_OUT_OF_MEMORY);
 }
 
 TEST(Boundary, ResponsePastLimit) {

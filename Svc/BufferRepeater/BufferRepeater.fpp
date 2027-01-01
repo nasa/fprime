@@ -41,5 +41,11 @@ module Svc {
         severity fatal \
         id 1 \
         format "Failed to allocate {} byte buffer for port {}"
+
+    @ A zero-size buffer was received and returned without being repeated
+    event ZeroSizeBufferDropped \
+        severity warning low \
+        id 2 \
+        format "Dropped zero-size buffer"
   }
 }
