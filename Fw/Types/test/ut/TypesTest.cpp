@@ -1508,6 +1508,58 @@ TEST(TypesTest, StringDeserializeEndiannessTest) {
     }
 }
 
+// A byte order mismatch is only detectable when the length token has more than one byte
+TEST(TypesTest, StringDeserializeMismatchedEndiannessTest) {
+    if (sizeof(FwSizeStoreType) == 1) {
+        GTEST_SKIP();
+    }
+    const CHAR chars[] = "abc";
+    const FwSizeType length = sizeof(chars) - 1;
+    const FwSizeType size = sizeof(FwSizeStoreType) + length;
+    U8 data[sizeof(FwSizeStoreType) + sizeof(chars) - 1];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        const Fw::Endianness otherMode =
+            (mode == Fw::Endianness::LITTLE) ? Fw::Endianness::BIG : Fw::Endianness::LITTLE;
+        fillExpectedString(data, chars, length, mode);
+        Fw::ExternalSerializeBuffer buff(data, sizeof(data));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.setBuffLen(size));
+        Fw::String out;
+        ASSERT_NE(Fw::FW_SERIALIZE_OK, buff.deserializeTo(out, otherMode));
+    }
+}
+
+// A string between two scalars, serialized in the order a struct serializes its members
+TEST(TypesTest, StringMemberEndiannessTest) {
+    const U32 first = 0x01020304;
+    const Fw::String str("abc");
+    const U32 last = 0x0A0B0C0D;
+    const FwSizeType stringSize = sizeof(FwSizeStoreType) + str.length();
+    U8 expectedString[sizeof(FwSizeStoreType) + 3];
+    U8 actual[sizeof(U32) + sizeof(FwSizeStoreType) + 3 + sizeof(U32)];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        Fw::ExternalSerializeBuffer buff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(first, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(str, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(last, mode));
+        ASSERT_EQ(sizeof(actual), buff.getSize());
+
+        fillExpectedString(expectedString, str.toChar(), str.length(), mode);
+        ASSERT_EQ(0, memcmp(expectedString, &actual[sizeof(U32)], static_cast<size_t>(stringSize)));
+
+        U32 firstOut = 0;
+        Fw::String strOut;
+        U32 lastOut = 0;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(firstOut, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(strOut, mode));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(lastOut, mode));
+        ASSERT_EQ(first, firstOut);
+        ASSERT_EQ(str, strOut);
+        ASSERT_EQ(last, lastOut);
+    }
+}
+
 TEST(TypesTest, ObjectNameTest) {
     Fw::ObjectName str;
     str = "foo";
