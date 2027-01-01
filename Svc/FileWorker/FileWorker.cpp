@@ -199,19 +199,28 @@ void FileWorker ::writeIn_handler(FwIndexType portNum,
 
     // Write
     const bool isWrite = this->writeBufferToFile(buffer, fileName, offsetBytes, append);
+    bool isHashWritten = false;
     if (isWrite) {
-        this->writeBufferHashToFile(buffer, fileName, offsetBytes, append);
+        isHashWritten = this->writeBufferHashToFile(buffer, fileName, offsetBytes, append);
     }
 
     // Report the actual outcome of the write. A failed writeBufferToFile (open
     // failure, permission denied, disk full, partial write) must not be reported
     // to ground as a successful FW_STATUS_DONE_WRITE.
-    const FileWorkerStatus writeStatus = isWrite ? FW_STATUS_DONE_WRITE : FW_STATUS_FAILED_TO_WRITE;
+    // A file written without its checksum file is a failed write with its own status: the bytes
+    // stay in the file, but a later read of it fails its checksum.
+    const bool isDone = isWrite && isHashWritten;
+    FileWorkerStatus writeStatus = FW_STATUS_FAILED_TO_WRITE;
+    if (isDone) {
+        writeStatus = FW_STATUS_DONE_WRITE;
+    } else if (isWrite) {
+        writeStatus = FW_STATUS_FAILED_TO_WRITE_CHECKSUM;
+    }
     // Report bytes actually written, which excludes the skipped offset. Reporting the full
     // buffer size over-reports by offsetBytes, and reports a whole buffer for a zero-length
     // write. offsetBytes <= buffer.getSize() is checked above, so this cannot underflow.
     const FwSizeType writtenBytes = buffer.getSize() - offsetBytes;
-    this->writeDoneOut_out(0, writeStatus, isWrite ? writtenBytes : 0);
+    this->writeDoneOut_out(0, writeStatus, isDone ? writtenBytes : 0);
     this->m_state = FW_STATE_IDLE;
     return;
 }
@@ -223,6 +232,16 @@ void FileWorker ::writeIn_handler(FwIndexType portNum,
 bool FileWorker ::pathFitsWithHashExtension(const Fw::StringBase& path) {
     // Fw::FileNameString holds FileNameStringSize characters plus the terminator
     return (path.length() + Utils::Hash::getFileExtensionLength()) <= FileNameStringSize;
+}
+
+U64 FileWorker ::elapsedUs(Fw::Time& start, const Fw::Time& now) {
+    // Time that stepped back or changed base cannot be measured against start: measure from now
+    if ((now.getTimeBase() != start.getTimeBase()) || (now < start)) {
+        start = now;
+        return 0;
+    }
+    const Fw::Time diff = Fw::Time::sub(now, start);
+    return (static_cast<U64>(diff.getSeconds()) * USEC_PER_SEC) + diff.getUSeconds();
 }
 
 Svc ::FileWorkerStatus FileWorker ::readBufferFromFile(Fw::Buffer& buffer, const char* const fileName) {
@@ -353,8 +372,7 @@ Svc ::FileWorkerReadStatus FileWorker ::readFileBytes(Fw::Buffer& buffer,
         if (timeoutUs > 0) {
             // Only check timeout if > 0
             Fw::Time now = this->getTime();
-            Fw::Time diff = Fw::Time::sub(now, start);
-            U64 elapsed = (diff.getSeconds() * 1000000) + diff.getUSeconds();
+            U64 elapsed = FileWorker::elapsedUs(start, now);
             if (elapsed >= timeoutUs) {
                 return FileWorkerReadStatus::FW_READ_TIMEOUT;
             }
@@ -464,7 +482,7 @@ bool FileWorker ::writeBufferToFile(Fw::Buffer& buffer, const char* fileName, Fw
     return true;
 }
 
-void FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName, FwSizeType offset, bool append) {
+bool FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName, FwSizeType offset, bool append) {
     FW_ASSERT(buffer.getData() != nullptr);
     FW_ASSERT(fileName != nullptr);
 
@@ -477,7 +495,7 @@ void FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName
     if (status != Fw::FormatStatus::SUCCESS) {
         // writeIn_handler rejects such paths up front; report rather than assert if one gets here
         this->log_WARNING_HI_InvalidInput(Fw::LogStringArg("writeIn"), Fw::LogStringArg("path too long"));
-        return;
+        return false;
     }
     const char* const hashFileName = hashFileNameString.toChar();
 
@@ -496,7 +514,7 @@ void FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName
     // getHash(), and on the non-append path it would silently overwrite a valid hash file with
     // the hash of zero bytes.
     if (size == 0) {
-        return;
+        return true;
     }
 
     U8* const dataFromOffset = reinterpret_cast<U8*>(data + offset);
@@ -509,7 +527,7 @@ void FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName
     } else {
         bool isHash = this->getHash(hashFileName, hash, hashBuffer, dataFromOffset, size);
         if (!isHash) {
-            return;
+            return false;
         }
     }
 
@@ -519,7 +537,7 @@ void FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName
     if (stat != Os::File::OP_OK) {
         Fw::LogStringArg logStringArg(hashFileName);
         this->log_WARNING_HI_OpenFileError(logStringArg, stat);
-        return;
+        return false;
     }
 
     // Write hash
@@ -530,10 +548,10 @@ void FileWorker ::writeBufferHashToFile(Fw::Buffer& buffer, const char* fileName
     if (writtenSize != hashSize) {
         Fw::LogStringArg logStringArg(hashFileName);
         this->log_WARNING_LO_WriteValidationError(logStringArg, writtenSize, hashSize);
-        return;
+        return false;
     }
 
-    return;
+    return true;
 }
 
 FwSizeType FileWorker ::writeToFile(const U8* data, FwSizeType size, Os::File& file, const char* fileName) {
@@ -576,8 +594,7 @@ FwSizeType FileWorker ::writeToFile(const U8* data, FwSizeType size, Os::File& f
         if (timeoutUs > 0) {
             // Only check timeout if > 0
             Fw::Time now = this->getTime();
-            Fw::Time diff = Fw::Time::sub(now, start);
-            U64 elapsed = (diff.getSeconds() * 1000000) + diff.getUSeconds();
+            U64 elapsed = FileWorker::elapsedUs(start, now);
 
             if (elapsed >= timeoutUs) {
                 Fw::LogStringArg logStringArg(fileName);

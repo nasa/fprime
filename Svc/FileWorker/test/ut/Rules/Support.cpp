@@ -37,10 +37,12 @@ namespace Svc {
 
 namespace {
 
-constexpr U32 CHUNK_SIZE = 100;    //!< Bytes that the component moves at a time
-constexpr U32 NUM_FILES = 5;       //!< File names in use
-constexpr U32 HASH_DIR_FILE = 4;   //!< The file whose checksum file cannot be: a directory has its name
-constexpr U32 CLOCK_STEP = 16384;  //!< Seconds between two readings of a clock that runs out
+constexpr U32 CHUNK_SIZE = 100;     //!< Bytes that the component moves at a time
+constexpr U32 NUM_FILES = 5;        //!< File names in use
+constexpr U32 HASH_DIR_FILE = 4;    //!< The file whose checksum file cannot be: a directory has its name
+constexpr U32 CLOCK_STEP = 16384;   //!< Seconds between two readings of a clock that runs out
+constexpr U32 JUMP_SECONDS = 4295;  //!< Seconds between two readings of a clock that jumps: over 2^32 microseconds
+constexpr U32 LATE_SECONDS = 1000;  //!< A time that leaves room for a clock to step back
 
 }  // namespace
 
@@ -96,10 +98,19 @@ void FileWorkerTester::clockCallback(Fw::PassiveComponentBase* callComp, FwIndex
         case Clock::CANCEL:
             tester->invoke_to_cancelIn(0);
             break;
+        case Clock::JUMP:
+            tester->m_seconds += JUMP_SECONDS;
+            break;
+        case Clock::STEP_BACK:
+            tester->m_seconds -= 1;
+            break;
+        case Clock::CHANGE_BASE:
+            tester->m_otherBase = !tester->m_otherBase;
+            break;
         default:
             break;
     }
-    time.set(TimeBase::TB_WORKSTATION_TIME, tester->m_seconds, 0);
+    time.set(tester->m_otherBase ? TimeBase::TB_PROC_TIME : TimeBase::TB_WORKSTATION_TIME, tester->m_seconds, 0);
 }
 
 void FileWorkerTester::dispatch() {
@@ -148,6 +159,123 @@ void FileWorkerTester::checkFileOnDisk(U32 index) {
     const std::vector<U8>& expected = this->m_files[index].data;
     ASSERT_EQ(expected.size(), bytes.size());
     ASSERT_EQ(0, memcmp(expected.data(), bytes.data(), expected.size()));
+}
+
+void FileWorkerTester::writeFile(U32 index, U32 size, Clock clock) {
+    this->clearHistory();
+    for (U32 i = 0; i < size; i++) {
+        this->m_buffer[i] = static_cast<U8>(i);
+    }
+    Fw::Buffer buffer(this->m_buffer, size);
+    this->m_clock = clock;
+    this->invoke_to_writeIn(0, Fw::String(this->filePath(index).c_str()), buffer, 0, false);
+    this->dispatch();
+    this->m_clock = Clock::STOPPED;
+    ASSERT_from_writeDoneOut_SIZE(1);
+}
+
+void FileWorkerTester::readFile(U32 index, U32 size, Clock clock) {
+    this->clearHistory();
+    (void)memset(this->m_buffer, 0, sizeof(this->m_buffer));
+    Fw::Buffer buffer(this->m_buffer, size);
+    this->m_clock = clock;
+    this->invoke_to_readIn(0, Fw::String(this->filePath(index).c_str()), buffer);
+    this->dispatch();
+    this->m_clock = Clock::STOPPED;
+    ASSERT_from_readDoneOut_SIZE(1);
+}
+
+// ----------------------------------------------------------------------
+// Clock faults and checksum file faults
+// ----------------------------------------------------------------------
+
+void FileWorkerTester::testClockStepsBack() {
+    // A time earlier than the start becomes the start, and the time after it is measured from there
+    Fw::Time start(TimeBase::TB_WORKSTATION_TIME, 10, 5);
+    const Fw::Time earlier(TimeBase::TB_WORKSTATION_TIME, 10, 4);
+    ASSERT_EQ(0U, FileWorker::elapsedUs(start, earlier));
+    ASSERT_EQ(earlier, start);
+    ASSERT_EQ(1000001U, FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, 11, 5)));
+    ASSERT_EQ(earlier, start);
+
+    // Three chunks: the component reads the time four times, each one second earlier
+    const U32 size = 3 * CHUNK_SIZE;
+    this->m_seconds = LATE_SECONDS;
+    this->writeFile(0, size, Clock::STEP_BACK);
+    ASSERT_EVENTS_WriteTimeout_SIZE(0);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
+
+    this->readFile(0, size, Clock::STEP_BACK);
+    ASSERT_EVENTS_ReadTimeout_SIZE(0);
+    ASSERT_from_readDoneOut(0, FW_STATUS_DONE_READ, size);
+}
+
+void FileWorkerTester::testClockChangesBase() {
+    // A later time in another time base becomes the start, and the time after it is measured from there
+    Fw::Time start(TimeBase::TB_WORKSTATION_TIME, 10, 0);
+    const Fw::Time other(TimeBase::TB_PROC_TIME, 20, 0);
+    ASSERT_EQ(0U, FileWorker::elapsedUs(start, other));
+    ASSERT_EQ(other, start);
+    ASSERT_EQ(2000000U, FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_PROC_TIME, 22, 0)));
+
+    const U32 size = 3 * CHUNK_SIZE;
+    this->writeFile(0, size, Clock::CHANGE_BASE);
+    ASSERT_EVENTS_WriteTimeout_SIZE(0);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
+
+    this->readFile(0, size, Clock::CHANGE_BASE);
+    ASSERT_EVENTS_ReadTimeout_SIZE(0);
+    ASSERT_from_readDoneOut(0, FW_STATUS_DONE_READ, size);
+}
+
+void FileWorkerTester::testElapsedBeyond32Bits() {
+    // On each side of 2^32 microseconds, and at it
+    const U32 seconds = 4294;
+    const U32 useconds = 967296;
+    Fw::Time start(TimeBase::TB_WORKSTATION_TIME, 0, 0);
+    ASSERT_EQ(0xFFFFFFFFULL,
+              FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, seconds, useconds - 1)));
+    ASSERT_EQ(0x100000000ULL, FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, seconds, useconds)));
+    ASSERT_EQ(0x100000001ULL,
+              FileWorker::elapsedUs(start, Fw::Time(TimeBase::TB_WORKSTATION_TIME, seconds, useconds + 1)));
+    ASSERT_EQ(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 0, 0), start);
+
+    // Ten chunks: ten seconds are allowed, and each reading is later by more than 2^32 microseconds
+    const U32 size = 10 * CHUNK_SIZE;
+    const U64 timeoutUs = 10U * 1000000U;
+    const std::string name = this->filePath(0);
+    this->writeFile(0, size, Clock::STOPPED);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
+
+    this->readFile(0, size, Clock::JUMP);
+    ASSERT_EVENTS_ReadTimeout_SIZE(1);
+    ASSERT_EVENTS_ReadTimeout(0, 0, size, name.c_str(), timeoutUs);
+    ASSERT_from_readDoneOut(0, FW_STATUS_FAILED_TO_READ, 0);
+
+    this->m_seconds = 0;
+    this->writeFile(0, size, Clock::JUMP);
+    ASSERT_EVENTS_WriteTimeout_SIZE(1);
+    ASSERT_EVENTS_WriteTimeout(0, 0, size, name.c_str(), timeoutUs);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE, 0);
+}
+
+void FileWorkerTester::testWriteChecksumFailure() {
+    // A directory has the name of the checksum file, so the checksum file cannot be opened
+    const U32 size = 3 * CHUNK_SIZE;
+    this->writeFile(HASH_DIR_FILE, size, Clock::STOPPED);
+    ASSERT_EVENTS_WriteCompleted_SIZE(1);
+    ASSERT_EVENTS_OpenFileError_SIZE(1);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE_CHECKSUM, 0);
+
+    // The bytes are in the file
+    std::vector<U8>& data = this->m_files[HASH_DIR_FILE].data;
+    data.assign(&this->m_buffer[0], &this->m_buffer[size]);
+    this->m_files[HASH_DIR_FILE].valid = false;
+    this->checkFileOnDisk(HASH_DIR_FILE);
+
+    // The checksum file of another file can be written
+    this->writeFile(0, size, Clock::STOPPED);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
 }
 
 void FileWorkerTester::checkInvalidInput(const char* handler, const char* issue) {
@@ -212,7 +340,12 @@ void FileWorkerTester::Worker__Write__action() {
         ASSERT_EVENTS_WriteCompleted(0, size, name.c_str());
         ASSERT_EVENTS_WriteTimeout_SIZE(0);
         ASSERT_EVENTS_WriteAborted_SIZE(0);
-        ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
+        // The status tells when the checksum file could not be written
+        if (index == HASH_DIR_FILE) {
+            ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE_CHECKSUM, 0);
+        } else {
+            ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
+        }
     } else {
         // The first chunk is in the file when the component reads the time. The operation stops
         // there, the chunk is not counted, and the checksum file is not updated.
