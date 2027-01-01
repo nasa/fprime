@@ -1114,9 +1114,13 @@ Fw::CmdResponse DpCatalog::doCatalogXmit(FwDpPriorityType startPriority, FwDpPri
 
 void DpCatalog ::STOP_XMIT_CATALOG_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     // A stop holds until the next transmit command: runtime additions do not resume the transmission
+    const bool wasRemainActive = this->m_remainActive;
     this->m_remainActive = false;
     if (not this->m_xmitInProgress) {
-        this->log_WARNING_LO_XmitNotActive();
+        // Ending remainActive is an effect of the stop, so only a stop with nothing to end is reported
+        if (not wasRemainActive) {
+            this->log_WARNING_LO_XmitNotActive();
+        }
         // benign error, so don't fail the command
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
     } else {

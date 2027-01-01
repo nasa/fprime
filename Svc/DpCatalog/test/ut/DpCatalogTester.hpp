@@ -205,6 +205,8 @@ class DpCatalogTester : public DpCatalogGTestBase {
     void test_XmitPriorityRangeStopThenRuntimeAdd();
     //! STOP_XMIT_CATALOG after the transmission finished ends remainActive
     void test_StopAfterCompletionEndsRemainActive();
+    //! STOP_XMIT_CATALOG during a waited remainActive transmission: a later runtime product is not sent
+    void test_StopWaitedXmitThenRuntimeAdd();
     void test_XmitPriorityRangeStartAfterStopAppliesRangeToNextFile();
     void test_XmitLegacyCommandSendsFullRange();
 

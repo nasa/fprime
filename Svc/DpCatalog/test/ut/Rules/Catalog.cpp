@@ -693,7 +693,8 @@ void DpCatalogTester::Catalog__StopXmit__action() {
     const U32 seq = ++this->m_rulesSeq;
     this->sendCmd_STOP_XMIT_CATALOG(TEST_INSTANCE_ID, seq);
     this->rulesDispatch();
-    ASSERT_EVENTS_XmitNotActive_SIZE(this->m_rulesXmit ? 0 : 1);
+    // A stop that ends a transmission or remainActive has an effect, so it is not reported as not active
+    ASSERT_EVENTS_XmitNotActive_SIZE((this->m_rulesXmit || this->m_rulesRemainActive) ? 0 : 1);
     ASSERT_EVENTS_CatalogXmitStopped_SIZE(this->m_rulesXmit ? 1 : 0);
     this->m_rulesRemainActive = false;
     if (this->m_rulesXmit) {

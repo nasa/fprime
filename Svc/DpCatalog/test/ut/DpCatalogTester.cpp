@@ -2062,12 +2062,18 @@ void DpCatalogTester::test_StopAfterCompletionEndsRemainActive() {
     ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
     EXPECT_TRUE(this->component.m_remainActive);
 
-    // Stop with no transmission in progress: reported as not active, and remainActive ends
+    // Stop with no transmission in progress: remainActive ends, which is not reported as not active
     this->sendCmd_STOP_XMIT_CATALOG(0, 12);
     this->component.doDispatch();
     ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_STOP_XMIT_CATALOG, 12, Fw::CmdResponse::OK);
-    ASSERT_EVENTS_XmitNotActive_SIZE(1);
+    ASSERT_EVENTS_XmitNotActive_SIZE(0);
     EXPECT_FALSE(this->component.m_remainActive);
+
+    // A second stop has nothing left to end
+    this->sendCmd_STOP_XMIT_CATALOG(0, 14);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(2, DpCatalog::OPCODE_STOP_XMIT_CATALOG, 14, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_XmitNotActive_SIZE(1);
 
     // A runtime DP is cataloged but not sent
     Fw::String added =
@@ -2090,6 +2096,67 @@ void DpCatalogTester::test_StopAfterCompletionEndsRemainActive() {
     ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
 
     this->cleanPriorityCatalog(dir, 2);  // ids 1..2: the built product plus the runtime addition
+}
+
+void DpCatalogTester::test_StopWaitedXmitThenRuntimeAdd() {
+    const char* dir = "./DpTest_StopWaitedRuntime";
+    const FwDpPriorityType prios[] = {10, 15};
+    this->buildPriorityCatalog(dir, prios, FW_NUM_ARRAY_ELEMENTS(prios));
+
+    // Start with WAIT and remainActive, holding the first file in flight: the start is not answered yet
+    this->clearHistory();
+    this->m_autoFileDone = false;
+    this->sendCmd_START_XMIT_CATALOG(0, 11, Fw::Wait::WAIT, true);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(0);
+    ASSERT_from_fileOut_SIZE(1);
+    const U32 inFlight = this->m_lastContext;
+
+    // The stop answers the waited start, then itself
+    this->sendCmd_STOP_XMIT_CATALOG(0, 12);
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    ASSERT_CMD_RESPONSE(0, DpCatalog::OPCODE_START_XMIT_CATALOG, 11, Fw::CmdResponse::OK);
+    ASSERT_CMD_RESPONSE(1, DpCatalog::OPCODE_STOP_XMIT_CATALOG, 12, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_CatalogXmitStopped_SIZE(1);
+    ASSERT_EVENTS_XmitNotActive_SIZE(0);
+    EXPECT_FALSE(this->component.m_remainActive);
+
+    // The in-flight file completes; priority 15 stays pending
+    this->m_autoFileDone = true;
+    this->invoke_to_fileDone(0, Svc::SendFileResponse(Svc::SendFileStatus::STATUS_OK, inFlight));
+    this->component.doDispatch();
+    ASSERT_EVENTS_ProductComplete_SIZE(1);
+    ASSERT_from_fileOut_SIZE(1);
+
+    // A runtime DP arrives: nothing is sent and the answered start is not answered again
+    Fw::String added =
+        this->genDP(3, 12, PRIORITY_RANGE_TIME, PRIORITY_RANGE_DATA_SIZE, Fw::DpState::UNTRANSMITTED, false, dir);
+    ASSERT_STRNE(added.toChar(), "");
+    this->invoke_to_addToCat(0, added, 12, 0);
+    while (this->component.m_queue.getMessagesAvailable() > 0) {
+        this->component.doDispatch();
+    }
+    ASSERT_EVENTS_DpFileAdded_SIZE(1);
+    ASSERT_from_fileOut_SIZE(1);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(0);
+    ASSERT_CMD_RESPONSE_SIZE(2);
+    EXPECT_FALSE(this->component.m_xmitInProgress);
+    EXPECT_EQ(this->component.m_dpCatalog.getSize(), 2);
+
+    // The next waited start is accepted, sends both pending products, and is answered on completion
+    this->sendCmd_START_XMIT_CATALOG(0, 13, Fw::Wait::WAIT, false);
+    while (this->component.m_queue.getMessagesAvailable() > 0) {
+        this->component.doDispatch();
+    }
+    ASSERT_EVENTS_DpXmitInProgress_SIZE(0);
+    ASSERT_from_fileOut_SIZE(3);
+    ASSERT_EVENTS_CatalogXmitCompleted_SIZE(1);
+    ASSERT_CMD_RESPONSE_SIZE(3);
+    ASSERT_CMD_RESPONSE(2, DpCatalog::OPCODE_START_XMIT_CATALOG, 13, Fw::CmdResponse::OK);
+    EXPECT_EQ(this->component.m_dpCatalog.getSize(), 0);
+
+    this->cleanPriorityCatalog(dir, 3);  // ids 1..3: the built products plus the runtime addition
 }
 
 void DpCatalogTester::test_XmitLegacyCommandSendsFullRange() {

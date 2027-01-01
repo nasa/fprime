@@ -478,6 +478,12 @@ TEST(NominalManual, StopAfterCompletionEndsRemainActive) {
     tester.test_StopAfterCompletionEndsRemainActive();
 }
 
+TEST(NominalManual, StopWaitedXmitThenRuntimeAdd) {
+    REQUIREMENT("SVC-DPCAT-009");
+    Svc::DpCatalogTester tester;
+    tester.test_StopWaitedXmitThenRuntimeAdd();
+}
+
 TEST(NominalManual, XmitPriorityRangeStartAfterStopAppliesRangeToNextFile) {
     REQUIREMENT("SVC-DPCAT-014");
     Svc::DpCatalogTester tester;
