@@ -2289,6 +2289,11 @@ void TlmPacketizerTester::deprecatedSetPacketListTest() {
     const FwSizeType numChannels = this->component.m_numChannels;
     const FwSizeType memberships = this->membershipsInUse();
 
+    // Leave a different configuration in place, so that a deprecated call that does nothing is detected
+    this->component.setPacketList(emptyPacketList, IGNORE_OMIT_LIST);
+    ASSERT_NE(this->component.m_numChannels, numChannels);
+    ASSERT_NE(this->membershipsInUse(), memberships);
+
     // startLevel is unused: any value gives the configuration of the two-argument overload
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wdeprecated-declarations"
