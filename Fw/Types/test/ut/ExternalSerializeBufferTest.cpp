@@ -66,8 +66,8 @@ TEST(ExternalSerializeBuffer, Clear) {
     serializeOK(esb);
     // Clear the buffer
     esb.clear();
-    // Serialization should fail
-    serializeFail(esb);
+    // Serialization to the cleared (null) buffer should assert
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(static_cast<U8>(0)), "");
     // Deserialization should fail
     deserializeFail(esb);
 }
@@ -144,6 +144,44 @@ TEST(LinearBufferBaseDeathTest, NullPointerNonzeroCapacity) {
             (void)esb;
         },
         ".*");
+}
+
+// Writing to a null buffer asserts instead of returning a status
+TEST(LinearBufferBaseDeathTest, NullBufferWriteU8) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(static_cast<U8>(1)), "");
+}
+
+TEST(LinearBufferBaseDeathTest, NullBufferWriteU16) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(static_cast<U16>(1)), "");
+}
+
+TEST(LinearBufferBaseDeathTest, NullBufferWriteU32) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(static_cast<U32>(1)), "");
+}
+
+TEST(LinearBufferBaseDeathTest, NullBufferWriteU64) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(static_cast<U64>(1)), "");
+}
+
+TEST(LinearBufferBaseDeathTest, NullBufferWriteBytes) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(backing, sizeof(backing), Fw::Serialization::OMIT_LENGTH), "");
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(backing, sizeof(backing), Fw::Serialization::INCLUDE_LENGTH), "");
+}
+
+TEST(LinearBufferBaseDeathTest, NullBufferWriteLinearBuffer) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    Fw::ExternalSerializeBuffer source(backing, sizeof(backing));
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.serializeFrom(source), "");
+}
+
+TEST(LinearBufferBaseDeathTest, NullBufferSetBuff) {
+    Fw::ExternalSerializeBuffer esb(nullptr, 0);
+    ASSERT_DEATH_IF_SUPPORTED((void)esb.setBuff(backing, sizeof(backing)), "");
 }
 
 }  // namespace LinearBufferBaseCtorTest

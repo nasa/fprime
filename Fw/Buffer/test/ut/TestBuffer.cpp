@@ -154,6 +154,13 @@ class BufferTester {
         ASSERT_EQ(0, out);
     }
 
+    void test_invalid_buffer_serializer() {
+        Fw::Buffer buffer;
+        ASSERT_FALSE(buffer.isValid());
+        auto serializer = buffer.getSerializer();
+        ASSERT_DEATH_IF_SUPPORTED((void)serializer.serializeFrom(static_cast<U32>(1)), "");
+    }
+
     void test_serialization() {
         U8 data[100];
         U8 wire[100];
@@ -189,6 +196,11 @@ TEST(Nominal, Advance) {
 TEST(Nominal, Representations) {
     Fw::BufferTester tester;
     tester.test_representations();
+}
+
+TEST(OffNominal, InvalidBufferSerializer) {
+    Fw::BufferTester tester;
+    tester.test_invalid_buffer_serializer();
 }
 
 TEST(Nominal, Serialization) {

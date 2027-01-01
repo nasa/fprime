@@ -694,6 +694,8 @@ class LinearBufferBase : public SerialBufferBase {
     virtual ~LinearBufferBase();
 
     // Serialization for built-in types
+    //
+    // Each serializeFrom function and setBuff asserts that this buffer's address is not nullptr.
 
     //! \brief Serialize an 8-bit unsigned integer value
     //!
