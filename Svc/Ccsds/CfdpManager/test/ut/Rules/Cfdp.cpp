@@ -448,10 +448,10 @@ void CfdpManagerTester::rulesTestRxCancel(Class::T cfdpClass, bool abandon) {
         ASSERT_EVENTS_TransactionCanceled(0, seq, RULES_PEER_EID);
         ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
         // A class 2 transaction tells the peer that it is over, and repeats that until the peer
-        // acknowledges it or the acknowledgment limit is reached
+        // acknowledges it
         if (cfdpClass == Class::CLASS_2) {
-            ASSERT_GE(tally.all.size(), 1U);
-            ASSERT_LE(tally.all.size(), RULES_ACK_LIMIT + 1);
+            // One FIN, then one for each expiry of the default ACK timer (every third cycle)
+            ASSERT_EQ(7U, tally.all.size());
         } else {
             ASSERT_TRUE(tally.all.empty());
         }
