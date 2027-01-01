@@ -26,15 +26,15 @@ namespace Ref {
  *   1. Call the autocoded `initComponents()` function initializing each component via the `component.init` method
  *   2. Call the autocoded `setBaseIds()` function to set the base IDs (offset) for each component instance
  *   3. Call the autocoded `connectComponents()` function to wire-together the topology of components
- *   4. Configure components requiring custom configuration
- *   5. Call the autocoded `regCommands()` function to register commands after configuration has completed
+ *   4. Call the autocoded `regCommands()` function to register commands
+ *   5. Configure components requiring custom configuration
  *   6. Call the autocoded `loadParameters()` function to cause each component to load initial parameter values
  *   7. Call the autocoded `startTasks()` function to start the active component tasks
  *   8. Start tasks not owned by active components
  *
- * Step 4 and step 8 are custom and supplied by the project. The ordering of steps 1, 2, 3, 5, 6, and 7 are critical for
- * F´ topologies to function. Configuration (step 4) typically assumes a connect but not started topology and is thus
- * inserted between step 3 and 5. Step 8 may come before or after the active component initializations. Since these
+ * Step 5 and step 8 are custom and supplied by the project. The ordering of steps 1, 2, 3, 4, 6, and 7 are critical for
+ * F´ topologies to function. Configuration (step 5) typically assumes a connect but not started topology and is thus
+ * inserted between step 4 and 6. Step 8 may come before or after the active component initializations. Since these
  * custom tasks often start radio communication it is convenient to start them last.
  *
  * The state argument carries command line inputs used to setup the topology. For an explanation of the required type
