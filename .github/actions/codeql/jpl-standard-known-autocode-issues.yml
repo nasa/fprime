@@ -14,8 +14,6 @@ disable-default-queries: true
 # and for file-coverage accounting.
 paths-ignore:
   - "**/build-fprime-*/**"
-  # Vendored third-party code is not maintained to the JPL standard
-  - "Utils/Hash/libcrc/**"
   - "fprime-venv/**"
 
 packs:
@@ -59,3 +57,6 @@ query-filters:
         - cpp/fprime/magic-numbers
         - cpp/fprime/public-data-member
         - cpp/fprime/incomplete-code
+        # The autocoded component bases leave parameter-cache members unset
+        # until loadParameters(); guard hand-written constructors only
+        - cpp/fprime/uninitialized-member

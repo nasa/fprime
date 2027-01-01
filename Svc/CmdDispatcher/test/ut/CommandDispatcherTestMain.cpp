@@ -30,6 +30,9 @@ void connectPorts(Svc::CommandDispatcherImpl& impl, Svc::CommandDispatcherTester
 
     impl.set_compCmdSend_OutputPort(1, impl.get_CmdDisp_InputPort(0));
 
+    tester.connect_to_pingIn(0, impl.get_pingIn_InputPort(0));
+    impl.set_pingOut_OutputPort(0, tester.get_from_pingOut(0));
+
     impl.set_Tlm_OutputPort(0, tester.get_from_Tlm(0));
     impl.set_Time_OutputPort(0, tester.get_from_Time(0));
 
@@ -62,6 +65,7 @@ TEST(CmdDispTestNominal, NominalDispatch) {
 }
 
 TEST(CmdDispTestNominal, NopTest) {
+    REQUIREMENT("CD-002");
     TEST_CASE(102.1.2, "NO_OP Command Test");
     COMMENT("Verify the test NO_OP commands by dispatching them.");
 
@@ -80,6 +84,7 @@ TEST(CmdDispTestNominal, NopTest) {
 }
 
 TEST(CmdDispTestNominal, ReregisterCommand) {
+    REQUIREMENT("CD-003");
     TEST_CASE(102.1.3, "Reregister Command");
     COMMENT("Verify user can call command registration port with the same opcode multiple times safely.");
 
@@ -98,6 +103,7 @@ TEST(CmdDispTestNominal, ReregisterCommand) {
 }
 
 TEST(CmdDispTestNominal, NonZeroPortDispatch) {
+    REQUIREMENT("CD-002");
     TEST_CASE(102.1.4, "Nonzero Port Index Dispatch");
     COMMENT("Verify registration and dispatch through a nonzero port index.");
 
@@ -122,6 +128,8 @@ TEST(CmdDispTestNominal, NonZeroPortDispatch) {
 }
 
 TEST(CmdDispTestOffNominal, InvalidOpcodeDispatch) {
+    REQUIREMENT("CD-001");
+    REQUIREMENT("CD-004");
     TEST_CASE(102.2.1, "Off-nominal Dispatch");
     COMMENT("Verify the correct handling of unregistered opcodes.");
 
@@ -140,6 +148,7 @@ TEST(CmdDispTestOffNominal, InvalidOpcodeDispatch) {
 }
 
 TEST(CmdDispTestOffNominal, FailedCommand) {
+    REQUIREMENT("CD-004");
     TEST_CASE(102.2.2, "Off-nominal Failed command");
     COMMENT("Verify that failed commands operate correctly");
 
@@ -158,6 +167,7 @@ TEST(CmdDispTestOffNominal, FailedCommand) {
 }
 
 TEST(CmdDispTestOffNominal, InvalidCommand) {
+    REQUIREMENT("CD-001");
     TEST_CASE(102.2.3, "Off-nominal Invalid Command");
     COMMENT("Verify that malformed commands are detected.");
 
@@ -176,6 +186,7 @@ TEST(CmdDispTestOffNominal, InvalidCommand) {
 }
 
 TEST(CmdDispTestOffNominal, CommandOverflow) {
+    REQUIREMENT("CD-007");
     TEST_CASE(102.2.4, "Off-nominal Command Overflow");
     COMMENT("Verify error case where there are too many outstanding commands (default: reject, EXECUTION_ERROR).");
 
@@ -194,6 +205,7 @@ TEST(CmdDispTestOffNominal, CommandOverflow) {
 }
 
 TEST(CmdDispTestOffNominal, CommandOverflowExecuteUntracked) {
+    REQUIREMENT("CD-007");
     TEST_CASE(102.2.5, "Off-nominal Command Overflow, Execute Untracked");
     COMMENT("Verify too many outstanding commands with configure(true): dispatch, DISPATCHED_UNTRACKED.");
 
@@ -230,6 +242,8 @@ TEST(CmdDispTestOffNominal, ClearSequenceTracker) {
 }
 
 TEST(CmdDispTestOffNominal, CommandQueueOverflow) {
+    REQUIREMENT("CD-005");
+    REQUIREMENT("CD-006");
     TEST_CASE(102.2.7, "Off-nominal Command QueueOverflow");
     COMMENT("Verify error case where the seqCmdBuff port queue overflows and does not ASSERT.");
 
@@ -248,6 +262,7 @@ TEST(CmdDispTestOffNominal, CommandQueueOverflow) {
 }
 
 TEST(CmdDispTestOffNominal, ConcurrentQueueOverflow) {
+    REQUIREMENT("CD-006");
     TEST_CASE(102.2.8, "Off-nominal Concurrent Command QueueOverflow");
     COMMENT("Verify the dropped-command counter loses no increments when the overflow hook runs on multiple threads.");
 
@@ -335,6 +350,76 @@ TEST(CmdDispTestOffNominal, SequenceNumberWrapOnInvalidOpcode) {
 }
 
 #ifndef TGT_OS_TYPE_VXWORKS
+
+TEST(CmdDispTestNominal, DispatchTableLimit) {
+    REQUIREMENT("CD-003");
+    REQUIREMENT("CD-008");
+    TEST_CASE(102.1.5, "Dispatch Table At Capacity");
+    COMMENT(
+        "Verify the dispatch table accepts CMD_DISPATCHER_DISPATCH_TABLE_SIZE opcodes and dispatches the last one "
+        "registered.");
+
+    Svc::CommandDispatcherImpl impl("CmdDispImpl");
+    impl.init(10, 0);
+
+    Svc::CommandDispatcherTester tester(impl);
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runDispatchTableLimit();
+}
+
+TEST(CmdDispTestNominal, Ping) {
+    TEST_CASE(102.1.6, "Ping");
+    COMMENT("Verify a ping is answered with the key it carried.");
+
+    Svc::CommandDispatcherImpl impl("CmdDispImpl");
+    impl.init(10, 0);
+
+    Svc::CommandDispatcherTester tester(impl);
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runPing();
+}
+
+TEST(CmdDispTestOffNominal, DispatchTableOverflow) {
+    REQUIREMENT("CD-008");
+    TEST_CASE(102.2.12, "Dispatch Table Past Capacity");
+    COMMENT("Verify registering one opcode more than the dispatch table holds asserts.");
+
+    Svc::CommandDispatcherImpl impl("CmdDispImpl");
+    impl.init(10, 0);
+
+    Svc::CommandDispatcherTester tester(impl);
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runDispatchTableOverflow();
+}
+
+TEST(CmdDispTestOffNominal, RunQueueOverflow) {
+    TEST_CASE(102.2.13, "Run Message Queue Overflow");
+    COMMENT("Verify a run call dropped on a full queue does not block later run calls from emitting telemetry.");
+
+    Svc::CommandDispatcherImpl impl("CmdDispImpl");
+    impl.init(10, 0);
+
+    Svc::CommandDispatcherTester tester(impl);
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runRunQueueOverflow();
+}
+
 int main(int argc, char* argv[]) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

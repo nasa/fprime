@@ -414,7 +414,7 @@ void LinuxGpioDriver ::pollLoop() {
     // Ensure size of FwSizeType is large enough to fit the necessary ranges
     // NOTE: casts to unsigned types for int and ssize_t are made to avoid sign-compare warning;
     //       in both cases the cast is safe because max() returns nonnegative value.
-    static_assert(GPIO_POLL_TIMEOUT < static_cast<unsigned int>(std::numeric_limits<int>::max()),
+    static_assert(GPIO_POLL_TIMEOUT_MS < static_cast<unsigned int>(std::numeric_limits<int>::max()),
                   "Poll timeout would overflow");
     static_assert(sizeof(struct gpioevent_data) < std::numeric_limits<FwSizeType>::max(), "FwSizeType too small");
 #ifdef GPIO_V2_GET_LINE_IOCTL
@@ -434,7 +434,7 @@ void LinuxGpioDriver ::pollLoop() {
         file_descriptors[0].fd = this->m_fd;
         file_descriptors[0].events = POLLIN;  // Ask for read data available
         // Poll for fd bing ready
-        int status = ::poll(file_descriptors, 1, static_cast<int>(GPIO_POLL_TIMEOUT));
+        int status = ::poll(file_descriptors, 1, static_cast<int>(GPIO_POLL_TIMEOUT_MS));
         // Check for some file descriptor to be ready
         if (status > 0) {
             union {

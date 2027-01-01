@@ -7,11 +7,14 @@
 #include "DpZLibCompressorTester.hpp"
 #include "Svc/DpCompressProc/Types/CompressionMetadataSerializableAc.hpp"
 
+#include "Fw/Test/UnitTest.hpp"
 #include "STest/STest/Random/Random.hpp"
 
 const FwSizeType header_size = sizeof(FwDpIdType) + Svc::CompressionMetadata::SERIALIZED_SIZE;
 
 TEST(Nominal, Zeros) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-001");
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     std::vector<U8> zeros(32 * 1024);
@@ -20,6 +23,8 @@ TEST(Nominal, Zeros) {
 }
 
 TEST(Nominal, Zeros_L9) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-001");
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     std::vector<U8> zeros(32 * 1024);
@@ -28,6 +33,8 @@ TEST(Nominal, Zeros_L9) {
 }
 
 TEST(Nominal, RegularData) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-001");
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     std::vector<U8> data_in(32 * 1024);
@@ -41,6 +48,7 @@ TEST(Nominal, RegularData) {
 }
 
 TEST(Uncompressed, RandomData) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     std::vector<U8> random_in(32 * 1024);
@@ -57,6 +65,7 @@ TEST(Uncompressed, RandomData) {
 }
 
 TEST(Uncompressed, AboveMinSize) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     std::vector<U8> zeros(32 * 1024);
@@ -67,6 +76,7 @@ TEST(Uncompressed, AboveMinSize) {
 }
 
 TEST(OffNominal, BadCompressionAlloc) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     tester.do_alloc_compression_buffer_ = false;
@@ -76,6 +86,7 @@ TEST(OffNominal, BadCompressionAlloc) {
 }
 
 TEST(OffNominal, BadZLibAlloc) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     tester.do_alloc_zlib_buffer_ = false;
@@ -85,6 +96,7 @@ TEST(OffNominal, BadZLibAlloc) {
 }
 
 TEST(OffNominal, InsufficientZLibMem) {
+    REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     Svc::DpZLibCompressorTester tester;
 
     std::vector<U8> zeros(32 * 1024);

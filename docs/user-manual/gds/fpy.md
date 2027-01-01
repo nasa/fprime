@@ -31,6 +31,18 @@ test.wasm
 size 182 B
 ```
 
+> [!NOTE]
+> `fprime-fpyc` does not emit the `fp1` CRC32 section that `Svc.WasmSequencer` checks every module against when it
+> loads it (see [`fp1`](../../../Svc/WasmSequencer/docs/sdd.md#fp1) in the SDD). With the default configuration, the
+> sequencer refuses a module without one (`ModuleLoadFailed` with `CHECKSUM_MISSING`). Either add the section with
+> [`fprime-wasm`](https://github.com/fprime-community/fprime-wasm) (`cargo install fprime-wasm`):
+> ```sh
+> $ fprime-wasm transform --only header test.wasm
+> ```
+> or turn the requirement off: set the sequencer's `REQUIRE_CRC` parameter to `false` (`wasmSeq.REQUIRE_CRC_PRM_SET false`),
+> or set `DEFAULT_REQUIRE_CRC` to `false` in a project override of `config/WasmSequencerCfg.fpp`. A module without the
+> section then loads with a `ModuleMissingChecksumIgnored` warning.
+
 Make sure your deployment has a `Svc.WasmSequencer` instance. Let's assume it's named `wasmSeq`. To run the sequence, send the following command via the GDS:
 ```
 wasmSeq.RUN "<path to test.wasm>", Svc.BlockState.BLOCK

@@ -33,9 +33,10 @@ class CcsdsFrameDetectorTest : public ::testing::Test {
 
 //! \brief Create an F´ frame and serialize it into the supplied circular buffer
 //! \param circular_buffer The circular buffer to serialize the frame into
+//! \param start_token The flags and spacecraft ID token to put in the frame header
 //! \note The frame is generated with random data of random size
 //! \return The size of the generated frame
-FwSizeType generate_random_tc_frame(Types::CircularBuffer& circular_buffer) {
+FwSizeType generate_random_tc_frame(Types::CircularBuffer& circular_buffer, U16 start_token = EXPECTED_START_TOKEN) {
     // Generate random packet size (1-1024 bytes; because 0 would trigger undefined behavior warnings)
     // U16 packet_size = static_cast<U16>(STest::Random::lowerUpper(1, 1024));
     U16 packet_size = 10;
@@ -47,7 +48,7 @@ FwSizeType generate_random_tc_frame(Types::CircularBuffer& circular_buffer) {
     for (FwSizeType i = 0; i < packet_size; i++) {
         packet_data[i] = static_cast<U8>(STest::Random::lowerUpper(0, 255));
     }
-    TCHeader tcHeader(EXPECTED_START_TOKEN,                               // Use a predefined token for flags and SC ID
+    TCHeader tcHeader(start_token,                                        // Token for flags and SC ID
                       static_cast<U16>(total_frame_size - 1),             // Length (and unused VcId)
                       static_cast<U8>(STest::Random::lowerUpper(0, 255))  // Random frame sequence number
     );
@@ -213,6 +214,26 @@ TEST_F(CcsdsFrameDetectorTest, TestMinimumSizedFrameDetected) {
     status = this->detector.detect(this->circular_buffer, size_out);
     EXPECT_EQ(status, Svc::FrameDetector::Status::FRAME_DETECTED);
     EXPECT_EQ(size_out, TC_FRAME_OVERHEAD);
+}
+
+TEST_F(CcsdsFrameDetectorTest, TestConfiguredSpacecraftId) {
+    const U16 other_sc_id = static_cast<U16>((ComCfg::SpacecraftId + 1) & TCSubfields::SpacecraftIdMask);
+    const U16 other_token = static_cast<U16>((0x1 << TCSubfields::BypassFlagOffset) | other_sc_id);
+    this->detector.configure(other_sc_id);
+
+    Svc::FrameDetector::Status status;
+    FwSizeType size_out = 0;
+    // A frame with the configured spacecraft ID is detected
+    FwSizeType frame_size = generate_random_tc_frame(this->circular_buffer, other_token);
+    status = this->detector.detect(this->circular_buffer, size_out);
+    EXPECT_EQ(status, Svc::FrameDetector::Status::FRAME_DETECTED);
+    EXPECT_EQ(size_out, frame_size);
+    this->circular_buffer.rotate(size_out);
+
+    // A frame with the default spacecraft ID is no longer detected
+    (void)generate_random_tc_frame(this->circular_buffer);
+    status = this->detector.detect(this->circular_buffer, size_out);
+    EXPECT_EQ(status, Svc::FrameDetector::Status::NO_FRAME_DETECTED);
 }
 
 int main(int argc, char** argv) {

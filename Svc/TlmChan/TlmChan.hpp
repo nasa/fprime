@@ -39,6 +39,13 @@ class TlmChan final : public TlmChanComponentBase {
     void pingIn_handler(const FwIndexType portNum, /*!< The port number*/
                         U32 key                    /*!< Value to return to pinger*/
     );
+    //! Handler implementation for command CLEAR_EVENT_THROTTLE
+    //!
+    //! Clears the throttles of the TlmChanBucketPoolExhausted and TlmChanEpochProcessingCapReached events and emits
+    //! TlmChanEventThrottleCleared
+    void CLEAR_EVENT_THROTTLE_cmdHandler(FwOpcodeType opCode, /*!< The opcode*/
+                                         U32 cmdSeq           /*!< The command sequence number*/
+    );
     enum class ActiveBuffer : U8 { Buffer_0 = 0, Buffer_1 = 1 };
     struct TlmEntry {
         FwChanIdType id;  //!< telemetry id stored in slot
@@ -66,6 +73,11 @@ class TlmChan final : public TlmChanComponentBase {
     static const U32 MURMUR3_C2 = 0xC2B2AE35U;  // Murmur3 32-bit finalizer multiplier 2
     static const U16 WANG16_C1 = 0x2993U;       // Wang 16-bit hash multiplier 1
     static const U16 WANG16_C2 = 0xE877U;       // Wang 16-bit hash multiplier 2
+    static const U32 MURMUR3_SHIFT1 = 16;       // Murmur3 32-bit finalizer shift 1
+    static const U32 MURMUR3_SHIFT2 = 13;       // Murmur3 32-bit finalizer shift 2
+    static const U32 WANG16_SHIFT1 = 7;         // Wang 16-bit hash shift 1
+    static const U32 WANG16_SHIFT2 = 5;         // Wang 16-bit hash shift 2
+    static const U32 WANG16_SHIFT3 = 3;         // Wang 16-bit hash shift 3
     ActiveBuffer m_activeBuffer;                // !< which buffer is active for storing telemetry
 };
 

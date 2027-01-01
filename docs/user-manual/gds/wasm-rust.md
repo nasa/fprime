@@ -160,3 +160,25 @@ Other commands control the sequence while it runs, or stage sequences ahead of t
 the file, and let one sequence call into another that was loaded first. See the
 [SDD](../../../Svc/WasmSequencer/docs/sdd.md) for multi-module sequences and for the project-defined serial ports a
 sequence uses to talk to components outside the standard framework interfaces.
+
+## Resolving A Backtrace
+
+The sequencer reports the sequence's call stack as interpreter program counters (PCs), innermost first:
+
+- `CommandComplete` / `CommandError`: once per command the sequence sends, when its response returns.
+- `SequenceTrapped`, `SequencePanic` and `SequenceHostFailure`: where a failed sequence stopped, such as the
+  command whose response timed out.
+- `SequenceBacktrace` (`DIAGNOSTIC`, filtered by default): at each telemetry or parameter read, only while the
+  `READ_BACKTRACE_ENABLED` parameter is set (default `false`).
+
+Only the innermost `Wasm.BACKTRACE_DEPTH` frames are carried; unused slots are zero. A release build writes a symbol
+file (`<sequence>.sym`) next to the `.wasm`. It is not uplinked, but `fprime-wasm backtrace` uses it to resolve the
+PCs from an event to source lines:
+
+```
+fprime-wasm backtrace safing --pc 0xfb,0x1c8
+```
+
+> [!NOTE]
+> PCs are numbered across every module loaded into the sequencer, so they resolve directly only when a single
+> sequence is loaded (for example with `RUN`).

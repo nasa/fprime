@@ -18,6 +18,8 @@
 #include "Os/Mutex.hpp"
 #include "TcpClientGTestBase.hpp"
 
+#include <vector>
+
 #define SEND_DATA_BUFFER_SIZE 1024
 
 namespace Drv {
@@ -48,7 +50,11 @@ class TcpClientTester : public TcpClientGTestBase {
     // Tests
     // ----------------------------------------------------------------------
 
-    void setup_helper(Drv::TcpServerSocket& server, Drv::SocketDescriptor& server_fd, bool recv_thread, bool reconnect);
+    void setup_helper(Drv::TcpServerSocket& server,
+                      Drv::SocketDescriptor& server_fd,
+                      bool recv_thread,
+                      bool reconnect,
+                      FwSizeType buffer_size = 1024);
 
     void test_basic_messaging();
 
@@ -65,6 +71,12 @@ class TcpClientTester : public TcpClientGTestBase {
     void test_with_loop(U32 iterations, bool recv_thread = false);
 
     void test_buffer_deallocation();
+
+    //! Test the send timeout microseconds at the limit (999999) and one past the limit (1000000)
+    void test_send_timeout_boundary();
+
+    //! Test messages at the receive buffer size and one byte past the receive buffer size
+    void test_receive_size_boundary();
 
   private:
     // ----------------------------------------------------------------------
@@ -89,6 +101,12 @@ class TcpClientTester : public TcpClientGTestBase {
 
     bool wait_on_change(Drv::IpSocket& socket, bool open, U32 iterations);
 
+    //! Send a message from the server and check the sizes and contents of the buffers received by the component
+    void send_and_check_received(Drv::TcpServerSocket& server,
+                                 Drv::SocketDescriptor& server_fd,
+                                 FwSizeType message_size,
+                                 FwSizeType receive_size);
+
     //! Connect ports
     //!
     void connectPorts();
@@ -111,6 +129,12 @@ class TcpClientTester : public TcpClientGTestBase {
     Fw::Buffer m_data_buffer2;
     U8 m_data_storage[SEND_DATA_BUFFER_SIZE];
     std::atomic<bool> m_spinner;
+    //! When set, from_recv_handler records received buffers instead of validating against m_data_buffer
+    std::atomic<bool> m_capture;
+    //! Bytes received while capturing, protected by m_buffer_lock
+    std::vector<U8> m_captured_data;
+    //! Size of each buffer received while capturing, protected by m_buffer_lock
+    std::vector<FwSizeType> m_captured_sizes;
 };
 
 }  // end namespace Drv

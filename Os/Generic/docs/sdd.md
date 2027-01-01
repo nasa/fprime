@@ -227,13 +227,17 @@ A semaphore is used (as opposed to a condition variable & mutex) because:
 
 The static configuration system allows per-component, per-priority queue sizing. This enables fine-grained memory allocation tailored to each component's messaging patterns.
 
-If a configuration is not provided for a given queue instance ID, then create() will use the message max size and depth arguments for priority Os::Queue::DEFAULT_PRIORITY (0).
+Each configuration entry is keyed by `instanceId`, which is matched against the `id` argument given to create(). For component queues this is the component instance ID, unless `Fw::QueuedComponentBase::setMemAllocIdentifier()` was called, in which case the entry must use that identifier instead.
+
+If a configuration is not provided for a given queue identifier, then create() will use the message max size and depth arguments for priority Os::Queue::DEFAULT_PRIORITY (0).
 
 #### Using `priority_buffer_analyzer.py` for Message Size Calculation
 
 F´ provides `priority_buffer_analyzer.py` to automatically calculate the maximum message sizes for each priority level based on the topology's port connections. This eliminates manual calculation and ensures correct buffer sizing.
 
 **Script Location**: `${FPRIME_FRAMEWORK_PATH}/cmake/autocoder/scripts/priority_buffer_analyzer.py`
+
+**Requirements**: the `fprime-fpp-python` package (installed by F´'s `requirements.txt`). The script analyzes the topology's FPP model in-process and needs no extra CMake options.
 
 **Integration Steps**:
 
@@ -310,7 +314,7 @@ namespace PriorityBufferConfig {
 ```
 
 **How It Works**:
-1. Script parses topology dictionaries to identify all port connections by priority
+1. Script analyzes the topology's FPP model to find each instantiated component's async input ports, internal ports, and async commands by priority
 2. For each component and priority, finds maximum serialized size across all port types
 3. Adds `DATA_OFFSET` (priority + port ID overhead) to each size
 4. Generates namespaced constants for use in configuration

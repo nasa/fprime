@@ -9,9 +9,11 @@
 #include "WasmSequencerTester.hpp"
 
 #include <cstring>
+#include <limits>
 
 #include "Fw/Port/InputPortBase.hpp"
 #include "Fw/Test/UnitTestAssert.hpp"
+#include "Os/FileSystem.hpp"
 #include "WasmSequencer_ControllerStateMachine_StateEnumAc.hpp"
 #include "config/FwPacketDescriptorTypeAliasAc.h"
 #include "spacewasm.h"
@@ -235,7 +237,7 @@ TEST_F(WasmSequencerTester, LoadStartModuleTrapRespondsError) {
     // A LOAD-with-start whose start function traps fails during the start phase; a
     // trap is reported via SequenceTrapped regardless of the phase it occurred in.
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 41, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
@@ -292,15 +294,22 @@ TEST_F(WasmSequencerTester, LoadFileNotFound) {
 
 TEST_F(WasmSequencerTester, LoadMalformedMagic) {
     REQUIREMENT("WASM-SEQ-001");
+    // A file that is not a Wasm module has no fp1 header either. Let it past the
+    // header check so the decoder sees it.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
     StagedAsset file_asset(*this, "malformed.wasm");
     const Fw::String& file = file_asset.file();
     this->sendCmd_LOAD(0, 13, file, Fw::CmdStringArg(""));
     this->dispatchAll();
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // A bad wasm magic number decodes to ERR_MALFORMED_MAGIC.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_MALFORMED_MAGIC);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_MALFORMED_MAGIC,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_IGNORED);
     ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 13, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
@@ -314,8 +323,9 @@ TEST_F(WasmSequencerTester, LoadTruncated) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
-    // A module that ends mid-stream fails to decode with ERR_EOF.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_EOF);
+    // A module that ends mid-stream fails to decode with ERR_EOF. Its fp1 header
+    // covers the bytes it has, so the checksum matches.
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_EOF, WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -331,7 +341,8 @@ TEST_F(WasmSequencerTester, LoadBigMemFailsAllocator) {
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // The oversized guest memory request fails the allocator with
     // ERR_GUEST_MEMORY_ALLOC_FAILED.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_GUEST_MEMORY_ALLOC_FAILED);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_GUEST_MEMORY_ALLOC_FAILED,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     // A failed load must return the guest allocator to empty (no fragmentation).
     ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
@@ -347,7 +358,8 @@ TEST_F(WasmSequencerTester, LoadBadImportNameFails) {
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // Importing fprime_v1.does_not_exist fails link with ERR_FUNCTION_IMPORT_NOT_FOUND.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -362,7 +374,8 @@ TEST_F(WasmSequencerTester, LoadBadImportModuleFails) {
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // Importing from module "fprime" (host is "fprime_v1") fails link with
     // ERR_FUNCTION_IMPORT_NOT_FOUND.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_NOT_FOUND,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -377,8 +390,240 @@ TEST_F(WasmSequencerTester, LoadBadImportSigFails) {
     ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
     // Importing fprime_v1.event with the wrong signature fails link with
     // ERR_FUNCTION_IMPORT_TYPE_MISMATCH.
-    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_TYPE_MISMATCH);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_FUNCTION_IMPORT_TYPE_MISMATCH,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+// ----------------------------------------------------------------------
+// fp1 checksum section (REQUIRE_CRC)
+//
+// The crc_*.wasm fixtures are derived from empty.wasm by build_wasm.py.
+// The stored/computed CRC32 values asserted below are those of the
+// committed fixtures; regenerating them leaves the values unchanged.
+// ----------------------------------------------------------------------
+
+//! CRC32 that empty.wasm's (and crc_not_first.wasm's) fp1 header carries, and that
+//! is computed over the module after that header.
+static const U32 EMPTY_MODULE_CRC = 0x3297D774;
+
+//! CRC32 that crc_multichunk_invalid.wasm's (and crc_multichunk_invalid_corrupt.wasm's)
+//! fp1 header carries
+static const U32 MULTICHUNK_INVALID_STORED_CRC = 0xE9AAE04Eu;
+
+static_assert(Svc::WasmSequencerConfig::LOAD_READ_CHUNK_SIZE < 1500,
+              "crc_multichunk*.wasm must span several read chunks");
+
+TEST_F(WasmSequencerTester, LoadMultiChunkChecksumMatchLoads) {
+    REQUIREMENT("WASM-SEQ-027");
+    // crc_multichunk.wasm is several LOAD_READ_CHUNK_SIZE chunks long, so the CRC is
+    // accumulated across chunks rather than computed over a single read. A load whose
+    // checksum matches reports no checksum events at all.
+    StagedAsset file_asset(*this, "crc_multichunk.wasm");
+    this->sendCmd_LOAD(0, 601, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 601, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, LoadChecksumMismatchFails) {
+    REQUIREMENT("WASM-SEQ-027");
+    // The stored CRC is wrong but the module itself is intact and decodes: the
+    // checksum alone fails the load.
+    StagedAsset file_asset(*this, "crc_bad_stored.wasm");
+    this->sendCmd_LOAD(0, 602, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 602, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch(0, ~EMPTY_MODULE_CRC, EMPTY_MODULE_CRC);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::OK, WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+    // The module decoded into the store before the checksum was compared; the
+    // failed load must still release it.
+    ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
+
+    this->flushTelemetry();
+    ASSERT_TLM_SequencesFailed(0, static_cast<U64>(1));
+}
+
+TEST_F(WasmSequencerTester, LoadDecodeFailureEarlyInFileChecksumMatch) {
+    REQUIREMENT("WASM-SEQ-027");
+    // The decoder refuses crc_multichunk_invalid.wasm (a repeated type section) in its
+    // first read chunk, far short of the end of the file. The rest of the file is still
+    // hashed, so an intact file is not reported as corrupted.
+    StagedAsset file_asset(*this, "crc_multichunk_invalid.wasm");
+    this->sendCmd_LOAD(0, 614, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 614, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_DUPLICATE_SECTION,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
+}
+
+TEST_F(WasmSequencerTester, LoadDecodeFailureEarlyInFileChecksumMismatch) {
+    REQUIREMENT("WASM-SEQ-027");
+    // As above, with the last byte of the file (which the decoder never reads) flipped:
+    // the corruption is still found.
+    StagedAsset file_asset(*this, "crc_multichunk_invalid_corrupt.wasm");
+    this->sendCmd_LOAD(0, 615, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 615, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch(0, MULTICHUNK_INVALID_STORED_CRC, 0xC4A80FC3u);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_DUPLICATE_SECTION,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH);
+}
+
+TEST_F(WasmSequencerTester, LoadReadErrorChecksumNotEvaluated) {
+    REQUIREMENT("WASM-SEQ-027");
+    // A directory opens for reading but fails the first read. The fp1 section was never
+    // looked for, so the checksum is reported as not evaluated rather than missing.
+    static const char* const DIR_NAME = "crc_read_error_dir.wasm";
+    (void)Os::FileSystem::removeDirectory(DIR_NAME);
+    ASSERT_EQ(Os::FileSystem::createDirectory(DIR_NAME), Os::FileSystem::Status::OP_OK);
+
+    this->sendCmd_LOAD(0, 616, Fw::CmdStringArg(DIR_NAME), Fw::CmdStringArg(""));
+    this->dispatchAll();
+    (void)Os::FileSystem::removeDirectory(DIR_NAME);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 616, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_FileOpenError_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_NOT_EVALUATED);
+}
+
+TEST_F(WasmSequencerTester, LoadChecksumMismatchFailsWhenNotRequired) {
+    REQUIREMENT("WASM-SEQ-027");
+    // REQUIRE_CRC only excuses a missing fp1 section; one that is present is still
+    // checked.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    StagedAsset file_asset(*this, "crc_bad_stored.wasm");
+    this->sendCmd_LOAD(0, 604, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 604, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch(0, ~EMPTY_MODULE_CRC, EMPTY_MODULE_CRC);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::OK, WasmSequencer_ChecksumStatus::CHECKSUM_MISMATCH);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, LoadMissingChecksumFailsByDefault) {
+    REQUIREMENT("WASM-SEQ-027");
+    // REQUIRE_CRC defaults to true: a module without an fp1 section is refused at the
+    // header, before the decoder runs.
+    StagedAsset file_asset(*this, "crc_missing.wasm");
+    this->sendCmd_LOAD(0, 606, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 606, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    // The header check fails the read, which the loader reports as a reader error
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, MissingChecksumAllowedWhenNotRequired) {
+    REQUIREMENT("WASM-SEQ-027");
+    // With REQUIRE_CRC clear, a module without an fp1 section loads with a warning. The
+    // leading bytes read while looking for the section are still handed to the decoder,
+    // so the module runs exactly as it would with the header.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+
+    StagedAsset file_asset(*this, "crc_missing.wasm");
+    this->sendCmd_RUN(0, 608, file_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 608, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+}
+
+TEST_F(WasmSequencerTester, LoadChecksumNotFirstSectionIsMissing) {
+    REQUIREMENT("WASM-SEQ-027");
+    // A correct fp1 section that is not the module's first section is not looked for.
+    StagedAsset file_asset(*this, "crc_not_first.wasm");
+    this->sendCmd_LOAD(0, 609, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 609, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING);
+
+    // Without REQUIRE_CRC it loads as a module with no checksum: the misplaced fp1 is
+    // an ordinary custom section to the decoder.
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+    this->sendCmd_LOAD(0, 610, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 610, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, LoadTruncatedChecksumHeaderFails) {
+    REQUIREMENT("WASM-SEQ-027");
+    // The file ends one byte into the fp1 header's CRC. A section cut short is no fp1
+    // section, so the load is refused for a missing one: no assert, and no CRC taken
+    // from the bytes past the end of the file.
+    StagedAsset file_asset(*this, "crc_short_header.wasm");
+    this->sendCmd_LOAD(0, 613, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 613, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_READER_ERROR,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
+
+    // Without REQUIRE_CRC the decoder is handed exactly the bytes read, and runs out of
+    // them
+    this->paramSet_REQUIRE_CRC(false, Fw::ParamValid::VALID);
+    this->component.loadParameters();
+    this->sendCmd_LOAD(0, 617, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 617, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(2);
+    ASSERT_EVENTS_ModuleLoadFailed(1, WasmSequencer_Status::ERR_EOF,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MISSING_IGNORED);
+    ASSERT_EVENTS_ModuleMissingChecksumIgnored_SIZE(1);
+    ASSERT_EVENTS_ModuleChecksumMismatch_SIZE(0);
 }
 
 // ----------------------------------------------------------------------
@@ -503,7 +748,7 @@ TEST_F(WasmSequencerTester, RunUnreachableTraps) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 24, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
@@ -518,7 +763,7 @@ TEST_F(WasmSequencerTester, RunDivZeroTraps) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::DIVIDE_BY_ZERO);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::DIVIDE_BY_ZERO);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -558,7 +803,13 @@ TEST_F(WasmSequencerTester, RunPanicFails) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequencePanic(0, 0, WasmSequencer_SequencePhase::MAIN, 7);
+    this->assertSequencePanic(0, 0, WasmSequencer_SequencePhase::MAIN, 7);
+    // The panic carries its call stack (main only); a fault is not a SequenceBacktrace
+    ASSERT_NE(this->eventHistory_SequencePanic->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequencePanic->at(0).pcs[i], 0u);
+    }
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 27, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
@@ -595,7 +846,7 @@ TEST_F(WasmSequencerTester, RunStartTrapsToIdle) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 28, Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 
@@ -638,11 +889,9 @@ TEST_F(WasmSequencerTester, RunStartOverflowTrapsToIdle) {
     ASSERT_TLM_SequencesCancelled(0, static_cast<U64>(0));
 }
 
-// NOTE: the startPause branch (a start function that calls a pausing host
-// function -> reportUnsupportedStartPause) is intentionally not covered here.
-// It is unreachable with the current host set: start functions are validated as
-// []->[], and every pausing fprime_v1 host function takes parameters, so no
-// []->[] pausing host start function can be constructed.
+// A start function that calls a pausing host function runs through the interpreter's
+// AWAITING_RESPONSE path exactly as main does: see BaseIdFromStartFunction. (A host
+// function cannot itself be the start function; spacewasm refuses that at load.)
 
 // ----------------------------------------------------------------------
 // INVOKE
@@ -697,7 +946,7 @@ TEST_F(WasmSequencerTester, InvokeTrapAfterExitZeroIsNotMisreported) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     // Still exactly one success (from the first invoke); the trap did not add one.
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_CMD_RESPONSE(2, OPCODE_INVOKE, 39, Fw::CmdResponse::EXECUTION_ERROR);
@@ -966,10 +1215,14 @@ TEST_F(WasmSequencerTester, EventBadSeverityReported) {
 
 TEST_F(WasmSequencerTester, TelemetryRead) {
     REQUIREMENT("WASM-SEQ-012");
+    REQUIREMENT("WASM-SEQ-026");
     U8 raw[4] = {0x11, 0x22, 0x33, 0x44};
     this->nextTlmValue = Fw::TlmBuffer(raw, sizeof raw);
     this->nextTlmTime = Fw::Time(1000, 2000);
     this->nextTlmId = 42;
+
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();  // refresh the component's cached parameter value
 
     StagedAsset file_asset(*this, "tlm.wasm");
     const Fw::String& file = file_asset.file();
@@ -982,6 +1235,14 @@ TEST_F(WasmSequencerTester, TelemetryRead) {
     this->assertSequenceFailureCount(0);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
+    // The read reports its calling frame (main only)
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::TELEMETRY);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
+    ASSERT_NE(this->eventHistory_SequenceBacktrace->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).pcs[i], 0u);
+    }
 }
 
 TEST_F(WasmSequencerTester, TelemetryReadPortNotConnectedTraps) {
@@ -1119,7 +1380,7 @@ TEST_F(WasmSequencerTester, TelemetryReadValueMismatchTraps) {
     ASSERT_from_getTlmChan_SIZE(1);
     ASSERT_EQ(this->fromPortHistory_getTlmChan->at(0).id, static_cast<FwChanIdType>(42));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(0);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
 }
@@ -1137,7 +1398,7 @@ TEST_F(WasmSequencerTester, TelemetryBadTimeSizeTraps) {
     ASSERT_EVENTS_BufferTooSmall_SIZE(1);
     ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::TELEMETRY, 8, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1154,7 +1415,7 @@ TEST_F(WasmSequencerTester, TelemetryBadTimeSizeTooLargeTraps) {
     ASSERT_EVENTS_BufferTooLarge_SIZE(1);
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::TELEMETRY, 16, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1204,15 +1465,43 @@ TEST_F(WasmSequencerTester, TelemetryUndersizedRequestFails) {
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
 }
 
+TEST_F(WasmSequencerTester, ReadBacktraceDisabledByDefault) {
+    REQUIREMENT("WASM-SEQ-026");
+    // READ_BACKTRACE_ENABLED defaults to false: reads succeed but report no call stack
+    U8 tlmRaw[4] = {0x11, 0x22, 0x33, 0x44};
+    this->nextTlmValue = Fw::TlmBuffer(tlmRaw, sizeof tlmRaw);
+    this->nextTlmId = 42;
+    U8 prmRaw[4] = {0xAA, 0xBB, 0xCC, 0xDD};
+    this->nextPrmValue = Fw::ParamBuffer(prmRaw, sizeof prmRaw);
+    this->nextPrmId = 7;
+
+    StagedAsset tlm_asset(*this, "tlm.wasm");
+    this->sendCmd_RUN(0, 71, tlm_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+    StagedAsset prm_asset(*this, "prm.wasm");
+    this->sendCmd_RUN(0, 81, prm_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_from_getTlmChan_SIZE(1);
+    ASSERT_from_getParam_SIZE(1);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(2);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+}
+
 // ----------------------------------------------------------------------
 // Host functions: PARAMETER
 // ----------------------------------------------------------------------
 
 TEST_F(WasmSequencerTester, ParameterRead) {
     REQUIREMENT("WASM-SEQ-012");
+    REQUIREMENT("WASM-SEQ-026");
     U8 raw[4] = {0xAA, 0xBB, 0xCC, 0xDD};
     this->nextPrmValue = Fw::ParamBuffer(raw, sizeof raw);
     this->nextPrmId = 7;
+
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();  // refresh the component's cached parameter value
 
     StagedAsset file_asset(*this, "prm.wasm");
     const Fw::String& file = file_asset.file();
@@ -1225,6 +1514,14 @@ TEST_F(WasmSequencerTester, ParameterRead) {
     this->assertSequenceFailureCount(0);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
+    // The read reports its calling frame (main only)
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).hostFunction, WasmSequencer_HostFunction::PARAMETER);
+    ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).depth, 1u);
+    ASSERT_NE(this->eventHistory_SequenceBacktrace->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequenceBacktrace->at(0).pcs[i], 0u);
+    }
 }
 
 TEST_F(WasmSequencerTester, ParameterReadValueMismatchTraps) {
@@ -1242,7 +1539,7 @@ TEST_F(WasmSequencerTester, ParameterReadValueMismatchTraps) {
     ASSERT_from_getParam_SIZE(1);
     ASSERT_EQ(this->fromPortHistory_getParam->at(0).id, static_cast<FwPrmIdType>(7));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_EVENTS_SequenceSucceeded_SIZE(0);
     ASSERT_FROM_PORT_HISTORY_SIZE(1);
 }
@@ -1370,7 +1667,7 @@ TEST_F(WasmSequencerTester, TimeBadSizeTraps) {
     ASSERT_EVENTS_BufferTooSmall_SIZE(1);
     ASSERT_EVENTS_BufferTooSmall(0, WasmSequencer_HostFunction::TIME, 8, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1388,7 +1685,100 @@ TEST_F(WasmSequencerTester, TimeBadSizeTooLargeTraps) {
     ASSERT_EVENTS_BufferTooLarge_SIZE(1);
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::TIME, 16, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+// ----------------------------------------------------------------------
+// Host functions: BASE_ID (fprime.base_id)
+// ----------------------------------------------------------------------
+
+// The base_id tests set the ID base after the tester has configured the component (and so
+// after its interpreter store and host module exist), so a value captured at store or host
+// creation would read back as 0. The ID bases have their high bit set, so an I32 sign
+// extension or a truncation on the way to the guest changes the value read back, and
+// nonzero low bits, so a masked or rounded base does too.
+static const FwIdType BASE_ID_A = 0xF0001234;
+static const FwIdType BASE_ID_B = 0x00010500;
+
+TEST_F(WasmSequencerTester, BaseIdReturnsInstanceIdBase) {
+    REQUIREMENT("WASM-SEQ-028");
+    // base_id.wasm stores base_id() in the exported i64 global g_base_id (initially -1), and
+    // traps unless a second base_id() call returns the same value. GLOBAL_GET then reads the
+    // global back.
+    this->setBothIdBases(BASE_ID_A);
+    StagedAsset file_asset(*this, "base_id.wasm");
+    this->sendCmd_RUN(0, 220, file_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN + BASE_ID_A, 220, Fw::CmdResponse::OK);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_A), 221, 0, 1);
+
+    // The value is read from the instance when the guest calls base_id, not cached from an
+    // earlier call: a second run under a different ID base reads the new one. The controller
+    // is already READY and the RUN returns to READY, so drain the queue instead of waiting on
+    // a state change.
+    this->setBothIdBases(BASE_ID_B);
+    this->sendCmd_RUN(0, 222, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(2);
+    ASSERT_CMD_RESPONSE(2, OPCODE_RUN + BASE_ID_B, 222, Fw::CmdResponse::OK);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_B), 223, 1, 3);
+    ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, BaseIdFromStartFunction) {
+    REQUIREMENT("WASM-SEQ-028");
+    // A start function that calls a pausing host function. base_id_start.wasm's Wasm start
+    // function stores base_id() in g_base_id. LOAD runs it in LOAD_RUNNING_START, where the
+    // call pauses the interpreter and resumes through hostResumeI64 as it would in main. The
+    // LOAD is answered once the start function finishes.
+    this->setBothIdBases(BASE_ID_A);
+    StagedAsset file_asset(*this, "base_id_start.wasm");
+    this->sendCmd_LOAD(0, 224, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD + BASE_ID_A, 224, Fw::CmdResponse::OK);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_A), 225, 0, 1);
+    ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, BaseIdPausedAtHostFunctionThenContinued) {
+    REQUIREMENT("WASM-SEQ-028");
+    // base_id is dispatched through AWAITING_RESPONSE like every other host function, so a
+    // PAUSE taken at the call holds it pending (BASE_ID) until CONTINUE dispatches it.
+    // base_id.wasm reaches its first base_id call on its very first spin, so a PAUSE queued
+    // at RUNNING_SPINNING (before that spin runs) is seen right after the call pauses the
+    // interpreter. See PauseAtHostFunctionThenContinueResumes.
+    this->setBothIdBases(BASE_ID_A);
+    StagedAsset file_asset(*this, "base_id.wasm");
+    this->sendCmd_RUN(0, 226, file_asset.file(), NO_BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_SPINNING);
+
+    this->sendCmd_PAUSE(0, 227);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_PAUSED);
+    ASSERT_EVENTS_SequencePaused_SIZE(1);
+    ASSERT_EQ(this->getPendingHostFunctionKind(), WasmSequencer_HostFunction::BASE_ID);
+
+    // CONTINUE resumes into the pending host function: dispatchBaseId resumes the guest with
+    // the ID base, and the sequence (including its second base_id call) runs to completion.
+    this->sendCmd_CONTINUE(0, 228);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_EQ(this->getPendingHostFunctionKind(), WasmSequencer_HostFunction::NONE);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_A), 229, 0, static_cast<U32>(this->cmdResponseHistory->size()));
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1466,9 +1856,9 @@ TEST_F(WasmSequencerTester, TelemetrySuccessCountAndName) {
     ASSERT_TLM_SeqName(0, "empty");
 
     // SequenceStarting fires exactly once per RUN and carries the started module's
-    // index (module 0 here). Previously this event was only ever asserted _SIZE(0).
+    // index (module 0 here) and its SeqName.
     ASSERT_EVENTS_SequenceStarting_SIZE(1);
-    ASSERT_EVENTS_SequenceStarting(0, 0);
+    ASSERT_EVENTS_SequenceStarting(0, 0, "empty");
 }
 
 TEST_F(WasmSequencerTester, TelemetrySuccessCountAccumulates) {
@@ -1504,6 +1894,52 @@ TEST_F(WasmSequencerTester, TelemetryLoadNameRecordsModuleName) {
     this->flushTelemetry();
 
     ASSERT_TLM_SeqName(0, "mod");
+}
+
+TEST_F(WasmSequencerTester, InvokeStartsUnderInvokedModuleName) {
+    REQUIREMENT("WASM-SEQ-020");
+    // Two modules in the store: INVOKE names the one that runs, in SequenceStarting
+    // and SeqName, rather than whichever was loaded last.
+    StagedAsset file_asset(*this, "empty.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_LOAD(0, 310, file, Fw::CmdStringArg("first"));
+    this->dispatchUntilControllerState(ControllerState::READY);
+    this->sendCmd_LOAD(0, 311, file, Fw::CmdStringArg("second"));
+    this->dispatchAll();
+
+    this->sendCmd_INVOKE(0, 312, Fw::CmdStringArg("first"), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceStarting_SIZE(1);
+    ASSERT_EVENTS_SequenceStarting(0, 0, "first");
+    this->flushTelemetry();
+    ASSERT_TLM_SeqName(0, "first");
+}
+
+TEST_F(WasmSequencerTester, InvokeUnnamedStartsUnderItsFileName) {
+    REQUIREMENT("WASM-SEQ-020");
+    // An unnamed module keeps its file name after a later named load, and after a
+    // named INVOKE, rather than reporting whichever name was recorded last.
+    StagedAsset file_asset(*this, "empty.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_LOAD(0, 320, file, Fw::CmdStringArg(""));
+    this->dispatchUntilControllerState(ControllerState::READY);
+    this->sendCmd_LOAD(0, 321, file, Fw::CmdStringArg("lib"));
+    this->dispatchAll();
+
+    this->sendCmd_INVOKE(0, 322, Fw::CmdStringArg(""), BLOCK);
+    this->dispatchAll();
+    this->sendCmd_INVOKE(0, 323, Fw::CmdStringArg("lib"), BLOCK);
+    this->dispatchAll();
+    this->sendCmd_INVOKE(0, 324, Fw::CmdStringArg(""), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceStarting_SIZE(3);
+    ASSERT_EVENTS_SequenceStarting(0, 0, "empty");
+    ASSERT_EVENTS_SequenceStarting(1, 1, "lib");
+    ASSERT_EVENTS_SequenceStarting(2, 0, "empty");
+    this->flushTelemetry();
+    ASSERT_TLM_SeqName(0, "empty");
 }
 
 TEST_F(WasmSequencerTester, TelemetryFailedCount) {
@@ -1569,8 +2005,8 @@ TEST_F(WasmSequencerTester, LastHostFunctionClearedAcrossSequences) {
         StagedAsset bad(*this, "cmd_badptr.wasm");
         this->sendCmd_RUN(0, 610, bad.file(), BLOCK);
         this->dispatchAll();
-        ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                          WasmSequencer_ExitReason::HOST_FAILURE, WasmSequencer_HostFunction::COMMAND);
+        this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
+                                        WasmSequencer_HostFunction::COMMAND);
     }
     this->clearHistory();
 
@@ -1580,8 +2016,8 @@ TEST_F(WasmSequencerTester, LastHostFunctionClearedAcrossSequences) {
     this->dispatchUntilInterpreterState(InterpreterState::RUNNING_SPINNING);
     this->invoke_to_cmdResponseIn(0, 0, this->currentCmdUid(), Fw::CmdResponse::OK);
     this->dispatchUntilControllerState(ControllerState::IDLE);
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                      WasmSequencer_ExitReason::UNEXPECTED_REPLY, WasmSequencer_HostFunction::NONE);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::UNEXPECTED_REPLY,
+                                    WasmSequencer_HostFunction::NONE);
 }
 
 TEST_F(WasmSequencerTester, TelemetryCancelledCount) {
@@ -1699,7 +2135,7 @@ TEST_F(WasmSequencerTester, CommandTooBigTraps) {
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::COMMAND, 600,
                                  FW_COM_BUFFER_MAX_SIZE - sizeof(FwPacketDescriptorType));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1734,8 +2170,8 @@ TEST_F(WasmSequencerTester, CommandBadPointerFails) {
     this->assertSequenceFailureCount(1);
     // The guest-memory read failure aborts the sequence as a HOST_FAILURE, naming the
     // COMMAND host function (pins the HOST_FAILURE exit-reason and its payload).
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
-                                      WasmSequencer_HostFunction::COMMAND);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::HOST_FAILURE,
+                                    WasmSequencer_HostFunction::COMMAND);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 92, Fw::CmdResponse::EXECUTION_ERROR);
     // No command was actually dispatched.
     ASSERT_from_cmdOut_SIZE(0);
@@ -1943,7 +2379,7 @@ TEST_F(WasmSequencerTester, SleepDurationOverflowFails) {
     ASSERT_EVENTS_SleepDurationTooLarge_SIZE(1);
     ASSERT_EVENTS_SleepDurationTooLarge(0, WasmSequencer_HostFunction::RSLEEP, static_cast<U64>(0x7FFFFFFFFFFFFFFFULL));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -1962,7 +2398,7 @@ TEST_F(WasmSequencerTester, AbsoluteSleepDurationOverflowFails) {
     ASSERT_EVENTS_SleepDurationTooLarge_SIZE(1);
     ASSERT_EVENTS_SleepDurationTooLarge(0, WasmSequencer_HostFunction::ASLEEP, static_cast<U64>(0x7FFFFFFFFFFFFFFFULL));
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -2635,7 +3071,7 @@ TEST_F(WasmSequencerTester, SeqRunInStartTrapEmitsSeqDone) {
     this->dispatchAll();
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
-    ASSERT_EVENTS_SequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::START, WasmSequencer_TrapReason::UNREACHABLE);
     ASSERT_EQ(this->seqStartOutCount, 0u);
     ASSERT_EQ(this->seqDoneOutCount, 1u);
     ASSERT_EQ(this->lastSeqDoneResponse, Fw::CmdResponse::EXECUTION_ERROR);
@@ -2832,8 +3268,16 @@ TEST_F(WasmSequencerTester, HostFunctionTimeoutFailsAwaitingCommand) {
     this->assertSequenceFailureCount(1);
     // A reply timeout aborts as a host failure naming the awaited COMMAND, and counts
     // one failed sequence (pins the REPLY_TIMEOUT exit-reason and the counter).
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::REPLY_TIMEOUT,
-                                      WasmSequencer_HostFunction::COMMAND);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::REPLY_TIMEOUT,
+                                    WasmSequencer_HostFunction::COMMAND);
+    // The command never got a response, so the failure carries its call stack (main only)
+    ASSERT_EVENTS_CommandComplete_SIZE(0);
+    ASSERT_EVENTS_CommandError_SIZE(0);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    ASSERT_NE(this->eventHistory_SequenceHostFailure->at(0).pcs[0], 0u);
+    for (FwSizeType i = 1; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(this->eventHistory_SequenceHostFailure->at(0).pcs[i], 0u);
+    }
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 400, Fw::CmdResponse::EXECUTION_ERROR);
     this->flushTelemetry();
     ASSERT_TLM_SequencesFailed(0, static_cast<U64>(1));
@@ -2865,9 +3309,8 @@ TEST_F(WasmSequencerTester, HostFunctionTimeoutTimeIncomparableFails) {
 
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
     this->assertSequenceFailureCount(1);
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                      WasmSequencer_ExitReason::TIMER_INCOMPARABLE,
-                                      WasmSequencer_HostFunction::COMMAND);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
+                                    WasmSequencer_ExitReason::TIMER_INCOMPARABLE, WasmSequencer_HostFunction::COMMAND);
     ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 401, Fw::CmdResponse::EXECUTION_ERROR);
     // Pins the SequencesFailed increment on the default/host-failure branch.
     this->flushTelemetry();
@@ -3199,8 +3642,8 @@ TEST_F(WasmSequencerTester, UnexpectedCmdResponseWhileSpinningFails) {
     this->assertSequenceFailureCount(1);
     // An unexpected reply while spinning aborts as UNEXPECTED_REPLY; no host function
     // was awaited, so the reported host function is NONE (pins the exit-reason payload).
-    ASSERT_EVENTS_SequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN,
-                                      WasmSequencer_ExitReason::UNEXPECTED_REPLY, WasmSequencer_HostFunction::NONE);
+    this->assertSequenceHostFailure(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_ExitReason::UNEXPECTED_REPLY,
+                                    WasmSequencer_HostFunction::NONE);
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
@@ -4088,6 +4531,147 @@ TEST_F(WasmSequencerConfigTester, SerialOutBufferSizeFromConfig) {
     ASSERT_EQ(this->serialOutCount, static_cast<U32>(0));
 }
 
+TEST_F(WasmSequencerConfigTester, DecoderControlFramesBoundBlockNesting) {
+    REQUIREMENT("WASM-SEQ-003");
+    // deep_blocks.wasm nests 16 blocks and so needs 17 validator control frames (the function body
+    // counts as one). One frame short, the load is rejected gracefully (ERR_OUT_OF_MEMORY, store
+    // rebuilt) rather than overrunning the scratch storage; a shallow module still loads afterwards
+    // on the rebuilt store.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxDecoderControlFrames = 16;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset deep_asset(*this, "deep_blocks.wasm");
+    this->sendCmd_LOAD(0, 510, deep_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_OUT_OF_MEMORY,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 510, Fw::CmdResponse::EXECUTION_ERROR);
+
+    StagedAsset empty_asset(*this, "empty.wasm");
+    this->sendCmd_LOAD(0, 511, empty_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 511, Fw::CmdResponse::OK);
+}
+
+TEST_F(WasmSequencerConfigTester, DecoderControlFramesExactFitLoads) {
+    REQUIREMENT("WASM-SEQ-003");
+    // Exactly the 17 control frames deep_blocks.wasm needs is enough to load it.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxDecoderControlFrames = 17;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset deep_asset(*this, "deep_blocks.wasm");
+    this->sendCmd_LOAD(0, 517, deep_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 517, Fw::CmdResponse::OK);
+}
+
+TEST_F(WasmSequencerConfigTester, DecoderOperandsBoundOperandStack) {
+    REQUIREMENT("WASM-SEQ-003");
+    // deep_operands.wasm holds 40 operands live at once. One operand slot short, the load is
+    // rejected gracefully with ERR_OUT_OF_MEMORY.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxDecoderOperands = 39;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "deep_operands.wasm");
+    this->sendCmd_LOAD(0, 512, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(1);
+    ASSERT_EVENTS_ModuleLoadFailed(0, WasmSequencer_Status::ERR_OUT_OF_MEMORY,
+                                   WasmSequencer_ChecksumStatus::CHECKSUM_MATCH);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 512, Fw::CmdResponse::EXECUTION_ERROR);
+}
+
+TEST_F(WasmSequencerConfigTester, DecoderOperandsExactFitLoads) {
+    REQUIREMENT("WASM-SEQ-003");
+    // Exactly the 40 operand slots deep_operands.wasm needs is enough to load it.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxDecoderOperands = 40;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "deep_operands.wasm");
+    this->sendCmd_LOAD(0, 518, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 518, Fw::CmdResponse::OK);
+}
+
+TEST_F(WasmSequencerConfigTester, ZeroDecoderOperandsAsserts) {
+    REQUIREMENT("WASM-SEQ-003");
+    // Zero operand slots is a misconfiguration; configure() rejects it up front with an assert
+    // instead of leaving the operand storage unallocated.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxDecoderOperands = 0;
+    ASSERT_DEATH_IF_SUPPORTED(this->configureWith(cfg), "Assert: ");
+}
+
+TEST_F(WasmSequencerConfigTester, ZeroDecoderControlFramesAsserts) {
+    REQUIREMENT("WASM-SEQ-003");
+    // Every function body needs one control frame, so zero frames could never load a module; configure()
+    // rejects the misconfiguration up front.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.maxDecoderControlFrames = 0;
+    ASSERT_DEATH_IF_SUPPORTED(this->configureWith(cfg), "Assert: ");
+}
+
+TEST_F(WasmSequencerConfigTester, DefaultDecoderLimitsLoadDeepModules) {
+    REQUIREMENT("WASM-SEQ-001");
+    // The default decoder limits (64 control frames / 256 operands, matching spacewasm's own
+    // defaults) accept both deep fixtures.
+    this->configureWith(this->standardConfig());
+    this->clearHistory();
+
+    StagedAsset blocks_asset(*this, "deep_blocks.wasm");
+    this->sendCmd_LOAD(0, 513, blocks_asset.file(), Fw::CmdStringArg("blocks"));
+    this->dispatchAll();
+    StagedAsset operands_asset(*this, "deep_operands.wasm");
+    this->sendCmd_LOAD(0, 514, operands_asset.file(), Fw::CmdStringArg("operands"));
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD, 513, Fw::CmdResponse::OK);
+    ASSERT_CMD_RESPONSE(1, OPCODE_LOAD, 514, Fw::CmdResponse::OK);
+}
+
+TEST_F(WasmSequencerConfigTester, LoadStandardPageModule) {
+    REQUIREMENT("WASM-SEQ-001");
+    // std_page.wasm declares one standard 64 KiB page (Wasm 1.0, no custom page size). spacewasm
+    // requests such memories with a stricter alignment than 1-byte pages; the guest allocator must
+    // accept it. A pool of exactly one page loads and runs it, and the page fills the pool.
+    WasmSequencer::Config cfg = this->standardConfig();
+    cfg.guestMemorySize = 65536;
+    this->configureWith(cfg);
+    this->clearHistory();
+
+    StagedAsset file_asset(*this, "std_page.wasm");
+    this->sendCmd_RUN(0, 519, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    ASSERT_EVENTS_ModuleLoadFailed_SIZE(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN, 519, Fw::CmdResponse::OK);
+    ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(65536));
+}
+
 // Requirement: none (harness / non-requirement robustness check)
 TEST_F(WasmSequencerConfigTester, ConfigureTwiceAsserts) {
     // configure() is one-shot: a second call (which would leak the first pools and rebind a live
@@ -4241,8 +4825,9 @@ TEST_F(WasmSequencerTester, GuestReallocExactFitToPoolEndSucceeds) {
 TEST_F(WasmSequencerTester, GuestReallocRejectsFourGiBGrowWithoutTruncation) {
     REQUIREMENT("WASM-SEQ-022");
     // A wasm32 memory can grow to exactly 2^32 bytes. The realloc callback must NOT narrow the size
-    // to U32 -- 2^32 aliases to 0, which would falsely succeed and make spacewasm zero-fill ~4 GiB
-    // past the pool. Drive the raw size_t callback and require it to reject the request outright.
+    // to a 32-bit type (e.g. an FwSizeType configured as U32) -- 2^32 aliases to 0, which would falsely
+    // succeed and make spacewasm zero-fill ~4 GiB past the pool. Drive the raw size_t callback and
+    // require it to reject the request outright.
     U8* a = this->wbGuestAlloc(100, 1);
     ASSERT_NE(a, nullptr);
     const FwSizeType offsetBefore = this->getGuestOffset();
@@ -4256,6 +4841,40 @@ TEST_F(WasmSequencerTester, GuestReallocRejectsFourGiBGrowWithoutTruncation) {
         ASSERT_EVENTS_MemoryGrowRejected_SIZE(1);
         ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::INSUFFICIENT_POOL_SPACE,
                                          static_cast<U64>(fourGiB));
+    }
+}
+
+TEST_F(WasmSequencerTester, GuestReallocRejectsGrowThatWrapsSizeType) {
+    REQUIREMENT("WASM-SEQ-022");
+    // The fits-pool check must not compute `offset + newSize`: for an allocation past the start of
+    // the pool, a grow to near the top of the size type wraps that sum past zero to a small value
+    // that looks like it fits.
+    U8* a = this->wbGuestAlloc(100, 1);
+    ASSERT_NE(a, nullptr);
+    U8* b = this->wbGuestAlloc(100, 1);
+    ASSERT_NE(b, nullptr);
+    const FwSizeType offsetBefore = this->getGuestOffset();
+
+    // b sits at offset 100, so 100 + (max - 50) wraps to 49, inside the pool.
+    const U64 wraps = std::numeric_limits<U64>::max() - 50;
+    ASSERT_EQ(this->wbGuestRealloc(b, 100, wraps, 1), nullptr);
+    ASSERT_EQ(this->getGuestOffset(), offsetBefore);  // bump cursor untouched
+    ASSERT_EVENTS_MemoryGrowRejected_SIZE(1);
+    ASSERT_EVENTS_MemoryGrowRejected(0, WasmSequencer_MemoryGrowFailReason::INSUFFICIENT_POOL_SPACE, wraps);
+}
+
+TEST_F(WasmSequencerTester, GuestAllocRejectsFourGiBWithoutTruncation) {
+    REQUIREMENT("WASM-SEQ-003");
+    // The allocation callback must not narrow its size_t size either: narrowed to a 32-bit type a
+    // 4 GiB memory (2^32) would alias to 0. It must be rejected, leaving the pool untouched.
+    if (sizeof(size_t) >= 8) {
+        const size_t fourGiB = static_cast<size_t>(1ULL << 32);
+        ASSERT_EQ(this->wbGuestAllocCallback(fourGiB, 1), nullptr);
+        ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
+
+        // Nor may 2^32 + 1 alias to a 1-byte allocation that succeeds.
+        ASSERT_EQ(this->wbGuestAllocCallback(fourGiB + 1, 1), nullptr);
+        ASSERT_EQ(this->getGuestOffset(), static_cast<FwSizeType>(0));
     }
 }
 
@@ -4964,6 +5583,132 @@ TEST_F(WasmSequencerTester, GlobalGetSetWhileSequencePaused) {
     // Let the sequence finish so the component tears down cleanly.
     this->sendCmd_CANCEL(0, 128);
     this->dispatchUntilControllerState(ControllerState::IDLE);
+}
+
+TEST_F(WasmSequencerTester, BacktraceAtCommandAndTrap) {
+    REQUIREMENT("WASM-SEQ-026");
+    // main -> outer -> inner: inner sends a command, then traps.
+    StagedAsset file_asset(*this, "backtrace.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 400, file, BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
+
+    // A command reports its call stack when its response comes back, not on dispatch
+    ASSERT_EVENTS_CommandComplete_SIZE(0);
+
+    // A non-zero opcode, so a dropped or defaulted one cannot pass
+    const FwOpcodeType opcode = 0x1234;
+    this->invoke_to_cmdResponseIn(0, opcode, this->lastCmdContext(), Fw::CmdResponse::OK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_CommandComplete_SIZE(1);
+    ASSERT_EVENTS_CommandError_SIZE(0);
+    const auto& atCmd = this->eventHistory_CommandComplete->at(0);
+    ASSERT_EQ(atCmd.opcode, opcode);
+    // Three distinct frames, and the unused slots are zero
+    ASSERT_NE(atCmd.pcs[0], 0u);
+    ASSERT_NE(atCmd.pcs[0], atCmd.pcs[1]);
+    ASSERT_NE(atCmd.pcs[1], atCmd.pcs[2]);
+    for (FwSizeType i = 3; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(atCmd.pcs[i], 0u);
+    }
+
+    ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    // The trap carries its own call stack; SequenceBacktrace is only for reads
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    const auto& atTrap = this->eventHistory_SequenceTrapped->at(0);
+    for (FwSizeType i = 3; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(atTrap.pcs[i], 0u);
+    }
+    // The trap is later in the same function; the callers are the same call sites
+    ASSERT_GT(atTrap.pcs[0], atCmd.pcs[0]);
+    ASSERT_EQ(atTrap.pcs[1], atCmd.pcs[1]);
+    ASSERT_EQ(atTrap.pcs[2], atCmd.pcs[2]);
+}
+
+TEST_F(WasmSequencerTester, CommandErrorCarriesResponseAndBacktrace) {
+    REQUIREMENT("WASM-SEQ-026");
+    StagedAsset file_asset(*this, "backtrace.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 403, file, BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_AWAITING_RESPONSE_WAITING);
+
+    // A non-zero opcode, so a dropped or defaulted one cannot pass
+    const FwOpcodeType opcode = 0x1234;
+    this->invoke_to_cmdResponseIn(0, opcode, this->lastCmdContext(), Fw::CmdResponse::EXECUTION_ERROR);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_CommandComplete_SIZE(0);
+    ASSERT_EVENTS_CommandError_SIZE(1);
+    const auto& error = this->eventHistory_CommandError->at(0);
+    ASSERT_EQ(error.opcode, opcode);
+    ASSERT_EQ(error.response, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_NE(error.pcs[0], 0u);
+    ASSERT_NE(error.pcs[2], 0u);
+}
+
+TEST_F(WasmSequencerTester, BacktraceTruncatesDeepStack) {
+    REQUIREMENT("WASM-SEQ-026");
+    // 13 frames deep (main + 12 recursions) at the trap; the event holds the innermost BACKTRACE_DEPTH
+    StagedAsset file_asset(*this, "backtrace_deep.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 401, file, BLOCK);
+    this->dispatchAll();
+
+    this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::UNREACHABLE);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    const auto& bt = this->eventHistory_SequenceTrapped->at(0);
+    // Every slot is filled, and every recursive frame is called from the same call site
+    ASSERT_NE(bt.pcs[0], 0u);
+    ASSERT_NE(bt.pcs[1], 0u);
+    for (FwSizeType i = 2; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(bt.pcs[i], bt.pcs[1]);
+    }
+}
+
+TEST_F(WasmSequencerTester, ReadBacktraceReportsFullDepth) {
+    REQUIREMENT("WASM-SEQ-026");
+    // A telemetry read 13 frames deep (main + 12 recursions): depth reports all of them,
+    // pcs holds the innermost BACKTRACE_DEPTH
+    U8 raw[4] = {0x11, 0x22, 0x33, 0x44};
+    this->nextTlmValue = Fw::TlmBuffer(raw, sizeof raw);
+    this->nextTlmTime = Fw::Time(1000, 2000);
+    this->nextTlmId = 42;
+
+    this->paramSet_READ_BACKTRACE_ENABLED(true, Fw::ParamValid::VALID);
+    this->component.loadParameters();  // refresh the component's cached parameter value
+
+    StagedAsset file_asset(*this, "tlm_deep.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 403, file, BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(1);
+    const auto& bt = this->eventHistory_SequenceBacktrace->at(0);
+    ASSERT_EQ(bt.hostFunction, WasmSequencer_HostFunction::TELEMETRY);
+    ASSERT_EQ(bt.depth, 13u);
+    // Every slot is filled, and every recursive frame is called from the same call site
+    ASSERT_NE(bt.pcs[0], 0u);
+    ASSERT_NE(bt.pcs[1], 0u);
+    ASSERT_NE(bt.pcs[0], bt.pcs[1]);
+    for (FwSizeType i = 2; i < WasmSequencer_PcBacktrace::SIZE; i++) {
+        ASSERT_EQ(bt.pcs[i], bt.pcs[1]);
+    }
+}
+
+TEST_F(WasmSequencerTester, NoBacktraceOnCleanExit) {
+    REQUIREMENT("WASM-SEQ-026");
+    StagedAsset file_asset(*this, "exit0.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 402, file, BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_EVENTS_SequenceBacktrace_SIZE(0);
+    this->assertSequenceFailureCount(0);
 }
 
 }  // namespace Svc

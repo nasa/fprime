@@ -123,7 +123,7 @@ This creates `params.dat` in the same directory as your JSON file.
 | Event | Status | Description |
 |-------|--------|-------------|
 | `PrmFileLoadComplete` | ✓ | File loaded successfully |
-| `PrmDbFileLoadFailed` | ✗ | File not found |
+| `PrmDbFileLoadFailed` | ✗ | File not found or not readable (see `PrmFileReadError`) |
 | `PrmFileBadCrc` | ✗ | CRC checksum error |
 
 ### Step 3: Commit the Staged Parameters
@@ -220,7 +220,7 @@ This creates `params.seq` in the same directory as your JSON file.
 
 ### Error: `PrmDbFileLoadFailed`
 
-**Cause:** File not found.
+**Cause:** File not found, or the file could not be read. A preceding `PrmFileReadError` event names the stage; stage `RECORD_COUNT` means the file holds more than `PRMDB_NUM_DB_ENTRIES` records.
 
 **Fix:** Verify file path and ensure it's accessible to the FSW (uplinked to the spacecraft, providing the onboard file path).
 

@@ -39,8 +39,11 @@ SerialBufferBase::~SerialBufferBase() {}
 
 LinearBufferBase::LinearBufferBase(U8* buffAddr, Serializable::SizeType capacity)
     : m_buffAddr(buffAddr), m_capacity(capacity), m_serLoc(0), m_deserLoc(0) {
-    // Ensure buffAddr & capacity are consistent
-    FW_ASSERT((buffAddr == nullptr) == (capacity == 0), static_cast<FwAssertArgType>(capacity));
+    // A null buffer must have zero capacity. A valid buffer may have zero capacity:
+    // callers routinely wrap the (possibly empty) tail of a larger buffer, such as a
+    // packet that carries a descriptor but no body. This matches the contract of
+    // ExternalSerializeBuffer::setExtBuffer.
+    FW_ASSERT((buffAddr != nullptr) || (capacity == 0), static_cast<FwAssertArgType>(capacity));
 }
 
 LinearBufferBase::~LinearBufferBase() {}
@@ -237,6 +240,13 @@ LinearBufferBase::serializeFrom(const U8* buff,
                                 Endianness endianMode) {  // First serialize length
     SerializeStatus stat;
     if (lengthMode == Serialization::INCLUDE_LENGTH) {
+        // make sure the length and the data both fit, so that a failure leaves the buffer unchanged
+        // Note: m_serLoc <= m_capacity is a class invariant, so sizeLeft cannot underflow. sizeLeft - length is
+        // evaluated only when length <= sizeLeft.
+        const Serializable::SizeType sizeLeft = this->m_capacity - this->m_serLoc;
+        if ((length > sizeLeft) || (sizeof(FwSizeStoreType) > sizeLeft - length)) {
+            return FW_SERIALIZE_NO_ROOM_LEFT;
+        }
         stat = this->serializeFrom(static_cast<FwSizeStoreType>(length), endianMode);
         if (stat != FW_SERIALIZE_OK) {
             return stat;
@@ -654,7 +664,9 @@ FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeSkip(Fw
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::deserializeSkip(FwSizeType numBytesToSkip) {
     // check for room
     const Serializable::SizeType size = this->m_serLoc;
-    if (size == this->m_deserLoc) {
+    if (numBytesToSkip == 0) {
+        return FW_SERIALIZE_OK;
+    } else if (size == this->m_deserLoc) {
         return FW_DESERIALIZE_BUFFER_EMPTY;
     } else if (size - this->m_deserLoc < numBytesToSkip) {
         return FW_DESERIALIZE_SIZE_MISMATCH;
@@ -803,7 +815,7 @@ std::ostream& operator<<(std::ostream& os, const LinearBufferBase& buff) {
     FW_ASSERT(us);
 
     for (Serializable::SizeType byte = 0; byte < buff.getSize(); byte++) {
-        os << "[" << std::setw(2) << std::hex << std::setfill('0') << us[byte] << "]" << std::dec;
+        os << "[" << std::setw(2) << std::hex << std::setfill('0') << static_cast<U32>(us[byte]) << "]" << std::dec;
     }
 
     return os;

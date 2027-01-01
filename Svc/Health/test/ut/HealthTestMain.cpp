@@ -2,6 +2,7 @@
 // Main.cpp
 // ----------------------------------------------------------------------
 
+#include "Fw/Test/UnitTest.hpp"
 #include "HealthTester.hpp"
 
 TEST(Test, NominalTlm) {
@@ -20,8 +21,17 @@ TEST(Test, FaultTlm) {
 }
 
 TEST(Test, EqualWarnFatalCycles) {
+    REQUIREMENT("HTH-002");
+    REQUIREMENT("HTH-003");
     Svc::HealthTester tester;
     tester.equalWarnFatalCycles();
+}
+
+TEST(Test, PingEntryLimits) {
+    REQUIREMENT("HTH-001");
+    REQUIREMENT("HTH-002");
+    Svc::HealthTester tester;
+    tester.pingEntryLimits();
 }
 
 TEST(Test, DisableAllMonitoring) {
@@ -40,6 +50,7 @@ TEST(Test, UpdatePingTimeout) {
 }
 
 TEST(Test, UpdateTimeoutDuringPendingPing) {
+    REQUIREMENT("HTH-006");
     Svc::HealthTester tester;
     tester.updateTimeoutDuringPendingPing();
 }
@@ -50,11 +61,15 @@ TEST(Test, WatchdogCheck) {
 }
 
 TEST(Test, NominalCmd) {
+    REQUIREMENT("HTH-004");
+    REQUIREMENT("HTH-005");
+    REQUIREMENT("HTH-006");
     Svc::HealthTester tester;
     tester.nominalCmd();
 }
 
 TEST(Test, Nominal2CmdsDuringTlm) {
+    REQUIREMENT("HTH-004");
     Svc::HealthTester tester;
     tester.nominal2CmdsDuringTlm();
 }

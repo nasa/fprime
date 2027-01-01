@@ -31,15 +31,11 @@ module Ref {
     instance SG3
     instance SG4
     instance SG5
-    instance blockDrv
     instance posixTime
-    instance pingRcvr
     instance rateGroup1Comp
     instance rateGroup2Comp
     instance rateGroup3Comp
     instance rateGroupDriverComp
-    instance recvBuffComp
-    instance sendBuffComp
     instance typeDemo
     instance systemResources
     instance dpDemo
@@ -95,26 +91,24 @@ module Ref {
       # Rate group 2
       rateGroupDriverComp.CycleOut[Ports_RateGroups.rateGroup2] -> rateGroup2Comp.CycleIn
       rateGroup2Comp.RateGroupMemberOut[0] -> cmdSeq.schedIn
-      rateGroup2Comp.RateGroupMemberOut[1] -> sendBuffComp.SchedIn
-      rateGroup2Comp.RateGroupMemberOut[2] -> SG3.schedIn
-      rateGroup2Comp.RateGroupMemberOut[3] -> SG4.schedIn
-      rateGroup2Comp.RateGroupMemberOut[4] -> dpDemo.run
+      rateGroup2Comp.RateGroupMemberOut[1] -> SG3.schedIn
+      rateGroup2Comp.RateGroupMemberOut[2] -> SG4.schedIn
+      rateGroup2Comp.RateGroupMemberOut[3] -> dpDemo.run
       #connection to FileManager listing feature command for sequencing
-      rateGroup2Comp.RateGroupMemberOut[5] -> FileHandling.Subtopology.fileManagerSchedIn
-      rateGroup2Comp.RateGroupMemberOut[6] -> wasmSeq.checkTimers
-      rateGroup2Comp.RateGroupMemberOut[7] -> wasmSeq.writeTelemetry
+      rateGroup2Comp.RateGroupMemberOut[4] -> FileHandling.Subtopology.fileManagerSchedIn
+      rateGroup2Comp.RateGroupMemberOut[5] -> wasmSeq.checkTimers
+      rateGroup2Comp.RateGroupMemberOut[6] -> wasmSeq.writeTelemetry
 
       # Rate group 3
       rateGroupDriverComp.CycleOut[Ports_RateGroups.rateGroup3] -> rateGroup3Comp.CycleIn
       rateGroup3Comp.RateGroupMemberOut[0] -> CdhCore.Subtopology.healthRun
       rateGroup3Comp.RateGroupMemberOut[1] -> SG5.schedIn
-      rateGroup3Comp.RateGroupMemberOut[2] -> blockDrv.Sched
-      rateGroup3Comp.RateGroupMemberOut[3] -> ComCcsds.Subtopology.bufferManagerSchedIn
-      rateGroup3Comp.RateGroupMemberOut[4] -> DataProducts.Subtopology.dpBufferManagerSchedIn
-      rateGroup3Comp.RateGroupMemberOut[5] -> DataProducts.Subtopology.dpWriterSchedIn
-      rateGroup3Comp.RateGroupMemberOut[6] -> DataProducts.Subtopology.dpMgrSchedIn
-      rateGroup3Comp.RateGroupMemberOut[7] -> CdhCore.Subtopology.eventsRun
-      #rateGroup3Comp.RateGroupMemberOut[8] -> DpCompression.Subtopology.dpZLibBufferManagerSchedIn
+      rateGroup3Comp.RateGroupMemberOut[2] -> ComCcsds.Subtopology.bufferManagerSchedIn
+      rateGroup3Comp.RateGroupMemberOut[3] -> DataProducts.Subtopology.dpBufferManagerSchedIn
+      rateGroup3Comp.RateGroupMemberOut[4] -> DataProducts.Subtopology.dpWriterSchedIn
+      rateGroup3Comp.RateGroupMemberOut[5] -> DataProducts.Subtopology.dpMgrSchedIn
+      rateGroup3Comp.RateGroupMemberOut[6] -> CdhCore.Subtopology.eventsRun
+      #rateGroup3Comp.RateGroupMemberOut[7] -> DpCompression.Subtopology.dpZLibBufferManagerSchedIn
     }
 
     connections Communications {
@@ -132,9 +126,6 @@ module Ref {
     }
 
     connections Ref {
-      sendBuffComp.Data -> blockDrv.BufferIn
-      blockDrv.BufferOut -> recvBuffComp.Data
-
       ### Moved this out of DataProducts Subtopology --> anything specific to deployment should live in Ref connections
       # Synchronous request. Will have both request kinds for demo purposes, not typical
       SG1.productGetOut -> DataProducts.Subtopology.productGetIn

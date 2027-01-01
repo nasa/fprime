@@ -23,7 +23,8 @@ EventManagerTester::EventManagerTester(Svc::EventManager& inst)
     : Svc::EventManagerGTestBase("testerbase", 100),
       m_impl(inst),
       m_receivedPacket(false),
-      m_receivedFatalEvent(false) {}
+      m_receivedFatalEvent(false),
+      m_receivedFatalEventWithArgs(false) {}
 
 EventManagerTester::~EventManagerTester() {
     this->m_impl.deinit();
@@ -35,6 +36,8 @@ void EventManagerTester::from_PktSend_handler(const FwIndexType portNum,  //!< T
 ) {
     this->m_sentPacket = data;
     this->m_receivedPacket = true;
+    this->pushFromPortEntry_PktSend(data, context);
+    this->m_rulesPackets.push_back(data);
 }
 
 void EventManagerTester::from_FatalAnnounce_handler(const FwIndexType portNum,  //!< The port number
@@ -42,6 +45,17 @@ void EventManagerTester::from_FatalAnnounce_handler(const FwIndexType portNum,  
 ) {
     this->m_receivedFatalEvent = true;
     this->m_fatalID = Id;
+    this->pushFromPortEntry_FatalAnnounce(Id);
+}
+
+void EventManagerTester::from_FatalAnnounceWithArgs_handler(
+    const FwIndexType portNum,  //!< The port number
+    FwEventIdType Id,           //!< The ID of the FATAL event
+    const Fw::LogBuffer& args   //!< Serialized arguments of the FATAL event
+) {
+    this->m_receivedFatalEventWithArgs = true;
+    this->m_fatalID = Id;
+    this->m_fatalArgs = args;
 }
 
 void EventManagerTester::runEventNominal() {
@@ -173,6 +187,31 @@ void EventManagerTester::runFilterInvalidCommands() {
     this->sendCmd_SET_EVENT_FILTER(0, cmdSeq, eventLevel, reportEnable);
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, EventManager::OPCODE_SET_EVENT_FILTER, cmdSeq, Fw::CmdResponse::FORMAT_ERROR);
+}
+
+void EventManagerTester::runInvalidSeverity() {
+    REQUIREMENT("AL-001");
+
+    Fw::LogBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(10)));
+    Fw::Time timeTag(TimeBase::TB_NONE, 1, 2);
+
+    // Zero is below the first severity of the enumeration
+    Fw::LogSeverity invalid;
+    invalid.e = static_cast<Fw::LogSeverity::T>(0);
+    ASSERT_FALSE(invalid.isValid());
+
+    this->m_receivedPacket = false;
+    this->m_receivedFatalEvent = false;
+    this->invoke_to_LogRecv(0, 29, timeTag, invalid, buff);
+
+    // The event is dropped: nothing is queued, sent or announced
+    ASSERT_EQ(0, this->m_impl.m_queue.getMessagesAvailable());
+    ASSERT_FALSE(this->m_receivedPacket);
+    ASSERT_FALSE(this->m_receivedFatalEvent);
+
+    // The first valid severity is still accepted
+    this->writeEvent(29, Fw::LogSeverity::FATAL, 10);
 }
 
 void EventManagerTester::runFilterEventNominal() {
@@ -349,7 +388,7 @@ void EventManagerTester::runFilterDump() {
     ASSERT_EVENTS_SEVERITY_FILTER_STATE(5, FilterSeverity::DIAGNOSTIC, true);
 }
 
-void EventManagerTester::runEventFatal() {
+void EventManagerTester::runEventFatal(bool withArgs) {
     Fw::LogBuffer buff;
     U32 val = 10;
     FwEventIdType id = 29;
@@ -366,9 +405,13 @@ void EventManagerTester::runEventFatal() {
 
     // should not have received packet
     ASSERT_FALSE(this->m_receivedPacket);
-    // should have seen event port
-    ASSERT_TRUE(this->m_receivedFatalEvent);
+    // should have seen exactly one of the FATAL announce ports
+    ASSERT_EQ(this->m_receivedFatalEventWithArgs, withArgs);
+    ASSERT_EQ(this->m_receivedFatalEvent, not withArgs);
     ASSERT_EQ(this->m_fatalID, id);
+    if (withArgs) {
+        ASSERT_EQ(this->m_fatalArgs, buff);
+    }
     // dispatch message
     this->m_impl.doDispatch();
     // should have received packet

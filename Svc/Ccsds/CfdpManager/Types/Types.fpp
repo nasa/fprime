@@ -87,6 +87,7 @@ module Cfdp {
         tmp_dir: string size MaxFilePathSize @< Temporary directory for uplink file reception
         fail_dir: string size MaxFilePathSize @< Directory for failed poll files
         rx_dir: string size MaxFilePathSize @< If non-empty, received file destinations must resolve inside this directory
+        rx_keep_incomplete: Keep @< Whether the file of a reception that does not complete is kept (retained) or deleted (discarded)
     }
 
     @< Structure for the configured array of CFDP channels

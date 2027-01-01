@@ -28,7 +28,12 @@ FwOpcodeType getExpectedEventOpcode(const FwOpcodeType opcode) {
 
 namespace Svc {
 CommandDispatcherTester::CommandDispatcherTester(Svc::CommandDispatcherImpl& inst)
-    : CommandDispatcherGTestBase("testerbase", 100), m_impl(inst), m_cmdSendPortNum(0), m_seqStatusPortNum(0) {}
+    : CommandDispatcherGTestBase("testerbase", 100),
+      m_impl(inst),
+      m_pingRcvd(false),
+      m_pingKey(0),
+      m_cmdSendPortNum(0),
+      m_seqStatusPortNum(0) {}
 
 CommandDispatcherTester::~CommandDispatcherTester() {
     this->m_impl.deinit();
@@ -952,6 +957,94 @@ void CommandDispatcherTester::runNonZeroPortDispatch() {
 
 void CommandDispatcherTester::from_pingOut_handler(const FwIndexType portNum, /*!< The port number*/
                                                    U32 key                    /*!< Value to return to pinger*/
-) {}
+) {
+    this->m_pingRcvd = true;
+    this->m_pingKey = key;
+}
+
+FwOpcodeType CommandDispatcherTester::fillDispatchTable() {
+    const FwOpcodeType firstOpCode = 0x50;
+    FwOpcodeType opCode = firstOpCode;
+    this->registerBuiltinCommands();
+    const FwSizeType builtin = this->m_impl.m_entryTable.getSize();
+    for (FwSizeType slot = builtin; slot < CMD_DISPATCHER_DISPATCH_TABLE_SIZE; slot++) {
+        opCode = firstOpCode + static_cast<FwOpcodeType>(slot - builtin);
+        // the histories hold only the latest registration
+        this->clearHistory();
+        this->invoke_to_compCmdReg(0, opCode);
+    }
+    EXPECT_EQ(this->m_impl.m_entryTable.getSize(), CMD_DISPATCHER_DISPATCH_TABLE_SIZE);
+    return opCode;
+}
+
+void CommandDispatcherTester::runDispatchTableLimit() {
+    const FwOpcodeType lastOpCode = this->fillDispatchTable();
+
+    // the last registration went into the last slot
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_OpCodeRegistered_SIZE(1);
+    ASSERT_EVENTS_OpCodeRegistered(0, getExpectedEventOpcode(lastOpCode), 0, CMD_DISPATCHER_DISPATCH_TABLE_SIZE - 1);
+
+    // the opcode in the last slot dispatches
+    Fw::ComBuffer buff;
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)),
+              Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(buff.serializeFrom(lastOpCode), Fw::FW_SERIALIZE_OK);
+    this->clearEvents();
+    this->m_cmdSendRcvd = false;
+    this->invoke_to_seqCmdBuff(0, buff, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_cmdSendRcvd);
+    ASSERT_EQ(this->m_cmdSendOpCode, lastOpCode);
+    ASSERT_EQ(this->m_cmdSendPortNum, 0);
+    ASSERT_EVENTS_OpCodeDispatched_SIZE(1);
+    ASSERT_EVENTS_OpCodeDispatched(0, getExpectedEventOpcode(lastOpCode), 0);
+}
+
+void CommandDispatcherTester::runDispatchTableOverflow() {
+    const FwOpcodeType lastOpCode = this->fillDispatchTable();
+    ASSERT_DEATH_IF_SUPPORTED(this->invoke_to_compCmdReg(0, lastOpCode + 1), "Assert: ");
+}
+
+void CommandDispatcherTester::runPing() {
+    const U32 key = 0x1234ABCD;
+    this->m_pingRcvd = false;
+    this->invoke_to_pingIn(0, key);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(this->m_pingRcvd);
+    ASSERT_EQ(this->m_pingKey, key);
+}
+
+void CommandDispatcherTester::runRunQueueOverflow() {
+    this->registerBuiltinCommands();
+
+    // Fill the message queue so the run call cannot queue its internal message
+    Fw::ComBuffer buff;
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)),
+              Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(buff.serializeFrom(static_cast<FwOpcodeType>(CommandDispatcherImpl::OPCODE_CMD_NO_OP)),
+              Fw::FW_SERIALIZE_OK);
+    this->clearEvents();
+    while (this->eventHistory_CommandDroppedQueueOverflow->size() == 0) {
+        this->invoke_to_seqCmdBuff(0, buff, 12);
+    }
+
+    // The dropped run leaves the latch clear and emits no telemetry
+    this->invoke_to_run(0, 0);
+    ASSERT_FALSE(this->m_impl.m_runQueued);
+    // drain the queue, including the messages the queued commands produce
+    while (this->m_impl.m_queue.getMessagesAvailable() > 0) {
+        ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    }
+    ASSERT_TLM_SIZE(0);
+
+    // so the next run call queues and emits telemetry
+    this->invoke_to_run(0, 0);
+    ASSERT_TRUE(this->m_impl.m_runQueued);
+    this->dispatchCurrentMessages(this->m_impl);
+    ASSERT_FALSE(this->m_impl.m_runQueued);
+    ASSERT_TLM_CommandsDropped_SIZE(1);
+    ASSERT_TLM_CommandsDropped(0, 1);
+}
 
 }  // namespace Svc

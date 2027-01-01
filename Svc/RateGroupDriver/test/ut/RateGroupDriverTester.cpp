@@ -11,6 +11,7 @@
 
 #include <gtest/gtest.h>
 #include <limits>
+#include "Fw/Test/UnitTest.hpp"
 
 #if FW_OBJECT_REGISTRATION == 1
 static Fw::SimpleObjRegistry simpleReg;
@@ -106,6 +107,7 @@ TEST(RateGroupDriverTest, LcmRolloverCommonFactors) {
 }
 
 TEST(RateGroupDriverTest, LargeDivisorsNoOverflow) {
+    REQUIREMENT("RGD-001");
     // Select divisors such that their product would overflow FwSizeType max,
     // but their LCM easily fits in FwSizeType without overflow (#5987)
     const FwSizeType base = (std::numeric_limits<FwSizeType>::max() / 4) + 1;

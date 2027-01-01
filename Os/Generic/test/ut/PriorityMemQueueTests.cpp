@@ -14,6 +14,7 @@
 #include <limits>
 #include <thread>
 #include <vector>
+#include "Fw/Test/UnitTest.hpp"
 #include "Fw/Time/TimeInterval.hpp"
 #include "Os/Generic/PriorityMemQueue.hpp"
 #include "Os/Task.hpp"
@@ -454,6 +455,7 @@ class PriorityMemQueueConfigTest : public PriorityMemQueueTestFixture,
                                    public ::testing::WithParamInterface<ConfigTestCase> {};
 
 TEST_P(PriorityMemQueueConfigTest, ConfigAndOperate) {
+    REQUIREMENT("PMQ-004");
     auto testCase = GetParam();
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -498,6 +500,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 // Multiple queue instances test
 TEST_F(PriorityMemQueueTestFixture, MultipleQueues) {
+    REQUIREMENT("PMQ-004");
     PriorityMemQueueTestHelper::resetConfig();
 
     Os::Generic::PriorityMemQueue::QueuePriorityConfig cfg1[] = {{0, 64, 5}};
@@ -523,6 +526,7 @@ TEST_F(PriorityMemQueueTestFixture, MultipleQueues) {
 
 // Verify per-priority sizing and ordering
 TEST_F(PriorityMemQueueTestFixture, PriorityOrdering) {
+    REQUIREMENT("PMQ-007");
     PriorityMemQueueTestHelper::resetConfig();
 
     Os::Generic::PriorityMemQueue::QueuePriorityConfig cfgs[] = {{0, 64, 5}, {1, 32, 6}, {2, 48, 7}};
@@ -626,6 +630,7 @@ static Os::Generic::PriorityMemQueue* setupPartialPriorityQueue(FwEnumStoreType 
 
 // Test that non-default priority falls back to priority 0 when required=false
 TEST_F(PriorityMemQueueTestFixture, RequiredPrioritySizingFallback) {
+    REQUIREMENT("PMQ-004");
     // Set up queue with required=false (allows fallback to priority 0)
     Os::Generic::PriorityMemQueue* queue = setupPartialPriorityQueue(107, false, "FallbackQueue");
 
@@ -687,6 +692,7 @@ TEST_F(PriorityMemQueueTestFixture, OptionalPrioritySizingAssertion) {
 
 // Test sparse priority allocation with non-consecutive priorities {0, 15, 31}
 TEST_F(PriorityMemQueueTestFixture, SparsePriorityAllocation) {
+    REQUIREMENT("PMQ-003");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -805,6 +811,7 @@ TEST_F(PriorityMemQueueTestFixture, DoubleConfigAssertion) {
 
 // Test priority enable/disable behavior and m_priorityMask tracking
 TEST_F(PriorityMemQueueTestFixture, PriorityEnableDisable) {
+    REQUIREMENT("PMQ-008");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -978,6 +985,7 @@ static void blockingReceiveTask(void* arg) {
 
 // Test that blocking receive actually blocks and then receives
 TEST_F(PriorityMemQueueTestFixture, BlockingReceive) {
+    REQUIREMENT("PMQ-006");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1080,6 +1088,7 @@ static void blockingSendTask(void* arg) {
 
 // Test that blocking send actually blocks when queue is full
 TEST_F(PriorityMemQueueTestFixture, BlockingSend) {
+    REQUIREMENT("PMQ-005");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1154,6 +1163,7 @@ TEST_F(PriorityMemQueueTestFixture, BlockingSend) {
 // the scenario where a message is sent very quickly after the receiver starts blocking,
 // which could cause a lost notification in the old implementation.
 TEST_F(PriorityMemQueueTestFixture, RapidSendAfterBlock) {
+    REQUIREMENT("PMQ-005");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1226,6 +1236,7 @@ TEST_F(PriorityMemQueueTestFixture, RapidSendAfterBlock) {
 
 // Test FIFO ordering within a single priority
 TEST_F(PriorityMemQueueTestFixture, FIFOWithinPriority) {
+    REQUIREMENT("PMQ-007");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1279,6 +1290,8 @@ TEST_F(PriorityMemQueueTestFixture, FIFOWithinPriority) {
 
 // Test exact size boundaries for each priority
 TEST_F(PriorityMemQueueTestFixture, SizeMismatchBoundaries) {
+    REQUIREMENT("PMQ-011");
+    REQUIREMENT("PMQ-013");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1387,6 +1400,7 @@ TEST_F(PriorityMemQueueTestFixture, SemaphoreCountTracking) {
 
 // Test teardown with messages still pending
 TEST_F(PriorityMemQueueTestFixture, TeardownWithPendingMessages) {
+    REQUIREMENT("PMQ-012");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1459,6 +1473,7 @@ static void concurrentReceiverTask(void* arg) {
 // for lock-free multi-reader queues. Single-reader design recommended for strict completion
 // ordering if application requires it.
 TEST_F(PriorityMemQueueTestFixture, MultipleConcurrentReceivers) {
+    REQUIREMENT("PMQ-006");
     // Reset configuration state
     PriorityMemQueueTestHelper::resetConfig();
 
@@ -1545,6 +1560,10 @@ struct BasicRuleTestCase {
 class PriorityMemQueueBasicRuleTest : public ::testing::TestWithParam<BasicRuleTestCase> {};
 
 TEST_P(PriorityMemQueueBasicRuleTest, RuleExecution) {
+    REQUIREMENT("PMQ-001");
+    REQUIREMENT("PMQ-005");
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-007");
     auto testCase = GetParam();
     Ref::Test::PriorityMemQueue::Tester tester;
     Ref::Test::PriorityMemQueue::Tester::Create create_rule;
@@ -1591,6 +1610,8 @@ INSTANTIATE_TEST_SUITE_P(AllBasicRules,
 
 // Test for queue full behavior
 TEST_F(PriorityMemQueueTestFixture, QueueFull) {
+    REQUIREMENT("PMQ-005");
+    REQUIREMENT("PMQ-013");
     Ref::Test::PriorityMemQueue::Tester tester;
     Ref::Test::PriorityMemQueue::Tester::Create create_rule;
     Ref::Test::PriorityMemQueue::Tester::FillQueue fill_rule;
@@ -1605,6 +1626,8 @@ TEST_F(PriorityMemQueueTestFixture, QueueFull) {
 
 // Test for queue empty behavior
 TEST_F(PriorityMemQueueTestFixture, QueueEmpty) {
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-013");
     Ref::Test::PriorityMemQueue::Tester tester;
     Ref::Test::PriorityMemQueue::Tester::Create create_rule;
     Ref::Test::PriorityMemQueue::Tester::ReceiveEmpty receive_empty_rule;
@@ -1618,6 +1641,7 @@ TEST_F(PriorityMemQueueTestFixture, QueueEmpty) {
 // Test deterministic priority selection with partial priority disabling
 // This validates that the Send rule's deterministic search correctly finds enabled non-full priorities
 TEST_F(PriorityMemQueueTestFixture, DeterministicPrioritySelection) {
+    REQUIREMENT("PMQ-007");
     Ref::Test::PriorityMemQueue::Tester tester;
     tester.create();
 
@@ -1681,6 +1705,10 @@ TEST_F(PriorityMemQueueTestFixture, DeterministicPrioritySelection) {
 
 // Random scenario test
 TEST(PriorityMemQueueRandom, RandomOperations) {
+    REQUIREMENT("PMQ-001");
+    REQUIREMENT("PMQ-005");
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-007");
     Ref::Test::PriorityMemQueue::Tester tester;
     Ref::Test::PriorityMemQueue::Tester::Create create_rule;
     Ref::Test::PriorityMemQueue::Tester::Send send_rule;
@@ -1711,6 +1739,7 @@ TEST(PriorityMemQueueRandom, RandomOperations) {
 
 // Concurrent multi-priority test - verifies ISR/SMP safety claims
 TEST_F(PriorityMemQueueTestFixture, ConcurrentMultiPriority) {
+    REQUIREMENT("PMQ-007");
     // Configure queue with 3 priorities
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
@@ -1801,6 +1830,8 @@ TEST_F(PriorityMemQueueTestFixture, ConcurrentMultiPriority) {
 
 // Rapid notification stress test - validates lost notification fix under sustained load
 TEST_F(PriorityMemQueueTestFixture, RapidNotificationStress) {
+    REQUIREMENT("PMQ-005");
+    REQUIREMENT("PMQ-006");
     // This test validates the fix for the race condition where a message sent very quickly
     // after a receiver enters blocking state could be lost. The fix added proper synchronization
     // between the critical section exit and wait state entry.
@@ -1863,6 +1894,7 @@ TEST_F(PriorityMemQueueTestFixture, RapidNotificationStress) {
 
 // Priority inversion test - verify high priority bypasses full low priority queue
 TEST_F(PriorityMemQueueTestFixture, PriorityInversion) {
+    REQUIREMENT("PMQ-007");
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
 
@@ -1920,6 +1952,7 @@ TEST_F(PriorityMemQueueTestFixture, PriorityInversion) {
 
 // Enable/disable race condition test - verify atomic bitmask manipulation under concurrent access
 TEST_F(PriorityMemQueueTestFixture, EnableDisableRaceCondition) {
+    REQUIREMENT("PMQ-008");
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
 
@@ -1980,6 +2013,8 @@ TEST_F(PriorityMemQueueTestFixture, EnableDisableRaceCondition) {
 
 // Disable priority during blocking receive - verify correct behavior when priority disabled while blocked
 TEST_F(PriorityMemQueueTestFixture, DisableDuringBlockingReceive) {
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-008");
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
 
@@ -2051,6 +2086,7 @@ TEST_F(PriorityMemQueueTestFixture, DisableDuringBlockingReceive) {
 
 // Blocking receive unblock test - verify blocking receive unblocks when message arrives
 TEST_F(PriorityMemQueueTestFixture, BlockingReceiveUnblock) {
+    REQUIREMENT("PMQ-006");
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
 
@@ -2125,6 +2161,7 @@ TEST_F(PriorityMemQueueTestFixture, DoubleCreateAssertion) {
 
 // Sparse priority bounds test - verify bounds checking on invalid priorities
 TEST_F(PriorityMemQueueTestFixture, SparsePriorityBounds) {
+    REQUIREMENT("PMQ-003");
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
 
@@ -2151,6 +2188,7 @@ TEST_F(PriorityMemQueueTestFixture, SparsePriorityBounds) {
 
 // High water mark concurrent test - verify HWM atomicity under concurrent updates
 TEST_F(PriorityMemQueueTestFixture, HighWaterMarkConcurrent) {
+    REQUIREMENT("PMQ-010");
     Os::Generic::PriorityMemQueue::configure(configs, 1, false,
                                              Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
 

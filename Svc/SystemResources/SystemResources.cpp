@@ -83,13 +83,15 @@ void SystemResources ::ENABLE_cmdHandler(const FwOpcodeType opCode,
 }
 
 F32 SystemResources::compCpuUtil(Os::Cpu::Ticks current, Os::Cpu::Ticks previous) {
-    F32 util = 100.0f;
+    // Utilization is reported as a percentage; full utilization is also the fallback value
+    constexpr F32 FULL_UTILIZATION_PERCENT = 100.0f;
+    F32 util = FULL_UTILIZATION_PERCENT;
     // Prevent divide by zero on fast-sample
     if ((current.total - previous.total) != 0) {
         // Compute CPU % Utilization
         util = (static_cast<F32>(current.used - previous.used) / static_cast<F32>(current.total - previous.total)) *
-               100.0f;
-        util = std::isnan(util) ? 100.0f : util;
+               FULL_UTILIZATION_PERCENT;
+        util = std::isnan(util) ? FULL_UTILIZATION_PERCENT : util;
     }
     return util;
 }

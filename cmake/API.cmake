@@ -195,7 +195,7 @@ endfunction()
 # ```
 #
 # > [!NOTE]
-# > This delegates to CMake's `add_library` call. The library argument EXCLUDE_FROM_ALL is supported.
+# > This delegates to CMake's `add_library` call. The library argument EXCLUDE_FROM_ALL is supported. As in CMake, a module registered with EXCLUDE_FROM_ALL is left out of `all` and builds when named or depended upon, or through the `universe` target (see `FPRIME_EXCLUDE_LIBRARIES_FROM_ALL`).
 # > The LINK_DEPENDS directive accepts a list of extra files (e.g. linker scripts) that should trigger
 # > a rebuild when they change.
 #
@@ -276,7 +276,7 @@ endfunction()
 # ```
 #
 # > [!NOTE]
-# > This delegates to CMake's `add_executable` call. The argument EXCLUDE_FROM_ALL is supported.
+# > This delegates to CMake's `add_executable` call. The argument EXCLUDE_FROM_ALL is supported. As in CMake, a module registered with EXCLUDE_FROM_ALL is left out of `all` and builds when named or depended upon, or through the `universe` target (see `FPRIME_EXCLUDE_LIBRARIES_FROM_ALL`).
 # > The LINK_DEPENDS directive accepts a list of extra files (e.g. linker scripts) that should trigger
 # > a rebuild when they change.
 #
@@ -344,7 +344,7 @@ endfunction()
 # ```
 #
 # > [!NOTE]
-# > This delegates to CMake's `add_executable` call. The argument EXCLUDE_FROM_ALL is supported.
+# > This delegates to CMake's `add_executable` call. The argument EXCLUDE_FROM_ALL is supported. As in CMake, a module registered with EXCLUDE_FROM_ALL is left out of `all` and builds when named or depended upon, or through the `universe` target (see `FPRIME_EXCLUDE_LIBRARIES_FROM_ALL`).
 # > The LINK_DEPENDS directive accepts a list of extra files (e.g. linker scripts) that should trigger
 # > a rebuild when they change.
 #
@@ -580,7 +580,7 @@ endfunction()
 # ```
 #
 # > [!NOTE]
-# > This delegates to CMake's `add_executable` call. The argument EXCLUDE_FROM_ALL is supported.
+# > This delegates to CMake's `add_executable` call. The argument EXCLUDE_FROM_ALL is supported. As in CMake, a module registered with EXCLUDE_FROM_ALL is left out of `all` and builds when named or depended upon, or through the `universe` target (see `FPRIME_EXCLUDE_LIBRARIES_FROM_ALL`).
 #
 # **MODULE_NAME**: (optional) module name. Default: ${FPRIME_CURRENT_MODULE}
 # **ARGN**: sources, autocoder inputs, etc preceded by a directive (i.e. SOURCES or DEPENDS)
@@ -619,6 +619,36 @@ function(fprime_add_unit_test_build_target)
     set(INTERNAL_MODULE_NAME "${INTERNAL_MODULE_NAME}" PARENT_SCOPE)
 endfunction()
 
+
+####
+# Function `fprime_exclude_test_from_project`:
+#
+# Excludes unit tests from the project's test set: each test loses the `fprime_project` CTest label
+# (`FPRIME_PROJECT_TEST_LABEL`) and its entry in the project test list, so `fprime-util check` at the project root and
+# `fprime-util check --project` no longer run it. The test is still built, still labeled `fprime_universe`, and still
+# runs with `fprime-util check --all` and from its own directory.
+#
+# A test is named by its unit test executable target, e.g. `Svc_Health_ut_exe`. This may be called before or after
+# the test is registered, from any directory.
+#
+# ```
+# fprime_exclude_test_from_project(Svc_Health_ut_exe)
+# ```
+#
+# **ARGN**: names of the tests to exclude
+####
+function(fprime_exclude_test_from_project)
+    foreach (TEST_NAME IN LISTS ARGN)
+        append_list_property("${TEST_NAME}" GLOBAL PROPERTY FPRIME__INTERNAL_PROJECT_EXCLUDED_TESTS)
+        # Tests not yet registered are handled when registered; a registered test is relabeled here. Sub-builds
+        # register the unit test targets without their tests.
+        if (TARGET "${TEST_NAME}" AND NOT FPRIME_IS_SUB_BUILD)
+            get_target_property(_TEST_DIRECTORY "${TEST_NAME}" SOURCE_DIR)
+            set_property(TEST "${TEST_NAME}" DIRECTORY "${_TEST_DIRECTORY}" PROPERTY LABELS "${FPRIME_UNIVERSE_TEST_LABEL}")
+            fprime_util_metadata_remove_project_test("${TEST_NAME}")
+        endif()
+    endforeach()
+endfunction(fprime_exclude_test_from_project)
 
 ####
 # Macro `register_fprime_target`:
@@ -702,6 +732,51 @@ macro(register_fprime_build_autocoder TARGET_FILE_PATH TO_PREPEND)
 endmacro(register_fprime_build_autocoder)
 
 ####
+# Function `register_fprime_dictionary_check`:
+#
+# Registers a dictionary checker owned by the current module. A dictionary checker is a Python script that reads a
+# deployment's topology dictionary and generates a C++ source file, typically of `static_assert`s on the module's
+# configuration. The dictionary check stage (`cmake/target/dictionary_check.cmake`, which adds no build target of its
+# own) runs the checker as part of building every deployment that depends on the owning module
+# and compiles the generated file into that deployment, so a deployment whose dictionary violates the check fails to
+# build. See: [Targets](../../../user-manual/build-system/cmake-targets.md).
+#
+# The script is invoked as `<script> <dictionary> -o <output> [-D <variable>=<value>]...` and must exit non-zero
+# without writing the output when the dictionary cannot be checked. Each variable named under VARIABLES that is
+# defined when a deployment is registered is passed to the script with its value at that point; the script supplies
+# the default for a variable that is not passed.
+#
+# A checker must be registered before the deployments it applies to are registered.
+#
+# Example:
+# ```
+# register_fprime_dictionary_check("${CMAKE_CURRENT_LIST_DIR}/tools/my_check.py" VARIABLES MY_CHECK_SETTING)
+# ```
+#
+# **SCRIPT**: path to the checker script
+# **VARIABLES**: (optional) names of CMake variables passed to the script
+####
+function(register_fprime_dictionary_check SCRIPT)
+    cmake_parse_arguments(CHECK "" "" "VARIABLES" ${ARGN})
+    if (CHECK_UNPARSED_ARGUMENTS)
+        fprime_cmake_fatal_error("register_fprime_dictionary_check: unknown arguments: ${CHECK_UNPARSED_ARGUMENTS}")
+    endif()
+    get_filename_component(SCRIPT "${SCRIPT}" ABSOLUTE)
+    if (NOT EXISTS "${SCRIPT}" OR IS_DIRECTORY "${SCRIPT}")
+        fprime_cmake_fatal_error("register_fprime_dictionary_check: script does not exist: ${SCRIPT}")
+    endif()
+    if (NOT DEFINED FPRIME_CURRENT_MODULE)
+        fprime_cmake_fatal_error("register_fprime_dictionary_check: must be called from a module's CMakeLists.txt")
+    endif()
+    # Parallel lists: each element must stay free of ';', so the variable names are joined with ','. A leading ','
+    # keeps the element non-empty, since CMake drops empty list elements
+    string(REPLACE ";" "," CHECK_VARIABLES ",${CHECK_VARIABLES}")
+    set_property(GLOBAL APPEND PROPERTY FPRIME_DICTIONARY_CHECK_MODULES "${FPRIME_CURRENT_MODULE}")
+    set_property(GLOBAL APPEND PROPERTY FPRIME_DICTIONARY_CHECK_SCRIPTS "${SCRIPT}")
+    set_property(GLOBAL APPEND PROPERTY FPRIME_DICTIONARY_CHECK_VARIABLES "${CHECK_VARIABLES}")
+endfunction(register_fprime_dictionary_check)
+
+####
 # Function `create_implementation_interface`:
 #
 # Helper function to create implementation interface library once and only once to ensure it exists.
@@ -726,6 +801,20 @@ endfunction()
 # > [!WARNING]
 # > The result of this call will always be an OBJECT library.
 #
+# The following directive is supported in addition to those of `register_fprime_library`:
+#
+# - **CONFIGURATION_HEADERS**: headers that configure the code using the implemented package for this implementation
+#   (e.g. a header naming the C++ type of the implementation). When, and only when, the implementation is the one
+#   chosen for the build (CHOOSES_IMPLEMENTATIONS of `register_fprime_config`; the last choice for a package wins)
+#   each header is placed in the build cache and included as `config/<header file name>`. As these headers are global
+#   to the build:
+#     - an implementation supplying them may only be chosen by `register_fprime_config`: it is an error for an
+#       executable, deployment, or unit test to choose it
+#     - when one implementation of a package supplies them, the chosen implementation of that package must as well
+#     - chosen implementations supplying a header of the same file name must supply identical content
+#     - a configuration module may not supply a file of the same name: the headers cannot be replaced with
+#       CONFIGURATION_OVERRIDES, another implementation is chosen instead
+#
 # **Example:**
 #
 # ```
@@ -740,6 +829,8 @@ endfunction()
 #         model.fpp
 #     HEADERS
 #         module.h
+#     CONFIGURATION_HEADERS
+#         selection/SomeImplementationSelection.hpp
 # )
 # ```
 #
@@ -753,7 +844,7 @@ function(register_fprime_implementation)
     if (NOT "OBJECT" IN_LIST ARGN_PASS AND NOT INTERFACE IN_LIST ARGN_PASS)
         list(APPEND ARGN_PASS OBJECT)
     endif()
-    fprime__internal_add_build_target("Library" "IMPLEMENTS;OBJECT;INTERFACE" ${ARGN_PASS})
+    fprime__internal_add_build_target("Library" "IMPLEMENTS;OBJECT;INTERFACE;CONFIGURATION_HEADERS" ${ARGN_PASS})
 
     #### Special implementation handling ####
 
@@ -770,6 +861,9 @@ function(register_fprime_implementation)
     )
     set_target_properties("${INTERNAL_MODULE_NAME}" PROPERTIES FPRIME_IMPLEMENTS "${INTERNAL_IMPLEMENTS}")
     append_list_property("${INTERNAL_MODULE_NAME}" GLOBAL PROPERTY "FPRIME_${INTERNAL_IMPLEMENTS}_IMPLEMENTORS")
+    if (DEFINED INTERNAL_CONFIGURATION_HEADERS)
+        fprime__internal_implementation_configuration_headers("${INTERNAL_MODULE_NAME}" "${INTERNAL_CONFIGURATION_HEADERS}")
+    endif()
 
     fprime_attach_custom_targets("${INTERNAL_MODULE_NAME}")
 endfunction()
@@ -779,10 +873,12 @@ endfunction()
 #
 # Assumptions:
 #   1. NAMES is a list of 1 or more named files separated by ;
-#   2. There exists a file named Default${FIRST_ITEM}, where FIRST_ITEM is the first element in NAME, in the same
-#       directory where this cmake function was called
-#   3. For each item e listed in NAMES, there exists a file called ${e}.hpp and ${e}.cpp in the same directory
+#   2. For each item e listed in NAMES, there exists a file called ${e}.hpp and ${e}.cpp in the same directory
 #       where this cmake function was called
+#   3. For each item e listed in NAMES, there exists a file called selection/${e}Selection.hpp in that directory
+#       selecting the implementation as Os::Selected::${e}. These are supplied as the CONFIGURATION_HEADERS of the
+#       implementation (see `register_fprime_implementation`): choosing the implementation places them at
+#       config/${e}Selection.hpp
 #
 # NAMES: list of named files to add to this module.  The first will be treated as the name of the module.
 #        i.e. File;Directory;FileSystem will contain the file, directory, and filesystem files in a module called File.
@@ -802,12 +898,14 @@ endfunction()
 #   3. Add the current source directory to the global include directories
 #   4. Add the current binary directory to the global include directories
 #   5. Add the current source directory to the CMAKE_PATH_PREFIX variable for this module
+#   6. Set up the fprime-util metadata at the root of the build cache (the project builds `all`)
 # This allows it to be found and used by other modules in the build system.  It ensures that the components are properly
 # slotted underneath this library for the purpose of include path and target names.
 # Args: none
 #####
 macro(register_fprime_project)
     fprime_initialize_build_system() # Make sure the build system is initialized before registering the project
+    fprime_util_metadata_setup_project()
     # Typically it is an error to call register_fprime_project outside the root CMakeLists.txt of a defined `project()`
     if (NOT CMAKE_CURRENT_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
         fprime_cmake_warning("register_fprime_project not called in CMakeLists.txt containing a project() declaration")

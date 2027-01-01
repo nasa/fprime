@@ -94,7 +94,6 @@ class SdlsSaRouter final : public SdlsSaRouterComponentBase {
     //! Table of outstanding processed data buffers (keyed by allocation context, which is
     //! stable across in-place pointer/size adjustments made downstream) to their originating
     //! port index
-    //! TODO: key on the original allocation pointer once Fw::Buffer stores original pointer + offset
     Fw::ArrayMap<U32, FwIndexType, SdlsCfg::SaRouterMaxOutstandingBuffers> m_outstanding;
 };
 

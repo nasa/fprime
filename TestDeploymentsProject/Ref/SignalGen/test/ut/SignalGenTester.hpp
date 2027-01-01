@@ -48,6 +48,24 @@ class SignalGenTester : public SignalGenGTestBase {
     //!
     void test_start();
 
+    //! Settings accepts frequency 1 and 12 and rejects 0 and 13 (sample frequency 25)
+    void test_settings_frequency_bounds();
+
+    //! Square and triangle waveforms produce the expected sample on every tick of a period
+    void test_waveforms();
+
+    //! Skip zeroes exactly one sample and Toggle stops the output
+    void test_skip_and_toggle();
+
+    //! Dp rejects zero records and completes a product at one and two records
+    void test_dp_record_bounds();
+
+    //! Dp reports a failed buffer request and does not start a product
+    void test_dp_memory_fail();
+
+    //! Dp asynchronous request starts on a successful response and aborts on a failed one
+    void test_dp_async();
+
   private:
     // ----------------------------------------------------------------------
     // Helper methods
@@ -60,6 +78,21 @@ class SignalGenTester : public SignalGenGTestBase {
     //! Initialize components
     //!
     void initComponents();
+
+    //! Send Settings, dispatch it and check the command response
+    void sendSettings(U32 frequency, F32 amplitude, const SignalType& type, Fw::CmdResponse expected);
+
+    //! Send Toggle and dispatch it
+    void toggle();
+
+    //! Run one schedIn cycle and check the Output channel value
+    void stepAndCheckOutput(F32 expected);
+
+    //! Check that one product was sent holding the given record count and priority
+    void checkSentProduct(U32 records, U32 priority);
+
+    //! Send Dp, dispatch it and check the command response
+    void sendDp(const SignalGen_DpReqType& reqType, U32 records, U32 priority, Fw::CmdResponse expected);
 
   private:
     //! Handle a data product get from the component under test
@@ -88,6 +121,8 @@ class SignalGenTester : public SignalGenGTestBase {
 
     U8 m_dpBuff[1024];
     Fw::Buffer m_reqDpBuff;
+    //! Status returned by productGet_handler
+    Fw::Success m_productGetStatus = Fw::Success::SUCCESS;
 };
 
 }  // end namespace Ref

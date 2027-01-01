@@ -39,6 +39,21 @@ on:
         required: false
         type: string
         default: "devel"
+      deployment_name:
+        description: "Name the built deployment is recorded under for the component checklist (5.2)"
+        required: false
+        type: string
+        default: ""
+      deployment_topology:
+        description: "Qualified name of the topology the build produces, e.g. Ref.Ref. Empty: no record"
+        required: false
+        type: string
+        default: ""
+      deployment_root:
+        description: "Project directory that holds the topology, relative to the external project root"
+        required: false
+        type: string
+        default: "."
       skip_aarch64_build:
         description: "Skip ARM64 cross-compilation build"
         required: false
@@ -84,6 +99,7 @@ jobs:
           fprime-util generate ${VERBOSE_FLAG} ${TARGET_PLATFORM} 2>&1 | output-cleaner
         shell: bash
       - name: "Build"
+        id: build
         working-directory: ${{ inputs.build_location }}
         run: |
           if [ "${RUNNER_DEBUG:-0}" = "1" ]; then
@@ -93,6 +109,18 @@ jobs:
           fi
           fprime-util build -j8 ${VERBOSE_FLAG} ${TARGET_PLATFORM} 2>&1 | output-cleaner
         shell: bash
+      # Checklist 5.2: the components this topology instantiates were built into a deployment
+      - name: "Checklist evidence (deployment)"
+        if: always() && inputs.deployment_topology != ''
+        uses: nasa/fprime-actions/checklist-evidence@devel
+        with:
+          kind: deployment
+          status: ${{ steps.build.outcome }}
+          project: ${{ inputs.fprime_location }}
+          root: ${{ inputs.deployment_root }}
+          name: ${{ inputs.deployment_name }}
+          platform: ${{ inputs.target_platform || 'Linux' }}
+          topology: ${{ inputs.deployment_topology }}
       - name: "Upload build artifacts"
         uses: actions/upload-artifact@v7
         if: always()

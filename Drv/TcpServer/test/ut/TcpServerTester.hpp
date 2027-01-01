@@ -18,6 +18,8 @@
 #include "Os/Mutex.hpp"
 #include "TcpServerGTestBase.hpp"
 
+#include <vector>
+
 #define SEND_DATA_BUFFER_SIZE 1024
 
 namespace Drv {
@@ -48,7 +50,7 @@ class TcpServerTester : public TcpServerGTestBase {
     // Tests
     // ----------------------------------------------------------------------
 
-    void setup_helper(bool recv_thread, bool reconnect, bool expect_started = true);
+    void setup_helper(bool recv_thread, bool reconnect, bool expect_started = true, FwSizeType buffer_size = 1024);
 
     //! Test basic messaging
     //!
@@ -74,6 +76,18 @@ class TcpServerTester : public TcpServerGTestBase {
     void test_no_automatic_recv_connection();
 
     void test_buffer_deallocation();
+
+    //! Test the send timeout microseconds at the limit (999999) and one past the limit (1000000)
+    void test_send_timeout_boundary();
+
+    //! Test messages at the receive buffer size and one byte past the receive buffer size
+    void test_receive_size_boundary();
+
+    //! Send a message from the client and check the sizes and contents of the buffers received by the component
+    void send_and_check_received(Drv::TcpClientSocket& client,
+                                 Drv::SocketDescriptor& client_fd,
+                                 FwSizeType message_size,
+                                 FwSizeType receive_size);
 
     bool wait_on_change(bool open, U32 iterations);
     bool wait_on_started(bool open, U32 iterations);
@@ -120,6 +134,12 @@ class TcpServerTester : public TcpServerGTestBase {
     Os::Mutex m_buffer_lock;
     U8 m_data_storage[SEND_DATA_BUFFER_SIZE];
     std::atomic<bool> m_spinner;
+    //! When set, from_recv_handler records received buffers instead of validating against m_data_buffer
+    std::atomic<bool> m_capture;
+    //! Bytes received while capturing, protected by m_buffer_lock
+    std::vector<U8> m_captured_data;
+    //! Size of each buffer received while capturing, protected by m_buffer_lock
+    std::vector<FwSizeType> m_captured_sizes;
 };
 
 }  // end namespace Drv

@@ -141,3 +141,17 @@ Fw::MemAllocator& allocator = registry.getAllocator(Fw::MemoryAllocation::Memory
 > The registry maintains pointers to allocators; it does not take ownership. Registered allocators must remain valid for the duration of the program.
 
 The types of allocators available are defined in [`config/MemoryAllocation.fpp`](../../../../default/config/MemoryAllocation.fpp) and can be customized per deployment.
+
+## Component Queue Identifiers
+
+Active and queued components create their message queue in `init()`, and pass their instance ID to `Os::Queue::create()` as the queue identifier. The queue implementation uses this identifier for its memory allocations. A project that uses its own identifier scheme can override it with `setMemAllocIdentifier()` before `init()` is called:
+
+```cpp
+// Before the component is initialized (e.g. before initComponents() in Topology.cpp)
+myActiveComponent.setMemAllocIdentifier(MyProject::MemIds::MY_ACTIVE_COMPONENT_QUEUE);
+```
+
+> [!WARNING]
+> `setMemAllocIdentifier()` asserts if it is called after the queue has been created. When using `Os::Generic::PriorityMemQueue::configure()`, the configuration entry for that component must use the same identifier as its `instanceId`.
+
+This only changes the identifier of the component's dispatch queue. Memory that a component allocates itself (as in the example above) keeps using whatever identifier the component passes to its allocator.

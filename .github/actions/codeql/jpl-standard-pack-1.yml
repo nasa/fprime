@@ -16,6 +16,12 @@ query-filters:
   - exclude:
       problem.severity:
         - recommendation
+  # The autocoded component bases leave parameter-cache members unset until
+  # loadParameters(), so this rule runs in jpl-standard-known-autocode-issues.yml
+  # with build paths excluded to guard hand-written constructors only
+  - exclude:
+      id:
+        - cpp/fprime/uninitialized-member
   # Excluded in favor of the F Prime refinements above
   - exclude:
       id:
@@ -64,6 +70,4 @@ paths-ignore:
   - "**/CMakeFiles/**"
   # Third-party dependencies fetched by CMake (e.g. googletest via FetchContent)
   - "**/_deps/**"
-  # Vendored third-party code is not maintained to the JPL standard
-  - "Utils/Hash/libcrc/**"
   - "fprime-venv/**"
