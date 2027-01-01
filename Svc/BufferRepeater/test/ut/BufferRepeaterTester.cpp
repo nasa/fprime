@@ -143,27 +143,57 @@ void BufferRepeaterTester ::testResponsePastLimit() {
     ASSERT_DEATH_IF_SUPPORTED(invoke_to_portIn(0, m_initial_buffer), "BufferRepeater\\.cpp:[0-9]+\"\n");
 }
 
-void BufferRepeaterTester ::testEmptyBuffer() {
-    const FwIndexType numPorts = this->component.getNum_portOut_OutputPorts();
-    this->component.configure(BufferRepeater::FATAL_ON_OUT_OF_MEMORY);
-    // A valid buffer of the smallest size
-    m_initial_buffer.set(new U8[1], 0);
+void BufferRepeaterTester ::testEmptyBuffer(BufferRepeater::BufferRepeaterFailureOption failure_option,
+                                            bool null_data) {
+    // Any allocation request would fail and be reported per the configured response
+    this->m_failure = true;
+    this->component.configure(failure_option);
+    if (!null_data) {
+        // A valid buffer of the smallest size
+        m_initial_buffer.set(new U8[1], 0);
+    }
 
     invoke_to_portIn(0, m_initial_buffer);
 
-    ASSERT_EVENTS_AllocationHardFailure_SIZE(0);
-    ASSERT_EVENTS_AllocationSoftFailure_SIZE(0);
-    ASSERT_from_portOut_SIZE(numPorts);
-    for (FwIndexType i = 0; i < numPorts; i++) {
-        ASSERT_EQ(i, this->m_port_index_history.at(i));
-        Fw::Buffer buffer_under_test = this->fromPortHistory_portOut->at(i).fwBuffer;
-        ASSERT_EQ(buffer_under_test.getSize(), 0U);
-        ASSERT_NE(buffer_under_test.getData(), m_initial_buffer.getData());
-        delete[] buffer_under_test.getData();
-    }
+    ASSERT_from_allocate_SIZE(0);
+    ASSERT_from_portOut_SIZE(0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(1);
     ASSERT_from_deallocate_SIZE(1);
     ASSERT_EQ(m_initial_buffer.getData(), fromPortHistory_deallocate->at(0).fwBuffer.getData());
     ASSERT_EQ(m_initial_buffer.getSize(), fromPortHistory_deallocate->at(0).fwBuffer.getSize());
+    delete[] m_initial_buffer.getData();
+    m_initial_buffer.set(nullptr, 0);
+}
+
+void BufferRepeaterTester ::testEmptyBufferThrottle() {
+    const U32 throttle = BufferRepeaterComponentBase::EVENTID_ZEROSIZEBUFFERDROPPED_THROTTLE;
+    // Any allocation request would fail and be reported
+    this->m_failure = true;
+    this->component.configure(BufferRepeater::WARNING_ON_OUT_OF_MEMORY);
+    m_initial_buffer.set(new U8[1], 0);
+
+    // One buffer past the throttle limit, all within the throttle interval
+    for (U32 i = 0; i < throttle + 1; i++) {
+        invoke_to_portIn(0, m_initial_buffer);
+    }
+
+    ASSERT_from_allocate_SIZE(0);
+    ASSERT_from_portOut_SIZE(0);
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle);
+    ASSERT_from_deallocate_SIZE(throttle + 1);
+
+    // Still throttled just before the interval ends, emitted again once it has passed
+    this->setTestTime(Fw::Time(59, 999999));
+    invoke_to_portIn(0, m_initial_buffer);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle);
+    this->setTestTime(Fw::Time(60, 0));
+    invoke_to_portIn(0, m_initial_buffer);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle + 1);
+    ASSERT_from_allocate_SIZE(0);
+    ASSERT_from_portOut_SIZE(0);
+    ASSERT_from_deallocate_SIZE(throttle + 3);
     delete[] m_initial_buffer.getData();
     m_initial_buffer.set(nullptr, 0);
 }
@@ -177,8 +207,7 @@ Fw::Buffer BufferRepeaterTester ::from_allocate_handler(const FwIndexType portNu
     Fw::Buffer new_buffer;
 
     if (!m_failure) {
-        // Keep one byte of backing store so zero-size allocations stay valid
-        new_buffer.set(new U8[size + 1], size - m_allocation_shortfall);
+        new_buffer.set(new U8[size], size - m_allocation_shortfall);
     }
     return new_buffer;
 }

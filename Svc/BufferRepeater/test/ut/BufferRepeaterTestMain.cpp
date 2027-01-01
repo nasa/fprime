@@ -39,10 +39,40 @@ TEST(Boundary, UndersizedAllocation) {
 }
 
 TEST(Boundary, EmptyBuffer) {
-    COMMENT("A zero-size buffer is repeated to every output port, first through last.");
-    REQUIREMENT("BUFFER_REPEATER_01");
+    COMMENT("A zero-size buffer is dropped with a warning and returned; no allocation is requested.");
+    REQUIREMENT("BUFFER_REPEATER_05");
     Svc::BufferRepeaterTester tester;
-    tester.testEmptyBuffer();
+    tester.testEmptyBuffer(Svc::BufferRepeater::WARNING_ON_OUT_OF_MEMORY, false);
+}
+
+TEST(Boundary, EmptyBufferFatalResponse) {
+    COMMENT("A zero-size buffer does not trip the FATAL out-of-memory response.");
+    REQUIREMENT("BUFFER_REPEATER_05");
+    Svc::BufferRepeaterTester tester;
+    tester.testEmptyBuffer(Svc::BufferRepeater::FATAL_ON_OUT_OF_MEMORY, false);
+}
+
+TEST(Boundary, EmptyBufferNoResponse) {
+    COMMENT("A zero-size buffer is dropped with a warning under NO_RESPONSE_ON_OUT_OF_MEMORY.");
+    REQUIREMENT("BUFFER_REPEATER_05");
+    Svc::BufferRepeaterTester tester;
+    tester.testEmptyBuffer(Svc::BufferRepeater::NO_RESPONSE_ON_OUT_OF_MEMORY, false);
+}
+
+TEST(Boundary, EmptyBufferNullData) {
+    COMMENT("A zero-size buffer with no data pointer is dropped with a warning and returned.");
+    REQUIREMENT("BUFFER_REPEATER_05");
+    Svc::BufferRepeaterTester tester;
+    tester.testEmptyBuffer(Svc::BufferRepeater::WARNING_ON_OUT_OF_MEMORY, true);
+}
+
+TEST(Boundary, EmptyBufferThrottle) {
+    COMMENT(
+        "The zero-size buffer warning stops at its throttle limit and resumes after the interval; every buffer is "
+        "still returned.");
+    REQUIREMENT("BUFFER_REPEATER_05");
+    Svc::BufferRepeaterTester tester;
+    tester.testEmptyBufferThrottle();
 }
 
 TEST(Boundary, ResponsePastLimit) {

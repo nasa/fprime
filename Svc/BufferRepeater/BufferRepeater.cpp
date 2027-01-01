@@ -64,6 +64,12 @@ void BufferRepeater ::portIn_handler(FwIndexType portNum, /*!< The port number*/
                                      Fw::Buffer& buffer   /*!< The serialization buffer*/
 ) {
     FW_ASSERT(this->m_allocation_failure_response < NUM_BUFFER_REPEATER_FAILURE_OPTIONS);
+    // Nothing to copy: return the buffer without requesting zero-size allocations
+    if (buffer.getSize() == 0) {
+        this->log_WARNING_LO_ZeroSizeBufferDropped();
+        this->deallocate_out(0, buffer);
+        return;
+    }
     for (FwIndexType i = 0; i < NUM_PORTOUT_OUTPUT_PORTS; i++) {
         if (isConnected_portOut_OutputPort(i)) {
             Fw::Buffer new_allocation = this->allocate_out(0, buffer.getSize());

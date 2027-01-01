@@ -16,6 +16,7 @@ component when allocation requests fail.
 | BUFFER_REPEATER_02 | The buffer repeater shall copy the incoming data before each repeated send    | Unit Test  |
 | BUFFER_REPEATER_03 | The buffer repeater shall only send a copy to connected components            | Unit Test  |
 | BUFFER_REPEATER_04 | The buffer repeater shall have a configurable response to allocation failures | Unit Test  |
+| BUFFER_REPEATER_05 | The buffer repeater shall drop zero-size buffers without allocating           | Unit Test  |
 
 ### 2.1. External References
 
@@ -27,7 +28,7 @@ component when allocation requests fail.
 
 The buffer repeater has a single `portIn` port of type `Fw.BufferSend` and an array of `portOut` ports of the same type.
 Each port call received on `portIn` is repeated to each connected `portOut` port. These repetitions emit a copy of the
-`Fw::Buffer` data.
+`Fw::Buffer` data. A zero-size `Fw::Buffer` is not repeated (see the `portIn` handler below).
 
 ### 3.1. Component Diagram
 
@@ -43,7 +44,7 @@ Each port call received on `portIn` is repeated to each connected `portOut` port
 | `portOut` | `output [BufferRepeaterOutputPorts]` | `Fw.BufferSend` | Port array for repeating Fw::Buffers | BUFFER_REPEATER_02, BUFFER_REPEATER_03 |
 | `deallocate` | `output` | `Fw.BufferSend` | Deallocate the original buffer | - |
 | `allocate` | `output` | `Fw.BufferGet` | Port for allocating new memory | BUFFER_REPEATER_02 |
-| `Log` | `event` | `Fw.Log` | Port for emitting events | BUFFER_REPEATER_04 |
+| `Log` | `event` | `Fw.Log` | Port for emitting events | BUFFER_REPEATER_04, BUFFER_REPEATER_05 |
 | `LogText` | `text event` | `Fw.LogText` | Port for emitting text events | - |
 | `Time` | `time get` | `Fw.Time` | Port for getting the time | - |
 
@@ -83,6 +84,10 @@ and at the end it returns the original buffer via `deallocate`.
 
 Should an allocation fail, `portOut` is not called and an event may be emitted (see below).
 
+A zero-size `Fw::Buffer` has no data to copy. The handler does not call `allocate` or `portOut` for it: it emits
+`ZeroSizeBufferDropped` and returns the original buffer via `deallocate`. This happens regardless of the response set
+with `configure`. The event is throttled to 5 emissions every 60 seconds.
+
 ## 4. Ground Interface
 
 ### 4.1. Commands
@@ -103,6 +108,7 @@ This component has no telemetry.
 |---|---|---|
 | `AllocationSoftFailure` | WARNING_HI indicating allocation failure when configured to WARNING_ON_OUT_OF_MEMORY | BUFFER_REPEATER_04 |
 | `AllocationHardFailure` | FATAL indicating allocation failure when configured to FATAL_ON_OUT_OF_MEMORY | BUFFER_REPEATER_04 |
+| `ZeroSizeBufferDropped` | WARNING_LO indicating a zero-size buffer was returned without being repeated; throttled to 5 every 60 seconds | BUFFER_REPEATER_05 |
 
 ## 5. Example Uses
 
@@ -115,15 +121,19 @@ sequenceDiagram
     participant Mgr as Buffer manager
     participant Consumer as portOut consumers
     Source->>BufferRepeater: portIn (buffer)
-    loop each connected portOut index
-        BufferRepeater->>Mgr: allocate (buffer size)
-        Mgr-->>BufferRepeater: new Fw::Buffer
-        alt allocation valid
-            BufferRepeater->>Consumer: portOut[i] (copy of buffer)
-        else allocation failed
-            Note over BufferRepeater: no event, AllocationSoftFailure or AllocationHardFailure, as set by configure()
-            opt allocation non-null but too small
-                BufferRepeater->>Mgr: deallocate (new buffer)
+    alt buffer size is zero
+        Note over BufferRepeater: ZeroSizeBufferDropped
+    else buffer size is non-zero
+        loop each connected portOut index
+            BufferRepeater->>Mgr: allocate (buffer size)
+            Mgr-->>BufferRepeater: new Fw::Buffer
+            alt allocation valid
+                BufferRepeater->>Consumer: portOut[i] (copy of buffer)
+            else allocation failed
+                Note over BufferRepeater: no event, AllocationSoftFailure or AllocationHardFailure, as set by configure()
+                opt allocation non-null but too small
+                    BufferRepeater->>Mgr: deallocate (new buffer)
+                end
             end
         end
     end
