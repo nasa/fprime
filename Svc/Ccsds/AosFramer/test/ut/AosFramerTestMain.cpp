@@ -42,6 +42,21 @@ TEST(AosFramer, testShortPackets) {
     tester.testShortPackets();
 }
 
+TEST(AosFramer, testIdleFillWithEppSelected) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testIdleFillWithEppSelected();
+}
+
+TEST(AosFramer, testTailPackSingleStatus) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testTailPackSingleStatus();
+}
+
+TEST(AosFramer, testIdleSpillSingleStatus) {
+    Svc::Ccsds::AosFramerTester tester;
+    tester.testIdleSpillSingleStatus();
+}
+
 int main(int argc, char** argv) {
     ::testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();

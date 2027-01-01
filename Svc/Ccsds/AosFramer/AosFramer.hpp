@@ -150,11 +150,14 @@ class AosFramer final : public AosFramerComponentBase {
     //! Write a buffer into vc & prep to wrap onto next if needed
     void pack_packet(Fw::Buffer& data, const ComCfg::FrameContext& context, FwSizeType offset = 0);
 
-    //! Send the vc frame if we have filled it
-    void check_and_send_vc(AosFramer::AosVc& currentVc);
+    //! Send the vc frame if we have filled it, otherwise request more data when emitStatus is set
+    void check_and_send_vc(AosFramer::AosVc& currentVc, bool emitStatus);
 
     //! Pack, Idle pad (if requested), and Send (if full) this packet
-    void pack_pad_send(Fw::Buffer& data, const ComCfg::FrameContext& context, FwSizeType offset = 0);
+    void pack_pad_send(Fw::Buffer& data,
+                       const ComCfg::FrameContext& context,
+                       FwSizeType offset = 0,
+                       bool emitStatus = true);
 
     //! Computing Trailing Frame Error Control Field (4.1.6)
     void compute_and_inject_fecf(AosVc& currentVc);

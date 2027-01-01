@@ -137,8 +137,10 @@ void AosFramer ::dataReturnIn_handler(FwIndexType portNum,
     currentVc.frame.state = BufferOwnershipState::OWNED;
 
     // If we have an outstanding packet from the prior frame, pack it
+    // The status for its dataIn comes from the frame just returned, so none is emitted here
     if (currentVc.outstanding.packet.isValid()) {
-        this->pack_pad_send(currentVc.outstanding.packet, currentVc.outstanding.context, currentVc.outstanding.offset);
+        this->pack_pad_send(currentVc.outstanding.packet, currentVc.outstanding.context, currentVc.outstanding.offset,
+                            false);
     }
 }
 
@@ -236,7 +238,7 @@ bool AosFramer::buffer_belongs(const Fw::Buffer& buffer, U8 const* start, FwSize
     return (buffer.getData() >= start && buffer.getData() < start + size);
 }
 
-void AosFramer::check_and_send_vc(AosFramer::AosVc& currentVc) {
+void AosFramer::check_and_send_vc(AosFramer::AosVc& currentVc, bool emitStatus) {
     const FwSizeType min_size = get_min_size();
     FW_ASSERT(currentVc.frame.buffer.getSize() >= min_size,
               static_cast<FwAssertArgType>(currentVc.frame.buffer.getSize()), static_cast<FwAssertArgType>(min_size));
@@ -268,14 +270,17 @@ void AosFramer::check_and_send_vc(AosFramer::AosVc& currentVc) {
 
         // Write the completed frame
         this->dataOut_out(0, currentVc.frame.buffer, currentVc.outstanding.context);
-    } else if (this->isConnected_comStatusOut_OutputPort(currentVc.vc_struct_index)) {
+    } else if (emitStatus && this->isConnected_comStatusOut_OutputPort(currentVc.vc_struct_index)) {
         // We got more room, so ask for more bytes
         Fw::Success condition = Fw::Success::SUCCESS;
         this->comStatusOut_out(currentVc.vc_struct_index, condition);
     }
 }
 
-void AosFramer ::pack_pad_send(Fw::Buffer& data, const ComCfg::FrameContext& context, FwSizeType dataOffset) {
+void AosFramer ::pack_pad_send(Fw::Buffer& data,
+                               const ComCfg::FrameContext& context,
+                               FwSizeType dataOffset,
+                               bool emitStatus) {
     // Pack this packet into the M_PDU
     pack_packet(data, context, dataOffset);
 
@@ -298,7 +303,7 @@ void AosFramer ::pack_pad_send(Fw::Buffer& data, const ComCfg::FrameContext& con
     }
 
     // Send the frame if we've filled it
-    check_and_send_vc(currentVc);
+    check_and_send_vc(currentVc, emitStatus);
 }
 
 void AosFramer ::pack_packet(Fw::Buffer& data, const ComCfg::FrameContext& context, FwSizeType dataOffset) {
@@ -415,13 +420,10 @@ void AosFramer ::fill_with_idle_packet(AosVc& vc, const ComCfg::FrameContext& co
         vc.past_first_fresh_packet = true;
     }
 
-    // EPP-only idle fill is not yet supported; configure() requires the SPP bit
-    if (vc.idle_packet_types & PvnBitfield::EPP_MASK) {
-        // No EPP idle packet is written (nasa/fprime#5881)
-    }
+    // EPP idle fill is not yet supported; configure() requires the SPP bit, so SPP idle packets are always used
     // While we are using only SPP, we have to comply w/ the min SPP packet size
     // We'll stripe this packet onto the next frame of this VC if we have to
-    else if (idlePacketSize < 7) {
+    if (idlePacketSize < 7) {
         // Serialize the Idle packet into the spp_idle_backer
 
         // Make sure we aren't overwriting a packet fragment

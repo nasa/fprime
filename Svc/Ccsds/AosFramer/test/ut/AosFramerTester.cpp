@@ -404,9 +404,125 @@ void AosFramerTester ::testShortPackets() {
     ASSERT_from_dataOut_SIZE(1);
 }
 
+// SPP idle fill must run when the idle bitfield selects EPP together with SPP
+void AosFramerTester ::testIdleFillWithEppSelected() {
+    U8 bufferData[100];
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+
+    const FwSizeType frameSize = 1024;
+    this->component.configure(frameSize, true, ComCfg::SpacecraftId, 1, PvnBitfield::SPP_MASK | PvnBitfield::EPP_MASK);
+
+    ComCfg::FrameContext context;
+    context.set_sendNow(true);
+
+    for (U32 i = 0; i < sizeof(bufferData); ++i) {
+        bufferData[i] = static_cast<U8>(i);
+    }
+
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // The partial frame is padded and emitted
+    ASSERT_from_dataOut_SIZE(1);
+    Fw::Buffer outBuffer = this->fromPortHistory_dataOut->at(0).data;
+    ASSERT_EQ(outBuffer.getSize(), frameSize);
+
+    // The rest of the M_PDU Packet Zone is one SPP idle packet
+    const FwSizeType startOfIdleSpp = AOSHeader::SERIALIZED_SIZE + M_PDUHeader::SERIALIZED_SIZE + sizeof(bufferData);
+    const FwSizeType startOfIdleData = startOfIdleSpp + SpacePacketHeader::SERIALIZED_SIZE;
+    const FwSizeType idleDataEndOffset = frameSize - AOSTrailer::SERIALIZED_SIZE;
+
+    SpacePacketHeader spp;
+    auto payloadDeserializer = outBuffer.getDeserializer();
+    Fw::SerializeStatus status = payloadDeserializer.moveDeserToOffset(startOfIdleSpp);
+    ASSERT_EQ(status, Fw::FW_SERIALIZE_OK);
+    status = payloadDeserializer.deserializeTo(spp);
+    ASSERT_EQ(status, Fw::FW_SERIALIZE_OK);
+    ASSERT_EQ(spp.get_packetIdentification(), ComCfg::Apid::SPP_IDLE_PACKET);
+    ASSERT_EQ(spp.get_packetDataLength(), idleDataEndOffset - startOfIdleData - 1);
+
+    const U8 idlePattern = this->component.SPP_IDLE_DATA_PATTERN;
+    for (FwSizeType i = startOfIdleData; i < idleDataEndOffset; ++i) {
+        ASSERT_EQ(outBuffer.getData()[i], idlePattern) << "Idle data at index " << i;
+    }
+}
+
+// A packet whose tail is packed into the next frame yields one status for its dataIn
+void AosFramerTester ::testTailPackSingleStatus() {
+    const FwSizeType frameSize = 1024;
+    this->component.configure(frameSize, true);
+    this->m_synchronousDriver = true;
+
+    // Fills the first frame and leaves a tail that does not fill the second
+    U8 bufferData[1100] = {};
+    Fw::Buffer buffer(bufferData, sizeof(bufferData));
+
+    ComCfg::FrameContext context;
+    context.set_sendNow(false);
+
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // One frame sent; the tail sits in the second frame, which is held
+    ASSERT_from_dataOut_SIZE(1);
+    const FwSizeType maxPayload =
+        frameSize - AOSHeader::SERIALIZED_SIZE - M_PDUHeader::SERIALIZED_SIZE - AOSTrailer::SERIALIZED_SIZE;
+    ASSERT_EQ(this->component.m_vcs[0].current_payload_offset, sizeof(bufferData) - maxPayload);
+    ASSERT_from_dataReturnOut_SIZE(1);
+
+    // Only the driver's status for the sent frame reaches upstream
+    ASSERT_from_comStatusOut_SIZE(1);
+    ASSERT_from_comStatusOut(0, Fw::Success::SUCCESS);
+
+    // A packet from dataIn that leaves the frame not full requests more data
+    U8 smallData[10] = {};
+    Fw::Buffer smallBuffer(smallData, sizeof(smallData));
+    this->invoke_to_dataIn(0, smallBuffer, context);
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_from_comStatusOut_SIZE(2);
+    ASSERT_from_comStatusOut(1, Fw::Success::SUCCESS);
+}
+
+// An idle packet whose tail spills into the next frame yields one status for its dataIn
+void AosFramerTester ::testIdleSpillSingleStatus() {
+    const FwSizeType frameSize = 1024;
+    this->component.configure(frameSize, true);
+    this->m_synchronousDriver = true;
+
+    const FwSizeType maxPayload =
+        frameSize - AOSHeader::SERIALIZED_SIZE - M_PDUHeader::SERIALIZED_SIZE - AOSTrailer::SERIALIZED_SIZE;
+
+    // Leave fewer bytes than the minimum Space Packet so the idle packet is split
+    const FwSizeType bytesLeft = 3;
+    U8 bufferData[1024] = {};
+    Fw::Buffer buffer(bufferData, maxPayload - bytesLeft);
+
+    ComCfg::FrameContext context;
+    context.set_sendNow(true);
+
+    this->invoke_to_dataIn(0, buffer, context);
+
+    // One frame sent; the rest of the idle packet sits in the second frame, which is held
+    ASSERT_from_dataOut_SIZE(1);
+    ASSERT_EQ(this->component.m_vcs[0].current_payload_offset, AosFramer::MIN_SPP_LENGTH - bytesLeft);
+
+    // Only the driver's status for the sent frame reaches upstream
+    ASSERT_from_comStatusOut_SIZE(1);
+    ASSERT_from_comStatusOut(0, Fw::Success::SUCCESS);
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------
+
+void AosFramerTester ::from_dataOut_handler(FwIndexType portNum,
+                                            Fw::Buffer& data,
+                                            const ComCfg::FrameContext& context) {
+    AosFramerGTestBase::from_dataOut_handler(portNum, data, context);
+    if (this->m_synchronousDriver) {
+        this->invoke_to_dataReturnIn(0, data, context);
+        Fw::Success condition = Fw::Success::SUCCESS;
+        this->invoke_to_comStatusIn(0, condition);
+    }
+}
 
 U8 AosFramerTester::getFrameTfVn(U8* frameData) {
     // Most 2 bits of 1st octet
