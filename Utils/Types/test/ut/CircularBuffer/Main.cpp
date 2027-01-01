@@ -176,6 +176,11 @@ TEST(CircularBufferTests, PeekOffsetOverflowTest) {
     ASSERT_EQ(0x55, linear_store[0]);
     ASSERT_EQ(0x55, linear_store[1]);
 
+    Fw::String peek_string("unchanged");
+    ASSERT_EQ(Fw::FW_DESERIALIZE_BUFFER_EMPTY,
+              circular.peek(static_cast<Fw::Serializable&>(peek_string), 2, max_offset - 1));
+    ASSERT_STREQ("unchanged", peek_string.toChar());
+
     // The reference model rejects the same requests
     MockTypes::CircularState state;
     ASSERT_TRUE(state.addInfinite(data, sizeof(data)));
