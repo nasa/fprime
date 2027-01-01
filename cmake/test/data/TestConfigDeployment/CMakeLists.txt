@@ -22,6 +22,13 @@ register_fprime_library(
         project_config
 )
 register_fprime_library(
+        TestSubtopologyModelOverride
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/TestFPrimeSubtopologyModelOverride.cpp"
+    DEPENDS
+        Svc_Subtopologies_FileHandlingCfdp_FileHandlingCfdpConfig
+)
+register_fprime_library(
         TestHeaderOverride
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/TestFPrimeHeaderOverride.cpp"

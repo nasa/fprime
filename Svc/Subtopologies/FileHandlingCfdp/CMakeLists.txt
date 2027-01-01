@@ -11,3 +11,7 @@ register_fprime_module(
     DEPENDS
         Svc_Subtopologies_FileHandlingCfdp_FileHandlingCfdpConfig
 )
+
+if (BUILD_TESTING)
+    add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/test/ut/")
+endif()

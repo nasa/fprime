@@ -31,7 +31,7 @@ The **FileHandlingCfdp subtopology** packages CFDP-based file-transfer services 
 
 ### 2.3 Required Inputs for Operation
 
-* **Rate Groups**: Connect scheduler outputs to the **run1Hz** (1 Hz scheduling) port of `cfdpManager` to drive CFDP protocol timers and transaction processing.
+* **Rate Groups**: Connect a 1 Hz scheduler output to the `cfdpManagerRun1Hz` topology port to drive CFDP protocol timers and transaction processing.
 * **Communication/Framing Stack**: Wire CFDP PDU ports between FileHandlingCfdp and your COM/framing subtopology (e.g., `ComCcsds`, `FprimeRouter`) to complete uplink/downlink paths for CFDP PDUs.
 * **Buffer Management**: Connect buffer allocation/deallocation ports to downstream buffer managers (typically part of your COM subtopology).
 
@@ -53,7 +53,24 @@ The **FileHandlingCfdp subtopology** packages CFDP-based file-transfer services 
 > (see the CfdpManager SDD, *Security Considerations*).
 
 
-### 2.4 Differences from FileHandling Subtopology
+### 2.4 Interface Ports
+
+The subtopology exposes the following topology ports. An importing topology connects to them as `FileHandlingCfdp.Subtopology.<port>`. Framework connections (commands, events, telemetry, parameters, time, health) are still made by pattern or by naming the member instance, e.g. `param connections instance FileHandlingCfdp.prmDb`.
+
+| Topology port                 | Instance port                  | Direction | Purpose                                                            |
+| ----------------------------- | ------------------------------ | --------- | ------------------------------------------------------------------ |
+| `cfdpManagerDataOut`          | `cfdpManager.dataOut`          | Output    | CFDP PDUs to the downlink path (one per CFDP channel).             |
+| `cfdpManagerDataReturnIn`     | `cfdpManager.dataReturnIn`     | Input     | Return of buffers sent on `cfdpManagerDataOut`.                    |
+| `cfdpManagerDataIn`           | `cfdpManager.dataIn`           | Input     | Uplinked CFDP PDUs (one per CFDP channel).                         |
+| `cfdpManagerDataInReturn`     | `cfdpManager.dataInReturn`     | Output    | Return of buffers received on `cfdpManagerDataIn`.                 |
+| `cfdpManagerBufferAllocate`   | `cfdpManager.bufferAllocate`   | Output    | Buffer allocation for outgoing PDUs.                               |
+| `cfdpManagerBufferDeallocate` | `cfdpManager.bufferDeallocate` | Output    | Return of buffers obtained on `cfdpManagerBufferAllocate`.         |
+| `cfdpManagerRun1Hz`           | `cfdpManager.run1Hz`           | Input     | 1 Hz schedule tick for CFDP timers and transaction processing.     |
+| `cfdpManagerFileIn`           | `cfdpManager.fileIn`           | Input     | File send request from another component (e.g., `Svc.DpCatalog`).  |
+| `cfdpManagerFileDoneOut`      | `cfdpManager.fileDoneOut`      | Output    | Completion notification for a `cfdpManagerFileIn` request.         |
+| `fileManagerSchedIn`          | `fileManager.schedIn`          | Input     | Schedule tick for `fileManager`.                                   |
+
+### 2.5 Differences from FileHandling Subtopology
 
 The **FileHandlingCfdp** subtopology replaces the traditional `FileUplink` and `FileDownlink` components with the CFDP-based `CfdpManager` component:
 
@@ -61,7 +78,7 @@ The **FileHandlingCfdp** subtopology replaces the traditional `FileUplink` and `
 * **Bidirectional Transfer**: Single component handles both uplink (ground → flight) and downlink (flight → ground) file transfers.
 * **Class 1 & Class 2**: Supports both unacknowledged (Class 1) and acknowledged (Class 2) transfer modes.
 
-### 2.5 Limitations
+### 2.6 Limitations
 
 Focused on CFDP-based file transfer and on-board file ops only. It does **not** provide:
 * General uplink/downlink routing for non-CFDP traffic
@@ -80,22 +97,22 @@ topology Flight {
 
   # Schedule the CFDP manager at 1 Hz (required for protocol timers)
   connections RateGroups {
-    rg.RateGroupMemberOut[0] -> FileHandlingCfdp.Subtopology.cfdpManager.run1Hz
+    rg.RateGroupMemberOut[0] -> FileHandlingCfdp.Subtopology.cfdpManagerRun1Hz
   }
 
   # Wire CFDP PDU data flow to/from communication stack
   connections ComCcsds_FileHandlingCfdp {
     # CFDP Downlink -> ComQueue (PDU egress, uses the FILE queue slot)
-    FileHandlingCfdp.Subtopology.cfdpManager.dataOut[0] -> ComCcsds.Subtopology.bufferQueueIn[ComCcsds.Ports_ComBufferQueue.FILE]
-    ComCcsds.Subtopology.bufferReturnOut[ComCcsds.Ports_ComBufferQueue.FILE] -> FileHandlingCfdp.Subtopology.cfdpManager.dataReturnIn[0]
+    FileHandlingCfdp.Subtopology.cfdpManagerDataOut[0] -> ComCcsds.Subtopology.bufferQueueIn[ComCcsds.Ports_ComBufferQueue.FILE]
+    ComCcsds.Subtopology.bufferReturnOut[ComCcsds.Ports_ComBufferQueue.FILE] -> FileHandlingCfdp.Subtopology.cfdpManagerDataReturnIn[0]
 
     # FprimeRouter -> CFDP Uplink (PDU ingress)
-    ComCcsds.Subtopology.fileUplinkOut -> FileHandlingCfdp.Subtopology.cfdpManager.dataIn[0]
-    FileHandlingCfdp.Subtopology.cfdpManager.dataInReturn[0] -> ComCcsds.Subtopology.fileUplinkReturnIn
+    ComCcsds.Subtopology.fileUplinkOut -> FileHandlingCfdp.Subtopology.cfdpManagerDataIn[0]
+    FileHandlingCfdp.Subtopology.cfdpManagerDataInReturn[0] -> ComCcsds.Subtopology.fileUplinkReturnIn
 
     # Buffer allocation for CFDP PDU construction (ComCcsds comms buffer pool)
-    FileHandlingCfdp.Subtopology.cfdpManager.bufferAllocate[0] -> ComCcsds.Subtopology.commsBufferGetCallee
-    FileHandlingCfdp.Subtopology.cfdpManager.bufferDeallocate[0] -> ComCcsds.Subtopology.commsBufferSendIn
+    FileHandlingCfdp.Subtopology.cfdpManagerBufferAllocate[0] -> ComCcsds.Subtopology.commsBufferGetCallee
+    FileHandlingCfdp.Subtopology.cfdpManagerBufferDeallocate[0] -> ComCcsds.Subtopology.commsBufferSendIn
   }
 }
 ```
@@ -127,6 +144,7 @@ See the [CfdpManager SDD](../../../Ccsds/CfdpManager/docs/sdd.md) for detailed c
 
 > Configure **only the instance properties** for the static instances owned by the subtopology. All knobs live under:
 > `Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/FileHandlingCfdpConfig.fpp`. The generated constants header for this module (e.g., `FppConstantsAc.hpp`) reflects these settings.
+> The module is registered with `register_fprime_config`, so a project replaces `FileHandlingCfdpConfig.fpp` by listing its own copy under `CONFIGURATION_OVERRIDES` in a project configuration module.
 
 ### 4.1 Component properties (`FileHandlingCfdpConfig.fpp`)
 
@@ -153,4 +171,4 @@ The `cfdpManager` component requires a memory allocator to be provided during co
 | SVC-FILEHANDLINGCFDP-002 | `fileManager` — `Svc.FileManager`              |
 | SVC-FILEHANDLINGCFDP-003 | `prmDb` — `Svc.PrmDb`                          |
 | SVC-FILEHANDLINGCFDP-004 | `FileHandlingCfdpConfig` (instance properties) |
-| SVC-FILEHANDLINGCFDP-005 | run1Hz connection specifier for `cfdpManager`  |
+| SVC-FILEHANDLINGCFDP-005 | `cfdpManagerRun1Hz` topology port              |

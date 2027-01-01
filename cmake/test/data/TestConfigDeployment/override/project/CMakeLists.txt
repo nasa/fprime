@@ -4,6 +4,8 @@ set(PROJECT_CONFIG_OVERRIDES
         "${CMAKE_CURRENT_LIST_DIR}/FpConfig.fpp"
         # Test the library source was overridden
         "${CMAKE_CURRENT_LIST_DIR}/config.cpp"
+        # Test subtopology FPP override from F Prime
+        "${CMAKE_CURRENT_LIST_DIR}/FileHandlingCfdpConfig.fpp"
 )
 # Dropping the header override lets a test check that the destination goes back
 # to the file it was shadowing
