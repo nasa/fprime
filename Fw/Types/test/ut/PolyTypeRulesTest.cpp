@@ -381,23 +381,24 @@ void PolyTypeRulesTester::Poly__SerializeRoundTrip__action() {
     U8 bytes[Fw::PolyType::SERIALIZED_SIZE];
     const Fw::Endianness mode = pickMode();
     Fw::ExternalSerializeBuffer buffer(bytes, sizeof bytes);
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, this->m_a.serializeTo(buffer, mode));
     if (this->m_modelA.kind == Kind::NONE) {
-        // A PolyType that holds nothing cannot be serialized
-        ASSERT_EQ(Fw::FW_SERIALIZE_FORMAT_ERROR, this->m_a.serializeTo(buffer, mode));
+        // A PolyType that holds nothing serializes as its type code alone
+        ASSERT_EQ(buffer.getSize(), sizeof(FwEnumStoreType));
     } else {
-        ASSERT_EQ(Fw::FW_SERIALIZE_OK, this->m_a.serializeTo(buffer, mode));
         ASSERT_GT(buffer.getSize(), sizeof(FwEnumStoreType));
-        Fw::PolyType out;
-        ASSERT_EQ(Fw::FW_SERIALIZE_OK, out.deserializeFrom(buffer, mode));
-        check(out, this->m_modelA);
-        // Everything that was written was read back
-        ASSERT_EQ(0U, buffer.getDeserializeSizeLeft());
     }
+    // Deserialization replaces whatever the object held
+    Fw::PolyType out(static_cast<U8>(3));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, out.deserializeFrom(buffer, mode));
+    check(out, this->m_modelA);
+    // Everything that was written was read back
+    ASSERT_EQ(0U, buffer.getDeserializeSizeLeft());
     this->checkBoth();
 }
 
 bool PolyTypeRulesTester::Poly__SerializeTruncated__precondition() const {
-    return this->m_modelA.kind != Kind::NONE;
+    return true;
 }
 
 void PolyTypeRulesTester::Poly__SerializeTruncated__action() {
@@ -501,4 +502,24 @@ TEST(PolyTypeRules, DeserializeRejectsInvalidType) {
         ASSERT_TRUE(poly.isU8());
         ASSERT_EQ(3, static_cast<U8>(poly));
     }
+}
+
+TEST(PolyTypeRules, SerializeNoType) {
+    // A PolyType that holds nothing round-trips as its type code alone (nasa/fprime#6596)
+    U8 store[Fw::PolyType::SERIALIZED_SIZE];
+    Fw::ExternalSerializeBuffer buffer(store, sizeof store);
+    const Fw::PolyType empty;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, empty.serializeTo(buffer));
+    ASSERT_EQ(sizeof(FwEnumStoreType), buffer.getSize());
+    // The type code of "no type" is zero
+    for (FwSizeType i = 0; i < sizeof(FwEnumStoreType); i++) {
+        ASSERT_EQ(0, store[i]);
+    }
+    Fw::PolyType poly(static_cast<U8>(3));
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, poly.deserializeFrom(buffer));
+    ASSERT_FALSE(poly.isU8());
+    Fw::String text;
+    poly.toString(text);
+    ASSERT_STREQ("NT ", text.toChar());
+    ASSERT_EQ(0U, buffer.getDeserializeSizeLeft());
 }
