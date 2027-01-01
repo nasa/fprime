@@ -61,6 +61,11 @@ TEST(CancelAll, testCancelAllNoneRunning) {
     tester.testCancelAllNoneRunning();
 }
 
+TEST(Health, testPing) {
+    Svc::SeqDispatcherTester tester;
+    tester.testPing();
+}
+
 // ----------------------------------------------------------------------
 // Tests
 // ----------------------------------------------------------------------

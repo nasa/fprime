@@ -43,6 +43,12 @@ module Svc {
         @ handled by the serial_recv host function.
         guarded input port serialIn: [Wasm.MAX_SERIAL_IN_PORTS] serial
 
+        @ Ping in port
+        async input port pingIn: Svc.Ping drop
+
+        @ Ping out port
+        output port pingOut: Svc.Ping
+
         @ port for requests to run sequences
         async input port seqRunIn: Svc.CmdSeqIn assert
 

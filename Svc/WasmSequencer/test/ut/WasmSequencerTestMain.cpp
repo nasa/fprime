@@ -3176,6 +3176,33 @@ TEST_F(WasmSequencerTester, SeqCancelInCancelsRunningSequence) {
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
+TEST_F(WasmSequencerTester, PingIsEchoedIdleAndWhileRunning) {
+    REQUIREMENT("WASM-SEQ-029");
+    const U32 idleKey = 0xA5A5C3C3;
+    this->invoke_to_pingIn(0, idleKey);
+    // The reply comes from the component thread, not the caller
+    ASSERT_from_pingOut_SIZE(0);
+    this->dispatchAll();
+    ASSERT_from_pingOut_SIZE(1);
+    ASSERT_from_pingOut(0, idleKey);
+
+    // A running sequence does not stop the echo
+    this->paramSet_INSTRUCTION_FUEL(static_cast<FwSizeType>(10), Fw::ParamValid::VALID);
+    StagedAsset file_asset(*this, "loop.wasm");
+    const Fw::String& file = file_asset.file();
+    this->sendCmd_RUN(0, 100, file, NO_BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_SPINNING);
+
+    const U32 runningKey = 0x3C3C5A5A;
+    this->invoke_to_pingIn(0, runningKey);
+    for (U32 i = 0; (i < 100) && (this->fromPortHistory_pingOut->size() < 2); i++) {
+        this->dispatchOne();
+    }
+    ASSERT_from_pingOut_SIZE(2);
+    ASSERT_from_pingOut(1, runningKey);
+    ASSERT_EQ(this->interpreterState(), InterpreterState::RUNNING_SPINNING);
+}
+
 TEST_F(WasmSequencerTester, PauseAtHostFunctionThenContinueResumes) {
     REQUIREMENT("WASM-SEQ-009");
     // cmd.wasm reaches the cmd host function on its very first spin. dispatchUntilState

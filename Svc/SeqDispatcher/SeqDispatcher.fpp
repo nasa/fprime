@@ -26,6 +26,12 @@ module Svc {
         @ Called by cmdsequencer whenever it starts any sequence
         async input port seqStartIn: [SeqDispatcherSequencerPorts] Svc.CmdSeqIn
 
+        @ Ping in port
+        async input port pingIn: Svc.Ping drop
+
+        @ Ping out port
+        output port pingOut: Svc.Ping
+
         match seqRunOut with seqDoneIn
 
         match seqRunOut with seqStartIn

@@ -192,6 +192,19 @@ void SeqDispatcherTester::testCancelAllNoneRunning() {
     ASSERT_CMD_RESPONSE(0, SeqDispatcher::OPCODE_CANCEL_ALL, 0, Fw::CmdResponse::OK);
 }
 
+void SeqDispatcherTester::testPing() {
+    const U32 key = 0xA5A5C3C3;
+    this->invoke_to_pingIn(0, key);
+    // The reply comes from the component thread, not the caller
+    ASSERT_from_pingOut_SIZE(0);
+    this->component.doDispatch();
+
+    ASSERT_from_pingOut_SIZE(1);
+    ASSERT_from_pingOut(0, key);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_CMD_RESPONSE_SIZE(0);
+}
+
 // Test RUN_ARGS with valid arguments - verify arguments are propagated correctly
 void SeqDispatcherTester::testRunArgsWithValidArguments() {
     // Create test arguments with some data

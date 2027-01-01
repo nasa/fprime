@@ -50,6 +50,11 @@ class SeqDispatcher final : public SeqDispatcherComponentBase {
                           const Svc::SeqArgs& args         //!< Optional sequence arguments
     );
 
+    //! Handler for input port pingIn
+    void pingIn_handler(FwIndexType portNum,  //!< The port number
+                        U32 key               //!< Value to return to pinger
+    );
+
   private:
     // number of sequences dispatched (successful or otherwise)
     U32 m_dispatchedCount = 0;
