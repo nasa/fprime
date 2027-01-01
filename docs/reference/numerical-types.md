@@ -50,6 +50,10 @@ U32 my_max = std::numeric_limits<U32>::max();
 printf("My value: %" PRIu32 " could store a max of: %" PRIu32 "\n", value, my_max);
 ```
 
+Floating point values should not be tested with `==`. `Fw::equalWithinEpsilon` in `Fw/Types/MathUtils.hpp` compares
+two `F32` or two `F64` values within an absolute epsilon, and the same header provides `Fw::countLeadingZeros` for
+unsigned integers. See the [Fw::Types SDD](../../Fw/Types/docs/sdd.md) for their behavior.
+
 ## F´ Logical Integer Type Design
 
 
