@@ -240,7 +240,7 @@ See `directives.md` for documentation on all directives.
 | `CONTINUE` | async | Continues automatic execution of the sequence after it has been paused. If a breakpoint is still set, execution may pause again. | - |
 | `CLEAR_BREAKPOINT` | async | Clears any set breakpoint, but does not continue executing the sequence. | - |
 | `STEP` | async | When paused, executes the next statement then returns to paused state. Not valid during automatic execution. | - |
-| `DUMP_STACK_TO_FILE` | async | Writes the contents of the stack to a file. Not valid during automatic execution. | - |
+| `DUMP_STACK_TO_FILE` | async | Writes the contents of the stack to a file, replacing any existing file of that name; its previous contents are lost even if the write fails. Use a new file name to keep an earlier dump. Not valid during automatic execution. | - |
 
 #### Debugging Commands
 
@@ -332,6 +332,7 @@ The FpySequencer has a set of debugging commands which can be used to pause and 
 | `DirectiveWhileNotAwaiting` | warning low | "Ignored directive {} because the sequencer was not awaiting a statement response (was in state {})" | - |
 | `DirectiveFromOldSequence` | warning low | "Ignored directive {} because it was from a previous sequence, not the current one (old idx: {}, current idx: {})" | - |
 | `FileOutsideSandbox` | warning high | "File {} is outside the configured sandbox directory {}" | - |
+| `StackDumped` | activity high | "Dumped stack to {} ({} bytes)" | - |
 
 ## 5. Example Uses
 

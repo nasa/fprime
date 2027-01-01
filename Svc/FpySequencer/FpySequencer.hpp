@@ -248,7 +248,9 @@ class FpySequencer : public FpySequencerComponentBase {
 
     //! Handler for command DUMP_STACK_TO_FILE
     //!
-    //! Writes the contents of the stack to a file. This command is only valid in the RUNNING.PAUSED state.
+    //! Writes the contents of the stack to a file, replacing any existing file of that name; its previous contents
+    //! are lost even if the write fails. Use a new file name to keep an earlier dump. This command is only valid
+    //! in the RUNNING.PAUSED state.
     void DUMP_STACK_TO_FILE_cmdHandler(FwOpcodeType opCode,              //!< The opcode
                                        U32 cmdSeq,                       //!< The command sequence number
                                        const Fw::CmdStringArg& fileName  //!< The name of the output file

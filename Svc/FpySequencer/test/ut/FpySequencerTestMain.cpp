@@ -3781,8 +3781,9 @@ TEST_F(FpySequencerTester, cmd_DUMP_STACK_TO_FILE_truncatesExistingFile) {
     const char* fileName = "output_trunc.bin";
     // Pre-populate the file with 6 bytes (longer than the 3-byte stack we will dump)
     Os::File existingFile;
-    ASSERT_EQ(existingFile.open(fileName, Os::FileInterface::Mode::OPEN_CREATE, Os::FileInterface::OverwriteType::OVERWRITE),
-              Os::File::Status::OP_OK);
+    ASSERT_EQ(
+        existingFile.open(fileName, Os::FileInterface::Mode::OPEN_CREATE, Os::FileInterface::OverwriteType::OVERWRITE),
+        Os::File::Status::OP_OK);
     U8 staleBytes[6] = {0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6};
     FwSizeType staleSize = sizeof(staleBytes);
     ASSERT_EQ(existingFile.write(staleBytes, staleSize), Os::File::Status::OP_OK);
@@ -3806,6 +3807,9 @@ TEST_F(FpySequencerTester, cmd_DUMP_STACK_TO_FILE_truncatesExistingFile) {
     dispatchCurrentMessages(cmp);
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, Svc::FpySequencerTester::get_OPCODE_DUMP_STACK_TO_FILE(), 0, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_StackDumped_SIZE(1);
+    ASSERT_EQ(this->eventHistory_StackDumped->at(0).filePath, Fw::LogStringArg(fileName));
+    ASSERT_EQ(this->eventHistory_StackDumped->at(0).writeSize, 3);
 
     // Assert the file was truncated to exactly 3 bytes with the new data
     Os::File outputFile;
