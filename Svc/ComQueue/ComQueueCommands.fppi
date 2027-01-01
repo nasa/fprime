@@ -14,8 +14,3 @@ async command SET_QUEUE_PRIORITY(
                                 indexType: FwIndexType @< The index of the queue (within the supplied type) to modify
                                 newPriority: FwIndexType @< New priority value for the queue
                                 )
-
-@ Enable or disable the queues. While disabled, all incoming data is dropped without overflow events; buffers
-@ requiring ownership return are returned via the bufferReturnOut port. Already queued data is retained.
-async command SET_ENABLED(enabled: Fw.Enabled @< ENABLED to queue incoming data, DISABLED to drop it
-                          )

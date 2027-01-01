@@ -8,7 +8,7 @@
 
 `Svc::ComQueue` is configured with a queue depth and queue priority for each incoming `Fw::Com` and `Fw::Buffer` port by passing in a configuration table at initialization. 
 A depth of 0 disables the queue for that port: no storage is allocated for it and any message received on that port is treated as an overflow. At least one port must have a non-zero depth; an all-zero table (the default-constructed table) is rejected with an assertion at configuration.
-`Svc::ComQueue` can be disabled, at configuration or by command. While disabled it drops all incoming messages without queueing them and without overflow events, so a downlink that is nominally off (for example a GSE link or a powered-down radio) builds no backlog.
+`Svc::ComQueue` can be disabled through its `ENABLED` parameter. While disabled it drops all incoming messages without queueing them and without overflow events, so a downlink that is nominally off (for example a GSE link or a powered-down radio) builds no backlog.
 Queued messages from the highest priority source port are serviced first and a round-robin algorithm is used to balance between ports of shared priority.
 
 `Svc::ComQueue` is designed to act alongside instances of the [communication adapter interface](../../../docs/reference/communication-adapter-interface.md) and implements the communication queue [protocol](../../../docs/reference/communication-adapter-interface.md#communication-queue-protocol).
@@ -31,8 +31,8 @@ Queued messages from the highest priority source port are serviced first and a r
 | SVC-COMQUEUE-012 | `Svc::ComQueue` shall accept a configured depth of 0 for a port, allocating no storage for that queue and treating any message received on that port as an overflow. | Deployments may leave a port unused (e.g. no file downlink) without allocating memory or crashing. | Unit test | 
 | SVC-COMQUEUE-013 | `Svc::ComQueue` shall report cumulative, per-port message drops caused by async ingress and managed queue overflow separately, including both overflow policies and disabled (depth 0) queues. | Provide observability without generating additional messages during ingress saturation. | Unit test |
 | SVC-COMQUEUE-014 | `Svc::ComQueue` shall, while disabled, drop all incoming `Fw::Buffer` and `Fw::ComBuffer` messages without queueing them and without emitting queue overflow events, returning ownership of each `Fw::Buffer` to its sender. | A downlink that is nominally off should not build a backlog or report overflow warnings. | Unit test |
-| SVC-COMQUEUE-015 | `Svc::ComQueue` shall provide a command to enable and disable queueing of incoming messages. | Operators turn queueing off and on with the downlink. | Unit test |
-| SVC-COMQUEUE-016 | `Svc::ComQueue` shall accept its initial enabled or disabled state at configuration, defaulting to enabled. | A downlink may be off at start-up. | Unit test |
+| SVC-COMQUEUE-015 | `Svc::ComQueue` shall provide a parameter, settable by command, that enables and disables queueing of incoming messages, and shall report the loaded and each commanded state with an event. | Operators turn queueing off and on with the downlink. | Unit test |
+| SVC-COMQUEUE-016 | `Svc::ComQueue` shall take its initial enabled or disabled state from the loaded parameter value, defaulting to enabled. | A downlink may be off at start-up, and the chosen state persists across restarts when the parameter is saved. | Unit test |
 
 ### 2.1. External References
 
@@ -67,6 +67,8 @@ The diagram below shows the `Svc::ComQueue` component.
 | `CmdDisp` | `command recv` | `Fw.Cmd` | Port for receiving commands | SVC-COMQUEUE-011, SVC-COMQUEUE-015 |
 | `CmdReg` | `command reg` | `Fw.CmdReg` | Port for registering commands | - |
 | `CmdStatus` | `command resp` | `Fw.CmdResponse` | Port for sending command responses | SVC-COMQUEUE-011, SVC-COMQUEUE-015 |
+| `prmGetOut` | `param get` | `Fw.PrmGet` | Port for getting parameter values | SVC-COMQUEUE-016 |
+| `prmSetOut` | `param set` | `Fw.PrmSet` | Port for setting parameter values | SVC-COMQUEUE-015 |
 | `Log` | `event` | `Fw.Log` | Port for emitting events | SVC-COMQUEUE-007, SVC-COMQUEUE-009, SVC-COMQUEUE-012 |
 | `LogText` | `text event` | `Fw.LogText` | Port for emitting text events | - |
 | `Time` | `time get` | `Fw.Time` | Port for getting the time | - |
@@ -85,7 +87,10 @@ The diagram below shows the `Svc::ComQueue` component.
 4. `m_throttle`: An array of flags that throttle the per-port queue overflow messages.
 5. `m_comIngressDrops` and `m_buffIngressDrops`: atomic per-port async ingress loss counters, updated in the caller's thread.
 6. `m_managedDrops`: per-port managed queue loss counter, updated in the component dispatch thread.
-7. `m_enabled`: flag selecting whether incoming messages are queued (enabled) or dropped (disabled). It is set by `configure` and by the `SET_ENABLED` command and is independent of the send state machine below.
+
+The `ENABLED` parameter selects whether incoming messages are queued or dropped. It is independent of the send state machine below.
+
+In this document a "disabled queue" is a single queue configured with a depth of 0, which rejects its input as an overflow. "Disabled" applied to the component refers to the `ENABLED` parameter, which drops all input without overflow.
 
 #### State Machine
 
@@ -119,8 +124,7 @@ Buffers are queued when in `WAITING` state.
 To set up an instance of `ComQueue`, the following needs to be done: 
 1. Call the constructor and the init method in the usual way for an F Prime active component. 
 2. Call the `configure` method, passing in an array of `QueueConfiguration` type, the size of the array, 
-an allocator of `Fw::MemAllocator`, and optionally the initial state (`Fw::Enabled::ENABLED` by default;
-`Fw::Enabled::DISABLED` starts the component dropping all incoming messages until `SET_ENABLED` enables it). The `configure` method foes the following:
+and an allocator of `Fw::MemAllocator`. The `configure` method foes the following:
 
    1. Ensures that the total size and config size are the same value
    2. Ensures that priority values range from 0 to the total size value
@@ -211,19 +215,23 @@ Looks up the configured depth of the queue at a given `m_queues` index from the 
 | `FLUSH_QUEUE` | Flushes all queued items from the specified queue type and index, returning ownership of any buffers. | SVC-COMQUEUE-011 |
 | `FLUSH_ALL_QUEUES` | Flushes all queued items from all queues, returning ownership of any buffers. | SVC-COMQUEUE-011 |
 | `SET_QUEUE_PRIORITY` | Changes a queue's priority and re-sorts all queues | - |
-| `SET_ENABLED` | Enables or disables queueing of incoming messages. While disabled, every incoming message is dropped and each `Fw::Buffer` is returned to its sender. | SVC-COMQUEUE-014, SVC-COMQUEUE-015 |
+### 4.2. Parameters
 
-`SET_ENABLED` affects only messages dispatched after it. Messages already in the managed queues when the
-component is disabled are retained and are still sent on later `Fw::Success::SUCCESS` signals; send
-`FLUSH_ALL_QUEUES` to discard them. The state is not persisted: after a restart it is the state passed to `configure`.
+| Name | Type | Default | Description | Requirement |
+|---|---|---|---|---|
+| `ENABLED` | `Fw.Enabled` | `ENABLED` | `ENABLED` queues incoming messages. `DISABLED` drops every incoming message and returns each `Fw::Buffer` to its sender. | SVC-COMQUEUE-014, SVC-COMQUEUE-015, SVC-COMQUEUE-016 |
+
+The parameter is set with the `ENABLED_PRM_SET` command and stored with `ENABLED_PRM_SAVE`. A set takes effect
+for messages dispatched after it and emits `QueueEnabledStateChanged`. The value loaded at start-up is the
+initial state and is reported with the same event; without a stored value, or when parameters are never
+loaded, the component is enabled.
+
+Messages already in the managed queues when the component is disabled are retained and are still sent on
+later `Fw::Success::SUCCESS` signals; send `FLUSH_ALL_QUEUES` to discard them.
 
 Disabling drops everything that arrives afterwards, including this component's own reports when events and
 telemetry are routed through the same `Svc::ComQueue`: the `QueueEnabledStateChanged` event and the command
-completion for `SET_ENABLED(DISABLED)` are then dropped and are not seen on that downlink.
-
-### 4.2. Parameters
-
-This component has no parameters.
+completion for setting `ENABLED` to `DISABLED` are then dropped and are not seen on that downlink.
 
 ### 4.3. Telemetry
 
@@ -267,7 +275,7 @@ ownership return, not successful transmission.
 |---|---|---|
 | `QueueOverflow` | WARNING_HI event triggered when a queue discards data | SVC-COMQUEUE-007, SVC-COMQUEUE-009, SVC-COMQUEUE-012 |
 | `QueuePriorityChanged` | ACTIVITY_HI event triggered when a user changes a queue's priority | - |
-| `QueueEnabledStateChanged` | ACTIVITY_HI event triggered when `SET_ENABLED` enables or disables queueing | SVC-COMQUEUE-015 |
+| `QueueEnabledStateChanged` | ACTIVITY_HI event triggered when the `ENABLED` parameter is loaded or set by command | SVC-COMQUEUE-015 |
 
 ## 5. Example Uses
 

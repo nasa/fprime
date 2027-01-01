@@ -124,13 +124,11 @@ class ComQueue final : public ComQueueComponentBase {
     //! Configure the queue depths, priorities, and memory allocation for the component
     //!
     //! Takes in the queue depth and priority per-port in order from Fw::Com through Fw::Buffer ports. Calculates the
-    //! queue metadata stored `m_prioritizedList` and then sorts that list by priority. The initial state selects
-    //! whether incoming data is queued (ENABLED) or dropped (DISABLED) until changed by the SET_ENABLED command.
+    //! queue metadata stored `m_prioritizedList` and then sorts that list by priority.
     void configure(
-        const QueueConfigurationTable& queueConfig,      //!< Table of the configuration properties for the component
-        FwEnumStoreType allocationId,                    //!< Identifier used  when dealing with the Fw::MemAllocator
-        Fw::MemAllocator& allocator,                     //!< Fw::MemAllocator used to acquire memory
-        Fw::Enabled initialState = Fw::Enabled::ENABLED  //!< Initial state: DISABLED drops all incoming data
+        const QueueConfigurationTable& queueConfig,  //!< Table of the configuration properties for the component
+        FwEnumStoreType allocationId,                //!< Identifier used  when dealing with the Fw::MemAllocator
+        Fw::MemAllocator& allocator                  //!< Fw::MemAllocator used to acquire memory
     );
 
     //! Deallocate resources and cleanup ComQueue
@@ -170,14 +168,14 @@ class ComQueue final : public ComQueueComponentBase {
         FwIndexType newPriority           //!< New priority value for the queue
         ) override;
 
-    //! Handler implementation for command SET_ENABLED
+    //! Reports the ENABLED parameter when it is loaded or set
     //!
-    //! Enable or disable the queues. While disabled, all incoming data is dropped without overflow events; buffers
-    //! requiring ownership return are returned via the bufferReturnOut port. Already queued data is retained.
-    void SET_ENABLED_cmdHandler(FwOpcodeType opCode,        //!< The opcode
-                                U32 cmdSeq,                 //!< The command sequence number
-                                const Fw::Enabled& enabled  //!< ENABLED to queue incoming data, DISABLED to drop it
-                                ) override;
+    void parameterUpdated(FwPrmIdType id  //!< The parameter ID
+                          ) override;
+
+    //! Whether incoming data is queued (true) or dropped (false), per the ENABLED parameter
+    //!
+    bool isEnabled();
 
   private:
     // ----------------------------------------------------------------------
@@ -297,7 +295,6 @@ class ComQueue final : public ComQueueComponentBase {
     U32 m_managedDrops[TOTAL_PORT_COUNT];     //!< Managed queue overflow drops, single writer (dispatch thread)
     bool m_throttle[TOTAL_PORT_COUNT];        //!< Per-queue EVR throttles
     SendState m_state;                        //!< State of the component
-    bool m_enabled;                           //!< False while incoming data is dropped instead of queued
     std::atomic<BufferState> m_buffer_state;  //!< Ownership state of buffer, shared with the sync dataReturnIn caller
     std::atomic<bool> m_runQueued;            //!< True while a runInternal message is on the queue
 

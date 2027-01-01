@@ -35,13 +35,13 @@ void ComQueueTester ::dispatchAll() {
     }
 }
 
-void ComQueueTester ::configure(Fw::Enabled initialState) {
+void ComQueueTester ::configure() {
     ComQueue::QueueConfigurationTable configurationTable;
     for (FwIndexType i = 0; i < ComQueue::TOTAL_PORT_COUNT; i++) {
         configurationTable.entries[i].priority = i;
         configurationTable.entries[i].depth = 3;
     }
-    component.configure(configurationTable, 0, mallocAllocator, initialState);
+    component.configure(configurationTable, 0, mallocAllocator);
 }
 
 void ComQueueTester ::sendByQueueNumber(Fw::Buffer& buffer,
@@ -107,17 +107,17 @@ void ComQueueTester::assertZeroDropTelemetry() {
 
 void ComQueueTester::setEnabledAndCheck(Fw::Enabled enabled) {
     this->clearHistory();
-    this->sendCmd_SET_ENABLED(0, 0, enabled);
-    this->dispatchAll();
+    this->paramSet_ENABLED(enabled, Fw::ParamValid::VALID);
+    this->paramSend_ENABLED(0, 0);
     ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, ComQueue::OPCODE_SET_ENABLED, 0, Fw::CmdResponse::OK);
+    ASSERT_CMD_RESPONSE(0, ComQueue::OPCODE_ENABLED_SET, 0, Fw::CmdResponse::OK);
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_QueueEnabledStateChanged_SIZE(1);
     ASSERT_EVENTS_QueueEnabledStateChanged(0, enabled);
 }
 
 void ComQueueTester::sendToAllPortsAndCheckDropped() {
-    // Matches the depth set by configure(), so the last message to each port would overflow an enabled queue
+    // One more than the depth set by configure(), so the last message to each port would overflow an enabled queue
     const U32 messagesPerPort = 4;
     U8 data[BUFFER_LENGTH] = BUFFER_DATA;
     Fw::ComBuffer comBuffer(&data[0], sizeof(data));
@@ -496,7 +496,7 @@ void ComQueueTester::testDepthZeroQueue() {
     component.cleanup();
 }
 
-void ComQueueTester::testSetEnabledCommand() {
+void ComQueueTester::testSetEnabledParameter() {
     configure();
     this->emitOne();
 
@@ -547,8 +547,13 @@ void ComQueueTester::testDisableRetainsQueuedData() {
     component.cleanup();
 }
 
-void ComQueueTester::testConfigureDisabled() {
-    configure(Fw::Enabled::DISABLED);
+void ComQueueTester::testLoadDisabledParameter() {
+    configure();
+    this->paramSet_ENABLED(Fw::Enabled::DISABLED, Fw::ParamValid::VALID);
+    component.loadParameters();
+    // The loaded state is reported
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_QueueEnabledStateChanged(0, Fw::Enabled::DISABLED);
     sendToAllPortsAndCheckDropped();
 
     // Nothing was queued while disabled: the first status finds no data to send
@@ -558,6 +563,42 @@ void ComQueueTester::testConfigureDisabled() {
 
     setEnabledAndCheck(Fw::Enabled::ENABLED);
     sendAndCheckForwarded();
+    component.cleanup();
+}
+
+void ComQueueTester::testDisabledIgnoresQueueConfiguration() {
+    // First com queue replaces its oldest message on overflow; the last com and last buffer queues have depth 0
+    ComQueue::QueueConfigurationTable configurationTable;
+    for (FwIndexType i = 0; i < ComQueue::TOTAL_PORT_COUNT; i++) {
+        configurationTable.entries[i].priority = i;
+        configurationTable.entries[i].depth = 2;
+    }
+    configurationTable.entries[0].overflowMode = Types::QUEUE_DROP_OLDEST;
+    configurationTable.entries[ComQueue::COM_PORT_COUNT - 1].depth = 0;
+    configurationTable.entries[ComQueue::TOTAL_PORT_COUNT - 1].depth = 0;
+    component.configure(configurationTable, 0, mallocAllocator);
+
+    // Fill the DROP_OLDEST queue while enabled
+    U8 data1[BUFFER_LENGTH] = BUFFER_DATA;
+    U8 data2[BUFFER_LENGTH] = BUFFER_DATA;
+    data1[BUFFER_DATA_OFFSET] = 1;
+    data2[BUFFER_DATA_OFFSET] = 2;
+    Fw::ComBuffer comBuffer1(&data1[0], sizeof(data1));
+    Fw::ComBuffer comBuffer2(&data2[0], sizeof(data2));
+    invoke_to_comPacketQueueIn(0, comBuffer1, 0);
+    invoke_to_comPacketQueueIn(0, comBuffer2, 0);
+    this->dispatchAll();
+
+    // While disabled no queue overflows: depth 0 queues raise no event and the full queue keeps its messages
+    setEnabledAndCheck(Fw::Enabled::DISABLED);
+    sendToAllPortsAndCheckDropped();
+    assertZeroDropTelemetry();
+    this->clearHistory();
+    emitOneAndCheck(0, comBuffer1.getBuffAddr(), comBuffer1.getSize());
+    emitOneAndCheck(1, comBuffer2.getBuffAddr(), comBuffer2.getSize());
+    this->emitOne();
+    ASSERT_from_dataOut_SIZE(2);
+    ASSERT_EVENTS_SIZE(0);
     component.cleanup();
 }
 

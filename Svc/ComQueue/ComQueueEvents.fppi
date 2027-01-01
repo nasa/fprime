@@ -15,7 +15,7 @@ event QueuePriorityChanged(
 severity activity high \
 format "{} {} priority changed to {}"
 
-@ Queues enabled or disabled event
+@ Emitted when the ENABLED parameter is loaded or set
 event QueueEnabledStateChanged(
     enabled: Fw.Enabled @< The new state of the queues
 ) \

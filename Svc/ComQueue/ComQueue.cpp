@@ -33,7 +33,6 @@ ComQueue ::QueueConfigurationTable ::QueueConfigurationTable() {
 ComQueue ::ComQueue(const char* const compName)
     : ComQueueComponentBase(compName),
       m_state(WAITING),
-      m_enabled(true),
       m_buffer_state(OWNED),
       m_runQueued(false),
       m_allocationId(static_cast<FwEnumStoreType>(-1)),
@@ -65,10 +64,7 @@ void ComQueue ::cleanup() {
 
 void ComQueue::configure(const QueueConfigurationTable& queueConfig,
                          FwEnumStoreType allocationId,
-                         Fw::MemAllocator& allocator,
-                         Fw::Enabled initialState) {
-    FW_ASSERT(initialState.isValid(), static_cast<FwAssertArgType>(initialState.e));
-    this->m_enabled = (initialState == Fw::Enabled::ENABLED);
+                         Fw::MemAllocator& allocator) {
     FwIndexType currentPriorityIndex = 0;
     FwSizeType totalAllocation = 0;
 
@@ -238,10 +234,20 @@ void ComQueue::SET_QUEUE_PRIORITY_cmdHandler(FwOpcodeType opCode,
     this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
 }
 
-void ComQueue ::SET_ENABLED_cmdHandler(FwOpcodeType opCode, U32 cmdSeq, const Fw::Enabled& enabled) {
-    this->m_enabled = (enabled == Fw::Enabled::ENABLED);
+void ComQueue ::parameterUpdated(FwPrmIdType id) {
+    FW_ASSERT(id == PARAMID_ENABLED, static_cast<FwAssertArgType>(id));
+    Fw::ParamValid valid;
+    const Fw::Enabled enabled = this->paramGet_ENABLED(valid);
     this->log_ACTIVITY_HI_QueueEnabledStateChanged(enabled);
-    this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
+}
+
+bool ComQueue ::isEnabled() {
+    // The parameter is set on the command dispatcher's thread: read it through the guarded getter on each use
+    Fw::ParamValid valid;
+    const Fw::Enabled enabled = this->paramGet_ENABLED(valid);
+    // Only a loaded or commanded DISABLED disables: without loaded parameters the component is enabled
+    const bool hasValue = (valid == Fw::ParamValid::VALID) || (valid == Fw::ParamValid::DEFAULT);
+    return !(hasValue && (enabled == Fw::Enabled::DISABLED));
 }
 
 // ----------------------------------------------------------------------
@@ -252,7 +258,7 @@ void ComQueue::comPacketQueueIn_handler(const FwIndexType portNum, Fw::ComBuffer
     // Ensure that the port number of comPacketQueueIn is consistent with the expectation
     FW_ASSERT(portNum >= 0 && portNum < COM_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
     // While disabled, incoming data is dropped
-    if (!this->m_enabled) {
+    if (!this->isEnabled()) {
         return;
     }
     (void)this->enqueue(portNum, data);
@@ -265,7 +271,7 @@ void ComQueue::bufferQueueIn_handler(const FwIndexType portNum, Fw::Buffer& fwBu
     FW_ASSERT(portNum >= 0 && portNum < BUFFER_PORT_COUNT, static_cast<FwAssertArgType>(portNum));
     FW_ASSERT(queueNum < TOTAL_PORT_COUNT);
     // While disabled, incoming data is dropped: ownership of the buffer goes straight back to the sender
-    bool success = this->m_enabled && this->enqueue(queueNum, fwBuffer);
+    bool success = this->isEnabled() && this->enqueue(queueNum, fwBuffer);
     if (!success) {
         this->bufferReturnOut_out(portNum, fwBuffer);
     }

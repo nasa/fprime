@@ -99,11 +99,11 @@ TEST(Nominal, DepthZeroQueue) {
     tester.testDepthZeroQueue();
 }
 
-TEST(Nominal, SetEnabledCommand) {
+TEST(Nominal, SetEnabledParameter) {
     REQUIREMENT("SVC-COMQUEUE-014");
     REQUIREMENT("SVC-COMQUEUE-015");
     Svc::ComQueueTester tester;
-    tester.testSetEnabledCommand();
+    tester.testSetEnabledParameter();
 }
 
 TEST(Nominal, DisableRetainsQueuedData) {
@@ -113,11 +113,17 @@ TEST(Nominal, DisableRetainsQueuedData) {
     tester.testDisableRetainsQueuedData();
 }
 
-TEST(Nominal, ConfigureDisabled) {
+TEST(Nominal, LoadDisabledParameter) {
     REQUIREMENT("SVC-COMQUEUE-014");
     REQUIREMENT("SVC-COMQUEUE-016");
     Svc::ComQueueTester tester;
-    tester.testConfigureDisabled();
+    tester.testLoadDisabledParameter();
+}
+
+TEST(Nominal, DisabledIgnoresQueueConfiguration) {
+    REQUIREMENT("SVC-COMQUEUE-014");
+    Svc::ComQueueTester tester;
+    tester.testDisabledIgnoresQueueConfiguration();
 }
 
 TEST(OffNominal, AllQueuesDisabled) {
