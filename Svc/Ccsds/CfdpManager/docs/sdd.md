@@ -593,7 +593,7 @@ sequenceDiagram
 **Key characteristics:**
 - No acknowledgments (ACK, NAK, or FIN PDUs)
 - No retransmissions or gap detection
-- Sender completes once the EOF PDU has been sent: the transfer is reported completed, and a `DELETE` source removed or moved, only after the EOF has been handed to `dataOut`. A send whose EOF cannot be sent before the inactivity timer and its `PostInactivitySendRetries` run out ends as failed (`TxInactivityTimeout`, `TxFileTransferFailed`) and gets the retention handling of a failed transfer
+- Sender completes once the EOF PDU has been sent: the transfer is reported completed, and a `DELETE` source removed or moved, only after the EOF has been handed to `dataOut`. A send whose EOF PDU cannot be built ends as failed with status `SEND_EOF_FAILURE`. A send whose EOF cannot be sent before the inactivity timer and its `PostInactivitySendRetries` run out ends as failed (`TxInactivityTimeout`, `TxFileTransferFailed`) and gets the retention handling of a failed transfer
 - A zero-length source file is sent as a Metadata PDU (file size 0) followed by the EOF PDU, with no File Data PDU (both classes)
 - Receiver validates checksum and keeps/discards file independently
 
