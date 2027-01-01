@@ -126,7 +126,7 @@ void TypeDemoTester ::testDumpLoadedParameters() {
     const U32 cmdSeq = STest::Pick::any();
     const Choice choice = pickChoice();
     const ManyChoices choices = pickChoices();
-    const ManyChoices extraChoices = pickChoices();
+    const TooManyChoices extraChoices = pickExtraChoices();
     const ChoicePair pair(pickChoice(), pickChoice());
     const ChoiceSlurry slurry = pickSlurry();
     this->paramSet_CHOICE_PRM(choice, Fw::ParamValid::VALID);
@@ -142,8 +142,7 @@ void TypeDemoTester ::testDumpLoadedParameters() {
     ASSERT_EVENTS_SIZE(5);
     ASSERT_EVENTS_ChoicePrmEv(0, choice, Fw::ParamValid::VALID);
     ASSERT_EVENTS_ChoicesPrmEv(0, choices, Fw::ParamValid::VALID);
-    // The one-dimensional parameter is repeated in each row of the event argument
-    ASSERT_EVENTS_ExtraChoicesPrmEv(0, TooManyChoices({extraChoices, extraChoices}), Fw::ParamValid::VALID);
+    ASSERT_EVENTS_ExtraChoicesPrmEv(0, extraChoices, Fw::ParamValid::VALID);
     ASSERT_EVENTS_ChoicePairPrmEv(0, pair, Fw::ParamValid::VALID);
     ASSERT_EVENTS_ChoiceSlurryPrmEv(0, slurry, Fw::ParamValid::VALID);
     ASSERT_TLM_SIZE(0);

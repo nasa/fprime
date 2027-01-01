@@ -98,7 +98,7 @@ optional by design can be guarded with
 
 `setupTopology` calls autocoded functions in a fixed order:
 `initComponents` → `setBaseIds` → `connectComponents` →
-`configComponents` → project `configureTopology` → `regCommands` →
+`regCommands` → `configComponents` → project `configureTopology` →
 `loadParameters` → `startTasks`. Teardown reverses it:
 `stopTasks` → `freeThreads` → `tearDownComponents` → `deinitComponents`.
 Never start tasks or register commands before connections exist.
