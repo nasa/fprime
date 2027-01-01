@@ -13,7 +13,7 @@ include(implementation)
 include(target/ut) # For FPRIME__INTERNAL_UT_TARGET variable
 include(utilities)
 include(fprime-util)
-set(FPRIME__INTERNAL_BASE_CONTROL_SETS "HEADERS" "SOURCES" "DEPENDS" "EXCLUDE_FROM_ALL" "AUTOCODER_INPUTS" "REQUIRES_IMPLEMENTATIONS" "LINK_DEPENDS" CACHE INTERNAL "Base set of control directives for module registration" FORCE)
+set(FPRIME__INTERNAL_BASE_CONTROL_SETS "HEADERS" "SOURCES" "DEPENDS" "EXCLUDE_FROM_ALL" "AUTOCODER_INPUTS" "REQUIRES_IMPLEMENTATIONS" "LINK_DEPENDS" "LINKS" CACHE INTERNAL "Base set of control directives for module registration" FORCE)
 
 set(FPRIME__INTERNAL_EMPTY_CPP "${FPRIME_FRAMEWORK_PATH}/cmake/empty.cpp" CACHE INTERNAL "Empty cpp file to attach to targets before autocoding" FORCE)
 set(FPRIME_UNIVERSE_TARGET "universe" CACHE STRING "Target building every registered F Prime module (see FPRIME_EXCLUDE_LIBRARIES_FROM_ALL)" FORCE)
@@ -94,7 +94,7 @@ function(fprime__process_module_setup FPRIME_MODULE_TYPE ADDITIONAL_CONTROL_SETS
     # List of control words, file-based control words, and CMAKE control words from (add_library and add_executable)
     set(FPRIME_CONTROL_SETS)
     set(CONTROL_SETS ${FPRIME__INTERNAL_BASE_CONTROL_SETS} ${ADDITIONAL_CONTROL_SETS})
-    set(FILE_CONTROL_SETS "HEADERS" "SOURCES" "AUTOCODER_INPUTS" "LINK_DEPENDS")
+    set(FILE_CONTROL_SETS "HEADERS" "SOURCES" "AUTOCODER_INPUTS" "LINK_DEPENDS" "LINKS")
     set(FPRIME_CMAKE_ADD_OPTIONS "WIN32" "MACOSX_BUNDLE" "OBJECT" "INTERFACE" "IMPORTED" "ALIAS" "GLOBAL"
         "STATIC" "SHARED" "MODULE" "EXCLUDE_FROM_ALL")
     set(FPRIME_FLAG_CONTROL_SETS ${FPRIME_CMAKE_ADD_OPTIONS} "GLOBAL_IMPLICIT_DEPENDENCY" "BASE_CONFIG" "UT_AUTO_HELPERS"
@@ -178,6 +178,8 @@ function(fprime__process_module_setup FPRIME_MODULE_TYPE ADDITIONAL_CONTROL_SETS
         # Check that file types' files exist
         elseif(DEFINED CURRENT_LIST_NAME AND CURRENT_LIST_NAME IN_LIST FILE_CONTROL_SETS AND NOT EXISTS "${RESOLVED_ARGUMENT}")
             fprime_cmake_fatal_error("${ARGUMENT} does not exist but was specified as a ${CURRENT_LIST_NAME}")
+        elseif(DEFINED CURRENT_LIST_NAME AND CURRENT_LIST_NAME STREQUAL "LINKS" AND IS_DIRECTORY "${RESOLVED_ARGUMENT}")
+            fprime_cmake_fatal_error("${ARGUMENT} is a directory but was specified as a ${CURRENT_LIST_NAME}")
         # Add in an element to the active control list
         elseif(DEFINED CURRENT_LIST_NAME)
             list(APPEND "LIST_${CURRENT_LIST_NAME}" "${ARGUMENT}")
@@ -188,6 +190,24 @@ function(fprime__process_module_setup FPRIME_MODULE_TYPE ADDITIONAL_CONTROL_SETS
         endif()
     endforeach()
     fprime__internal_close_control_set()
+    # Deprecated: a DEPENDS entry holding a path separator cannot be a target name. When it names an existing
+    # file it is still resolved, as it was before LINKS existed.
+    set(LIST_DEPENDS_FILES)
+    foreach (DEPENDENCY IN LISTS LIST_DEPENDS)
+        get_filename_component(DEPENDENCY_PATH "${DEPENDENCY}" ABSOLUTE)
+        if (DEPENDENCY MATCHES "[/\\\\]" AND EXISTS "${DEPENDENCY_PATH}" AND NOT IS_DIRECTORY "${DEPENDENCY_PATH}")
+            message(DEPRECATION "${DEPENDENCY} is a file specified as a DEPENDS. Library files should be specified as LINKS.")
+            list(REMOVE_ITEM LIST_DEPENDS "${DEPENDENCY}")
+            list(APPEND LIST_DEPENDS_FILES "${DEPENDENCY}")
+        endif()
+    endforeach()
+    resolve_path_variables(LIST_DEPENDS_FILES)
+    list(APPEND LIST_DEPENDS ${LIST_DEPENDS_FILES})
+    # LINKS are library files: resolve them to absolute paths and link them with the other dependencies
+    if (DEFINED LIST_LINKS)
+        resolve_path_variables(LIST_LINKS)
+        list(APPEND LIST_DEPENDS ${LIST_LINKS})
+    endif()
     # Update caller scope with the new variables
     set(INTERNAL_CMAKE_ADD_OPTIONS)
     set(INTERNAL_MODULE_NAME "${MODULE_NAME}" PARENT_SCOPE)
@@ -203,7 +223,12 @@ function(fprime__process_module_setup FPRIME_MODULE_TYPE ADDITIONAL_CONTROL_SETS
             #
             # Thus to make life easier on tool developers, we automatically resolve all paths as part of the interface
             # ensuring that this step is not required on each tool integration.
-            resolve_path_variables(LIST_${CONTROL_SET})
+            #
+            # DEPENDS holds target names and linker items, not paths: it is used as written so that a name shared
+            # with a local file is not turned into that file's path.
+            if (NOT CONTROL_SET STREQUAL "DEPENDS")
+                resolve_path_variables(LIST_${CONTROL_SET})
+            endif()
             set(INTERNAL_${CONTROL_SET} "${LIST_${CONTROL_SET}}" PARENT_SCOPE)
         endif()
     endforeach(CONTROL_SET IN LISTS CONTROL_SETS)

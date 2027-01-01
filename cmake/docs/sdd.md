@@ -243,7 +243,8 @@ module name is determined from the directory path relative to the root of the re
 i.e. `Fw/Comp` becomes *Fw_Comp* and yields `libFw_Comp.a`. This library is added as an output of
 the CMake system. This library is built from `SOURCES` and `AUTOCODER_INPUTS`. Specific dependencies can be supplied using
 the `DEPENDS` directive, but is only required when the dependencies are not detected via the model
-dependency tree. The autocoder generation steps are registered
+dependency tree. Pre-compiled library files are supplied using the `LINKS` directive, which resolves
+each file to an absolute path; `DEPENDS` entries are used as written. The autocoder generation steps are registered
 for each of the autocoder input files. These autocoder input files are also used to detect all
 dependencies of the given module. The normal source files are supplied to the build directory.
 

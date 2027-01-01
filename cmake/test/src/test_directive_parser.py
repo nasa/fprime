@@ -51,6 +51,7 @@ LIST_DIRECTIVES = [
     "AUTOCODER_INPUTS",
     "REQUIRES_IMPLEMENTATIONS",
     "LINK_DEPENDS",
+    "LINKS",
 ]
 
 
@@ -301,7 +302,7 @@ def test_relative_path_resolved():
 
 
 @pytest.mark.parametrize(
-    "directive", ["HEADERS", "SOURCES", "AUTOCODER_INPUTS", "LINK_DEPENDS"]
+    "directive", ["HEADERS", "SOURCES", "AUTOCODER_INPUTS", "LINK_DEPENDS", "LINKS"]
 )
 def test_missing_file(directive):
     """File directives reject paths that do not exist"""
@@ -317,6 +318,63 @@ def test_depends_not_checked_as_file():
         base_outputs(SOURCES=[STUB_CPP], DEPENDS=[MISSING]),
         args=["Foo", "SOURCES", STUB_CPP, "DEPENDS", MISSING],
     )
+
+
+def test_depends_used_as_written():
+    """DEPENDS entries naming a file in the calling directory are not turned into paths (nasa/fprime#3803)"""
+    assert_accepted(
+        base_outputs(SOURCES=[STUB_CPP], DEPENDS=["stub.ld", "Fw_Types"]),
+        args=["Foo", "SOURCES", STUB_CPP, "DEPENDS", "stub.ld", "Fw_Types"],
+    )
+
+
+def test_links_resolved_and_linked():
+    """LINKS files resolve to absolute real paths and follow DEPENDS in the dependency list"""
+    assert_accepted(
+        base_outputs(
+            SOURCES=[STUB_CPP], DEPENDS=["Fw_Types", STUB_LD], LINKS=[STUB_LD]
+        ),
+        args=["Foo", "SOURCES", STUB_CPP, "LINKS", "stub.ld", "DEPENDS", "Fw_Types"],
+    )
+
+
+def test_links_without_depends():
+    """LINKS alone defines the dependency list"""
+    assert_accepted(
+        base_outputs(SOURCES=[STUB_CPP], DEPENDS=[STUB_LD], LINKS=[STUB_LD]),
+        args=["Foo", "SOURCES", STUB_CPP, "LINKS", "stub.ld"],
+    )
+
+
+def test_links_directory_rejected():
+    """LINKS entries must be files, not directories"""
+    assert_rejected(
+        "is a directory but was specified as a LINKS",
+        args=["Foo", "SOURCES", STUB_CPP, "LINKS", str(SOURCE_DIRECTORY)],
+    )
+
+
+@pytest.mark.parametrize("path", ["./stub.ld", STUB_LD])
+def test_depends_file_path_deprecated(path):
+    """DEPENDS entries holding a path separator and naming a file still resolve, with a deprecation warning"""
+    return_code, outputs, stderr = run_parser(
+        args=["Foo", "SOURCES", STUB_CPP, "DEPENDS", path, "Fw_Types"]
+    )
+    assert return_code == 0, f"Parser rejected valid arguments:\n{stderr}"
+    assert outputs == base_outputs(SOURCES=[STUB_CPP], DEPENDS=["Fw_Types", STUB_LD])
+    assert "Library files should be specified as LINKS" in " ".join(stderr.split())
+
+
+def test_depends_without_file_not_deprecated():
+    """DEPENDS entries that are not existing file paths produce no deprecation warning"""
+    return_code, outputs, stderr = run_parser(
+        args=["Foo", "SOURCES", STUB_CPP, "DEPENDS", "stub.ld", "-L/does/not/exist"]
+    )
+    assert return_code == 0, f"Parser rejected valid arguments:\n{stderr}"
+    assert outputs == base_outputs(
+        SOURCES=[STUB_CPP], DEPENDS=["stub.ld", "-L/does/not/exist"]
+    )
+    assert "LINKS" not in stderr
 
 
 # ---- Flag directives ----
@@ -430,6 +488,7 @@ def test_config_global_flags(flag):
         ("AUTOCODER_INPUTS", MODEL_FPP),
         ("REQUIRES_IMPLEMENTATIONS", "Os_File"),
         ("LINK_DEPENDS", STUB_LD),
+        ("LINKS", STUB_LD),
     ],
 )
 def test_duplicate_list_directive(directive, value):

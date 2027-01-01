@@ -97,9 +97,12 @@ Because configuration is included from the build cache, a configuration director
 under a source include root** (the project root, the framework root, or a library root). If it did, the
 source-tree copy would be found at the same include path as the build-cache copy and would shadow every
 override. The build detects this for `HEADERS` and `SOURCES` and stops with an error (see [Errors](#errors)).
-FPP inputs are consumed by absolute path and `CONFIGURATION_OVERRIDES` are never checked, so the placement rule
-must be followed even for FPP-only and override-only modules: a stray header in an include-root `config/`
-directory shadows the framework default silently.
+FPP inputs are consumed by absolute path and `CONFIGURATION_OVERRIDES` are never checked.
+
+A project's override-only directory is the exception: it may sit directly under the project root and share its
+name with the directory it overrides, for example `<project>/config/`. The file found in the source tree is then
+the project's own override, the same file the build cache holds. Every header in such a directory must be listed
+in `CONFIGURATION_OVERRIDES`: a header that is not registered may still shadow the framework default silently.
 
 ## Providing Configuration
 
@@ -311,9 +314,8 @@ subtopology with the same steps:
    identical. Copy only the files you change; the rest keep their defaults. A single `config-overrides/`
    directory at the project root is the recommended place; overrides may also be split into several modules
    (for example one per subtopology, as in [Subtopologies](../design-patterns/subtopologies.md)), the mechanism
-   is the same. Do not name the directory `config/`: the project root is an include root, so
-   `<project>/config/FpConfig.h` would be found at the same include path as the build-cache copy of the
-   framework's `config/FpConfig.h` and shadow it.
+   is the same. The directory may also be named `config/`, provided it holds only files registered as
+   `CONFIGURATION_OVERRIDES` (see [How Configuration Is Assembled](#how-configuration-is-assembled)).
 3. **Edit the copy.**
 4. **Register the overrides once**, from a `CMakeLists.txt` in that directory:
 

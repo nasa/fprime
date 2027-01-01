@@ -89,6 +89,16 @@ _4 = cmake.get_build(
     make_targets=[],
 )
 
+_5 = cmake.get_build(
+    "CONFIG_NAME_BUILD",
+    settings.DATA_DIR / "TestConfigNameDeployment",
+    {
+        "FPRIME_FRAMEWORK_PATH": settings.FRAMEWORK_PATH,
+        "FPRIME_PROJECT_ROOT": settings.DATA_DIR / "TestConfigNameDeployment",
+    },
+    make_targets=["TestModelOverride", "TestHeaderOverride"],
+)
+
 
 def test_fprime_model_override(CONFIG_BUILD):
     """Test that the config override works"""
@@ -208,3 +218,10 @@ def test_config_include_path_conflict(CONFIG_INCLUDE_CONFLICT_BUILD):
     """Test that config files with conflicting source and build cache include paths fail"""
     with pytest.raises(AssertionError):
         cmake.assert_process_success(CONFIG_INCLUDE_CONFLICT_BUILD, targets=[])
+
+
+def test_config_directory_named_config(CONFIG_NAME_BUILD):
+    """Test that overrides in a project root directory named "config" take effect"""
+    cmake.assert_process_success(
+        CONFIG_NAME_BUILD, targets=["TestModelOverride", "TestHeaderOverride"]
+    )
