@@ -136,7 +136,7 @@ void FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
             FW_ASSERT(size_out <= remaining, static_cast<FwAssertArgType>(size_out),
                       static_cast<FwAssertArgType>(remaining));
             Fw::Buffer buffer = this->bufferAllocate_out(0, size_out);
-            if (buffer.isValid()) {
+            if (buffer.isValid() && (buffer.getSize() >= size_out)) {
                 // Copy data out of ring buffer into the allocated buffer
                 Fw::SerializeStatus serialize_status = this->m_inRing.peek(buffer.getData(), size_out);
                 buffer.setSize(size_out);
@@ -149,6 +149,10 @@ void FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
                           static_cast<FwAssertArgType>(remaining), static_cast<FwAssertArgType>(size_out));
                 this->dataOut_out(0, buffer, context);
             } else {
+                // An allocated buffer that is too small for the frame is returned unused
+                if (buffer.getData() != nullptr) {
+                    this->bufferDeallocate_out(0, buffer);
+                }
                 // No buffer is available
                 this->log_WARNING_HI_NoBufferAvailable();
                 // In the case where no buffer is available and the circular buffer is full, we have to drop the buffer
