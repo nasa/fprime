@@ -128,6 +128,7 @@ topology Flight {
 * **Stack sizes** — Task stack allocations for active components (if any beyond `ComQueue`).
 * **Priorities** — RTOS priorities for active/queued components as applicable.
 * **CPU affinities** — Core pinning for active component tasks; defaults to `TASK_DEFAULT` (no pinning).
+* **ComQueue queues** — `QueueDepths` and `QueuePriorities` set the depth and priority of the `events`, `tlm` and `file` queues of `comQueue`. `QueueDropOldest`, in `ComFprimeQueueConfig.fpp` beside `ComFprimeConfig.fpp`, selects the overflow mode of each: `false` (default) drops the incoming message when the queue is full (`QUEUE_DROP_NEWEST`), `true` drops the oldest queued message (`QUEUE_DROP_OLDEST`). See the `Svc.ComQueue` SDD.
 
 ### 4.2 Buffer Manager Bin Configuration
 

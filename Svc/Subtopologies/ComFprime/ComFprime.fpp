@@ -25,12 +25,18 @@ module ComFprime {
         // Events (highest-priority)
         configurationTable.entries[Ports_ComPacketQueue::EVENTS].depth = ComFprimeConfig::QueueDepths::events;
         configurationTable.entries[Ports_ComPacketQueue::EVENTS].priority = ComFprimeConfig::QueuePriorities::events;
+        configurationTable.entries[Ports_ComPacketQueue::EVENTS].overflowMode =
+            ComFprimeConfig::QueueDropOldest::events ? Types::QUEUE_DROP_OLDEST : Types::QUEUE_DROP_NEWEST;
         // Telemetry
         configurationTable.entries[Ports_ComPacketQueue::TELEMETRY].depth = ComFprimeConfig::QueueDepths::tlm;
         configurationTable.entries[Ports_ComPacketQueue::TELEMETRY].priority = ComFprimeConfig::QueuePriorities::tlm;
+        configurationTable.entries[Ports_ComPacketQueue::TELEMETRY].overflowMode =
+            ComFprimeConfig::QueueDropOldest::tlm ? Types::QUEUE_DROP_OLDEST : Types::QUEUE_DROP_NEWEST;
         // File Downlink Queue
         configurationTable.entries[Ports_ComPacketQueue::NUM_CONSTANTS + Ports_ComBufferQueue::FILE].depth = ComFprimeConfig::QueueDepths::file;
         configurationTable.entries[Ports_ComPacketQueue::NUM_CONSTANTS + Ports_ComBufferQueue::FILE].priority = ComFprimeConfig::QueuePriorities::file;
+        configurationTable.entries[Ports_ComPacketQueue::NUM_CONSTANTS + Ports_ComBufferQueue::FILE].overflowMode =
+            ComFprimeConfig::QueueDropOldest::file ? Types::QUEUE_DROP_OLDEST : Types::QUEUE_DROP_NEWEST;
         // Allocation identifier is 0 as the MallocAllocator discards it
         ComFprime::comQueue.configure(configurationTable, 0, ComFprime::Allocation::memAllocator);
         """

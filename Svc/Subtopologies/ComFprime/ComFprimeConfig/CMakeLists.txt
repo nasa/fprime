@@ -6,6 +6,7 @@ register_fprime_config(
         "${CMAKE_CURRENT_LIST_DIR}/ComFprimeSubtopologyConfig.hpp"
     AUTOCODER_INPUTS
         "${CMAKE_CURRENT_LIST_DIR}/ComFprimeConfig.fpp"
+        "${CMAKE_CURRENT_LIST_DIR}/ComFprimeQueueConfig.fpp"
     DEPENDS
         Fw_Types
 )
