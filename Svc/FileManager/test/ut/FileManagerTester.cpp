@@ -10,9 +10,14 @@
 //
 // ======================================================================
 
+#include <climits>
 #include <cstring>
 #include <fstream>
+#include <map>
+#include <set>
 #include <string>
+
+#include <unistd.h>
 
 #include "FileManagerTester.hpp"
 #include "Os/File.hpp"
@@ -1033,6 +1038,97 @@ void FileManagerTester ::listDirectoryWithSubdirs() {
 
 #if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
     // Clean up
+    this->system("rm -rf test_dir");
+#else
+    SKIP();  // Commands not implemented for this OS
+#endif
+}
+
+void FileManagerTester ::listDirectoryLongEntryPath() {
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    // The component joins the canonical (absolute) directory path with each entry name
+    char cwd[PATH_MAX];
+    ASSERT_NE(nullptr, getcwd(cwd, sizeof(cwd)));
+    const std::string dirPath = std::string(cwd) + "/test_dir";
+    if (dirPath.size() + 1 >= static_cast<size_t>(FileNameStringSize)) {
+        GTEST_SKIP() << "No entry of " << dirPath << " has a path of FileNameStringSize characters";
+    }
+    this->system("rm -rf test_dir");
+    this->system("mkdir test_dir");
+
+    // Joined path of exactly FileNameStringSize characters
+    const std::string fitName(FileNameStringSize - dirPath.size() - 1, 'a');
+    // Joined path one character past FileNameStringSize
+    const std::string overName(fitName.size() + 1, 'b');
+    // Path longer than FileNameStringSize when joined with the commanded name as well
+    const std::string longName(FileNameStringSize, 'c');
+    const char* const content = "abc";
+    for (const std::string& name : {fitName, overName, longName}) {
+        // Os::File does not open a path longer than FileNameStringSize
+        std::ofstream stream("test_dir/" + name);
+        stream << content;
+        ASSERT_TRUE(stream.good());
+    }
+
+    this->listDirectory("test_dir");
+    this->runRateGroupCycles(10);
+
+    ASSERT_EVENTS_DirectoryListing_SIZE(1);
+    // An event holds as much of a name as a log string argument does
+    ASSERT_EVENTS_DirectoryListing(0, "test_dir", Fw::LogStringArg(fitName.c_str()).toChar(), strlen(content));
+    ASSERT_EVENTS_DirectoryListingSubdir_SIZE(0);
+    ASSERT_EVENTS_FileNameFormatError_SIZE(2);
+    std::set<std::string> reported;
+    for (U32 i = 0; i < this->eventHistory_FileNameFormatError->size(); i++) {
+        const EventEntry_FileNameFormatError& entry = this->eventHistory_FileNameFormatError->at(i);
+        ASSERT_EQ(Fw::StringFormatStatus::OVERFLOWED, entry.status);
+        reported.insert(entry.fileName.toChar());
+    }
+    const std::set<std::string> expected{Fw::LogStringArg(overName.c_str()).toChar(),
+                                         Fw::LogStringArg(longName.c_str()).toChar()};
+    ASSERT_EQ(expected, reported);
+    ASSERT_EVENTS_ListDirectorySucceeded_SIZE(1);
+    ASSERT_EVENTS_ListDirectorySucceeded(0, "test_dir", 3);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_LISTDIRECTORY, CMD_SEQ, Fw::CmdResponse::OK);
+
+    this->system("rm -rf test_dir");
+#else
+    SKIP();  // Commands not implemented for this OS
+#endif
+}
+
+void FileManagerTester ::listDirectorySymlinkDotDot() {
+#if defined TGT_OS_TYPE_LINUX || TGT_OS_TYPE_DARWIN
+    // Textually test_dir/lnk/../data is test_dir/data; followed through the link it is test_dir/a/data
+    this->system("rm -rf test_dir");
+    this->system("mkdir -p test_dir/a/b test_dir/a/data test_dir/data/sub");
+    this->system("ln -s a/b test_dir/lnk");
+    this->writeFile("test_dir/data/f.txt", "12345");
+    this->writeFile("test_dir/a/data/f.txt", "xxxxxxxxxxxx");
+    this->writeFile("test_dir/data/onlyhere.txt", "only here\n");
+    this->writeFile("test_dir/a/data/sub", "a file, not a dir\n");
+
+    const char* const commanded = "test_dir/lnk/../data";
+    this->listDirectory(commanded);
+    this->runRateGroupCycles(10);
+
+    ASSERT_EVENTS_DirectoryListing_SIZE(2);
+    std::map<std::string, FwSizeType> sizes;
+    for (U32 i = 0; i < this->eventHistory_DirectoryListing->size(); i++) {
+        const EventEntry_DirectoryListing& entry = this->eventHistory_DirectoryListing->at(i);
+        ASSERT_STREQ(commanded, entry.dirName.toChar());
+        sizes[entry.fileName.toChar()] = entry.fileSize;
+    }
+    ASSERT_EQ((std::map<std::string, FwSizeType>{{"f.txt", 5}, {"onlyhere.txt", 10}}), sizes);
+    ASSERT_EVENTS_DirectoryListingSubdir_SIZE(1);
+    ASSERT_EVENTS_DirectoryListingSubdir(0, commanded, "sub");
+    ASSERT_EVENTS_FileNameFormatError_SIZE(0);
+    ASSERT_EVENTS_ListDirectorySucceeded_SIZE(1);
+    ASSERT_EVENTS_ListDirectorySucceeded(0, commanded, 3);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_LISTDIRECTORY, CMD_SEQ, Fw::CmdResponse::OK);
+
     this->system("rm -rf test_dir");
 #else
     SKIP();  // Commands not implemented for this OS

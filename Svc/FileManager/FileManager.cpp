@@ -270,6 +270,7 @@ void FileManager ::ListDirectory_cmdHandler(const FwOpcodeType opCode,
     // Initialize state machine for asynchronous processing
     m_listState = LISTING_IN_PROGRESS;
     m_currentDirName = dirName;
+    m_currentResolvedDirName = resolvedDirName;
     m_currentOpCode = opCode;
     m_currentCmdSeq = cmdSeq;
     m_totalEntries = 0;
@@ -533,9 +534,11 @@ void FileManager ::schedInInternal_internalInterfaceHandler() {
                 break;  // Exit the loop since we're done
 
             } else if (status == Os::Directory::OP_OK) {
-                // Construct full path for type checking
-                Fw::String fullPath;
-                Fw::FormatStatus formatStatus = fullPath.format("%s/%s", m_currentDirName.toChar(), filename.toChar());
+                // Construct full path for type checking from the canonical directory that was opened.
+                // Fw::FileNameString bounds the path to the length the Os file calls accept.
+                Fw::FileNameString fullPath;
+                Fw::FormatStatus formatStatus =
+                    fullPath.format("%s/%s", m_currentResolvedDirName.toChar(), filename.toChar());
 
                 // Determine entry type
                 Os::FileSystem::PathType pathType = (formatStatus == Fw::FormatStatus::SUCCESS)
