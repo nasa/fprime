@@ -29,6 +29,15 @@ module Svc {
             severity warning high \
             format "A valid frame was detected but dropped"
 
+        @ A frame was found but its checksum failed. The frame is discarded.
+        event FrameChecksumError(
+            count: U32 @< Number of frames discarded for checksum failure since startup
+            frameSize: FwSizeType @< Size in bytes of the frame that failed
+        ) \
+            severity warning high \
+            format "Frame checksum failed: {} frames discarded, last frame size {} bytes" \
+            throttle FrameAccumulatorCfg.ChecksumErrorThrottle every { seconds = FrameAccumulatorCfg.ChecksumErrorThrottleSeconds }
+
         ###############################################################################
         # Standard AC Ports for Events 
         ###############################################################################

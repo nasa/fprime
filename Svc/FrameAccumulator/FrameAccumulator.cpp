@@ -5,6 +5,7 @@
 // ======================================================================
 
 #include "Svc/FrameAccumulator/FrameAccumulator.hpp"
+#include <limits>
 #include "Fw/FPrimeBasicTypes.hpp"
 #include "Fw/Types/Assert.hpp"
 
@@ -19,7 +20,8 @@ FrameAccumulator ::FrameAccumulator(const char* const compName)
       m_detector(nullptr),
       m_memoryAllocator(nullptr),
       m_memory(nullptr),
-      m_allocatorId(0) {}
+      m_allocatorId(0),
+      m_checksumErrorCount(0) {}
 
 FrameAccumulator ::~FrameAccumulator() {}
 
@@ -174,8 +176,14 @@ void FrameAccumulator ::processRing(const ComCfg::FrameContext& context) {
             // Break out of loop: suspend detection until we receive another buffer
             break;
         }
-        // No frame was detected or an unknown status was received
+        // No frame was detected, the checksum failed, or an unknown status was received
         else {
+            if (status == FrameDetector::CHECKSUM_FAILED) {
+                if (this->m_checksumErrorCount < std::numeric_limits<U32>::max()) {
+                    this->m_checksumErrorCount++;
+                }
+                this->log_WARNING_HI_FrameChecksumError(this->m_checksumErrorCount, size_out);
+            }
             // Discard a single byte of data and start again
             (void)this->m_inRing.rotate(1);
             FW_ASSERT(m_inRing.get_allocated_size() == remaining - 1,

@@ -155,6 +155,24 @@ TEST(FprimeFrameDetector, TestNoFrameDetected) {
     EXPECT_EQ(status, Svc::FrameDetector::Status::NO_FRAME_DETECTED);
 }
 
+TEST(FprimeFrameDetector, TestChecksumFailed) {
+    Svc::FrameDetectors::FprimeFrameDetector fprime_detector;
+    U8 buffer[CIRCULAR_BUFFER_TEST_SIZE];
+    ::memset(buffer, 0, CIRCULAR_BUFFER_TEST_SIZE);
+    Types::CircularBuffer circular_buffer(buffer, CIRCULAR_BUFFER_TEST_SIZE);
+
+    FwSizeType frame_size = generate_random_fprime_frame(circular_buffer);
+    // Corrupt the first payload byte so the computed CRC no longer matches the trailer
+    buffer[Svc::FprimeProtocol::FrameHeader::SERIALIZED_SIZE] ^= 0xFF;
+
+    Svc::FrameDetector::Status status;
+    FwSizeType size_out = 0;
+    status = fprime_detector.detect(circular_buffer, size_out);
+
+    EXPECT_EQ(status, Svc::FrameDetector::Status::CHECKSUM_FAILED);
+    EXPECT_EQ(size_out, frame_size);
+}
+
 TEST(FprimeFrameDetector, TestMoreDataNeeded) {
     Svc::FrameDetectors::FprimeFrameDetector fprime_detector;
     U8 buffer[CIRCULAR_BUFFER_TEST_SIZE];
