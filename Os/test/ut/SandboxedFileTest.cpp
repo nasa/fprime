@@ -129,6 +129,13 @@ TEST_F(SandboxedFileTest, SeekAbsoluteAboveSignedRange) {
         FwSizeType position = 0;
         ASSERT_EQ(Os::File::OP_OK, file.position(position));
         ASSERT_EQ(offset, position);
+    } else {
+        // The file is still open and usable after the error
+        ASSERT_TRUE(file.isOpen());
+        ASSERT_EQ(Os::File::OP_OK, file.seek_absolute(1));
+        FwSizeType position = 0;
+        ASSERT_EQ(Os::File::OP_OK, file.position(position));
+        ASSERT_EQ(1U, position);
     }
 }
 

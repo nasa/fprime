@@ -247,6 +247,26 @@ void FileUplinkTester ::tooManyRanges() {
         }
     }
 
+    // Sending a range with other values again covers the file, but the checksum counts the range twice
+    U8 data[PACKET_SIZE] = {1, 2, 3, 4, 5};
+    const U32 lastOffset = 2 * maxRanges * PACKET_SIZE;
+    CFDP::Checksum dataChecksum;
+    dataChecksum.update(data, lastOffset, PACKET_SIZE);
+    CFDP::Checksum computedChecksum = dataChecksum;
+    computedChecksum.update(data, lastOffset, PACKET_SIZE);
+    this->sendStartPacket("source.bin", destPath, fileSize);
+    for (U32 i = 0; i <= maxRanges; i++) {
+        this->sendDataPacket(2 * i * PACKET_SIZE, (i == maxRanges) ? data : zeros);
+    }
+    for (U32 i = 0; i <= maxRanges; i++) {
+        this->sendDataPacket((2 * i + 1) * PACKET_SIZE, zeros);
+    }
+    this->sendDataPacket(lastOffset, data);
+    this->sendEndPacket(dataChecksum);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_BadChecksum(0, destPath, computedChecksum.getValue(), dataChecksum.getValue());
+    ASSERT_from_fileAnnounce_SIZE(0);
+
     this->removeFile(destPath);
 }
 

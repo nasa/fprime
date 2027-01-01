@@ -12,6 +12,7 @@ Requirement | Description | Rationale | Verification Method
 ---- | ---- | ---- | ----
 FPRIME-FU-001 | `FileUplink` shall receive file packets, assemble them into files, and store the files in the on-board non-volatile storage. | This requirement provides the capability to uplink files to the spacecraft. | Unit Test, System Test
 FPRIME-FU-002 | `FileUplink` shall announce the completion of uplinked files.| This requirement provides the capability to inform other components of newly uplinked files | Unit Test, System Test
+FPRIME-FU-003 | `FileUplink` shall report a file as failed, and shall not announce it, if any byte of its declared size was not received. | The checksum does not detect missing bytes whose value is zero. | Unit Test
 
 ### 2.1. External References
 
@@ -218,14 +219,14 @@ This component has no parameters.
 | `FilesReceived` | `U32` | The total number of complete files received | - |
 | `PacketsReceived` | `U32` | The total number of packets received | - |
 | `Warnings` | `U32` | The total number of warnings issued | - |
-| `FilesReceivedFailed` | `U32` | The total number of files rejected at the END packet because bytes were missing or the computed checksum did not match | - |
+| `FilesReceivedFailed` | `U32` | The total number of files rejected at the END packet because bytes were missing or the computed checksum did not match | FPRIME-FU-003 |
 
 ### 4.4. Events
 
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
 | `BadChecksum` | warning high | During receipt of a file, the computed checksum value did not match the stored value | - |
-| `FileIncomplete` | warning high | At the end of a file, some bytes of the declared file size had not been received | - |
+| `FileIncomplete` | warning high | At the end of a file, some bytes of the declared file size had not been received. The received count leaves out bytes that did not fit in [*rangesReceived*](#rangesReceived) | FPRIME-FU-003 |
 | `FileOpenError` | warning high | An error occurred opening a file | - |
 | `FileReceived` | activity high | The File Uplink component successfully received a file | - |
 | `FileWriteError` | warning high | An error occurred writing to a file | - |
