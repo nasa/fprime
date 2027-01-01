@@ -511,6 +511,10 @@ TEST(PolyTypeRules, SerializeNoType) {
     const Fw::PolyType empty;
     ASSERT_EQ(Fw::FW_SERIALIZE_OK, empty.serializeTo(buffer));
     ASSERT_EQ(sizeof(FwEnumStoreType), buffer.getSize());
+    // The type code of "no type" is zero
+    for (FwSizeType i = 0; i < sizeof(FwEnumStoreType); i++) {
+        ASSERT_EQ(0, store[i]);
+    }
     Fw::PolyType poly(static_cast<U8>(3));
     ASSERT_EQ(Fw::FW_SERIALIZE_OK, poly.deserializeFrom(buffer));
     ASSERT_FALSE(poly.isU8());

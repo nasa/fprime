@@ -155,7 +155,7 @@ class PolyType : public Serializable {
 
   public:
     enum {
-        SERIALIZED_SIZE = sizeof(FwEnumStoreType) + sizeof(PolyVal)  //!< stored serialized size
+        SERIALIZED_SIZE = sizeof(FwEnumStoreType) + sizeof(PolyVal)  //!< maximum serialized size
     };
 };
 
