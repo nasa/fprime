@@ -164,6 +164,8 @@ struct LocklessPriorityQueueHandle : public QueueHandle {
 //!
 //! Consumers pop the slot with the highest priority. When multiple slots share the same priority,
 //! the one with the smallest sequence number (i.e. the earliest publication) is selected.
+//! A receive scan considers only messages sequenced before it began, so that messages one sender
+//! sends while it runs keep their order; such a message is received by a later scan.
 //! Sequence numbers are assigned by an atomic counter at publication time. The U32 counter may
 //! wrap during a long mission; comparison uses unsigned modular subtraction so that wrap is
 //! still ordered correctly within the queue's active window (create() enforces `depth < 2^31`).

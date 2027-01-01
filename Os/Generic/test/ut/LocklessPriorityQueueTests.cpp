@@ -3,6 +3,7 @@
 // \brief tests using lockless priority queue implementation for Os::Queue interface testing
 // ======================================================================
 #include <gtest/gtest.h>
+#include <algorithm>
 #include <atomic>
 #include <thread>
 #include "Fw/FPrimeBasicTypes.hpp"
@@ -272,6 +273,62 @@ TEST(LocklessConcurrent, PriorityOrderSingleProducer) {
     queue.teardown();
 }
 
+//! Validate equal-priority FIFO order between one producer thread and one consumer thread that
+//! run in parallel: a small queue keeps the producer writing into slots the consumer is scanning.
+TEST(LocklessConcurrent, FifoSingleProducerSingleConsumer) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
+    constexpr FwSizeType DEPTH = 2;
+    constexpr U32 MESSAGES = 1000000;
+
+    QueueUnderTest queue;
+    ASSERT_EQ(queue.create(0, Fw::String("fifo-spsc-test"), DEPTH, CONCURRENT_MESSAGE_SIZE),
+              Os::QueueInterface::Status::OP_OK);
+
+    // Cleared by the consumer when it gives up, so that the producer never spins on a full queue.
+    std::atomic<bool> consuming(true);
+    std::thread producer([&queue, &consuming]() {
+        for (U32 value = 0; (value < MESSAGES) && consuming.load(); value++) {
+            U8 buffer[CONCURRENT_MESSAGE_SIZE] = {0};
+            pack_value(value, buffer);
+            while (consuming.load() &&
+                   (queue.send(buffer, CONCURRENT_MESSAGE_SIZE, 0, Os::QueueInterface::BlockingType::NONBLOCKING) !=
+                    Os::QueueInterface::Status::OP_OK)) {
+                std::this_thread::yield();
+            }
+        }
+    });
+
+    // A lost message ends the test through the empty-poll limit instead of hanging it.
+    constexpr U32 EMPTY_POLL_LIMIT = 100000000;
+    U32 emptyPolls = 0;
+    U32 received = 0;
+    U32 outOfOrder = 0;
+    U32 lastValue = 0;
+    while ((received < MESSAGES) && (emptyPolls < EMPTY_POLL_LIMIT)) {
+        U8 buffer[CONCURRENT_MESSAGE_SIZE] = {0};
+        FwSizeType actualSize = 0;
+        FwQueuePriorityType priority = 0;
+        if (queue.receive(buffer, CONCURRENT_MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, actualSize,
+                          priority) != Os::QueueInterface::Status::OP_OK) {
+            emptyPolls++;
+            continue;
+        }
+        emptyPolls = 0;
+        const U32 value = unpack_value(buffer);
+        if ((received > 0) && (value < lastValue)) {
+            outOfOrder++;
+        }
+        lastValue = value;
+        received++;
+    }
+    consuming.store(false);
+    producer.join();
+
+    EXPECT_EQ(received, MESSAGES);
+    EXPECT_EQ(outOfOrder, 0u);
+    queue.teardown();
+}
+
 //! Validate that destroying a never-created queue is safe (the destructor must not free or
 //! touch any memory). This guards against the static-destruction-order fault described in
 //! the SDD §12.1.
@@ -461,5 +518,111 @@ TEST(LocklessLifetime, NonBlockingPathsTerminateAtEveryFillLevel) {
                       Os::QueueInterface::Status::EMPTY);
         }
         queue.teardown();
+    }
+}
+
+// ----------------------------------------------------------------------
+// Hooked copy of the queue: Os::Hooked::LocklessPriorityQueue is the shipped source compiled a
+// second time with a call to interruptHook() before every atomic load, so a test can send from
+// inside receive() as an ISR would. The headers below are included first so that the macros
+// only affect the queue's own two headers and source.
+// ----------------------------------------------------------------------
+#include <cstring>
+#include "Fw/LanguageHelpers.hpp"
+#include "Fw/Time/TimeInterval.hpp"
+#include "Fw/Types/Assert.hpp"
+#include "Fw/Types/ByteArray.hpp"
+#include "Fw/Types/MemAllocator.hpp"
+#include "Os/Task.hpp"
+#include "config/MemoryAllocatorTypeEnumAc.hpp"
+
+static void interruptHook();
+#undef OS_GENERIC_LOCKLESSPRIORITYQUEUE_HPP
+#undef CONFIG_LOCKLESSQUEUECFG_HPP
+#define Generic Hooked
+#define load(order) load((interruptHook(), order))
+#include "Os/Generic/LocklessPriorityQueue.cpp"
+#undef load
+#undef Generic
+
+namespace {
+
+constexpr FwSizeType HOOKED_DEPTH = 3;
+constexpr U8 HOOKED_QUEUED = 'X';
+constexpr U8 HOOKED_FIRST = 'A';
+constexpr U8 HOOKED_SECOND = 'B';
+
+Os::Hooked::LocklessPriorityQueue s_hookedQueue;
+//! Atomic loads left until the interrupt fires; 0 means no interrupt is pending.
+U32 s_loadsUntilInterrupt = 0;
+//! Priority of the two messages the interrupt sends.
+FwQueuePriorityType s_interruptPriority = 0;
+
+void hookedSend(U8 message, FwQueuePriorityType priority) {
+    ASSERT_EQ(s_hookedQueue.send(&message, sizeof(message), priority, Os::QueueInterface::BlockingType::NONBLOCKING),
+              Os::QueueInterface::Status::OP_OK);
+}
+
+U8 hookedReceive() {
+    U8 message = 0;
+    FwSizeType size = 0;
+    FwQueuePriorityType priority = 0;
+    EXPECT_EQ(
+        s_hookedQueue.receive(&message, sizeof(message), Os::QueueInterface::BlockingType::NONBLOCKING, size, priority),
+        Os::QueueInterface::Status::OP_OK);
+    return message;
+}
+
+//! With one message queued, interrupt receive() before its `interruptLoad`-th atomic load with two
+//! sends of `priority`, drain the queue, and check that the two arrive in the order sent.
+//! \return true if the interrupt fired, i.e. receive() performed at least `interruptLoad` loads
+bool fifoHoldsWhenInterrupted(U32 interruptLoad, FwQueuePriorityType priority) {
+    EXPECT_EQ(s_hookedQueue.create(0, Fw::String("hooked"), HOOKED_DEPTH, sizeof(U8)),
+              Os::QueueInterface::Status::OP_OK);
+    hookedSend(HOOKED_QUEUED, 0);
+    s_interruptPriority = priority;
+    s_loadsUntilInterrupt = interruptLoad;
+    U8 received[HOOKED_DEPTH] = {hookedReceive(), 0, 0};
+    const bool fired = (s_loadsUntilInterrupt == 0);
+    s_loadsUntilInterrupt = 0;
+    if (fired) {
+        received[1] = hookedReceive();
+        received[2] = hookedReceive();
+        const U8* const begin = received;
+        const U8* const end = begin + HOOKED_DEPTH;
+        EXPECT_LT(std::find(begin, end, HOOKED_FIRST), std::find(begin, end, HOOKED_SECOND))
+            << "second message received before first, interrupt before load " << interruptLoad << ", priority "
+            << static_cast<U32>(priority);
+        EXPECT_NE(std::find(begin, end, HOOKED_QUEUED), end);
+        EXPECT_NE(std::find(begin, end, HOOKED_SECOND), end);
+    }
+    s_hookedQueue.teardown();
+    return fired;
+}
+
+//! Validate equal-priority FIFO order for two messages one sender (an ISR) sends while receive()
+//! scans: every interrupt point in receive() is tried, at the priority of the queued message and
+//! above it.
+TEST(LocklessHooked, FifoWhenSendsInterruptReceive) {
+    REQUIREMENT("OS-LOCKLESSQUEUE-004");
+    // Upper bound on the atomic loads of one receive() of a HOOKED_DEPTH queue.
+    constexpr U32 MAX_LOADS = 64;
+    for (FwQueuePriorityType priority = 0; priority <= 1; priority++) {
+        U32 interruptLoad = 1;
+        while ((interruptLoad <= MAX_LOADS) && fifoHoldsWhenInterrupted(interruptLoad, priority)) {
+            interruptLoad++;
+        }
+        // The sweep reached the end of receive() and covered the scan of all slots.
+        EXPECT_GT(interruptLoad, static_cast<U32>(HOOKED_DEPTH));
+        EXPECT_LE(interruptLoad, MAX_LOADS);
+    }
+}
+
+}  // namespace
+
+static void interruptHook() {
+    if ((s_loadsUntilInterrupt > 0) && (--s_loadsUntilInterrupt == 0)) {
+        hookedSend(HOOKED_FIRST, s_interruptPriority);
+        hookedSend(HOOKED_SECOND, s_interruptPriority);
     }
 }
