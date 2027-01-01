@@ -215,6 +215,7 @@ Looks up the configured depth of the queue at a given `m_queues` index from the 
 | `FLUSH_QUEUE` | Flushes all queued items from the specified queue type and index, returning ownership of any buffers. | SVC-COMQUEUE-011 |
 | `FLUSH_ALL_QUEUES` | Flushes all queued items from all queues, returning ownership of any buffers. | SVC-COMQUEUE-011 |
 | `SET_QUEUE_PRIORITY` | Changes a queue's priority and re-sorts all queues | - |
+
 ### 4.2. Parameters
 
 | Name | Type | Default | Description | Requirement |
