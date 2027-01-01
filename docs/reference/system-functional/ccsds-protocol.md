@@ -20,7 +20,7 @@
 - [CCSDS TM Space Data Link Protocol (132.0-B-3)](https://ccsds.org/Pubs/132x0b3.pdf)
 - [CCSDS TC Space Data Link Protocol (232.0-B-4)](https://ccsds.org/Pubs/232x0b4e1c1.pdf)
 - [CCSDS TM Synchronization and Channel Coding (131.0-B-5)](https://ccsds.org/Pubs/131x0b5.pdf)
-- [CCSDS AOS Space Data Link Protocol (732.0-B-5)](https://ccsds.org/wp-content/uploads/gravity_forms/5-448e85c647331d9cbaf66c096458bdd5/2025/10/732x0b5ec1.pdf)
+- [CCSDS AOS Space Data Link Protocol (732.0-B-5)](https://ccsds.org/wp-content/uploads/gravity_forms/5-448e85c647331d9cbaf66c096458bdd5/2026/07/732x0b5ec1.pdf)
 
 ## Overview
 

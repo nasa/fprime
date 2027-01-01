@@ -149,13 +149,13 @@ The `cmdResponseIn` port is called when a command in a sequence is completed. If
 This port takes two arguments: `filename`, the sequence file name, and
 `args` of type `Svc.SeqArgs` (currently unused by this component). In
 general, sending `filename` on this port has the same  effect as issuing
-a `CS_Run` command with `filename` as the file name argument. The port
+a `CS_RUN` command with `filename` as the file name argument. The port
 accepts file names up to `FileNameStringSize` characters, as does
-`seqDispatchIn`, while the `CS_Run` file name argument is limited to
+`seqDispatchIn`, while the `CS_RUN` file name argument is limited to
 `FW_CMD_STRING_MAX_SIZE` characters. Events carry at most the first 60
 characters of the file name, and the `CS_CurrentSequence` channel at most the
 first `FW_TLM_STRING_MAX_SIZE` characters. If the
-sequencer is in manual stepping mode (see `CS_Manual`), the request is
+sequencer is in manual stepping mode (see `CS_MANUAL`), the request is
 rejected: the `CS_InvalidMode` event is emitted and `EXECUTION_ERROR` is
 returned on the `seqDone` port.
 
@@ -180,20 +180,20 @@ The `pingIn` port is called by the `Svc::Health` component to verify that the `C
 
 #### Command Handlers
 
-##### CS_Validate
-The `CS_Validate` command will validate that the format and checksum of a sequence file are correct without executing any commands in the file. This allows operators to validate a file prior to executing it.
-##### CS_Run
-The `CS_Run` command will execute a sequence. If a prior sequence is still running, the command is rejected with an execution error; the running sequence must complete or be canceled first. If a command returns a failed status, the sequence will be aborted.
-##### CS_Cancel
-The `CS_Cancel` command will cancel an existing sequence. If there is no sequence currently executing, the command will emit a warning event but not fail.
-##### CS_Manual
-The `CS_Manual` command will put the sequencer in a manual stepping mode, where the commands will be advanced by the `CS_Step` command. After entering this mode, the operator should issue a `CS_Run` command with `NO_BLOCK` to load the sequence (`CS_Run` with `BLOCK` is rejected with `CS_InvalidMode` in manual mode). In this mode, the sequence will be validated and loaded, but will not execute any commands until receiving the `CS_Start` command
-##### CS_Start
-The `CS_Start` command will execute the first command in the sequence in manual mode.
-##### CS_Step
-The `CS_Step` command will execute subsequent commands after receiving the `CS_Start` command. If the previously stepped command is a timed command still waiting for its time tag, the command is rejected with an execution error and the `CS_StepRecordPending` event, which reports the pending time tag; the pending command is kept and dispatched by `schedIn` when its time is reached, after which `CS_Step` is accepted again. Until then the sequence cannot be stepped past the pending record; the only way to abandon the wait is `CS_Cancel` (or `seqCancelIn`), which resets the sequence to its first record, so a subsequent `CS_Start` re-issues the commands already stepped.
-##### CS_Auto
-The `CS_Auto` command will change the sequencing mode from manual to automatic, which means that the sequencer will automatically execute commands upon loading. This command can only be run when there are no currently executing sequences. If a sequence is executing, a `CS_Cancel` followed by a `CS_Auto` will get the sequencer back to executing sequences automatically.
+##### CS_VALIDATE
+The `CS_VALIDATE` command will validate that the format and checksum of a sequence file are correct without executing any commands in the file. This allows operators to validate a file prior to executing it.
+##### CS_RUN
+The `CS_RUN` command will execute a sequence. If a prior sequence is still running, the command is rejected with an execution error; the running sequence must complete or be canceled first. If a command returns a failed status, the sequence will be aborted.
+##### CS_CANCEL
+The `CS_CANCEL` command will cancel an existing sequence. If there is no sequence currently executing, the command will emit a warning event but not fail.
+##### CS_MANUAL
+The `CS_MANUAL` command will put the sequencer in a manual stepping mode, where the commands will be advanced by the `CS_STEP` command. After entering this mode, the operator should issue a `CS_RUN` command with `NO_BLOCK` to load the sequence (`CS_RUN` with `BLOCK` is rejected with `CS_InvalidMode` in manual mode). In this mode, the sequence will be validated and loaded, but will not execute any commands until receiving the `CS_START` command
+##### CS_START
+The `CS_START` command will execute the first command in the sequence in manual mode.
+##### CS_STEP
+The `CS_STEP` command will execute subsequent commands after receiving the `CS_START` command. If the previously stepped command is a timed command still waiting for its time tag, the command is rejected with an execution error and the `CS_StepRecordPending` event, which reports the pending time tag; the pending command is kept and dispatched by `schedIn` when its time is reached, after which `CS_STEP` is accepted again. Until then the sequence cannot be stepped past the pending record; the only way to abandon the wait is `CS_CANCEL` (or `seqCancelIn`), which resets the sequence to its first record, so a subsequent `CS_START` re-issues the commands already stepped.
+##### CS_AUTO
+The `CS_AUTO` command will change the sequencing mode from manual to automatic, which means that the sequencer will automatically execute commands upon loading. This command can only be run when there are no currently executing sequences. If a sequence is executing, a `CS_CANCEL` followed by a `CS_AUTO` will get the sequencer back to executing sequences automatically.
 ##### CS_JOIN_WAIT
 The `CS_JOIN_WAIT` command waits for the running sequence to finish before returning its command response. It is intended for use after a `CS_RUN` issued in `NO_BLOCK` mode. If no sequence is running, it emits a warning event and returns OK immediately. If a completion response is already owed to a BLOCK-mode `CS_RUN` caller or a previous `CS_JOIN_WAIT` caller, the command is rejected with an execution error.
 
@@ -481,7 +481,7 @@ sequenceDiagram
 
 | Documented | Observed |
 |---|---|
-| ISF-CMDS-006: a per-command timeout restarts for each dispatched command | The timeout is armed only in AUTO step mode; a command dispatched by `CS_Start` or `CS_Step` in MANUAL mode never times out |
+| ISF-CMDS-006: a per-command timeout restarts for each dispatched command | The timeout is armed only in AUTO step mode; a command dispatched by `CS_START` or `CS_STEP` in MANUAL mode never times out |
 | ISF-CMDS-013: `CS_Errors` counts `CS_CommandError` and the mapped sequence file events | `CS_NoSequenceActive` raised by a port-invoked run with no sequence loaded also increments `CS_Errors` |
 
 ## 7. Tests
@@ -507,6 +507,6 @@ Date | Change Description
 10/30/2017|Revise design to make sequence format configurable
 09/24/2026|Reject invalid time-tag microseconds and zero-record AMPCS files during validation (#5891)
 09/30/2026|Keep sequence file names up to `FileNameStringSize` characters; reject AMPCS file names that leave no room for `.CRC32` (#5892)
-10/12/2026|Guard `seqDone` on rejected port runs; reject `CS_Step` with `CS_StepRecordPending` while a timed record is pending (#5899)
+10/12/2026|Guard `seqDone` on rejected port runs; reject `CS_STEP` with `CS_StepRecordPending` while a timed record is pending (#5899)
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/CmdSequencer/checks/index.html)
