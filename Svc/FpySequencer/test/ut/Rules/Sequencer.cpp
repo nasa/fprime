@@ -416,6 +416,7 @@ void FpySequencerTester::rulesTestDirectiveArguments() {
                     this->invoke_to_seqCancelIn(0);
                     ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
                     ASSERT_EVENTS_SequenceCancelled_SIZE(1);
+                    ASSERT_EVENTS_SequenceCancelled(0, SEQUENCE_FILE);
                     ASSERT_NO_FATAL_FAILURE(
                         this->rulesCheckResponse(OPCODE_RUN, this->m_rulesSeq, Fw::CmdResponse::EXECUTION_ERROR));
                 } else {
@@ -599,6 +600,7 @@ void FpySequencerTester::rulesTestCommandResponses() {
     ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_SequenceDone_SIZE(1);
+    ASSERT_EVENTS_SequenceDone(0, SEQUENCE_FILE);
     ASSERT_from_seqDoneOut_SIZE(1);
     ASSERT_from_seqDoneOut(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::OK));
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckResponse(OPCODE_RUN, this->m_rulesSeq, Fw::CmdResponse::OK));
@@ -682,6 +684,7 @@ void FpySequencerTester::rulesTestTimeouts() {
     this->invoke_to_seqCancelIn(0);
     ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
     ASSERT_EVENTS_SequenceCancelled_SIZE(1);
+    ASSERT_EVENTS_SequenceCancelled(0, SEQUENCE_FILE);
 
     // A sequence that waits for one second
     this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 100, 0));
@@ -701,6 +704,7 @@ void FpySequencerTester::rulesTestTimeouts() {
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckTimers());
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_SequenceDone_SIZE(1);
+    ASSERT_EVENTS_SequenceDone(0, SEQUENCE_FILE);
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckResponse(OPCODE_RUN, this->m_rulesSeq, Fw::CmdResponse::OK));
 
     // A clock with another base fails a sequence that waits
@@ -776,6 +780,7 @@ void FpySequencerTester::rulesTestStackFileErrors() {
     this->sendCmd_CONTINUE(TEST_INSTANCE_ID, ++this->m_rulesSeq);
     ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
     ASSERT_EVENTS_SequenceDone_SIZE(1);
+    ASSERT_EVENTS_SequenceDone(0, SEQUENCE_FILE);
 }
 
 //! Sequence files that the sequencer cannot take
@@ -886,6 +891,7 @@ void FpySequencerTester::rulesTestSequenceFileErrors() {
     ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_SequenceDone_SIZE(1);
+    ASSERT_EVENTS_SequenceDone(0, SEQUENCE_FILE);
     ASSERT_from_seqStartOut_SIZE(0);
     ASSERT_from_seqDoneOut_SIZE(1);
     ASSERT_from_seqDoneOut(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::OK));
@@ -1329,6 +1335,7 @@ void FpySequencerTester::Sequencer__Cancel__action() {
         ASSERT_from_seqDoneOut_SIZE(0);
         if (byPort) {
             ASSERT_EVENTS_InvalidSeqCancelCall_SIZE(1);
+            ASSERT_EVENTS_InvalidSeqCancelCall(0, static_cast<I32>(FpySequencer_SequencerStateMachine_State::IDLE));
             ASSERT_CMD_RESPONSE_SIZE(0);
         } else {
             ASSERT_EVENTS_InvalidCommand_SIZE(1);

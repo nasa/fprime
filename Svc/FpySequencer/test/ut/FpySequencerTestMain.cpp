@@ -3973,7 +3973,13 @@ TEST_F(FpySequencerTester, readFooter) {
     // try not enough remaining
     ASSERT_EQ(tester_get_m_sequenceBuffer_ptr()->setBuffLen(tester_get_m_sequenceBuffer_ptr()->getSize() - 1),
               Fw::SerializeStatus::FW_SERIALIZE_OK);
+    this->clearHistory();
     ASSERT_EQ(tester_readFooter(), Fw::Success::FAILURE);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileReadDeserializeError_SIZE(1);
+    ASSERT_EVENTS_FileReadDeserializeError(0, FpySequencer_FileReadStage::FOOTER, "",
+                                           static_cast<I32>(Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH),
+                                           Fpy::Footer::SERIALIZED_SIZE - 1, Fpy::Footer::SERIALIZED_SIZE - 1);
 }
 
 TEST_F(FpySequencerTester, readBytes) {
@@ -4201,7 +4207,7 @@ TEST_F(FpySequencerTester, validate_emptySequenceFilePath) {
     dispatchUntilState(State::IDLE);
 
     ASSERT_EVENTS_FileOpenError_SIZE(1);
-    ASSERT_EQ(this->eventHistory_FileOpenError->at(0).filePath, Fw::LogStringArg(""));
+    ASSERT_EVENTS_FileOpenError(0, "", static_cast<I32>(Os::File::INVALID_ARGUMENT));
     ASSERT_EQ(this->eventHistory_FileOpenError->at(0).errorCode, static_cast<I32>(Os::File::INVALID_ARGUMENT));
     ASSERT_CMD_RESPONSE_SIZE(1);
     ASSERT_CMD_RESPONSE(0, Svc::FpySequencerTester::get_OPCODE_VALIDATE(), 0, Fw::CmdResponse::EXECUTION_ERROR);
@@ -4221,7 +4227,7 @@ TEST_F(FpySequencerTester, seqBaseDir_fileOpenLogsResolvedPath) {
     dispatchUntilState(State::IDLE);
 
     ASSERT_EVENTS_FileOpenError_SIZE(1);
-    ASSERT_EQ(this->eventHistory_FileOpenError->at(0).filePath, Fw::LogStringArg("nonexistent_dir/test.bin"));
+    ASSERT_EVENTS_FileOpenError(0, "nonexistent_dir/test.bin", static_cast<I32>(Os::File::DOESNT_EXIST));
 }
 
 TEST_F(FpySequencerTester, seqBaseDir_pathTooLongTruncates) {
@@ -4282,7 +4288,7 @@ TEST_F(FpySequencerTester, cmd_DUMP_STACK_TO_FILE_openErrorLogsDumpFileName) {
     ASSERT_CMD_RESPONSE(0, Svc::FpySequencerTester::get_OPCODE_DUMP_STACK_TO_FILE(), 0,
                         Fw::CmdResponse::EXECUTION_ERROR);
     ASSERT_EVENTS_FileOpenError_SIZE(1);
-    ASSERT_EQ(this->eventHistory_FileOpenError->at(0).filePath, Fw::LogStringArg("nonexistent_dir/dump.bin"));
+    ASSERT_EVENTS_FileOpenError(0, "nonexistent_dir/dump.bin", static_cast<I32>(Os::File::DOESNT_EXIST));
 }
 
 TEST_F(FpySequencerTester, validate_sandbox) {
