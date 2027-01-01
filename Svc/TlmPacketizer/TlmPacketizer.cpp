@@ -66,6 +66,12 @@ TlmPacketizer ::~TlmPacketizer() {}
 void TlmPacketizer::setPacketList(const TlmPacketizerPacketList& packetList,
                                   const Svc::TlmPacketizerPacket& ignoreList,
                                   const FwChanIdType startLevel) {
+    static_cast<void>(startLevel);
+    this->setPacketList(packetList, ignoreList);
+}
+
+void TlmPacketizer::setPacketList(const TlmPacketizerPacketList& packetList,
+                                  const Svc::TlmPacketizerPacket& ignoreList) {
     // Ignore list may be nullptr as long as numEntries is 0. Providing an ignore list with numEntries 0 disables
     // functionality for two reasons:
     //     1. There are no ignored channels as configured by FPP.

@@ -63,7 +63,7 @@ static_assert(FW_NUM_ARRAY_ELEMENTS(RULES_CHANNELS) == TlmPacketizerTester::RULE
 //! Give the component the packets of the rules and a known state
 void TlmPacketizerTester::rulesSetUp() {
     this->setTestTime(this->m_rulesNow);
-    this->component.setPacketList(RULES_PACKET_LIST, RULES_IGNORED, MAX_CONFIGURABLE_TLMPACKETIZER_GROUP);
+    this->component.setPacketList(RULES_PACKET_LIST, RULES_IGNORED);
     // Start from a known state: all sections enabled, all groups as their section, sent on change
     for (U32 section = 0; section < RULES_NUM_SECTIONS; section++) {
         this->sendCmd_ENABLE_SECTION(0, 0, static_cast<TelemetrySection::T>(section), Fw::Enabled::ENABLED);

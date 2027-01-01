@@ -82,12 +82,12 @@ void TlmPacketizerTester ::stockConfiguration() {
 
 void TlmPacketizerTester ::initTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
 }
 
 void TlmPacketizerTester ::pushTlmTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -123,7 +123,7 @@ void TlmPacketizerTester ::pushTlmTest() {
 
 void TlmPacketizerTester ::sendPacketsTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -196,7 +196,7 @@ void TlmPacketizerTester ::sendPacketsTest() {
 
 void TlmPacketizerTester ::sendPacketLevelsTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 1);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -267,7 +267,7 @@ void TlmPacketizerTester ::sendPacketLevelsTest() {
 
 void TlmPacketizerTester ::updatePacketsTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -625,7 +625,7 @@ void TlmPacketizerTester ::updatePacketsTest() {
 
 void TlmPacketizerTester ::ignoreTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -697,7 +697,7 @@ void TlmPacketizerTester ::ignoreTest() {
 
 void TlmPacketizerTester ::sendManualPacketTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -833,7 +833,7 @@ void TlmPacketizerTester ::sendManualPacketTest() {
 
 void TlmPacketizerTester ::setPacketLevelTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 0);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -943,7 +943,7 @@ void TlmPacketizerTester ::setPacketLevelTest() {
 
 void TlmPacketizerTester ::nonPacketizedChannelTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -974,7 +974,7 @@ void TlmPacketizerTester ::nonPacketizedChannelTest() {
 
 void TlmPacketizerTester ::pingTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     // ping component
     this->clearFromPortHistory();
     this->invoke_to_pingIn(0, static_cast<U32>(0x1234));
@@ -987,7 +987,7 @@ void TlmPacketizerTester ::pingTest() {
 //!
 void TlmPacketizerTester ::getChannelValueTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time time;
     Fw::TlmBuffer val;
     Fw::TlmValid valid = this->invoke_to_TlmGet(0, 10, time, val);
@@ -1057,7 +1057,7 @@ void TlmPacketizerTester ::configuredTelemetryGroupsTests() {
         }
     }
 
-    this->component.setPacketList(packetList2, ignore, 4);
+    this->component.setPacketList(packetList2, ignore);
     Fw::Time time;
     Fw::TlmBuffer buffer;
 
@@ -1572,7 +1572,7 @@ void TlmPacketizerTester ::configuredTelemetryGroupsTests() {
 //!
 void TlmPacketizerTester ::advancedControlGroupTests() {
     this->stockConfiguration();  // Will be overridden by test
-    this->component.setPacketList(packetList2, ignore, 4);
+    this->component.setPacketList(packetList2, ignore);
     Fw::Time time;
     Fw::TlmBuffer buffer;
 
@@ -1779,7 +1779,7 @@ void TlmPacketizerTester::setLevelInvalidTest() {
     this->stockConfiguration();
     // packetList2 contains four packets at levels 1, 2, 2, 3
     // (packet1 id=4, packet2 id=8, packet3 id=12, packet4 id=16)
-    this->component.setPacketList(packetList2, IGNORE_OMIT_LIST, 3);
+    this->component.setPacketList(packetList2, IGNORE_OMIT_LIST);
 
     Fw::Time ts;
     Fw::TlmBuffer buff;
@@ -1896,7 +1896,7 @@ TlmPacketizerPacketList nullListPacketList = {{&packet1, &nullListPacket}, 2};
 void TlmPacketizerTester::duplicateChannelIdMatchingSizeTest() {
     this->stockConfiguration();
     // Identical channel definition across packets is permitted and must not assert.
-    this->component.setPacketList(dupMatchPacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(dupMatchPacketList, IGNORE_OMIT_LIST);
 
     Fw::Time ts;
     Fw::TlmBuffer buff;
@@ -1948,7 +1948,7 @@ void TlmPacketizerTester::channelInMaxPacketsTest() {
         maxPacketList.list[i] = &packets[i];
     }
     maxPacketList.numEntries = MAX_PACKETIZER_PACKETS;
-    this->component.setPacketList(maxPacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(maxPacketList, IGNORE_OMIT_LIST);
 
     Fw::Time ts(11, 22);
     Fw::TlmBuffer buff;
@@ -1993,7 +1993,7 @@ void TlmPacketizerTester::fullComBufferPacketTest() {
     TlmPacketizerChannelEntry fullList[] = {{10, LAST_OFFSET - HEADER}, {11, 1}};
     TlmPacketizerPacket fullPacket = {fullList, 30, 1, FW_NUM_ARRAY_ELEMENTS(fullList)};
     TlmPacketizerPacketList fullPacketList = {{&fullPacket}, 1};
-    this->component.setPacketList(fullPacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(fullPacketList, IGNORE_OMIT_LIST);
     ASSERT_EQ(this->component.m_channels[1].count, 1);
     ASSERT_EQ(this->component.m_memberships[this->component.m_channels[1].first].offset, LAST_OFFSET);
 
@@ -2052,7 +2052,7 @@ void TlmPacketizerTester::membershipCapacityExactTest() {
     this->stockConfiguration();
     SizedPacketList sized{};
     fillSizedPacketList(sized, MAX_PACKETIZER_MEMBERSHIPS, MAX_PACKETIZER_CHANNELS);
-    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST);
     ASSERT_EQ(this->membershipsInUse(), MAX_PACKETIZER_MEMBERSHIPS);
 
     // The channel of the last pool entry is written and read back
@@ -2075,7 +2075,7 @@ void TlmPacketizerTester::membershipOverflowTest() {
     SizedPacketList sized{};
     fillSizedPacketList(sized, MAX_PACKETIZER_MEMBERSHIPS + 1, MAX_PACKETIZER_CHANNELS);
     // The assert reports the total needed first, then the capacity
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST),
                               "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_MEMBERSHIPS + 1) + " " +
                                   std::to_string(MAX_PACKETIZER_MEMBERSHIPS));
 }
@@ -2086,10 +2086,10 @@ void TlmPacketizerTester::packetsPastLimitTest() {
     // One single-channel packet per packet slot is accepted
     fillSizedPacketList(sized, MAX_PACKETIZER_PACKETS, MAX_PACKETIZER_PACKETS);
     ASSERT_EQ(sized.list.numEntries, MAX_PACKETIZER_PACKETS);
-    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST);
     // One packet more is rejected before the list is read
     sized.list.numEntries = MAX_PACKETIZER_PACKETS + 1;
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST),
                               "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_PACKETS + 1));
 }
 
@@ -2102,13 +2102,13 @@ void TlmPacketizerTester::channelsPastLimitTest() {
     SizedPacketList sized{};
     // MAX_PACKETIZER_CHANNELS distinct channels fill every channel slot
     fillSizedPacketList(sized, MAX_PACKETIZER_CHANNELS, MAX_PACKETIZER_CHANNELS);
-    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(sized.list, IGNORE_OMIT_LIST);
     ASSERT_EQ(this->component.m_numChannels, MAX_PACKETIZER_CHANNELS);
     // One distinct channel more has no slot
     fillSizedPacketList(sized, pastChannels, pastChannels);
     // The channel storage rejects the index one past its last slot. It has the capacity of the channel
     // map, so it asserts before the map insertion can fail.
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST, 1),
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(sized.list, IGNORE_OMIT_LIST),
                               "Array\\.hpp:[0-9]+\" " + std::to_string(MAX_PACKETIZER_CHANNELS) + "\n");
 }
 
@@ -2123,7 +2123,7 @@ void TlmPacketizerTester::omittedChannelsUseNoPoolEntryTest() {
     TlmPacketizerChannelEntry omittedList[NUM_OMITTED] = {{static_cast<FwChanIdType>(NUM_USED + 1), 0},
                                                           {static_cast<FwChanIdType>(NUM_USED + 2), 0}};
     const TlmPacketizerPacket omitted = {omittedList, 0, 0, FW_NUM_ARRAY_ELEMENTS(omittedList)};
-    this->component.setPacketList(sized.list, omitted, 1);
+    this->component.setPacketList(sized.list, omitted);
 
     // Each omitted channel has a slot of its own, and the slots hold no membership
     ASSERT_EQ(this->component.m_numChannels, MAX_PACKETIZER_CHANNELS);
@@ -2154,7 +2154,7 @@ void TlmPacketizerTester::channelInTwoPacketsTest() {
     TlmPacketizerPacket first = {firstList, 1, 1, FW_NUM_ARRAY_ELEMENTS(firstList)};
     TlmPacketizerPacket second = {secondList, 2, 1, FW_NUM_ARRAY_ELEMENTS(secondList)};
     TlmPacketizerPacketList twoPacketList = {{&first, &second}, 2};
-    this->component.setPacketList(twoPacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(twoPacketList, IGNORE_OMIT_LIST);
 
     Fw::Time ts(7, 8);
     Fw::TlmBuffer buff;
@@ -2183,7 +2183,7 @@ void TlmPacketizerTester::channelTwiceInOnePacketTest() {
     TlmPacketizerChannelEntry twiceList[] = {{10, 1}, {11, 1}, {10, 1}};
     TlmPacketizerPacket twicePacket = {twiceList, 1, 1, FW_NUM_ARRAY_ELEMENTS(twiceList)};
     TlmPacketizerPacketList twicePacketList = {{&twicePacket}, 1};
-    this->component.setPacketList(twicePacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(twicePacketList, IGNORE_OMIT_LIST);
 
     Fw::Time ts(7, 8);
     Fw::TlmBuffer buff;
@@ -2213,7 +2213,7 @@ void TlmPacketizerTester::tlmGetFirstMembershipTest() {
     TlmPacketizerPacket first = {firstList, 2, 1, FW_NUM_ARRAY_ELEMENTS(firstList)};
     TlmPacketizerPacket later = {laterList, 3, 1, FW_NUM_ARRAY_ELEMENTS(laterList)};
     TlmPacketizerPacketList threePacketList = {{&other, &first, &later}, 3};
-    this->component.setPacketList(threePacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(threePacketList, IGNORE_OMIT_LIST);
 
     Fw::Time ts(9, 10);
     Fw::TlmBuffer buff;
@@ -2236,7 +2236,7 @@ void TlmPacketizerTester::tlmGetFirstMembershipTest() {
 
 void TlmPacketizerTester::tlmGetOmittedChannelTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
 
     Fw::Time ts;
     Fw::TlmBuffer buff;
@@ -2253,12 +2253,12 @@ void TlmPacketizerTester::tlmGetOmittedChannelTest() {
 void TlmPacketizerTester::ignoreOmitListTest() {
     this->stockConfiguration();
     // packetList lists six distinct channels; the omit list adds two
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     ASSERT_EQ(this->component.m_numChannels, 8U);
     ASSERT_EQ(this->membershipsInUse(), 7U);
 
     // Without the omit list the omitted channels take no slot and are reported as unknown
-    this->component.setPacketList(packetList, IGNORE_OMIT_LIST, 2);
+    this->component.setPacketList(packetList, IGNORE_OMIT_LIST);
     ASSERT_EQ(this->component.m_numChannels, 6U);
     // The pool is rebuilt by the second call: the packets' seven channel entries, each written where listed
     ASSERT_EQ(this->membershipsInUse(), 7U);
@@ -2281,6 +2281,34 @@ void TlmPacketizerTester::ignoreOmitListTest() {
     const Fw::ComBuffer& sent = this->fromPortHistory_PktSend->at(0).data;
     ASSERT_EQ(sent.getSize(), HEADER + 15);
     ASSERT_EQ(sent.getBuffAddr()[HEADER + 14], 0x77);
+}
+
+void TlmPacketizerTester::deprecatedSetPacketListTest() {
+    this->stockConfiguration();
+    this->component.setPacketList(packetList, ignore);
+    const FwSizeType numChannels = this->component.m_numChannels;
+    const FwSizeType memberships = this->membershipsInUse();
+
+    // startLevel is unused: any value gives the configuration of the two-argument overload
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+    this->component.setPacketList(packetList, ignore, MAX_CONFIGURABLE_TLMPACKETIZER_GROUP);
+#pragma GCC diagnostic pop
+    ASSERT_TRUE(this->component.m_configured);
+    ASSERT_EQ(this->component.m_numChannels, numChannels);
+    ASSERT_EQ(this->membershipsInUse(), memberships);
+
+    // A channel written after the deprecated call is read back
+    Fw::Time ts;
+    Fw::TlmBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U8>(0x77)));
+    this->invoke_to_TlmRecv(0, 22, ts, buff);
+    Fw::Time time;
+    Fw::TlmBuffer val;
+    ASSERT_EQ(Fw::TlmValid::VALID, this->invoke_to_TlmGet(0, 22, time, val));
+    U8 readBack = 0;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, val.deserializeTo(readBack));
+    ASSERT_EQ(readBack, 0x77);
 }
 
 void TlmPacketizerTester::portsBeforeSetPacketListAssertTest() {
@@ -2308,7 +2336,7 @@ void TlmPacketizerTester::oversizedPacketTest() {
     TlmPacketizerPacket overPacket = {overList, 31, 1, FW_NUM_ARRAY_ELEMENTS(overList)};
     TlmPacketizerPacketList overPacketList = {{&overPacket}, 1};
     // Match the bound check's own arguments (packetLen, pktEntry) so a later assert in the same file cannot satisfy it
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(overPacketList, IGNORE_OMIT_LIST, 1),
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(overPacketList, IGNORE_OMIT_LIST),
                               "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(FW_COM_BUFFER_MAX_SIZE + 1) + " 0");
 }
 
@@ -2320,19 +2348,19 @@ void TlmPacketizerTester::packetLevelLimitTest() {
     TlmPacketizerPacketList onePacketList = {{&packet}, 1};
     // One level past the highest configurable group trips the configuration-time assert on the maximum level
     ASSERT_DEATH_IF_SUPPORTED(
-        this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST, 1),
+        this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST),
         "TlmPacketizer\\.cpp:[0-9]+\" " + std::to_string(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP + 1) + "\n");
 
     // The highest configurable group is accepted
     packet.level = MAX_CONFIGURABLE_TLMPACKETIZER_GROUP;
-    this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(onePacketList, IGNORE_OMIT_LIST);
     ASSERT_EQ(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP, this->component.m_fillBuffers[0].level);
 }
 
 void TlmPacketizerTester::setLevelLimitTest() {
     this->stockConfiguration();
     // packetList2 contains four packets at levels 1, 2, 2, 3
-    this->component.setPacketList(packetList2, IGNORE_OMIT_LIST, 3);
+    this->component.setPacketList(packetList2, IGNORE_OMIT_LIST);
 
     // The highest configurable group is a valid level and enables every group
     const FwChanIdType limit = static_cast<FwChanIdType>(MAX_CONFIGURABLE_TLMPACKETIZER_GROUP);
@@ -2353,14 +2381,14 @@ void TlmPacketizerTester::setLevelLimitTest() {
 void TlmPacketizerTester::duplicateChannelIdConflictingSizeTest() {
     this->stockConfiguration();
     // Conflicting size for the same channel ID must trip the configuration-time assert.
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(dupConflictPacketList, IGNORE_OMIT_LIST, 1),
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(dupConflictPacketList, IGNORE_OMIT_LIST),
                               "TlmPacketizer.cpp");
 }
 
 void TlmPacketizerTester::emptyPacketTest() {
     this->stockConfiguration();
     // An empty packet specification must be accepted without asserting.
-    this->component.setPacketList(emptyPacketList, IGNORE_OMIT_LIST, 1);
+    this->component.setPacketList(emptyPacketList, IGNORE_OMIT_LIST);
 
     Fw::Time ts;
     Fw::TlmBuffer buff;
@@ -2397,13 +2425,12 @@ void TlmPacketizerTester::emptyPacketTest() {
 
 void TlmPacketizerTester::nullChannelListTest() {
     this->stockConfiguration();
-    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(nullListPacketList, IGNORE_OMIT_LIST, 1),
-                              "TlmPacketizer.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(this->component.setPacketList(nullListPacketList, IGNORE_OMIT_LIST), "TlmPacketizer.cpp");
 }
 
 void TlmPacketizerTester::oversizedChannelTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     Fw::Time ts;
     Fw::TlmBuffer buff;
 
@@ -2499,7 +2526,7 @@ Svc::PacketOverrideConfig TlmPacketizerTester ::sendOverride(Svc::PacketOverride
 
 void TlmPacketizerTester ::perPacketOverrideTest() {
     this->stockConfiguration();  // all sections/groups enabled
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
 
     // Override: never send packet id 4 in REALTIME via the per-packet command. Its RECORDED copy and
     // packet id 8 remain group-driven, so exactly one (packet, section) send should drop out.
@@ -2520,7 +2547,7 @@ void TlmPacketizerTester ::perPacketOverrideTest() {
 
 void TlmPacketizerTester ::perPacketCommandsTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     const Svc::RateConfig noRates;
     const Svc::RateConfig rates(Svc::RateLogic::EVERY_MAX, 1, 2);
 
@@ -2587,7 +2614,7 @@ void TlmPacketizerTester ::perPacketCommandsTest() {
 
 void TlmPacketizerTester ::getPacketConfigTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     const Svc::TlmSendConfig group = this->component.m_groupConfigs[0][1];  // packet id 4 is level 1
 
     // No override: GROUP_DEFAULT and the effective config is the group's
@@ -2626,7 +2653,7 @@ void TlmPacketizerTester ::getPacketConfigTest() {
 
 void TlmPacketizerTester ::groupRatesFollowThroughSendOverrideTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     // A send-only override must not freeze the rates: later group rate changes still reach the packet
     this->sendCmd_OVERRIDE_PACKET_SEND(0, 0, Svc::TelemetrySection::REALTIME, 4, Svc::TlmSendState::SEND_ALWAYS);
     this->component.doDispatch();
@@ -2643,7 +2670,7 @@ void TlmPacketizerTester ::groupRatesFollowThroughSendOverrideTest() {
 
 void TlmPacketizerTester ::sendStateResolutionTest() {
     this->stockConfiguration();  // sections enabled, groups INHERIT_FROM_PARENT
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     // Silence packet id 8 so the REALTIME level-1 port counts packet id 4 alone
     this->sendCmd_OVERRIDE_PACKET_SEND(0, 0, Svc::TelemetrySection::REALTIME, 8, Svc::TlmSendState::SEND_NEVER);
     this->component.doDispatch();
@@ -2697,7 +2724,7 @@ void TlmPacketizerTester ::sendStateResolutionTest() {
 
 void TlmPacketizerTester ::clearPacketOverrideTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     this->sendCmd_OVERRIDE_PACKET_SEND(0, 0, Svc::TelemetrySection::REALTIME, 4, Svc::TlmSendState::SEND_NEVER);
     this->component.doDispatch();
     ASSERT_from_PktSend_SIZE(0);
@@ -2741,7 +2768,7 @@ void TlmPacketizerTester ::clearPacketOverrideTest() {
 
 void TlmPacketizerTester ::mirrorAllocFailTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     // Pool exhausted: the override is rolled back and the command fails, so RAM and the mirror never diverge
     this->m_allocFail = true;
     this->m_configOutInvokes = 0;
@@ -2773,7 +2800,7 @@ void TlmPacketizerTester ::mirrorAllocFailTest() {
 
 void TlmPacketizerTester ::mirrorReturnTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     this->m_configOutInvokes = 0;
     this->sendCmd_OVERRIDE_PACKET_SEND(0, 42, Svc::TelemetrySection::REALTIME, 4, Svc::TlmSendState::SEND_NEVER);
     this->component.doDispatch();
@@ -2807,7 +2834,7 @@ Fw::Buffer TlmPacketizerTester ::reloadBuffer(const Svc::PacketConfigEntry* entr
 
 void TlmPacketizerTester ::configInReloadTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     // Reload batch: silence packet id 4 in REALTIME, plus an unknown id that must be warned and skipped
     const Svc::PacketOverrideConfig silence =
         this->sendOverride(Svc::PacketOverrideType::OVERRIDE_SEND, Svc::TlmSendState::SEND_NEVER, Svc::RateConfig());
@@ -2847,7 +2874,7 @@ void TlmPacketizerTester ::configInReloadTest() {
 
 void TlmPacketizerTester ::configInClearReloadTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     this->sendCmd_OVERRIDE_PACKET_SEND(0, 0, Svc::TelemetrySection::REALTIME, 4, Svc::TlmSendState::SEND_NEVER);
     this->component.doDispatch();
     // A GROUP_DEFAULT record reloads as "no override"
@@ -2870,7 +2897,7 @@ void TlmPacketizerTester ::configInClearReloadTest() {
 
 void TlmPacketizerTester ::configInMalformedReloadTest() {
     this->stockConfiguration();
-    this->component.setPacketList(packetList, ignore, 2);
+    this->component.setPacketList(packetList, ignore);
     const Svc::PacketOverrideConfig silence =
         this->sendOverride(Svc::PacketOverrideType::OVERRIDE_SEND, Svc::TlmSendState::SEND_NEVER, Svc::RateConfig());
 

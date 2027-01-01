@@ -14,6 +14,7 @@
 #include "Fw/Buffer/Buffer.hpp"
 #include "Fw/DataStructures/Array.hpp"
 #include "Fw/DataStructures/RedBlackTreeMap.hpp"
+#include "Fw/Deprecate.hpp"
 #include "Fw/Prm/PrmExternalTypes.hpp"
 #include "Fw/Types/EnabledEnumAc.hpp"
 #include "Os/Mutex.hpp"
@@ -54,10 +55,15 @@ class TlmPacketizer final : public TlmPacketizerComponentBase, public Fw::ParamE
     //! MAX_PACKETIZER_MEMBERSHIPS; this is asserted, with the number needed as the first assert argument.
     //! A channel listed more than once, in one packet or in several, is written at every listing.
     void setPacketList(
-        const TlmPacketizerPacketList& packetList,   // channels to packetize
-        const Svc::TlmPacketizerPacket& ignoreList,  // channels to ignore (i.e. no warning event if not packetized)
-        const FwChanIdType startLevel                // starting level of packets to send
+        const TlmPacketizerPacketList& packetList,  // channels to packetize
+        const Svc::TlmPacketizerPacket& ignoreList  // channels to ignore (i.e. no warning event if not packetized)
     );
+
+    //! Configure the packets. startLevel is unused.
+    DEPRECATED(void setPacketList(const TlmPacketizerPacketList& packetList,
+                                  const Svc::TlmPacketizerPacket& ignoreList,
+                                  const FwChanIdType startLevel),
+               "Use setPacketList(packetList, ignoreList) instead; startLevel is unused");
 
     //! Destroy object TlmPacketizer
     //!

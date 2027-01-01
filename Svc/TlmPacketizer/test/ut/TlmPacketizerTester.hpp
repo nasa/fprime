@@ -208,6 +208,9 @@ class TlmPacketizerTester : public TlmPacketizerGTestBase {
     //! With IGNORE_OMIT_LIST omitted channels take no channel slot
     void ignoreOmitListTest(void);
 
+    //! The deprecated setPacketList overload configures as the two-argument overload does
+    void deprecatedSetPacketListTest(void);
+
     //! TlmRecv, TlmGet and Run assert before setPacketList
     void portsBeforeSetPacketListAssertTest(void);
 
