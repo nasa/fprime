@@ -82,7 +82,7 @@ class AtomicQueue {
     //! Copies message data into an available slot using memcpy. Multiple producers
     //! can safely call this concurrently. Never blocks.
     //!
-    //! ISR-SAFETY: Platform-dependent (calls semaphore tryWait). ISR-safe on:
+    //! ISR-SAFETY: Platform-dependent (calls semaphore tryWait, and post when the enqueue fails). ISR-safe on:
     //! VxWorks, FreeRTOS, INTEGRITY, ThreadX, RTEMS, QNX, Zephyr, embOS, µC/OS.
     //! NOT ISR-safe on: POSIX RT, Linux (standard/non-RT). Verify platform before ISR use.
     //!

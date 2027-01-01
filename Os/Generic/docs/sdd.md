@@ -152,7 +152,7 @@ struct PriorityMemQueueHandle {
 1. Look up priority in sparse map: `index = m_priorityMap[priority]`
 2. Resolve to `AtomicQueue` at mapped index (or fallback to default priority 0)
 3. Enqueue via lock-free CAS: `atomicQueue->enqueue(buffer, size)`
-4. Update the high water mark with the number of messages queued across all priorities
+4. Update the high water mark with the number of messages queued across all priorities (one `getSize()` per configured priority, at most 32)
 5. Post semaphore to wake receiver: `m_notEmptySem->post()`
 
 #### Receive Flow
