@@ -16,7 +16,7 @@ module Svc {
     @ Run port
     sync input port Run: Svc.Sched
 
-    @ Run port
+    @ Watchdog stroke port
     output port WdogStroke: Svc.WatchDog
 
     # ----------------------------------------------------------------------

@@ -139,7 +139,10 @@ void HealthImpl::Run_handler(const FwIndexType portNum, U32 context) {
                         strokeWatchdog = false;
                     }
 
-                    this->m_pingTrackerEntries[entry].cycleCount++;
+                    // saturate: a wrapped count would read as a clear entry
+                    if (this->m_pingTrackerEntries[entry].cycleCount < std::numeric_limits<U32>::max()) {
+                        this->m_pingTrackerEntries[entry].cycleCount++;
+                    }
                 }  // if clear entry
             }  // if entry has ping enabled
         }  // for each entry

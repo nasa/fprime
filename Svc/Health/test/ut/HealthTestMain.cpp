@@ -62,7 +62,12 @@ TEST(Test, WatchdogCheck) {
 
 TEST(Test, WatchdogStopsOnLatePing) {
     Svc::HealthTester tester;
-    tester.watchdogStopsOnLatePing();
+    tester.watchdogStopsOnLatePing(0);
+}
+
+TEST(Test, WatchdogStopsOnLatePingLastEntry) {
+    Svc::HealthTester tester;
+    tester.watchdogStopsOnLatePing(tester.lastPingEntry());
 }
 
 TEST(Test, NominalCmd) {
