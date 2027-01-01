@@ -4,6 +4,7 @@
 // ======================================================================
 #include <gtest/gtest.h>
 
+#include "Fw/Types/String.hpp"
 #include "Os/Os.hpp"
 #include "Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/FppConstantsAc.hpp"
 #include "Svc/Subtopologies/FileHandlingCfdp/test/ut/FileHandlingCfdpTestTopologyAc.hpp"
@@ -17,9 +18,18 @@ TEST(FileHandlingCfdp, ImportingTopologyInitializes) {
     FileHandlingCfdpTest::connectComponents();
     FileHandlingCfdpTest::configComponents(state);
     ASSERT_EQ(FileHandlingCfdp::cfdpManager.getIdBase(), FileHandlingCfdpConfig::BASE_ID);
+
+    // The fileIn request queue holds exactly the configured number of requests
+    Svc::InputSendFileRequestPort* const fileIn = FileHandlingCfdp::cfdpManager.get_fileIn_InputPort(0);
+    const Fw::String source("source.bin");
+    const Fw::String destination("destination.bin");
+    for (FwSizeType i = 0; i < FileHandlingCfdpConfig::CfdpConfig::fileQueueDepth; i++) {
+        ASSERT_EQ(fileIn->invoke(source, destination, 0, 0).get_status(), Svc::SendFileStatus::STATUS_OK);
+    }
+    ASSERT_EQ(fileIn->invoke(source, destination, 0, 0).get_status(), Svc::SendFileStatus::STATUS_BUSY);
+
+    // Teardown must leave nothing for static destruction that needs the allocator registry
     FileHandlingCfdpTest::tearDownComponents(state);
-    // Release the fileIn queue while the allocator registry is still alive
-    FileHandlingCfdp::cfdpManager.deinit();
 }
 
 int main(int argc, char** argv) {

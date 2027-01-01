@@ -17,6 +17,8 @@ module FileHandlingCfdp {
         """
         phase Fpp.ToCpp.Phases.tearDownComponents """
         FileHandlingCfdp::cfdpManager.cleanup();
+        // Release the fileIn queue now: its allocator may be gone by static destruction
+        FileHandlingCfdp::cfdpManager.deinit();
         """
     }
 

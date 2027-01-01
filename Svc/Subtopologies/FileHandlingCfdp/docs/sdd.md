@@ -26,7 +26,7 @@ The **FileHandlingCfdp subtopology** packages CFDP-based file-transfer services 
 ### 2.2 Configuration Hooks inside the Subtopology
 
 * Uses **instance properties** (IDs, queue sizes, stack sizes, priorities, CPU affinities) defined in `FileHandlingCfdpConfig` for these static instances (see §4).
-* **CfdpManager configuration**: The `cfdpManager` instance is configured with a memory allocator in the `configComponents` phase to allocate the internal CFDP engine.
+* **CfdpManager configuration**: The `cfdpManager` instance is configured with a memory allocator in the `configComponents` phase to allocate the internal CFDP engine. The `tearDownComponents` phase calls `cfdpManager.cleanup()` and `cfdpManager.deinit()`, which release the engine and the `fileIn` request queue before static destruction.
 * **PrmDb configuration**: The `prmDb` instance is configured with a parameter file name (`PrmDb.dat`) and reads parameters during the `readParameters` phase.
 
 ### 2.3 Required Inputs for Operation

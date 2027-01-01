@@ -1,11 +1,24 @@
 
+# Derive the subtopology FPP override from the framework model so that it cannot drift from it
+set(SUBTOPOLOGY_CONFIG_SOURCE
+    "${FPRIME_FRAMEWORK_PATH}/Svc/Subtopologies/FileHandlingCfdp/FileHandlingCfdpConfig/FileHandlingCfdpConfig.fpp")
+set(SUBTOPOLOGY_CONFIG_OVERRIDE "${CMAKE_CURRENT_BINARY_DIR}/FileHandlingCfdpConfig.fpp")
+file(READ "${SUBTOPOLOGY_CONFIG_SOURCE}" SUBTOPOLOGY_CONFIG_CONTENT)
+string(REGEX REPLACE "constant BASE_ID = [0-9A-Fa-fx]+" "constant BASE_ID = 0x0A000000"
+    SUBTOPOLOGY_CONFIG_OVERRIDE_CONTENT "${SUBTOPOLOGY_CONFIG_CONTENT}")
+if (SUBTOPOLOGY_CONFIG_OVERRIDE_CONTENT STREQUAL SUBTOPOLOGY_CONFIG_CONTENT)
+    message(FATAL_ERROR "Failed to derive an override of ${SUBTOPOLOGY_CONFIG_SOURCE}")
+endif()
+file(WRITE "${SUBTOPOLOGY_CONFIG_OVERRIDE}" "${SUBTOPOLOGY_CONFIG_OVERRIDE_CONTENT}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${SUBTOPOLOGY_CONFIG_SOURCE}")
+
 set(PROJECT_CONFIG_OVERRIDES
         # Test FPP override from F Prime
         "${CMAKE_CURRENT_LIST_DIR}/FpConfig.fpp"
         # Test the library source was overridden
         "${CMAKE_CURRENT_LIST_DIR}/config.cpp"
         # Test subtopology FPP override from F Prime
-        "${CMAKE_CURRENT_LIST_DIR}/FileHandlingCfdpConfig.fpp"
+        "${SUBTOPOLOGY_CONFIG_OVERRIDE}"
 )
 # Dropping the header override lets a test check that the destination goes back
 # to the file it was shadowing
