@@ -1450,6 +1450,64 @@ TEST(TypesTest, StringTest) {
     ASSERT_EQ(es2, "ExternalString");
 }
 
+// Fill expected with a string length token in the given byte order followed by the characters
+static void fillExpectedString(U8* expected, const CHAR* chars, FwSizeType length, Fw::Endianness mode) {
+    const FwSizeType tokenSize = sizeof(FwSizeStoreType);
+    memset(expected, 0, static_cast<size_t>(tokenSize));
+    expected[(mode == Fw::Endianness::LITTLE) ? 0 : (tokenSize - 1)] = static_cast<U8>(length);
+    memcpy(&expected[tokenSize], chars, static_cast<size_t>(length));
+}
+
+TEST(TypesTest, StringSerializeEndiannessTest) {
+    const Fw::String str("abc");
+    const FwSizeType fullLength = str.length();
+    const FwSizeType truncLength = fullLength - 1;
+    const FwSizeType tokenSize = sizeof(FwSizeStoreType);
+    U8 expected[sizeof(FwSizeStoreType) + 3];
+    U8 actual[sizeof(FwSizeStoreType) + 3];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        // Full string
+        fillExpectedString(expected, str.toChar(), fullLength, mode);
+        Fw::ExternalSerializeBuffer fullBuff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, fullBuff.serializeFrom(str, mode));
+        ASSERT_EQ(tokenSize + fullLength, fullBuff.getSize());
+        ASSERT_EQ(0, memcmp(expected, actual, static_cast<size_t>(tokenSize + fullLength)));
+
+        Fw::String fullOut;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, fullBuff.deserializeTo(fullOut, mode));
+        ASSERT_EQ(str, fullOut);
+
+        // String truncated to maxLength
+        fillExpectedString(expected, str.toChar(), truncLength, mode);
+        Fw::ExternalSerializeBuffer truncBuff(actual, sizeof(actual));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, str.serializeTo(truncBuff, truncLength, mode));
+        ASSERT_EQ(tokenSize + truncLength, truncBuff.getSize());
+        ASSERT_EQ(0, memcmp(expected, actual, static_cast<size_t>(tokenSize + truncLength)));
+
+        Fw::String truncOut;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, truncBuff.deserializeTo(truncOut, mode));
+        ASSERT_EQ(truncOut, "ab");
+    }
+}
+
+TEST(TypesTest, StringDeserializeEndiannessTest) {
+    const CHAR chars[] = "abc";
+    const FwSizeType length = sizeof(chars) - 1;
+    const FwSizeType size = sizeof(FwSizeStoreType) + length;
+    U8 data[sizeof(FwSizeStoreType) + sizeof(chars) - 1];
+
+    for (const Fw::Endianness mode : {Fw::Endianness::BIG, Fw::Endianness::LITTLE}) {
+        fillExpectedString(data, chars, length, mode);
+        Fw::ExternalSerializeBuffer buff(data, sizeof(data));
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.setBuffLen(size));
+        Fw::String out;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.deserializeTo(out, mode));
+        ASSERT_EQ(out, chars);
+        ASSERT_EQ(0U, buff.getDeserializeSizeLeft());
+    }
+}
+
 TEST(TypesTest, ObjectNameTest) {
     Fw::ObjectName str;
     str = "foo";
