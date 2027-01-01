@@ -9,6 +9,7 @@
 #include <Svc/PrmDb/PrmDbImpl.hpp>
 
 #include <Os/File.hpp>
+#include <Os/FileSystem.hpp>
 #include <Utils/Hash/Hash.hpp>
 
 #include <cstdio>
@@ -21,6 +22,9 @@ namespace Svc {
 
 // anonymous namespace for buffer declaration
 namespace {
+//! Suffix of the file that PRM_SAVE_FILE writes before it replaces the parameter file
+constexpr char TEMP_FILE_SUFFIX[] = ".tmp";
+
 class WorkingBuffer : public Fw::LinearBufferBase {
   public:
     WorkingBuffer() : Fw::LinearBufferBase(m_buff, sizeof(m_buff)) {}
@@ -48,6 +52,9 @@ PrmDbImpl::~PrmDbImpl() {}
 void PrmDbImpl::configure(const char* file) {
     FW_ASSERT(file != nullptr);
     this->m_fileName = file;
+    // The name of the temporary save file must fit as well
+    FW_ASSERT(this->m_fileName.length() + (sizeof(TEMP_FILE_SUFFIX) - 1) <= this->m_fileName.maxLength(),
+              static_cast<FwAssertArgType>(this->m_fileName.length()));
 }
 
 void PrmDbImpl::configureSandbox(const char* directory) {
@@ -145,7 +152,11 @@ void PrmDbImpl::PRM_SAVE_FILE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     this->applySandbox(paramFile);
     WorkingBuffer buff;
 
-    Os::File::Status stat = paramFile.open(this->m_fileName.toChar(), Os::File::OPEN_WRITE, Os::File::OVERWRITE);
+    // Write a temporary file, so that the parameter file is replaced only by a complete save
+    Fw::String tempFileName = this->m_fileName;
+    tempFileName += TEMP_FILE_SUFFIX;
+
+    Os::File::Status stat = paramFile.open(tempFileName.toChar(), Os::File::OPEN_CREATE, Os::File::OVERWRITE);
     if (stat != Os::File::OP_OK) {
         this->log_WARNING_HI_PrmFileWriteError(PrmWriteError::OPEN, 0, stat);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
@@ -262,6 +273,24 @@ void PrmDbImpl::PRM_SAVE_FILE_cmdHandler(FwOpcodeType opCode, U32 cmdSeq) {
     stat = paramFile.seek(static_cast<FwSignedSizeType>(currPosInParamFile), Os::File::SeekType::ABSOLUTE);
     if (stat != Os::File::OP_OK) {
         this->log_WARNING_HI_PrmFileWriteError(PrmWriteError::SEEK_POSITION, 0, stat);
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
+        return;
+    }
+
+    // Flush the temporary file to storage, so that the rename cannot replace the parameter file
+    // with a file whose contents are not stored yet. Platforms without flush are accepted.
+    stat = paramFile.flush();
+    if ((stat != Os::File::OP_OK) && (stat != Os::File::NOT_SUPPORTED)) {
+        this->log_WARNING_HI_PrmFileWriteError(PrmWriteError::FLUSH, 0, stat);
+        this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
+        return;
+    }
+
+    // Replace the parameter file with the complete temporary file
+    paramFile.close();
+    const Os::FileSystem::Status renameStat = Os::FileSystem::rename(tempFileName.toChar(), this->m_fileName.toChar());
+    if (renameStat != Os::FileSystem::OP_OK) {
+        this->log_WARNING_HI_PrmFileWriteError(PrmWriteError::RENAME, 0, renameStat);
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
         return;
     }

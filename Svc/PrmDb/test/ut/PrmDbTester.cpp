@@ -127,6 +127,7 @@ void PrmDbTester::runNominalSaveFile() {
         pdb004 = true;
     }
 
+    const U32 renamesBefore = m_fileSystemInterceptor.renameCount;
     this->sendCmd_PRM_SAVE_FILE(0, 12);
     Fw::QueuedComponentBase::MsgDispatchStatus stat = this->m_impl.doDispatch();
     EXPECT_EQ(stat, Fw::QueuedComponentBase::MSG_DISPATCH_OK);
@@ -135,6 +136,15 @@ void PrmDbTester::runNominalSaveFile() {
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_PrmFileSaveComplete_SIZE(1);
     ASSERT_EVENTS_PrmFileSaveComplete(0, 2);
+
+    // The save creates an empty temporary file, then renames it over the parameter file
+    const std::string fileName = this->m_impl.m_fileName.toChar();
+    ASSERT_EQ(fileName + ".tmp", m_fileInterceptor.openPath);
+    ASSERT_EQ(Os::File::OPEN_CREATE, m_fileInterceptor.openMode);
+    ASSERT_EQ(Os::File::OVERWRITE, m_fileInterceptor.openOverwrite);
+    ASSERT_EQ(renamesBefore + 1, m_fileSystemInterceptor.renameCount);
+    ASSERT_EQ(fileName + ".tmp", m_fileSystemInterceptor.renameSource);
+    ASSERT_EQ(fileName, m_fileSystemInterceptor.renameDest);
 }
 
 void PrmDbTester::runNominalLoadFile() {
@@ -601,6 +611,132 @@ void PrmDbTester::runFileWriteError() {
             ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::EXECUTION_ERROR);
         }
     }
+
+    // No failed save above renamed its temporary file over the parameter file
+    ASSERT_EQ(0U, m_fileSystemInterceptor.renameCount);
+
+    // Rename error
+    this->m_errorType = FILE_READ_NO_ERROR;
+    m_fileSystemInterceptor.renameStatus = Os::FileSystem::NO_PERMISSION;
+    clearEvents();
+    this->clearHistory();
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    stat = this->m_impl.doDispatch();
+    ASSERT_EQ(stat, Fw::QueuedComponentBase::MSG_DISPATCH_OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmFileWriteError_SIZE(1);
+    ASSERT_EVENTS_PrmFileWriteError(0, PrmWriteError::RENAME, 0, Os::FileSystem::NO_PERMISSION);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::EXECUTION_ERROR);
+}
+
+void PrmDbTester::runSaveReplacesFile() {
+    const char* const fileName = "/prm/TestFile.prm";
+    const FwPrmIdType ids[3] = {0xA0, 0xA1, 0xA2};
+    const U32 INITIAL_VAL = 0x11223344;
+    const U32 SAVED_VAL = 0x99;
+    const U32 UNSAVED_VAL = 0x55;
+    Fw::ParamBuffer pBuff;
+
+    // The file interceptors forward to the in-memory files of the rules
+    this->m_rulesFileInUse = true;
+    PrmDbRulesFile::s_files.clear();
+    PrmDbRulesFile::arm(0);
+
+    // Save three parameters
+    this->m_impl.clearDb(PrmDbType::DB_ACTIVE);
+    for (FwSizeType i = 0; i < FW_NUM_ARRAY_ELEMENTS(ids); i++) {
+        pBuff.resetSer();
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(INITIAL_VAL));
+        this->invoke_to_setPrm(0, ids[i], pBuff);
+        ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    }
+    this->clearHistory();
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_EVENTS_PrmFileSaveComplete_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::OK);
+    const FwSizeType longSize = PrmDbRulesFile::s_files[fileName].size();
+
+    // Save one parameter: the file holds the shorter save only, and loads
+    this->m_impl.clearDb(PrmDbType::DB_ACTIVE);
+    pBuff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(SAVED_VAL));
+    this->invoke_to_setPrm(0, ids[0], pBuff);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    this->clearHistory();
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_EVENTS_PrmFileSaveComplete_SIZE(1);
+    ASSERT_EVENTS_PrmFileSaveComplete(0, 1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::OK);
+    // Only the parameter file is left
+    ASSERT_EQ(1U, PrmDbRulesFile::s_files.size());
+    const std::vector<U8> saved = PrmDbRulesFile::s_files[fileName];
+    ASSERT_LT(saved.size(), longSize);
+
+    this->clearHistory();
+    this->m_impl.readParamFile();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmFileLoadComplete_SIZE(1);
+    ASSERT_EVENTS_PrmFileLoadComplete(0, "ACTIVE", 1, 1, 0);
+
+    // A save that fails at any of its file operations leaves the parameter file as it was.
+    // With one parameter these are: open, placeholder, four writes of the record, position,
+    // seek, checksum, seek, flush, rename
+    pBuff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(UNSAVED_VAL));
+    this->invoke_to_setPrm(0, ids[0], pBuff);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    const U32 numOperations = 12;
+    for (U32 operation = 1; operation <= numOperations; operation++) {
+        this->clearHistory();
+        PrmDbRulesFile::arm(operation);
+        this->sendCmd_PRM_SAVE_FILE(0, 12);
+        ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+        ASSERT_TRUE(PrmDbRulesFile::s_failed) << "operation " << operation;
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_PrmFileWriteError_SIZE(1);
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::EXECUTION_ERROR);
+        ASSERT_EQ(saved, PrmDbRulesFile::s_files[fileName]) << "operation " << operation;
+        if (operation == numOperations - 1) {
+            ASSERT_EVENTS_PrmFileWriteError(0, PrmWriteError::FLUSH, 0, Os::File::OTHER_ERROR);
+        }
+    }
+    // The last operation is the rename
+    ASSERT_EVENTS_PrmFileWriteError(0, PrmWriteError::RENAME, 0, Os::FileSystem::OTHER_ERROR);
+
+    // The next start loads the parameter saved last
+    PrmDbRulesFile::arm(0);
+    this->clearHistory();
+    this->m_impl.readParamFile();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmFileLoadComplete_SIZE(1);
+    ASSERT_EVENTS_PrmFileLoadComplete(0, "ACTIVE", 1, 1, 0);
+    U32 value = 0;
+    pBuff.resetSer();
+    ASSERT_EQ(Fw::ParamValid::VALID, this->invoke_to_getPrm(0, ids[0], pBuff).e);
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.deserializeTo(value));
+    ASSERT_EQ(SAVED_VAL, value);
+
+    // A platform that does not support flush does not fail the save
+    pBuff.resetSer();
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, pBuff.serializeFrom(UNSAVED_VAL));
+    this->invoke_to_setPrm(0, ids[0], pBuff);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    this->clearHistory();
+    PrmDbRulesFile::arm(numOperations - 1, Os::File::NOT_SUPPORTED);
+    this->sendCmd_PRM_SAVE_FILE(0, 12);
+    ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
+    ASSERT_TRUE(PrmDbRulesFile::s_failed);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_PrmFileSaveComplete_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, PrmDbImpl::OPCODE_PRM_SAVE_FILE, 12, Fw::CmdResponse::OK);
+    ASSERT_NE(saved, PrmDbRulesFile::s_files[fileName]);
+    PrmDbRulesFile::arm(0);
+
+    PrmDbRulesFile::s_files.clear();
 }
 
 bool PrmDbTester::dbEqual() {
@@ -1702,6 +1838,9 @@ Os::File::Status PrmDbTester::PrmDbTestFile::open(Os::FileInterface& /*real*/,
         return PrmDbRulesFile().open(path, mode, overwrite);
     }
     this->pointer = 0;
+    this->openPath = path;
+    this->openMode = mode;
+    this->openOverwrite = overwrite;
     return this->m_nextStatus;
 }
 
@@ -1765,6 +1904,18 @@ Os::File::Status PrmDbTester::PrmDbTestFile::fakeWrite(const U8* buffer, FwSizeT
     (void)::memcpy(this->m_writeResult + this->pointer, buffer, static_cast<size_t>(size));
     this->pointer += size;
     return this->m_nextStatus;
+}
+
+Os::FileSystem::Status PrmDbTester::PrmDbTestFileSystem::_rename(Os::FileSystemInterface& /*real*/,
+                                                                 const char* sourcePath,
+                                                                 const char* destPath) {
+    if ((PrmDbTestFile::s_tester != nullptr) && PrmDbTestFile::s_tester->m_rulesFileInUse) {
+        return PrmDbRulesFile().rename(sourcePath, destPath);
+    }
+    this->renameCount++;
+    this->renameSource = sourcePath;
+    this->renameDest = destPath;
+    return this->renameStatus;
 }
 
 void PrmDbTester::PrmDbTestFile::setTester(Svc::PrmDbTester* tester) {

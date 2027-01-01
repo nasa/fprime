@@ -8,11 +8,13 @@
 #ifndef PRMDB_TEST_UT_PRMDBTESTER_HPP_
 #define PRMDB_TEST_UT_PRMDBTESTER_HPP_
 
+#include <Os/test/ut/interceptors/FileSystemTestInterceptor.hpp>
 #include <Os/test/ut/interceptors/FileTestInterceptor.hpp>
 #include <PrmDbGTestBase.hpp>
 #include <Svc/PrmDb/PrmDbImpl.hpp>
 #include <config/PrmDbImplTesterCfg.hpp>
 #include <map>
+#include <string>
 #include <vector>
 #include "TestUtils/RuleBasedTesting.hpp"
 
@@ -38,6 +40,7 @@ class PrmDbTester : public PrmDbGTestBase {
     void runPrmFileLoadEmptyFileName();
     void runPrmFileLoadSandboxViolation();
     void runShorterSaveDoesNotCorrupt();
+    void runSaveReplacesFile();
     void runPrmFileLoadTooManyRecords();
     void runPrmIdNotFoundThrottleClear();
 
@@ -99,6 +102,10 @@ class PrmDbTester : public PrmDbGTestBase {
 
         //! File pointer
         FwSizeType pointer = 0;
+        //! Path, mode and overwrite type of the last open
+        std::string openPath;
+        Mode openMode = OPEN_NO_MODE;
+        OverwriteType openOverwrite = NO_OVERWRITE;
 
       private:
         Status fakeRead(U8* buffer, FwSizeType& size);
@@ -111,9 +118,26 @@ class PrmDbTester : public PrmDbGTestBase {
         FwSizeType m_writeResultSize = 0;
     };
 
+    //! Replaces Os::FileSystem::rename: on the in-memory files of the rules when they are in use,
+    //! otherwise it records the call and returns the status set; never calls `real`
+    class PrmDbTestFileSystem : public Os::Test::FileSystemTestInterceptor {
+      public:
+        Status _rename(Os::FileSystemInterface& real, const char* sourcePath, const char* destPath) override;
+
+        //! Status returned by following renames
+        Status renameStatus = OP_OK;
+        //! Number of renames, and the paths of the last one
+        U32 renameCount = 0;
+        std::string renameSource;
+        std::string renameDest;
+    };
+
   private:
     //! Intercepts every Os::File call while this tester exists
     PrmDbTestFile m_fileInterceptor;
+
+    //! Intercepts every Os::FileSystem call while this tester exists
+    PrmDbTestFileSystem m_fileSystemInterceptor;
 
     //! Expose PrmDbImpl::computeCrc for hardcoded CRC value testing
 

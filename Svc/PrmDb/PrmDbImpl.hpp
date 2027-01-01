@@ -55,6 +55,8 @@ class PrmDbImpl final : public PrmDbComponentBase {
     //!  \brief PrmDb configure method
     //!
     //!  The configure method stores the file name for opening later.
+    //!  PRM_SAVE_FILE writes a temporary file named as this file with the suffix ".tmp":
+    //!  asserts that this name fits in the file name string as well.
     //!
     //!  \param file file where parameters are stored.
     void configure(const char* file);

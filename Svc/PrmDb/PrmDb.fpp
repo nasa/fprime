@@ -64,6 +64,8 @@ module Svc {
       CURR_POSITION
       SEEK_ZERO
       SEEK_POSITION
+      FLUSH
+      RENAME
     }
 
     # ----------------------------------------------------------------------

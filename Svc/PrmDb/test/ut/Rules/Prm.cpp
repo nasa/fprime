@@ -44,6 +44,9 @@ constexpr U32 RULES_NUM_IDS = PRMDB_NUM_DB_ENTRIES + 6;
 //! The parameter file that the test configures
 const char* const RULES_FILE_NAME = "/prm/TestFile.prm";
 
+//! The file that a save writes before it replaces the parameter file
+const char* const RULES_TEMP_FILE_NAME = "/prm/TestFile.prm.tmp";
+
 }  // namespace
 
 //! Apply the Prm rules in a random order
@@ -260,9 +263,9 @@ bool PrmDbTester::Prm__Save__precondition() const {
 
 void PrmDbTester::Prm__Save__action() {
     this->clearHistory();
-    // Saving opens the file, writes a placeholder and four items per parameter,
-    // then finds its position, seeks, writes and seeks again
-    rulesArmRandomFault(static_cast<U32>(4 * this->m_rulesActive.size() + 6));
+    // Saving opens a temporary file, writes a placeholder and four items per parameter,
+    // then finds its position, seeks, writes, seeks again, flushes and renames the file
+    rulesArmRandomFault(static_cast<U32>(4 * this->m_rulesActive.size() + 8));
     this->sendCmd_PRM_SAVE_FILE(0, RULES_CMD_SEQ);
     this->rulesDispatch();
 
@@ -283,9 +286,9 @@ void PrmDbTester::Prm__Save__action() {
     } else if (PrmDbRulesFile::s_failed) {
         ASSERT_EVENTS_PrmFileWriteError_SIZE(1);
         this->rulesCheckResponse(PrmDbImpl::OPCODE_PRM_SAVE_FILE, Fw::CmdResponse::EXECUTION_ERROR);
-        // What a failed save leaves behind is not specified: remove it
-        PrmDbRulesFile::s_files.clear();
-        this->m_rulesFileState = RulesFileState::NONE;
+        // A failed save leaves the parameter file as it was.
+        // What it leaves of its temporary file is not specified: remove it
+        (void)PrmDbRulesFile::s_files.erase(RULES_TEMP_FILE_NAME);
     } else {
         ASSERT_EVENTS_PrmFileSaveComplete_SIZE(1);
         ASSERT_EVENTS_PrmFileSaveComplete(0, static_cast<U32>(this->m_rulesActive.size()));

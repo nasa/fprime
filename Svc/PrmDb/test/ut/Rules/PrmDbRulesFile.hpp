@@ -8,6 +8,7 @@
 
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Os/File.hpp>
+#include <Os/FileSystem.hpp>
 #include <cstring>
 #include <map>
 #include <string>
@@ -16,7 +17,8 @@
 namespace Svc {
 
 //! File system of the Prm rules. While the rules run, the file interceptor of
-//! PrmDbTester forwards every Os::File call here; the real implementation is never called.
+//! PrmDbTester forwards every Os::File call here, and its file system interceptor every rename;
+//! the real implementation is never called.
 class PrmDbRulesFile {
   public:
     using Status = Os::File::Status;
@@ -57,11 +59,26 @@ class PrmDbRulesFile {
         }
         s_path = path;
         s_position = 0;
-        if (mode != Mode::OPEN_READ) {
-            // The m_impl rewrites its file from the start
+        if (mode == Mode::OPEN_CREATE) {
+            // Only this mode empties a file that exists; the others keep its contents
             s_files[s_path].clear();
+        } else if (mode != Mode::OPEN_READ) {
+            (void)s_files[s_path];
         }
         return Status::OP_OK;
+    }
+
+    //! Replace the file at destPath with the file at sourcePath
+    Os::FileSystem::Status rename(const char* sourcePath, const char* destPath) {
+        if (this->count() != Status::OP_OK) {
+            return Os::FileSystem::OTHER_ERROR;
+        }
+        if (s_files.count(sourcePath) == 0) {
+            return Os::FileSystem::DOESNT_EXIST;
+        }
+        s_files[destPath] = s_files[sourcePath];
+        (void)s_files.erase(sourcePath);
+        return Os::FileSystem::OP_OK;
     }
 
     void close() {}
@@ -87,7 +104,7 @@ class PrmDbRulesFile {
         return Status::OP_OK;
     }
 
-    Status flush() { return Status::OP_OK; }
+    Status flush() { return this->count(); }
 
     Status read(U8* buffer, FwSizeType& size, WaitType wait) {
         const Status fault = this->count();
