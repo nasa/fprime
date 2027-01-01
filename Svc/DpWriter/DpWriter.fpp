@@ -122,7 +122,7 @@ module Svc {
     @ Received buffer is too small to hold the data specified in the header
     event BufferTooSmallForData(
                           bufferSize: FwSizeType @< The incoming buffer size
-                          minSize: U32 @< The minimum required size
+                          minSize: U32 @< The minimum required size, saturated at the U32 maximum
                         ) \
       severity warning high \
       format "Received buffer has size {}; minimum required size is {}" \

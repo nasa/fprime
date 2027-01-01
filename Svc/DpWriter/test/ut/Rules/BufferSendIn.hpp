@@ -46,6 +46,9 @@ class Tester {
     //! Buffer too small for data
     void BufferTooSmallForData();
 
+    //! Data size overflow
+    void DataSizeOverflow();
+
     //! File name format error
     void FileNameFormatError();
 

@@ -346,7 +346,11 @@ void TestState ::action__BufferSendIn__BufferTooSmallForData() {
     // Check events
     if (this->abstractState.m_bufferTooSmallForDataEventCount < Svc::DpWriterTester::getInvalidHeaderThrottle()) {
         ASSERT_EVENTS_SIZE(1);
-        ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), static_cast<U32>(container.getPacketSize()));
+        // The reported size saturates at the U32 maximum
+        const FwSizeType packetSize = container.getPacketSize();
+        const U32 minSize =
+            static_cast<U32>(std::min(packetSize, static_cast<FwSizeType>(std::numeric_limits<U32>::max())));
+        ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), minSize);
         this->abstractState.m_bufferTooSmallForDataEventCount++;
     } else {
         ASSERT_EVENTS_SIZE(0);
@@ -498,6 +502,56 @@ void TestState ::testFileNameFormatError() {
     }
 }
 
+void TestState ::testDataSizeOverflow() {
+    auto& fileData = DpWriterTestFile::data;
+    constexpr FwSizeType maxSize = std::numeric_limits<FwSizeType>::max();
+    constexpr FwSizeType maxStoredSize = static_cast<FwSizeType>(std::numeric_limits<FwSizeStoreType>::max());
+    constexpr FwSizeType maxU32 = static_cast<FwSizeType>(std::numeric_limits<U32>::max());
+    // The largest data size whose packet size fits in FwSizeType
+    constexpr FwSizeType maxNonWrappingSize = maxSize - Fw::DpContainer::MIN_PACKET_SIZE;
+    // Request no processing, so that the size check alone decides the outcome
+    Fw::Buffer buffer = this->abstractState.getDpBufferWithProc(0);
+    const FwSizeType dataCapacity = buffer.getSize() - Fw::DpContainer::MIN_PACKET_SIZE;
+    // The largest data size whose packet size fits in the U32 event argument
+    constexpr FwSizeType maxReportedDataSize = maxU32 - Fw::DpContainer::MIN_PACKET_SIZE;
+    const FwSizeType dataSizes[] = {dataCapacity + 1,
+                                    maxReportedDataSize - 1,
+                                    maxReportedDataSize,
+                                    maxReportedDataSize + 1,
+                                    maxNonWrappingSize,
+                                    maxNonWrappingSize + 1,
+                                    maxSize};
+    // The number of sizes must stay below the throttle of BufferTooSmallForData
+    for (const FwSizeType pickedSize : dataSizes) {
+        const FwSizeType dataSize = std::min(pickedSize, maxStoredSize);
+        this->clearHistory();
+        fileData.pointer = 0;
+        // Store the data size in the header
+        Fw::DpContainer container;
+        container.setBuffer(buffer);
+        ASSERT_EQ(container.deserializeHeader(), Fw::FW_SERIALIZE_OK);
+        container.setDataSize(dataSize);
+        container.updateHeaderHash();
+        container.serializeHeader();
+        // Send the buffer
+        this->invoke_to_bufferSendIn(0, buffer);
+        this->doDispatch();
+        // Check events
+        const U32 minSize = (dataSize > maxReportedDataSize)
+                                ? std::numeric_limits<U32>::max()
+                                : static_cast<U32>(Fw::DpContainer::MIN_PACKET_SIZE + dataSize);
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_BufferTooSmallForData(0, buffer.getSize(), minSize);
+        // Verify no file output
+        ASSERT_EQ(fileData.pointer, 0);
+        // Verify port output
+        ASSERT_from_procBufferSendOut_SIZE(0);
+        ASSERT_from_dpWrittenOut_SIZE(0);
+        ASSERT_from_deallocBufferSendOut_SIZE(1);
+        ASSERT_from_deallocBufferSendOut(0, buffer);
+    }
+}
+
 void TestState::testRoutingPorts() {
     auto& fileData = DpWriterTestFile::data;
     for (FwIndexType portNum = 0; portNum < DpWriterNumPorts; ++portNum) {
@@ -533,6 +587,11 @@ void Tester::BufferTooSmallForData() {
 
 void Tester::BufferTooSmallForPacket() {
     this->ruleBufferTooSmallForPacket.apply(this->testState);
+    this->testState.printEvents();
+}
+
+void Tester::DataSizeOverflow() {
+    this->testState.testDataSizeOverflow();
     this->testState.printEvents();
 }
 

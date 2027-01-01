@@ -401,3 +401,32 @@ This rule sends the `CLEAR_EVENT_THROTTLE` command.
 
 See [the DpWriter test README](../../../DpWriter/test/ut/README.md)
 for a description of the pattern used to implement the tests.
+
+## 4. Non-Rule Tests
+
+### 4.1. DataSizeOverflow
+
+This test invokes `bufferSendIn` with header data sizes at the limits of
+the size check, including sizes so large that adding the packet overhead
+to them overflows `FwSizeType`.
+
+**Test:**
+For each of the following data sizes that `FwSizeStoreType` can hold:
+the data capacity of the buffer plus one, the largest size whose packet
+size fits in `U32`, that size minus one and plus one, the largest size whose packet
+size fits in `FwSizeType`, that size plus one, and the maximum value of
+`FwSizeStoreType`:
+1. Clear history.
+1. Construct a valid buffer _B_ that requests no processing, with a valid
+   packet header holding the data size.
+1. Send _B_ to `bufferSendIn`.
+1. Assert that the event history contains one element.
+1. Assert that the event history for `BufferTooSmallForData` contains one element.
+1. Check the event arguments. The minimum required size is the packet
+   size, saturated at the `U32` maximum.
+1. Verify no data product file.
+1. Assert no processing request and no DP written notification.
+1. Assert buffer sent for deallocation.
+
+**Requirements tested:**
+`SVC-DPWRITER-001`
