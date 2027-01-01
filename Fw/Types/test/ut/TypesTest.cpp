@@ -1806,8 +1806,8 @@ TEST(OffNominal, string_equals_zero_size) {
 }
 
 TEST(OffNominal, string_equals_null) {
-    ASSERT_DEATH_IF_SUPPORTED(Fw::StringUtils::string_equals(nullptr, "abc", 3), "StringUtils.cpp");
-    ASSERT_DEATH_IF_SUPPORTED(Fw::StringUtils::string_equals("abc", nullptr, 3), "StringUtils.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(Fw::StringUtils::string_equals(nullptr, "abc", 3), "Assert.*StringUtils\\.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(Fw::StringUtils::string_equals("abc", nullptr, 3), "Assert.*StringUtils\\.cpp");
 }
 
 TEST(Nominal, string_last_n) {
