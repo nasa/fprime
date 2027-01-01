@@ -420,6 +420,24 @@ TEST(InvalidFiles, BadUSec) {
     tester.BadUSec();
 }
 
+TEST(InvalidFiles, RecordSizeTooSmall) {
+    REQUIREMENT("ISF-CMDS-001");
+    Svc::InvalidFiles::CmdSequencerTester tester;
+    tester.RecordSizeTooSmall();
+}
+
+TEST(InvalidFiles, RecordSizeTooLarge) {
+    REQUIREMENT("ISF-CMDS-001");
+    Svc::InvalidFiles::CmdSequencerTester tester;
+    tester.RecordSizeTooLarge();
+}
+
+TEST(InvalidFiles, RecordSizeLimits) {
+    REQUIREMENT("ISF-CMDS-001");
+    Svc::InvalidFiles::CmdSequencerTester tester;
+    tester.RecordSizeLimits();
+}
+
 TEST(Mixed, AutoByCommand) {
     REQUIREMENT("ISF-CMDS-001");
     TEST_CASE(103.1.4, "Nominal Timed Relative Commands");
@@ -486,6 +504,26 @@ TEST(Relative, AutoByCommandAMPCS) {
     REQUIREMENT("ISF-CMDS-001");
     Svc::Relative::CmdSequencerTester tester(Svc::SequenceFiles::File::Format::AMPCS);
     tester.AutoByCommand();
+}
+
+TEST(Relative, DelayOverflow) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DelayOverflow();
+}
+
+TEST(Relative, DelayOverflowAMPCS) {
+    Svc::Relative::CmdSequencerTester tester(Svc::SequenceFiles::File::Format::AMPCS);
+    tester.DelayOverflow();
+}
+
+TEST(Relative, DelayOverflowBlock) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DelayOverflowBlock();
+}
+
+TEST(Relative, DelayAtLimit) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.DelayAtLimit();
 }
 
 TEST(Relative, StepWhileRecordPending) {

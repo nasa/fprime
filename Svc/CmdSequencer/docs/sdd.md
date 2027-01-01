@@ -283,9 +283,9 @@ The format for each record is as follows:
 Record Field | Size (bytes) | Description
 ------------ | ------------ | -----------
 Descriptor | 1 | What kind of record it is. 0 = absolute time command, 1 = relative time command, 2 = end of sequence
-Command Time | 8 | Start time of command. Depending on descriptor, will be relative or absolute. First four bytes are seconds of command, second four bytes are microseconds of command (must be less than 1,000,000; otherwise the record is rejected as `FW_DESERIALIZE_FORMAT_ERROR`).
-Record Size | 4 | Size of command buffer
-Command Buffer | >= 4 | Buffer containing command packet descriptor, command opcode, and zero or more serialized arguments.
+Command Time | 8 | Start time of command. Depending on descriptor, will be relative or absolute. First four bytes are seconds of command, second four bytes are microseconds of command (must be less than 1,000,000; otherwise the record is rejected as `FW_DESERIALIZE_FORMAT_ERROR`). A relative time is added to the current time when the record is reached; if the sum does not fit in 32 bits of seconds, the command is not sent, `CS_RecordInvalid` reports the record with `FW_DESERIALIZE_FORMAT_ERROR`, `CS_Errors` is incremented and the sequence is cancelled.
+Record Size | 4 | Size of command buffer. Must be at least the size of the command packet descriptor plus the command opcode (6 with the default types) and at most `FW_COM_BUFFER_MAX_SIZE`; otherwise the record is rejected as `FW_DESERIALIZE_SIZE_MISMATCH`.
+Command Buffer | >= 6 | Buffer containing command packet descriptor, command opcode, and zero or more serialized arguments.
 
 **CRC value:**
 The last 4 bytes of the file is a CRC of the entire file as computed by Utils/Hash.hpp
@@ -415,7 +415,7 @@ This component has no parameters.
 | `CS_SequenceComplete` | activity high | A command sequence successfully completed. | ISF-CMDS-009 |
 | `CS_CommandError` | warning high | The Command Sequencer issued a command and received an error status in return. | ISF-CMDS-004, ISF-CMDS-013 |
 | `CS_InvalidMode` | warning high | The Command Sequencer received a command that was invalid for its current mode. | - |
-| `CS_RecordMismatch` | warning high | Number of records in header doesn't match number in file | - |
+| `CS_RecordMismatch` | warning high | Number of records in header doesn't match number in file | ISF-CMDS-013 |
 | `CS_TimeBaseMismatch` | warning high | The running time base doesn't match the time base in the sequence files | ISF-CMDS-013 |
 | `CS_TimeContextMismatch` | warning high | The running time base doesn't match the time base in the sequence files | ISF-CMDS-013 |
 | `CS_PortSequenceStarted` | activity high | A local port request to run a sequence was started | - |

@@ -10,11 +10,15 @@
 // ======================================================================
 
 #include "Svc/CmdSequencer/test/ut/Relative.hpp"
+#include <limits>
 #include "Svc/CmdSequencer/test/ut/CommandBuffers.hpp"
 
 namespace Svc {
 
 namespace Relative {
+
+//! The largest seconds value of a time
+static const U32 MAX_SECONDS = std::numeric_limits<U32>::max();
 
 // ----------------------------------------------------------------------
 // Constructors
@@ -86,6 +90,48 @@ void CmdSequencerTester ::StepWhileRecordPending() {
     ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
 }
 
+void CmdSequencerTester ::DelayOverflow() {
+    SequenceFiles::RelativeFile file(1, this->format);
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    // The records have a delay of 2 seconds: the seconds carry out of 32 bits
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS - 1, 0);
+    this->setTestTime(testTime);
+    this->sendCmd_CS_RUN(0, 0, Fw::CmdStringArg(fileName), Svc::BlockState::NO_BLOCK);
+    this->clearAndDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, 0, Fw::CmdResponse::OK);
+    this->assertDelayOverflow(fileName);
+}
+
+void CmdSequencerTester ::DelayOverflowBlock() {
+    SequenceFiles::RelativeFile file(1, this->format);
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS, 0);
+    this->setTestTime(testTime);
+    this->sendCmd_CS_RUN(0, 0, Fw::CmdStringArg(fileName), Svc::BlockState::BLOCK);
+    this->clearAndDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CmdSequencerComponentBase::OPCODE_CS_RUN, 0, Fw::CmdResponse::EXECUTION_ERROR);
+    this->assertDelayOverflow(fileName);
+}
+
+void CmdSequencerTester ::DelayAtLimit() {
+    SequenceFiles::RelativeFile file(1, this->format);
+    const char* const fileName = file.getName().toChar();
+    file.write();
+    // The records have a delay of 2 seconds: the command is due at the largest seconds value
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS - 2, 999999);
+    this->setTestTime(testTime);
+    this->runSequence(0, fileName);
+    ASSERT_from_comCmdOut_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::RUNNING, this->component.m_runMode);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+    const Fw::Time expected(TimeBase::TB_WORKSTATION_TIME, MAX_SECONDS, 999999);
+    ASSERT_EQ(Fw::TimeComparison::EQ, Fw::Time::compare(expected, this->component.m_cmdTimer.expirationTime));
+}
+
 // ----------------------------------------------------------------------
 // Private helper methods
 // ----------------------------------------------------------------------
@@ -147,6 +193,24 @@ void CmdSequencerTester ::executeCommandsAuto(const char* const fileName,
         ASSERT_EVENTS_SIZE(0);
         ASSERT_TLM_SIZE(0);
     }
+}
+
+void CmdSequencerTester ::assertDelayOverflow(const char* const fileName) {
+    // The command is not sent and no timer is left running
+    ASSERT_from_comCmdOut_SIZE(0);
+    ASSERT_EQ(CmdSequencerComponentImpl::STOPPED, this->component.m_runMode);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimer.m_state);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimeoutTimer.m_state);
+    // Assert events
+    ASSERT_EVENTS_SIZE(2);
+    ASSERT_EVENTS_CS_SequenceLoaded(0, fileName);
+    ASSERT_EVENTS_CS_RecordInvalid(0, fileName, 0, Fw::FW_DESERIALIZE_FORMAT_ERROR);
+    // Assert telemetry
+    ASSERT_TLM_CS_Errors_SIZE(1);
+    ASSERT_TLM_CS_Errors(0, 1);
+    // Assert error on seqDone
+    ASSERT_from_seqDone_SIZE(1);
+    ASSERT_from_seqDone(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::EXECUTION_ERROR));
 }
 
 }  // namespace Relative

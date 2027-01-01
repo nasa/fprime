@@ -162,6 +162,9 @@ void CmdSequencerTester ::DataAfterRecords() {
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_CS_RecordMismatch_SIZE(1);
     ASSERT_EVENTS_CS_RecordMismatch(0, file.getName().toChar(), 5, 8);
+    // Assert telemetry
+    ASSERT_TLM_SIZE(1);
+    ASSERT_TLM_CS_Errors(0, 1);
 }
 
 void CmdSequencerTester ::FileTooLarge() {
@@ -360,6 +363,65 @@ void CmdSequencerTester ::BadUSec() {
     // Assert events
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_CS_RecordInvalid(0, file.getName().toChar(), 0, Fw::FW_DESERIALIZE_FORMAT_ERROR);
+}
+
+void CmdSequencerTester ::RecordSizeTooSmall() {
+    // Set the time
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 1, 1);
+    this->setTestTime(testTime);
+    const U32 minRecordSize = sizeof(FwPacketDescriptorType) + sizeof(FwOpcodeType);
+    this->validateRecordSizeRejected(0, 1);
+    this->validateRecordSizeRejected(minRecordSize - 1, 2);
+}
+
+void CmdSequencerTester ::RecordSizeTooLarge() {
+    // Set the time
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 1, 1);
+    this->setTestTime(testTime);
+    this->validateRecordSizeRejected(FW_COM_BUFFER_MAX_SIZE + 1, 1);
+}
+
+void CmdSequencerTester ::RecordSizeLimits() {
+    // Set the time
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 1, 1);
+    this->setTestTime(testTime);
+    const U32 minRecordSize = sizeof(FwPacketDescriptorType) + sizeof(FwOpcodeType);
+    const U32 recordSizes[] = {minRecordSize, FW_COM_BUFFER_MAX_SIZE};
+    for (const U32 recordSize : recordSizes) {
+        SequenceFiles::RecordSizeFile file(recordSize, this->format);
+        file.write();
+        // Validate the file
+        this->sendCmd_CS_VALIDATE(0, 0, file.getName());
+        this->clearAndDispatch();
+        // Assert command response
+        ASSERT_CMD_RESPONSE_SIZE(1);
+        ASSERT_CMD_RESPONSE(0, this->getValidateOpcode(), 0, Fw::CmdResponse::OK);
+        // Assert events
+        ASSERT_EVENTS_SIZE(2);
+        ASSERT_EVENTS_CS_SequenceLoaded(0, file.getName().toChar());
+        ASSERT_EVENTS_CS_SequenceValid(0, file.getName().toChar());
+    }
+}
+
+// ----------------------------------------------------------------------
+// Private helper methods
+// ----------------------------------------------------------------------
+
+void CmdSequencerTester ::validateRecordSizeRejected(const U32 recordSize, const U32 errorCount) {
+    SequenceFiles::RecordSizeFile file(recordSize, this->format);
+    file.write();
+    // Validate the file
+    this->sendCmd_CS_VALIDATE(0, 0, file.getName());
+    this->clearAndDispatch();
+    // Assert command response
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, this->getValidateOpcode(), 0, Fw::CmdResponse::EXECUTION_ERROR);
+    // Assert events
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_RecordInvalid(0, file.getName().toChar(), 0, Fw::FW_DESERIALIZE_SIZE_MISMATCH);
+    // Assert telemetry
+    ASSERT_TLM_SIZE(1);
+    ASSERT_TLM_CS_Errors(0, errorCount);
 }
 
 }  // namespace InvalidFiles

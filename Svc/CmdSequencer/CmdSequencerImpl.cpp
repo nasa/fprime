@@ -14,6 +14,7 @@
 #include <Svc/CmdSequencer/CmdSequencerImpl.hpp>
 #include <Utils/Hash/Hash.hpp>
 #include <config/CommandDispatcherImplCfg.hpp>
+#include <limits>
 
 namespace Svc {
 
@@ -147,7 +148,9 @@ void CmdSequencerComponentImpl::CS_RUN_cmdHandler(FwOpcodeType opCode,
         this->performCmd_Step();
     }
 
-    if (Svc::BlockState::NO_BLOCK == this->m_blockState) {
+    // Use the command argument: a sequence that ended during the step above has already
+    // sent the response of a blocking run and cleared m_blockState
+    if (Svc::BlockState::NO_BLOCK == block.e) {
         this->cmdResponse_out(opCode, cmdSeq, Fw::CmdResponse::OK);
     }
 }
@@ -540,6 +543,18 @@ void CmdSequencerComponentImpl::commandComplete(const FwOpcodeType opcode) {
 }
 
 void CmdSequencerComponentImpl ::performCmd_Step_RELATIVE(Fw::Time& currentTime) {
+    static constexpr U32 USECONDS_PER_SECOND = 1000000;
+    const Fw::Time& delay = this->m_record.m_timeTag;
+    const U64 carry = (delay.getUSeconds() + currentTime.getUSeconds() >= USECONDS_PER_SECOND) ? 1 : 0;
+    const U64 seconds = static_cast<U64>(delay.getSeconds()) + static_cast<U64>(currentTime.getSeconds()) + carry;
+    if (seconds > std::numeric_limits<U32>::max()) {
+        // The time at which the command is due is not representable
+        this->log_WARNING_HI_CS_RecordInvalid(this->m_sequence->getLogFileName(), this->m_executedCount,
+                                              Fw::FW_DESERIALIZE_FORMAT_ERROR);
+        this->error();
+        this->performCmd_Cancel();
+        return;
+    }
     this->m_record.m_timeTag.add(currentTime.getSeconds(), currentTime.getUSeconds());
     this->performCmd_Step_ABSOLUTE(currentTime);
 }

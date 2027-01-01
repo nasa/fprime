@@ -44,6 +44,15 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Reject CS_STEP while the stepped record waits for its time tag
     void StepWhileRecordPending();
 
+    //! Cancel the sequence when a relative delay overflows the seconds of the current time
+    void DelayOverflow();
+
+    //! Send one error response to a BLOCK run whose first relative delay overflows
+    void DelayOverflowBlock();
+
+    //! Arm the command timer when a relative delay ends at the largest representable time
+    void DelayAtLimit();
+
   private:
     // ----------------------------------------------------------------------
     // Private helper methods
@@ -54,6 +63,10 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
                              const U32 numCommands,       //!< The number of commands in the sequence
                              const U32 bound,             //!< The number of commands to run
                              const CmdExecMode::t mode    //!< The mode
+    );
+
+    //! Assert that the run of a sequence was cancelled at record 0 for an overflowing delay
+    void assertDelayOverflow(const char* const fileName  //!< The file name
     );
 };
 
