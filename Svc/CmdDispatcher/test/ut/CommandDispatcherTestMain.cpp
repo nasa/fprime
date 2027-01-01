@@ -402,6 +402,9 @@ TEST(CmdDispTestOffNominal, DispatchTableOverflow) {
     // connect ports
     connectPorts(impl, tester);
 
+    // connect a second registration port
+    tester.connect_to_compCmdReg(2, impl.get_compCmdReg_InputPort(2));
+
     tester.runDispatchTableOverflow();
 }
 

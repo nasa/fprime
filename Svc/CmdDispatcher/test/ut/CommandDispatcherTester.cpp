@@ -1037,6 +1037,14 @@ void CommandDispatcherTester::runDispatchTableOverflow() {
     ASSERT_EQ(Fw::QueuedComponentBase::MSG_DISPATCH_OK, this->m_impl.doDispatch());
     ASSERT_TRUE(this->m_cmdSendRcvd);
     ASSERT_EQ(this->m_cmdSendOpCode, lastOpCode);
+
+    // with the table full, a registration on a second port still reports the conflict
+    this->clearEvents();
+    this->invoke_to_compCmdReg(2, lastOpCode);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_OpCodeRegistrationConflict_SIZE(1);
+    ASSERT_EVENTS_OpCodeRegistrationConflict(0, getExpectedEventOpcode(lastOpCode), 2, 0);
+    ASSERT_EQ(this->m_impl.m_entryTable.getSize(), CMD_DISPATCHER_DISPATCH_TABLE_SIZE);
 }
 
 void CommandDispatcherTester::runRegistrationConflict() {
@@ -1113,6 +1121,13 @@ void CommandDispatcherTester::runCommandStatusQueueOverflow() {
     ASSERT_EVENTS_SIZE(throttle);
     ASSERT_EVENTS_CommandStatusDroppedQueueOverflow_SIZE(throttle);
     ASSERT_EVENTS_CommandStatusDroppedQueueOverflow(0, getExpectedEventOpcode(testOpCode), pendingSeq);
+
+    // once the throttle interval has passed, a further drop is reported again
+    this->setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 61, 0));
+    this->clearEvents();
+    this->invoke_to_compCmdStat(0, testOpCode, pendingSeq, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CommandStatusDroppedQueueOverflow_SIZE(1);
 
     // the dropped status was not processed: the command is still pending and its source was not told
     this->m_seqStatusRcvd = false;

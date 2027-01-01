@@ -227,7 +227,7 @@ module Svc {
       severity warning high \
       id 14 \
       format "Status of opcode 0x{x} sequence {} was dropped due to buffer overflow and not processed" \
-      throttle 5
+      throttle 5 every { seconds = 60 }
 
     # ----------------------------------------------------------------------
     # Telemetry
