@@ -253,6 +253,20 @@ void VersionTester ::test_commands() {
     this->test_versions();
 }
 
+void VersionTester ::test_invalidVersionType() {
+    // Command deserialization rejects an out-of-range enumeration before the handler runs, so the
+    // handler's own check is reached directly.
+    Svc::VersionType invalid;
+    invalid.e = static_cast<Svc::VersionType::T>(Svc::VersionType::NUM_CONSTANTS + 1);
+    const U32 cmdSeq = 7;
+    VersionComponentBase& base = this->component;
+    base.VERSION_cmdHandler(VersionComponentBase::OPCODE_VERSION, cmdSeq, invalid);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, VersionComponentBase::OPCODE_VERSION, cmdSeq, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_TLM_SIZE(0);
+}
+
 void VersionTester ::test_customEventsDisabled() {
     U32 cmd_seq = 9;
     this->clear_all();

@@ -3030,6 +3030,19 @@ TEST_F(FpySequencerTester, checkStatementTimeoutU32OverflowSpurious) {
     ASSERT_EQ(result, Signal::result_checkStatementTimeout_noTimeout);
 }
 
+TEST_F(FpySequencerTester, checkStatementTimeoutNaN) {
+    Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 0, 300, 100);
+    setTestTime(testTime);
+
+    F32 timeout = std::numeric_limits<F32>::quiet_NaN();
+    paramSet_STATEMENT_TIMEOUT_SECS(timeout, Fw::ParamValid::VALID);
+    paramSend_STATEMENT_TIMEOUT_SECS(0, 0);
+
+    tester_get_m_runtime_ptr()->currentStatementDispatchTime = Fw::Time(TimeBase::TB_WORKSTATION_TIME, 0, 200, 100);
+    Signal result = tester_checkStatementTimeout();
+    ASSERT_EQ(result, Signal::result_checkStatementTimeout_noTimeout);
+}
+
 TEST_F(FpySequencerTester, checkStatementTimeoutMismatchBase) {
     Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 0, 300, 100);
     setTestTime(testTime);

@@ -12,6 +12,7 @@
 
 #include "HealthTester.hpp"
 #include <Fw/Test/UnitTest.hpp>
+#include <string>
 
 #define INSTANCE 0
 #define MAX_HISTORY_SIZE                                                                                         \
@@ -252,6 +253,24 @@ void HealthTester ::faultTlm() {
         snprintf(name, sizeof(name), "task%d", port);
         ASSERT_EVENTS_HLTH_PING_LATE(port, name);
     }
+}
+
+void HealthTester ::pingEntryLimits() {
+    TEST_CASE(900.2.1, "setPingEntries asserts past the ping port count and on warnCycles above fatalCycles");
+
+    // One entry more than there are ping ports. The assert fires before any entry is read.
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.setPingEntries(this->pingEntries, Svc::HealthComponentBase::NUM_PINGSEND_OUTPUT_PORTS + 1,
+                                       this->watchDogCode),
+        "HealthComponentImpl\\.cpp");
+
+    // warnCycles one above fatalCycles: the assert carries both values
+    const U32 fatalCycles = 3;
+    this->pingEntries[0].warnCycles = fatalCycles + 1;
+    this->pingEntries[0].fatalCycles = fatalCycles;
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.setPingEntries(this->pingEntries, this->numPingEntries, this->watchDogCode),
+        "HealthComponentImpl\\.cpp:[0-9]+\" " + std::to_string(fatalCycles + 1) + " " + std::to_string(fatalCycles));
 }
 
 void HealthTester ::equalWarnFatalCycles() {
