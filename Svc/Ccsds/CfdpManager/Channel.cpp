@@ -106,6 +106,7 @@ Channel::Channel(Engine* engine,
     // Initialize queue pointers
     for (U32 i = 0; i < QueueId::NUM; i++) {
         m_qs[i] = nullptr;
+        m_qDepth[i] = 0;
     }
 
     // Initialize command/history lists
@@ -534,101 +535,30 @@ void Channel::resetHistory(History* history) {
 
 void Channel::dequeueTransaction(Transaction* txn) {
     FW_ASSERT(txn);
-    CfdpCListRemove(&m_qs[txn->m_flags.com.q_index], &txn->m_cl_node);
-
-    // Update queue depth telemetry
-    Cfdp::ChannelTelemetry& tlm = m_engine->getChannelTelemetryRef(m_channelId);
-    switch (txn->m_flags.com.q_index) {
-        case Cfdp::QueueId::FREE:
-
-            tlm.set_queueFree(static_cast<U16>(tlm.get_queueFree() - 1));
-            break;
-        case Cfdp::QueueId::TXA:
-
-            tlm.set_queueTxActive(static_cast<U16>(tlm.get_queueTxActive() - 1));
-            break;
-        case Cfdp::QueueId::TXW:
-
-            tlm.set_queueTxWaiting(static_cast<U16>(tlm.get_queueTxWaiting() - 1));
-            break;
-        case Cfdp::QueueId::RX:
-
-            tlm.set_queueRx(static_cast<U16>(tlm.get_queueRx() - 1));
-            break;
-        case Cfdp::QueueId::HIST:
-
-            tlm.set_queueHistory(static_cast<U16>(tlm.get_queueHistory() - 1));
-            break;
-        case Cfdp::QueueId::PEND:
-        case Cfdp::QueueId::HIST_FREE:
-            // PEND and HIST_FREE queues are not tracked in telemetry
-            break;
-        default:
-            FW_ASSERT(0, txn->m_flags.com.q_index);
-    }
+    this->removeFromQueue(static_cast<QueueId::T>(txn->m_flags.com.q_index), &txn->m_cl_node);
 }
 
 void Channel::moveTransaction(Transaction* txn, QueueId::T queue) {
     FW_ASSERT(txn);
-    Cfdp::ChannelTelemetry& tlm = m_engine->getChannelTelemetryRef(m_channelId);
-
-    // Decrement old queue
-    CfdpCListRemove(&m_qs[txn->m_flags.com.q_index], &txn->m_cl_node);
-    switch (txn->m_flags.com.q_index) {
-        case Cfdp::QueueId::FREE:
-
-            tlm.set_queueFree(static_cast<U16>(tlm.get_queueFree() - 1));
-            break;
-        case Cfdp::QueueId::TXA:
-
-            tlm.set_queueTxActive(static_cast<U16>(tlm.get_queueTxActive() - 1));
-            break;
-        case Cfdp::QueueId::TXW:
-
-            tlm.set_queueTxWaiting(static_cast<U16>(tlm.get_queueTxWaiting() - 1));
-            break;
-        case Cfdp::QueueId::RX:
-
-            tlm.set_queueRx(static_cast<U16>(tlm.get_queueRx() - 1));
-            break;
-        case Cfdp::QueueId::HIST:
-
-            tlm.set_queueHistory(static_cast<U16>(tlm.get_queueHistory() - 1));
-            break;
-        case Cfdp::QueueId::PEND:
-        case Cfdp::QueueId::HIST_FREE:
-            // PEND and HIST_FREE queues are not tracked in telemetry
-            break;
-        default:
-            FW_ASSERT(0, txn->m_flags.com.q_index);
-    }
-
-    // Increment new queue
-    CfdpCListInsertBack(&m_qs[queue], &txn->m_cl_node);
+    this->removeFromQueue(static_cast<QueueId::T>(txn->m_flags.com.q_index), &txn->m_cl_node);
+    this->insertBackInQueue(queue, &txn->m_cl_node);
     txn->m_flags.com.q_index = queue;
-    switch (queue) {
-        case Cfdp::QueueId::FREE:
-            tlm.set_queueFree(static_cast<U16>(tlm.get_queueFree() + 1));
-            break;
-        case Cfdp::QueueId::TXA:
-            tlm.set_queueTxActive(static_cast<U16>(tlm.get_queueTxActive() + 1));
-            break;
-        case Cfdp::QueueId::TXW:
-            tlm.set_queueTxWaiting(static_cast<U16>(tlm.get_queueTxWaiting() + 1));
-            break;
-        case Cfdp::QueueId::RX:
-            tlm.set_queueRx(static_cast<U16>(tlm.get_queueRx() + 1));
-            break;
-        case Cfdp::QueueId::HIST:
-            tlm.set_queueHistory(static_cast<U16>(tlm.get_queueHistory() + 1));
-            break;
-        case Cfdp::QueueId::PEND:
-        case Cfdp::QueueId::HIST_FREE:
-            // PEND and HIST_FREE queues are not tracked in telemetry
-            break;
-        default:
-            FW_ASSERT(0, queue);
-    }
+}
+
+void Channel::updateQueueTelemetry() {
+    // PEND and HIST_FREE queues are not tracked in telemetry
+    Cfdp::ChannelTelemetry& tlm = m_engine->getChannelTelemetryRef(m_channelId);
+    tlm.set_queueFree(queueDepthTlm(QueueId::FREE));
+    tlm.set_queueTxActive(queueDepthTlm(QueueId::TXA));
+    tlm.set_queueTxWaiting(queueDepthTlm(QueueId::TXW));
+    tlm.set_queueRx(queueDepthTlm(QueueId::RX));
+    tlm.set_queueHistory(queueDepthTlm(QueueId::HIST));
+}
+
+U16 Channel::queueDepthTlm(QueueId::T queue) const {
+    // The telemetry fields are U16: report a deeper queue as the largest representable value
+    const U32 maxDepth = std::numeric_limits<U16>::max();
+    return static_cast<U16>((m_qDepth[queue] < maxDepth) ? m_qDepth[queue] : maxDepth);
 }
 
 void Channel::freeTransaction(Transaction* txn) {

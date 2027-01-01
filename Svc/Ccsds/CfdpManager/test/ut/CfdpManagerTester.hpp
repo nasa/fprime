@@ -608,6 +608,18 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test ResetCounters command for all channels
     void testResetCountersAllChannels();
 
+    //! Queue depth telemetry follows a reception from FREE to RX and back
+    void testQueueDepthTelemetryRx();
+
+    //! Queue depth telemetry follows a transmission through TXA and TXW and survives ResetCounters
+    void testQueueDepthTelemetryTx();
+
+    //! Count the nodes on a channel queue
+    U16 countQueueNodes(U8 channelId, QueueId::T queue);
+
+    //! Run one cycle, then check the queue depth telemetry against the expected values and the queues
+    void runCycleAndExpectQueueDepths(U8 channelId, U16 free, U16 txActive, U16 txWaiting, U16 rx);
+
   public:
     // ----------------------------------------------------------------------
     // Parameter Tests
