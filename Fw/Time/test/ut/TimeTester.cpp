@@ -146,6 +146,15 @@ void Fw::TimeTester::test_FloatOperations() {
     EXPECT_EQ(time.getSeconds(), 3001);
     EXPECT_EQ(time.getUSeconds(), 6000);
 
+    // Fraction rounds up to a whole second while the time holds the largest microsecond count
+    Fw::Time carryTime(TimeBase::TB_NONE, 0, 1, 999999);
+    carryTime.add(0.9999999);
+    EXPECT_EQ(carryTime.getSeconds(), 2);
+    EXPECT_EQ(carryTime.getUSeconds(), 999999);
+    carryTime += 0.9999999;
+    EXPECT_EQ(carryTime.getSeconds(), 3);
+    EXPECT_EQ(carryTime.getUSeconds(), 999999);
+
     // Add assign float value
     time += 1000.005000;
     EXPECT_EQ(time.getSeconds(), 4001);
