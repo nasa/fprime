@@ -1,5 +1,6 @@
 #include <Fw/FPrimeBasicTypes.hpp>
 #include <Fw/Time/Time.hpp>
+#include <Fw/Time/TimeConstants.hpp>
 
 namespace Fw {
 const Time ZERO_TIME = Time();
@@ -251,6 +252,11 @@ void Time::add(U32 seconds, U32 useconds) {
 void Time::add(F64 seconds) {
     U32 parsedSeconds = this->parseSeconds(seconds);
     U32 parsedUseconds = this->parseUSeconds(seconds);
+    // parseUSeconds rounds up to a whole second at 999999.5 or above; carry it so add(U32, U32) gets a valid count
+    if (parsedUseconds >= TimeConstants::USECONDS_PER_SECOND) {
+        parsedSeconds++;
+        parsedUseconds -= TimeConstants::USECONDS_PER_SECOND;
+    }
     // Add parsed seconds and useconds
     this->add(parsedSeconds, parsedUseconds);
 }
