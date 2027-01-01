@@ -663,10 +663,10 @@ bool Engine::recvInit(Transaction* txn, const Fw::Buffer& buffer) {
                         txn->m_flags.rx.md_recv = true;
                         txn->rInit();  // initialize R
                     }
-                    // else: destination path rejected and the transaction marked FILESTORE_REJECTION.
-                    // State stays INIT so the transaction is finished below as a failed reception
-                    // (parked in HOLD until the inactivity timer recycles it) without any file
-                    // ever being opened.
+                    // else: metadata refused (destination path, file size or checksum type) and the
+                    // transaction status set to the matching error. State stays INIT so the transaction is finished
+                    // below as a failed reception (parked in HOLD until the inactivity timer recycles it) without any
+                    // file ever being opened.
                 } else {
                     m_manager->log_WARNING_LO_FailMetadataPduDeserialization(txn->getChannelId(),
                                                                              static_cast<I32>(deserStatus));
@@ -738,6 +738,8 @@ void Engine::receivePdu(U8 chan_id, const Fw::Buffer& buffer) {
 
         // Look up transaction by sequence number
         txn = chan->findTransactionBySequenceNumber(transactionSeq, sourceEid);
+        // Set by a PDU that starts or belongs to a reception and names another destination entity
+        bool invalidDestEid = false;
 
         if (txn == nullptr) {
             // A retransmitted FIN can arrive for a downlink transaction we sourced after
@@ -768,14 +770,13 @@ void Engine::receivePdu(U8 chan_id, const Fw::Buffer& buffer) {
                     this->m_manager->log_WARNING_LO_RxTransactionLimitReached(sourceEid, transactionSeq);
                 }
             } else {
-                this->m_manager->log_WARNING_LO_InvalidDestinationEid(destEid);
+                invalidDestEid = true;
             }
-        }
-
-        else if ((txn->m_history->dir == Direction::DIRECTION_RX) && (destEid != this->m_manager->getLocalEidParam())) {
+        } else if ((txn->m_history->dir == Direction::DIRECTION_RX) &&
+                   (destEid != this->m_manager->getLocalEidParam())) {
             // The destination entity ID is the same in every PDU of a transaction, in both
             // directions: a PDU of a reception that names another destination is mis-delivered
-            this->m_manager->log_WARNING_LO_InvalidDestinationEid(destEid);
+            invalidDestEid = true;
             txn = nullptr;
         } else if (((txn->m_state == TxnState::TXN_STATE_R1) || (txn->m_state == TxnState::TXN_STATE_R2) ||
                     (txn->m_state == TxnState::TXN_STATE_S1) || (txn->m_state == TxnState::TXN_STATE_S2)) &&
@@ -783,6 +784,10 @@ void Engine::receivePdu(U8 chan_id, const Fw::Buffer& buffer) {
             // A transaction keeps the transmission mode it started with
             this->m_manager->incrementRecvErrors(chan_id);
             txn = nullptr;
+        }
+
+        if (invalidDestEid) {
+            this->m_manager->log_WARNING_LO_InvalidDestinationEid(destEid);
         }
 
         if (txn != nullptr) {

@@ -431,6 +431,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! A reception whose Metadata PDU declares an unimplemented checksum type is refused
     void testClass1RxUnsupportedChecksumType();
 
+    //! A late Class 2 Metadata PDU declaring an unsupported checksum type fails the reception with that condition
+    void testClass2RxLateMdUnsupportedChecksumType();
+
     //! Test nominal Class 2 TX file transfer (port-based)
     void testClass2TxPortBased();
 

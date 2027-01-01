@@ -186,6 +186,11 @@ TEST(Transaction, Class1RxUnsupportedChecksumType) {
     tester.testClass1RxUnsupportedChecksumType();
 }
 
+TEST(Transaction, Class2RxLateMdUnsupportedChecksumType) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxLateMdUnsupportedChecksumType();
+}
+
 TEST(Transaction, Class2TxPortBased) {
     REQUIREMENT("CFDP-002");
     REQUIREMENT("CFDP-011");

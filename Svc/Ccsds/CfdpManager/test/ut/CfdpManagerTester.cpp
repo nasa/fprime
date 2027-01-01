@@ -1339,6 +1339,48 @@ void CfdpManagerTester::testClass1RxUnsupportedChecksumType() {
     EXPECT_NE(Os::File::OP_OK, file.open(dstFile, Os::File::OPEN_READ, Os::File::NO_OVERWRITE));
 }
 
+void CfdpManagerTester::testClass2RxLateMdUnsupportedChecksumType() {
+    const char* dstFile = "test/ut/output/test_rx_late_md_unsupported_checksum.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 525;
+    const U16 dataSize = 16;
+    const Cfdp::ChecksumType unsupported = Cfdp::ChecksumType::CHECKSUM_TYPE_CRC_32;
+    U8 data[dataSize];
+    memset(data, 0x5A, sizeof(data));
+    cleanupTestFile(dstFile);
+
+    // Class 2 FileData before metadata starts the reception on its temp file
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn) << "R2 transaction should be created for FileData received before metadata";
+    ASSERT_EQ(TxnState::TXN_STATE_R2, txn->m_state);
+    const Fw::String tempFile = txn->m_history->fnames.dst_filename;
+    const U32 recvErrorsBefore = component.m_channelTelemetry[channelId].get_recvErrors();
+
+    this->clearHistory();
+    sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, dataSize,
+                    "/ground/test_rx_late_md_unsupported_checksum.bin", dstFile, Cfdp::Class::CLASS_2, 1, unsupported);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxUnsupportedChecksumType_SIZE(1);
+    ASSERT_EVENTS_RxUnsupportedChecksumType(0, channelId, TEST_GROUND_EID, transactionSeq,
+                                            static_cast<U8>(unsupported));
+    EXPECT_EQ(recvErrorsBefore + 1, component.m_channelTelemetry[channelId].get_recvErrors());
+    // The Finished PDU carries the condition of the refusal, not the fallback filestore rejection
+    EXPECT_EQ(TxnStatus::TXN_STATUS_UNSUPPORTED_CHECKSUM_TYPE, txn->m_history->txn_stat);
+    EXPECT_TRUE(txn->m_flags.rx.send_fin) << "Sender must be told the transfer failed";
+    EXPECT_FALSE(txn->m_flags.rx.md_recv) << "Refused metadata must not complete the transaction setup";
+    EXPECT_FALSE(txn->m_flags.rx.null_checksum);
+    EXPECT_EQ(tempFile, txn->m_history->fnames.dst_filename) << "Refused metadata must not be committed";
+    EXPECT_FALSE(Os::FileSystem::exists(dstFile)) << "Temp file must not be moved to the destination";
+
+    cleanupTestFile(tempFile.toChar());
+    cleanupTestFile(dstFile);
+}
+
 void CfdpManagerTester::testClass2RxZeroLengthFile() {
     const char* groundSrcFile = "/ground/test_class2_rx_zero_source.bin";
     const char* dstFile = "test/ut/output/test_class2_rx_zero_received.bin";

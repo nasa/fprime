@@ -1113,11 +1113,12 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
         }
 
         // Structural PDU validation already done during deserialization; recvMd validates the
-        // destination path against the channel rx_dir before committing anything, so on rejection
-        // dst_filename still names the temp file.
+        // destination path against the channel rx_dir, the file size and the checksum type before
+        // committing anything, so on rejection dst_filename still names the temp file.
         if (this->m_engine->recvMd(this, md) != Status::SUCCESS) {
-            // Destination rejected: keep writing/cleaning up against the temp file only and fail the
-            // transaction with a filestore rejection so the sender is told in the FIN.
+            // Metadata refused: keep writing/cleaning up against the temp file only and fail the
+            // transaction so the sender is told in the FIN. recvMd already set the status of the
+            // refusal, which setTxnStatus keeps; the filestore rejection is only a fallback.
             this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
             return;
         }

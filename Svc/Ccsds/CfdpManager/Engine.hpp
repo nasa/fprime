@@ -450,7 +450,11 @@ class Engine {
      *         case the RxDestPathRejected event is logged with the reason,
      *         faultFileOpen is incremented, the transaction status is set to
      *         FILESTORE_REJECTION so the reception is reported as failed, and
-     *         nothing from the PDU is committed to the transaction. Whether the
+     *         nothing from the PDU is committed to the transaction. The same
+     *         return refuses a file size above the receive limit
+     *         (RxFileTooLarge, FILE_SIZE_ERROR) and a checksum type other than
+     *         modular or null (RxUnsupportedChecksumType, recvErrors,
+     *         UNSUPPORTED_CHECKSUM_TYPE), with the same consequences. Whether the
      *         sender learns of the refusal depends on the caller: the late
      *         metadata path (Transaction::r2RecvMd) carries it in the FIN; the
      *         metadata-first path (recvInit) finishes the transaction from INIT
