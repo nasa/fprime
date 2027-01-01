@@ -4466,6 +4466,18 @@ TEST_F(FpySequencerTester, deserialize_waitAbs) {
     ASSERT_EVENTS_DirectiveDeserializeError_SIZE(0);
 }
 
+TEST_F(FpySequencerTester, deserialize_errorReportsStatementIndex) {
+    REQUIREMENT("FPY-SEQ-021");
+    FpySequencer::DirectiveUnion actual;
+    add_GOTO(FpySequencer_GotoDirective(123));
+    seq.get_statements()[0].get_argBuf().resetSer();
+    // the statement being dispatched is the one before nextStatementIndex
+    tester_get_m_runtime_ptr()->nextStatementIndex = 5;
+    ASSERT_EQ(tester_deserializeDirective(seq.get_statements()[0], actual), Fw::Success::FAILURE);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(seq.get_statements()[0],
+                                                            Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0, 4));
+}
+
 TEST_F(FpySequencerTester, deserialize_goto) {
     REQUIREMENT("FPY-SEQ-021");
     FpySequencer::DirectiveUnion actual;
