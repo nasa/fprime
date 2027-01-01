@@ -201,7 +201,8 @@ void FprimeRouterTester ::testReturnDuringCall(Fw::ComPacketType packetType) {
 }
 
 void FprimeRouterTester ::testContextTableLocked(Fw::ComPacketType packetType) {
-    MutexRecorder recorder;
+    // Value-initialized: the sanitizer inspects this storage before the recorder is constructed
+    MutexRecorder recorder{};
     Fw::Buffer buffer = this->mockReceivePacketType(packetType);
     // dataIn takes the component guard, then the context table mutex
     ASSERT_EQ(recorder.m_taken.size(), 2);
