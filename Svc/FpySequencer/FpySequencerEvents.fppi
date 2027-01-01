@@ -341,3 +341,10 @@ event FileOutsideSandbox(
 ) \
     severity warning high \
     format "File {} is outside the configured sandbox directory {}"
+
+event StackDumped(
+    filePath: string
+    writeSize: FwSizeType
+) \
+    severity activity high \
+    format "Dumped stack to {} ({} bytes)"

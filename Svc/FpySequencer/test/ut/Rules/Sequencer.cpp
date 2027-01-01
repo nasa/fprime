@@ -1236,12 +1236,12 @@ bool FpySequencerTester::Sequencer__DumpStack__precondition() const {
 
 void FpySequencerTester::Sequencer__DumpStack__action() {
     this->clearHistory();
-    // The command does not cut a file that is there
-    (void)Os::FileSystem::removeFile(STACK_FILE);
     this->sendCmd_DUMP_STACK_TO_FILE(TEST_INSTANCE_ID, ++this->m_rulesSeq, Fw::CmdStringArg(STACK_FILE));
     ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckResponse(OPCODE_DUMP_STACK_TO_FILE, this->m_rulesSeq, Fw::CmdResponse::OK));
-    ASSERT_EVENTS_SIZE(0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_StackDumped_SIZE(1);
+    ASSERT_EVENTS_StackDumped(0, STACK_FILE, this->m_rulesStack.bytes.size());
     // The file holds the stack that the model has
     FwSizeType fileSize = 0;
     ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::getFileSize(STACK_FILE, fileSize));

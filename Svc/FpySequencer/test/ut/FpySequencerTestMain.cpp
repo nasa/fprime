@@ -3777,6 +3777,59 @@ TEST_F(FpySequencerTester, cmd_DUMP_STACK_TO_FILE) {
     removeFile("output.bin");
 }
 
+TEST_F(FpySequencerTester, cmd_DUMP_STACK_TO_FILE_truncatesExistingFile) {
+    const char* fileName = "output_trunc.bin";
+    // Pre-populate the file with 6 bytes (longer than the 3-byte stack we will dump)
+    Os::File existingFile;
+    ASSERT_EQ(
+        existingFile.open(fileName, Os::FileInterface::Mode::OPEN_CREATE, Os::FileInterface::OverwriteType::OVERWRITE),
+        Os::File::Status::OP_OK);
+    U8 staleBytes[6] = {0xA1, 0xA2, 0xA3, 0xA4, 0xA5, 0xA6};
+    FwSizeType staleSize = sizeof(staleBytes);
+    ASSERT_EQ(existingFile.write(staleBytes, staleSize), Os::File::Status::OP_OK);
+    existingFile.close();
+
+    // Setup a sequence that pushes only 3 bytes onto the stack
+    this->clearHistory();
+    allocMem();
+    add_PUSH_VAL<U8>(0x00);
+    add_PUSH_VAL<U8>(0x11);
+    add_PUSH_VAL<U8>(0x22);
+    writeAndRun();
+
+    tester_get_m_breakpoint_ptr()->breakpointInUse = true;
+    tester_get_m_breakpoint_ptr()->breakpointIndex = 3;
+
+    dispatchUntilState(State::RUNNING_PAUSED);
+    ASSERT_EQ(tester_get_m_runtime_ptr()->stack.size, 3);
+
+    sendCmd_DUMP_STACK_TO_FILE(0, 0, Fw::String(fileName));
+    dispatchCurrentMessages(cmp);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, Svc::FpySequencerTester::get_OPCODE_DUMP_STACK_TO_FILE(), 0, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_StackDumped_SIZE(1);
+    ASSERT_EQ(this->eventHistory_StackDumped->at(0).filePath, Fw::LogStringArg(fileName));
+    ASSERT_EQ(this->eventHistory_StackDumped->at(0).writeSize, 3);
+
+    // Assert the file was truncated to exactly 3 bytes with the new data
+    Os::File outputFile;
+    ASSERT_EQ(outputFile.open(fileName, Os::FileInterface::Mode::OPEN_READ), Os::File::Status::OP_OK);
+    FwSizeType fileSize = 0;
+    ASSERT_EQ(outputFile.size(fileSize), Os::File::Status::OP_OK);
+    ASSERT_EQ(fileSize, 3);
+
+    U8 bytes[3] = {};
+    FwSizeType readSize = sizeof(bytes);
+    ASSERT_EQ(outputFile.read(bytes, readSize), Os::File::Status::OP_OK);
+    ASSERT_EQ(readSize, 3);
+    ASSERT_EQ(bytes[0], 0x00);
+    ASSERT_EQ(bytes[1], 0x11);
+    ASSERT_EQ(bytes[2], 0x22);
+
+    outputFile.close();
+    removeFile(fileName);
+}
+
 TEST_F(FpySequencerTester, readHeader) {
     REQUIREMENT("FPY-SEQ-012");
     U8 seqBuf[Fpy::Header::SERIALIZED_SIZE] = {0};
