@@ -35,13 +35,13 @@ void ComQueueTester ::dispatchAll() {
     }
 }
 
-void ComQueueTester ::configure() {
+void ComQueueTester ::configure(Fw::Enabled initialState) {
     ComQueue::QueueConfigurationTable configurationTable;
     for (FwIndexType i = 0; i < ComQueue::TOTAL_PORT_COUNT; i++) {
         configurationTable.entries[i].priority = i;
         configurationTable.entries[i].depth = 3;
     }
-    component.configure(configurationTable, 0, mallocAllocator);
+    component.configure(configurationTable, 0, mallocAllocator, initialState);
 }
 
 void ComQueueTester ::sendByQueueNumber(Fw::Buffer& buffer,
@@ -103,6 +103,70 @@ void ComQueueTester::assertZeroDropTelemetry() {
     ASSERT_TLM_comManagedDropped(0, zeroComManaged);
     ASSERT_TLM_buffManagedDropped_SIZE(1);
     ASSERT_TLM_buffManagedDropped(0, zeroBuffManaged);
+}
+
+void ComQueueTester::setEnabledAndCheck(Fw::Enabled enabled) {
+    this->clearHistory();
+    this->sendCmd_SET_ENABLED(0, 0, enabled);
+    this->dispatchAll();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, ComQueue::OPCODE_SET_ENABLED, 0, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_QueueEnabledStateChanged_SIZE(1);
+    ASSERT_EVENTS_QueueEnabledStateChanged(0, enabled);
+}
+
+void ComQueueTester::sendToAllPortsAndCheckDropped() {
+    // Matches the depth set by configure(), so the last message to each port would overflow an enabled queue
+    const U32 messagesPerPort = 4;
+    U8 data[BUFFER_LENGTH] = BUFFER_DATA;
+    Fw::ComBuffer comBuffer(&data[0], sizeof(data));
+    Fw::Buffer buffer(&data[0], sizeof(data));
+    this->clearHistory();
+
+    for (FwIndexType portNum = 0; portNum < ComQueue::COM_PORT_COUNT; portNum++) {
+        for (U32 i = 0; i < messagesPerPort; i++) {
+            invoke_to_comPacketQueueIn(portNum, comBuffer, 0);
+            this->dispatchAll();
+        }
+    }
+    for (FwIndexType portNum = 0; portNum < ComQueue::BUFFER_PORT_COUNT; portNum++) {
+        for (U32 i = 0; i < messagesPerPort; i++) {
+            invoke_to_bufferQueueIn(portNum, buffer);
+            this->dispatchAll();
+            // Ownership returns to the sender on the matching port as soon as the buffer is dropped
+            const U32 returned = static_cast<U32>(portNum) * messagesPerPort + i;
+            ASSERT_from_bufferReturnOut_SIZE(returned + 1);
+            ASSERT_from_bufferReturnOut(returned, buffer);
+            ASSERT_EQ(this->fromPortHistory_bufferReturnOut->at(returned).fwBuffer.getData(), buffer.getData());
+        }
+    }
+    ASSERT_EVENTS_SIZE(0);
+    ASSERT_from_dataOut_SIZE(0);
+}
+
+void ComQueueTester::sendAndCheckForwarded() {
+    U8 data[BUFFER_LENGTH] = BUFFER_DATA;
+    Fw::ComBuffer comBuffer(&data[0], sizeof(data));
+    Fw::Buffer buffer(&data[0], sizeof(data));
+    this->clearHistory();
+
+    // In READY the first message is sent as soon as it is dispatched; the second waits for the next status
+    invoke_to_comPacketQueueIn(0, comBuffer, 0);
+    this->dispatchAll();
+    ASSERT_from_dataOut_SIZE(1);
+    invoke_to_bufferQueueIn(0, buffer);
+    this->dispatchAll();
+    ASSERT_from_dataOut_SIZE(1);
+    emitOneAndCheck(1, buffer.getData(), buffer.getSize());
+    ASSERT_from_dataOut_SIZE(2);
+    ASSERT_from_bufferReturnOut_SIZE(1);
+    ASSERT_from_bufferReturnOut(0, buffer);
+    ASSERT_EVENTS_SIZE(0);
+
+    // Return to READY
+    this->emitOne();
+    ASSERT_from_dataOut_SIZE(2);
 }
 
 // ----------------------------------------------------------------------
@@ -429,6 +493,71 @@ void ComQueueTester::testDepthZeroQueue() {
     expectedBuffDrops[disabledBuffPort] = 1;
     ASSERT_TLM_comManagedDropped(0, expectedComDrops);
     ASSERT_TLM_buffManagedDropped(0, expectedBuffDrops);
+    component.cleanup();
+}
+
+void ComQueueTester::testSetEnabledCommand() {
+    configure();
+    this->emitOne();
+
+    // Queues are enabled by default
+    sendAndCheckForwarded();
+
+    setEnabledAndCheck(Fw::Enabled::DISABLED);
+    sendToAllPortsAndCheckDropped();
+    assertZeroDropTelemetry();
+
+    // Disabling again is accepted and keeps dropping
+    setEnabledAndCheck(Fw::Enabled::DISABLED);
+    sendToAllPortsAndCheckDropped();
+
+    setEnabledAndCheck(Fw::Enabled::ENABLED);
+    sendAndCheckForwarded();
+    component.cleanup();
+}
+
+void ComQueueTester::testDisableRetainsQueuedData() {
+    U8 data[BUFFER_LENGTH] = BUFFER_DATA;
+    Fw::ComBuffer comBuffer(&data[0], sizeof(data));
+    Fw::Buffer buffer(&data[0], sizeof(data));
+    configure();
+
+    // Queue one message of each type while enabled, then disable
+    invoke_to_comPacketQueueIn(0, comBuffer, 0);
+    invoke_to_bufferQueueIn(0, buffer);
+    this->dispatchAll();
+    setEnabledAndCheck(Fw::Enabled::DISABLED);
+    ASSERT_from_bufferReturnOut_SIZE(0);
+
+    // Data sent while disabled is dropped and does not join the queued data
+    invoke_to_comPacketQueueIn(0, comBuffer, 0);
+    invoke_to_bufferQueueIn(0, buffer);
+    this->dispatchAll();
+    ASSERT_from_bufferReturnOut_SIZE(1);
+    ASSERT_from_bufferReturnOut(0, buffer);
+    this->clearHistory();
+
+    // The data queued before the disable is still sent, and nothing else
+    emitOneAndCheck(0, comBuffer.getBuffAddr(), comBuffer.getSize());
+    emitOneAndCheck(1, buffer.getData(), buffer.getSize());
+    ASSERT_from_bufferReturnOut_SIZE(1);
+    this->emitOne();
+    ASSERT_from_dataOut_SIZE(2);
+    ASSERT_EVENTS_SIZE(0);
+    component.cleanup();
+}
+
+void ComQueueTester::testConfigureDisabled() {
+    configure(Fw::Enabled::DISABLED);
+    sendToAllPortsAndCheckDropped();
+
+    // Nothing was queued while disabled: the first status finds no data to send
+    this->emitOne();
+    ASSERT_from_dataOut_SIZE(0);
+    assertZeroDropTelemetry();
+
+    setEnabledAndCheck(Fw::Enabled::ENABLED);
+    sendAndCheckForwarded();
     component.cleanup();
 }
 

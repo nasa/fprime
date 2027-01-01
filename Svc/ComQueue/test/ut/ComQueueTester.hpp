@@ -54,7 +54,7 @@ class ComQueueTester : public ComQueueGTestBase {
     // ----------------------------------------------------------------------
     // Helpers
     // ----------------------------------------------------------------------
-    void configure();
+    void configure(Fw::Enabled initialState = Fw::Enabled::ENABLED);
 
     void sendByQueueNumber(Fw::Buffer& buffer, FwIndexType queueNumber, FwIndexType& portNum, QueueType& queueType);
 
@@ -96,6 +96,12 @@ class ComQueueTester : public ComQueueGTestBase {
 
     void testAllQueuesDisabled();
 
+    void testSetEnabledCommand();
+
+    void testDisableRetainsQueuedData();
+
+    void testConfigureDisabled();
+
     void testReadyFirst();
 
     void testContextData();
@@ -135,6 +141,17 @@ class ComQueueTester : public ComQueueGTestBase {
 
     //! Invoke run once and assert that every drop-counter channel reports all zeros
     void assertZeroDropTelemetry();
+
+    //! Send SET_ENABLED and assert the command response and the state change event
+    void setEnabledAndCheck(Fw::Enabled enabled);
+
+    //! Send more messages than the queue depth to every port and assert that none is sent or raises an overflow
+    //! event and that every Fw::Buffer is returned to its sender
+    void sendToAllPortsAndCheckDropped();
+
+    //! With the component in READY, send one Fw::ComBuffer and one Fw::Buffer, assert that each is sent out, and
+    //! leave the component in READY
+    void sendAndCheckForwarded();
 
     //! Producer for the concurrent async ingress test
     static void concurrentComAsyncProducerTask(void* context);

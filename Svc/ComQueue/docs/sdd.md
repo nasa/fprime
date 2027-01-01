@@ -8,6 +8,7 @@
 
 `Svc::ComQueue` is configured with a queue depth and queue priority for each incoming `Fw::Com` and `Fw::Buffer` port by passing in a configuration table at initialization. 
 A depth of 0 disables the queue for that port: no storage is allocated for it and any message received on that port is treated as an overflow. At least one port must have a non-zero depth; an all-zero table (the default-constructed table) is rejected with an assertion at configuration.
+`Svc::ComQueue` can be disabled, at configuration or by command. While disabled it drops all incoming messages without queueing them and without overflow events, so a downlink that is nominally off (for example a GSE link or a powered-down radio) builds no backlog.
 Queued messages from the highest priority source port are serviced first and a round-robin algorithm is used to balance between ports of shared priority.
 
 `Svc::ComQueue` is designed to act alongside instances of the [communication adapter interface](../../../docs/reference/communication-adapter-interface.md) and implements the communication queue [protocol](../../../docs/reference/communication-adapter-interface.md#communication-queue-protocol).
@@ -29,6 +30,9 @@ Queued messages from the highest priority source port are serviced first and a r
 | SVC-COMQUEUE-011 | `Svc::ComQueue` shall provide a command to flush queued items.      | Queue management              | Unit test           | 
 | SVC-COMQUEUE-012 | `Svc::ComQueue` shall accept a configured depth of 0 for a port, allocating no storage for that queue and treating any message received on that port as an overflow. | Deployments may leave a port unused (e.g. no file downlink) without allocating memory or crashing. | Unit test | 
 | SVC-COMQUEUE-013 | `Svc::ComQueue` shall report cumulative, per-port message drops caused by async ingress and managed queue overflow separately, including both overflow policies and disabled queues. | Provide observability without generating additional messages during ingress saturation. | Unit test |
+| SVC-COMQUEUE-014 | `Svc::ComQueue` shall, while disabled, drop all incoming `Fw::Buffer` and `Fw::ComBuffer` messages without queueing them and without emitting queue overflow events, returning ownership of each `Fw::Buffer` to its sender. | A downlink that is nominally off should not build a backlog or report overflow warnings. | Unit test |
+| SVC-COMQUEUE-015 | `Svc::ComQueue` shall provide a command to enable and disable queueing of incoming messages. | Operators turn queueing off and on with the downlink. | Unit test |
+| SVC-COMQUEUE-016 | `Svc::ComQueue` shall accept its initial enabled or disabled state at configuration, defaulting to enabled. | A downlink may be off at start-up. | Unit test |
 
 ### 2.1. External References
 
@@ -55,14 +59,14 @@ The diagram below shows the `Svc::ComQueue` component.
 | `dataOut` | `output` | `Svc.ComDataWithContext` | Port emitting queued messages | SVC-COMQUEUE-002, SVC-COMQUEUE-005, SVC-COMQUEUE-008 |
 | `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Port retrieving back ownership buffers sent on dataOut | SVC-COMQUEUE-010 |
 | `comStatusIn` | `async input` | `Fw.SuccessCondition` | Port for receiving the status signal | SVC-COMQUEUE-002, SVC-COMQUEUE-003, SVC-COMQUEUE-005, SVC-COMQUEUE-008 |
-| `comPacketQueueIn` | `async input [ComQueueComPorts]` | `Fw.Com` | Port array for receiving Fw::ComBuffers | SVC-COMQUEUE-001, SVC-COMQUEUE-004 |
-| `bufferQueueIn` | `async input [ComQueueBufferPorts]` | `Fw.BufferSend` | Port array for receiving Fw::Buffers | SVC-COMQUEUE-001, SVC-COMQUEUE-004 |
-| `bufferReturnOut` | `output [ComQueueBufferPorts]` | `Fw.BufferSend` | Port array returning ownership of buffers received on bufferQueueIn | SVC-COMQUEUE-010 |
+| `comPacketQueueIn` | `async input [ComQueueComPorts]` | `Fw.Com` | Port array for receiving Fw::ComBuffers | SVC-COMQUEUE-001, SVC-COMQUEUE-004, SVC-COMQUEUE-014 |
+| `bufferQueueIn` | `async input [ComQueueBufferPorts]` | `Fw.BufferSend` | Port array for receiving Fw::Buffers | SVC-COMQUEUE-001, SVC-COMQUEUE-004, SVC-COMQUEUE-014 |
+| `bufferReturnOut` | `output [ComQueueBufferPorts]` | `Fw.BufferSend` | Port array returning ownership of buffers received on bufferQueueIn | SVC-COMQUEUE-010, SVC-COMQUEUE-014 |
 | `run` | `sync input` | `Svc.Sched` | Port queueing the telemetry work on the component thread | SVC-COMQUEUE-006, SVC-COMQUEUE-012, SVC-COMQUEUE-013 |
 | `runInternal` | `internal` | - | Internal port emitting telemetry on the component thread (`hook` on overflow) | SVC-COMQUEUE-006, SVC-COMQUEUE-012, SVC-COMQUEUE-013 |
-| `CmdDisp` | `command recv` | `Fw.Cmd` | Port for receiving commands | SVC-COMQUEUE-011 |
+| `CmdDisp` | `command recv` | `Fw.Cmd` | Port for receiving commands | SVC-COMQUEUE-011, SVC-COMQUEUE-015 |
 | `CmdReg` | `command reg` | `Fw.CmdReg` | Port for registering commands | - |
-| `CmdStatus` | `command resp` | `Fw.CmdResponse` | Port for sending command responses | SVC-COMQUEUE-011 |
+| `CmdStatus` | `command resp` | `Fw.CmdResponse` | Port for sending command responses | SVC-COMQUEUE-011, SVC-COMQUEUE-015 |
 | `Log` | `event` | `Fw.Log` | Port for emitting events | SVC-COMQUEUE-007, SVC-COMQUEUE-009, SVC-COMQUEUE-012 |
 | `LogText` | `text event` | `Fw.LogText` | Port for emitting text events | - |
 | `Time` | `time get` | `Fw.Time` | Port for getting the time | - |
@@ -81,6 +85,7 @@ The diagram below shows the `Svc::ComQueue` component.
 4. `m_throttle`: An array of flags that throttle the per-port queue overflow messages.
 5. `m_comIngressDrops` and `m_buffIngressDrops`: atomic per-port async ingress loss counters, updated in the caller's thread.
 6. `m_managedDrops`: per-port managed queue loss counter, updated in the component dispatch thread.
+7. `m_enabled`: flag selecting whether incoming messages are queued (enabled) or dropped (disabled). It is set by `configure` and by the `SET_ENABLED` command and is independent of the send state machine below.
 
 #### State Machine
 
@@ -114,7 +119,8 @@ Buffers are queued when in `WAITING` state.
 To set up an instance of `ComQueue`, the following needs to be done: 
 1. Call the constructor and the init method in the usual way for an F Prime active component. 
 2. Call the `configure` method, passing in an array of `QueueConfiguration` type, the size of the array, 
-and an allocator of `Fw::MemAllocator`. The `configure` method foes the following:
+an allocator of `Fw::MemAllocator`, and optionally the initial state (`Fw::Enabled::ENABLED` by default;
+`Fw::Enabled::DISABLED` starts the component dropping all incoming messages until `SET_ENABLED` enables it). The `configure` method foes the following:
 
    1. Ensures that the total size and config size are the same value
    2. Ensures that priority values range from 0 to the total size value
@@ -131,8 +137,9 @@ The `bufferQueueIn` port handler receives an `Fw::Buffer` data type and a port n
 It does the following:
 
 1. Ensures that the port number is between zero and the value of the buffer size 
-2. Enqueue the buffer onto the `m_queues` instance 
-3. Returns a warning if `m_queues` is full
+2. When disabled, returns the buffer on `bufferReturnOut` and does nothing else
+3. Enqueue the buffer onto the `m_queues` instance
+4. Returns a warning if `m_queues` is full
 
 In the case where the component is already in `READY` state, this will process the queue immediately after the buffer
 is added to the queue.
@@ -142,8 +149,9 @@ The `comPacketQueueIn` port handler receives an `Fw::ComBuffer` data type and a 
 It does the following:
 
 1. Ensures that the port number is between zero and the value of the com buffer size
-2. Enqueue the com buffer onto the `m_queues` instance
-3. Returns a warning if `m_queues` is full
+2. When disabled, discards the com buffer and does nothing else
+3. Enqueue the com buffer onto the `m_queues` instance
+4. Returns a warning if `m_queues` is full
 
 In the case where the component is already in `READY` state, this will process the
 queue immediately after the buffer is added to the queue.
@@ -203,6 +211,11 @@ Looks up the configured depth of the queue at a given `m_queues` index from the 
 | `FLUSH_QUEUE` | Flushes all queued items from the specified queue type and index, returning ownership of any buffers. | SVC-COMQUEUE-011 |
 | `FLUSH_ALL_QUEUES` | Flushes all queued items from all queues, returning ownership of any buffers. | SVC-COMQUEUE-011 |
 | `SET_QUEUE_PRIORITY` | Changes a queue's priority and re-sorts all queues | - |
+| `SET_ENABLED` | Enables or disables queueing of incoming messages. While disabled, every incoming message is dropped and each `Fw::Buffer` is returned to its sender. | SVC-COMQUEUE-014, SVC-COMQUEUE-015 |
+
+`SET_ENABLED` affects only messages dispatched after it. Messages already in the managed queues when the
+component is disabled are retained and are still sent on later `Fw::Success::SUCCESS` signals; send
+`FLUSH_ALL_QUEUES` to discard them. The state is not persisted: after a restart it is the state passed to `configure`.
 
 ### 4.2. Parameters
 
@@ -222,6 +235,7 @@ This component has no parameters.
 The loss counters are unsigned 32-bit cumulative counts since component construction; they wrap modulo 2^32.
 They count drops caused by queue overflow only. Explicit `FLUSH_QUEUE` and `FLUSH_ALL_QUEUES` operations
 are excluded; returning a buffer during a commanded flush does not increment any drop counter.
+Messages dropped while the component is disabled are likewise excluded from the managed drop counters.
 A managed queue `DROP_OLDEST` replacement counts as one lost message even though the new input is accepted.
 A configured managed queue depth of zero counts each rejected input as one managed queue loss.
 
@@ -249,6 +263,7 @@ ownership return, not successful transmission.
 |---|---|---|
 | `QueueOverflow` | WARNING_HI event triggered when a queue discards data | SVC-COMQUEUE-007, SVC-COMQUEUE-009, SVC-COMQUEUE-012 |
 | `QueuePriorityChanged` | ACTIVITY_HI event triggered when a user changes a queue's priority | - |
+| `QueueEnabledStateChanged` | ACTIVITY_HI event triggered when `SET_ENABLED` enables or disables queueing | SVC-COMQUEUE-015 |
 
 ## 5. Example Uses
 
