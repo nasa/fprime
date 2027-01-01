@@ -746,7 +746,7 @@ sequenceDiagram
 **Key characteristics:**
 - Full acknowledgment and retransmission support
 - EOF is acknowledged to confirm reception
-- Spacecraft detects missing data and sends NAK with gap information. The scope of each NAK starts at 0 and ends at the file length (from the Metadata PDU, or from the EOF when the Metadata PDU is missing), or at the reception progress when neither has arrived. A NAK sent while the Metadata PDU is missing carries the Metadata request (segment 0 to 0) followed by the file data gaps in that scope
+- Spacecraft detects missing data and sends NAK with gap information. The scope of each NAK starts at 0 and ends at the file length (from the Metadata PDU, or from the EOF when the Metadata PDU is missing), or at the reception progress when neither has arrived. A NAK sent while the Metadata PDU is missing carries the Metadata request (segment 0 to 0) followed by the file data gaps in that scope. A segment request never extends past the end of scope
 - The ACK of the EOF carries directive subtype code 0; the ACK of a FIN carries 1
 - Ground retransmits requested segments
 - FIN PDU from receiver confirms final delivery status

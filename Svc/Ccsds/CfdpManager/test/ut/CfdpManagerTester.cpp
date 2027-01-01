@@ -1736,6 +1736,72 @@ void CfdpManagerTester::testClass2RxNakWithoutMetadataRequestsGaps() {
     cleanupTestFile(tempFile.toChar());
 }
 
+void CfdpManagerTester::testClass2RxNakScopeIsReceptionProgress() {
+    // File Data 16 to 32 with neither Metadata nor EOF: the file length is unknown, so the NAK sent
+    // when the ACK timer expires covers 0 to the reception progress
+    const U8 channelId = 0;
+    const U32 transactionSeq = 533;
+    const U16 dataSize = 16;
+    U8 data[dataSize] = {};
+    memset(data, 0x3C, sizeof(data));
+
+    this->clearHistory();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, dataSize, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn);
+    const Fw::String tempFile = txn->m_history->fnames.dst_filename;
+
+    const U32 maxCycles = 2 * component.getAckTimerParam(channelId) + 2;
+    bool nakSent = false;
+    for (U32 cycle = 0; (cycle < maxCycles) && !nakSent; ++cycle) {
+        this->clearHistory();
+        this->runOneCycle();
+        nakSent = (this->fromPortHistory_dataOut->size() == 1) && isSentPduType(0, Cfdp::PduTypeEnum::NEGATIVE_ACK);
+    }
+    ASSERT_TRUE(nakSent) << "No NAK within " << maxCycles << " cycles";
+    EXPECT_FALSE(txn->m_flags.rx.eof_recv);
+
+    Cfdp::SegmentRequest expected[2];
+    expected[0].offsetStart = 0;  // Metadata request
+    expected[0].offsetEnd = 0;
+    expected[1].offsetStart = 0;
+    expected[1].offsetEnd = 16;
+    verifyNakPdu(this->getSentPduBuffer(0), TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, 32, 2,
+                 expected);
+    cleanupTestFile(tempFile.toChar());
+}
+
+void CfdpManagerTester::testClass2RxNakSegmentsStayInScope() {
+    // File Data 80 to 96 and EOF (no error, size 64) with no Metadata: the data lies past the file
+    // length given in the EOF, and the gap before it is requested only up to the end of scope
+    const U8 channelId = 0;
+    const U32 transactionSeq = 534;
+    const U16 dataSize = 16;
+    U8 data[dataSize] = {};
+    memset(data, 0x3C, sizeof(data));
+
+    this->clearHistory();
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 80, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn);
+    const Fw::String tempFile = txn->m_history->fnames.dst_filename;
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, 64, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    Cfdp::SegmentRequest expected[2];
+    expected[0].offsetStart = 0;  // Metadata request
+    expected[0].offsetEnd = 0;
+    expected[1].offsetStart = 0;
+    expected[1].offsetEnd = 64;
+    expectNextCycleSendsNak(transactionSeq, 64, 2, expected);
+    cleanupTestFile(tempFile.toChar());
+}
+
 void CfdpManagerTester::runOneCycle() {
     this->invoke_to_run1Hz(0, 0);
     this->component.doDispatch();

@@ -464,6 +464,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Class 2 RX: a NAK sent while Metadata is missing also requests the missing file data (#6628)
     void testClass2RxNakWithoutMetadataRequestsGaps();
 
+    //! Test that the NAK scope ends at the reception progress when the file length is unknown
+    void testClass2RxNakScopeIsReceptionProgress();
+
+    //! Test that no NAK segment request extends past the end of scope
+    void testClass2RxNakSegmentsStayInScope();
+
     //! Class 2 RX: the FIN for EOF (cancel) is retransmitted by the ACK timer when ACK(FIN) is missing (#6376)
     void testClass2RxEofCancelFinRetransmit();
 

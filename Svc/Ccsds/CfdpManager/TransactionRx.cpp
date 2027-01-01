@@ -840,8 +840,16 @@ void Transaction::r2GapCompute(const Chunk* chunk, NakPdu& nak) {
     FileSize offsetStart = chunk->offset - nak.getScopeStart();
     FileSize offsetEnd = offsetStart + chunk->size;
 
+    // A gap that ends before data received past the end of scope is requested up to the end of scope
+    const FileSize scopeSize = nak.getScopeEnd() - nak.getScopeStart();
+    if (offsetEnd > scopeSize) {
+        offsetEnd = scopeSize;
+    }
+
     // Add segment to NAK PDU (returns false if array is full)
-    nak.addSegment(offsetStart, offsetEnd);
+    if (offsetStart < offsetEnd) {
+        nak.addSegment(offsetStart, offsetEnd);
+    }
 }
 
 void Transaction::r2GapComputeWrapper(const Chunk* chunk, void* opaque) {

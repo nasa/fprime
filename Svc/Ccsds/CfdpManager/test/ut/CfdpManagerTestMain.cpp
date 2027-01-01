@@ -254,6 +254,16 @@ TEST(Transaction, Class2RxNakWithoutMetadataRequestsGaps) {
     tester.testClass2RxNakWithoutMetadataRequestsGaps();
 }
 
+TEST(Transaction, Class2RxNakScopeIsReceptionProgress) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNakScopeIsReceptionProgress();
+}
+
+TEST(Transaction, Class2RxNakSegmentsStayInScope) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2RxNakSegmentsStayInScope();
+}
+
 TEST(Transaction, Class2RxEofCancelFinRetransmit) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2RxEofCancelFinRetransmit();
