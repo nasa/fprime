@@ -51,7 +51,11 @@ class BufferRepeaterTester : public BufferRepeaterGTestBase {
 
     //! Test that a zero-size buffer is dropped and returned without any allocation request
     //!
-    void testEmptyBuffer(BufferRepeater::BufferRepeaterFailureOption failure_option);
+    void testEmptyBuffer(BufferRepeater::BufferRepeaterFailureOption failure_option, bool null_data);
+
+    //! Test that the zero-size buffer warning is throttled while every buffer is still returned
+    //!
+    void testEmptyBufferThrottle();
 
     //! Test a failure response one past the last valid option
     //!

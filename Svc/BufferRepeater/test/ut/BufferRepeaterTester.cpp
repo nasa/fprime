@@ -143,12 +143,15 @@ void BufferRepeaterTester ::testResponsePastLimit() {
     ASSERT_DEATH_IF_SUPPORTED(invoke_to_portIn(0, m_initial_buffer), "BufferRepeater\\.cpp:[0-9]+\"\n");
 }
 
-void BufferRepeaterTester ::testEmptyBuffer(BufferRepeater::BufferRepeaterFailureOption failure_option) {
+void BufferRepeaterTester ::testEmptyBuffer(BufferRepeater::BufferRepeaterFailureOption failure_option,
+                                            bool null_data) {
     // Any allocation request would fail and be reported per the configured response
     this->m_failure = true;
     this->component.configure(failure_option);
-    // A valid buffer of the smallest size
-    m_initial_buffer.set(new U8[1], 0);
+    if (!null_data) {
+        // A valid buffer of the smallest size
+        m_initial_buffer.set(new U8[1], 0);
+    }
 
     invoke_to_portIn(0, m_initial_buffer);
 
@@ -159,6 +162,27 @@ void BufferRepeaterTester ::testEmptyBuffer(BufferRepeater::BufferRepeaterFailur
     ASSERT_from_deallocate_SIZE(1);
     ASSERT_EQ(m_initial_buffer.getData(), fromPortHistory_deallocate->at(0).fwBuffer.getData());
     ASSERT_EQ(m_initial_buffer.getSize(), fromPortHistory_deallocate->at(0).fwBuffer.getSize());
+    delete[] m_initial_buffer.getData();
+    m_initial_buffer.set(nullptr, 0);
+}
+
+void BufferRepeaterTester ::testEmptyBufferThrottle() {
+    const U32 throttle = BufferRepeaterComponentBase::EVENTID_ZEROSIZEBUFFERDROPPED_THROTTLE;
+    // Any allocation request would fail and be reported
+    this->m_failure = true;
+    this->component.configure(BufferRepeater::WARNING_ON_OUT_OF_MEMORY);
+    m_initial_buffer.set(new U8[1], 0);
+
+    // One buffer past the throttle limit, all within the throttle interval
+    for (U32 i = 0; i < throttle + 1; i++) {
+        invoke_to_portIn(0, m_initial_buffer);
+    }
+
+    ASSERT_from_allocate_SIZE(0);
+    ASSERT_from_portOut_SIZE(0);
+    ASSERT_EVENTS_SIZE(throttle);
+    ASSERT_EVENTS_ZeroSizeBufferDropped_SIZE(throttle);
+    ASSERT_from_deallocate_SIZE(throttle + 1);
     delete[] m_initial_buffer.getData();
     m_initial_buffer.set(nullptr, 0);
 }

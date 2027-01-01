@@ -16,7 +16,7 @@ component when allocation requests fail.
 | BUFFER_REPEATER_02 | The buffer repeater shall copy the incoming data before each repeated send    | Unit Test  |
 | BUFFER_REPEATER_03 | The buffer repeater shall only send a copy to connected components            | Unit Test  |
 | BUFFER_REPEATER_04 | The buffer repeater shall have a configurable response to allocation failures | Unit Test  |
-| BUFFER_REPEATER_05 | The buffer repeater shall drop zero-size buffers without requesting allocation | Unit Test  |
+| BUFFER_REPEATER_05 | The buffer repeater shall drop zero-size buffers without an allocation request  | Unit Test  |
 
 ### 2.1. External References
 
@@ -86,7 +86,7 @@ Should an allocation fail, `portOut` is not called and an event may be emitted (
 
 A zero-size `Fw::Buffer` has no data to copy. The handler does not call `allocate` or `portOut` for it: it emits
 `ZeroSizeBufferDropped` and returns the original buffer via `deallocate`. This happens regardless of the response set
-with `configure`.
+with `configure`. The event is throttled to 5 emissions every 60 seconds.
 
 ## 4. Ground Interface
 
@@ -108,7 +108,7 @@ This component has no telemetry.
 |---|---|---|
 | `AllocationSoftFailure` | WARNING_HI indicating allocation failure when configured to WARNING_ON_OUT_OF_MEMORY | BUFFER_REPEATER_04 |
 | `AllocationHardFailure` | FATAL indicating allocation failure when configured to FATAL_ON_OUT_OF_MEMORY | BUFFER_REPEATER_04 |
-| `ZeroSizeBufferDropped` | WARNING_LO indicating a zero-size buffer was returned without being repeated | BUFFER_REPEATER_05 |
+| `ZeroSizeBufferDropped` | WARNING_LO indicating a zero-size buffer was returned without being repeated; throttled to 5 every 60 seconds | BUFFER_REPEATER_05 |
 
 ## 5. Example Uses
 

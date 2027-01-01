@@ -46,6 +46,7 @@ module Svc {
     event ZeroSizeBufferDropped \
         severity warning low \
         id 2 \
-        format "Dropped zero-size buffer"
+        format "Dropped zero-size buffer" \
+        throttle 5 every { seconds = 60 }
   }
 }
