@@ -44,65 +44,195 @@ bool fileSizeCanExceedCfdpFileSize() {
 // SendFile Command Tests
 // ----------------------------------------------------------------------
 
-void CfdpManagerTester::testSendFileZeroLength() {
-    // Test that attempting to send a zero-length file fails gracefully
-    // instead of triggering an assert (FW_ASSERT removed in the fix)
-    //
-    // KEY: Before fix, this would crash with FW_ASSERT. Now it handles gracefully.
-
-    const char* zeroLengthFile = "test/ut/output/zero_length_file.bin";
-    const char* dstFile = "test/ut/output/zero_length_dst.bin";
-
-    // Create a zero-length file
-    Os::File file;
-    Os::File::Status status = file.open(zeroLengthFile, Os::File::OPEN_CREATE, Os::File::OVERWRITE);
-    ASSERT_EQ(Os::File::OP_OK, status) << "Should create zero-length test file";
-    file.close();
-
-    // Verify file exists and has zero size
-    struct stat st;
-    ASSERT_EQ(0, stat(zeroLengthFile, &st));
-    ASSERT_EQ(0, st.st_size) << "Test file should be zero length";
-
-    // Attempt to send the zero-length file
-    U8 channelId = 0;
-    EntityId destEid = 2;
-    Fw::String srcFilename(zeroLengthFile);
-    Fw::String dstFilename(dstFile);
-
-    // Clear any previous events
+void CfdpManagerTester::startDeleteSend(const char* srcFile,
+                                        FwSizeType fileSize,
+                                        Cfdp::Class::T cfdpClass,
+                                        TransactionSetup& setup) {
+    FwSizeType actualSize = 0;
+    createAndVerifyTestFile(srcFile, fileSize, actualSize);
     this->clearHistory();
+    this->m_pduCopyCount = 0;
 
-    // Send command to transfer zero-length file
-    // If the fix works, this will not crash (the key test)
-    this->sendCmd_SendFile(0,  // Instance
-                           0,  // cmdSeq
-                           channelId, destEid, Cfdp::Class::CLASS_1, Cfdp::Keep::KEEP,
-                           0,  // priority
-                           srcFilename, dstFilename);
+    const U32 initialSeqNum = component.m_engine->m_seqNum;
+    this->sendCmd_SendFile(0, 0, TEST_CHANNEL_ID_0, TEST_GROUND_EID, cfdpClass, Cfdp::Keep::DELETE, TEST_PRIORITY,
+                           Fw::CmdStringArg(srcFile), Fw::CmdStringArg("/ground/tx_completion_dst.bin"));
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, CfdpManager::OPCODE_SENDFILE, 0, Fw::CmdResponse::OK);
 
-    // Run component cycles to allow transaction initialization
-    for (U32 i = 0; i < 10; i++) {
-        this->invoke_to_run1Hz(0, 0);
-        this->component.doDispatch();
+    setup.expectedSeqNum = initialSeqNum + 1;
+    setup.txn = findTransaction(TEST_CHANNEL_ID_0, setup.expectedSeqNum);
+    ASSERT_NE(nullptr, setup.txn) << "Transaction should exist";
+}
+
+void CfdpManagerTester::expectTxFailedAndSourceKept(const char* srcFile) {
+    ASSERT_EVENTS_TxFileTransferCompleted_SIZE(0);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_TRUE(Os::FileSystem::exists(srcFile)) << "Source of a failed send must be kept";
+    cleanupTestFile(srcFile);
+}
+
+void CfdpManagerTester::testSendFileZeroLength(Cfdp::Class::T cfdpClass) {
+    // A zero-length file is sent as Metadata (size 0) and EOF, with no File Data PDU
+    const char* srcFile = "test/ut/output/zero_length_file.bin";
+    TransactionSetup setup;
+    startDeleteSend(srcFile, 0, cfdpClass, setup);
+
+    // First cycle sends Metadata, second cycle sends EOF
+    this->runOneCycle();
+    this->runOneCycle();
+    ASSERT_FROM_PORT_HISTORY_SIZE(2);
+    ASSERT_TRUE(isSentPduType(0, Cfdp::PduTypeEnum::METADATA));
+    ASSERT_TRUE(isSentPduType(1, Cfdp::PduTypeEnum::END_OF_FILE));
+    verifyEofPdu(this->getSentPduBuffer(1), component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum,
+                 Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, srcFile);
+
+    if (cfdpClass == Cfdp::Class::CLASS_2) {
+        ASSERT_EVENTS_TxFileTransferCompleted_SIZE(0);
+        completeClass2Handshake(TEST_CHANNEL_ID_0, TEST_GROUND_EID, setup.expectedSeqNum, setup.txn);
     }
 
-    // The key success criteria: we didn't crash!
-    // Before fix: FW_ASSERT would have terminated the component
-    // After fix: graceful error handling, no crash
-    ASSERT_CMD_RESPONSE_SIZE(1);
-    ASSERT_CMD_RESPONSE(0, CfdpManagerComponentBase::OPCODE_SENDFILE, 0, Fw::CmdResponse::OK);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+    ASSERT_EVENTS_TxFileTransferCompleted_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferCompleted(0, cfdpClass, setup.expectedSeqNum, component.getLocalEidParam(), srcFile,
+                                          TEST_GROUND_EID, "/ground/tx_completion_dst.bin", 0);
+    ASSERT_FALSE(Os::FileSystem::exists(srcFile)) << "DELETE source should be removed after completion";
+}
 
-    // Verify TxZeroLengthFile event was emitted with correct filename
-    // Total event count intentionally not pinned: running run1Hz cycles drives the
-    // transaction state machine, which emits additional state-dependent events.
-    ASSERT_EVENTS_TxZeroLengthFile_SIZE(1);
-    EventEntry_TxZeroLengthFile entry = this->eventHistory_TxZeroLengthFile->at(0);
-    ASSERT_STREQ(zeroLengthFile, entry.filename.toChar()) << "Event should report the zero-length filename";
+void CfdpManagerTester::testClass1TxCompletesAfterEof() {
+    // A Class 1 DELETE send is completed, and its source removed, only once the EOF is sent
+    const char* srcFile = "test/ut/output/c1_eof_completion.bin";
+    TransactionSetup setup;
+    startDeleteSend(srcFile, 100, Cfdp::Class::CLASS_1, setup);
 
-    // Clean up test file
-    Os::FileSystem::Status removeStatus = Os::FileSystem::removeFile(zeroLengthFile);
-    ASSERT_EQ(Os::FileSystem::OP_OK, removeStatus);
+    // First cycle: Metadata and File Data are sent, the EOF is still pending
+    this->runOneCycle();
+    ASSERT_FROM_PORT_HISTORY_SIZE(2);
+    ASSERT_EVENTS_TxFileTransferCompleted_SIZE(0);
+    ASSERT_TRUE(Os::FileSystem::exists(srcFile)) << "Source must be kept until the EOF is sent";
+
+    // Second cycle: the EOF goes out and the send completes
+    this->runOneCycle();
+    ASSERT_FROM_PORT_HISTORY_SIZE(3);
+    ASSERT_TRUE(isSentPduType(2, Cfdp::PduTypeEnum::END_OF_FILE));
+    ASSERT_EVENTS_TxFileTransferCompleted_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(0);
+    ASSERT_FALSE(Os::FileSystem::exists(srcFile)) << "DELETE source should be removed after the EOF";
+}
+
+void CfdpManagerTester::testClass1TxEofNeverSentFails() {
+    // A Class 1 DELETE send whose EOF can never be sent ends as failed and keeps its source
+    const char* srcFile = "test/ut/output/class1_eof_blocked.bin";
+    TransactionSetup setup;
+    startDeleteSend(srcFile, 100, Cfdp::Class::CLASS_1, setup);
+
+    this->runOneCycle();
+    ASSERT_FROM_PORT_HISTORY_SIZE(2);
+
+    // No buffer from now on: the EOF cannot be sent
+    this->setFailBufferAllocation(true);
+    const U32 maxCycles = this->component.getInactivityTimerParam(TEST_CHANNEL_ID_0) +
+                          this->component.getPostInactivitySendRetriesParam() + 2;
+    for (U32 i = 0; (i < maxCycles) && (findTransaction(TEST_CHANNEL_ID_0, setup.expectedSeqNum) != nullptr); ++i) {
+        this->runOneCycle();
+    }
+    this->setFailBufferAllocation(false);
+
+    ASSERT_EQ(nullptr, findTransaction(TEST_CHANNEL_ID_0, setup.expectedSeqNum)) << "Transaction should be recycled";
+    ASSERT_FROM_PORT_HISTORY_SIZE(2);
+    ASSERT_EVENTS_TxInactivityTimeout_SIZE(1);
+    ASSERT_EQ(static_cast<U8>(TxnStatus::TXN_STATUS_INACTIVITY_DETECTED),
+              this->eventHistory_TxFileTransferFailed->at(0).conditionCode);
+    expectTxFailedAndSourceKept(srcFile);
+}
+
+void CfdpManagerTester::testClass2TxFinNotDeliveredKeepsSource() {
+    // A FIN with no error but delivery incomplete / file discarded must not complete a DELETE send
+    const char* srcFile = "test/ut/output/c2_fin_undelivered.bin";
+    TransactionSetup setup;
+    startDeleteSend(srcFile, 100, Cfdp::Class::CLASS_2, setup);
+
+    // Metadata and File Data, then EOF
+    this->runOneCycle();
+    this->runOneCycle();
+    ASSERT_EQ(TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.send.sub_state);
+
+    this->sendFinPdu(TEST_CHANNEL_ID_0, component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum,
+                     Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, Cfdp::FinDeliveryCode::FIN_DELIVERY_CODE_INCOMPLETE,
+                     Cfdp::FinFileStatus::FIN_FILE_STATUS_DISCARDED);
+    this->component.doDispatch();
+
+    ASSERT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    ASSERT_EQ(static_cast<U8>(TxnStatus::TXN_STATUS_PROTOCOL_ERROR),
+              this->eventHistory_TxFileTransferFailed->at(0).conditionCode);
+    expectTxFailedAndSourceKept(srcFile);
+}
+
+void CfdpManagerTester::testAbandonTxInProgressKeepsSource() {
+    // Abandoning a DELETE send while File Data is being sent reports it failed and keeps the source
+    const char* srcFile = "test/ut/output/abandon_tx_active.bin";
+    TransactionSetup setup;
+    startDeleteSend(srcFile, 200000, Cfdp::Class::CLASS_1, setup);
+
+    this->runOneCycle();
+    ASSERT_EQ(TxSubState::TX_SUB_STATE_FILEDATA, setup.txn->m_state_data.send.sub_state)
+        << "Send should still be in progress";
+
+    this->sendCmd_AbandonTransaction(0, 0, TEST_CHANNEL_ID_0, setup.expectedSeqNum, component.getLocalEidParam());
+    this->component.doDispatch();
+    ASSERT_CMD_RESPONSE(1, CfdpManager::OPCODE_ABANDONTRANSACTION, 0, Fw::CmdResponse::OK);
+
+    ASSERT_EQ(static_cast<U8>(TxnStatus::TXN_STATUS_CANCEL_REQUEST_RECEIVED),
+              this->eventHistory_TxFileTransferFailed->at(0).conditionCode);
+    expectTxFailedAndSourceKept(srcFile);
+}
+
+void CfdpManagerTester::testAbandonPortTxReportsError() {
+    // An abandoned fileIn send is reported with STATUS_ERROR on fileDoneOut
+    const char* srcFile = "test/ut/output/abandon_port_tx.bin";
+    FwSizeType actualSize = 0;
+    createAndVerifyTestFile(srcFile, 200000, actualSize);
+    this->clearHistory();
+
+    const U32 seqNum = component.m_engine->m_seqNum + 1;
+    Svc::SendFileResponse response = invokeSendFilePort(srcFile, "/ground/abandon_port_dst.bin");
+    ASSERT_EQ(Svc::SendFileStatus::STATUS_OK, response.get_status());
+    this->component.drainFileInQueue();
+    this->runOneCycle();
+
+    this->sendCmd_AbandonTransaction(0, 0, TEST_CHANNEL_ID_0, seqNum, component.getLocalEidParam());
+    this->component.doDispatch();
+
+    ASSERT_from_fileDoneOut_SIZE(1);
+    ASSERT_EQ(Svc::SendFileStatus::STATUS_ERROR, this->fromPortHistory_fileDoneOut->at(0).resp.get_status());
+    expectTxFailedAndSourceKept(srcFile);
+}
+
+void CfdpManagerTester::testFailedCommandedSendWithoutDirectoryKeepsSource() {
+    // The source of a failed commanded DELETE send given without a directory part is not
+    // taken for a polled file: it is neither moved to fail_dir nor deleted
+    const char* srcFile = "cfdp_no_dir_source.bin";
+    const char* failDirPath = "test/ut/output/no_dir_fail_dir";
+    const char* movedFile = "test/ut/output/no_dir_fail_dir/cfdp_no_dir_source.bin";
+    (void)Os::FileSystem::removeFile(movedFile);
+    (void)Os::FileSystem::removeDirectory(failDirPath);
+    ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::createDirectory(failDirPath));
+    this->setKeepDirectoryParams(TEST_CHANNEL_ID_0, "", failDirPath);
+
+    TransactionSetup setup;
+    startDeleteSend(srcFile, 200000, Cfdp::Class::CLASS_1, setup);
+    this->runOneCycle();
+
+    this->sendCmd_CancelTransaction(0, 0, TEST_CHANNEL_ID_0, setup.expectedSeqNum, component.getLocalEidParam());
+    this->component.doDispatch();
+    // Cancel EOF is queued, then sent
+    this->runOneCycle();
+    this->runOneCycle();
+
+    ASSERT_EVENTS_FailPollFileMove_SIZE(0);
+    ASSERT_FALSE(Os::FileSystem::exists(movedFile)) << "Source must not be moved to fail_dir";
+    (void)Os::FileSystem::removeDirectory(failDirPath);
+    expectTxFailedAndSourceKept(srcFile);
 }
 
 void CfdpManagerTester::testSendFileNonExistent() {

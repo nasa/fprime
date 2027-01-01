@@ -219,6 +219,13 @@ void Transaction::sTick(I32* cont /* unused */) {
             this->m_flags.tx.send_eof = false;
             pending_send = false;
         }
+        // A Class 1 send ends once its EOF has been handed to the link, or cannot be built
+        if ((this->m_state == TxnState::TXN_STATE_S1) && !this->m_flags.tx.send_eof) {
+            if (sret != Cfdp::Status::SUCCESS) {
+                this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_SEND_EOF_FAILURE);
+            }
+            this->m_engine->finishTransaction(this, true);
+        }
     } else if (this->m_flags.tx.send_fin_ack) {
         Status::T sret = this->sSendFinAck();
         if (sret == Cfdp::Status::SUCCESS) {
@@ -264,6 +271,13 @@ void Transaction::sTick(I32* cont /* unused */) {
         // completion work: the commanded-transfer slot, the playback count, the failure event, the
         // fileDoneOut notification and the retention handling.
         if (this->m_state != TxnState::TXN_STATE_HOLD) {
+            if ((this->m_state == TxnState::TXN_STATE_S1) && !this->m_flags.com.canceled) {
+                // A Class 1 send still waiting here never got its EOF out: it did not complete
+                this->m_cfdpManager->log_WARNING_LO_TxInactivityTimeout(this->getClass(), this->m_history->src_eid,
+                                                                        this->m_history->seq_num);
+                this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
+                this->m_cfdpManager->incrementFaultInactivityTimer(this->m_chan_num);
+            }
             this->m_engine->finishTransaction(this, true);
         }
 
@@ -324,11 +338,10 @@ void Transaction::s1SubstateSendEof() {
     // set the flag, the EOF is sent by the tick handler
     this->m_flags.tx.send_eof = true;
 
-    // In class 1 this is the end of normal operation
-    // NOTE: this is not always true, as class 1 can request an EOF ack.
-    // In this case we could change state to CLOSEOUT_SYNC instead and wait,
-    // but right now we do not request an EOF ack in S1
-    this->m_engine->finishTransaction(this, true);
+    // The transaction is finished by the tick handler once the EOF has been sent:
+    // move the transaction onto the wait queue, where the tick handler runs
+    this->m_chan->dequeueTransaction(this);
+    this->m_chan->insertSortPrio(this, QueueId::TXW);
 }
 
 void Transaction::s2SubstateSendEof() {
@@ -575,20 +588,12 @@ void Transaction::sSubstateSendMetadata() {
                     this->m_history->fnames.src_filename, static_cast<U64>(file_size),
                     static_cast<U64>(std::numeric_limits<FileSize>::max()));
                 this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
-                // Save the file: a failed transfer of a polled file is otherwise moved to fail_dir or
-                // deleted, and this source cannot be transferred until an operator intervenes.
+                // Save the file: a failed transfer of a polled or played-back file is otherwise moved to
+                // fail_dir, and this source cannot be transferred until an operator intervenes.
                 this->m_keep = Cfdp::Keep::KEEP;
                 success = false;
             } else {
                 this->m_fsize = static_cast<FileSize>(file_size);
-                if (this->m_fsize == 0) {
-                    // Zero-length file - fail transaction gracefully instead of asserting
-                    this->m_cfdpManager->log_WARNING_LO_TxZeroLengthFile(this->getClass(), this->m_history->src_eid,
-                                                                         this->m_history->seq_num,
-                                                                         this->m_history->fnames.src_filename);
-                    this->m_cfdpManager->incrementFaultFileSizeMismatch(this->m_chan_num);
-                    success = false;
-                }
             }
         }
     }
@@ -601,8 +606,9 @@ void Transaction::sSubstateSendMetadata() {
                                                                      this->m_history->seq_num);
             success = false;
         } else if (status == Cfdp::Status::SUCCESS) {
-            /* once metadata is sent, switch to filedata mode */
-            this->m_state_data.send.sub_state = TxSubState::TX_SUB_STATE_FILEDATA;
+            /* once metadata is sent, switch to filedata mode; a zero-length file has no file data */
+            this->m_state_data.send.sub_state =
+                (this->m_fsize == 0) ? TxSubState::TX_SUB_STATE_EOF : TxSubState::TX_SUB_STATE_FILEDATA;
 
             this->m_cfdpManager->log_ACTIVITY_HI_TxFileTransferStarted(
                 this->getClass(), this->m_history->seq_num, this->m_history->src_eid,
@@ -685,6 +691,13 @@ void Transaction::s2HandleFin(const FinPdu& fin) {
             this->m_flags.tx.fin_recv = true;
             this->m_state_data.send.s2.fin_cc = static_cast<U8>(fin.getConditionCode());
             this->m_state_data.send.s2.acknak_count = 0;  // in case retransmits had occurred
+
+            // A FIN that reports no error but not a complete, retained file did not deliver the file
+            if ((fin.getConditionCode() == ConditionCode::CONDITION_CODE_NO_ERROR) &&
+                ((fin.getDeliveryCode() != FinDeliveryCode::FIN_DELIVERY_CODE_COMPLETE) ||
+                 (fin.getFileStatus() != FinFileStatus::FIN_FILE_STATUS_RETAINED))) {
+                this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_PROTOCOL_ERROR);
+            }
 
             // note this is a no-op unless the status was unset previously
             this->m_engine->setTxnStatus(this, static_cast<TxnStatus>(this->m_state_data.send.s2.fin_cc));

@@ -2540,7 +2540,7 @@ void CfdpManagerTester::testTxSendMetadataFailedEvent() {
     U32 localEid = this->component.getLocalEidParam();
 
     // Create a real, non-empty source file so sSubstateSendMetadata() opens it and reaches
-    // sendMd() (a missing/zero-length file would divert to TxFileOpenFailed/TxZeroLengthFile).
+    // sendMd() (a missing file would divert to TxFileOpenFailed).
     Os::File file;
     file.open(srcFile, Os::File::OPEN_CREATE, Os::File::OVERWRITE);
     U8 testData[3] = {1, 2, 3};
@@ -3191,18 +3191,8 @@ void CfdpManagerTester::testFailPduSerializationEvent() {
 }
 
 void CfdpManagerTester::testFailPollFileMoveEvent() {
-    // FailPollFileMove emitted when a source file that lives in a registered polling
-    // directory fails to move to the channel's fail directory after an errored TX.
-    //
-    // Path exercised in Engine::handleNotKeepFile():
-    //   dir == DIRECTION_TX && TxnStatusIsError(txn_stat) && isPollingDir(src, chan)
-    //   -> failDir = getFailDirParam(chan); if (failDir.length() > 0)
-    //      -> Os::FileSystem::moveFile(src, failDir) fails -> log_WARNING_LO_FailPollFileMove
-    //
-    // isPollingDir() compares the directory portion of the source filename (everything
-    // before the last '/') against each channel PollDir::srcDir slot. We register a
-    // slot by writing directly to the channel's CfdpPollDir via getPollDir() (friend
-    // access), setting srcDir to the exact directory portion of our source file.
+    // FailPollFileMove is emitted when the source file of a failed polled or played-back TX
+    // cannot be moved to the channel's fail directory; the source file is left in place.
 
 // Skip test if running as root, since root bypasses Unix permission checks and can
 // create the default fail_dir ("/fail") at the filesystem root, making moveFile() succeed.
@@ -3213,7 +3203,6 @@ void CfdpManagerTester::testFailPollFileMoveEvent() {
 #endif
 
     U8 channelId = 0;
-    const char* srcDirPath = "test/ut/output";
     const char* srcFile = "test/ut/output/poll_move_test.bin";
     const char* dstFile = "/ground/poll_move_dst.bin";
 
@@ -3249,15 +3238,8 @@ void CfdpManagerTester::testFailPollFileMoveEvent() {
     // TxnStatusIsError returns (txn_stat > TXN_STATUS_NO_ERROR); PROTOCOL_ERROR (16) qualifies.
     txn->m_history->txn_stat = TxnStatus::TXN_STATUS_PROTOCOL_ERROR;
 
-    // Step 5: Register a polling-dir slot so isPollingDir(src, chan) matches.
-    // Write srcDir directly on the channel's first CfdpPollDir slot (friend access).
-    Channel* chan = component.m_engine->m_channels[channelId];
-    ASSERT_NE(chan, nullptr);
-    CfdpPollDir* pd = chan->getPollDir(0);
-    ASSERT_NE(pd, nullptr);
-    pd->srcDir = Fw::String(srcDirPath);  // exact directory portion of srcFile
-    ASSERT_TRUE(component.m_engine->isPollingDir(txn->m_history->fnames.src_filename, channelId))
-        << "isPollingDir should match the registered polling-dir slot";
+    // Step 5: The transaction was started by a poll or a playback, not by a command or port.
+    txn->m_flags.tx.cmd_tx = false;
 
     // Step 6: The fail_dir parameter default ("/fail") is non-empty; the target directory
     // does not exist so Os::FileSystem::moveFile() will fail, triggering the event.
@@ -3277,7 +3259,8 @@ void CfdpManagerTester::testFailPollFileMoveEvent() {
     ASSERT_STREQ(srcFile, this->eventHistory_FailPollFileMove->at(0).srcFile.toChar());
     ASSERT_STREQ(failDir.toChar(), this->eventHistory_FailPollFileMove->at(0).failDir.toChar());
 
-    // Cleanup: the move failed so the source file remains
+    // The move failed so the source file remains
+    ASSERT_TRUE(Os::FileSystem::exists(srcFile)) << "source of a failed transfer must not be deleted";
     Os::FileSystem::removeFile(srcFile);
 }
 
@@ -3354,10 +3337,9 @@ void CfdpManagerTester::testKeepFileMoveToDirectory() {
 }
 
 void CfdpManagerTester::testPollFileMoveToDirectory() {
-    // After a failed TX of a polled-directory file with a non-empty fail_dir, the source
+    // After a failed TX of a polled or played-back file with a non-empty fail_dir, the source
     // file must be moved to <fail_dir>/<basename>.
     U8 channelId = 0;
-    const char* srcDirPath = "test/ut/output";
     const char* failDirPath = "test/ut/output/poll_fail_dir";
     const char* srcFile = "test/ut/output/poll_fail_src.bin";
     const char* dstFile = "/ground/poll_fail_dst.bin";
@@ -3379,13 +3361,8 @@ void CfdpManagerTester::testPollFileMoveToDirectory() {
     txn->m_keep = Cfdp::Keep::DELETE;
     txn->m_history->txn_stat = TxnStatus::TXN_STATUS_PROTOCOL_ERROR;  // failed transfer
 
-    // Register the source directory as a polling directory (see testFailPollFileMoveEvent)
-    Channel* chan = component.m_engine->m_channels[channelId];
-    ASSERT_NE(chan, nullptr);
-    CfdpPollDir* pd = chan->getPollDir(0);
-    ASSERT_NE(pd, nullptr);
-    pd->srcDir = Fw::String(srcDirPath);
-    ASSERT_TRUE(component.m_engine->isPollingDir(txn->m_history->fnames.src_filename, channelId));
+    // Started by a directory playback or a poll: no polling directory needs to be registered
+    txn->m_flags.tx.cmd_tx = false;
 
     this->setKeepDirectoryParams(channelId, "", failDirPath);
     this->clearEvents();

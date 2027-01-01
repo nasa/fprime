@@ -299,8 +299,8 @@ Unlike transmit operations that are driven by the periodic `run1Hz` scheduler po
 
 CfdpManager supports two related mechanisms for transferring the contents of a directory:
 
-- **Directory playback** (`PlaybackDirectory` command): a one-shot operation that sends every file currently in the source directory as individual CFDP transactions and completes when the directory has been fully processed. An entry whose combined `<directory>/<entry>` source or destination path would exceed `MaxFilePathSize` is skipped and reported with `PlaybackSourcePathTooLong` or `PlaybackDestinationPathTooLong` (path length, maximum, directory, and entry); the playback continues with the remaining entries.
-- **Directory polling** (`PollDirectory` command): a recurring operation that re-checks the source directory on a fixed interval and automatically sends any new files found. Each channel supports up to `MaxPollingDirPerChan` independent polling slots, identified by a poll index. The file is deleted from the directory after a successful transfer. The same `MaxFilePathSize` check applies to polled entries: an over-long entry is skipped with the same events, is not deleted or moved to `fail_dir`, and is reported again on every poll cycle until an operator removes or renames it. A polled file larger than `FileSize` can represent is handled the same way: it is refused with `TxFileTooLarge`, left in the directory, and reported again on every poll cycle until an operator removes it.
+- **Directory playback** (`PlaybackDirectory` command): a one-shot operation that sends every file currently in the source directory as individual CFDP transactions and completes when the directory has been fully processed. With keep set to `DELETE`, a file whose transfer fails is moved to `ChannelConfig.fail_dir`, as a polled file is. An entry whose combined `<directory>/<entry>` source or destination path would exceed `MaxFilePathSize` is skipped and reported with `PlaybackSourcePathTooLong` or `PlaybackDestinationPathTooLong` (path length, maximum, directory, and entry); the playback continues with the remaining entries.
+- **Directory polling** (`PollDirectory` command): a recurring operation that re-checks the source directory on a fixed interval and automatically sends any new files found. Each channel supports up to `MaxPollingDirPerChan` independent polling slots, identified by a poll index. The file is deleted from the directory after a successful transfer. A file whose transfer fails is moved to `ChannelConfig.fail_dir`; when `fail_dir` is empty or the move fails it is left in the directory and is sent again on the next poll cycle. The same `MaxFilePathSize` check applies to polled entries: an over-long entry is skipped with the same events, is not deleted or moved to `fail_dir`, and is reported again on every poll cycle until an operator removes or renames it. A polled file larger than `FileSize` can represent is handled the same way: it is refused with `TxFileTooLarge`, left in the directory, and reported again on every poll cycle until an operator removes it.
 
 **Poll cycle behavior:**
 
@@ -325,7 +325,7 @@ Polling continues until stopped with the `StopPollDirectory` command. Stopping i
 | `SetChannelFlow` | async | Sets the flow control state for a specific CFDP channel. Can freeze (pause) or resume PDU transmission on the channel. | CFDP-012 |
 | `SuspendResumeTransaction` | async | Suspend or resume a transaction. When suspended, the transaction remains in memory but stops making progress (no PDUs sent or processed, no timers tick). Useful during critical spacecraft operations. Takes an action parameter (SUSPEND or RESUME). Transactions are identified by channel ID, transaction sequence number, and entity ID. | - |
 | `CancelTransaction` | async | Gracefully cancel a transaction with protocol close-out. Sends FIN/ACK PDUs as appropriate for the transaction type and state. Transaction is removed from memory. Transactions are identified by channel ID, transaction sequence number, and entity ID. | - |
-| `AbandonTransaction` | async | Immediately terminate a transaction without protocol close-out. No FIN/ACK sent. Transaction is immediately removed from memory. Used for stuck or unresponsive transactions. An abandoned reception is reported with `RxFileTransferFailed` and its file is disposed of per `ChannelConfig.rx_keep_incomplete`. Transactions are identified by channel ID, transaction sequence number, and entity ID. A transaction that has already finished and is waiting to be recycled is rejected with `EXECUTION_ERROR` and `TransactionNotFound`. | - |
+| `AbandonTransaction` | async | Immediately terminate a transaction without protocol close-out. No FIN/ACK sent. Transaction is immediately removed from memory. Used for stuck or unresponsive transactions. An abandoned reception is reported with `RxFileTransferFailed` and its file is disposed of per `ChannelConfig.rx_keep_incomplete`. An abandoned send is reported with `TxFileTransferFailed` (and `STATUS_ERROR` on `fileDoneOut` if it was port-initiated) and gets the retention handling of a failed transfer: its source file is not deleted. Transactions are identified by channel ID, transaction sequence number, and entity ID. A transaction that has already finished and is waiting to be recycled is rejected with `EXECUTION_ERROR` and `TransactionNotFound`. | - |
 | `ResetCounters` | async | Resets telemetry counters for the specified CFDP channel. Pass `channelId` 0xFF to reset all channels. | - |
 
 ### 4.2. Parameters
@@ -355,7 +355,7 @@ The fields of `ChannelConfig`:
 | ChannelConfig.move_dir | Directory path to move source files after successful TX (transmit) transactions when keep is set to DELETE. If set, provides an archive mechanism to preserve files instead of deleting them: the source file is moved to `<move_dir>/<basename>`. If empty or if the move fails (e.g. the directory does not exist), source files are deleted from the filesystem. Only applies to sending files, not receiving |
 | ChannelConfig.max_outgoing_pdus_per_cycle | Maximum number of outgoing PDUs to transmit per execution cycle. Throttles transmission rate to prevent overwhelming downstream components |
 | ChannelConfig.tmp_dir | Directory path for temporary files during receive (RX) transactions. Only used for Class 2 transfers whose File Data PDUs arrive before the Metadata PDU; the temporary file is moved to the final destination once Metadata arrives |
-| ChannelConfig.fail_dir | Directory path for storing files from polling operations that failed to transfer successfully; the file is moved to `<fail_dir>/<basename>`. If empty or if the move fails (e.g. the directory does not exist), files are deleted from the filesystem |
+| ChannelConfig.fail_dir | Directory path for storing files from polling and directory playback operations (keep set to DELETE) that failed to transfer successfully; the file is moved to `<fail_dir>/<basename>`. If empty or if the move fails (e.g. the directory does not exist, reported with `FailPollFileMove`), the file is left in place. The source of a failed `SendFile` command or `fileIn` request is always left in place |
 | ChannelConfig.rx_dir | Receive sandbox directory. If non-empty, destination paths from incoming Metadata PDUs are resolved against this directory and rejected if they resolve outside it (see Security Considerations). If empty (default), destination paths are accepted as-is |
 | ChannelConfig.rx_keep_incomplete | Disposition of the file of a reception that does not complete (`Cfdp.Keep`). `KEEP` (default) retains the partial file; `DELETE` removes it. The reception is reported with `RxFileTransferFailed` either way (see Received File Disposal) |
 
@@ -415,7 +415,7 @@ Telemetry is emitted as the `ChannelTelemetry` array, one `ChannelTelemetry` str
 | faultNakLimit | U32 | Number of transactions abandoned due to NAK limit exceeded (retransmitted data not received) |
 | faultInactivityTimer | U32 | Number of transactions abandoned due to inactivity timeout. Each such TX transaction is also reported with `TxFileTransferFailed` |
 | faultCrcMismatch | U32 | Number of CRC mismatches detected in received files |
-| faultFileSizeMismatch | U32 | Number of file size mismatches detected (EOF size vs actual received size), plus source files refused for transmission because they are zero-length or larger than `FileSize` can represent |
+| faultFileSizeMismatch | U32 | Number of file size mismatches detected (EOF size vs actual received size), plus source files refused for transmission because they are larger than `FileSize` can represent |
 | faultFileOpen | U32 | Number of file open failures, plus Metadata PDU destination paths rejected by `rx_dir` |
 | faultFileRead | U32 | Number of file read failures |
 | faultFileWrite | U32 | Number of file write failures |
@@ -507,7 +507,6 @@ The CFDP Manager provides comprehensive event reporting covering all aspects of 
 | `RxTransactionLimitReached` | warning low | RX Transaction Events | Dropping packet due to max RX transactions reached | - |
 | `TxAckLimitReached` | warning low | TX Transaction Events | TX transaction ACK limit reached, no eof-ack received | CFDP-008 |
 | `TxInactivityTimeout` | warning low | TX Transaction Events | TX transaction inactivity timer expired while waiting on the peer; the transaction is then finished as failed (see below) | CFDP-009 |
-| `TxZeroLengthFile` | warning low | TX Transaction Events | TX transaction cannot transfer zero-length file | - |
 | `TxFileTooLarge` | warning high | TX Transaction Events | TX transaction cannot transfer a file larger than the configured `FileSize` can represent; the file is left in place | CFDP-016 |
 | `TxFileOpenFailed` | warning low | TX Transaction Events | TX transaction failed to open file | - |
 | `TxFileSeekFailed` | warning low | TX Transaction Events | TX transaction failed to seek to beginning of file | - |
@@ -532,7 +531,7 @@ The CFDP Manager provides comprehensive event reporting covering all aspects of 
 | `TransactionNotFound` | warning low | Transaction Control Events | Transaction not found | - |
 | `BuffersExhausted` | warning low | Miscellaneous/Diagnostic Events | Unable to allocate a PDU buffer. Throttled to 10; the throttle is cleared by the next successful PDU buffer allocation | - |
 | `FailKeepFileMove` | warning low | Miscellaneous/Diagnostic Events | Failed to move source file to move directory | - |
-| `FailPollFileMove` | warning low | Miscellaneous/Diagnostic Events | Failed to move source file to fail directory | - |
+| `FailPollFileMove` | warning low | Miscellaneous/Diagnostic Events | Failed to move the source file of a failed polled or played-back transfer to the fail directory | - |
 | `FileDataSegmentMetadata` | warning low | Miscellaneous/Diagnostic Events | File data PDU with unsupported segment metadata received | - |
 | `ChunklistUnavailable` | warning low | Miscellaneous/Diagnostic Events | Cannot get chunklist, abandoning transaction | - |
 | `UnhandledPduInIdleState` | warning low | Miscellaneous/Diagnostic Events | Unhandled PDU type received in idle state | - |
@@ -547,7 +546,7 @@ The CFDP Manager provides comprehensive event reporting covering all aspects of 
 | `ResetFreedTransaction` | diagnostic | Miscellaneous/Diagnostic Events | Attempt to reset a transaction that has already been freed | - |
 | `FileRemoveFailed` | warning low | Miscellaneous/Diagnostic Events | Failed to remove file | - |
 
-A Class 2 TX transaction whose inactivity timer expires while it is still waiting on the peer (for the EOF acknowledgement or the FIN) is finished as a failed transfer before its transaction object is recycled, the same as one that reaches its ACK limit. In addition to `TxInactivityTimeout` it emits `TxFileTransferFailed` with status `INACTIVITY_DETECTED`, releases its commanded-transfer slot, is removed from its playback's or poll's outstanding count, reports `STATUS_ERROR` on `fileDoneOut` if it was port-initiated, and gets the retention handling of a failed transfer (a polled file is moved to `fail_dir` or deleted; any other source is left in place). With the default parameters this is the case where the peer acknowledges EOF and then never sends its FIN; a peer that never acknowledges EOF reaches the ACK limit first.
+A Class 2 TX transaction whose inactivity timer expires while it is still waiting on the peer (for the EOF acknowledgement or the FIN) is finished as a failed transfer before its transaction object is recycled, the same as one that reaches its ACK limit. In addition to `TxInactivityTimeout` it emits `TxFileTransferFailed` with status `INACTIVITY_DETECTED`, releases its commanded-transfer slot, is removed from its playback's or poll's outstanding count, reports `STATUS_ERROR` on `fileDoneOut` if it was port-initiated, and gets the retention handling of a failed transfer (a polled or played-back file is moved to `fail_dir` when that is possible; any other source is left in place). With the default parameters this is the case where the peer acknowledges EOF and then never sends its FIN; a peer that never acknowledges EOF reaches the ACK limit first.
 
 ## 5. Example Uses
 
@@ -594,7 +593,8 @@ sequenceDiagram
 **Key characteristics:**
 - No acknowledgments (ACK, NAK, or FIN PDUs)
 - No retransmissions or gap detection
-- Sender completes immediately after sending EOF
+- Sender completes once the EOF PDU has been sent: the transfer is reported completed, and a `DELETE` source removed or moved, only after the EOF has been handed to `dataOut`. A send whose EOF cannot be sent before the inactivity timer and its `PostInactivitySendRetries` run out ends as failed (`TxInactivityTimeout`, `TxFileTransferFailed`) and gets the retention handling of a failed transfer
+- A zero-length source file is sent as a Metadata PDU (file size 0) followed by the EOF PDU, with no File Data PDU (both classes)
 - Receiver validates checksum and keeps/discards file independently
 
 #### Class 2 TX Transaction (Acknowledged)
@@ -667,7 +667,7 @@ sequenceDiagram
   - NAKs received during file data transmission (before EOF is sent) are processed immediately
   - Requested gap segments are queued and retransmitted with priority over new file data
   - This allows gaps to be filled immediately upon detection, rather than waiting for EOF acknowledgment
-- FIN PDU from receiver confirms final delivery status
+- FIN PDU from receiver confirms final delivery status: the send is completed (and a `DELETE` source removed or moved) only when the FIN reports no error, delivery complete and file retained; any other FIN ends it as failed (`TxFileTransferFailed`, status `PROTOCOL_ERROR` when the FIN reports no error) with the source left as for any failed transfer
 - Timers ensure protocol progress and detect failures
   - Spacecraft ACK timer: Armed when EOF is sent with duration `ChannelConfig.ack_timer`, cancelled when ACK(EOF) or FIN is received. If the timer expires before receiving acknowledgment, the spacecraft retransmits EOF and rearms the timer. After `ChannelConfig.ack_limit` retries without acknowledgment, the transaction is abandoned with status `ACK_LIMIT_NO_EOF`
 - Transaction completes only after FIN/ACK exchange

@@ -420,9 +420,44 @@ TEST(Transaction, MultipleTransactionsInSeries) {
     tester.testMultipleTransactionsInSeries();
 }
 
-TEST(Command, SendFileZeroLength) {
+TEST(Command, SendFileZeroLengthClass1) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
-    tester.testSendFileZeroLength();
+    tester.testSendFileZeroLength(Svc::Ccsds::Cfdp::Class::CLASS_1);
+}
+
+TEST(Command, SendFileZeroLengthClass2) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testSendFileZeroLength(Svc::Ccsds::Cfdp::Class::CLASS_2);
+}
+
+TEST(Transaction, Class1TxCompletesAfterEof) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1TxCompletesAfterEof();
+}
+
+TEST(Transaction, Class1TxEofNeverSentFails) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1TxEofNeverSentFails();
+}
+
+TEST(Transaction, Class2TxFinNotDeliveredKeepsSource) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxFinNotDeliveredKeepsSource();
+}
+
+TEST(Command, AbandonTxInProgressKeepsSource) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testAbandonTxInProgressKeepsSource();
+}
+
+TEST(Command, AbandonPortTxReportsError) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testAbandonPortTxReportsError();
+}
+
+TEST(Command, FailedCommandedSendWithoutDirectoryKeepsSource) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testFailedCommandedSendWithoutDirectoryKeepsSource();
 }
 
 TEST(Command, SendFileNonExistent) {
