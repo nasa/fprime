@@ -52,6 +52,7 @@ class TcDeframerTester final : public TcDeframerGTestBase {
     void testInvalidTfvn();
     void testControlCommandFrame();
     void testEmptyDataField();
+    void testCheckPrecedence();
 
   private:
     // ----------------------------------------------------------------------

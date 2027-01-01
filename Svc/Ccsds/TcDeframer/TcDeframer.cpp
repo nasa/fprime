@@ -83,7 +83,7 @@ void TcDeframer ::dataIn_handler(FwIndexType portNum, Fw::Buffer& data, const Co
     }
     // check that deserialized frame_length is large enough to hold header, trailer and a non-empty
     // data field, and that it is not larger than the actual data available in the buffer
-    if ((data.getSize() < static_cast<Fw::Buffer::SizeType>(total_frame_length)) or
+    if ((data.getSize() < static_cast<Fw::Buffer::SizeType>(total_frame_length)) ||
         (total_frame_length <= TCHeader::SERIALIZED_SIZE + TCTrailer::SERIALIZED_SIZE)) {
         FwSizeType maxDataAvailable = static_cast<FwSizeType>(data.getSize());
         this->log_WARNING_HI_InvalidFrameLength(total_frame_length, maxDataAvailable);

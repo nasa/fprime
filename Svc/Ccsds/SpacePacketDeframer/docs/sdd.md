@@ -25,7 +25,7 @@ The `Svc::Ccsds::SpacePacketDeframer` is typically used downstream of a componen
 | SVC-CCSDS-SPD-007 | The SpacePacketDeframer shall delegate sequence count validation to another component through the `validateApidSeqCount` port, when that port is connected. | Unit Test |
 | SVC-CCSDS-SPD-008 | The SpacePacketDeframer shall request sequence count validation via `validateApidSeqCount` for each valid packet when that port is connected. | Unit Test |
 | SVC-CCSDS-SPD-011 | The SpacePacketDeframer shall emit notifications on its `errorNotify` port when deframing errors occur. | Unit Test |
-| SVC-CCSDS-SPD-012 | The SpacePacketDeframer shall discard Idle Packets (APID `0x7FF`) by returning the buffer, without output on `dataOut`, sequence count validation, event or error notification. | Unit Test |
+| SVC-CCSDS-SPD-012 | The SpacePacketDeframer shall discard Idle Packets (APID `0x7FF`) that pass the header checks by returning the buffer, without output on `dataOut`, sequence count validation, event or error notification. | Unit Test |
 
 ### 2.1. External References
 
@@ -114,14 +114,14 @@ sequenceDiagram
     participant Err as Error handler
     participant Events as Event log (logOut)
     Up->>SPD: dataIn(data, context)
-    alt Idle Packet (APID 0x7FF)
-        SPD->>Up: dataReturnOut(data, context)
-    else header valid and packet length fits in data
+    alt header valid and packet length fits in data
         opt validateApidSeqCount connected
             SPD->>Apid: validateApidSeqCount(apid, sequence count)
         end
         SPD->>Down: dataOut(packet data field, context with header fields)
         Down->>SPD: dataReturnIn(data, context)
+        SPD->>Up: dataReturnOut(data, context)
+    else header valid, packet length fits in data and APID is 0x7FF (Idle Packet)
         SPD->>Up: dataReturnOut(data, context)
     else too short, wrong version number or length does not fit
         SPD->>Events: InvalidPacket or InvalidLength

@@ -176,9 +176,9 @@ The table lists the violations, simplifications and assumptions of this componen
 | 732.0-B-5 4.1.2.6, 4.1.3, 4.1.5, Section 6 | Simplification | The Frame Header Error Control field, Transfer Frame Insert Zone, Operational Control Field and SDLS are not supported; the data zone is taken as the frame less the Primary Header, M_PDU header and optional FECF. | `AosDeframer.cpp:409-411` |
 | 732.0-B-5 4.1.2.5.2 | Simplification | The Replay Flag is ignored. | `AosDeframer.cpp:221-236` |
 | 732.0-B-5 4.1.1.2 | Assumption | A buffer longer than the configured frame size is accepted; the bytes after the frame size are ignored. | `AosDeframer.cpp:98` |
-| 732.0-B-5 4.1.4.2.3.3 | Assumption | An idle packet is taken to be the last packet of the frame: extraction stops there and any packet after it in the frame is not extracted. | `AosDeframer.cpp:532-535`, `AosDeframer.cpp:552-555`, `AosDeframer.cpp:463-466` |
-| 133.1-B-3 4.1.2.4.4 | Violation | An Encapsulation Packet with Length of Length `00` and a Protocol ID other than idle is emitted as a one-octet packet instead of being rejected. | `AosDeframer.cpp:553-563` |
-| 133.0-B-2 4.1.3, 133.1-B-3 4.1.2 | Simplification | Packet headers are read only to delimit packets (version, length, idle marker); other fields are not validated and packets are emitted with their headers. | `AosDeframer.cpp:505-538`, `AosDeframer.cpp:540-600` |
+| 732.0-B-5 4.1.4.2.3.3 | Assumption | An idle packet is taken to be the last packet of the frame: extraction stops there and any packet after it in the frame is not extracted. | `AosDeframer.cpp:535-538`, `AosDeframer.cpp:555-558`, `AosDeframer.cpp:466-469` |
+| 133.1-B-3 4.1.2.4.4 | Violation | An Encapsulation Packet with Length of Length `00` and a Protocol ID other than idle is emitted as a one-octet packet instead of being rejected. | `AosDeframer.cpp:556-566` |
+| 133.0-B-2 4.1.3, 133.1-B-3 4.1.2 | Simplification | Packet headers are read only to delimit packets (version, length, idle marker); other fields are not validated and packets are emitted with their headers. | `AosDeframer.cpp:508-541`, `AosDeframer.cpp:543-603` |
 
 ## 7. Tests
 

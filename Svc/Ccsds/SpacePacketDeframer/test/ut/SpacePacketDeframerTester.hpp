@@ -65,6 +65,9 @@ class SpacePacketDeframerTester final : public SpacePacketDeframerGTestBase {
     //! An Idle Packet is returned without output, sequence count validation, event or error notification
     void testIdlePacketDiscarded();
 
+    //! The packet length check takes precedence over the Idle Packet discard
+    void testIdlePacketInvalidLength();
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions

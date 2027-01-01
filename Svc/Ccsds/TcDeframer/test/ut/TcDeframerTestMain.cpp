@@ -88,6 +88,15 @@ TEST(TcDeframer, testEmptyDataField) {
     tester.testEmptyDataField();
 }
 
+TEST(TcDeframer, testCheckPrecedence) {
+    COMMENT("Version number is checked before spacecraft ID; VCID and CRC before the control command flag.");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-002");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-013");
+    REQUIREMENT("SVC-CCSDS-TC-DEFRAMER-014");
+    Svc::Ccsds::TcDeframerTester tester;
+    tester.testCheckPrecedence();
+}
+
 int main(int argc, char** argv) {
     STest::Random::seed();
     ::testing::InitGoogleTest(&argc, argv);

@@ -295,6 +295,24 @@ void SpacePacketDeframerTester ::testIdlePacketDiscarded() {
     ASSERT_EVENTS_SIZE(0);
 }
 
+void SpacePacketDeframerTester ::testIdlePacketInvalidLength() {
+    U8 payload[2] = {0xAA, 0xBB};
+    ComCfg::FrameContext nullContext;
+    const U16 invalidLengthToken = static_cast<U16>(sizeof(payload));  // one byte more than the data held
+    Fw::Buffer buffer = this->assemblePacket(static_cast<U16>(ComCfg::Apid::SPP_IDLE_PACKET), 0, invalidLengthToken,
+                                             payload, sizeof(payload));
+
+    this->invoke_to_dataIn(0, buffer, nullContext);
+
+    ASSERT_from_dataOut_SIZE(0);
+    ASSERT_from_dataReturnOut_SIZE(1);
+    ASSERT_from_errorNotify(0, Svc::Ccsds::FrameError::SP_INVALID_LENGTH);
+    ASSERT_FROM_PORT_HISTORY_SIZE(2);  // dataReturnOut + errorNotify
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_InvalidLength_SIZE(1);
+    ASSERT_EVENTS_InvalidLength(0, static_cast<U16>(invalidLengthToken + 1), sizeof(payload));
+}
+
 // ----------------------------------------------------------------------
 // Helper functions
 // ----------------------------------------------------------------------

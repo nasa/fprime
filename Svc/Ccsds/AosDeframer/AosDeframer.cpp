@@ -446,11 +446,14 @@ void AosDeframer::extractPackets(AosDeframerVc& vc, Fw::Buffer& data) {
     FwSizeType currentOffset = firstHeaderPointer;
 
     // Max Bound is a sequence of 1 byte EPP Idle Packets
-    const FwSizeType maxIters = dataZoneSize - firstHeaderPointer;
+    // An AOS frame is at most 65536 octets (CCSDS 732.0-B-5 4.1.1), so its data zone fits in a U16
+    static_assert(ComCfg::AosMaxFrameFixedSize <= static_cast<U32>(std::numeric_limits<U16>::max()) + 1,
+                  "AosMaxFrameFixedSize exceeds the largest AOS Transfer Frame");
+    const U16 maxIters = static_cast<U16>(dataZoneSize - firstHeaderPointer);
 
     // Extract packets starting at First Header Pointer
     // (All fresh packets from here on out)
-    for (FwSizeType iter = 0; iter < maxIters && currentOffset < dataZoneSize; iter++) {
+    for (U16 iter = 0; iter < maxIters && currentOffset < dataZoneSize; iter++) {
         // Clear out any prior packet data
         this->abandonSpanningPacket(vc);
 

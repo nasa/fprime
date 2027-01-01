@@ -212,6 +212,38 @@ void TcDeframerTester::testInvalidTfvn() {
     }
 }
 
+void TcDeframerTester::testCheckPrecedence() {
+    U8 data[10] = {};
+    ComCfg::FrameContext nullContext;
+    const U16 scid = 0x123;
+    const U8 vcid = 5;
+    this->setComponentState(scid, vcid, 0, false);
+
+    // Wrong version number and wrong spacecraft ID: the version number is reported
+    Fw::Buffer buffer = this->assembleFrameBuffer(data, sizeof(data), scid + 1, vcid);
+    this->setHeaderFlags(buffer, static_cast<U16>(1 << TCSubfields::FrameVersionOffset));
+    this->invoke_to_dataIn(0, buffer, nullContext);
+    this->assertFrameDropped(buffer, Svc::Ccsds::FrameError::TC_INVALID_VERSION);
+    ASSERT_EVENTS_InvalidTfvn_SIZE(1);
+
+    // Control command frame on the wrong virtual channel: the virtual channel is reported
+    this->clearHistory();
+    buffer = this->assembleFrameBuffer(data, sizeof(data), scid, vcid + 1);
+    this->setHeaderFlags(buffer, TCSubfields::ControlFlagMask);
+    this->invoke_to_dataIn(0, buffer, nullContext);
+    this->assertFrameDropped(buffer, Svc::Ccsds::FrameError::TC_INVALID_VCID);
+    ASSERT_EVENTS_InvalidVcId_SIZE(1);
+
+    // Control command frame with a wrong checksum: the checksum is reported
+    this->clearHistory();
+    buffer = this->assembleFrameBuffer(data, sizeof(data), scid, vcid);
+    this->setHeaderFlags(buffer, TCSubfields::ControlFlagMask);
+    buffer.getData()[buffer.getSize() - 1] = static_cast<U8>(~buffer.getData()[buffer.getSize() - 1]);
+    this->invoke_to_dataIn(0, buffer, nullContext);
+    this->assertFrameDropped(buffer, Svc::Ccsds::FrameError::TC_INVALID_CRC);
+    ASSERT_EVENTS_InvalidCrc_SIZE(1);
+}
+
 void TcDeframerTester::testControlCommandFrame() {
     U8 data[10] = {};
     ComCfg::FrameContext nullContext;
