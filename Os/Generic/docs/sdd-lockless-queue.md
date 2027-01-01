@@ -155,16 +155,16 @@ send(buffer, size, priority, blockType):
               memcpy(data + i * messageSize, buffer, size)
               m_slots[i].m_size     = size
               m_slots[i].m_priority = priority
-              m_slots[i].m_sequence = m_sequence.fetch_add(1, relaxed)
+              m_slots[i].m_sequence = m_sequence.fetch_add(1, seq_cst)
               count = m_count.fetch_add(1, acq_rel) + 1
               m_available.fetch_add(1, acq_rel)   // credit the message before it is claimable
-              m_slots[i].m_stateTag.store(pack(READY, tag(desired) + 1), release)
+              m_slots[i].m_stateTag.store(pack(READY, tag(desired) + 1), seq_cst)
               raise_high_mark_to(count)  // CAS until mark >= count; bounded by depth
               return OP_OK
   return FULL
 ```
 
-Two counters are maintained, and both are incremented *before* the `release`
+Two counters are maintained, and both are incremented *before* the
 store that publishes `READY`: a consumer can only decrement after observing
 `READY`, so every decrement is ordered after its matching increment and
 neither counter can transiently underflow (and wrap to a huge value). For the
@@ -206,8 +206,9 @@ receive(destination, capacity, blockType, &actualSize, &priority):
       if m_available.load(acquire) == 0:
           continue  // skip the O(depth) scan; blocking callers back off first
       best = none
+      scan_sequence = m_sequence.load(seq_cst)
       for i = 0 .. depth - 1:
-          packed = m_slots[i].m_stateTag.load(acquire)
+          packed = m_slots[i].m_stateTag.load(seq_cst)
           if state(packed) != READY:
               continue
           candidate_priority = m_slots[i].m_priority
@@ -215,6 +216,8 @@ receive(destination, capacity, blockType, &actualSize, &priority):
           packed_recheck = m_slots[i].m_stateTag.load(acquire)
           if packed != packed_recheck:
               continue
+          if not modular_less(candidate_sequence, scan_sequence):
+              continue  // sequenced after the scan began; left for the next scan
           if best is none or
              candidate_priority > best.priority or
              (candidate_priority == best.priority and
@@ -242,6 +245,19 @@ immediately after reading the `relaxed`-atomic priority/sequence fields catches 
 case where a concurrent consumer has already begun draining the slot; in that
 case the slot is skipped for this pass.
 
+**The scan is not a snapshot.** It visits each slot once, in index order, so
+a message sent while it runs can land in a slot already passed and a later
+message in a slot still ahead. To keep the FIFO order of OS-LOCKLESSQUEUE-004,
+each pass loads `m_sequence` before its scan and considers only messages
+sequenced before that load. A message sequenced later, of any priority, is
+left for the next scan, normally that of the next `receive`. If a slot is not
+`READY` when the scan reads it, its message is published after the load of
+`m_sequence`; every message the same sender sends afterwards is therefore
+sequenced after the load and is not a candidate, so it cannot be received
+before the one the scan missed. This argument needs the load of `m_sequence`,
+the state loads of the scan, the sequence assignment in `send` and the `READY`
+store to be in one total order, which is why these four use `seq_cst` (§9).
+
 The CAS at the end of each pass uses the captured `packed` (state + tag) value
 as the expected operand. Any concurrent transition on the slot — even one that
 returned the slot to `READY` with a different message — increments the tag,
@@ -263,8 +279,8 @@ array scan. A published (`READY`) message always has its credit in
 `m_available`, so this fast path never skips a claimable message.
 
 **Priority ordering is inherent, not global.** Strict priority holds only
-against messages that are published (`READY`) before the consumer's scan
-observes their slots. A producer preempted mid-`WRITING` with a
+against messages that are sequenced before the consumer's scan begins and
+published (`READY`) before it observes their slots. A producer preempted mid-`WRITING` with a
 high-priority message is invisible to consumers until it publishes, so
 lower-priority messages published in the interim are delivered first. This
 is the same window a mutex-based queue has for a sender preempted *before*
@@ -287,9 +303,10 @@ equal-priority messages span less than half the `U32` domain. `create()`
 enforces `depth < 2^31`, which bounds the number of queued messages but not
 the *spread* of their sequences: a message that remains queued while `2^31`
 or more intervening sends occur (≈ 2.5 days of continuous 10 kHz traffic
-through one queue) would compare as newest rather than oldest, perturbing
-FIFO order among equal-priority messages until it drains. Priority ordering
-is unaffected. A `U64` counter would remove the window but `std::atomic<U64>`
+through one queue) would compare as newest rather than oldest. It is then
+not a candidate of any scan (§6), and so not receivable, until about `2^31`
+further sends bring its sequence behind the counter again; after that it
+perturbs FIFO order among equal-priority messages until it drains. A `U64` counter would remove the window but `std::atomic<U64>`
 is not lock-free on all supported 32-bit flight targets, so the `U32`
 counter is retained and the window is documented as a limitation (§15).
 
@@ -338,10 +355,15 @@ The queue uses standard `std::atomic` operations with explicit memory orders:
   observes `READY` via an `acquire` load of `m_stateTag`.
 - The transition `READING -> FREE` uses `release` so that subsequent producers
   observing `FREE` see the consumed slot as fully released.
-- All scan loads use `acquire`. All CAS operations use `acq_rel` on success and
+- The load of `m_sequence` that starts a receive scan, the first load of each
+  slot's `m_stateTag` in that scan, the `m_sequence.fetch_add` in `send`, and
+  the `WRITING -> READY` store use `seq_cst`, which also provides the
+  `release`/`acquire` guarantees above. Their single total order is what
+  limits a scan to messages sequenced before it began (§6).
+- All other scan loads use `acquire`. All CAS operations use `acq_rel` on success and
   `relaxed` on failure.
-- `m_sequence`, `m_count`, `m_available`, and `m_highMark` use `relaxed` or
-  `acq_rel` as appropriate; their values are not used to publish data, only
+- The per-slot `m_sequence`, and `m_count`, `m_available`, and `m_highMark`
+  use `relaxed` or `acq_rel` as appropriate; their values are not used to publish data, only
   to track counters and break priority ties.
 
 ## 10. ISR Safety
@@ -492,6 +514,13 @@ lockless-specific tests, including:
 - `LocklessConcurrent.PriorityOrderSingleProducer`: 200 batches of 16
   increasing-priority messages are sent and drained; the receive order must
   be strictly non-increasing in priority.
+- `LocklessConcurrent.FifoSingleProducerSingleConsumer`: one producer thread
+  and one consumer thread exchange 1,000,000 equal-priority messages through
+  a 2-slot queue; the receive order must be the send order.
+- `LocklessHooked.FifoWhenSendsInterruptReceive`: the queue source is compiled
+  a second time with a hook before every atomic load. At each such point of a
+  `receive`, the hook sends two messages of one priority, as an ISR would;
+  they must be received in the order sent.
 - `LocklessLifetime` tests covering destruct-without-create,
   create/teardown/destruct ordering, teardown idempotency, oversized-send
   rejection (wrapper and implementation level), and zero-size message round-trip.
@@ -521,9 +550,11 @@ run in CI by the framework ThreadSanitizer unit-test job.
 - `getMessagesAvailable` is an upper bound: it may transiently exceed the
   number of published messages by at most one per producer that has credited
   a message but not yet published it (§8).
-- Strict priority ordering applies only to messages published before the
-  consumer's scan; a producer preempted mid-`WRITING` with a high-priority
-  message lets lower-priority messages pass it (§6).
+- Strict priority ordering applies only to messages sequenced before the
+  consumer's scan begins and published before it reaches their slots; a
+  message sent during a scan waits for the next one, and a producer
+  preempted mid-`WRITING` with a high-priority message lets lower-priority
+  messages pass it (§6).
 - The ABA epoch tag is `TAG_BITS` wide (62 by default; 30 when
   `LocklessStateTagType` is configured to `U32`, 14 for `U16`, 6 for `U8` —
   see the WARNING in §4); a stale CAS is defeated
@@ -532,4 +563,5 @@ run in CI by the framework ThreadSanitizer unit-test job.
   effect is a single out-of-priority-order dequeue of a valid message —
   never corruption, loss, or duplication (§4).
 - FIFO tie-breaking among equal-priority messages assumes no message remains
-  queued across `2^31` intervening sends (§7).
+  queued across `2^31` intervening sends; one that does is not receivable
+  for about the next `2^31` sends (§7).

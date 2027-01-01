@@ -34,6 +34,15 @@ constexpr LocklessStateTagType packStateTag(LocklessStateTagType state, Lockless
     return (tag << LocklessSlot::STATE_BITS) | (state & LocklessSlot::STATE_MASK);
 }
 
+//! Wrap-aware test of whether a sequence number was assigned before another.
+bool isSequencedBefore(U32 sequence, U32 otherSequence) {
+    // Modular subtraction: if (sequence - other) interpreted unsigned has its top bit set,
+    // sequence is "older" (smaller in the wrap-aware ordering) than other.
+    const U32 difference = sequence - otherSequence;
+    const U32 topBit = static_cast<U32>(1) << (std::numeric_limits<U32>::digits - 1);
+    return (difference & topBit) != 0;
+}
+
 }  // namespace
 
 bool LocklessPriorityQueue::isCandidatePreferred(FwQueuePriorityType candidatePriority,
@@ -44,11 +53,7 @@ bool LocklessPriorityQueue::isCandidatePreferred(FwQueuePriorityType candidatePr
     if (candidatePriority > bestPriority) {
         preferred = true;
     } else if (candidatePriority == bestPriority) {
-        // Modular subtraction: if (candidate - best) interpreted unsigned has its top bit set,
-        // candidate is "older" (smaller in the wrap-aware ordering) than best.
-        const U32 difference = candidateSequence - bestSequence;
-        const U32 topBit = static_cast<U32>(1) << (std::numeric_limits<U32>::digits - 1);
-        preferred = (difference & topBit) != 0;
+        preferred = isSequencedBefore(candidateSequence, bestSequence);
     }
     return preferred;
 }
@@ -229,7 +234,8 @@ QueueInterface::Status LocklessPriorityQueue::send(const U8* buffer,
                 }
                 slot.m_size = size;
                 slot.m_priority.store(priority, std::memory_order_relaxed);
-                slot.m_sequence.store(this->m_handle.m_sequence.fetch_add(1, std::memory_order_relaxed),
+                // seq_cst here and on the READY store below: see the scan in receive().
+                slot.m_sequence.store(this->m_handle.m_sequence.fetch_add(1, std::memory_order_seq_cst),
                                       std::memory_order_relaxed);
 
                 // Increment both counters *before* publishing READY. This guarantees that a
@@ -239,7 +245,7 @@ QueueInterface::Status LocklessPriorityQueue::send(const U8* buffer,
                 const U32 nextCount = this->m_handle.m_count.fetch_add(1, std::memory_order_acq_rel) + 1;
                 static_cast<void>(this->m_handle.m_available.fetch_add(1, std::memory_order_acq_rel));
 
-                slot.m_stateTag.store(packStateTag(LOCKLESS_SLOT_READY, tagOf(desired) + 1), std::memory_order_release);
+                slot.m_stateTag.store(packStateTag(LOCKLESS_SLOT_READY, tagOf(desired) + 1), std::memory_order_seq_cst);
 
                 // Raise the high-water mark after publication so the message is never invisible
                 // while the producer runs this loop. Each strong-CAS failure strictly raises
@@ -294,9 +300,19 @@ QueueInterface::Status LocklessPriorityQueue::receive(U8* destination,
         U32 bestSequence = 0;
         LocklessStateTagType bestPacked = 0;
 
+        // The scan visits each slot once and is not a snapshot of the queue: a message sent
+        // while it runs can land in a slot already passed and a later one in a slot still
+        // ahead. Only messages sequenced before the scan began are candidates, so a message
+        // is never selected over an earlier one of its sender that the scan missed. The
+        // seq_cst order of this load, the state loads of the scan, and the sequence
+        // assignment and READY store in send() puts them in one total order: a slot seen as
+        // not READY is published after this load, and every later send of its sender is
+        // sequenced after it too.
+        const U32 scanSequence = this->m_handle.m_sequence.load(std::memory_order_seq_cst);
+
         for (FwSizeType i = 0; i < depth; i++) {
             LocklessSlot& slot = this->m_handle.m_slots[i];
-            LocklessStateTagType packed = slot.m_stateTag.load(std::memory_order_acquire);
+            LocklessStateTagType packed = slot.m_stateTag.load(std::memory_order_seq_cst);
             if (stateOf(packed) != LOCKLESS_SLOT_READY) {
                 continue;
             }
@@ -306,6 +322,9 @@ QueueInterface::Status LocklessPriorityQueue::receive(U8* destination,
             // belong to a recycled slot; discard the candidate and keep scanning.
             const LocklessStateTagType packedRecheck = slot.m_stateTag.load(std::memory_order_acquire);
             if (packed != packedRecheck) {
+                continue;
+            }
+            if (!isSequencedBefore(candidateSequence, scanSequence)) {
                 continue;
             }
             if ((bestIndex == depth) ||
