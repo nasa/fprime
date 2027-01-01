@@ -82,7 +82,7 @@ The `Svc::PrmDb` component stores parameter values in a table by parameter ID. T
 
 The `setPrm` port queues a request. A successful update changes the active database when the component dispatches the request, not when the caller invokes the port. The guarded `getPrm` port reads the active database immediately. A read before the update is dispatched can return the previous value or `Fw::ParamValid::INVALID` if the ID has not yet been stored.
 
-When the component receives the `PRM_SAVE_FILE` command, it saves the entire table to the file, overwriting the old values. Unless the file is written, any parameter updates will be lost when the software is restarted.
+When the component receives the `PRM_SAVE_FILE` command, it saves the entire table to a temporary file, named as the parameter file with the suffix `.tmp`, and renames that file over the parameter file once it is complete. The parameter file therefore holds either the previous save or the new one: a save that fails or is interrupted leaves the previous file in place (and may leave the temporary file behind, which the next save overwrites), and a save with fewer or smaller parameters leaves no bytes of the previous file. The temporary file must be on the same file system as the parameter file, and its name must fit in the file name string. If the rename fails, the component emits `PrmFileWriteError` with stage `RENAME` and the file system status. Unless the file is written, any parameter updates will be lost when the software is restarted.
 
 The `PRM_LOAD_FILE` command loads a parameter file from an operator-supplied path into the staging database. Paths rejected by the sandbox emit a `PrmFileReadError` event with an `OPEN` stage. An empty file name is rejected before the load begins: the command emits `PrmDbFileLoadFailed`, returns `VALIDATION_ERROR`, and leaves the staging database and load state unchanged.
 
@@ -185,11 +185,12 @@ sequenceDiagram
     Note over Prm: State IDLE, update active database
     Prm->>Gnd: event PrmIdUpdated (PrmIdAdded when the id is new)
     Gnd-)Prm: command PRM_SAVE_FILE
-    Prm->>File: open, write CRC placeholder
+    Prm->>File: create temporary file, write CRC placeholder
     loop for each entry in the active database
         Prm->>File: write delimiter, record size, id, value
     end
     Prm->>File: seek to start, write CRC, seek back
+    Prm->>File: close, rename temporary file over the parameter file
     Prm->>Gnd: event PrmFileSaveComplete
     Prm->>Gnd: CmdStatus (OK)
 ```

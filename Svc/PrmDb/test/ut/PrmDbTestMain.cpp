@@ -330,6 +330,25 @@ TEST(ParameterDbTest, PrmShorterSaveDoesNotCorrupt) {
     tester.runShorterSaveDoesNotCorrupt();
 }
 
+TEST(ParameterDbTest, PrmSaveReplacesFile) {
+    COMMENT("A save leaves only what it wrote in the file, and a save that fails leaves the file as it was");
+    REQUIREMENT("PRMDB-004");
+    Svc::PrmDbImpl impl("PrmDbImpl");
+
+    impl.init(10, 0);
+    impl.configure("/prm/TestFile.prm");
+    impl.configureSandbox("/prm");
+
+    Svc::PrmDbTester tester(impl);
+
+    tester.init();
+
+    // connect ports
+    connectPorts(impl, tester);
+
+    tester.runSaveReplacesFile();
+}
+
 TEST(ParameterDbTest, PrmFileLoadTooManyRecords) {
     REQUIREMENT("PRMDB-001");
     Svc::PrmDbImpl impl("PrmDbImpl");
