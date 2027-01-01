@@ -32,6 +32,9 @@ static const UnsignedOffT OFF_T_MAX_LIMIT = static_cast<UnsignedOffT>(std::numer
 using UnsignedSSizeT = std::make_unsigned<ssize_t>::type;
 static const UnsignedSSizeT SSIZE_T_MAX_LIMIT = static_cast<UnsignedSSizeT>(std::numeric_limits<ssize_t>::max());
 
+// Number of times ftruncate is called when it keeps being interrupted (EINTR)
+static const U32 TRUNCATE_MAX_ATTEMPTS = 3;
+
 // Ensure size of FwSizeType is large enough to fit eh necessary range
 static_assert(sizeof(FwSignedSizeType) >= sizeof(off_t),
               "FwSignedSizeType is not large enough to store values of type off_t");
@@ -226,6 +229,27 @@ PosixFile::Status PosixFile::preallocate(FwSizeType offset, FwSizeType length) {
                             this->seek(static_cast<FwSignedSizeType>(file_position), PosixFile::SeekType::ABSOLUTE);
                     }
                 }
+            }
+        }
+    }
+    return status;
+}
+
+PosixFile::Status PosixFile::truncate(FwSizeType size) {
+    PosixFile::Status status = Os::File::Status::BAD_SIZE;
+    // Check for larger size than posix supports
+    if (size <= OFF_T_MAX_LIMIT) {
+        // Try again when interrupted, as read and write do, a bounded number of times
+        for (U32 i = 0; i < TRUNCATE_MAX_ATTEMPTS; i++) {
+            status = Os::File::Status::OP_OK;
+            if (PosixFileHandle::ERROR_RETURN_VALUE !=
+                ::ftruncate(this->m_handle.m_file_descriptor, static_cast<off_t>(size))) {
+                break;
+            }
+            int errno_store = errno;
+            status = Os::Posix::errno_to_file_status(errno_store);
+            if (EINTR != errno_store) {
+                break;
             }
         }
     }

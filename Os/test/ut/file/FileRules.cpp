@@ -78,6 +78,11 @@ void Os::Test::FileTest::Tester::shadow_preallocate(const FwSizeType offset, con
     ASSERT_EQ(status, Os::File::Status::OP_OK);
 }
 
+void Os::Test::FileTest::Tester::shadow_truncate(const FwSizeType size) {
+    Os::File::Status status = m_shadow.truncate(size);
+    ASSERT_EQ(status, Os::File::Status::OP_OK);
+}
+
 void Os::Test::FileTest::Tester::shadow_flush() {
     Os::File::Status status = m_shadow.flush();
     ASSERT_EQ(status, Os::File::Status::OP_OK);
@@ -662,6 +667,34 @@ void Os::Test::FileTest::Tester::Preallocate::action(Os::Test::FileTest::Tester&
 }
 
 // ------------------------------------------------------------------------------------------------------
+// Rule:  Truncate
+//
+// ------------------------------------------------------------------------------------------------------
+
+Os::Test::FileTest::Tester::Truncate::Truncate() : STest::Rule<Os::Test::FileTest::Tester>("Truncate") {}
+
+bool Os::Test::FileTest::Tester::Truncate::precondition(const Os::Test::FileTest::Tester& state  //!< The test state
+) {
+    return Os::File::Mode::OPEN_CREATE <= state.m_mode;
+}
+
+void Os::Test::FileTest::Tester::Truncate::action(Os::Test::FileTest::Tester& state  //!< The test state
+) {
+    printf("--> Rule: %s \n", this->getName());
+    state.assert_file_consistent();
+    FileState original_file_state = state.current_file_state();
+    // Sizes below, at, and above the current size are all picked
+    FwSizeType size = static_cast<FwSizeType>(STest::Pick::lowerUpper(0, FILE_DATA_MAXIMUM));
+    Os::File::Status status = state.m_file.truncate(size);
+    ASSERT_EQ(Os::File::Status::OP_OK, status);
+    state.shadow_truncate(size);
+    FileState final_file_state = state.current_file_state();
+    ASSERT_EQ(final_file_state.size, size);
+    ASSERT_EQ(final_file_state.position, original_file_state.position);
+    state.assert_file_consistent();
+}
+
+// ------------------------------------------------------------------------------------------------------
 // Rule:  Flush
 //
 // ------------------------------------------------------------------------------------------------------
@@ -811,6 +844,37 @@ void Os::Test::FileTest::Tester::SeekInvalidSize::action(Os::Test::FileTest::Tes
 
     Os::File::Status status = state.m_file.seek(-1 * random_offset, Os::File::SeekType::RELATIVE);
     ASSERT_EQ(Os::File::Status::INVALID_ARGUMENT, status);
+    // Ensure no change in size or pointer
+    FileState final_file_state = state.current_file_state();
+    ASSERT_EQ(final_file_state.size, original_file_state.size);
+    ASSERT_EQ(final_file_state.position, original_file_state.position);
+    state.assert_file_consistent();
+}
+
+// ------------------------------------------------------------------------------------------------------
+// Rule:  TruncateInvalidModes
+//
+// ------------------------------------------------------------------------------------------------------
+
+Os::Test::FileTest::Tester::TruncateInvalidModes::TruncateInvalidModes()
+    : STest::Rule<Os::Test::FileTest::Tester>("TruncateInvalidModes") {}
+
+bool Os::Test::FileTest::Tester::TruncateInvalidModes::precondition(
+    const Os::Test::FileTest::Tester& state  //!< The test state
+) {
+    return Os::File::Mode::OPEN_NO_MODE == state.m_mode || Os::File::Mode::OPEN_READ == state.m_mode;
+}
+
+void Os::Test::FileTest::Tester::TruncateInvalidModes::action(Os::Test::FileTest::Tester& state  //!< The test state
+) {
+    printf("--> Rule: %s \n", this->getName());
+    state.assert_file_consistent();
+    FileState original_file_state = state.current_file_state();
+    ASSERT_TRUE(Os::File::Mode::OPEN_NO_MODE == state.m_file.m_mode ||
+                Os::File::Mode::OPEN_READ == state.m_file.m_mode);
+    FwSizeType size = static_cast<FwSizeType>(STest::Pick::lowerUpper(0, FILE_DATA_MAXIMUM));
+    Os::File::Status status = state.m_file.truncate(size);
+    state.assert_valid_mode_status(status);
     // Ensure no change in size or pointer
     FileState final_file_state = state.current_file_state();
     ASSERT_EQ(final_file_state.size, original_file_state.size);

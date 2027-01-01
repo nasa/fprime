@@ -79,6 +79,10 @@ Os::FileInterface::Status SandboxedFile::preallocate(FwSizeType offset, FwSizeTy
     return m_file.preallocate(offset, length);
 }
 
+Os::FileInterface::Status SandboxedFile::truncate(FwSizeType size) {
+    return m_file.truncate(size);
+}
+
 Os::FileInterface::Status SandboxedFile::seek(FwSignedSizeType offset, Os::FileInterface::SeekType seekType) {
     return m_file.seek(offset, seekType);
 }

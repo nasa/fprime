@@ -69,6 +69,21 @@ class FileInterface : public FileUserInterface {
     //!
     virtual Status preallocate(FwSizeType offset, FwSizeType length) = 0;
 
+    //! \brief set the size of the open file
+    //!
+    //! Sets the size of the open file to `size`. Data past `size` is discarded. When `size` is larger than the
+    //! current size, the file is extended and the added bytes read as zero. The file pointer is not moved.
+    //!
+    //! Implementations that cannot set the size of a file inherit this default, which returns NOT_SUPPORTED.
+    //!
+    //! \param size: size of the file after the call
+    //! \return OP_OK on success otherwise error status
+    //!
+    virtual Status truncate(FwSizeType size) {
+        static_cast<void>(size);
+        return Status::NOT_SUPPORTED;
+    }
+
     //! \brief seek the file pointer to the given offset
     //!
     //! Seek the file pointer to the given `offset`. If `seekType` is set to `ABSOLUTE` then the offset is calculated

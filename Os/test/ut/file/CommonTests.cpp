@@ -117,6 +117,27 @@ TEST_F(Functionality, PreallocateWithoutOpen) {
     rule.apply(*tester);
 }
 
+// Ensure that Os::File properly refuses truncate calls when not open and when reading
+TEST_F(Functionality, TruncateInvalidModes) {
+    Os::Test::FileTest::Tester::TruncateInvalidModes truncate_rule;
+    Os::Test::FileTest::Tester::OpenFileCreate open_rule(false);
+    Os::Test::FileTest::Tester::CloseFile close_rule;
+    Os::Test::FileTest::Tester::OpenForRead open_read;
+
+    // Test truncate in closed state
+    truncate_rule.apply(*tester);
+
+    // Used to create the test file and open in read-mode correctly
+    open_rule.apply(*tester);
+    close_rule.apply(*tester);
+    tester->assert_file_closed();
+    open_read.apply(*tester);
+    tester->assert_file_opened(tester->m_current_path);
+
+    // Check that a read-mode file cannot truncate
+    truncate_rule.apply(*tester);
+}
+
 // Ensure that Os::File properly refuses seek calls when not open
 TEST_F(Functionality, SeekWithoutOpen) {
     Os::Test::FileTest::Tester::SeekWithoutOpen rule;
@@ -308,6 +329,26 @@ TEST_F(FunctionalIO, Preallocate) {
     preallocate_rule.apply(*tester);
 }
 
+// Ensure a truncate sets the file size and keeps the data below it
+TEST_F(FunctionalIO, Truncate) {
+    Os::Test::FileTest::Tester::OpenFileCreate open_rule(false);
+    Os::Test::FileTest::Tester::Write write_rule;
+    Os::Test::FileTest::Tester::Truncate truncate_rule;
+    Os::Test::FileTest::Tester::CloseFile close_rule;
+    Os::Test::FileTest::Tester::OpenForRead open_read;
+    Os::Test::FileTest::Tester::Read read_rule;
+
+    open_rule.apply(*tester);
+    write_rule.apply(*tester);
+    truncate_rule.apply(*tester);
+    // Write with the pointer left where it was, possibly past the new end of file
+    write_rule.apply(*tester);
+    truncate_rule.apply(*tester);
+    close_rule.apply(*tester);
+    open_read.apply(*tester);
+    read_rule.apply(*tester);
+}
+
 // Randomized testing on the interfaces
 TEST_F(Functionality, RandomizedInterfaceTesting) {
     // Enumerate all rules and construct an instance of each
@@ -319,6 +360,7 @@ TEST_F(Functionality, RandomizedInterfaceTesting) {
     Os::Test::FileTest::Tester::PreallocateWithoutOpen preallocate_without_open_rule;
     Os::Test::FileTest::Tester::SeekWithoutOpen seek_without_open_rule;
     Os::Test::FileTest::Tester::FlushInvalidModes flush_invalid_modes_rule;
+    Os::Test::FileTest::Tester::TruncateInvalidModes truncate_invalid_modes_rule;
     Os::Test::FileTest::Tester::ReadInvalidModes read_invalid_modes_rule;
     Os::Test::FileTest::Tester::WriteInvalidModes write_invalid_modes_rule;
     Os::Test::FileTest::Tester::OpenIllegalPath open_illegal_path;
@@ -340,6 +382,7 @@ TEST_F(Functionality, RandomizedInterfaceTesting) {
                                                         &preallocate_without_open_rule,
                                                         &seek_without_open_rule,
                                                         &flush_invalid_modes_rule,
+                                                        &truncate_invalid_modes_rule,
                                                         &read_invalid_modes_rule,
                                                         &write_invalid_modes_rule,
                                                         &open_illegal_path,
@@ -375,6 +418,7 @@ TEST_F(FunctionalIO, RandomizedTesting) {
     Os::Test::FileTest::Tester::Write write_rule;
     Os::Test::FileTest::Tester::Seek seek_rule;
     Os::Test::FileTest::Tester::Preallocate preallocate_rule;
+    Os::Test::FileTest::Tester::Truncate truncate_rule;
     Os::Test::FileTest::Tester::Flush flush_rule;
     Os::Test::FileTest::Tester::CopyConstruction copy_construction;
     Os::Test::FileTest::Tester::CopyAssignment copy_assignment;
@@ -386,6 +430,7 @@ TEST_F(FunctionalIO, RandomizedTesting) {
     Os::Test::FileTest::Tester::SeekWithoutOpen seek_without_open_rule;
     Os::Test::FileTest::Tester::SeekInvalidSize seek_invalid_size;
     Os::Test::FileTest::Tester::FlushInvalidModes flush_invalid_modes_rule;
+    Os::Test::FileTest::Tester::TruncateInvalidModes truncate_invalid_modes_rule;
     Os::Test::FileTest::Tester::ReadInvalidModes read_invalid_modes_rule;
     Os::Test::FileTest::Tester::WriteInvalidModes write_invalid_modes_rule;
     Os::Test::FileTest::Tester::IncrementalCrcInvalidModes incremental_invalid_mode_rule;
@@ -405,6 +450,7 @@ TEST_F(FunctionalIO, RandomizedTesting) {
                                                         &write_rule,
                                                         &seek_rule,
                                                         &preallocate_rule,
+                                                        &truncate_rule,
                                                         &flush_rule,
                                                         &incremental_crc_rule,
                                                         &finalize_crc_rule,
@@ -414,6 +460,7 @@ TEST_F(FunctionalIO, RandomizedTesting) {
                                                         &seek_without_open_rule,
                                                         &seek_invalid_size,
                                                         &flush_invalid_modes_rule,
+                                                        &truncate_invalid_modes_rule,
                                                         &read_invalid_modes_rule,
                                                         &write_invalid_modes_rule,
                                                         &incremental_invalid_mode_rule,

@@ -266,6 +266,31 @@ struct Preallocate : public STest::Rule<Os::Test::FileTest::Tester> {
 };
 
 // ------------------------------------------------------------------------------------------------------
+// Rule:  Truncate
+//
+// ------------------------------------------------------------------------------------------------------
+struct Truncate : public STest::Rule<Os::Test::FileTest::Tester> {
+    // ----------------------------------------------------------------------
+    // Construction
+    // ----------------------------------------------------------------------
+
+    //! Constructor
+    Truncate();
+
+    // ----------------------------------------------------------------------
+    // Public member functions
+    // ----------------------------------------------------------------------
+
+    //! Precondition
+    bool precondition(const Os::Test::FileTest::Tester& state  //!< The test state
+    );
+
+    //! Action
+    void action(Os::Test::FileTest::Tester& state  //!< The test state
+    );
+};
+
+// ------------------------------------------------------------------------------------------------------
 // Rule:  Flush
 //
 // ------------------------------------------------------------------------------------------------------
@@ -376,6 +401,31 @@ struct SeekInvalidSize : public STest::Rule<Os::Test::FileTest::Tester> {
 
     //! Constructor
     SeekInvalidSize();
+
+    // ----------------------------------------------------------------------
+    // Public member functions
+    // ----------------------------------------------------------------------
+
+    //! Precondition
+    bool precondition(const Os::Test::FileTest::Tester& state  //!< The test state
+    );
+
+    //! Action
+    void action(Os::Test::FileTest::Tester& state  //!< The test state
+    );
+};
+
+// ------------------------------------------------------------------------------------------------------
+// Rule:  TruncateInvalidModes
+//
+// ------------------------------------------------------------------------------------------------------
+struct TruncateInvalidModes : public STest::Rule<Os::Test::FileTest::Tester> {
+    // ----------------------------------------------------------------------
+    // Construction
+    // ----------------------------------------------------------------------
+
+    //! Constructor
+    TruncateInvalidModes();
 
     // ----------------------------------------------------------------------
     // Public member functions

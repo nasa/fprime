@@ -52,6 +52,9 @@ class FileTestInterceptor : public FileUserInterface, public TestInterceptor<Fil
     //! \brief intercept `FileInterface::preallocate`
     virtual Status preallocate(FileInterface& real, FwSizeType offset, FwSizeType length);
 
+    //! \brief intercept `FileInterface::truncate`
+    virtual Status truncate(FileInterface& real, FwSizeType size);
+
     //! \brief intercept `FileInterface::seek`
     virtual Status seek(FileInterface& real, FwSignedSizeType offset, SeekType seekType);
 

@@ -258,7 +258,7 @@ The full set of [OSAL modules](../../../Os/docs/sdd.md#2-core-services) that can
 | **ConditionVariable** | `ConditionVariableInterface` | `pend()`, `notify()`, `notifyAll()` |
 | **Task** | `TaskInterface` | `start()`, `join()`, `delay()` |
 | **Queue** | `QueueInterface` | `send()`, `receive()` |
-| **File** | `FileInterface` | `open()`, `read()`, `write()`, `close()`, `seek()` |
+| **File** | `FileInterface` | `open()`, `read()`, `write()`, `close()`, `seek()`; `truncate()` is optional and returns `NOT_SUPPORTED` unless overridden |
 | **FileSystem** | `FileSystemInterface` | `rename()`, `remove()`, `stat()` |
 | **Directory** | `DirectoryInterface` | `open()`, `read()`, `close()` |
 | **Console** | `ConsoleInterface` | `write()` |
