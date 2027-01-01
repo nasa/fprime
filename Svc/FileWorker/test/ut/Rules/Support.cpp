@@ -239,7 +239,7 @@ void FileWorkerTester::testWriteChecksumFailure() {
     this->writeFile(HASH_DIR_FILE, size, Clock::STOPPED);
     ASSERT_EVENTS_WriteCompleted_SIZE(1);
     ASSERT_EVENTS_OpenFileError_SIZE(1);
-    ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE, 0);
+    ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE_CHECKSUM, 0);
 
     // The bytes are in the file
     std::vector<U8>& data = this->m_files[HASH_DIR_FILE].data;
@@ -316,7 +316,7 @@ void FileWorkerTester::Worker__Write__action() {
         ASSERT_EVENTS_WriteAborted_SIZE(0);
         // The status tells when the checksum file could not be written
         if (index == HASH_DIR_FILE) {
-            ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE, 0);
+            ASSERT_from_writeDoneOut(0, FW_STATUS_FAILED_TO_WRITE_CHECKSUM, 0);
         } else {
             ASSERT_from_writeDoneOut(0, FW_STATUS_DONE_WRITE, size);
         }

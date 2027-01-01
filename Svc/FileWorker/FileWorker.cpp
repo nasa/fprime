@@ -207,10 +207,15 @@ void FileWorker ::writeIn_handler(FwIndexType portNum,
     // Report the actual outcome of the write. A failed writeBufferToFile (open
     // failure, permission denied, disk full, partial write) must not be reported
     // to ground as a successful FW_STATUS_DONE_WRITE.
-    // A file written without its checksum file is a failed write: the bytes stay in the file,
-    // but a later read of it fails its checksum.
+    // A file written without its checksum file is a failed write with its own status: the bytes
+    // stay in the file, but a later read of it fails its checksum.
     const bool isDone = isWrite && isHashWritten;
-    const FileWorkerStatus writeStatus = isDone ? FW_STATUS_DONE_WRITE : FW_STATUS_FAILED_TO_WRITE;
+    FileWorkerStatus writeStatus = FW_STATUS_FAILED_TO_WRITE;
+    if (isDone) {
+        writeStatus = FW_STATUS_DONE_WRITE;
+    } else if (isWrite) {
+        writeStatus = FW_STATUS_FAILED_TO_WRITE_CHECKSUM;
+    }
     // Report bytes actually written, which excludes the skipped offset. Reporting the full
     // buffer size over-reports by offsetBytes, and reports a whole buffer for a zero-length
     // write. offsetBytes <= buffer.getSize() is checked above, so this cannot underflow.
