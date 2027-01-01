@@ -27,7 +27,8 @@ namespace Svc {
 //!  with a provided key. If a ping return is outstanding,
 //!  a counter is incremented, and its value is checked
 //!  against warning and fault thresholds. A watchdog is
-//!  always stroked in the run handler.
+//!  stroked in the run handler unless a monitored ping is
+//!  past its fault threshold.
 
 class HealthImpl final : public HealthComponentBase {
     friend class HealthTester;

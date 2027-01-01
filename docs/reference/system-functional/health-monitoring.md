@@ -24,7 +24,7 @@ The ping table is configured at startup with entries specifying each monitored c
 
 ### Watchdog Stroking
 
-The Health component optionally strokes a hardware watchdog timer on each monitoring cycle. If the Health component's own task hangs or the entire software system becomes unresponsive, the watchdog will expire and trigger a hardware reset. This provides a last-resort recovery mechanism independent of software health.
+The Health component optionally strokes a hardware watchdog timer on each monitoring cycle, unless a monitored component has exceeded its FATAL timeout. If a monitored component stays unresponsive, the Health component's own task hangs, or the entire software system becomes unresponsive, the watchdog will expire and trigger a hardware reset. This provides a last-resort recovery mechanism independent of software health.
 
 ### Commands
 

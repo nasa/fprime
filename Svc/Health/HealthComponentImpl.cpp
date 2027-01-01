@@ -93,6 +93,9 @@ void HealthImpl::Run_handler(const FwIndexType portNum, U32 context) {
         FW_ASSERT(MSG_DISPATCH_OK == stat);
     }
 
+    // The watchdog is stroked unless a monitored ping is past its FATAL threshold
+    bool strokeWatchdog = true;
+
     if (this->m_enabled == Fw::Enabled::ENABLED) {
         // cycle through ping table, pinging ports that are not awaiting a reply
         // for ports that are awaiting a reply, increment their counters
@@ -132,6 +135,10 @@ void HealthImpl::Run_handler(const FwIndexType portNum, U32 context) {
                         this->tlmWrite_PingLateWarnings(++this->m_warnings);
                     }  // if at warning or fatal threshold
 
+                    if (this->m_pingTrackerEntries[entry].fatalReported) {
+                        strokeWatchdog = false;
+                    }
+
                     this->m_pingTrackerEntries[entry].cycleCount++;
                 }  // if clear entry
             }  // if entry has ping enabled
@@ -139,7 +146,7 @@ void HealthImpl::Run_handler(const FwIndexType portNum, U32 context) {
     }  // If health checking is enabled
 
     // stroke watchdog.
-    if (this->isConnected_WdogStroke_OutputPort(0)) {
+    if (strokeWatchdog && this->isConnected_WdogStroke_OutputPort(0)) {
         this->WdogStroke_out(0, this->m_watchDogCode);
     }
 }
