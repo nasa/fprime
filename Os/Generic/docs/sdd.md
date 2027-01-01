@@ -167,6 +167,7 @@ struct PriorityMemQueueHandle {
    - If `getSize() > 0`, check the enabled priorities above this one again; if one now holds a message, restart the scan
    - Otherwise attempt `dequeue()` via lock-free CAS
    - On success, return message; on failure (the message is still being written by its sender, or MPSC contention), mark the priority as unreadable for this receive and continue to next priority. An unreadable priority is left out of the second check above until the receiver next blocks
+   - Before a message is taken from below an unreadable priority, the unreadable priorities that still report a message are given one more dequeue attempt by restarting the scan once: the send that was in flight may have completed, and the lower message may have been sent after it
 3. If no message found:
    - BLOCKING: `wait()` on semaphore, then re-scan
    - NONBLOCKING: return `EMPTY`

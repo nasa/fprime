@@ -722,6 +722,11 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
     // receivable, so it must not hold back a lower priority message. Cleared whenever the receiver blocks.
     U32 unreadablePriorities = 0;
 
+    // Tracks whether the unreadable priorities were already given a second dequeue attempt. A message found
+    // below an unreadable priority may have been sent after the send to that priority completed, so that
+    // priority is tried once more before the lower message is taken. One retry keeps the receive bounded.
+    bool retriedUnreadable = false;
+
     // Bounded loop with compile-time limit
     for (U32 reps = 0; reps < LOOP_GUARD_LIMIT; ++reps) {
         U32 enabledPriorities = this->m_handle.m_priorityMask.load(std::memory_order_acquire);
@@ -743,6 +748,14 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
             }
             // A send may have reached a higher priority after the scan passed it: that message goes first
             if (hasHigherPriorityMessage(this->m_handle, testPriority, enabledPriorities & ~unreadablePriorities)) {
+                rescan = true;
+                break;
+            }
+            // A send that was in flight when the scan passed its priority may have completed since
+            if (!retriedUnreadable && (unreadablePriorities != 0) &&
+                hasHigherPriorityMessage(this->m_handle, testPriority, enabledPriorities)) {
+                retriedUnreadable = true;
+                unreadablePriorities = 0;
                 rescan = true;
                 break;
             }
@@ -771,6 +784,7 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
                       static_cast<FwAssertArgType>(semStatus));
             consumedCredit = true;
             unreadablePriorities = 0;
+            retriedUnreadable = false;
         } else {
             return QueueInterface::Status::EMPTY;
         }
