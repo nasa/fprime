@@ -70,6 +70,8 @@ void initLog(
 );
 ```
 
+`initLog` may be called only once per component instance. A second call asserts, whether or not a log file is open.
+
 ### 3.5. Port Handlers
 
 The Ports table states what each handler does.
@@ -172,5 +174,6 @@ Unit tests are in [`test/ut`](../test/ut).
 | Date | Description |
 |---|---|
 | 2026-08-10 | Initial SDD |
+| 2026-12-31 | `initLog` may be called only once; a second call asserts |
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/BufferLogger/checks/index.html)

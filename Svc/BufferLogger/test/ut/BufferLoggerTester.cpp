@@ -60,6 +60,22 @@ void BufferLoggerTester ::LogNoInit() {
     ASSERT_EVENTS_BL_NoLogFileOpenInitError_SIZE(3);
 }
 
+void BufferLoggerTester ::InitLogTwice() {
+    ASSERT_EQ(BufferLogger::File::Mode::CLOSED, this->component.m_file.m_mode);
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.initLog("buf/log", ".buf", static_cast<U32>(MAX_BYTES_PER_FILE), sizeof(SIZE_TYPE)),
+        "BufferLoggerFile.cpp");
+}
+
+void BufferLoggerTester ::InitLogTwiceFileOpen() {
+    this->component.m_file.m_baseName = Fw::String("InitLogTwiceFileOpen");
+    this->sendComBuffers(1);
+    ASSERT_EQ(BufferLogger::File::Mode::OPEN, this->component.m_file.m_mode);
+    ASSERT_DEATH_IF_SUPPORTED(
+        this->component.initLog("buf/log", ".buf", static_cast<U32>(MAX_BYTES_PER_FILE), sizeof(SIZE_TYPE)),
+        "BufferLoggerFile.cpp");
+}
+
 // ----------------------------------------------------------------------
 // Handlers for typed from ports
 // ----------------------------------------------------------------------
