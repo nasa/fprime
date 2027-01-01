@@ -125,7 +125,7 @@ event CS_TimeBaseMismatch(
   id 13 \
   format "Sequence file {}: Current time base doesn't match sequence time: base: {} seq: {}"
 
-@ The running time base doesn't match the time base in the sequence files, or changed while a sequence command was pending
+@ The running time base doesn't match the time base in the sequence files
 event CS_TimeContextMismatch(
                               fileName: string size 60 @< The name of the sequence file
                               currTimeBase: U8 @< The current time base

@@ -503,6 +503,16 @@ TEST(Relative, StaleCommandResponseAMPCS) {
     tester.StaleCommandResponse();
 }
 
+TEST(Relative, MalformedCommandResponseWrongPacketType) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.MalformedCommandResponse(false);
+}
+
+TEST(Relative, MalformedCommandResponseTruncated) {
+    Svc::Relative::CmdSequencerTester tester;
+    tester.MalformedCommandResponse(true);
+}
+
 TEST(Relative, TimeBaseChangeWhileRecordPending) {
     Svc::Relative::CmdSequencerTester tester;
     tester.TimeBaseChangeWhileRecordPending();

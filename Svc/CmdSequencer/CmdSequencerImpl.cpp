@@ -381,9 +381,10 @@ bool CmdSequencerComponentImpl ::isAwaitedResponse(const FwOpcodeType opcode) {
     FwPacketDescriptorType descriptor = 0;
     FwOpcodeType dispatchedOpcode = 0;
     if ((buffer.deserializeTo(descriptor) != Fw::FW_SERIALIZE_OK) or
+        (descriptor != static_cast<FwPacketDescriptorType>(Fw::ComPacketType::FW_PACKET_COMMAND)) or
         (buffer.deserializeTo(dispatchedOpcode) != Fw::FW_SERIALIZE_OK)) {
-        // The dispatched command has no readable opcode; the dispatcher rejects it with an
-        // opcode of its own choosing, so that response cannot be matched
+        // The dispatched buffer is not a command packet with a readable opcode; the dispatcher
+        // rejects it with an opcode of its own choosing, so that response cannot be matched
         return true;
     }
     return opcode == dispatchedOpcode;

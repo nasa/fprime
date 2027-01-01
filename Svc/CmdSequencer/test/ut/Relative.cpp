@@ -10,6 +10,7 @@
 // ======================================================================
 
 #include "Svc/CmdSequencer/test/ut/Relative.hpp"
+#include "Fw/Com/ComPacket.hpp"
 #include "Svc/CmdSequencer/test/ut/CommandBuffers.hpp"
 
 namespace Svc {
@@ -121,6 +122,33 @@ void CmdSequencerTester ::StaleCommandResponse() {
     ASSERT_EVENTS_CS_CommandComplete(0, fileName, 0, 0);
     ASSERT_EQ(1U, this->component.m_executedCount);
     ASSERT_EQ(CmdSequencerComponentImpl::Timer::SET, this->component.m_cmdTimer.m_state);
+}
+
+void CmdSequencerTester ::MalformedCommandResponse(const bool truncated) {
+    const U32 numRecords = 2;
+    SequenceFiles::RelativeFile file(numRecords, this->format);
+    const char* const fileName = file.getName().toChar();
+    this->runRelativeSequence(file);
+    this->dispatchFirstRecord();
+    // Replace the dispatched record with a buffer the command dispatcher cannot decode
+    Fw::ComBuffer& command = this->component.m_record.m_command;
+    command.resetSer();
+    const FwPacketDescriptorType descriptor =
+        truncated ? Fw::ComPacketType::FW_PACKET_COMMAND : Fw::ComPacketType::FW_PACKET_TELEM;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, command.serializeFrom(descriptor));
+    if (not truncated) {
+        const FwOpcodeType recordOpcode = 0x20;
+        ASSERT_EQ(Fw::FW_SERIALIZE_OK, command.serializeFrom(recordOpcode));
+    }
+    // The dispatcher rejects such a buffer with opcode 0; that response must still fail the sequence
+    this->invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::VALIDATION_ERROR);
+    this->clearAndDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CS_CommandError(0, fileName, 0, 0, Fw::CmdResponse::VALIDATION_ERROR);
+    ASSERT_from_seqDone_SIZE(1);
+    ASSERT_from_seqDone(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::EXECUTION_ERROR));
+    ASSERT_EQ(CmdSequencerComponentImpl::STOPPED, this->component.m_runMode);
+    ASSERT_EQ(CmdSequencerComponentImpl::Timer::CLEAR, this->component.m_cmdTimeoutTimer.m_state);
 }
 
 void CmdSequencerTester ::TimeBaseChangeWhileRecordPending() {

@@ -47,6 +47,10 @@ class CmdSequencerTester : public MixedRelativeBase::CmdSequencerTester {
     //! Ignore a command response that does not answer the dispatched command
     void StaleCommandResponse();
 
+    //! Fail the sequence when the dispatcher rejects a record that is not a decodable command packet
+    void MalformedCommandResponse(const bool truncated  //!< Record ends before the opcode; otherwise wrong packet type
+    );
+
     //! Cancel the sequence when the time base changes under a pending time tag
     void TimeBaseChangeWhileRecordPending();
 
