@@ -100,6 +100,9 @@ module DataProducts{
 
         connections DataProducts {
             # DpMgr, BufferAccumulator, and DpWriter connections. Have explicit port indexes for demo
+            # dpMgr allocates on the bufferGetOut index that matches the request's port index. Only index 0
+            # is connected here: a deployment that uses another productGetIn or productRequestIn index
+            # connects dpMgr.bufferGetOut at that index itself
             dpMgr.bufferGetOut[0] -> dpBufferManager.bufferGetCallee
             dpMgr.productSendOut[0] -> dpBufferAccumulator.bufferSendInFill
             dpBufferAccumulator.bufferSendOutDrain -> dpWriter.bufferSendIn

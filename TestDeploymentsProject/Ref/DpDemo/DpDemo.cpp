@@ -192,11 +192,12 @@ void DpDemo ::Dp_cmdHandler(FwOpcodeType opCode,
 // ----------------------------------------------------------------------
 
 void DpDemo ::dpRecv_DpDemoContainer_handler(DpContainer& container, Fw::Success::T status) {
-    this->dpRequested = false;
     // Make sure we got the buffer we wanted or quit
     if (Fw::Success::SUCCESS == status) {
         this->dpContainer = container;
         this->dpInProgress = true;
+        // cleared only once the product is in progress, so Dp on the command thread stays refused
+        this->dpRequested = false;
         // set previously requested priority; zero means use FPP default
         if (this->dpPriority != 0) {
             this->dpContainer.setPriority(this->dpPriority);
@@ -209,6 +210,7 @@ void DpDemo ::dpRecv_DpDemoContainer_handler(DpContainer& container, Fw::Success
         // cleanup
         this->dpInProgress = false;
         this->numRecords = 0;
+        this->dpRequested = false;
         this->cmdResponse_out(this->pendingOpCode, this->pendingCmdSeq, Fw::CmdResponse::EXECUTION_ERROR);
     }
 }

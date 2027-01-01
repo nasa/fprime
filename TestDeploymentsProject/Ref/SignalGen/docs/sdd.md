@@ -12,12 +12,12 @@ Requirement | Description | Verification Method
 ----------- | ----------- | -------------------
 REF-SGN-001 | The `Ref::SignalGen` component shall generate telemetry with tunable waveforms | Unit Test, System test
 REF-SGN-002 | The `Ref::SignalGen` component shall store waveform data using data products | Unit Test, System test
-REF-SGN-003 | The component shall respond `VALIDATION_ERROR` to `Settings` when `Frequency` is 0 or above 12. | Inspection
-REF-SGN-004 | The component shall generate the waveform from the `Frequency`, `Amplitude`, `Phase` and `SigType` of each accepted `Settings` command and report them in `SettingsChanged`. | Inspection
-REF-SGN-005 | The component shall emit `InSufficientDpRecords` and respond `VALIDATION_ERROR` to `Dp` when `records` is 0. | Inspection
-REF-SGN-006 | The component shall request `records` times the `DataRecord` size in bytes for each accepted `Dp`. | Inspection
-REF-SGN-007 | The component shall set the container priority to the `Dp` `priority` argument. | Inspection
-REF-SGN-008 | The component shall use `productGetOut` for `IMMEDIATE` and `productRequestOut` for `ASYNC` `Dp` requests. | Unit Test (`IMMEDIATE`), Inspection (`ASYNC`)
+REF-SGN-003 | The component shall respond `VALIDATION_ERROR` to `Settings` when `Frequency` is 0 or above 12. | Unit Test
+REF-SGN-004 | The component shall generate the waveform from the `Frequency`, `Amplitude`, `Phase` and `SigType` of each accepted `Settings` command and report them in `SettingsChanged`. | Unit Test
+REF-SGN-005 | The component shall emit `InSufficientDpRecords` and respond `VALIDATION_ERROR` to `Dp` when `records` is 0. | Unit Test
+REF-SGN-006 | The component shall request `records` times the `DataRecord` size in bytes for each accepted `Dp`. | Unit Test
+REF-SGN-007 | The component shall set the container priority to the `Dp` `priority` argument. | Unit Test
+REF-SGN-008 | The component shall use `productGetOut` for `IMMEDIATE` and `productRequestOut` for `ASYNC` `Dp` requests. | Unit Test
 REF-SGN-009 | The component shall respond `BUSY` to `Dp`, without requesting a container, while a container request is outstanding or a data product is in progress. | Unit Test
 
 ### 2.1. External References
