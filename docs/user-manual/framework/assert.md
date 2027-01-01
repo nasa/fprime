@@ -107,7 +107,7 @@ three functions declared in `Fw/Types/assert_hook.hpp`:
 | Function | Role |
 |---|---|
 | `Fw::formatAssertMessage` | formats the location and arguments of the assertion into a buffer |
-| `Fw::printAssertMessage` | outputs the formatted message |
+| `Fw::printAssertMessage` | outputs the formatted message, reading at most `FW_ASSERT_TEXT_SIZE` characters of it |
 | `Fw::terminateOnAssert` | terminates (or not) after the message has been output |
 
 These functions are provided by an implementation of the `Fw_AssertHook` CMake
@@ -118,7 +118,7 @@ choose. F´ ships two:
 
 | Implementation | Behavior |
 |---|---|
-| `Fw_AssertHook_fputs` | formats with `Fw::stringFormat`, prints to `stderr` with `fputs`, calls `assert(false)` |
+| `Fw_AssertHook_fputs` | formats with `Fw::stringFormat`, prints to `stderr`, calls `assert(false)` |
 | `Fw_AssertHook_Stub` | produces an empty message, prints nothing, calls `assert(false)` |
 
 `Fw_AssertHook_fputs` is the choice of the Unix (Linux/Darwin) platform. Every other platform
@@ -163,7 +163,9 @@ them with `Fw::formatAssertMessage` and passes the text to `printAssert`.
 
 ### printAssert
 
-Outputs the formatted message. The default calls `Fw::printAssertMessage`.
+Outputs the formatted message. The default calls `Fw::printAssertMessage`, which reads at
+most `FW_ASSERT_TEXT_SIZE` characters of the message; an override that prints a longer
+message must output it itself.
 
 ### doAssert
 

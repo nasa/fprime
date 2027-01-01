@@ -228,14 +228,14 @@ can be configured.
 |                        | FW_FILEID_ASSERT                 | Asserts turned on, hash value used in place of __FILE__ on message |                    |
 |                        | FW_FILENAME_ASSERT               | Asserts turned on, __FILE__ macro is used in the assert message    |                    |
 |                        | FW_RELATIVE_PATH_ASSERT          | Asserts turned on, relative path within F´ or library used in the assert message |      |
-| FW_ASSERT_TEXT_SIZE    | The buffer size used to store the assert message  |                                                   | 120                |
+| FW_ASSERT_TEXT_SIZE    | The buffer size used to store the assert message  |                                                   | 256                |
 
 Setting assert level `FW_FILEID_ASSERT`  saves a lot of code space since no file name is stored. The make system
 supplies this to the compiler by hashing the file name. The original filename can be recovered by running
 `fprime-util hash-to-file <hash>`.
 
-Setting assert level to `FW_ASSERT_TEXT_SIZE` can ease debugging asserts, but typically `FW_ASSERT_TEXT_SIZE` must be
-increased as most file name paths are longer than 120.
+Setting assert level to `FW_FILENAME_ASSERT` can ease debugging asserts, but `FW_ASSERT_TEXT_SIZE` may need to be
+increased when file name paths are long, because the assert message is truncated to that size.
 
 
 ### Port Tracing

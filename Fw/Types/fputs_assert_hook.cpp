@@ -3,6 +3,7 @@
 // \author Andrei Tumbar
 // \brief  cpp file for assert hook functions using fputs implementation
 // ======================================================================
+#include <Fw/Types/StringUtils.hpp>
 #include <Fw/Types/assert_hook.hpp>
 #include <Fw/Types/format.hpp>
 #include <cassert>
@@ -19,8 +20,12 @@ void Fw::terminateOnAssert() {
 }
 
 void Fw::printAssertMessage(const CHAR* msg) {
-    // Write to stderr w/o formatting
-    (void)fputs(msg, stderr);
+    // Write to stderr w/o formatting, reading at most FW_ASSERT_TEXT_SIZE characters of msg.
+    // A null msg is skipped here because string_length asserts on it, which would re-enter assert handling.
+    if (msg != nullptr) {
+        const FwSizeType length = Fw::StringUtils::string_length(msg, static_cast<FwSizeType>(FW_ASSERT_TEXT_SIZE));
+        (void)fwrite(msg, sizeof(CHAR), static_cast<size_t>(length), stderr);
+    }
     (void)fputs("\n", stderr);
 }
 
