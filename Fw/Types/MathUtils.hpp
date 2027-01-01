@@ -60,7 +60,7 @@ constexpr U32 countLeadingZeros(T value) {
                   "countLeadingZeros requires an unsigned integer type");
 #if defined(__GNUC__) || defined(__clang__)
     const U32 width = static_cast<U32>(std::numeric_limits<T>::digits);
-    const U32 longWidth = static_cast<U32>(std::numeric_limits<unsigned long>::digits);
+    const U32 intWidth = static_cast<U32>(std::numeric_limits<unsigned int>::digits);
     const U32 longLongWidth = static_cast<U32>(std::numeric_limits<unsigned long long>::digits);
     static_assert(std::numeric_limits<T>::digits <= std::numeric_limits<unsigned long long>::digits,
                   "countLeadingZeros supports types no wider than unsigned long long");
@@ -68,8 +68,8 @@ constexpr U32 countLeadingZeros(T value) {
     if (value == 0) {
         return width;
     }
-    if (width <= longWidth) {
-        return static_cast<U32>(__builtin_clzl(static_cast<unsigned long>(value))) - (longWidth - width);
+    if (width <= intWidth) {
+        return static_cast<U32>(__builtin_clz(static_cast<unsigned int>(value))) - (intWidth - width);
     }
     return static_cast<U32>(__builtin_clzll(static_cast<unsigned long long>(value))) - (longLongWidth - width);
 #else
