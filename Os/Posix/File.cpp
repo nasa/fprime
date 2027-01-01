@@ -330,8 +330,8 @@ PosixFile::Status PosixFile::write(const U8* buffer, FwSizeType& size, PosixFile
         accumulated += static_cast<FwSizeType>(write_size);
     }
     size = accumulated;
-    // When waiting, sync to disk
-    if (wait) {
+    // When waiting, sync to disk unless the write already failed
+    if (wait && (status == OP_OK)) {
         int fsync_return = ::fsync(this->m_handle.m_file_descriptor);
         if (PosixFileHandle::ERROR_RETURN_VALUE == fsync_return) {
             int errno_store = errno;

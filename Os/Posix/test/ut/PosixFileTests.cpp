@@ -186,6 +186,27 @@ TEST(PosixFileErrorHandling, WriteNoSpaceSurfacesError) {
     file.close();
 }
 
+//! A write with WAIT that fails must report the write error: /dev/full fails
+//! the write with ENOSPC and a following fsync with EINVAL. Skipped on
+//! platforms without /dev/full (e.g. Darwin).
+TEST(PosixFileErrorHandling, WriteWaitNoSpaceKeepsWriteError) {
+    if (::access("/dev/full", W_OK) != 0) {
+        GTEST_SKIP() << "/dev/full not available on this platform";
+    }
+    Os::File file;
+    if (file.open("/dev/full", Os::File::OPEN_WRITE) != Os::File::Status::OP_OK) {
+        GTEST_SKIP() << "Could not open /dev/full for writing";
+    }
+
+    U8 buffer[64] = {0};
+    FwSizeType size = sizeof(buffer);
+    Os::File::Status status = file.write(buffer, size, Os::File::WaitType::WAIT);
+
+    EXPECT_EQ(status, Os::File::Status::NO_SPACE);  // ENOSPC maps to NO_SPACE
+    EXPECT_EQ(size, static_cast<FwSizeType>(0));
+    file.close();
+}
+
 //! Force a non-EINTR write error (EBADF) by closing the descriptor out from
 //! under an open Os::File and then writing. Fully deterministic on any POSIX
 //! platform, so it exercises the inverted condition on Linux and Darwin alike.
