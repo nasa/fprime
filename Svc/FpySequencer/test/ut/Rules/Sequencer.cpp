@@ -668,6 +668,7 @@ void FpySequencerTester::rulesTestTimeouts() {
     this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 100, 0));
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckTimers());
     ASSERT_EVENTS_MismatchedTimeBase_SIZE(1);
+    ASSERT_EVENTS_MismatchedTimeBase(0, TimeBase::TB_PROC_TIME, TimeBase::TB_WORKSTATION_TIME);
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckFailed());
 
     // No timeout: the command has all the time
@@ -710,6 +711,7 @@ void FpySequencerTester::rulesTestTimeouts() {
     this->setTestTime(Fw::Time(TimeBase::TB_PROC_TIME, 100, 0));
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckTimers());
     ASSERT_EVENTS_MismatchedTimeBase_SIZE(1);
+    ASSERT_EVENTS_MismatchedTimeBase(0, TimeBase::TB_PROC_TIME, TimeBase::TB_WORKSTATION_TIME);
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckFailed());
 }
 
@@ -754,6 +756,10 @@ void FpySequencerTester::rulesTestStackFileErrors() {
         ASSERT_NO_FATAL_FAILURE(this->rulesDrain());
         ASSERT_EVENTS_SIZE(1);
         ASSERT_EVENTS_FileWriteError_SIZE(1);
+        // The status depends on how the platform reports the full device
+        ASSERT_EQ(this->eventHistory_FileWriteError->at(0).writeSize, 0);
+        ASSERT_EQ(this->eventHistory_FileWriteError->at(0).filePath, Fw::LogStringArg("/dev/full"));
+        ASSERT_NE(this->eventHistory_FileWriteError->at(0).errorCode, static_cast<I32>(Os::File::OP_OK));
         ASSERT_NO_FATAL_FAILURE(
             this->rulesCheckResponse(OPCODE_DUMP_STACK_TO_FILE, this->m_rulesSeq, Fw::CmdResponse::EXECUTION_ERROR));
     }
@@ -1326,6 +1332,7 @@ void FpySequencerTester::Sequencer__Cancel__action() {
             ASSERT_CMD_RESPONSE_SIZE(0);
         } else {
             ASSERT_EVENTS_InvalidCommand_SIZE(1);
+            ASSERT_EVENTS_InvalidCommand(0, static_cast<I32>(FpySequencer_SequencerStateMachine_State::IDLE));
             ASSERT_NO_FATAL_FAILURE(
                 this->rulesCheckResponse(OPCODE_CANCEL, this->m_rulesSeq, Fw::CmdResponse::EXECUTION_ERROR));
         }

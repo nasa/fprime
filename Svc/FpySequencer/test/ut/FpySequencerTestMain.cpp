@@ -3030,6 +3030,38 @@ TEST_F(FpySequencerTester, checkStatementTimeoutU32OverflowSpurious) {
     ASSERT_EQ(result, Signal::result_checkStatementTimeout_noTimeout);
 }
 
+TEST_F(FpySequencerTester, checkStatementTimeoutDirectiveEvent) {
+    setTestTime(Fw::Time(TimeBase::TB_WORKSTATION_TIME, 0, 300, 0));
+    F32 timeout = 10;
+    paramSet_STATEMENT_TIMEOUT_SECS(timeout, Fw::ParamValid::VALID);
+    paramSend_STATEMENT_TIMEOUT_SECS(0, 0);
+    this->clearHistory();
+
+    tester_set_m_sequenceFilePath("test.bin");
+    tester_get_m_runtime_ptr()->currentStatementOpcode = Fpy::DirectiveId::WAIT_REL;
+    tester_get_m_runtime_ptr()->nextStatementIndex = 3;
+    tester_get_m_runtime_ptr()->currentStatementDispatchTime = Fw::Time(TimeBase::TB_WORKSTATION_TIME, 0, 0, 0);
+    ASSERT_EQ(tester_checkStatementTimeout(), Signal::result_checkStatementTimeout_statementTimeout);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_DirectiveTimedOut_SIZE(1);
+    ASSERT_EVENTS_DirectiveTimedOut(0, Fpy::DirectiveId::WAIT_REL, 2, "test.bin");
+}
+
+TEST_F(FpySequencerTester, cmdResponseWhileAwaitingDirective) {
+    REQUIREMENT("FPY-SEQ-013");
+    const U16 sequenceIdx = 1;
+    tester_set_m_sequencesStarted(sequenceIdx);
+    tester_get_m_runtime_ptr()->currentStatementOpcode = Fpy::DirectiveId::WAIT_REL;
+    this->tester_setState(State::RUNNING_AWAITING_STATEMENT_RESPONSE);
+    const FwOpcodeType opcode = 123;
+    invoke_to_cmdResponseIn(0, opcode, static_cast<U32>(sequenceIdx) << 16, Fw::CmdResponse::EXECUTION_ERROR);
+    this->tester_doDispatch();
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_CmdResponseWhileAwaitingDirective_SIZE(1);
+    ASSERT_EVENTS_CmdResponseWhileAwaitingDirective(0, opcode, Fw::CmdResponse::EXECUTION_ERROR,
+                                                    Fpy::DirectiveId::WAIT_REL);
+}
+
 TEST_F(FpySequencerTester, checkStatementTimeoutNaN) {
     Fw::Time testTime(TimeBase::TB_WORKSTATION_TIME, 0, 300, 100);
     setTestTime(testTime);
@@ -3556,6 +3588,7 @@ TEST_F(FpySequencerTester, cmd_VALIDATE_ARGS_size_mismatch) {
     // Verify ArgSizeMismatch event was logged
     ASSERT_EVENTS_SIZE(1);
     ASSERT_EVENTS_ArgSizeMismatch_SIZE(1);
+    ASSERT_EVENTS_ArgSizeMismatch(0, sizeof(U64), sizeof(U32), "test.bin");
 
     removeFile("test.bin");
 }
@@ -3674,6 +3707,9 @@ TEST_F(FpySequencerTester, cmd_STEP) {
     ASSERT_CMD_RESPONSE_SIZE(1);
     // Should fail in IDLE state
     ASSERT_CMD_RESPONSE(0, Svc::FpySequencerTester::get_OPCODE_STEP(), 0, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_InvalidCommand_SIZE(1);
+    ASSERT_EVENTS_InvalidCommand(0, static_cast<I32>(State::IDLE));
 
     // Test STEP command in RUNNING state (should fail - must be paused)
     this->clearHistory();
@@ -3717,6 +3753,7 @@ TEST_F(FpySequencerTester, cmd_STEP) {
 
     this->clearHistory();
     // okay try stepping to end of seq
+    tester_set_m_sequenceFilePath("test.bin");
     tester_get_m_runtime_ptr()->nextStatementIndex = 3;
     // Send STEP command
     sendCmd_STEP(0, 0);
@@ -3728,6 +3765,7 @@ TEST_F(FpySequencerTester, cmd_STEP) {
     ASSERT_CMD_RESPONSE(0, Svc::FpySequencerTester::get_OPCODE_STEP(), 0, Fw::CmdResponse::OK);
     dispatchUntilState(State::IDLE);
     ASSERT_EVENTS_SequenceDone_SIZE(1);
+    ASSERT_EVENTS_SequenceDone(0, "test.bin");
 }
 
 TEST_F(FpySequencerTester, cmd_DUMP_STACK_TO_FILE) {
@@ -3797,6 +3835,10 @@ TEST_F(FpySequencerTester, readHeader) {
     tester_get_m_sequenceBuffer_ptr()->setBuffLen(tester_get_m_sequenceBuffer_ptr()->getSize() - 1);
     ASSERT_EQ(tester_readHeader(), Fw::Success::FAILURE);
     ASSERT_EVENTS_FileReadDeserializeError_SIZE(1);
+    // all but the last byte of the last field (bodySize, a U32) is left unread
+    ASSERT_EVENTS_FileReadDeserializeError(0, FpySequencer_FileReadStage::HEADER, "",
+                                           static_cast<I32>(Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH),
+                                           sizeof(U32) - 1, Fpy::Header::SERIALIZED_SIZE - 1);
 
     // check wrong schema version
     tester_get_m_sequenceBuffer_ptr()->resetSer();
@@ -3804,6 +3846,7 @@ TEST_F(FpySequencerTester, readHeader) {
     ASSERT_EQ(tester_get_m_sequenceBuffer_ptr()->serializeFrom(header), Fw::SerializeStatus::FW_SERIALIZE_OK);
     ASSERT_EQ(tester_readHeader(), Fw::Success::FAILURE);
     ASSERT_EVENTS_WrongSchemaVersion_SIZE(1);
+    ASSERT_EVENTS_WrongSchemaVersion(0, Fpy::SCHEMA_VERSION, Fpy::SCHEMA_VERSION + 1);
     header.set_schemaVersion(Fpy::SCHEMA_VERSION);
     clearHistory();
 
@@ -3813,6 +3856,7 @@ TEST_F(FpySequencerTester, readHeader) {
     ASSERT_EQ(tester_get_m_sequenceBuffer_ptr()->serializeFrom(header), Fw::SerializeStatus::FW_SERIALIZE_OK);
     ASSERT_EQ(tester_readHeader(), Fw::Success::FAILURE);
     ASSERT_EVENTS_TooManySequenceArgs_SIZE(1);
+    ASSERT_EVENTS_TooManySequenceArgs(0, Fpy::MAX_SEQUENCE_ARG_COUNT + 1, Fpy::MAX_SEQUENCE_ARG_COUNT);
     header.set_argumentCount(Fpy::MAX_SEQUENCE_ARG_COUNT);
 
     // check too many stmts
@@ -3821,6 +3865,8 @@ TEST_F(FpySequencerTester, readHeader) {
     ASSERT_EQ(tester_get_m_sequenceBuffer_ptr()->serializeFrom(header), Fw::SerializeStatus::FW_SERIALIZE_OK);
     ASSERT_EQ(tester_readHeader(), Fw::Success::FAILURE);
     ASSERT_EVENTS_TooManySequenceDirectives_SIZE(1);
+    ASSERT_EVENTS_TooManySequenceDirectives(0, Fpy::MAX_SEQUENCE_STATEMENT_COUNT + 1,
+                                            Fpy::MAX_SEQUENCE_STATEMENT_COUNT);
 }
 
 TEST_F(FpySequencerTester, readBody) {
@@ -3922,6 +3968,7 @@ TEST_F(FpySequencerTester, readFooter) {
     tester_set_m_computedCRC(0x44444444);
     ASSERT_EQ(tester_readFooter(), Fw::Success::FAILURE);
     ASSERT_EVENTS_WrongCRC_SIZE(1);
+    ASSERT_EVENTS_WrongCRC(0, footer.get_crc(), static_cast<U32>(~0x44444444));
 
     // try not enough remaining
     ASSERT_EQ(tester_get_m_sequenceBuffer_ptr()->setBuffLen(tester_get_m_sequenceBuffer_ptr()->getSize() - 1),
@@ -3979,6 +4026,7 @@ TEST_F(FpySequencerTester, validate) {
     removeFile("test.bin");
     ASSERT_EQ(tester_validate(), Fw::Success::FAILURE);
     ASSERT_EVENTS_FileOpenError_SIZE(1);
+    ASSERT_EVENTS_FileOpenError(0, "test.bin", static_cast<I32>(Os::File::DOESNT_EXIST));
     this->clearHistory();
 
     // cause not enough bytes for header
@@ -3986,6 +4034,7 @@ TEST_F(FpySequencerTester, validate) {
     writeToFile("test.bin", Fpy::Header::SERIALIZED_SIZE - 1);
     ASSERT_EQ(tester_validate(), Fw::Success::FAILURE);
     ASSERT_EVENTS_EndOfFileError_SIZE(1);
+    ASSERT_EVENTS_EndOfFileError(0, FpySequencer_FileReadStage::HEADER, "test.bin");
     this->clearHistory();
     removeFile("test.bin");
 
@@ -3995,6 +4044,7 @@ TEST_F(FpySequencerTester, validate) {
     writeToFile("test.bin");
     ASSERT_EQ(tester_validate(), Fw::Success::FAILURE);
     ASSERT_EVENTS_WrongSchemaVersion_SIZE(1);
+    ASSERT_EVENTS_WrongSchemaVersion(0, Fpy::SCHEMA_VERSION, Fpy::SCHEMA_VERSION + 1);
     seq.get_header().set_schemaVersion(Fpy::SCHEMA_VERSION);
     this->clearHistory();
     removeFile("test.bin");
@@ -4003,6 +4053,7 @@ TEST_F(FpySequencerTester, validate) {
     writeToFile("test.bin", Fpy::Header::SERIALIZED_SIZE + 1);
     ASSERT_EQ(tester_validate(), Fw::Success::FAILURE);
     ASSERT_EVENTS_EndOfFileError_SIZE(1);
+    ASSERT_EVENTS_EndOfFileError(0, FpySequencer_FileReadStage::BODY, "test.bin");
     this->clearHistory();
     removeFile("test.bin");
 
@@ -4026,6 +4077,42 @@ TEST_F(FpySequencerTester, validate) {
     file.close();
     ASSERT_EQ(tester_validate(), Fw::Success::FAILURE);
     ASSERT_EVENTS_ExtraBytesInSequence_SIZE(1);
+    ASSERT_EVENTS_ExtraBytesInSequence(0, 1);
+}
+
+TEST_F(FpySequencerTester, validate_insufficientBufferSpace) {
+    REQUIREMENT("FPY-SEQ-012");
+    add_NO_OP();
+    writeToFile("test.bin");
+    // one byte too small to hold the header
+    U8 data[Fpy::Header::SERIALIZED_SIZE - 1] = {0};
+    tester_get_m_sequenceBuffer_ptr()->setExtBuffer(data, sizeof(data));
+    tester_set_m_sequenceFilePath("test.bin");
+    ASSERT_EQ(tester_validate(), Fw::Success::FAILURE);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_InsufficientBufferSpace_SIZE(1);
+    ASSERT_EVENTS_InsufficientBufferSpace(0, sizeof(data), "test.bin");
+    removeFile("test.bin");
+}
+
+TEST_F(FpySequencerTester, readBytes_fileReadError) {
+    REQUIREMENT("FPY-SEQ-012");
+    U8 data[Fpy::Header::SERIALIZED_SIZE] = {0};
+    tester_get_m_sequenceBuffer_ptr()->setExtBuffer(data, sizeof(data));
+    tester_set_m_sequenceFilePath("test.bin");
+    // a file opened for writing only cannot be read
+    Os::File file;
+    ASSERT_EQ(file.open("test.bin", Os::FileInterface::OPEN_CREATE), Os::File::OP_OK);
+    U8 expected[sizeof(data)] = {0};
+    FwSizeType readLen = sizeof(expected);
+    const Os::File::Status readStatus = file.read(expected, readLen);
+    ASSERT_NE(readStatus, Os::File::OP_OK);
+    ASSERT_EQ(tester_readBytes(file, sizeof(data), FpySequencer_FileReadStage::HEADER), Fw::Success::FAILURE);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileReadError_SIZE(1);
+    ASSERT_EVENTS_FileReadError(0, FpySequencer_FileReadStage::HEADER, "test.bin", static_cast<I32>(readStatus));
+    file.close();
+    removeFile("test.bin");
 }
 
 TEST_F(FpySequencerTester, seqBaseDir_resolvesPath) {
@@ -4348,7 +4435,8 @@ TEST_F(FpySequencerTester, deserialize_waitRel) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it succeeds
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4368,7 +4456,8 @@ TEST_F(FpySequencerTester, deserialize_waitAbs) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4389,13 +4478,16 @@ TEST_F(FpySequencerTester, deserialize_goto) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_if) {
@@ -4410,13 +4502,16 @@ TEST_F(FpySequencerTester, deserialize_if) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_noOp) {
@@ -4431,7 +4526,8 @@ TEST_F(FpySequencerTester, deserialize_noOp) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, should succeed
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4451,13 +4547,16 @@ TEST_F(FpySequencerTester, deserialize_pushTlmVal) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_pushTlmValAndTime) {
@@ -4472,13 +4571,16 @@ TEST_F(FpySequencerTester, deserialize_pushTlmValAndTime) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_pushPrm) {
@@ -4493,13 +4595,16 @@ TEST_F(FpySequencerTester, deserialize_pushPrm) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_stackOp) {
@@ -4515,7 +4620,8 @@ TEST_F(FpySequencerTester, deserialize_stackOp) {
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     // caught two bugs (one here, and it reminded me of this somewhere else)
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it succeeds
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4536,7 +4642,8 @@ TEST_F(FpySequencerTester, deserialize_exit) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it succeeds
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4557,13 +4664,16 @@ TEST_F(FpySequencerTester, deserialize_discard) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_stackCmd) {
@@ -4578,13 +4688,16 @@ TEST_F(FpySequencerTester, deserialize_stackCmd) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_setSeed) {
@@ -4599,7 +4712,8 @@ TEST_F(FpySequencerTester, deserialize_setSeed) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it succeeds
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4620,7 +4734,8 @@ TEST_F(FpySequencerTester, deserialize_pushRand) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it succeeds
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4641,13 +4756,16 @@ TEST_F(FpySequencerTester, deserialize_memCmp) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_getField) {
@@ -4662,13 +4780,16 @@ TEST_F(FpySequencerTester, deserialize_getField) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_storeRel) {
@@ -4683,13 +4804,16 @@ TEST_F(FpySequencerTester, deserialize_storeRel) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 TEST_F(FpySequencerTester, deserialize_peek) {
@@ -4704,7 +4828,8 @@ TEST_F(FpySequencerTester, deserialize_peek) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it succeeds
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4725,7 +4850,8 @@ TEST_F(FpySequencerTester, deserialize_popEvent) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(assertDirectiveDeserializeError(
+        seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_SIZE_MISMATCH, sizeof(I32)));
     this->clearHistory();
     // clear args, should succeed
     seq.get_statements()[0].get_argBuf().resetSer();
@@ -4745,13 +4871,16 @@ TEST_F(FpySequencerTester, deserialize_popSerializable) {
     seq.get_statements()[0].get_argBuf().serializeFrom(123);
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    // the arguments deserialize, the bytes after them are what fails
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_SERIALIZE_OK, sizeof(I32)));
     this->clearHistory();
     // clear args, make sure it fails
     seq.get_statements()[0].get_argBuf().resetSer();
     result = tester_deserializeDirective(seq.get_statements()[0], actual);
     ASSERT_EQ(result, Fw::Success::FAILURE);
-    ASSERT_EVENTS_DirectiveDeserializeError_SIZE(1);
+    ASSERT_NO_FATAL_FAILURE(
+        assertDirectiveDeserializeError(seq.get_statements()[0], Fw::SerializeStatus::FW_DESERIALIZE_BUFFER_EMPTY, 0));
 }
 
 // caught a bug
@@ -4818,6 +4947,7 @@ TEST_F(FpySequencerTester, cmdResponse) {
     invoke_to_cmdResponseIn(0, 0, 0, Fw::CmdResponse::OK);
     this->tester_doDispatch();
     ASSERT_EVENTS_CmdResponseWhileNotRunningSequence_SIZE(1);
+    ASSERT_EVENTS_CmdResponseWhileNotRunningSequence(0, static_cast<I32>(State::IDLE), 0, Fw::CmdResponse::OK);
     clearHistory();
 
     allocMem();
@@ -4991,6 +5121,7 @@ TEST_F(FpySequencerTester, seqRunIn) {
     // dispatch cmd
     this->tester_doDispatch();
     ASSERT_EVENTS_InvalidSeqRunCall_SIZE(1);
+    ASSERT_EVENTS_InvalidSeqRunCall(0, static_cast<I32>(State::RUNNING_DISPATCH_STATEMENT));
     removeFile("test.bin");
 }
 
@@ -5000,17 +5131,20 @@ TEST_F(FpySequencerTester, seqCancelIn) {
     this->tester_doDispatch();
     // should fail if we're in IDLE
     ASSERT_EVENTS_InvalidSeqCancelCall_SIZE(1);
+    ASSERT_EVENTS_InvalidSeqCancelCall(0, static_cast<I32>(State::IDLE));
 
     dispatchCurrentMessages(cmp);
     ASSERT_EQ(this->tester_getState(), State::IDLE);
 
     this->clearHistory();
     this->tester_setState(State::RUNNING_SLEEPING);
+    tester_set_m_sequenceFilePath("test.bin");
     this->invoke_to_seqCancelIn(0);
     this->tester_doDispatch();
     // should go back to idle
     dispatchUntilState(State::IDLE);
     ASSERT_EVENTS_SequenceCancelled_SIZE(1);
+    ASSERT_EVENTS_SequenceCancelled(0, "test.bin");
     ASSERT_from_seqDoneOut(0, 0, 0, Fw::CmdResponse::EXECUTION_ERROR);
 }
 
@@ -6547,9 +6681,9 @@ TEST_F(FpySequencerTester, popEvent) {
 
     // Test message size overflow doesn't happen (nasa/fprime#5307)
     {
-        // Push only the severity, no message bytes, then push messageSize claiming 10 bytes
+        // Push only the severity, no message bytes, then push the largest messageSize
         tester_push<Fw::LogSeverity::SerialType>(Fw::LogSeverity::ACTIVITY_HI);
-        tester_push<Fpy::StackSizeType>(0xFFFFFFFF);  // claims 10 bytes of message
+        tester_push<Fpy::StackSizeType>(0xFFFFFFFF);  // claims 0xFFFFFFFF bytes of message
         DirectiveError err = DirectiveError::NO_ERROR;
         Signal result = tester_popEvent_directiveHandler(directive, err);
         ASSERT_EQ(result, Signal::stmtResponse_failure);
