@@ -413,6 +413,7 @@ to them overflows `FwSizeType`.
 **Test:**
 For each of the following data sizes that `FwSizeStoreType` can hold:
 the data capacity of the buffer plus one, the largest size whose packet
+size fits in `U32`, that size minus one and plus one, the largest size whose packet
 size fits in `FwSizeType`, that size plus one, and the maximum value of
 `FwSizeStoreType`:
 1. Clear history.

@@ -512,7 +512,16 @@ void TestState ::testDataSizeOverflow() {
     // Request no processing, so that the size check alone decides the outcome
     Fw::Buffer buffer = this->abstractState.getDpBufferWithProc(0);
     const FwSizeType dataCapacity = buffer.getSize() - Fw::DpContainer::MIN_PACKET_SIZE;
-    const FwSizeType dataSizes[] = {dataCapacity + 1, maxNonWrappingSize, maxNonWrappingSize + 1, maxSize};
+    // The largest data size whose packet size fits in the U32 event argument
+    constexpr FwSizeType maxReportedDataSize = maxU32 - Fw::DpContainer::MIN_PACKET_SIZE;
+    const FwSizeType dataSizes[] = {dataCapacity + 1,
+                                    maxReportedDataSize - 1,
+                                    maxReportedDataSize,
+                                    maxReportedDataSize + 1,
+                                    maxNonWrappingSize,
+                                    maxNonWrappingSize + 1,
+                                    maxSize};
+    // The number of sizes must stay below the throttle of BufferTooSmallForData
     for (const FwSizeType pickedSize : dataSizes) {
         const FwSizeType dataSize = std::min(pickedSize, maxStoredSize);
         this->clearHistory();
@@ -528,7 +537,6 @@ void TestState ::testDataSizeOverflow() {
         this->invoke_to_bufferSendIn(0, buffer);
         this->doDispatch();
         // Check events
-        const FwSizeType maxReportedDataSize = maxU32 - Fw::DpContainer::MIN_PACKET_SIZE;
         const U32 minSize = (dataSize > maxReportedDataSize)
                                 ? std::numeric_limits<U32>::max()
                                 : static_cast<U32>(Fw::DpContainer::MIN_PACKET_SIZE + dataSize);
