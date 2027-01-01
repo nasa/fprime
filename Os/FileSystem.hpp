@@ -489,19 +489,22 @@ typename FileSystemCommon<T>::Status FileSystemCommon<T>::copyFile(const char* s
         return fs_status;
     }
 
-    // An existing destination file that already has the size of the source may be the source itself (same path or a
-    // link to it), so truncating it could empty the source before it is read. It is overwritten in place instead:
-    // every byte is replaced, which gives the same result as truncating when the destination is a different file
-    FwSizeType destFileSize = 0;
-    const FileSystemCommon::Status destSizeStatus = FileSystemCommon::getFileSize(destPath, destFileSize);
-    const bool sameSize = (destSizeStatus == FileSystemCommon::Status::OP_OK) && (destFileSize == sourceFileSize);
-    if (sameSize) {
-        fileStatus = destination.open(destPath, Os::File::OPEN_WRITE);
-    } else {
-        fileStatus = destination.open(destPath, Os::File::OPEN_CREATE, Os::File::OverwriteType::OVERWRITE);
-    }
+    // A destination that already has the size of the source may be the source itself (same path or a link to it), so
+    // truncating it could empty the source before it is read. It is opened without truncation and overwritten in
+    // place instead: every byte is replaced, which gives the same result as truncating when it is a different file.
+    // A destination that has no size (e.g. a pipe) cannot be the source and needs no truncation
+    fileStatus = destination.open(destPath, Os::File::OPEN_WRITE);
     if (fileStatus != Os::File::OP_OK) {
         return FileSystemCommon::handleFileError(fileStatus);
+    }
+    FwSizeType destFileSize = 0;
+    const Os::File::Status destSizeStatus = destination.size(destFileSize);
+    if ((destSizeStatus == Os::File::OP_OK) && (destFileSize != sourceFileSize)) {
+        destination.close();
+        fileStatus = destination.open(destPath, Os::File::OPEN_CREATE, Os::File::OverwriteType::OVERWRITE);
+        if (fileStatus != Os::File::OP_OK) {
+            return FileSystemCommon::handleFileError(fileStatus);
+        }
     }
 
     fs_status = FileSystemCommon::copyFileData(source, destination, sourceFileSize);

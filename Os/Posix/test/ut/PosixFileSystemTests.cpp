@@ -2,6 +2,7 @@
 // \title Os/Posix/test/ut/PosixFileSystemTests.cpp
 // \brief tests for posix implementation for Os::FileSystem
 // ======================================================================
+#include <fcntl.h>
 #include <gtest/gtest.h>
 #include "Fw/Types/String.hpp"
 #include "Os/Posix/Task.hpp"
@@ -27,6 +28,7 @@ class PosixFileSystemTest : public ::testing::Test {
         // Clean up test directory, including the files a failed test left behind
         Os::FileSystem::removeFile((m_test_dir + "/test_link.txt").c_str());
         Os::FileSystem::removeFile((m_test_dir + "/test_dir_link").c_str());
+        Os::FileSystem::removeFile((m_test_dir + "/test_fifo").c_str());
         Os::FileSystem::removeFile((m_test_dir + "/test_file.txt").c_str());
         Os::FileSystem::removeDirectory(m_test_dir.c_str());
     }
@@ -156,6 +158,31 @@ TEST_F(PosixFileSystemTest, SymbolicLinkToDirectory) {
 
     ASSERT_EQ(Os::FileSystem::getFileSize(filePath.c_str(), size), Os::FileSystem::Status::OP_OK);
     ASSERT_EQ(size, sizeof(contents));
+}
+
+// Copying a file onto a named pipe that has a reader does not block and writes the file to the pipe
+TEST_F(PosixFileSystemTest, CopyFileOntoFifo) {
+    const std::string filePath = m_test_dir + "/test_file.txt";
+    const std::string fifoPath = m_test_dir + "/test_fifo";
+    const U8 contents[] = {'A', 'B', 'C'};
+
+    Os::File file;
+    ASSERT_EQ(file.open(filePath.c_str(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    FwSizeType size = sizeof(contents);
+    ASSERT_EQ(file.write(contents, size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(mkfifo(fifoPath.c_str(), 0666), 0) << "Failed to create FIFO";
+    const int reader = ::open(fifoPath.c_str(), O_RDONLY | O_NONBLOCK);
+    ASSERT_GE(reader, 0) << "Failed to open FIFO";
+
+    // The status is not checked: a pipe cannot be synchronized, so the write reports an error after the data is sent
+    (void)Os::FileSystem::copyFile(filePath.c_str(), fifoPath.c_str());
+
+    U8 readBack[sizeof(contents)] = {};
+    const ssize_t readSize = ::read(reader, readBack, sizeof(readBack));
+    ::close(reader);
+    ASSERT_EQ(readSize, static_cast<ssize_t>(sizeof(contents)));
+    ASSERT_EQ(memcmp(readBack, contents, sizeof(contents)), 0);
 }
 
 int main(int argc, char** argv) {
