@@ -54,6 +54,21 @@ class PriorityMemQueueTestHelper {
     static void resetConfig() { Os::Generic::PriorityMemQueue::resetConfig(); }
 };
 
+// Test-only accessor (friend of Types::AtomicQueue): reproduces a sender that claimed a slot but was preempted
+// before publishing it. The slot is counted by getSize() and cannot be dequeued.
+class AtomicQueueWrapAroundTest {
+  public:
+    // Claim the next slot without publishing it
+    static FwSizeType claimSlot(Types::AtomicQueue& queue) { return queue.m_enqueuePos.fetch_add(1); }
+    // Publish a slot claimed by claimSlot() with a one byte message
+    static void publishSlot(Types::AtomicQueue& queue, FwSizeType pos, U8 value) {
+        Types::AtomicQueue::Slot* slot = &queue.m_slots[queue.getIndex(pos)];
+        slot->buffer[0] = value;
+        slot->size = 1;
+        slot->sequence.store(pos + 1, std::memory_order_release);
+    }
+};
+
 // Test fixture for config-using tests — resets PriorityMemQueue state before and after each test
 class PriorityMemQueueTestFixture : public ::testing::Test {
   protected:
@@ -369,14 +384,8 @@ class Tester {
     void verify() const {
         EXPECT_EQ(m_shadow.messageCount, m_queue.getMessagesAvailable());
 
-        // Compute max of per-priority high water marks to match implementation
-        U32 maxHwm = 0;
-        for (U32 i = 0; i < Os::Generic::Queue::MAX_PRIORITIES; ++i) {
-            if (m_shadow.priorityHighWaterMark[i] > maxHwm) {
-                maxHwm = m_shadow.priorityHighWaterMark[i];
-            }
-        }
-        EXPECT_EQ(maxHwm, m_queue.getMessageHighWaterMark());
+        // The high water mark is the peak number of messages summed over all priorities
+        EXPECT_EQ(m_shadow.highWaterMark, m_queue.getMessageHighWaterMark());
     }
 
     // Check if the queue is created
@@ -2081,6 +2090,238 @@ TEST_F(PriorityMemQueueTestFixture, DisableDuringBlockingReceive) {
     EXPECT_EQ(0xAA, receivedValue.load()) << "Should receive message from enabled priority 0";
 
     receiverThread.join();
+    queue.teardown();
+}
+
+// Re-enable wake test - verify a blocked receiver wakes when the priority holding a message is re-enabled
+TEST_F(PriorityMemQueueTestFixture, EnableWakesBlockedReceiver) {
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-008");
+    Os::Generic::PriorityMemQueue::configure(configs, 1, false,
+                                             Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
+
+    Os::Generic::PriorityMemQueue queue;
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.create(QUEUE_ID, Fw::String("EnableWakeTest"), QUEUE_DEPTH, MESSAGE_SIZE));
+
+    for (FwQueuePriorityType p = 0; p <= 2; ++p) {
+        queue.m_handle.enablePriority(p);
+    }
+    queue.m_handle.disablePriority(2);
+
+    std::atomic<bool> receiverStarted{false};
+    std::atomic<bool> receiverCompleted{false};
+    std::atomic<U8> receivedValue{0};
+
+    auto receiver = [&]() {
+        U8 recvBuf[MESSAGE_SIZE];
+        FwSizeType size;
+        FwQueuePriorityType priority;
+
+        receiverStarted.store(true);
+        Os::QueueInterface::Status status =
+            queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::BLOCKING, size, priority);
+
+        if (status == Os::QueueInterface::Status::OP_OK) {
+            receivedValue.store(recvBuf[0]);
+        }
+        receiverCompleted.store(true);
+    };
+
+    std::thread receiverThread(receiver);
+
+    while (!receiverStarted.load()) {
+        std::this_thread::yield();
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+    // The receiver consumes the notification of this send, finds priority 2 disabled and blocks again
+    U8 sendBuf[MESSAGE_SIZE];
+    sendBuf[0] = 0xBB;
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 2, Os::QueueInterface::BlockingType::NONBLOCKING));
+    std::this_thread::sleep_for(std::chrono::milliseconds(50));
+    EXPECT_FALSE(receiverCompleted.load()) << "Receiver should not receive from a disabled priority";
+
+    // Re-enabling the priority alone must wake the receiver
+    queue.m_handle.enablePriority(2);
+
+    auto start = std::chrono::steady_clock::now();
+    while (!receiverCompleted.load() &&
+           std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count() <
+               2000) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+
+    const bool woken = receiverCompleted.load();
+    EXPECT_TRUE(woken) << "Receiver should complete after the priority is re-enabled";
+    if (!woken) {
+        // Unblock the receiver so the test can end
+        (void)queue.send(sendBuf, 1, 0, Os::QueueInterface::BlockingType::NONBLOCKING);
+    }
+    receiverThread.join();
+    EXPECT_EQ(0xBB, receivedValue.load()) << "Should receive the message queued at priority 2";
+
+    queue.teardown();
+}
+
+// Send/receive race test - a higher priority message sent before a lower one is received first
+TEST_F(PriorityMemQueueTestFixture, PriorityOrderWithConcurrentSend) {
+    REQUIREMENT("PMQ-007");
+    Os::Generic::PriorityMemQueue::configure(configs, 1, false,
+                                             Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
+
+    Os::Generic::PriorityMemQueue queue;
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.create(QUEUE_ID, Fw::String("OrderRaceTest"), QUEUE_DEPTH, MESSAGE_SIZE));
+
+    for (FwQueuePriorityType p = 0; p <= 2; ++p) {
+        queue.m_handle.enablePriority(p);
+    }
+
+    constexpr U32 PAIRS = 100000;
+    std::atomic<U32> received{0};
+    std::atomic<U32> outOfOrder{0};
+
+    // Receiver: spin on non-blocking receive so that sends land in the middle of its priority scan
+    auto receiver = [&]() {
+        U8 recvBuf[MESSAGE_SIZE];
+        FwSizeType size;
+        FwQueuePriorityType priority;
+        FwQueuePriorityType previous = 0;
+        while (received.load() < 2 * PAIRS) {
+            if (queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority) !=
+                Os::QueueInterface::Status::OP_OK) {
+                continue;
+            }
+            const U32 count = received.load();
+            // Each pair is sent high first, so it must be received high first
+            if (((count % 2) == 0) ? (priority != 2) : ((priority != 0) || (previous != 2))) {
+                outOfOrder.fetch_add(1);
+            }
+            previous = priority;
+            received.store(count + 1);
+        }
+    };
+
+    std::thread receiverThread(receiver);
+
+    U8 sendBuf[MESSAGE_SIZE] = {0};
+    for (U32 i = 0; i < PAIRS; ++i) {
+        ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+                  queue.send(sendBuf, 1, 2, Os::QueueInterface::BlockingType::NONBLOCKING));
+        ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+                  queue.send(sendBuf, 1, 0, Os::QueueInterface::BlockingType::NONBLOCKING));
+        // Wait for the pair to be received, so that the next pair finds the receiver scanning an empty queue
+        while (received.load() < 2 * (i + 1)) {
+        }
+    }
+
+    receiverThread.join();
+    EXPECT_EQ(0U, outOfOrder.load()) << "A lower priority message was received before a higher priority one";
+
+    queue.teardown();
+}
+
+// In-flight send test - a higher priority send that has claimed a slot and not yet published it must not stall
+// the receiver: the queued lower priority message is delivered and the higher one follows once it is published
+TEST_F(PriorityMemQueueTestFixture, InFlightHigherPrioritySendDoesNotStallReceive) {
+    REQUIREMENT("PMQ-006");
+    REQUIREMENT("PMQ-007");
+    Os::Generic::PriorityMemQueue::configure(configs, 1, false,
+                                             Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
+
+    Os::Generic::PriorityMemQueue queue;
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.create(QUEUE_ID, Fw::String("InFlightTest"), QUEUE_DEPTH, MESSAGE_SIZE));
+
+    for (FwQueuePriorityType p = 0; p <= 2; ++p) {
+        queue.m_handle.enablePriority(p);
+    }
+
+    U8 sendBuf[MESSAGE_SIZE] = {0};
+    U8 recvBuf[MESSAGE_SIZE];
+    FwSizeType size = 0;
+    FwQueuePriorityType priority = 0;
+
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 0, Os::QueueInterface::BlockingType::NONBLOCKING));
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 1, Os::QueueInterface::BlockingType::NONBLOCKING));
+
+    // A priority 2 sender claims its slot and is preempted before publishing the message
+    const I8 index = queue.m_handle.getPriorityIndex(2);
+    ASSERT_GE(index, 0);
+    Types::AtomicQueue& highQueue = queue.m_handle.m_atomicQueues[index];
+    const FwSizeType pos = AtomicQueueWrapAroundTest::claimSlot(highQueue);
+    ASSERT_EQ(1U, highQueue.getSize());
+
+    // The receiver delivers the published messages, highest priority first, in both receive modes
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    EXPECT_EQ(1, priority);
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::BLOCKING, size, priority));
+    EXPECT_EQ(0, priority);
+
+    // Nothing else is receivable until the sender resumes
+    ASSERT_EQ(Os::QueueInterface::Status::EMPTY,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+
+    // The sender resumes and publishes: the priority 2 message is received ahead of a new lower priority message
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 0, Os::QueueInterface::BlockingType::NONBLOCKING));
+    AtomicQueueWrapAroundTest::publishSlot(highQueue, pos, 0xA5);
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    EXPECT_EQ(2, priority);
+    EXPECT_EQ(1U, size);
+    EXPECT_EQ(0xA5, recvBuf[0]);
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    EXPECT_EQ(0, priority);
+
+    queue.teardown();
+}
+
+// High water mark aggregation test - the mark is the peak number of messages summed over all priorities
+TEST_F(PriorityMemQueueTestFixture, HighWaterMarkAcrossPriorities) {
+    REQUIREMENT("PMQ-010");
+    Os::Generic::PriorityMemQueue::configure(configs, 1, false,
+                                             Fw::MemoryAllocation::MemoryAllocatorType::OS_GENERIC_PRIORITY_QUEUE);
+
+    Os::Generic::PriorityMemQueue queue;
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.create(QUEUE_ID, Fw::String("HWMSumTest"), QUEUE_DEPTH, MESSAGE_SIZE));
+
+    for (FwQueuePriorityType p = 0; p <= 2; ++p) {
+        queue.m_handle.enablePriority(p);
+    }
+
+    U8 sendBuf[MESSAGE_SIZE] = {0};
+    U8 recvBuf[MESSAGE_SIZE];
+    FwSizeType size;
+    FwQueuePriorityType priority;
+
+    // Two messages at each of three priorities: six messages queued at once
+    for (FwQueuePriorityType p = 0; p <= 2; ++p) {
+        for (U32 i = 0; i < 2; ++i) {
+            ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+                      queue.send(sendBuf, 1, p, Os::QueueInterface::BlockingType::NONBLOCKING));
+        }
+    }
+    EXPECT_EQ(6U, queue.getMessageHighWaterMark());
+
+    // The mark is a peak: it does not fall as the queue drains, and rises only past the old peak
+    for (U32 i = 0; i < 6; ++i) {
+        ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+                  queue.receive(recvBuf, MESSAGE_SIZE, Os::QueueInterface::BlockingType::NONBLOCKING, size, priority));
+    }
+    EXPECT_EQ(6U, queue.getMessageHighWaterMark());
+    ASSERT_EQ(Os::QueueInterface::Status::OP_OK,
+              queue.send(sendBuf, 1, 1, Os::QueueInterface::BlockingType::NONBLOCKING));
+    EXPECT_EQ(6U, queue.getMessageHighWaterMark());
+
     queue.teardown();
 }
 

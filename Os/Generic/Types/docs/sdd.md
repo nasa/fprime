@@ -111,17 +111,20 @@ Later enq @0:  slot[0].seq=5 (4+1, ready for read again)
    
 2. If loop exhausted, return failure
 
-3. If enqueue succeeded and semaphore exists:
-   a. tryWait() on semaphore (non-blocking decrement)
-   b. Ignore result (may fail due to concurrent races - acceptable)
+```
+
+The loop above is the internal enqueue. The non-blocking `enqueue()` wraps it with the semaphore:
+
+```
+1. If semaphore exists: tryWait() to reserve a free slot; if it fails, return failure (queue full)
+2. Run the internal enqueue
+3. If it failed and semaphore exists: post() to return the reservation
 ```
 
 **Semaphore synchronization:**
-- Non-blocking enqueue() attempts to decrement semaphore after successful enqueue
-- This maintains the invariant: `semaphore count ≈ free slots` for blocking operations
-- `tryWait()` may fail due to race conditions when multiple threads enqueue concurrently
-- Failure is acceptable - semaphore is a best-effort hint; lock-free atomics are authoritative
-- The window between enqueue and tryWait allows other threads to decrement first
+- `enqueue()` reserves a free slot before the enqueue, as `enqueueBlocking()` does, so the semaphore count never exceeds the number of free slots
+- `dequeue()` posts the semaphore only after it has released the slot. An enqueue that interrupts a dequeue therefore finds no permit for the slot still being read and reports full; it cannot take that slot. This matters most for a queue of depth one, where the slot being read is the next slot to be written
+- A slot reserved by a blocking sender cannot be taken by a non-blocking one
 
 **Failure modes:**
 - Queue is full (enqueue position = dequeue position + capacity)
@@ -141,23 +144,16 @@ Later enq @0:  slot[0].seq=5 (4+1, ready for read again)
    b. Try internal enqueue (lock-free only, no semaphore operations)
    c. If enqueue succeeds:
       - Return success
-   d. Else (extremely rare race - slot stolen):
+   d. Else (CAS retries exhausted under contention):
       - Post semaphore to return permit
       - Retry
       
 3. If loop exhausted, return failure
 ```
 
-**Key invariant:** Semaphore count ≈ number of free slots
+**Key invariant:** Semaphore count ≤ number of free slots
 
-**Why wait-first?** Previous try-wait pattern allowed drift:
-- Thread A tries enqueue → full
-- Thread B dequeues, posts semaphore (count=1)
-- Thread C enqueues before A wakes (steals slot)
-- Thread A wakes, consumes permit but can't enqueue
-- Result: semaphore count drifts from actual free slots
-
-**Wait-first guarantees:** Permit reservation before enqueue attempt eliminates drift and spurious wakeups.
+**Wait-first guarantees:** Every enqueue, blocking or not, holds a permit before it attempts the enqueue, so a sender that was woken for a free slot does not find it taken by a sender without a permit.
 
 ### 2.6 Size Reporting (O(1))
 

@@ -67,12 +67,7 @@ void PriorityMemQueueHandle::init() {
         }
     }
 
-    // Initialize high water marks to zero if array is allocated
-    if (this->m_highWaterMarks != nullptr) {
-        for (FwSizeType i = 0; i < this->m_numActivePriorities; ++i) {
-            this->m_highWaterMarks[i].store(0, std::memory_order_relaxed);
-        }
-    }
+    this->m_highWaterMark.store(0, std::memory_order_relaxed);
 
     // Initialize the not-empty semaphore with count 0 (queue starts empty)
     if (this->m_notEmptySem != nullptr) {
@@ -116,20 +111,6 @@ bool PriorityMemQueueHandle::allocateArrays(Fw::MemAllocator& allocator, FwEnumS
         new (&this->m_atomicQueues[i]) Types::AtomicQueue();
     }
 
-    // Allocate memory for highWaterMarks array (sized to actual configured priorities)
-    FwSizeType hwmSize = sizeof(std::atomic<U32>) * this->m_numActivePriorities;
-    void* hwmMem = allocator.checkedAllocate(allocatorId, hwmSize, alignof(std::atomic<U32>));
-    if (hwmMem == nullptr) {
-        this->deallocateArrays(allocator, allocatorId);
-        return false;
-    }
-    // Cast required: MemAllocator returns void*, reinterpret_cast converts to typed pointer for placement new
-    this->m_highWaterMarks = reinterpret_cast<std::atomic<U32>*>(hwmMem);
-    for (FwSizeType i = 0; i < this->m_numActivePriorities; ++i) {
-        // Placement new constructs std::atomic in pre-allocated memory (standard F' allocator pattern)
-        new (&this->m_highWaterMarks[i]) std::atomic<U32>(0);
-    }
-
     return true;
 }
 
@@ -137,11 +118,6 @@ void PriorityMemQueueHandle::deallocateArrays(Fw::MemAllocator& allocator, FwEnu
     FW_ASSERT(this->m_numActivePriorities <= Os::Generic::Queue::MAX_PRIORITIES,
               static_cast<FwAssertArgType>(this->m_numActivePriorities));
     // Deallocate arrays in reverse order
-    if (this->m_highWaterMarks != nullptr) {
-        // std::atomic<U32> is trivially destructible — no explicit destructor needed
-        allocator.deallocate(allocatorId, this->m_highWaterMarks);
-        this->m_highWaterMarks = nullptr;
-    }
     if (this->m_atomicQueues != nullptr) {
         // Explicitly destroy AtomicQueues before deallocation
         for (FwSizeType i = 0; i < this->m_numActivePriorities; ++i) {
@@ -168,7 +144,15 @@ void PriorityMemQueueHandle::enablePriority(FwQueuePriorityType priority) {
 
     // MEMORY ORDERING: seq_cst for control path operations ensures total ordering
     // Atomic update of priority mask using fetch_or with seq_cst (control path)
-    (void)this->m_priorityMask.fetch_or(priorityBitMask(priority), std::memory_order_seq_cst);
+    const U32 previousMask = this->m_priorityMask.fetch_or(priorityBitMask(priority), std::memory_order_seq_cst);
+
+    // Messages queued at a disabled priority become receivable: wake a receiver that blocked without them
+    const I8 index = this->getPriorityIndex(priority);
+    if (((previousMask & priorityBitMask(priority)) == 0) && (index >= 0) && (this->m_notEmptySem != nullptr) &&
+        (this->m_atomicQueues[index].getSize() > 0)) {
+        Os::CountingSemaphoreInterface::Status semStatus = this->m_notEmptySem->post();
+        FW_ASSERT(semStatus == Os::CountingSemaphoreInterface::Status::OP_OK, static_cast<FwAssertArgType>(semStatus));
+    }
 }
 
 void PriorityMemQueueHandle::disablePriority(FwQueuePriorityType priority) {
@@ -613,25 +597,41 @@ static Types::AtomicQueue* resolvePriorityQueue(PriorityMemQueueHandle& handle,
     return atomicQueue;
 }
 
-//! \brief Update per-priority high water mark atomically
-//! \param highWaterMarks: array of HWM atomics
-//! \param index: array index (not priority value)
-//! \param currentDepth: current queue depth
-//! \param queueId: queue ID for assertions
-static void updateHighWaterMark(std::atomic<U32>* highWaterMarks,
-                                FwSizeType index,
-                                U32 currentDepth,
-                                FwEnumStoreType queueId) {
-    FW_ASSERT(highWaterMarks != nullptr, queueId, static_cast<FwAssertArgType>(index));
-    U32 prevMax = highWaterMarks[index].load(std::memory_order_acquire);
+//! \brief Check for a message at an enabled priority above the given one
+//! \param handle: queue handle
+//! \param priority: priority to look above
+//! \param enabledPriorities: bit mask of enabled priorities
+//! \return true if a higher enabled priority holds a message
+static bool hasHigherPriorityMessage(const PriorityMemQueueHandle& handle,
+                                     FwQueuePriorityType priority,
+                                     U32 enabledPriorities) {
+    for (I32 p = handle.m_maxPriority; p > static_cast<I32>(priority); --p) {
+        const FwQueuePriorityType higherPriority = static_cast<FwQueuePriorityType>(p);
+        if ((enabledPriorities & priorityBitMask(higherPriority)) == 0) {
+            continue;
+        }
+        const I8 index = handle.getPriorityIndex(higherPriority);
+        FW_ASSERT(index >= 0, index, higherPriority, handle.m_id);
+        if (handle.m_atomicQueues[index].getSize() > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+//! \brief Update the high water mark atomically
+//! \param highWaterMark: HWM atomic
+//! \param currentDepth: current queue depth, summed over all priorities
+static void updateHighWaterMark(std::atomic<U32>& highWaterMark, U32 currentDepth) {
+    U32 prevMax = highWaterMark.load(std::memory_order_acquire);
     // This is best effort, debug data only. So if retry count is exceeded, just give up
     constexpr U32 MAX_CAS_RETRIES = 100;
     for (U32 casRetries = 0; casRetries < MAX_CAS_RETRIES; ++casRetries) {
         if (currentDepth <= prevMax) {
             return;  // No update needed
         }
-        if (highWaterMarks[index].compare_exchange_weak(prevMax, currentDepth, std::memory_order_release,
-                                                        std::memory_order_acquire)) {
+        if (highWaterMark.compare_exchange_weak(prevMax, currentDepth, std::memory_order_release,
+                                                std::memory_order_acquire)) {
             return;  // Update succeeded
         }
     }
@@ -676,12 +676,9 @@ QueueInterface::Status PriorityMemQueue::send(const U8* buffer,
         return QueueInterface::Status::FULL;
     }
 
-    // Update per-priority high water mark (use array index, not priority value)
-    I8 index = this->m_handle.getPriorityIndex(priority);
-    FW_ASSERT(index >= 0, this->m_handle.m_id, priority);
-    U32 currentDepth = static_cast<U32>(atomicQueue->getSize());
-    updateHighWaterMark(this->m_handle.m_highWaterMarks, static_cast<FwSizeType>(index), currentDepth,
-                        this->m_handle.m_id);
+    // Update the high water mark with the depth summed over all priorities
+    U32 currentDepth = static_cast<U32>(this->getMessagesAvailable());
+    updateHighWaterMark(this->m_handle.m_highWaterMark, currentDepth);
 
     // Post semaphore to wake up receiver (if any)
     FW_ASSERT(this->m_handle.m_notEmptySem != nullptr, this->m_handle.m_id, priority);
@@ -720,9 +717,20 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
     // Tracks whether this receive has already consumed a semaphore credit via a blocking wait
     bool consumedCredit = false;
 
+    // Priorities whose queue reported a message that could not be dequeued in the current scan: the message
+    // is still being written by its sender (or was taken by another receiver). Such a priority holds nothing
+    // receivable, so it must not hold back a lower priority message. Cleared whenever the receiver blocks.
+    U32 unreadablePriorities = 0;
+
+    // Tracks whether the unreadable priorities were already given a second dequeue attempt. A message found
+    // below an unreadable priority may have been sent after the send to that priority completed, so that
+    // priority is tried once more before the lower message is taken. One retry keeps the receive bounded.
+    bool retriedUnreadable = false;
+
     // Bounded loop with compile-time limit
     for (U32 reps = 0; reps < LOOP_GUARD_LIMIT; ++reps) {
         U32 enabledPriorities = this->m_handle.m_priorityMask.load(std::memory_order_acquire);
+        bool rescan = false;
 
         for (I32 p = this->m_handle.m_maxPriority; p >= 0; --p) {
             FwQueuePriorityType testPriority = static_cast<FwQueuePriorityType>(p);
@@ -738,6 +746,19 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
             if (aq->getSize() == 0) {
                 continue;
             }
+            // A send may have reached a higher priority after the scan passed it: that message goes first
+            if (hasHigherPriorityMessage(this->m_handle, testPriority, enabledPriorities & ~unreadablePriorities)) {
+                rescan = true;
+                break;
+            }
+            // A send that was in flight when the scan passed its priority may have completed since
+            if (!retriedUnreadable && (unreadablePriorities != 0) &&
+                hasHigherPriorityMessage(this->m_handle, testPriority, enabledPriorities)) {
+                retriedUnreadable = true;
+                unreadablePriorities = 0;
+                rescan = true;
+                break;
+            }
             const bool dequeued = aq->dequeue(destination, capacity, actualSize);
             if (dequeued) {
                 // Balance the sender's post: consume one credit unless a blocking wait already did.
@@ -748,6 +769,11 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
                 priority = testPriority;
                 return QueueInterface::Status::OP_OK;
             }
+            unreadablePriorities |= priorityBitMask(testPriority);
+        }
+
+        if (rescan) {
+            continue;
         }
 
         // No message found
@@ -757,6 +783,8 @@ QueueInterface::Status PriorityMemQueue::receive(U8* destination,
             FW_ASSERT(semStatus == Os::CountingSemaphoreInterface::Status::OP_OK,
                       static_cast<FwAssertArgType>(semStatus));
             consumedCredit = true;
+            unreadablePriorities = 0;
+            retriedUnreadable = false;
         } else {
             return QueueInterface::Status::EMPTY;
         }
@@ -785,20 +813,8 @@ FwSizeType PriorityMemQueue::getMessagesAvailable() const {
 }
 
 FwSizeType PriorityMemQueue::getMessageHighWaterMark() const {
-    // Return the maximum high water mark across all priorities
     // MEMORY ORDERING: Use acquire to ensure visibility of latest HWM updates
-    U32 maxHwm = 0;
-    if (this->m_handle.m_highWaterMarks != nullptr) {
-        FW_ASSERT(this->m_handle.m_numActivePriorities <= Os::Generic::Queue::MAX_PRIORITIES,
-                  static_cast<FwAssertArgType>(this->m_handle.m_numActivePriorities));
-        for (FwSizeType i = 0; i < this->m_handle.m_numActivePriorities; ++i) {
-            U32 hwm = this->m_handle.m_highWaterMarks[i].load(std::memory_order_acquire);
-            if (hwm > maxHwm) {
-                maxHwm = hwm;
-            }
-        }
-    }
-    return static_cast<FwSizeType>(maxHwm);
+    return static_cast<FwSizeType>(this->m_handle.m_highWaterMark.load(std::memory_order_acquire));
 }
 
 QueueHandle* PriorityMemQueue::getHandle() {

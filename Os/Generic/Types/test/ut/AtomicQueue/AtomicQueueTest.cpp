@@ -522,6 +522,56 @@ TEST_F(AtomicQueueTest, EnqueueBlockingWithUnblock) {
     ASSERT_TRUE(producerUnblocked.load());
 }
 
+// Depth-one queue: an enqueue that lands while the only message is being read must not take its slot
+TEST_F(AtomicQueueTest, DepthOneConcurrentEnqueueDequeue) {
+    constexpr FwSizeType MSG_SIZE = 4096;
+    constexpr U32 NUM_MESSAGES = 50000;
+    queue.create(1, MSG_SIZE, allocator, 0);
+
+    std::atomic<U32> numReceived{0};
+    std::atomic<U32> numCorrupt{0};
+    std::atomic<bool> producerDone{false};
+    // A lost message leaves the queue neither readable nor writable, so bound the time spent
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+
+    std::thread consumer([&]() {
+        std::vector<U8> recv(MSG_SIZE);
+        FwSizeType size = 0;
+        while ((!producerDone.load() || !queue.isEmpty()) && (std::chrono::steady_clock::now() < deadline)) {
+            if (!queue.dequeue(recv.data(), MSG_SIZE, size)) {
+                continue;
+            }
+            // Every byte of a message carries the same value, one more than the message before
+            const U8 expected = static_cast<U8>(numReceived.load());
+            if ((size != MSG_SIZE) || (recv[0] != expected) || (recv[MSG_SIZE - 1] != expected)) {
+                numCorrupt.fetch_add(1);
+            }
+            numReceived.fetch_add(1);
+        }
+    });
+
+    std::vector<U8> send(MSG_SIZE);
+    U32 numSent = 0;
+    while ((numSent < NUM_MESSAGES) && (std::chrono::steady_clock::now() < deadline)) {
+        std::fill(send.begin(), send.end(), static_cast<U8>(numSent));
+        if (queue.enqueue(send.data(), MSG_SIZE)) {
+            ++numSent;
+        } else if (queue.isEmpty() && (numReceived.load() == numSent)) {
+            // Everything sent was received, yet the empty queue refused a message
+            if (!queue.enqueue(send.data(), MSG_SIZE)) {
+                break;
+            }
+            ++numSent;
+        }
+    }
+    producerDone.store(true);
+    consumer.join();
+
+    EXPECT_EQ(NUM_MESSAGES, numSent) << "The queue stopped accepting messages";
+    EXPECT_EQ(numSent, numReceived.load()) << "A message was lost";
+    EXPECT_EQ(0U, numCorrupt.load()) << "A message was overwritten while it was being read";
+}
+
 // Concurrent MPMC stress test - verifies lock-free design claims
 TEST_F(AtomicQueueTest, ConcurrentMPMC) {
     const FwSizeType queueCap = 100;
