@@ -209,6 +209,34 @@ TEST(Transaction, Class2TxSourceTruncated) {
     tester.testClass2TxSourceTruncated();
 }
 
+TEST(Transaction, Class2TxCancelAfterEofAck) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxCancelAfterEofAck();
+}
+
+TEST(Transaction, Class2TxCancelBeforeEofAck) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxCancelBeforeEofAck();
+}
+
+TEST(Transaction, Class2TxInactivityEofAcked) {
+    REQUIREMENT("CFDP-009");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInactivityEofAcked();
+}
+
+TEST(Transaction, Class2TxInactivityEofNotAcked) {
+    REQUIREMENT("CFDP-008");
+    REQUIREMENT("CFDP-009");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInactivityEofNotAcked();
+}
+
+TEST(Transaction, Class2TxNakShortReadAfterEof) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxNakShortReadAfterEof();
+}
+
 TEST(Transaction, Class2RxTruncatedFileDataCrcSpin) {
     REQUIREMENT("CFDP-013");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
