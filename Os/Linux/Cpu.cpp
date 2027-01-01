@@ -21,7 +21,7 @@ namespace Cpu {
 // cpu3 59199 209 20462 2127387 3981 2363 1024 108 0 0
 // ...
 
-// Fields read from each line. IRQ and SOFTIRQ require kernel 2.6.0 or later.
+// Fields read from each line. IOWAIT, IRQ and SOFTIRQ require kernel 2.6.0 or later.
 enum ProcCpuMeasures {
     CPU_NUMBER = 0,
     USER = 1,

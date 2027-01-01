@@ -31,8 +31,9 @@ class ProcStatFile : public Os::Test::FileTestInterceptor {
         return Status::OP_OK;
     }
     Status read(Os::FileInterface& real, U8* buffer, FwSizeType& size, WaitType wait) override {
-        size = std::min(size, this->m_size - this->m_position);
-        (void)std::memcpy(buffer, this->m_content + this->m_position, static_cast<size_t>(size));
+        const FwSizeType start = std::min(this->m_position, this->m_size);
+        size = std::min(size, this->m_size - start);
+        (void)std::memcpy(buffer, this->m_content + start, static_cast<size_t>(size));
         this->m_position += size;
         return Status::OP_OK;
     }
