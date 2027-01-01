@@ -210,7 +210,7 @@ QueueInterface::Status PriorityQueue::send(const U8* buffer,
         FW_ASSERT(pushed);
         this->m_handle.store_data(index, buffer, size);
         this->m_handle.m_sizes[index] = size;
-        this->m_handle.m_highMark = std::max(this->m_handle.m_highMark, this->getMessagesAvailable());
+        this->m_handle.m_highMark = std::max(this->m_handle.m_highMark, this->m_handle.m_heap.getSize());
     }
     this->m_handle.m_empty.notify();
     return QueueInterface::Status::OP_OK;
@@ -250,6 +250,8 @@ QueueInterface::Status PriorityQueue::receive(U8* destination,
 }
 
 FwSizeType PriorityQueue::getMessagesAvailable() const {
+    // Safe to cast away const in this context because scope lock will restore unlocked state on return
+    Os::ScopeLock lock(const_cast<Mutex&>(this->m_handle.m_data_lock));
     return this->m_handle.m_heap.getSize();
 }
 
