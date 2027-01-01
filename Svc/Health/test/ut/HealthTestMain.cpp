@@ -60,6 +60,16 @@ TEST(Test, WatchdogCheck) {
     tester.watchdogCheck();
 }
 
+TEST(Test, WatchdogStopsOnLatePing) {
+    Svc::HealthTester tester;
+    tester.watchdogStopsOnLatePing(0);
+}
+
+TEST(Test, WatchdogStopsOnLatePingLastEntry) {
+    Svc::HealthTester tester;
+    tester.watchdogStopsOnLatePing(tester.lastPingEntry());
+}
+
 TEST(Test, NominalCmd) {
     REQUIREMENT("HTH-004");
     REQUIREMENT("HTH-005");

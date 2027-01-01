@@ -12,6 +12,7 @@
 
 #include "HealthTester.hpp"
 #include <Fw/Test/UnitTest.hpp>
+#include <limits>
 #include <string>
 
 #define INSTANCE 0
@@ -569,8 +570,8 @@ void HealthTester ::watchdogCheck() {
     TEST_CASE(900.1.7, "Watchdog check");
     REQUIREMENT("HTH-007");
     COMMENT(
-        "The Svc::Health component shall stroke a watchdog port while all ping replies are within their limit and "
-        "health checks pass");
+        "The Svc::Health component shall stroke a watchdog port while all monitored ping replies are within their "
+        "FATAL limit");
 
     // Check initial state is as expected
     ASSERT_EVENTS_SIZE(0);
@@ -585,6 +586,97 @@ void HealthTester ::watchdogCheck() {
         // increment watchdog code
         this->component.m_watchDogCode += 1;
     }
+}
+
+void HealthTester ::watchdogStopsOnLatePing(const FwIndexType lateEntry) {
+    TEST_CASE(900.1.12, "Watchdog stops on late ping");
+    REQUIREMENT("HTH-007");
+    COMMENT("The Svc::Health component shall not stroke the watchdog while a monitored ping is past its FATAL limit");
+
+    const U32 warnCycles = 2;
+    const U32 fatalCycles = 3;
+    ASSERT_LT(lateEntry, this->numPingEntries);
+    Fw::CmdStringArg task(this->pingEntries[lateEntry].entryName);
+
+    // Only the late entry can time out: a zero FATAL threshold disables timeout detection
+    for (FwIndexType entry = 0; entry < this->numPingEntries; entry++) {
+        this->component.m_pingTrackerEntries[entry].entry.warnCycles = 0;
+        this->component.m_pingTrackerEntries[entry].entry.fatalCycles = 0;
+    }
+    this->component.m_pingTrackerEntries[lateEntry].entry.warnCycles = warnCycles;
+    this->component.m_pingTrackerEntries[lateEntry].entry.fatalCycles = fatalCycles;
+
+    // No ping is returned. The watchdog is stroked until the late entry reaches its FATAL threshold,
+    // also on the cycle that dispatches a reply with a wrong key
+    this->invoke_to_PingReturn(lateEntry, FLAG_KEY_VALUE);
+    for (U32 cycle = 0; cycle < fatalCycles; cycle++) {
+        this->invoke_to_Run(0, 0);
+        ASSERT_from_WdogStroke_SIZE(cycle + 1);
+        ASSERT_from_WdogStroke(cycle, this->watchDogCode);
+    }
+    ASSERT_EVENTS_HLTH_PING_LATE_SIZE(0);
+    ASSERT_EVENTS_HLTH_PING_WRONG_KEY_SIZE(1);
+    U32 strokes = fatalCycles;
+
+    // FATAL cycle and the cycles after it: no stroke
+    for (U32 cycle = 0; cycle < 3; cycle++) {
+        this->invoke_to_Run(0, 0);
+        ASSERT_EVENTS_HLTH_PING_LATE_SIZE(1);
+        ASSERT_from_WdogStroke_SIZE(strokes);
+    }
+
+    // Raising the thresholds of the late ping does not resume stroking
+    this->sendCmd_HLTH_CHNG_PING(0, 10, task, warnCycles + 100, fatalCycles + 100);
+    this->invoke_to_Run(0, 0);
+    ASSERT_EVENTS_HLTH_PING_UPDATED_SIZE(1);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // Neither does a zero FATAL threshold set after HLTH_PING_LATE
+    this->sendCmd_HLTH_CHNG_PING(0, 10, task, 0, 0);
+    this->invoke_to_Run(0, 0);
+    ASSERT_EVENTS_HLTH_PING_UPDATED_SIZE(2);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // A reply with a wrong key does not resume stroking
+    this->invoke_to_PingReturn(lateEntry, this->component.m_pingTrackerEntries[lateEntry].key + 1);
+    this->invoke_to_Run(0, 0);
+    ASSERT_EVENTS_HLTH_PING_WRONG_KEY_SIZE(2);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // A disabled entry does not hold back the stroke
+    this->sendCmd_HLTH_PING_ENABLE(0, 10, task, Fw::Enabled::DISABLED);
+    this->invoke_to_Run(0, 0);
+    ASSERT_from_WdogStroke_SIZE(++strokes);
+    this->sendCmd_HLTH_PING_ENABLE(0, 10, task, Fw::Enabled::ENABLED);
+    this->invoke_to_Run(0, 0);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // Disabling all monitoring does not hold back the stroke
+    this->sendCmd_HLTH_ENABLE(0, 10, Fw::Enabled::DISABLED);
+    this->invoke_to_Run(0, 0);
+    ASSERT_from_WdogStroke_SIZE(++strokes);
+    this->sendCmd_HLTH_ENABLE(0, 10, Fw::Enabled::ENABLED);
+    this->invoke_to_Run(0, 0);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // A saturated cycle count does not wrap, so the late ping is not re-sent and stroking does not resume
+    this->component.m_pingTrackerEntries[lateEntry].cycleCount = std::numeric_limits<U32>::max();
+    const U32 pings = static_cast<U32>(this->fromPortHistory_PingSend->size());
+    this->invoke_to_Run(0, 0);
+    ASSERT_EQ(std::numeric_limits<U32>::max(), this->component.m_pingTrackerEntries[lateEntry].cycleCount);
+    ASSERT_from_PingSend_SIZE(pings);
+    ASSERT_from_WdogStroke_SIZE(strokes);
+
+    // The late ping returns: stroking resumes
+    this->invoke_to_PingReturn(lateEntry, this->component.m_pingTrackerEntries[lateEntry].key);
+    this->invoke_to_Run(0, 0);
+    ASSERT_from_WdogStroke_SIZE(++strokes);
+    ASSERT_from_WdogStroke(strokes - 1, this->watchDogCode);
+    ASSERT_EVENTS_HLTH_PING_LATE_SIZE(1);
+}
+
+FwIndexType HealthTester ::lastPingEntry() const {
+    return this->numPingEntries - 1;
 }
 
 void HealthTester ::nominalCmd() {
