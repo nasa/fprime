@@ -315,7 +315,20 @@ void ActiveTextLoggerTester ::runOffNominalTest() {
     ASSERT_EQ(0, strcmp(baseName, this->component.m_log_file.m_fileName.toChar()));
     ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::getFileSize(baseName, tmp));
 
+    printf("Testing with file name that is a directory\n");
+
+    // A directory has the log file name, so the first suffix is used
+    const char* dirName = "test_dir_dup";
+    ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::createDirectory(dirName));
+    stat = this->component.set_log_file(dirName, 50);
+
+    ASSERT_TRUE(stat);
+    ASSERT_TRUE(this->component.m_log_file.m_openFile);
+    ASSERT_EQ(0, strcmp("test_dir_dup0", this->component.m_log_file.m_fileName.toChar()));
+
     // Clean up:
+    remove("test_dir_dup0");
+    Os::FileSystem::removeDirectory(dirName);
     remove("test_file_max");
     remove("test_file_max0");
     remove(longFileNameDup);

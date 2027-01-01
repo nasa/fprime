@@ -1044,10 +1044,10 @@ TEST(DpCatalogRules, BadFiles) {
     tester.rulesAddFile(tester.rulesProductName(0));
     tester.rulesAssertFileSizeError(1);
     tester.rulesAssertFileOpenError(0);
-    // A directory, which cannot be read
+    // A directory, which has no file size
     ASSERT_EQ(0, mkdir(tester.rulesProductName(1).c_str(), 0777));
     tester.rulesAddFile(tester.rulesProductName(1));
-    tester.rulesAssertFileReadError(1);
+    tester.rulesAssertFileSizeError(1);
     // A file with more data than its header says
     tester.rulesWriteFile(2, 1, 10, false, false, "", 3);
     tester.rulesAddFile(tester.rulesProductName(2));

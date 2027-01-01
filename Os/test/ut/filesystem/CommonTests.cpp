@@ -4,7 +4,20 @@
 // ======================================================================
 #include "Os/test/ut/filesystem/CommonTests.hpp"
 
+#include <Os/test/ut/interceptors/FileSystemTestInterceptor.hpp>
 #include <STest/Pick/Pick.hpp>
+
+namespace {
+
+//! Makes every rename fail as a rename across file systems does
+class CrossDeviceRename : public Os::Test::FileSystemTestInterceptor {
+  public:
+    Status _rename(Os::FileSystemInterface& real, const char* sourcePath, const char* destPath) override {
+        return Status::EXDEV_ERROR;
+    }
+};
+
+}  // namespace
 
 std::unique_ptr<Os::Test::FileSystem::Tester> get_tester_implementation() {
     return std::unique_ptr<Os::Test::FileSystem::Tester>(new Os::Test::FileSystem::Tester());
@@ -115,6 +128,51 @@ TEST_F(Functionality, CopyFileOverwrite) {
     copy_overwrite_rule.apply(*tester);
 }
 
+// CopyFile onto itself leaves the file unchanged
+TEST_F(Functionality, CopyFileOntoItself) {
+    Os::Test::FileSystem::TestFile& file = tester->get_random_file();
+    ASSERT_FALSE(file.contents.empty());
+    ASSERT_EQ(Os::FileSystem::copyFile(file.path.c_str(), file.path.c_str()), Os::FileSystem::Status::OP_OK);
+    ASSERT_TRUE(tester->validate_contents_on_disk(file));
+}
+
+// CopyFile onto a different file of the same size replaces its contents
+TEST_F(Functionality, CopyFileSameSizeDestination) {
+    Os::Test::FileSystem::TestFile& source = tester->get_random_file();
+    ASSERT_FALSE(source.contents.empty());
+    const std::string destPath = source.path + "_same_size";
+    const std::string oldContents(source.contents.size(), '#');
+    Os::File file;
+    ASSERT_EQ(file.open(destPath.c_str(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    FwSizeType size = static_cast<FwSizeType>(oldContents.size());
+    ASSERT_EQ(file.write(reinterpret_cast<const U8*>(oldContents.data()), size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(Os::FileSystem::copyFile(source.path.c_str(), destPath.c_str()), Os::FileSystem::Status::OP_OK);
+    Os::Test::FileSystem::TestFile dest(destPath, source.contents);
+    ASSERT_TRUE(tester->validate_contents_on_disk(dest));
+    ASSERT_EQ(Os::FileSystem::removeFile(destPath.c_str()), Os::FileSystem::Status::OP_OK);
+}
+
+// CopyFile of a directory fails and leaves the destination file unchanged
+TEST_F(Functionality, CopyFileDirectorySource) {
+    Os::Test::FileSystem::TestDirectory& source = tester->get_random_directory();
+    Os::Test::FileSystem::TestFile& dest = tester->get_random_file();
+    ASSERT_FALSE(dest.contents.empty());
+    ASSERT_EQ(Os::FileSystem::copyFile(source.path.c_str(), dest.path.c_str()), Os::FileSystem::Status::IS_DIR);
+    ASSERT_TRUE(tester->validate_contents_on_disk(dest));
+}
+
+// MoveFile of a directory across file systems fails and leaves the destination file unchanged
+TEST_F(Functionality, MoveFileDirectorySourceCrossDevice) {
+    CrossDeviceRename cross_device_rename;
+    Os::Test::FileSystem::TestDirectory& source = tester->get_random_directory();
+    Os::Test::FileSystem::TestFile& dest = tester->get_random_file();
+    ASSERT_FALSE(dest.contents.empty());
+    ASSERT_EQ(Os::FileSystem::moveFile(source.path.c_str(), dest.path.c_str()), Os::FileSystem::Status::IS_DIR);
+    ASSERT_TRUE(tester->validate_contents_on_disk(dest));
+    ASSERT_EQ(Os::FileSystem::getPathType(source.path.c_str()), Os::FileSystem::PathType::DIRECTORY);
+}
+
 // AppendFile
 TEST_F(Functionality, AppendFile) {
     Os::Test::FileSystem::Tester::AppendFile append_rule;
@@ -131,6 +189,13 @@ TEST_F(Functionality, AppendToNewFile) {
 TEST_F(Functionality, GetFileSize) {
     Os::Test::FileSystem::Tester::GetFileSize get_size_rule;
     get_size_rule.apply(*tester);
+}
+
+// GetFileSize of a directory fails
+TEST_F(Functionality, GetFileSizeDirectory) {
+    Os::Test::FileSystem::TestDirectory& dir = tester->get_random_directory();
+    FwSizeType size = 0;
+    ASSERT_EQ(Os::FileSystem::getFileSize(dir.path.c_str(), size), Os::FileSystem::Status::IS_DIR);
 }
 
 // GetFreeSpace

@@ -143,9 +143,7 @@ class FileChecksumRulesTester {
     }
 
     //! Whether the data file reads as a file with content the model knows
-    bool dataReadable() const {
-        return (this->m_data == Data::REGULAR) || ((this->m_data == Data::DIRECTORY) && (this->m_directorySize == 0));
-    }
+    bool dataReadable() const { return this->m_data == Data::REGULAR; }
 
     //! Whether the checksum file can be read as a whole checksum
     bool sumReadable() const {
@@ -172,8 +170,8 @@ class FileChecksumRulesTester {
                 // Finding the size already needs read access, so this is not an open failure
                 return Utils::FAILED_FILE_SIZE;
             case Data::DIRECTORY:
-                // A directory opens, but reading from it fails
-                return (this->m_directorySize == 0) ? Utils::PASSED_FILE_CRC_CHECK : Utils::FAILED_FILE_READ;
+                // A directory has no file size
+                return Utils::FAILED_FILE_SIZE;
             default:
                 return Utils::PASSED_FILE_CRC_CHECK;
         }
@@ -201,7 +199,7 @@ class FileChecksumRulesTester {
             case Data::UNREADABLE:
                 return Os::ValidateFile::FILE_NO_PERMISSION;
             case Data::DIRECTORY:
-                return Os::ValidateFile::OTHER_ERROR;
+                return Os::ValidateFile::FILE_BAD_SIZE;
             default:
                 return Os::ValidateFile::VALIDATION_OK;
         }
@@ -225,14 +223,13 @@ class FileChecksumRulesTester {
     static U32 value(const Utils::HashBuffer& buffer) { return buffer.asBigEndianU32(); }
 
   private:
-    const std::string m_directory;   //!< Directory that holds the two files
-    const std::string m_file;        //!< Data file
-    std::string m_sumFile;           //!< Checksum file
-    Data m_data;                     //!< State of the data file
-    Sum m_sum;                       //!< State of the checksum file
-    U32 m_crc;                       //!< Checksum of the data file content, when it is readable
-    U32 m_stored;                    //!< Checksum in the checksum file, when it is readable
-    FwSizeType m_directorySize = 0;  //!< Size the file system reports for a directory
+    const std::string m_directory;  //!< Directory that holds the two files
+    const std::string m_file;       //!< Data file
+    std::string m_sumFile;          //!< Checksum file
+    Data m_data;                    //!< State of the data file
+    Sum m_sum;                      //!< State of the checksum file
+    U32 m_crc;                      //!< Checksum of the data file content, when it is readable
+    U32 m_stored;                   //!< Checksum in the checksum file, when it is readable
 };
 
 bool FileChecksumRulesTester::Files__ArrangeData__precondition() const {
@@ -265,7 +262,6 @@ void FileChecksumRulesTester::Files__ArrangeData__action() {
         }
         case Data::DIRECTORY:
             ASSERT_EQ(0, mkdir(this->m_file.c_str(), 0700));
-            ASSERT_EQ(Os::FileSystem::OP_OK, Os::FileSystem::getFileSize(this->m_file.c_str(), this->m_directorySize));
             break;
         default:
             break;

@@ -202,7 +202,7 @@ directory set by `configure(sandboxDir)`:
 | `RemoveDirectory` | async | Remove a directory, which must be empty | SVC-FILEMANAGER-001, SVC-FILEMANAGER-010, SVC-FILEMANAGER-011 |
 | `RemoveFile` | async | Remove a file | SVC-FILEMANAGER-002, SVC-FILEMANAGER-010, SVC-FILEMANAGER-011 |
 | `AppendFile` | async | Append 1 file's contents to the end of another. | SVC-FILEMANAGER-002, SVC-FILEMANAGER-010, SVC-FILEMANAGER-011 |
-| `FileSize` | async | Get the size of a file | SVC-FILEMANAGER-003, SVC-FILEMANAGER-010, SVC-FILEMANAGER-011 |
+| `FileSize` | async | Get the size of a file. A directory has no file size: the command fails with `FileSizeError` | SVC-FILEMANAGER-003, SVC-FILEMANAGER-010, SVC-FILEMANAGER-011 |
 | `ListDirectory` | async | List the contents of a directory | SVC-FILEMANAGER-005, SVC-FILEMANAGER-010, SVC-FILEMANAGER-011, SVC-FILEMANAGER-013 |
 | `CalculateCrc` | async | Calculate the CRC of a file | SVC-FILEMANAGER-004, SVC-FILEMANAGER-010, SVC-FILEMANAGER-016 |
 | `GenerateDp` | async | Generate a data product from a file, split into chunks. Each chunk is emitted as a FileChunkHeaderRecord (file name, offset, data size) followed by a FileChunkDataRecord containing the chunk bytes, so ground tools can reassemble the original file regardless of DP buffer sizing. | SVC-FILEMANAGER-006, SVC-FILEMANAGER-007, SVC-FILEMANAGER-008, SVC-FILEMANAGER-009, SVC-FILEMANAGER-010, SVC-FILEMANAGER-014, SVC-FILEMANAGER-015, SVC-FILEMANAGER-016 |
