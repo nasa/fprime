@@ -151,6 +151,123 @@ void FileUplinkTester ::badChecksum() {
     this->removeFile(destPath);
 }
 
+void FileUplinkTester ::fileIncomplete() {
+    const char* const destPath = "dest.bin";
+    U8 packetData[2][PACKET_SIZE] = {{0, 0, 0, 0, 0}, {5, 6, 7, 8, 9}};
+    const U8* const fileData = &packetData[0][0];
+    CFDP::Checksum checksum;
+    checksum.update(fileData, 0, sizeof(packetData));
+
+    this->sendStartPacket("source.bin", destPath, sizeof(packetData));
+    this->sendDataPacket(PACKET_SIZE, packetData[1]);
+    this->sendEndPacket(checksum);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileIncomplete(0, destPath, PACKET_SIZE, sizeof(packetData));
+    ASSERT_TLM_FilesReceivedFailed(0, 1);
+    ASSERT_TLM_Warnings(0, 1);
+    ASSERT_TLM_FilesReceived_SIZE(0);
+    ASSERT_from_fileAnnounce_SIZE(0);
+    ASSERT_EQ(FileUplink::START, this->component.m_receiveMode);
+
+    // The ranges of the failed transfer do not count for the next one
+    this->sendStartPacket("source.bin", destPath, sizeof(packetData));
+    this->sendDataPacket(0, packetData[0]);
+    this->sendEndPacket(checksum);
+    ASSERT_EVENTS_FileIncomplete_SIZE(1);
+    ASSERT_EVENTS_FileIncomplete(0, destPath, PACKET_SIZE, sizeof(packetData));
+
+    this->sendStartPacket("source.bin", destPath, sizeof(packetData));
+    this->sendDataPacket(0, packetData[0]);
+    this->sendDataPacket(PACKET_SIZE, packetData[1]);
+    this->sendEndPacket(checksum);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileReceived(0, destPath);
+    ASSERT_from_fileAnnounce_SIZE(1);
+    this->verifyFileData(destPath, fileData, sizeof(packetData));
+
+    this->removeFile(destPath);
+}
+
+void FileUplinkTester ::packetsReversedAndRepeated() {
+    const char* const destPath = "dest.bin";
+    U8 zeros[PACKET_SIZE] = {};
+    const CFDP::Checksum checksum;
+
+    // Repeated bytes do not make up for the missing packet
+    this->sendStartPacket("source.bin", destPath, 3 * PACKET_SIZE);
+    this->sendDataPacket(2 * PACKET_SIZE, zeros);
+    this->sendDataPacket(0, zeros);
+    this->sendDataPacket(2 * PACKET_SIZE, zeros);
+    this->sendEndPacket(checksum);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileIncomplete(0, destPath, 2 * PACKET_SIZE, 3 * PACKET_SIZE);
+
+    // The same packets with the missing one are a complete file
+    this->sendStartPacket("source.bin", destPath, 3 * PACKET_SIZE);
+    this->sendDataPacket(2 * PACKET_SIZE, zeros);
+    this->sendDataPacket(0, zeros);
+    this->sendDataPacket(2 * PACKET_SIZE, zeros);
+    this->sendDataPacket(PACKET_SIZE, zeros);
+    this->sendEndPacket(checksum);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_FileReceived(0, destPath);
+
+    this->removeFile(destPath);
+}
+
+void FileUplinkTester ::tooManyRanges() {
+    const char* const destPath = "dest.bin";
+    U8 zeros[PACKET_SIZE] = {};
+    const CFDP::Checksum checksum;
+    const U32 maxRanges = FileUplink::File::MAX_RANGES;
+    const U32 fileSize = 2 * (maxRanges + 1) * PACKET_SIZE;
+
+    for (U32 resend = 0; resend < 2; resend++) {
+        this->sendStartPacket("source.bin", destPath, fileSize);
+        // Every other packet: the last one needs one range more than there are
+        for (U32 i = 0; i <= maxRanges; i++) {
+            this->sendDataPacket(2 * i * PACKET_SIZE, zeros);
+            ASSERT_EVENTS_SIZE(0);
+        }
+        ASSERT_EQ(maxRanges, this->component.m_file.m_rangeCount);
+        // The packets in between
+        for (U32 i = 0; i <= maxRanges; i++) {
+            this->sendDataPacket((2 * i + 1) * PACKET_SIZE, zeros);
+        }
+        if (resend == 1) {
+            this->sendDataPacket(2 * maxRanges * PACKET_SIZE, zeros);
+        }
+        this->sendEndPacket(checksum);
+        ASSERT_EVENTS_SIZE(1);
+        if (resend == 0) {
+            ASSERT_EVENTS_FileIncomplete(0, destPath, fileSize - PACKET_SIZE, fileSize);
+        } else {
+            ASSERT_EVENTS_FileReceived(0, destPath);
+        }
+    }
+
+    this->removeFile(destPath);
+}
+
+void FileUplinkTester ::packetOffsetAboveI32Range() {
+    const char* const destPath = "dest.bin";
+    U8 packetData[PACKET_SIZE] = {1, 2, 3, 4, 5};
+    const U32 byteOffset = 0x80000000;
+
+    this->sendStartPacket("source.bin", destPath, static_cast<size_t>(byteOffset) + PACKET_SIZE);
+    this->sendDataPacket(byteOffset, packetData);
+    // Written, or reported as a write error where the file system cannot represent the offset
+    if (this->component.m_lastPacketWriteStatus == Os::File::OP_OK) {
+        ASSERT_EVENTS_SIZE(0);
+    } else {
+        ASSERT_EVENTS_SIZE(1);
+        ASSERT_EVENTS_FileWriteError(0, destPath);
+    }
+    this->sendCancelPacket();
+
+    this->removeFile(destPath);
+}
+
 void FileUplinkTester ::fileOpenError() {
     const char* const sourcePath = "source.bin";
     const char* const destPath = "missing_directory/test.bin";

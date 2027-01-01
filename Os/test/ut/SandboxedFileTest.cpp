@@ -7,6 +7,7 @@
 #include <Os/SandboxedFile.hpp>
 #include <cstdio>
 #include <cstring>
+#include <limits>
 
 // ======================================================================
 // SandboxedFile tests
@@ -105,6 +106,30 @@ TEST_F(SandboxedFileTest, WriteAndRead) {
     ASSERT_EQ(sizeof(writeData), readSize);
     ASSERT_EQ(0, std::memcmp(writeData, readData, sizeof(writeData)));
     file.close();
+}
+
+TEST_F(SandboxedFileTest, SeekAbsolute) {
+    const FwSizeType offset = 0x80000000;
+    Os::SandboxedFile file;
+    file.configure("/tmp/sandbox_test/");
+    ASSERT_EQ(Os::File::OP_OK, file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_WRITE));
+    ASSERT_EQ(Os::File::OP_OK, file.seek_absolute(offset));
+    FwSizeType position = 0;
+    ASSERT_EQ(Os::File::OP_OK, file.position(position));
+    ASSERT_EQ(offset, position);
+}
+
+// Above the range of seek(): the offset is reached, or is an error where the file system cannot represent it
+TEST_F(SandboxedFileTest, SeekAbsoluteAboveSignedRange) {
+    Os::SandboxedFile file;
+    file.configure("/tmp/sandbox_test/");
+    ASSERT_EQ(Os::File::OP_OK, file.open("/tmp/sandbox_test/test_file.bin", Os::File::OPEN_WRITE));
+    const FwSizeType offset = static_cast<FwSizeType>(std::numeric_limits<FwSignedSizeType>::max()) + 1;
+    if (file.seek_absolute(offset) == Os::File::OP_OK) {
+        FwSizeType position = 0;
+        ASSERT_EQ(Os::File::OP_OK, file.position(position));
+        ASSERT_EQ(offset, position);
+    }
 }
 
 TEST_F(SandboxedFileTest, GetSandboxDirectoryDefault) {

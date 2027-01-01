@@ -13,6 +13,7 @@
 #include <Fw/Com/ComPacket.hpp>
 #include <Fw/FilePacket/FilePacket.hpp>
 #include <Fw/Test/UnitTest.hpp>
+#include <algorithm>
 #include <cinttypes>
 #include <cstdio>
 #include <cstring>
@@ -233,6 +234,7 @@ void FileUplinkTester::Uplink__Start__action() {
     this->m_rulesName = path;
     this->m_rulesFileSize = fileSize;
     this->m_rulesChecksum = CFDP::Checksum();
+    this->m_rulesReceived.assign(fileSize, false);
     if (usable) {
         this->m_rulesDataMode = true;
         // The file now exists, and is empty
@@ -300,6 +302,9 @@ void FileUplinkTester::Uplink__Data__action() {
             }
             (void)memcpy(&contents[byteOffset], data, dataSize);
             this->m_rulesChecksum.update(data, byteOffset, dataSize);
+            for (U32 index = byteOffset; index < byteOffset + dataSize; index++) {
+                this->m_rulesReceived[index] = true;
+            }
             this->m_rulesLastWriteOk = true;
         } else if (this->rulesWarn(&this->m_rulesOutOfBoundsCount, RULES_THROTTLE_OUT_OF_BOUNDS)) {
             ASSERT_EVENTS_PacketOutOfBounds_SIZE(1);
@@ -333,7 +338,20 @@ void FileUplinkTester::Uplink__End__action() {
         ASSERT_from_fileAnnounce_SIZE(0);
     } else {
         this->rulesCheckSequenceIndex(seqIndex);
-        if (match) {
+        const U32 received =
+            static_cast<U32>(std::count(this->m_rulesReceived.begin(), this->m_rulesReceived.end(), true));
+        const bool complete = (received == this->m_rulesFileSize);
+        if (!complete) {
+            (void)this->rulesWarn();
+            ASSERT_EVENTS_FileIncomplete_SIZE(1);
+            ASSERT_EVENTS_FileIncomplete(0, this->m_rulesName.c_str(), received, this->m_rulesFileSize);
+        }
+        if (!match) {
+            (void)this->rulesWarn();
+            ASSERT_EVENTS_BadChecksum_SIZE(1);
+            ASSERT_EVENTS_BadChecksum(0, this->m_rulesName.c_str(), computed, sent);
+        }
+        if (match && complete) {
             this->m_rulesFilesReceived++;
             this->m_rulesEvents++;
             ASSERT_EVENTS_FileReceived_SIZE(1);
@@ -348,9 +366,6 @@ void FileUplinkTester::Uplink__End__action() {
             ASSERT_EQ(this->m_rulesContents[this->m_rulesName], actual);
         } else {
             this->m_rulesFilesFailed++;
-            (void)this->rulesWarn();
-            ASSERT_EVENTS_BadChecksum_SIZE(1);
-            ASSERT_EVENTS_BadChecksum(0, this->m_rulesName.c_str(), computed, sent);
             ASSERT_TLM_FilesReceivedFailed_SIZE(1);
             ASSERT_TLM_FilesReceivedFailed(0, this->m_rulesFilesFailed);
             ASSERT_TLM_FilesReceived_SIZE(0);

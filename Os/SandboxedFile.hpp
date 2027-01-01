@@ -118,6 +118,11 @@ class SandboxedFile {
     //! \return OP_OK on success
     Os::FileInterface::Status seek(FwSignedSizeType offset, Os::FileInterface::SeekType seekType);
 
+    //! \brief Seek file pointer to an absolute offset, using the full range of FwSizeType
+    //! \param offset: absolute offset to seek to
+    //! \return OP_OK on success. On error the file pointer may be left at an intermediate position.
+    Os::FileInterface::Status seek_absolute(FwSizeType offset);
+
     //! \brief Flush file contents to storage
     //! \return OP_OK on success
     Os::FileInterface::Status flush();

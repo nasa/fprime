@@ -19,6 +19,30 @@ TEST(FileUplink, BadChecksum) {
     tester.badChecksum();
 }
 
+TEST(FileUplink, FileIncomplete) {
+    REQUIREMENT("FPRIME-FU-001");
+    Svc::FileUplinkTester tester;
+    tester.fileIncomplete();
+}
+
+TEST(FileUplink, PacketsReversedAndRepeated) {
+    REQUIREMENT("FPRIME-FU-001");
+    Svc::FileUplinkTester tester;
+    tester.packetsReversedAndRepeated();
+}
+
+TEST(FileUplink, TooManyRanges) {
+    REQUIREMENT("FPRIME-FU-001");
+    Svc::FileUplinkTester tester;
+    tester.tooManyRanges();
+}
+
+TEST(FileUplink, PacketOffsetAboveI32Range) {
+    REQUIREMENT("FPRIME-FU-001");
+    Svc::FileUplinkTester tester;
+    tester.packetOffsetAboveI32Range();
+}
+
 TEST(FileUplink, FileOpenError) {
     REQUIREMENT("FPRIME-FU-001");
     Svc::FileUplinkTester tester;
