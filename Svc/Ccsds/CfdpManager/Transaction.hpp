@@ -501,9 +501,17 @@ class Transaction {
     /************************************************************************/
     /** @brief CFDP R2 transaction reset function.
      *
-     * Handles reset logic for R2, then calls R1 reset logic.
+     * Finishes the transaction once its FIN was sent or it was canceled locally;
+     * otherwise requests the FIN, which reports the transaction status.
      */
     void r2Reset();
+
+    /************************************************************************/
+    /** @brief Check whether the transaction tick is not running.
+     *
+     * @returns true if the transaction is suspended or its channel is frozen
+     */
+    bool isTickPaused() const;
 
     /************************************************************************/
     /** @brief Checks that the transaction file's CRC matches expected.

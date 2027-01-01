@@ -447,9 +447,25 @@ void CfdpManagerTester::rulesTestRxCancel(Class::T cfdpClass, bool abandon) {
         ASSERT_EVENTS_TransactionCanceled_SIZE(1);
         ASSERT_EVENTS_TransactionCanceled(0, seq, RULES_PEER_EID);
         ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
-        // A class 2 transaction tells the peer that it is over
-        ASSERT_EQ((cfdpClass == Class::CLASS_2) ? 1U : 0U, tally.all.size());
+        // A class 2 transaction tells the peer that it is over, and repeats that until the peer
+        // acknowledges it
+        if (cfdpClass == Class::CLASS_2) {
+            // One FIN, then one for each expiry of the default ACK timer (every third cycle)
+            ASSERT_EQ(7U, tally.all.size());
+        } else {
+            ASSERT_TRUE(tally.all.empty());
+        }
         ASSERT_EQ(tally.all.size(), tally.kinds[CfdpManagerTester::KIND_FIN]);
+        if (cfdpClass == Class::CLASS_2) {
+            AckPdu ack;
+            ack.initialize(PduDirection::DIRECTION_TOWARD_RECEIVER, cfdpClass, RULES_PEER_EID, seq, RULES_LOCAL_EID,
+                           FileDirective::FILE_DIRECTIVE_FIN, 1, ConditionCode::CONDITION_CODE_CANCEL_REQUEST_RECEIVED,
+                           AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+            ASSERT_NO_FATAL_FAILURE(this->rulesSendPdu(channel, ack));
+            RulesTally quiet;
+            ASSERT_NO_FATAL_FAILURE(this->rulesRunCycles(20, quiet));
+            ASSERT_TRUE(quiet.all.empty());
+        }
     }
     ASSERT_NO_FATAL_FAILURE(this->rulesReceiveFile(cfdpClass, channel));
 }
@@ -489,8 +505,8 @@ void CfdpManagerTester::rulesTestRxBadEof(Class::T cfdpClass, U32 what) {
     if (cfdpClass == Class::CLASS_2) {
         ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
         // The component acknowledges an EOF that it reads, and says that the transaction failed
-        ASSERT_EQ(((what == 1) || (what == 4)) ? 0U : 1U, tally.kinds[CfdpManagerTester::KIND_ACK]);
-        ASSERT_GE(tally.kinds[CfdpManagerTester::KIND_FIN] + tally.kinds[CfdpManagerTester::KIND_ACK], 1U);
+        ASSERT_EQ(1U, tally.kinds[CfdpManagerTester::KIND_ACK]);
+        ASSERT_GE(tally.kinds[CfdpManagerTester::KIND_FIN], 1U);
         ASSERT_EQ(0U, tally.kinds[CfdpManagerTester::KIND_NAK]);
         if ((what == 0) || (what == 3)) {
             ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
@@ -693,7 +709,7 @@ void CfdpManagerTester::rulesTestTruncated() {
     ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
     ASSERT_NO_FATAL_FAILURE(this->rulesCheckFile(DEST_FILE));
 
-    // File data that is cut short ends the transaction
+    // File data that is cut short ends the transaction: a class 2 transaction says so to the peer
     ASSERT_NO_FATAL_FAILURE(this->rulesStartReceive(cfdpClass, channel, 1200, seq));
     FileDataPdu shortData;
     shortData.initialize(PduDirection::DIRECTION_TOWARD_RECEIVER, cfdpClass, RULES_PEER_EID, seq, RULES_LOCAL_EID, 0,
@@ -702,6 +718,13 @@ void CfdpManagerTester::rulesTestTruncated() {
     ASSERT_EVENTS_FailFileDataPduDeserialization_SIZE(1);
     RulesTally failed;
     ASSERT_NO_FATAL_FAILURE(this->rulesRunCycles(3, failed));
+    ASSERT_GE(failed.kinds[CfdpManagerTester::KIND_FIN], 1U);
+    ASSERT_EQ(failed.all.size(), failed.kinds[CfdpManagerTester::KIND_FIN]);
+    AckPdu failedAck;
+    failedAck.initialize(PduDirection::DIRECTION_TOWARD_RECEIVER, cfdpClass, RULES_PEER_EID, seq, RULES_LOCAL_EID,
+                         FileDirective::FILE_DIRECTIVE_FIN, 1, ConditionCode::CONDITION_CODE_NO_ERROR,
+                         AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+    ASSERT_NO_FATAL_FAILURE(this->rulesSendPdu(channel, failedAck));
     ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
     ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
 

@@ -465,6 +465,36 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Class 2 RX: the FIN for EOF (cancel) reports an error recorded before the EOF (#6376)
     void testClass2RxEofCancelKeepsEarlierError();
 
+    //! Each repeated EOF of an open Class 2 reception is acknowledged
+    void testClass2RxRepeatedEofAcked();
+
+    //! EOF (cancel) after a first EOF (no error) is acknowledged and closes the reception with a FIN
+    void testClass2RxEofCancelAfterEof();
+
+    //! An EOF for an unknown Class 2 transaction starts a reception
+    void testClass2RxStartsFromEof();
+
+    //! A Class 2 reception that fails on a File Data PDU sends a FIN and repeats it
+    void testClass2RxFileDataFaultSendsFin();
+
+    //! An EOF with a wrong file size is acknowledged and its FIN is repeated
+    void testClass2RxEofSizeMismatchAckedFinRepeated();
+
+    //! An EOF that cannot be decoded does not take a reception out of its FIN closeout
+    void testClass2RxMalformedEofKeepsFinCloseout();
+
+    //! NAK retries made before a fault do not shorten the repetition of its FIN
+    void testClass2RxFaultFinRepeatedAfterNaks();
+
+    //! A suspended reception acknowledges a received EOF
+    void testClass2RxSuspendedAcksEof();
+
+    //! A reception on a frozen channel acknowledges a received EOF
+    void testClass2RxFrozenAcksEof();
+
+    //! A suspended send acknowledges a received FIN and is recycled
+    void testClass2TxSuspendedAcksFin();
+
     // Receptions that do not complete (CfdpManagerRxDisposalTests.cpp)
 
     //! Test Class 1 RX checksum mismatch is reported failed and the file removed
@@ -999,6 +1029,12 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Deliver EOF (cancel) and check the EOF-ACK and FIN are pending
     void sendEofCancelAndExpectFinPending(TransactionSetup& setup, U32 transactionSeq);
+
+    //! Count the PDUs of one type in the dataOut history
+    U32 countSentPdus(Cfdp::PduTypeEnum::T pduType);
+
+    //! Start a Class 2 RX transaction and deliver the whole file, but no EOF
+    void startClass2RxWithWholeFile(const char* dstFile, U32 transactionSeq, TransactionSetup& setup);
 
     //! Run one 1 Hz cycle and dispatch
     void runOneCycle();

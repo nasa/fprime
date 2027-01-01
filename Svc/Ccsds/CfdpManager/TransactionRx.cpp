@@ -208,10 +208,12 @@ void Transaction::rAckTimerTick() {
     if (this->m_ack_timer.getStatus() == Timer::Status::RUNNING) {
         this->m_ack_timer.run();
     } else {
-        /* ACK timer expired, so check for completion */
-        if (!this->m_flags.rx.complete) {
-            this->r2Complete(true);
-        } else if (this->m_state_data.receive.sub_state == RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC) {
+        /* ACK timer expired: repeat the FIN if one was sent, otherwise check for completion */
+        if (this->m_state_data.receive.sub_state != RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC) {
+            if (!this->m_flags.rx.complete) {
+                this->r2Complete(true);
+            }
+        } else if (!this->m_flags.com.inactivity_fired) {
             /* Increment acknak counter */
             ++this->m_state_data.receive.r2.acknak_count;
 
@@ -402,12 +404,10 @@ void Transaction::r1Reset() {
 
 void Transaction::r2Reset() {
     if ((this->m_state_data.receive.sub_state == RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC) ||
-        (static_cast<U8>(this->m_state_data.receive.r2.eof_cc) !=
-         static_cast<U8>(ConditionCode::CONDITION_CODE_NO_ERROR)) ||
-        TxnStatusIsError(this->m_history->txn_stat) || this->m_flags.com.canceled) {
+        this->m_flags.com.canceled) {
         this->r1Reset(); /* it's done */
     } else {
-        /* not waiting for FIN ACK, so trigger send FIN */
+        /* no FIN sent yet, so trigger send FIN: it reports the transaction status */
         this->m_flags.rx.send_fin = true;
     }
 }
@@ -689,22 +689,29 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
 void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
     Status::T ret;
 
-    if (!this->m_flags.rx.eof_recv) {
-        // Deserialize EOF PDU from buffer
-        EofPdu eof;
-        // const_cast: Fw::SerialBuffer requires non-const U8* even for deserialization (read-only)
-        Fw::SerialBuffer sb(const_cast<U8*>(buffer.getData()), buffer.getSize());
-        sb.setBuffLen(buffer.getSize());
+    // Deserialize EOF PDU from buffer
+    EofPdu eof;
+    // const_cast: Fw::SerialBuffer requires non-const U8* even for deserialization (read-only)
+    Fw::SerialBuffer sb(const_cast<U8*>(buffer.getData()), buffer.getSize());
+    sb.setBuffLen(buffer.getSize());
 
-        Fw::SerializeStatus deserStatus = eof.deserializeFrom(sb);
-        if (deserStatus != Fw::FW_SERIALIZE_OK) {
-            // Bad EOF, return to FILEDATA substate
-            this->m_cfdpManager->log_WARNING_LO_FailEofPduDeserialization(this->getChannelId(),
-                                                                          static_cast<I32>(deserStatus));
-            this->m_state_data.receive.sub_state = RxSubState::RX_SUB_STATE_FILEDATA;
-            return;
-        }
+    Fw::SerializeStatus deserStatus = eof.deserializeFrom(sb);
+    if (deserStatus != Fw::FW_SERIALIZE_OK) {
+        // Bad EOF: it is dropped, and the substate is kept so that a FIN closeout goes on
+        this->m_cfdpManager->log_WARNING_LO_FailEofPduDeserialization(this->getChannelId(),
+                                                                      static_cast<I32>(deserStatus));
+        return;
+    }
 
+    /* An EOF with a non-zero condition code (e.g. cancel) that follows an EOF (no error) is acted on
+     * until the FIN has been sent or the file has been verified */
+    const bool late_cancel =
+        this->m_flags.rx.eof_recv && (eof.getConditionCode() != ConditionCode::CONDITION_CODE_NO_ERROR) &&
+        (static_cast<U8>(this->m_state_data.receive.r2.eof_cc) ==
+         static_cast<U8>(ConditionCode::CONDITION_CODE_NO_ERROR)) &&
+        (this->m_state_data.receive.sub_state != RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC) && !this->m_flags.com.crc_calc;
+
+    if (!this->m_flags.rx.eof_recv || late_cancel) {
         ret = this->rSubstateRecvEof(buffer);
 
         /* did receiving EOF succeed? */
@@ -739,13 +746,35 @@ void Transaction::r2SubstateRecvEof(const Fw::Buffer& buffer) {
         } else {
             /* bad EOF sent? */
             if (ret == Cfdp::Status::REC_PDU_FSIZE_MISMATCH_ERROR) {
+                /* the EOF is still acknowledged; the FIN reports the fault */
+                this->m_flags.rx.eof_recv = true;
+                this->m_state_data.receive.r2.eof_cc = static_cast<U8>(eof.getConditionCode());
+                this->m_flags.rx.send_eof_ack = true;
                 this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILE_SIZE_ERROR);
             } else {
                 /* can't do anything with this bad EOF, so return to FILEDATA */
                 this->m_state_data.receive.sub_state = RxSubState::RX_SUB_STATE_FILEDATA;
             }
         }
+    } else {
+        /* every repeated EOF is acknowledged again */
+        this->m_flags.rx.send_eof_ack = true;
     }
+
+    /* the tick that sends the ACK does not run while suspended or frozen, so send it now */
+    if (this->m_flags.rx.send_eof_ack && this->isTickPaused()) {
+        const Status::T sret = this->m_engine->sendAck(this, AckTxnStatus::ACK_TXN_STATUS_ACTIVE,
+                                                       FileDirective::FILE_DIRECTIVE_END_OF_FILE,
+                                                       static_cast<ConditionCode>(this->m_state_data.receive.r2.eof_cc),
+                                                       this->m_history->peer_eid, this->m_history->seq_num);
+        if (sret != Cfdp::Status::SEND_PDU_NO_BUF_AVAIL_ERROR) {
+            this->m_flags.rx.send_eof_ack = false;
+        }
+    }
+}
+
+bool Transaction::isTickPaused() const {
+    return this->m_flags.com.suspended || (this->m_chan->getFlowState() == Cfdp::Flow::FROZEN);
 }
 
 void Transaction::r1SubstateRecvFileData(const Fw::Buffer& buffer) {
@@ -1046,6 +1075,10 @@ Status::T Transaction::r2SubstateSendFin() {
                                        static_cast<ConditionCode>(TxnStatusToConditionCode(this->m_history->txn_stat)));
 
         /* Serialization error already logged in serializeAndSendPdu if ERROR returned */
+        if (this->m_state_data.receive.sub_state != RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC) {
+            /* the first FIN starts the ACK (FIN) retry count; earlier NAK retries do not count toward it */
+            this->m_state_data.receive.r2.acknak_count = 0;
+        }
         this->m_state_data.receive.sub_state =
             RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC; /* whether or not FIN send successful, ok to transition state */
         if (sret != Cfdp::Status::SUCCESS) {

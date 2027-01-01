@@ -942,7 +942,8 @@ CListTraverseStatus Channel::doTick(CListNode* node, void* context) {
     if (!this->m_currentTxn || (this->m_currentTxn == txn)) {
         // found where we left off, so clear that and move on
         this->m_currentTxn = nullptr;
-        if (!txn->m_flags.com.suspended) {
+        // a finished transaction is still ticked while suspended, so that it is recycled
+        if (!txn->m_flags.com.suspended || (txn->m_state == TxnState::TXN_STATE_HOLD)) {
             (txn->*args->fn)(&args->cont);
         }
 

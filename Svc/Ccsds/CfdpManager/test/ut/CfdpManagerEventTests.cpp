@@ -1361,8 +1361,8 @@ void CfdpManagerTester::testRxTransactionLimitReachedEvent() {
 }
 
 void CfdpManagerTester::testOrphanPdusDoNotHoldSlots() {
-    // A PDU with an unknown transaction ID that cannot start a transaction (here, an EOF
-    // with no prior Metadata) must not hold a transaction slot or report a completed
+    // A PDU with an unknown transaction ID that cannot start a transaction (here, a Class 1 EOF
+    // or a Class 2 ACK with no prior Metadata) must not hold a transaction slot or report a completed
     // transfer. Send more of them than the whole pool holds and confirm the channel is
     // untouched afterward.
     const U8 channelId = 0;
@@ -1377,13 +1377,18 @@ void CfdpManagerTester::testOrphanPdusDoNotHoldSlots() {
 
     for (U32 i = 0; i < orphanCount; ++i) {
         const TransactionSeq seq = firstOrphanSeq + i;
-        // Alternate classes: EOF is unexpected as a first PDU in either class
-        const Cfdp::Class::T txmMode = (i % 2 == 0) ? Cfdp::Class::CLASS_1 : Cfdp::Class::CLASS_2;
-        this->sendEofPdu(channelId, sourceEid, destEid, seq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, 0,
-                         txmMode);
+        // Alternate PDUs: a Class 2 EOF starts a reception, so the Class 2 orphan is an ACK (FIN)
+        if (i % 2 == 0) {
+            this->sendEofPdu(channelId, sourceEid, destEid, seq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, 0,
+                             Cfdp::Class::CLASS_1);
+        } else {
+            this->sendAckPdu(channelId, sourceEid, destEid, seq, Cfdp::FileDirective::FILE_DIRECTIVE_FIN, 1,
+                             Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                             Cfdp::AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+        }
         this->component.doDispatch();
-        ASSERT_EQ(nullptr, this->findTransaction(channelId, seq)) << "Orphan EOF " << i << " held a slot";
-        ASSERT_EQ(0u, chan->getNumRx()) << "Orphan EOF " << i << " left the RX count raised";
+        ASSERT_EQ(nullptr, this->findTransaction(channelId, seq)) << "Orphan PDU " << i << " held a slot";
+        ASSERT_EQ(0u, chan->getNumRx()) << "Orphan PDU " << i << " left the RX count raised";
     }
 
     // Every orphan was reported, none was reported as a completed transfer, none was refused
