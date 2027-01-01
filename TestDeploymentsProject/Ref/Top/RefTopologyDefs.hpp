@@ -58,6 +58,9 @@ enum { WARN = 3, FATAL = 5 };
 namespace Ref_cmdSeq {
 enum { WARN = 3, FATAL = 5 };
 }
+namespace Ref_wasmSeq {
+enum { WARN = 3, FATAL = 5 };
+}
 }  // namespace PingEntries
 
 // Definitions are placed within a namespace named after the deployment
