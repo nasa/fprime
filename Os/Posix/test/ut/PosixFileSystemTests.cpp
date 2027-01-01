@@ -26,6 +26,7 @@ class PosixFileSystemTest : public ::testing::Test {
     void TearDown() override {
         // Clean up test directory, including the files a failed test left behind
         Os::FileSystem::removeFile((m_test_dir + "/test_link.txt").c_str());
+        Os::FileSystem::removeFile((m_test_dir + "/test_dir_link").c_str());
         Os::FileSystem::removeFile((m_test_dir + "/test_file.txt").c_str());
         Os::FileSystem::removeDirectory(m_test_dir.c_str());
     }
@@ -110,6 +111,51 @@ TEST_F(PosixFileSystemTest, CopyFileOntoHardLink) {
     file.close();
     ASSERT_EQ(size, sizeof(contents));
     ASSERT_EQ(memcmp(readBack, contents, sizeof(contents)), 0);
+}
+
+// Copying a file onto a symbolic link to itself leaves the file unchanged
+TEST_F(PosixFileSystemTest, CopyFileOntoSymbolicLink) {
+    const std::string filePath = m_test_dir + "/test_file.txt";
+    const std::string linkPath = m_test_dir + "/test_link.txt";
+    const U8 contents[] = {'A', 'B', 'C'};
+
+    Os::File file;
+    ASSERT_EQ(file.open(filePath.c_str(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    FwSizeType size = sizeof(contents);
+    ASSERT_EQ(file.write(contents, size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(symlink("test_file.txt", linkPath.c_str()), 0) << "Failed to create symbolic link";
+
+    ASSERT_EQ(Os::FileSystem::copyFile(filePath.c_str(), linkPath.c_str()), Os::FileSystem::Status::OP_OK);
+
+    U8 readBack[sizeof(contents)] = {};
+    size = sizeof(readBack);
+    ASSERT_EQ(file.open(filePath.c_str(), Os::File::OPEN_READ), Os::File::OP_OK);
+    ASSERT_EQ(file.read(readBack, size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(size, sizeof(contents));
+    ASSERT_EQ(memcmp(readBack, contents, sizeof(contents)), 0);
+}
+
+// A symbolic link to a directory has no file size, and copying it leaves the destination file unchanged
+TEST_F(PosixFileSystemTest, SymbolicLinkToDirectory) {
+    const std::string filePath = m_test_dir + "/test_file.txt";
+    const std::string linkPath = m_test_dir + "/test_dir_link";
+    const U8 contents[] = {'A', 'B', 'C'};
+
+    Os::File file;
+    ASSERT_EQ(file.open(filePath.c_str(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    FwSizeType size = sizeof(contents);
+    ASSERT_EQ(file.write(contents, size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(symlink(".", linkPath.c_str()), 0) << "Failed to create symbolic link";
+
+    size = 0;
+    ASSERT_EQ(Os::FileSystem::getFileSize(linkPath.c_str(), size), Os::FileSystem::Status::IS_DIR);
+    ASSERT_EQ(Os::FileSystem::copyFile(linkPath.c_str(), filePath.c_str()), Os::FileSystem::Status::IS_DIR);
+
+    ASSERT_EQ(Os::FileSystem::getFileSize(filePath.c_str(), size), Os::FileSystem::Status::OP_OK);
+    ASSERT_EQ(size, sizeof(contents));
 }
 
 int main(int argc, char** argv) {

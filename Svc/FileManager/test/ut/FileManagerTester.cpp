@@ -326,6 +326,23 @@ void FileManagerTester ::fileSizeFail() {
     this->component.doDispatch();
 
     this->assertFailure(FileManager::OPCODE_FILESIZE);
+
+    // A directory has no file size
+    this->clearHistory();
+    this->system("rm -rf file_size_dir");
+    this->system("mkdir file_size_dir");
+    Fw::CmdStringArg cmdStringDirectory("file_size_dir");
+    this->sendCmd_FileSize(INSTANCE, CMD_SEQ, cmdStringDirectory);
+    this->component.doDispatch();
+    this->system("rm -rf file_size_dir");
+
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, FileManager::OPCODE_FILESIZE, CMD_SEQ, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_TLM_Errors_SIZE(1);
+    ASSERT_TLM_Errors(0, 2);
+    ASSERT_EVENTS_SIZE(2);  // Starting event + Error
+    ASSERT_EVENTS_FileSizeError_SIZE(1);
+    ASSERT_EVENTS_FileSizeError(0, "file_size_dir", Os::FileSystem::IS_DIR);
 }
 
 void FileManagerTester ::calculateCrcSucceed() {

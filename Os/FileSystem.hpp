@@ -243,7 +243,7 @@ class FileSystemCommon final : public FileSystemUserInterface {
     //! This function opens both files, and iteratively reads the source by chunks and writes
     //! chunks to the destination.
     //! A source that is a directory is rejected with IS_DIR before the destination is opened.
-    //! Copying a file onto itself (the same path or a hard link to it) leaves it unchanged.
+    //! Copying a file onto itself (the same path or a link to it) leaves it unchanged.
     //!
     //! It is invalid to pass `nullptr` as either the source or destination path.
     //!
@@ -266,7 +266,7 @@ class FileSystemCommon final : public FileSystemUserInterface {
 
     //! \brief Get the size of the file (in bytes) at the specified path
     //!
-    //! A path that is a directory is rejected with IS_DIR.
+    //! A path that is a directory, or a link to one, is rejected with IS_DIR.
     //!
     //! It is invalid to pass `nullptr` as the path.
     //!
@@ -490,12 +490,11 @@ typename FileSystemCommon<T>::Status FileSystemCommon<T>::copyFile(const char* s
     }
 
     // An existing destination file that already has the size of the source may be the source itself (same path or a
-    // hard link to it), so truncating it could empty the source before it is read. It is overwritten in place instead:
+    // link to it), so truncating it could empty the source before it is read. It is overwritten in place instead:
     // every byte is replaced, which gives the same result as truncating when the destination is a different file
     FwSizeType destFileSize = 0;
-    const bool sameSize = (FileSystemCommon::getPathType(destPath) == PathType::FILE) &&
-                          (FileSystemCommon::getFileSize(destPath, destFileSize) == FileSystemCommon::Status::OP_OK) &&
-                          (destFileSize == sourceFileSize);
+    const FileSystemCommon::Status destSizeStatus = FileSystemCommon::getFileSize(destPath, destFileSize);
+    const bool sameSize = (destSizeStatus == FileSystemCommon::Status::OP_OK) && (destFileSize == sourceFileSize);
     if (sameSize) {
         fileStatus = destination.open(destPath, Os::File::OPEN_WRITE);
     } else {
@@ -566,7 +565,14 @@ typename FileSystemCommon<T>::Status FileSystemCommon<T>::moveFile(const char* s
 
 template <typename T>
 typename FileSystemCommon<T>::Status FileSystemCommon<T>::getFileSize(const char* path, FwSizeType& size) {
-    if (FileSystemCommon::getPathType(path) == PathType::DIRECTORY) {
+    const PathType pathType = FileSystemCommon::getPathType(path);
+    bool isDirectory = (pathType == PathType::DIRECTORY);
+    if (pathType == PathType::OTHER) {
+        // The path may be a link to a directory: only a directory opens as one
+        Os::Directory directory;
+        isDirectory = (directory.open(path, Os::Directory::OpenMode::READ) == Os::Directory::Status::OP_OK);
+    }
+    if (isDirectory) {
         return Status::IS_DIR;
     }
     Os::File file;
