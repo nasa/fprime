@@ -994,6 +994,7 @@ TEST(DpCatalogRules, StateFileCorrupted) {
 
 // The state file cannot be written: the component says so, and goes on
 TEST(DpCatalogRules, StateFileWriteError) {
+    REQUIREMENT("SVC-DPCAT-029");
     // Only some platforms have a device that is always full
     if (access("/dev/full", W_OK) != 0) {
         GTEST_SKIP() << "/dev/full not available on this platform";
