@@ -18,8 +18,7 @@ module CdhCore{
     #    phase Fpp.ToCpp.Phases.configComponents """
     #    CdhCore::tlmSend.setPacketList(
     #        Ref::Ref_RefPacketsTlmPackets::packetList, 
-    #        Ref::Ref_RefPacketsTlmPackets::omittedChannels, 
-    #        1
+    #        Ref::Ref_RefPacketsTlmPackets::omittedChannels
     #    );
     #    """
     # }

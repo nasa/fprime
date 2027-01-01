@@ -342,6 +342,12 @@ TEST(TestNominal, IgnoreOmitListTest) {
     tester.ignoreOmitListTest();
 }
 
+TEST(TestNominal, DeprecatedSetPacketListTest) {
+    TEST_CASE(100.1.34, "Deprecated setPacketList overload with startLevel configures the same packets");
+    Svc::TlmPacketizerTester tester;
+    tester.deprecatedSetPacketListTest();
+}
+
 TEST(TestOffNominal, PortsBeforeSetPacketListAssertTest) {
     TEST_CASE(100.2.9, "TlmRecv, TlmGet and Run assert before setPacketList");
     Svc::TlmPacketizerTester tester;
