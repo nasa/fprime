@@ -1424,6 +1424,8 @@ void FpySequencerTester::Sequencer__InvalidCommand__action() {
                 ASSERT_EVENTS_InvalidSeqRunCall_SIZE(1);
                 ASSERT_CMD_RESPONSE_SIZE(0);
                 ASSERT_from_seqStartOut_SIZE(0);
+                ASSERT_from_seqDoneOut_SIZE(1);
+                ASSERT_from_seqDoneOut(0, 0U, 0U, Fw::CmdResponse(Fw::CmdResponse::EXECUTION_ERROR));
                 return;
         }
     }

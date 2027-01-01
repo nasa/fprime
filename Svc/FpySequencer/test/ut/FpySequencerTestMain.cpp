@@ -4991,6 +4991,49 @@ TEST_F(FpySequencerTester, seqRunIn) {
     // dispatch cmd
     this->tester_doDispatch();
     ASSERT_EVENTS_InvalidSeqRunCall_SIZE(1);
+    // the rejected request is answered on the done port and starts nothing
+    REQUIREMENT("FPY-SEQ-029");
+    ASSERT_from_seqStartOut_SIZE(0);
+    ASSERT_from_seqDoneOut_SIZE(1);
+    ASSERT_from_seqDoneOut(0, 0, 0, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EQ(this->tester_getState(), State::RUNNING_DISPATCH_STATEMENT);
+    removeFile("test.bin");
+}
+
+TEST_F(FpySequencerTester, seqRunInWhileRunning) {
+    REQUIREMENT("FPY-SEQ-029");
+    allocMem();
+    add_PUSH_VAL<U32>(10);
+    add_PUSH_VAL<U32>(0);
+    add_WAIT_REL();
+    writeToFile("test.bin");
+
+    Svc::SeqArgs emptyArgs;
+    setTestTime(Fw::Time(0, 0));
+    invoke_to_seqRunIn(0, Fw::String("test.bin"), emptyArgs);
+    dispatchUntilState(State::RUNNING_SLEEPING);
+    tester_dispatchAllMessages();
+    ASSERT_EQ(this->tester_getState(), State::RUNNING_SLEEPING);
+    ASSERT_from_seqStartOut_SIZE(1);
+    ASSERT_from_seqDoneOut_SIZE(0);
+
+    // a second request while the first sequence sleeps is rejected and answered
+    invoke_to_seqRunIn(0, Fw::String("test.bin"), emptyArgs);
+    tester_dispatchAllMessages();
+    ASSERT_EVENTS_InvalidSeqRunCall_SIZE(1);
+    ASSERT_EVENTS_InvalidSeqRunCall(0, static_cast<I32>(State::RUNNING_SLEEPING));
+    ASSERT_from_seqStartOut_SIZE(1);
+    ASSERT_from_seqDoneOut_SIZE(1);
+    ASSERT_from_seqDoneOut(0, 0, 0, Fw::CmdResponse::EXECUTION_ERROR);
+    ASSERT_EQ(this->tester_getState(), State::RUNNING_SLEEPING);
+
+    // the first sequence still runs to completion
+    setTestTime(Fw::Time(10, 0));
+    invoke_to_checkTimers(0, 0);
+    dispatchUntilState(State::IDLE);
+    ASSERT_EVENTS_SequenceDone_SIZE(1);
+    ASSERT_from_seqDoneOut_SIZE(2);
+    ASSERT_from_seqDoneOut(1, 0, 0, Fw::CmdResponse::OK);
     removeFile("test.bin");
 }
 
