@@ -29,6 +29,9 @@ telemetry packets RefPackets {
     rateGroup1Comp.RgMaxTime
     rateGroup2Comp.RgMaxTime
     rateGroup3Comp.RgMaxTime
+    rateGroup1Comp.RgMaxCycleInterval
+    rateGroup2Comp.RgMaxCycleInterval
+    rateGroup3Comp.RgMaxCycleInterval
   }
 
   packet CDHErrors id 2 group 1 {
@@ -57,6 +60,12 @@ telemetry packets RefPackets {
     rateGroup1Comp.RgCycleSlips
     rateGroup2Comp.RgCycleSlips
     rateGroup3Comp.RgCycleSlips
+    rateGroup1Comp.RgQueuedMessages
+    rateGroup2Comp.RgQueuedMessages
+    rateGroup3Comp.RgQueuedMessages
+    rateGroup1Comp.RgDroppedMessages
+    rateGroup2Comp.RgDroppedMessages
+    rateGroup3Comp.RgDroppedMessages
   }
 
   packet SigGenSum id 4 group 1 {

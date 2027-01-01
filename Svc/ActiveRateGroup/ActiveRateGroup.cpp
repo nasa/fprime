@@ -17,12 +17,16 @@
 #include <Os/Console.hpp>
 #include <Svc/ActiveRateGroup/ActiveRateGroup.hpp>
 #include <config/ActiveRateGroupCfg.hpp>
+#include <limits>
 
 namespace Svc {
 
 // The cycle-started flag is stored from the cycle caller's thread, which may be interrupt context;
 // a std::atomic implemented with a hidden lock would not be safe there.
 static_assert(ATOMIC_BOOL_LOCK_FREE == 2, "std::atomic<bool> must be lock-free for the cycle-started flag");
+
+// Message counts are reported in U32 channels and saturate at this value
+static constexpr FwSizeType TLM_COUNT_MAX = std::numeric_limits<U32>::max();
 
 ActiveRateGroup::ActiveRateGroup(const char* compName)
     : ActiveRateGroupComponentBase(compName),
@@ -31,7 +35,9 @@ ActiveRateGroup::ActiveRateGroup(const char* compName)
       m_cycleStarted(false),
       m_numContexts(0),
       m_overrunThrottle(0),
-      m_cycleSlips(0) {}
+      m_cycleSlips(0),
+      m_lastCycleStartValid(false),
+      m_maxCycleIntervalUsec(0) {}
 
 void ActiveRateGroup::configure(const ContextArray& contexts) {
     static_assert(FW_NUM_ARRAY_ELEMENTS(m_contexts) == NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS,
@@ -71,6 +77,20 @@ void ActiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSta
     // Clear the flag set by this cycle's CycleIn_preMsgHook. A cycle message whose hook ran
     // between the dequeue and this store is coalesced with this cycle: one slip per delay.
     this->m_cycleStarted.store(false, std::memory_order_relaxed);
+
+    // report the time since the previous cycle start when it exceeds the previous maximum
+    if (this->m_lastCycleStartValid) {
+        U32 cycleIntervalUsec = 0;
+        // Overflow is capped to the max value of U32 by getDiffUsec; any other error leaves the interval at zero,
+        // which is never reported
+        (void)cycleStart.getDiffUsec(this->m_lastCycleStart, cycleIntervalUsec);
+        if (cycleIntervalUsec > this->m_maxCycleIntervalUsec) {
+            this->m_maxCycleIntervalUsec = cycleIntervalUsec;
+            this->tlmWrite_RgMaxCycleInterval(this->m_maxCycleIntervalUsec);
+        }
+    }
+    this->m_lastCycleStart = cycleStart;
+    this->m_lastCycleStartValid = true;
 
     // invoke any members of the rate group
     for (FwIndexType port = 0; port < this->m_numContexts; port++) {
@@ -113,6 +133,18 @@ void ActiveRateGroup::CycleIn_handler(FwIndexType portNum, Os::RawTime& cycleSta
         if (this->m_overrunThrottle > 0) {
             this->m_overrunThrottle--;
         }
+    }
+
+    // messages still queued at the end of a cycle mean the rate group is behind
+    const FwSizeType queuedMessages = this->m_queue.getMessagesAvailable();
+    if (queuedMessages > 0) {
+        this->tlmWrite_RgQueuedMessages(static_cast<U32>(FW_MIN(queuedMessages, TLM_COUNT_MAX)));
+    }
+
+    // messages dropped from a full queue mean cycles or pings were lost
+    const FwSizeType droppedMessages = this->getNumMsgsDropped();
+    if (droppedMessages > 0) {
+        this->tlmWrite_RgDroppedMessages(static_cast<U32>(FW_MIN(droppedMessages, TLM_COUNT_MAX)));
     }
 
     // increment cycle

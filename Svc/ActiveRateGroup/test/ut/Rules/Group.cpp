@@ -43,7 +43,9 @@ void ActiveRateGroupTester::rulesSendCycle() {
     this->invoke_to_CycleIn(0, cycleStart);
     // CycleIn is declared "drop": a cycle sent to a full queue is discarded
     if (this->m_rulesQueue.size() < RULES_QUEUE_DEPTH) {
-        this->m_rulesQueue.push_back({true, 0});
+        this->m_rulesQueue.push_back({true, 0, cycleStart});
+    } else {
+        this->m_rulesDropped++;
     }
 }
 
@@ -52,7 +54,9 @@ void ActiveRateGroupTester::rulesSendPing() {
     this->invoke_to_PingIn(0, key);
     // PingIn is declared "drop": a ping sent to a full queue is discarded
     if (this->m_rulesQueue.size() < RULES_QUEUE_DEPTH) {
-        this->m_rulesQueue.push_back({false, key});
+        this->m_rulesQueue.push_back({false, key, Os::RawTime()});
+    } else {
+        this->m_rulesDropped++;
     }
 }
 
@@ -64,11 +68,12 @@ void ActiveRateGroupTester::rulesDispatchHead(bool slip) {
     this->clearPortCalls();
     // The existing member handler delivers the next cycle from inside the first member call
     this->m_causeOverrun = slip && message.isCycle;
+    ASSERT_EQ(Os::RawTime::OP_OK, this->m_overrunStart.now());
     this->m_impl.doDispatch();
     const bool slipDelivered = slip && message.isCycle && !this->m_causeOverrun;
     this->m_causeOverrun = false;
     if (slipDelivered) {
-        this->m_rulesQueue.push_back({true, 0});
+        this->m_rulesQueue.push_back({true, 0, this->m_overrunStart});
     }
 
     if (!message.isCycle) {
@@ -104,6 +109,40 @@ void ActiveRateGroupTester::rulesDispatchHead(bool slip) {
         this->m_rulesMaxWritten = true;
     } else {
         ASSERT_TRUE(this->m_rulesMaxWritten);
+    }
+
+    // RgMaxCycleInterval is written only when the time since the previous cycle start sets a new maximum
+    if (this->m_rulesLastStartValid) {
+        U32 interval = 0;
+        (void)message.start.getDiffUsec(this->m_rulesLastStart, interval);
+        if (interval > this->m_rulesMaxInterval) {
+            this->m_rulesMaxInterval = interval;
+            ASSERT_TLM_RgMaxCycleInterval_SIZE(1);
+            ASSERT_TLM_RgMaxCycleInterval(0, interval);
+        } else {
+            ASSERT_TLM_RgMaxCycleInterval_SIZE(0);
+        }
+    } else {
+        ASSERT_TLM_RgMaxCycleInterval_SIZE(0);
+    }
+    this->m_rulesLastStart = message.start;
+    this->m_rulesLastStartValid = true;
+
+    // RgQueuedMessages reports the messages left behind this cycle, only when there are any
+    if (this->m_rulesQueue.empty()) {
+        ASSERT_TLM_RgQueuedMessages_SIZE(0);
+    } else {
+        ASSERT_TLM_RgQueuedMessages_SIZE(1);
+        ASSERT_TLM_RgQueuedMessages(0, static_cast<U32>(this->m_rulesQueue.size()));
+    }
+
+    // RgDroppedMessages is "update on change" and is never written as zero
+    if (this->m_rulesDropped != this->m_rulesDroppedReported) {
+        ASSERT_TLM_RgDroppedMessages_SIZE(1);
+        ASSERT_TLM_RgDroppedMessages(0, this->m_rulesDropped);
+        this->m_rulesDroppedReported = this->m_rulesDropped;
+    } else {
+        ASSERT_TLM_RgDroppedMessages_SIZE(0);
     }
 
     ASSERT_EQ(slip, slipDelivered);

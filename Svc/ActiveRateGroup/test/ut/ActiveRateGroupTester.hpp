@@ -33,6 +33,7 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     void runNominal(U32 contexts[], FwIndexType numContexts, FwEnumStoreType instance);
     void runCycleOverrun(U32 contexts[], FwIndexType numContexts, FwEnumStoreType instance);
     void runPingTest();
+    void runCycleDiagnostics(FwSizeType queueDepth);
     void runConcurrentCycleSlip();
 
     // ----------------------------------------------------------------------
@@ -89,6 +90,7 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     } m_callLog[Svc::ActiveRateGroupComponentBase::NUM_RATEGROUPMEMBEROUT_OUTPUT_PORTS];
 
     bool m_causeOverrun;                //!< flag to cause an overrun during a rate group member port call
+    Os::RawTime m_overrunStart;         //!< start time passed with the cycle that causes the overrun
     FwIndexType m_callOrder;            //!< tracks order of port call.
     std::atomic<bool> m_tickRequested;  //!< handler asks the caller task for a tick
     std::atomic<bool> m_tickDelivered;  //!< caller task delivered the tick
@@ -104,8 +106,9 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
 
     //! One message expected in the component queue
     struct RulesMessage {
-        bool isCycle;  //!< Cycle (true) or ping (false)
-        U32 key;       //!< Ping key
+        bool isCycle;       //!< Cycle (true) or ping (false)
+        U32 key;            //!< Ping key
+        Os::RawTime start;  //!< Cycle start time
     };
 
     //! Whether member port is connected
@@ -132,6 +135,11 @@ class ActiveRateGroupTester : public ActiveRateGroupGTestBase {
     U32 m_rulesThrottle = 0;                //!< Expected slip-event throttle count
     U32 m_rulesMax = 0;                     //!< Expected maximum cycle time
     bool m_rulesMaxWritten = false;         //!< RgMaxTime has been written at least once
+    Os::RawTime m_rulesLastStart;           //!< Start time of the last dispatched cycle
+    bool m_rulesLastStartValid = false;     //!< A cycle has been dispatched
+    U32 m_rulesMaxInterval = 0;             //!< Expected maximum time between cycle starts
+    U32 m_rulesDropped = 0;                 //!< Expected dropped messages
+    U32 m_rulesDroppedReported = 0;         //!< Dropped messages last reported on RgDroppedMessages
 };
 
 } /* namespace Svc */

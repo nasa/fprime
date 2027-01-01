@@ -58,6 +58,16 @@ module Svc {
     @ Cycle slips for rate group
     telemetry RgCycleSlips: U32 id 1 update on change
 
+    @ Max time between the starts of consecutive cycles in microseconds
+    telemetry RgMaxCycleInterval: U32 id 2 update on change \
+      format "{} us"
+
+    @ Messages (cycles and pings) waiting in the queue at the end of a cycle, reported when nonzero
+    telemetry RgQueuedMessages: U32 id 3
+
+    @ Messages (cycles and pings) dropped because the queue was full, reported when nonzero
+    telemetry RgDroppedMessages: U32 id 4 update on change
+
     # ----------------------------------------------------------------------
     # Special ports
     # ----------------------------------------------------------------------
