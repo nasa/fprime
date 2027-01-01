@@ -12,6 +12,7 @@
 
 #include <gtest/gtest.h>
 #include <Fw/Test/UnitTest.hpp>
+#include <Fw/Types/String.hpp>
 #include <Utils/Types/test/ut/CircularBuffer/CircularRules.hpp>
 
 #include <cmath>
