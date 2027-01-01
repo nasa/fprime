@@ -3,6 +3,7 @@
 // \brief tests for posix implementation for Os::File
 // ======================================================================
 #include <gtest/gtest.h>
+#include <sys/resource.h>
 #include <unistd.h>
 #include <config/FppConstantsAc.hpp>
 #include <csignal>
@@ -235,6 +236,76 @@ TEST(PosixFileErrorHandling, WriteBadDescriptorSurfacesError) {
 
     // Avoid double-closing a possibly-reused descriptor during teardown.
     handle->m_file_descriptor = Os::Posix::File::PosixFileHandle::INVALID_FILE_DESCRIPTOR;
+    file.close();
+    ::unlink(path_template);
+}
+
+//! A write with WAIT that fails must report the write error on any POSIX
+//! platform: a pipe without a reader fails the write with EPIPE and cannot be
+//! synced.
+TEST(PosixFileErrorHandling, WriteWaitBrokenPipeKeepsWriteError) {
+    char path_template[] = "/tmp/fprime-os-file-pipe-write-XXXXXX";
+    int tmp_fd = ::mkstemp(path_template);
+    ASSERT_GE(tmp_fd, 0) << "Failed to create temp file: " << ::strerror(errno);
+    ::close(tmp_fd);
+
+    Os::File file;
+    ASSERT_EQ(file.open(path_template, Os::File::OPEN_WRITE), Os::File::Status::OP_OK);
+
+    // Replace the descriptor Os::File is holding with the write end of a pipe that has no reader.
+    Os::Posix::File::PosixFileHandle* handle = static_cast<Os::Posix::File::PosixFileHandle*>(file.getHandle());
+    int pipe_fds[2] = {-1, -1};
+    ASSERT_EQ(::pipe(pipe_fds), 0);
+    ASSERT_EQ(::dup2(pipe_fds[1], handle->m_file_descriptor), handle->m_file_descriptor);
+    ::close(pipe_fds[0]);
+    ::close(pipe_fds[1]);
+    void (*previous_handler)(int) = ::signal(SIGPIPE, SIG_IGN);
+
+    U8 buffer[16] = {0};
+    FwSizeType size = sizeof(buffer);
+    Os::File::Status status = file.write(buffer, size, Os::File::WaitType::WAIT);
+
+    EXPECT_EQ(status, Os::File::Status::OTHER_ERROR);  // EPIPE maps to OTHER_ERROR
+    EXPECT_EQ(size, static_cast<FwSizeType>(0));
+
+    (void)::signal(SIGPIPE, previous_handler);
+    file.close();
+    ::unlink(path_template);
+}
+
+//! A write with WAIT that fails after part of the data was written must report
+//! the write error and the count of bytes written. The file size limit stops
+//! the write halfway.
+TEST(PosixFileErrorHandling, WriteWaitPartialWriteKeepsWriteError) {
+    static const FwSizeType LIMIT = 32;
+    char path_template[] = "/tmp/fprime-os-file-partial-write-XXXXXX";
+    int tmp_fd = ::mkstemp(path_template);
+    ASSERT_GE(tmp_fd, 0) << "Failed to create temp file: " << ::strerror(errno);
+    ::close(tmp_fd);
+
+    Os::File file;
+    ASSERT_EQ(file.open(path_template, Os::File::OPEN_WRITE), Os::File::Status::OP_OK);
+
+    struct rlimit previous_limit;
+    ASSERT_EQ(::getrlimit(RLIMIT_FSIZE, &previous_limit), 0);
+    struct rlimit limit = previous_limit;
+    limit.rlim_cur = static_cast<rlim_t>(LIMIT);
+    void (*previous_handler)(int) = ::signal(SIGXFSZ, SIG_IGN);
+    ASSERT_EQ(::setrlimit(RLIMIT_FSIZE, &limit), 0);
+
+    U8 buffer[2 * LIMIT] = {0};
+    FwSizeType size = sizeof(buffer);
+    Os::File::Status status = file.write(buffer, size, Os::File::WaitType::WAIT);
+
+    EXPECT_EQ(::setrlimit(RLIMIT_FSIZE, &previous_limit), 0);
+    (void)::signal(SIGXFSZ, previous_handler);
+
+    EXPECT_EQ(status, Os::File::Status::NO_SPACE);  // EFBIG maps to NO_SPACE
+    EXPECT_EQ(size, LIMIT);
+    FwSizeType file_size = 0;
+    EXPECT_EQ(file.size(file_size), Os::File::Status::OP_OK);
+    EXPECT_EQ(file_size, LIMIT);
+
     file.close();
     ::unlink(path_template);
 }
