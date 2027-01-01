@@ -66,6 +66,11 @@ TEST(Health, testPing) {
     tester.testPing();
 }
 
+TEST(Health, testPingQueueFull) {
+    Svc::SeqDispatcherTester tester;
+    tester.testPingQueueFull();
+}
+
 // ----------------------------------------------------------------------
 // Tests
 // ----------------------------------------------------------------------

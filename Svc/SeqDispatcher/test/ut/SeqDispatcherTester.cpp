@@ -205,6 +205,20 @@ void SeqDispatcherTester::testPing() {
     ASSERT_CMD_RESPONSE_SIZE(0);
 }
 
+void SeqDispatcherTester::testPingQueueFull() {
+    // One more ping than the queue holds: the last is dropped, not asserted on
+    for (U32 key = 0; key <= TEST_INSTANCE_QUEUE_DEPTH; key++) {
+        this->invoke_to_pingIn(0, key);
+    }
+    for (U32 i = 0; i < TEST_INSTANCE_QUEUE_DEPTH; i++) {
+        ASSERT_EQ(this->component.doDispatch(), Fw::QueuedComponentBase::MSG_DISPATCH_OK);
+    }
+    ASSERT_EQ(this->component.m_queue.getMessagesAvailable(), 0);
+
+    ASSERT_from_pingOut_SIZE(TEST_INSTANCE_QUEUE_DEPTH);
+    ASSERT_from_pingOut(TEST_INSTANCE_QUEUE_DEPTH - 1, TEST_INSTANCE_QUEUE_DEPTH - 1);
+}
+
 // Test RUN_ARGS with valid arguments - verify arguments are propagated correctly
 void SeqDispatcherTester::testRunArgsWithValidArguments() {
     // Create test arguments with some data

@@ -3176,6 +3176,18 @@ TEST_F(WasmSequencerTester, SeqCancelInCancelsRunningSequence) {
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 
+TEST_F(WasmSequencerTester, PingOnFullQueueIsDropped) {
+    REQUIREMENT("WASM-SEQ-029");
+    this->dispatchAll();
+    // One more ping than the queue holds: the last is dropped, not asserted on
+    for (U32 key = 0; key <= TEST_INSTANCE_QUEUE_DEPTH; key++) {
+        this->invoke_to_pingIn(0, key);
+    }
+    this->dispatchAll();
+    ASSERT_from_pingOut_SIZE(TEST_INSTANCE_QUEUE_DEPTH);
+    ASSERT_from_pingOut(TEST_INSTANCE_QUEUE_DEPTH - 1, TEST_INSTANCE_QUEUE_DEPTH - 1);
+}
+
 TEST_F(WasmSequencerTester, PingIsEchoedIdleAndWhileRunning) {
     REQUIREMENT("WASM-SEQ-029");
     const U32 idleKey = 0xA5A5C3C3;

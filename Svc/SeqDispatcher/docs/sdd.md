@@ -153,6 +153,7 @@ Add unit test descriptions in the chart below
 |testCancelAll|Tests that CANCEL_ALL cancels every running sequencer and clears state on seqDoneIn|
 |testCancelAllNoneRunning|Tests that CANCEL_ALL with no running sequences succeeds and cancels nothing|
 |testPing|Tests that a `pingIn` key is returned on `pingOut` once the component dispatches it|
+|testPingQueueFull|Tests that a `pingIn` call on a full queue is dropped without an assert|
 |testRunArgsOnePastMaxSize|Tests that RUN_ARGS with an argument size one past `SequenceArgumentsMaxSize` is forwarded to the sequencer unchanged|
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/SeqDispatcher/checks/index.html)
