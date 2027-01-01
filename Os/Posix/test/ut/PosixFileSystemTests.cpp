@@ -24,7 +24,9 @@ class PosixFileSystemTest : public ::testing::Test {
     }
 
     void TearDown() override {
-        // Clean up test directory
+        // Clean up test directory, including the files a failed test left behind
+        Os::FileSystem::removeFile((m_test_dir + "/test_link.txt").c_str());
+        Os::FileSystem::removeFile((m_test_dir + "/test_file.txt").c_str());
         Os::FileSystem::removeDirectory(m_test_dir.c_str());
     }
 
@@ -84,6 +86,30 @@ TEST_F(PosixFileSystemTest, DetectSpecialPathTypes) {
     // Clean up subdirectory
     ASSERT_EQ(Os::FileSystem::removeDirectory(subdirPath.c_str()), Os::FileSystem::Status::OP_OK)
         << "Failed to remove test directory";
+}
+
+// Copying a file onto a hard link to itself leaves the file unchanged
+TEST_F(PosixFileSystemTest, CopyFileOntoHardLink) {
+    const std::string filePath = m_test_dir + "/test_file.txt";
+    const std::string linkPath = m_test_dir + "/test_link.txt";
+    const U8 contents[] = {'A', 'B', 'C'};
+
+    Os::File file;
+    ASSERT_EQ(file.open(filePath.c_str(), Os::File::OPEN_CREATE), Os::File::OP_OK);
+    FwSizeType size = sizeof(contents);
+    ASSERT_EQ(file.write(contents, size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(link(filePath.c_str(), linkPath.c_str()), 0) << "Failed to create hard link";
+
+    ASSERT_EQ(Os::FileSystem::copyFile(filePath.c_str(), linkPath.c_str()), Os::FileSystem::Status::OP_OK);
+
+    U8 readBack[sizeof(contents)] = {};
+    size = sizeof(readBack);
+    ASSERT_EQ(file.open(filePath.c_str(), Os::File::OPEN_READ), Os::File::OP_OK);
+    ASSERT_EQ(file.read(readBack, size), Os::File::OP_OK);
+    file.close();
+    ASSERT_EQ(size, sizeof(contents));
+    ASSERT_EQ(memcmp(readBack, contents, sizeof(contents)), 0);
 }
 
 int main(int argc, char** argv) {
