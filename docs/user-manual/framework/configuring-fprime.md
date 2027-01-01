@@ -234,8 +234,8 @@ Setting assert level `FW_FILEID_ASSERT`  saves a lot of code space since no file
 supplies this to the compiler by hashing the file name. The original filename can be recovered by running
 `fprime-util hash-to-file <hash>`.
 
-Setting assert level to `FW_ASSERT_TEXT_SIZE` can ease debugging asserts, but typically `FW_ASSERT_TEXT_SIZE` must be
-increased as most file name paths are longer than 120.
+Setting assert level to `FW_FILENAME_ASSERT` can ease debugging asserts, but `FW_ASSERT_TEXT_SIZE` may need to be
+increased when file name paths are long, because the assert message is truncated to that size.
 
 
 ### Port Tracing
