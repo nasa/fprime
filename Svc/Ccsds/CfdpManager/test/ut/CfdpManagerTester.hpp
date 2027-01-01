@@ -249,7 +249,8 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
                          const char* sourceFilename,
                          const char* destFilename,
                          Cfdp::Class::T txmMode,
-                         U8 closureRequested);
+                         U8 closureRequested,
+                         Cfdp::ChecksumType checksumType = Cfdp::ChecksumType::CHECKSUM_TYPE_MODULAR);
 
     //! Helper to send a File Data PDU to CfdpManager via dataIn
     //! @param channelId CFDP channel number
@@ -414,6 +415,30 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Test Class 2 RX file transfer with NAK retransmission
     void testClass2RxNack();
+
+    //! A PDU of an existing reception with another transmission mode is dropped
+    void testRxTransmissionModeMismatchDropped();
+
+    //! The same for a Class 1 reception receiving an acknowledged-mode PDU
+    void testClass1RxTransmissionModeMismatchDropped();
+
+    //! A Class 2 reception whose Metadata PDU declares the null checksum completes with EOF checksum 0
+    void testClass2RxNullChecksum();
+
+    //! A PDU of an existing reception addressed to another destination entity is dropped
+    void testRxExistingTransactionWrongDestinationDropped();
+
+    //! Only the ACK of the Finished PDU closes a Class 2 reception waiting for it
+    void testClass2RxOnlyFinAckCloses();
+
+    //! A reception whose Metadata PDU declares the null checksum completes with EOF checksum 0
+    void testClass1RxNullChecksum();
+
+    //! A reception whose Metadata PDU declares an unimplemented checksum type is refused
+    void testClass1RxUnsupportedChecksumType();
+
+    //! A late Class 2 Metadata PDU declaring an unsupported checksum type fails the reception with that condition
+    void testClass2RxLateMdUnsupportedChecksumType();
 
     //! Test nominal Class 2 TX file transfer (port-based)
     void testClass2TxPortBased();

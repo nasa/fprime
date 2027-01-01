@@ -311,6 +311,15 @@ event RxFileTooLarge(
     severity warning low \
     format "RX transaction {}:{}:{} metadata declares file size {}, above the receive limit {}"
 
+event RxUnsupportedChecksumType(
+    channelId: U8 @< CFDP channel number
+    srcEid: U32 @< Source entity ID
+    seqNum: U32 @< Transaction sequence number
+    checksumType: U8 @< Checksum type declared by the metadata PDU
+) \
+    severity warning low \
+    format "RX transaction {}:{}:{} metadata declares unsupported checksum type {}"
+
 event RxDataPastMdSize(
     cfdpClass: Cfdp.Class @< CFDP class
     srcEid: U32 @< Source entity ID

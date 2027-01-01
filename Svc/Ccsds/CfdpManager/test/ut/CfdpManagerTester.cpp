@@ -1168,6 +1168,290 @@ void CfdpManagerTester::testClass2RxNack() {
     );
 }
 
+void CfdpManagerTester::testRxTransmissionModeMismatchDropped() {
+    const char* dstFile = "test/ut/output/test_rx_mode_mismatch.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 520;
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_mode_mismatch.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2,
+                       0, transactionSeq, TxnState::TXN_STATE_R2, setup);
+
+    // An unacknowledged-mode EOF for the acknowledged-mode transaction must not be processed
+    CFDP::Checksum crc;
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), 0, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    EXPECT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state);
+    EXPECT_FALSE(setup.txn->m_flags.rx.eof_recv) << "EOF with another transmission mode must be dropped";
+    EXPECT_FALSE(setup.txn->m_flags.rx.send_eof_ack);
+
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    ASSERT_GE(this->tlmHistory_ChannelTelemetry->size(), 1u);
+    Cfdp::ChannelTelemetryArray tlm =
+        this->tlmHistory_ChannelTelemetry->at(static_cast<U32>(this->tlmHistory_ChannelTelemetry->size() - 1)).arg;
+    EXPECT_EQ(1u, tlm[channelId].get_recvErrors()) << "The dropped PDU is counted as a receive error";
+
+    // The same EOF in the mode of the transaction is processed
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), 0, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    EXPECT_TRUE(setup.txn->m_flags.rx.eof_recv);
+
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass1RxTransmissionModeMismatchDropped() {
+    const char* dstFile = "test/ut/output/test_rx_mode_mismatch_c1.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 526;
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_mode_mismatch_c1.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, 0, transactionSeq, TxnState::TXN_STATE_R1, setup);
+
+    // An acknowledged-mode EOF must not complete the unacknowledged-mode reception
+    CFDP::Checksum crc;
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), 0, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    EXPECT_EQ(TxnState::TXN_STATE_R1, setup.txn->m_state) << "EOF with another transmission mode must be dropped";
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+
+    // The same EOF in the mode of the transaction completes it
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), 0, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testRxExistingTransactionWrongDestinationDropped() {
+    const char* dstFile = "test/ut/output/test_rx_wrong_dest.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 521;
+    const Cfdp::EntityId wrongDestEid = 999;
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_wrong_dest.bin", dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2, 0,
+                       transactionSeq, TxnState::TXN_STATE_R2, setup);
+    this->clearHistory();
+
+    // An EOF with the transaction ID of the reception but another destination must not be processed
+    CFDP::Checksum crc;
+    sendEofPdu(channelId, TEST_GROUND_EID, wrongDestEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+               crc.getValue(), 0, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    EXPECT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state);
+    EXPECT_FALSE(setup.txn->m_flags.rx.eof_recv) << "EOF addressed to another entity must be dropped";
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_InvalidDestinationEid_SIZE(1);
+    ASSERT_EVENTS_InvalidDestinationEid(0, wrongDestEid);
+
+    // The same EOF addressed to the local entity is processed
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), 0, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+    EXPECT_TRUE(setup.txn->m_flags.rx.eof_recv);
+
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxOnlyFinAckCloses() {
+    const char* dstFile = "test/ut/output/test_class2_rx_fin_ack_only.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 522;
+
+    // Zero-length Class 2 reception: the EOF alone completes the file and a FIN is sent
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_class2_rx_fin_ack_only.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_2, 0, transactionSeq, TxnState::TXN_STATE_R2, setup);
+
+    CFDP::Checksum crc;
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, crc.getValue(), 0, Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    for (U32 cycle = 0;
+         (cycle < 20) && (setup.txn->m_state_data.receive.sub_state != RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC);
+         ++cycle) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+    ASSERT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state);
+    ASSERT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.receive.sub_state);
+
+    // An ACK of another directive (here EOF) does not acknowledge the Finished PDU
+    this->sendAckPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_END_OF_FILE, 0, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_ACTIVE);
+    this->component.doDispatch();
+
+    EXPECT_EQ(TxnState::TXN_STATE_R2, setup.txn->m_state) << "Only the ACK of the FIN may close the reception";
+    EXPECT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, setup.txn->m_state_data.receive.sub_state);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+
+    // The ACK of the Finished PDU closes it
+    this->sendAckPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_FIN, 1, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+    this->component.doDispatch();
+
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, setup.txn->m_state);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass1RxNullChecksum() {
+    const char* srcFile = "/ground/test_rx_null_checksum.bin";
+    const char* dstFile = "test/ut/output/test_rx_null_checksum.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 523;
+    U8 data[64];
+    memset(data, 0xA5, sizeof(data));
+
+    this->sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, sizeof(data),
+                          srcFile, dstFile, Cfdp::Class::CLASS_1, 0, Cfdp::ChecksumType::CHECKSUM_TYPE_NULL_CHECKSUM);
+    this->component.doDispatch();
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn);
+    ASSERT_EQ(TxnState::TXN_STATE_R1, txn->m_state);
+
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    // With the null checksum the EOF carries 0, not the modular checksum of the (non-zero) data
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, sizeof(data), Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, txn->m_state);
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+    verifyReceivedFile(dstFile, data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass2RxNullChecksum() {
+    const char* dstFile = "test/ut/output/test_class2_rx_null_checksum.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 527;
+    U8 data[64];
+    memset(data, 0xA5, sizeof(data));
+
+    this->sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, sizeof(data),
+                          "/ground/test_class2_rx_null_checksum.bin", dstFile, Cfdp::Class::CLASS_2, 1,
+                          Cfdp::ChecksumType::CHECKSUM_TYPE_NULL_CHECKSUM);
+    this->component.doDispatch();
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn);
+    ASSERT_EQ(TxnState::TXN_STATE_R2, txn->m_state);
+
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, sizeof(data), data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    // With the null checksum the EOF carries 0, not the modular checksum of the (non-zero) data
+    sendEofPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+               Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR, 0, sizeof(data), Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    // The deferred checksum pass runs in the scheduler cycles that lead to the FIN
+    for (U32 cycle = 0; (cycle < 20) && (txn->m_state_data.receive.sub_state != RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC);
+         ++cycle) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+    ASSERT_EQ(RxSubState::RX_SUB_STATE_CLOSEOUT_SYNC, txn->m_state_data.receive.sub_state);
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    EXPECT_FALSE(TxnStatusIsError(txn->m_history->txn_stat));
+
+    this->sendAckPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq,
+                     Cfdp::FileDirective::FILE_DIRECTIVE_FIN, 1, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+                     Cfdp::AckTxnStatus::ACK_TXN_STATUS_TERMINATED);
+    this->component.doDispatch();
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+    verifyReceivedFile(dstFile, data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+}
+
+void CfdpManagerTester::testClass1RxUnsupportedChecksumType() {
+    const char* dstFile = "test/ut/output/test_rx_unsupported_checksum.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 524;
+    const Cfdp::ChecksumType unsupported = Cfdp::ChecksumType::CHECKSUM_TYPE_CRC_32;
+
+    cleanupTestFile(dstFile);
+    this->sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 64,
+                          "/ground/test_rx_unsupported_checksum.bin", dstFile, Cfdp::Class::CLASS_1, 0, unsupported);
+    this->component.doDispatch();
+
+    ASSERT_EVENTS_RxUnsupportedChecksumType_SIZE(1);
+    ASSERT_EVENTS_RxUnsupportedChecksumType(0, channelId, TEST_GROUND_EID, transactionSeq,
+                                            static_cast<U8>(unsupported));
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(0);
+
+    // The reception was refused: no transaction is receiving and no file was created
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn);
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, txn->m_state);
+    EXPECT_EQ(TxnStatus::TXN_STATUS_UNSUPPORTED_CHECKSUM_TYPE, txn->m_history->txn_stat);
+    Os::File file;
+    EXPECT_NE(Os::File::OP_OK, file.open(dstFile, Os::File::OPEN_READ, Os::File::NO_OVERWRITE));
+}
+
+void CfdpManagerTester::testClass2RxLateMdUnsupportedChecksumType() {
+    const char* dstFile = "test/ut/output/test_rx_late_md_unsupported_checksum.bin";
+    const U8 channelId = 0;
+    const U32 transactionSeq = 525;
+    const U16 dataSize = 16;
+    const Cfdp::ChecksumType unsupported = Cfdp::ChecksumType::CHECKSUM_TYPE_CRC_32;
+    U8 data[dataSize];
+    memset(data, 0x5A, sizeof(data));
+    cleanupTestFile(dstFile);
+
+    // Class 2 FileData before metadata starts the reception on its temp file
+    sendFileDataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, 0, dataSize, data,
+                    Cfdp::Class::CLASS_2);
+    component.doDispatch();
+
+    Transaction* txn = findTransaction(channelId, transactionSeq);
+    ASSERT_NE(nullptr, txn) << "R2 transaction should be created for FileData received before metadata";
+    ASSERT_EQ(TxnState::TXN_STATE_R2, txn->m_state);
+    const Fw::String tempFile = txn->m_history->fnames.dst_filename;
+    const U32 recvErrorsBefore = component.m_channelTelemetry[channelId].get_recvErrors();
+
+    this->clearHistory();
+    sendMetadataPdu(channelId, TEST_GROUND_EID, component.getLocalEidParam(), transactionSeq, dataSize,
+                    "/ground/test_rx_late_md_unsupported_checksum.bin", dstFile, Cfdp::Class::CLASS_2, 1, unsupported);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxUnsupportedChecksumType_SIZE(1);
+    ASSERT_EVENTS_RxUnsupportedChecksumType(0, channelId, TEST_GROUND_EID, transactionSeq,
+                                            static_cast<U8>(unsupported));
+    EXPECT_EQ(recvErrorsBefore + 1, component.m_channelTelemetry[channelId].get_recvErrors());
+    // The Finished PDU carries the condition of the refusal, not the fallback filestore rejection
+    EXPECT_EQ(TxnStatus::TXN_STATUS_UNSUPPORTED_CHECKSUM_TYPE, txn->m_history->txn_stat);
+    EXPECT_TRUE(txn->m_flags.rx.send_fin) << "Sender must be told the transfer failed";
+    EXPECT_FALSE(txn->m_flags.rx.md_recv) << "Refused metadata must not complete the transaction setup";
+    EXPECT_FALSE(txn->m_flags.rx.null_checksum);
+    EXPECT_EQ(tempFile, txn->m_history->fnames.dst_filename) << "Refused metadata must not be committed";
+    EXPECT_FALSE(Os::FileSystem::exists(dstFile)) << "Temp file must not be moved to the destination";
+
+    cleanupTestFile(tempFile.toChar());
+    cleanupTestFile(dstFile);
+}
+
 void CfdpManagerTester::testClass2RxZeroLengthFile() {
     const char* groundSrcFile = "/ground/test_class2_rx_zero_source.bin";
     const char* dstFile = "test/ut/output/test_class2_rx_zero_received.bin";
@@ -1403,8 +1687,9 @@ void CfdpManagerTester::testClass2RxTruncatedFileDataCrcSpin() {
     setupRxTransaction(groundSrcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2, declaredFileSize,
                        transactionSeq, TxnState::TXN_STATE_R2, setup);
 
-    // A FileData PDU declaring 196 payload bytes but carrying 2 fails deserialization.
-    U8 pdu[] = {0x00, 0x03, 0x34, 0x00, 0xC8, 0x00, 0x64, 0x07, 0x2A, 0x00, 0x00, 0x00, 0x00, 0xAA, 0xBB};
+    // A FileData PDU declaring 196 payload bytes but carrying 2 fails deserialization. Its header
+    // carries the acknowledged transmission mode of the transaction, or it would be dropped unread.
+    U8 pdu[] = {0x00, 0x03, 0x30, 0x00, 0xC8, 0x00, 0x64, 0x07, 0x2A, 0x00, 0x00, 0x00, 0x00, 0xAA, 0xBB};
     pdu[6] = static_cast<U8>(TEST_GROUND_EID);
     pdu[7] = static_cast<U8>(transactionSeq);
     pdu[8] = static_cast<U8>(component.getLocalEidParam());

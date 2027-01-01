@@ -466,12 +466,12 @@ void CfdpManagerTester::sendMetadataPdu(U8 channelId,
                                         const char* sourceFilename,
                                         const char* destFilename,
                                         Cfdp::Class::T txmMode,
-                                        U8 closureRequested) {
+                                        U8 closureRequested,
+                                        Cfdp::ChecksumType checksumType) {
     // Create and initialize Metadata PDU
     Cfdp::MetadataPdu metadataPdu;
     metadataPdu.initialize(Cfdp::PduDirection::DIRECTION_TOWARD_RECEIVER, txmMode, sourceEid, transactionSeq, destEid,
-                           fileSize, sourceFilename, destFilename, Cfdp::ChecksumType::CHECKSUM_TYPE_MODULAR,
-                           closureRequested);
+                           fileSize, sourceFilename, destFilename, checksumType, closureRequested);
 
     // Allocate buffer for PDU + packet descriptor
     const FwSizeType descriptorSize = sizeof(FwPacketDescriptorType);

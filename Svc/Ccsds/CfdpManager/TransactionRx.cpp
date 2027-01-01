@@ -420,7 +420,8 @@ Status::T Transaction::rCheckCrc(U32 expected_crc) {
     // - Never stores a partial word internally
     // - Never needs to "flush" anything
     // - Always accounts for padding at update time
-    crc_result = this->m_crc.getValue();
+    // The null checksum is always 0 (CCSDS 727.0-B-5 4.2.2.4)
+    crc_result = this->m_flags.rx.null_checksum ? 0 : this->m_crc.getValue();
     if (crc_result != expected_crc) {
         this->m_cfdpManager->log_WARNING_LO_RxCrcMismatch(this->getClass(), this->m_history->src_eid,
                                                           this->m_history->seq_num, expected_crc, crc_result);
@@ -1073,7 +1074,12 @@ void Transaction::r2RecvFinAck(const Fw::Buffer& buffer) {
         return;
     }
 
-    // ACK PDU has been validated during deserialization
+    // Only the ACK of the Finished PDU closes the transaction
+    if (ack.getDirectiveCode() != FileDirective::FILE_DIRECTIVE_FIN) {
+        this->m_cfdpManager->incrementRecvErrors(this->m_chan_num);
+        return;
+    }
+
     // Got fin-ack, so time to close the state
     this->r2Reset();
 }
@@ -1107,11 +1113,12 @@ void Transaction::r2RecvMd(const Fw::Buffer& buffer) {
         }
 
         // Structural PDU validation already done during deserialization; recvMd validates the
-        // destination path against the channel rx_dir before committing anything, so on rejection
-        // dst_filename still names the temp file.
+        // destination path against the channel rx_dir, the file size and the checksum type before
+        // committing anything, so on rejection dst_filename still names the temp file.
         if (this->m_engine->recvMd(this, md) != Status::SUCCESS) {
-            // Destination rejected: keep writing/cleaning up against the temp file only and fail the
-            // transaction with a filestore rejection so the sender is told in the FIN.
+            // Metadata refused: keep writing/cleaning up against the temp file only and fail the
+            // transaction so the sender is told in the FIN. recvMd already set the status of the
+            // refusal, which setTxnStatus keeps; the filestore rejection is only a fallback.
             this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
             return;
         }
