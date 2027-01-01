@@ -52,6 +52,7 @@ TEST(AutoConnect, AutoConnectOnRecvOff) {
 
 TEST(AutoConnect, AutoConnectOnAfterLoopExit) {
     REQUIREMENT("TCP-SERVER-COMP-002");
+    REQUIREMENT("TCP-SERVER-COMP-016");
     Drv::TcpServerTester tester;
     tester.test_automatic_open_after_loop_exit();
 }
