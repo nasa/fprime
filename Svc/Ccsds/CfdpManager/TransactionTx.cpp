@@ -814,6 +814,13 @@ void Transaction::s2EofAck(const Fw::Buffer& buffer) {
     // ACK PDU has been validated during deserialization
     // Check if this is an EOF acknowledgment
     if (ack.getDirectiveCode() == FileDirective::FILE_DIRECTIVE_END_OF_FILE) {
+        // The EOF of a canceled or faulted send is acknowledged only by an ACK that carries its
+        // condition code: an ACK of the earlier EOF (No error) may still arrive
+        if (TxnStatusIsError(this->m_history->txn_stat) &&
+            (ack.getConditionCode() != TxnStatusToConditionCode(this->m_history->txn_stat))) {
+            return;
+        }
+
         this->m_flags.tx.eof_ack_recv = true;
         this->m_flags.com.ack_timer_armed = false;    // just wait for FIN now, nothing to re-send
         this->m_state_data.send.s2.acknak_count = 0;  // in case EOF retransmits had occurred

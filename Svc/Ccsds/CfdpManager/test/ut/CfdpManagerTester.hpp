@@ -444,11 +444,20 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     void testClass2TxCancelBeforeEofAck();
     void runClass2TxCancelAfterEofCase(const char* srcFile, bool ackEof);
 
+    //! Test that a late acknowledgment of the EOF (No error) does not acknowledge the EOF (cancel)
+    void testClass2TxCancelStaleEofAck();
+
+    //! Test that a NAK accepted before the cancel is not served after it
+    void testClass2TxCancelPendingNak();
+
     //! Test that a Class 2 send reaching the inactivity limit issues an acknowledged
     //! EOF (Inactivity detected) before it ends
     void testClass2TxInactivityEofAcked();
     void testClass2TxInactivityEofNotAcked();
     void runClass2TxInactivityCase(const char* srcFile, bool ackFaultEof);
+
+    //! Test that a second inactivity expiry after the fault EOF recycles the send without a new EOF
+    void testClass2TxInactivityAfterFault();
 
     //! Test that a NAK that cannot be served after the EOF fails the Class 2 send once
     void testClass2TxNakShortReadAfterEof();

@@ -219,6 +219,16 @@ TEST(Transaction, Class2TxCancelBeforeEofAck) {
     tester.testClass2TxCancelBeforeEofAck();
 }
 
+TEST(Transaction, Class2TxCancelStaleEofAck) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxCancelStaleEofAck();
+}
+
+TEST(Transaction, Class2TxCancelPendingNak) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxCancelPendingNak();
+}
+
 TEST(Transaction, Class2TxInactivityEofAcked) {
     REQUIREMENT("CFDP-009");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
@@ -230,6 +240,12 @@ TEST(Transaction, Class2TxInactivityEofNotAcked) {
     REQUIREMENT("CFDP-009");
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass2TxInactivityEofNotAcked();
+}
+
+TEST(Transaction, Class2TxInactivityAfterFault) {
+    REQUIREMENT("CFDP-009");
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass2TxInactivityAfterFault();
 }
 
 TEST(Transaction, Class2TxNakShortReadAfterEof) {
