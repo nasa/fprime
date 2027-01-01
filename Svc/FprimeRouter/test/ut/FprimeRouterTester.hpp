@@ -11,6 +11,8 @@
 #include "Svc/FprimeRouter/FprimeRouterGTestBase.hpp"
 
 #include <Fw/Com/ComPacket.hpp>
+#include <Os/test/ut/interceptors/MutexTestInterceptor.hpp>
+#include <vector>
 
 namespace Svc {
 
@@ -82,6 +84,39 @@ class FprimeRouterTester : public FprimeRouterGTestBase {
     //! \param packetType FW_PACKET_FILE (fileOut path) or FW_PACKET_UNKNOWN (unknownDataOut path)
     void testContextTableFull(Fw::ComPacketType packetType);
 
+    //! A receiver that returns the buffer from within the fileOut/unknownDataOut call
+    //! gets it back on dataReturnOut with its context
+    //! \param packetType FW_PACKET_FILE (fileOut path) or FW_PACKET_UNKNOWN (unknownDataOut path)
+    void testReturnDuringCall(Fw::ComPacketType packetType);
+
+    //! dataIn and fileBufferReturnIn lock the same mutex to access the context table
+    //! \param packetType FW_PACKET_FILE (fileOut path) or FW_PACKET_UNKNOWN (unknownDataOut path)
+    void testContextTableLocked(Fw::ComPacketType packetType);
+
+  private:
+    //! Records each Os::Mutex in the order taken
+    class MutexRecorder : public Os::Test::MutexTestInterceptor {
+      public:
+        Status take(Os::MutexInterface& real) override {
+            this->m_taken.push_back(&real);
+            return real.take();
+        }
+
+        std::vector<const Os::MutexInterface*> m_taken;
+    };
+
+    // ----------------------------------------------------------------------
+    // Handlers for typed from ports
+    // ----------------------------------------------------------------------
+
+    //! Handler for from_fileOut; returns the buffer before the call ends if m_returnDuringCall is set
+    void from_fileOut_handler(FwIndexType portNum, Fw::Buffer& fwBuffer) override;
+
+    //! Handler for from_unknownDataOut; returns the buffer before the call ends if m_returnDuringCall is set
+    void from_unknownDataOut_handler(FwIndexType portNum,
+                                     Fw::Buffer& data,
+                                     const ComCfg::FrameContext& context) override;
+
   private:
     // ----------------------------------------------------------------------
     // Helper functions
@@ -108,6 +143,9 @@ class FprimeRouterTester : public FprimeRouterGTestBase {
 
     //! The component under test
     FprimeRouter component;
+
+    //! Whether the from_fileOut/from_unknownDataOut handlers return the buffer before they end
+    bool m_returnDuringCall = false;
 };
 
 }  // namespace Svc

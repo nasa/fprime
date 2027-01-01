@@ -19,7 +19,9 @@ module Svc {
 
         @ Port for receiving back ownership of buffers sent on fileOut or any other
         @ output port that passes buffer ownership to the receiver
-        guarded input port fileBufferReturnIn: Fw.BufferSend
+        @ The receiver may return the buffer from within the call that passed it, or later
+        @ from another thread. Implementations must protect any state shared with dataIn.
+        sync input port fileBufferReturnIn: Fw.BufferSend
 
         @ Port for sending command packets as Fw::ComBuffers
         output port commandOut: Fw.Com
