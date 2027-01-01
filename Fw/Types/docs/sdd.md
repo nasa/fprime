@@ -21,7 +21,7 @@ If an attempt is made to retrieve a value type other than the one stored, an `Fw
 | Function | Description |
 | -------- | ----------- |
 | `Fw::equalWithinEpsilon(a, b, epsilon)` | Returns `true` when `a == b` or `\|a - b\| <= epsilon`. Overloaded for `F32` and `F64`; `epsilon` defaults to `std::numeric_limits<T>::epsilon()` of the argument type. |
-| `Fw::countLeadingZeros(value)` | Returns the number of zero bits above the most significant set bit. Overloaded for `U32` and `U64`; returns the bit width (32 or 64) when `value` is 0. |
+| `Fw::countLeadingZeros(value)` | Returns the number of zero bits above the most significant set bit. Accepts any unsigned integer type (`U8`, `U16`, `U32`, `U64`, `FwSizeType`, ...); returns the bit width of that type when `value` is 0. |
 | `Fw::Portable::countLeadingZeros<T>(value)` | Standard C++ implementation of the above for any unsigned integer type `T`. |
 
 Use `Fw::equalWithinEpsilon` instead of testing floating point values with `==`. The comparison is absolute, not
@@ -31,8 +31,12 @@ equality. With a finite `epsilon` an infinity is equal only to itself; an infini
 that are not NaN, including infinities of opposite sign.
 
 `Fw::countLeadingZeros` is the F Prime equivalent of C++20 `std::countl_zero`. It uses the `__builtin_clz` family on
-GCC and Clang and falls back to `Fw::Portable::countLeadingZeros` on other compilers. Pass a `U32` or `U64` (cast
-other integer types) so the overload is unambiguous.
+GCC and Clang and falls back to `Fw::Portable::countLeadingZeros` on other compilers. The count is relative to the
+width of the argument type, so signed arguments and untyped literals such as `1` are rejected at compile time: cast
+to the intended unsigned type.
+
+`Fw::equalWithinEpsilon` requires `a` and `b` to have the same type. A call mixing `F32` and `F64` does not compile;
+cast both to the precision the comparison should use.
 
 ## 3. Change Log
 

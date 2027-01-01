@@ -11,12 +11,14 @@
 // ======================================================================
 
 #include <gtest/gtest.h>
+#include <Fw/FPrimeBasicTypes.hpp>
 #include <Fw/Types/MathUtils.hpp>
 #include <limits>
 
 // Usable in constant expressions
 static_assert(Fw::countLeadingZeros(static_cast<U32>(1)) == 31, "countLeadingZeros(U32) must be constexpr");
 static_assert(Fw::countLeadingZeros(static_cast<U64>(1)) == 63, "countLeadingZeros(U64) must be constexpr");
+static_assert(Fw::countLeadingZeros(static_cast<U8>(1)) == 7, "countLeadingZeros(U8) must be constexpr");
 static_assert(Fw::Portable::countLeadingZeros<U32>(1) == 31, "Portable::countLeadingZeros must be constexpr");
 static_assert(Fw::equalWithinEpsilon(1.0F, 1.0F), "equalWithinEpsilon(F32) must be constexpr");
 static_assert(Fw::equalWithinEpsilon(1.0, 1.0), "equalWithinEpsilon(F64) must be constexpr");
@@ -52,6 +54,29 @@ TEST(MathUtilsTest, CountLeadingZerosU64EveryBit) {
         ASSERT_EQ(Fw::Portable::countLeadingZeros<U64>(single), 63 - bit) << "bit " << bit;
         ASSERT_EQ(Fw::Portable::countLeadingZeros<U64>(filled), 63 - bit) << "bit " << bit;
     }
+}
+
+TEST(MathUtilsTest, CountLeadingZerosNarrowTypes) {
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<U8>(0)), 8U);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<U8>(1)), 7U);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<U8>(0x80)), 0U);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<U16>(0)), 16U);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<U16>(0x0100)), 7U);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<U16>(0xFFFF)), 0U);
+}
+
+TEST(MathUtilsTest, CountLeadingZerosOtherUnsignedTypes) {
+    const U32 longWidth = static_cast<U32>(std::numeric_limits<unsigned long>::digits);
+    const U32 longLongWidth = static_cast<U32>(std::numeric_limits<unsigned long long>::digits);
+    const U32 sizeWidth = static_cast<U32>(std::numeric_limits<FwSizeType>::digits);
+    ASSERT_EQ(Fw::countLeadingZeros(0UL), longWidth);
+    ASSERT_EQ(Fw::countLeadingZeros(1UL), longWidth - 1);
+    ASSERT_EQ(Fw::countLeadingZeros(std::numeric_limits<unsigned long>::max()), 0U);
+    ASSERT_EQ(Fw::countLeadingZeros(0ULL), longLongWidth);
+    ASSERT_EQ(Fw::countLeadingZeros(1ULL), longLongWidth - 1);
+    ASSERT_EQ(Fw::countLeadingZeros(std::numeric_limits<unsigned long long>::max()), 0U);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<FwSizeType>(0)), sizeWidth);
+    ASSERT_EQ(Fw::countLeadingZeros(static_cast<FwSizeType>(1)), sizeWidth - 1);
 }
 
 TEST(MathUtilsTest, PortableCountLeadingZerosNarrowTypes) {

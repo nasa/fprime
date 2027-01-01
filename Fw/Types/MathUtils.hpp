@@ -47,43 +47,35 @@ constexpr U32 countLeadingZeros(T value) {
 
 }  // namespace Portable
 
-#if FW_HAS_32_BIT
-//! \brief Count the leading zero bits of a U32
+//! \brief Count the leading zero bits of an unsigned integer
 //!
 //! Uses the compiler builtin where available and Fw::Portable::countLeadingZeros otherwise.
 //!
+//! \tparam T unsigned integer type (deduced from the argument)
 //! \param value value to inspect
-//! \return number of zero bits above the most significant set bit; 32 when value is 0
-constexpr U32 countLeadingZeros(U32 value) {
+//! \return number of zero bits above the most significant set bit; the bit width of T when value is 0
+template <typename T>
+constexpr U32 countLeadingZeros(T value) {
+    static_assert(std::numeric_limits<T>::is_integer && !std::numeric_limits<T>::is_signed,
+                  "countLeadingZeros requires an unsigned integer type");
 #if defined(__GNUC__) || defined(__clang__)
-    // __builtin_clzl is undefined for 0, and unsigned long may be wider than 32 bits
-    return (value == 0) ? 32U
-                        : (static_cast<U32>(__builtin_clzl(value)) -
-                           (static_cast<U32>(std::numeric_limits<unsigned long>::digits) - 32U));
+    const U32 width = static_cast<U32>(std::numeric_limits<T>::digits);
+    const U32 longWidth = static_cast<U32>(std::numeric_limits<unsigned long>::digits);
+    const U32 longLongWidth = static_cast<U32>(std::numeric_limits<unsigned long long>::digits);
+    static_assert(std::numeric_limits<T>::digits <= std::numeric_limits<unsigned long long>::digits,
+                  "countLeadingZeros supports types no wider than unsigned long long");
+    // The builtins are undefined for 0 and count within their own width, which may exceed that of T
+    if (value == 0) {
+        return width;
+    }
+    if (width <= longWidth) {
+        return static_cast<U32>(__builtin_clzl(static_cast<unsigned long>(value))) - (longWidth - width);
+    }
+    return static_cast<U32>(__builtin_clzll(static_cast<unsigned long long>(value))) - (longLongWidth - width);
 #else
-    return Portable::countLeadingZeros<U32>(value);
+    return Portable::countLeadingZeros<T>(value);
 #endif
 }
-#endif
-
-#if FW_HAS_64_BIT
-//! \brief Count the leading zero bits of a U64
-//!
-//! Uses the compiler builtin where available and Fw::Portable::countLeadingZeros otherwise.
-//!
-//! \param value value to inspect
-//! \return number of zero bits above the most significant set bit; 64 when value is 0
-constexpr U32 countLeadingZeros(U64 value) {
-#if defined(__GNUC__) || defined(__clang__)
-    // __builtin_clzll is undefined for 0, and unsigned long long may be wider than 64 bits
-    return (value == 0) ? 64U
-                        : (static_cast<U32>(__builtin_clzll(value)) -
-                           (static_cast<U32>(std::numeric_limits<unsigned long long>::digits) - 64U));
-#else
-    return Portable::countLeadingZeros<U64>(value);
-#endif
-}
-#endif
 
 //! \brief Check that two F32 values are equal within an epsilon
 //!
