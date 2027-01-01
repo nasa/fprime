@@ -38,6 +38,8 @@ Calling this function on a buffer _B_ returns `true` if _B_ is valid, otherwise 
 If a buffer _B_ is invalid, then the pointer returned by _B_ `.getData()` and the
 serialization interfaces returned by
 _B_ `.getSerializer()` and _B_ `.getDeserializer()` are considered invalid and should not be used.
+An assertion fails when data is serialized through the interface returned by `getSerializer()` or `getDeserializer()`
+of a buffer whose data pointer is `nullptr`.
 
 #### 2.1.1 Original Pointer, Offset, and Capacity
 

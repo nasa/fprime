@@ -71,11 +71,11 @@ LinearBufferBase& LinearBufferBase::operator=(const LinearBufferBase& src) {  //
 // serialization routines
 
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(U8 val, Endianness mode) {
+    U8* buffAddr = this->m_buffAddr;
+    FW_ASSERT(buffAddr != nullptr);
     if (this->m_serLoc + static_cast<Serializable::SizeType>(sizeof(val)) - 1 >= this->m_capacity) {
         return FW_SERIALIZE_NO_ROOM_LEFT;
     }
-    U8* buffAddr = this->m_buffAddr;
-    FW_ASSERT(buffAddr != nullptr);
     buffAddr[this->m_serLoc] = val;
     this->m_serLoc += static_cast<Serializable::SizeType>(sizeof(val));
     this->m_deserLoc = 0;
@@ -89,11 +89,11 @@ FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(I8
 
 #if FW_HAS_16_BIT == 1
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(U16 val, Endianness mode) {
+    U8* buffAddr = this->m_buffAddr;
+    FW_ASSERT(buffAddr != nullptr);
     if (this->m_serLoc + static_cast<Serializable::SizeType>(sizeof(val)) - 1 >= this->m_capacity) {
         return FW_SERIALIZE_NO_ROOM_LEFT;
     }
-    U8* buffAddr = this->m_buffAddr;
-    FW_ASSERT(buffAddr != nullptr);
     switch (mode) {
         case Endianness::BIG:
             // MSB first
@@ -120,11 +120,11 @@ FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(I1
 #endif
 #if FW_HAS_32_BIT == 1
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(U32 val, Endianness mode) {
+    U8* buffAddr = this->m_buffAddr;
+    FW_ASSERT(buffAddr != nullptr);
     if (this->m_serLoc + static_cast<Serializable::SizeType>(sizeof(val)) - 1 >= this->m_capacity) {
         return FW_SERIALIZE_NO_ROOM_LEFT;
     }
-    U8* buffAddr = this->m_buffAddr;
-    FW_ASSERT(buffAddr != nullptr);
     switch (mode) {
         case Endianness::BIG:
             // MSB first
@@ -156,11 +156,11 @@ FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(I3
 
 #if FW_HAS_64_BIT == 1
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(U64 val, Endianness mode) {
+    U8* buffAddr = this->m_buffAddr;
+    FW_ASSERT(buffAddr != nullptr);
     if (this->m_serLoc + static_cast<Serializable::SizeType>(sizeof(val)) - 1 >= this->m_capacity) {
         return FW_SERIALIZE_NO_ROOM_LEFT;
     }
-    U8* buffAddr = this->m_buffAddr;
-    FW_ASSERT(buffAddr != nullptr);
     switch (mode) {
         case Endianness::BIG:
             // MSB first
@@ -238,6 +238,8 @@ LinearBufferBase::serializeFrom(const U8* buff,
                                 FwSizeType length,
                                 Serialization::t lengthMode,
                                 Endianness endianMode) {  // First serialize length
+    U8* buffAddr = this->m_buffAddr;
+    FW_ASSERT(buffAddr != nullptr);
     SerializeStatus stat;
     if (lengthMode == Serialization::INCLUDE_LENGTH) {
         // make sure the length and the data both fit, so that a failure leaves the buffer unchanged
@@ -262,8 +264,6 @@ LinearBufferBase::serializeFrom(const U8* buff,
     if (length > 0) {
         FW_ASSERT(buff != nullptr);
     }
-    U8* buffAddr = this->m_buffAddr;
-    FW_ASSERT(buffAddr != nullptr);
     // copy buffer to our buffer; memmove is used because the source may overlap this buffer
     (void)memmove(&buffAddr[this->m_serLoc], buff, static_cast<size_t>(length));
     this->m_serLoc += static_cast<Serializable::SizeType>(length);
@@ -279,6 +279,8 @@ FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(co
 
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(const LinearBufferBase& val,
                                                                               Endianness mode) {
+    U8* thisBuffAddr = this->m_buffAddr;
+    FW_ASSERT(thisBuffAddr != nullptr);
     Serializable::SizeType size = val.getSize();
     // Note: m_serLoc <= m_capacity is a class invariant, so this subtraction cannot underflow.
     Serializable::SizeType available = this->m_capacity - this->m_serLoc;
@@ -292,9 +294,7 @@ FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::serializeFrom(co
         return stat;
     }
 
-    U8* thisBuffAddr = this->m_buffAddr;
     const U8* valBuffAddr = val.getBuffAddr();
-    FW_ASSERT(thisBuffAddr != nullptr);
     FW_ASSERT(valBuffAddr != nullptr);
     // serialize buffer
     (void)memcpy(&thisBuffAddr[this->m_serLoc], valBuffAddr, static_cast<size_t>(size));
@@ -694,12 +694,12 @@ Serializable::SizeType LinearBufferBase::getSize() const {
 }
 
 FW_SERIALIZE_FORCE_INLINE_LBB SerializeStatus LinearBufferBase::setBuff(const U8* src, Serializable::SizeType length) {
+    U8* buffAddr = this->m_buffAddr;
+    FW_ASSERT(buffAddr != nullptr);
     if (this->m_capacity < length) {
         return FW_SERIALIZE_NO_ROOM_LEFT;
     } else {
         FW_ASSERT(src);
-        U8* buffAddr = this->m_buffAddr;
-        FW_ASSERT(buffAddr != nullptr);
         (void)memcpy(buffAddr, src, static_cast<size_t>(length));
         this->m_serLoc = length;
         this->m_deserLoc = 0;

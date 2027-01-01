@@ -153,7 +153,8 @@ void Buffer::set(U8* const data, const FwSizeType size, const U32 context) {
 }
 
 Fw::ExternalSerializeBufferWithMemberCopy Buffer::getSerializer() {
-    if (this->isValid()) {
+    // A non-null zero-size buffer yields an empty serializer, not a null one: writes return a status
+    if (this->m_bufferData != nullptr) {
         Fw::ExternalSerializeBufferWithMemberCopy esb(this->m_bufferData + this->m_offset, this->m_size);
         esb.resetSer();
         return esb;
@@ -163,7 +164,7 @@ Fw::ExternalSerializeBufferWithMemberCopy Buffer::getSerializer() {
 }
 
 Fw::ExternalSerializeBufferWithMemberCopy Buffer::getDeserializer() {
-    if (this->isValid()) {
+    if (this->m_bufferData != nullptr) {
         Fw::ExternalSerializeBufferWithMemberCopy esb(this->m_bufferData + this->m_offset, this->m_size);
         Fw::SerializeStatus stat = esb.setBuffLen(this->m_size);
         FW_ASSERT(stat == Fw::FW_SERIALIZE_OK);

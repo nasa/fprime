@@ -38,8 +38,7 @@ class PrimitiveTest : public ::testing::Test {
     void assertUnsuccessfulSerialization(T& s, U32 bufSize) {
         // Avoid creating an array of size zero
         U8 data[bufSize + 1];
-        // If array size size should be 0, pass in a nullptr instead of address
-        Fw::SerialBuffer buf(bufSize > 0 ? data : nullptr, bufSize);
+        Fw::SerialBuffer buf(data, bufSize);
         Fw::SerializeStatus status;
 
         // Serialize

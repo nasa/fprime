@@ -93,6 +93,10 @@ my_buffer.getDeserializer().deserializeTo(mv_value_again, Fw::Endianness::LITTLE
 > [!NOTE]
 > To use this method types must inherit from `Fw::Serializable` or be basic types. U32 is a basic type.
 
+> [!WARNING]
+> Check that the buffer is valid (`Fw::Buffer.isValid()`) before serializing to it. Serializing to a buffer whose data
+> pointer is `nullptr` fails an assertion.
+
 Users can access the `Fw::Buffer`'s data directly using `Fw::Buffer.getData()`, which will return a `U8*` pointer to the
 buffer's memory. Care should be taken as this is a raw pointer and thus buffer overruns are possible.
 
