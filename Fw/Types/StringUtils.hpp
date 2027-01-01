@@ -63,6 +63,23 @@ const char* string_last_n(const char* source, const FwSizeType n, const FwSizeTy
 FwSizeType string_length(const CHAR* source, FwSizeType buffer_size);
 
 /**
+ * \brief check two strings for equality
+ *
+ * Strings are equal when they hold the same characters up to and including the null terminator. At most buffer_size
+ * characters are compared: strings that match for all buffer_size characters are equal even if neither is terminated
+ * within that bound. A buffer_size of 0 always compares equal.
+ *
+ * \note Replaces `strcmp(s1, s2) == 0` and `strncmp(s1, s2, n) == 0`. Arguments map 1:1 to strncmp; `buffer_size` is
+ * `n` and should be the size of the smaller buffer unless the other string is known to be null-terminated.
+ *
+ * \param string_one: first string to compare
+ * \param string_two: second string to compare
+ * \param buffer_size: maximum number of characters to compare
+ * \return true if the strings are equal within buffer_size characters, false otherwise
+ */
+bool string_equals(const CHAR* string_one, const CHAR* string_two, FwSizeType buffer_size);
+
+/**
  * \brief find the first occurrence of a substring
  *
  * \note Replaces `strstr(haystack, needle)`. `source_string` is `haystack` and `sub_string` is `needle`, each with an

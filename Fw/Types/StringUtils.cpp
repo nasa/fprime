@@ -40,6 +40,20 @@ FwSizeType Fw::StringUtils::string_length(const CHAR* source, FwSizeType buffer_
     return length;
 }
 
+bool Fw::StringUtils::string_equals(const CHAR* string_one, const CHAR* string_two, FwSizeType buffer_size) {
+    FW_ASSERT(string_one != nullptr);
+    FW_ASSERT(string_two != nullptr);
+    for (FwSizeType index = 0; index < buffer_size; index++) {
+        if (string_one[index] != string_two[index]) {
+            return false;
+        }
+        if (string_one[index] == '\0') {
+            break;
+        }
+    }
+    return true;
+}
+
 FwSignedSizeType Fw::StringUtils::substring_find(const CHAR* source_string,
                                                  FwSizeType source_size,
                                                  const CHAR* sub_string,

@@ -1200,6 +1200,7 @@ void AssertTest() {
     // assert does not fire when asserts are off
     ASSERT_FALSE(hook.asserted());
 #endif
+    hook.deregisterHook();
 }
 
 TEST(TypesTest, CheckAssertTest) {
@@ -1763,6 +1764,51 @@ TEST(Nominal, string_len) {
 TEST(OffNominal, string_len_zero) {
     const char* test_string = "abc123";
     ASSERT_EQ(Fw::StringUtils::string_length(test_string, static_cast<FwSizeType>(0)), 0);
+}
+
+TEST(Nominal, string_equals) {
+    const char test_string[] = "abc123";
+    const char same_string[] = "abc123";
+    const char different_string[] = "abc124";
+    const FwSizeType size = static_cast<FwSizeType>(sizeof(test_string));
+    ASSERT_TRUE(Fw::StringUtils::string_equals(test_string, test_string, size));
+    ASSERT_TRUE(Fw::StringUtils::string_equals(test_string, same_string, size));
+    ASSERT_TRUE(Fw::StringUtils::string_equals("", "", 1));
+    ASSERT_FALSE(Fw::StringUtils::string_equals(test_string, different_string, size));
+    ASSERT_FALSE(Fw::StringUtils::string_equals("", test_string, size));
+}
+
+TEST(OffNominal, string_equals_prefix) {
+    // A string is not equal to its own prefix, in either argument order
+    const FwSizeType size = static_cast<FwSizeType>(sizeof("abc123"));
+    ASSERT_FALSE(Fw::StringUtils::string_equals("abc", "abc123", size));
+    ASSERT_FALSE(Fw::StringUtils::string_equals("abc123", "abc", size));
+}
+
+TEST(OffNominal, string_equals_ignores_after_terminator) {
+    const char string_one[] = {'a', 'b', '\0', 'x'};
+    const char string_two[] = {'a', 'b', '\0', 'y'};
+    ASSERT_TRUE(Fw::StringUtils::string_equals(string_one, string_two, static_cast<FwSizeType>(sizeof(string_one))));
+}
+
+TEST(OffNominal, string_equals_bounded_non_null_terminated) {
+    const char string_one[] = {'a', 'b', 'c', '1'};
+    const char same_string[] = {'a', 'b', 'c', '1'};
+    const char different_string[] = {'a', 'b', 'c', '2'};
+    const FwSizeType size = static_cast<FwSizeType>(sizeof(string_one));
+    ASSERT_TRUE(Fw::StringUtils::string_equals(string_one, same_string, size));
+    ASSERT_FALSE(Fw::StringUtils::string_equals(string_one, different_string, size));
+    // The differing character is outside of the bound
+    ASSERT_TRUE(Fw::StringUtils::string_equals(string_one, different_string, size - 1));
+}
+
+TEST(OffNominal, string_equals_zero_size) {
+    ASSERT_TRUE(Fw::StringUtils::string_equals("abc", "xyz", 0));
+}
+
+TEST(OffNominal, string_equals_null) {
+    ASSERT_DEATH_IF_SUPPORTED(Fw::StringUtils::string_equals(nullptr, "abc", 3), "Assert: .*StringUtils\\.cpp");
+    ASSERT_DEATH_IF_SUPPORTED(Fw::StringUtils::string_equals("abc", nullptr, 3), "Assert: .*StringUtils\\.cpp");
 }
 
 TEST(Nominal, string_last_n) {
