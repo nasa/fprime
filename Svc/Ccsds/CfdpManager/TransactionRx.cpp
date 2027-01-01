@@ -65,6 +65,7 @@ Transaction::Transaction(Channel* channel, U8 channelId, Engine* engine, CfdpMan
       m_rxFile(),
       m_inactivity_timer(),
       m_ack_timer(),
+      m_check_timer(),
       m_fsize(0),
       m_foffs(0),
       m_fd(),
@@ -116,6 +117,7 @@ void Transaction::reset() {
     // This prevents stale timers from a previous transaction firing in a new context
     this->m_inactivity_timer.disableTimer();
     this->m_ack_timer.disableTimer();
+    this->m_check_timer.disableTimer();
 
     // The following state information is PRESERVED across reset (NOT modified):
     // - this->m_cfdpManager  // Channel binding
@@ -265,9 +267,6 @@ void Transaction::rTick(I32* cont /* unused */) {
                     /* in class 2 this also triggers sending an early FIN response */
                     if (this->m_state == TxnState::TXN_STATE_R2) {
                         this->r2SetFinTxnStatus(TxnStatus::TXN_STATUS_INACTIVITY_DETECTED);
-                    } else if ((this->m_state == TxnState::TXN_STATE_R1) && this->m_flags.rx.eof_recv) {
-                        /* the file data missing at the EOF never arrived (CCSDS 727.0-B-5 4.6.3.3 b) */
-                        this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_CHECK_LIMIT_REACHED);
                     }
                 }
             }
@@ -339,6 +338,8 @@ void Transaction::rTick(I32* cont /* unused */) {
     } else {
         /* transaction still valid so process the ACK timer, if relevant */
         this->rAckTimerTick();
+        /* and the class 1 Check timer. NOTE: this may finish the transaction, keep it last */
+        this->r1CheckTimerTick();
     }
 }
 
@@ -674,9 +675,13 @@ void Transaction::r1SubstateRecvEof(const Fw::Buffer& buffer) {
         if (cc == ConditionCode::CONDITION_CODE_NO_ERROR) {
             this->m_flags.rx.eof_recv = true;
             this->m_state_data.receive.r2.eof_crc = eof.getChecksum();
-            /* CCSDS 727.0-B-5 4.6.3.3: an incomplete file waits for the missing data. The
-             * inactivity timer is the Check timer, with an expiration limit of one. */
-            this->r1CheckComplete();
+            /* CCSDS 727.0-B-5 4.6.3.3 b: an incomplete file starts the Check timer and waits
+             * for the missing data */
+            if (!this->r1CheckComplete()) {
+                this->m_state_data.receive.check_count = 0;
+                this->m_check_timer.setTimer(this->m_cfdpManager->getCheckTimerParam(this->m_chan_num));
+                this->m_flags.rx.check_timer_armed = true;
+            }
             return;
         }
     } else if (ret == Cfdp::Status::REC_PDU_FSIZE_MISMATCH_ERROR) {
@@ -712,10 +717,11 @@ Status::T Transaction::rCommitFile() {
     return ret;
 }
 
-void Transaction::r1CheckComplete() {
+bool Transaction::r1CheckComplete() {
     FW_ASSERT(this->m_chunks != nullptr);
+    const bool complete = (this->m_chunks->chunks.computeGaps(1, this->m_fsize, 0, nullptr, nullptr) == 0);
 
-    if (this->m_chunks->chunks.computeGaps(1, this->m_fsize, 0, nullptr, nullptr) == 0) {
+    if (complete) {
         if (this->rCheckCrc(this->m_state_data.receive.r2.eof_crc) != Cfdp::Status::SUCCESS) {
             /* rCheckCrc() generates the event; fail the transaction so it is reported failed */
             this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILE_CHECKSUM_FAILURE);
@@ -723,6 +729,34 @@ void Transaction::r1CheckComplete() {
             this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_FILESTORE_REJECTION);
         }
         this->r1Reset();
+    }
+
+    return complete;
+}
+
+void Transaction::r1CheckTimerTick() {
+    if ((this->m_state != TxnState::TXN_STATE_R1) || !this->m_flags.rx.check_timer_armed) {
+        /* nothing to do */
+        return;
+    }
+
+    if (this->m_check_timer.getStatus() == Timer::Status::RUNNING) {
+        this->m_check_timer.run();
+    }
+
+    if (this->m_check_timer.getStatus() != Timer::Status::RUNNING) {
+        /* File data that arrives after the EOF is checked for completeness on receipt, so the
+         * file is still incomplete at every expiration (CCSDS 727.0-B-5 4.6.3.3 b) */
+        if (this->m_state_data.receive.check_count < std::numeric_limits<U8>::max()) {
+            this->m_state_data.receive.check_count++;
+        }
+        if (this->m_state_data.receive.check_count >= this->m_cfdpManager->getCheckLimitParam(this->m_chan_num)) {
+            this->m_flags.rx.check_timer_armed = false;
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_CHECK_LIMIT_REACHED);
+            this->r1Reset();
+        } else {
+            this->m_check_timer.setTimer(this->m_cfdpManager->getCheckTimerParam(this->m_chan_num));
+        }
     }
 }
 

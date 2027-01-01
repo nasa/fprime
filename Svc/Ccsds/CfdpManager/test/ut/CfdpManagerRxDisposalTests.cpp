@@ -79,6 +79,15 @@ void CfdpManagerTester::setTmpDir(U8 channelId, const char* tmpDir) {
     this->paramSend_ChannelConfig(0, 0);
 }
 
+void CfdpManagerTester::setCheckTimer(U8 channelId, U32 checkTimer, U8 checkLimit) {
+    Fw::ParamValid valid;
+    ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
+    config[channelId].set_check_timer(checkTimer);
+    config[channelId].set_check_limit(checkLimit);
+    this->paramSet_ChannelConfig(config, Fw::ParamValid::VALID);
+    this->paramSend_ChannelConfig(0, 0);
+}
+
 void CfdpManagerTester::setRxKeepIncomplete(U8 channelId, Cfdp::Keep::T keep) {
     Fw::ParamValid valid;
     ChannelArrayParams config = this->component.paramGet_ChannelConfig(valid);
@@ -857,11 +866,15 @@ void CfdpManagerTester::testClass1RxMissingFileDataAfterEofCheckLimit() {
     const TransactionSeq transactionSeq = 585;
     const char* dstFile = "test/ut/output/test_rx_check_limit_received.bin";
     const EntityId localEid = component.getLocalEidParam();
+    const U32 checkTimer = 4;
+    const U8 checkLimit = 3;
     U8 data[RX_DISPOSAL_DATA_SIZE];
     fillData(data, sizeof(data));
 
     cleanupTestFile(dstFile);
     setRxKeepIncomplete(channelId, Cfdp::Keep::DELETE);
+    setCheckTimer(channelId, checkTimer, checkLimit);
+    ASSERT_LT(checkTimer * checkLimit, component.getInactivityTimerParam(channelId));
     this->clearHistory();
 
     TransactionSetup setup;
@@ -874,13 +887,78 @@ void CfdpManagerTester::testClass1RxMissingFileDataAfterEofCheckLimit() {
                checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_1);
     component.doDispatch();
 
-    // The missing File Data never arrives
-    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+    // The missing File Data never arrives: the reception waits out every Check timer expiration
+    // but the last
+    for (U32 cycle = 0; cycle < (checkTimer * checkLimit) - 1; ++cycle) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+        ASSERT_EQ(TxnState::TXN_STATE_R1, setup.txn->m_state) << "ended early, in cycle " << cycle;
+    }
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    ASSERT_TRUE(fileExists(rxTempFile(channelId, transactionSeq).toChar()));
+
+    // The expiration that reaches the limit ends it, long before the inactivity timer
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
 
     ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
-    ASSERT_EVENTS_RxInactivityTimeout_SIZE(1);
+    ASSERT_EVENTS_RxInactivityTimeout_SIZE(0);
     expectRxFailedAndRemoved(TxnStatus::TXN_STATUS_CHECK_LIMIT_REACHED, rxTempFile(channelId, transactionSeq).toChar());
     EXPECT_FALSE(fileExists(dstFile));
+
+    // Nothing more is reported while the slot is recycled
+    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+    ASSERT_EVENTS_RxInactivityTimeout_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(1);
+}
+
+void CfdpManagerTester::testClass1RxFileDataBetweenCheckExpirationsCompletes() {
+    const U8 channelId = 0;
+    const TransactionSeq transactionSeq = 589;
+    const char* dstFile = "test/ut/output/test_rx_check_timer_received.bin";
+    const EntityId localEid = component.getLocalEidParam();
+    const U32 checkTimer = 2;
+    const U8 checkLimit = 3;
+    const U16 half = RX_DISPOSAL_DATA_SIZE / 2;
+    U8 data[RX_DISPOSAL_DATA_SIZE];
+    fillData(data, sizeof(data));
+
+    cleanupTestFile(dstFile);
+    setCheckTimer(channelId, checkTimer, checkLimit);
+    this->clearHistory();
+
+    TransactionSetup setup;
+    setupRxTransaction("/ground/test_rx_check_timer_source.bin", dstFile, channelId, TEST_GROUND_EID,
+                       Cfdp::Class::CLASS_1, sizeof(data), transactionSeq, TxnState::TXN_STATE_R1, setup);
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, 0, half, data, Cfdp::Class::CLASS_1);
+    component.doDispatch();
+    sendEofPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, Cfdp::ConditionCode::CONDITION_CODE_NO_ERROR,
+               checksumOf(data, sizeof(data)), sizeof(data), Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    // Two Check timer expirations pass, one short of the limit
+    for (U32 cycle = 0; cycle < checkTimer * 2; ++cycle) {
+        this->invoke_to_run1Hz(0, 0);
+        this->component.doDispatch();
+    }
+    ASSERT_EQ(TxnState::TXN_STATE_R1, setup.txn->m_state);
+    ASSERT_EQ(2, setup.txn->m_state_data.receive.check_count);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+
+    // The missing File Data arrives before the limit: the reception completes
+    sendFileDataPdu(channelId, TEST_GROUND_EID, localEid, transactionSeq, half, half, data + half,
+                    Cfdp::Class::CLASS_1);
+    component.doDispatch();
+
+    ASSERT_EVENTS_RxCrcMismatch_SIZE(0);
+    ASSERT_EVENTS_RxFileTransferCompleted_SIZE(1);
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    verifyReceivedFile(dstFile, data, sizeof(data));
+
+    // The Check timer no longer runs for the finished reception
+    runRxUntilRecycled(channelId, transactionSeq, rxRecycleCycleBudget(channelId));
+    ASSERT_EVENTS_RxFileTransferFailed_SIZE(0);
+    cleanupTestFile(dstFile);
 }
 
 void CfdpManagerTester::testClass1RxFileDataBeforeMetadataReported() {

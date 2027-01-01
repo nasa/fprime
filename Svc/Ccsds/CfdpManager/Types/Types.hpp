@@ -349,6 +349,7 @@ struct CfdpRxStateData {
     RxSubState sub_state;
     FileSize cached_pos;
     FileSize max_recv_end; /**< \brief highest offset + length of any file data written so far */
+    U8 check_count;        /**< \brief r1: Check timer expirations since the EOF */
 
     CfdpRxS2Data r2;
 };
@@ -378,9 +379,10 @@ struct CfdpFlagsRx {
     bool send_nak;
     bool send_fin;
     bool send_eof_ack;
-    bool complete;     /**< \brief r2 */
-    bool fd_nak_sent;  /**< \brief latches that at least one NAK has been sent for file data */
-    bool file_created; /**< \brief the reception created the file named by dst_filename */
+    bool complete;          /**< \brief r2 */
+    bool fd_nak_sent;       /**< \brief latches that at least one NAK has been sent for file data */
+    bool file_created;      /**< \brief the reception created the file named by dst_filename */
+    bool check_timer_armed; /**< \brief r1: waiting for file data missing at the EOF */
 };
 
 /**

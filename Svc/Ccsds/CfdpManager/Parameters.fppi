@@ -45,6 +45,8 @@ param ChannelConfig: Cfdp.ChannelArrayParams \
             nack_limit = 10, \
             ack_timer = 2, \
             inactivity_timer = 120, \
+            check_timer = 10, \
+            check_limit = 3, \
             dequeue_enabled = Fw.Enabled.ENABLED, \
             move_dir = "", \
             max_outgoing_pdus_per_cycle = 64, \
@@ -58,6 +60,8 @@ param ChannelConfig: Cfdp.ChannelArrayParams \
             nack_limit = 10, \
             ack_timer = 2, \
             inactivity_timer = 120, \
+            check_timer = 10, \
+            check_limit = 3, \
             dequeue_enabled = Fw.Enabled.ENABLED, \
             move_dir = "", \
             max_outgoing_pdus_per_cycle = 64, \

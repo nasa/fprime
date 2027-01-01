@@ -82,6 +82,8 @@ module Cfdp {
         nack_limit: U8 @< number of times to retry NAK before giving up (resets on a single response
         ack_timer: U32 @< Acknowledge timer in seconds
         inactivity_timer: U32 @< Inactivity timer in seconds
+        check_timer: U32 @< Class 1 reception Check timer in seconds (CCSDS 727.0-B-5 4.6.3.3)
+        check_limit: U8 @< Number of Check timer expirations after which Check Limit Reached is declared
         dequeue_enabled: Fw.Enabled @< if enabled, then the channel will make pending transactions active
         move_dir: string size MaxFilePathSize @< Move directory if not empty
         max_outgoing_pdus_per_cycle: U32 @< Maximum number of PDUs to send per cycle per channel for throttling

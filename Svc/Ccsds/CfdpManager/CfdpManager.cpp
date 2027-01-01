@@ -790,6 +790,28 @@ U32 CfdpManager::getInactivityTimerParam(U8 channelIndex) {
     return paramArray[channelIndex].get_inactivity_timer();
 }
 
+U32 CfdpManager::getCheckTimerParam(U8 channelIndex) {
+    Fw::ParamValid valid;
+
+    FW_ASSERT(channelIndex < Cfdp::NumChannels, channelIndex, Cfdp::NumChannels);
+
+    ChannelArrayParams paramArray = paramGet_ChannelConfig(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    return paramArray[channelIndex].get_check_timer();
+}
+
+U8 CfdpManager::getCheckLimitParam(U8 channelIndex) {
+    Fw::ParamValid valid;
+
+    FW_ASSERT(channelIndex < Cfdp::NumChannels, channelIndex, Cfdp::NumChannels);
+
+    ChannelArrayParams paramArray = paramGet_ChannelConfig(valid);
+    FW_ASSERT(FW_PARAM_OK(valid), static_cast<FwAssertArgType>(valid.e));
+
+    return paramArray[channelIndex].get_check_limit();
+}
+
 Fw::Enabled CfdpManager::getDequeueEnabledParam(U8 channelIndex) {
     Fw::ParamValid valid;
 

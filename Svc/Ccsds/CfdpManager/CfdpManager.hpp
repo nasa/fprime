@@ -516,6 +516,18 @@ class CfdpManager final : public CfdpManagerComponentBase {
     //! \return Inactivity timeout value in seconds
     U32 getInactivityTimerParam(U8 channelIndex);
 
+    //! Get the Class 1 reception Check timer parameter for a given channel
+    //!
+    //! \param channelIndex Index of the channel
+    //! \return Check timer duration in seconds
+    U32 getCheckTimerParam(U8 channelIndex);
+
+    //! Get the Class 1 reception Check timer expiration limit for a given channel
+    //!
+    //! \param channelIndex Index of the channel
+    //! \return Number of Check timer expirations before Check Limit Reached
+    U8 getCheckLimitParam(U8 channelIndex);
+
     //! Get the dequeue enabled parameter for a channel
     //!
     //! \param channelIndex [in] Index of the channel

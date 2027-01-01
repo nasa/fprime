@@ -618,8 +618,18 @@ class Transaction {
      *
      * Verifies the checksum, moves the file to its destination and resets
      * the transaction. Does nothing while the file has gaps.
+     *
+     * @returns true if no file data was missing and the transaction was ended
      */
-    void r1CheckComplete();
+    bool r1CheckComplete();
+
+    /************************************************************************/
+    /** @brief Run the Check timer of an R1 transaction waiting for missing file data.
+     *
+     * Declares Check Limit Reached and resets the transaction once the timer
+     * has expired ChannelConfig.check_limit times (CCSDS 727.0-B-5 4.6.3.3).
+     */
+    void r1CheckTimerTick();
 
     /************************************************************************/
     /** @brief Move a verified reception from its temp file to the destination.
@@ -822,6 +832,13 @@ class Transaction {
      * Called ack_timer, but is also nak_timer.
      */
     Timer m_ack_timer;
+
+    /**
+     * @brief Check timer of a class 1 reception
+     *
+     * Runs after an EOF (No error) that found file data missing (CCSDS 727.0-B-5 4.6.3.3).
+     */
+    Timer m_check_timer;
 
     /**
      * @brief File size

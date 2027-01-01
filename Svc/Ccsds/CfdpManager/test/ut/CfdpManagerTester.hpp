@@ -485,6 +485,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test a Class 1 reception missing data after the EOF ends with Check Limit Reached
     void testClass1RxMissingFileDataAfterEofCheckLimit();
 
+    //! Test Class 1 File Data arriving between Check timer expirations completes the reception
+    void testClass1RxFileDataBetweenCheckExpirationsCompletes();
+
     //! Test a Class 1 reception starting with File Data is reported and dropped
     void testClass1RxFileDataBeforeMetadataReported();
 
@@ -969,6 +972,9 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Part of a reception arrives, then nothing: an existing file at the destination must survive
     void runRxFailedKeepsExistingDestinationCase(Cfdp::Class::T cfdpClass, TransactionSeq transactionSeq);
 
+    //! Set ChannelConfig.check_timer and ChannelConfig.check_limit of a channel
+    void setCheckTimer(U8 channelId, U32 checkTimer, U8 checkLimit);
+
     //! Set ChannelConfig.tmp_dir of a channel
     void setTmpDir(U8 channelId, const char* tmpDir);
 
@@ -989,8 +995,6 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
 
     //! Class 2 reception that fails on a late Metadata PDU naming an existing file as destination
     void runClass2RxLateMetadataCase(LateMetadataFailure failure, TransactionSeq transactionSeq, Cfdp::Keep::T keep);
-
-    //! Class 2 reception whose file cannot be reopened after the move to the destination
 
     //! Class 2 reception whose file cannot be reopened for the checksum pass
     void runClass2RxCrcReopenFailedCase(TransactionSeq transactionSeq, Cfdp::Keep::T keep);

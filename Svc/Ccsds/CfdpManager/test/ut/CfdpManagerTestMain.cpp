@@ -289,6 +289,11 @@ TEST(Transaction, Class1RxMissingFileDataAfterEofCheckLimit) {
     tester.testClass1RxMissingFileDataAfterEofCheckLimit();
 }
 
+TEST(Transaction, Class1RxFileDataBetweenCheckExpirationsCompletes) {
+    Svc::Ccsds::Cfdp::CfdpManagerTester tester;
+    tester.testClass1RxFileDataBetweenCheckExpirationsCompletes();
+}
+
 TEST(Transaction, Class1RxFileDataBeforeMetadataReported) {
     Svc::Ccsds::Cfdp::CfdpManagerTester tester;
     tester.testClass1RxFileDataBeforeMetadataReported();
