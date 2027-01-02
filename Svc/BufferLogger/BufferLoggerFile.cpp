@@ -55,6 +55,12 @@ void BufferLogger::File ::init(const char* const logFilePrefix,
     FW_ASSERT(m_maxSize > sizeOfSize, static_cast<FwAssertArgType>(m_maxSize));
 }
 
+bool BufferLogger::File ::wouldExceedMaxNameLength(const Fw::ConstStringBase& baseName) const {
+    const FwSizeType nameLen = this->m_prefix.length() + baseName.length() + this->m_suffix.length();
+    const FwSizeType totalLenWithHash = nameLen + Utils::Hash::getFileExtensionLength();
+    return (nameLen > this->m_name.maxLength()) || (totalLenWithHash > static_cast<FwSizeType>(FileNameStringSize));
+}
+
 void BufferLogger::File ::setBaseName(const Fw::ConstStringBase& baseName) {
     if (this->m_mode == File::Mode::OPEN) {
         this->closeAndEmitEvent();
@@ -115,6 +121,14 @@ void BufferLogger::File ::open() {
     }
     if (formatStatus != Fw::FormatStatus::SUCCESS) {
         this->m_bufferLogger.log_WARNING_HI_BL_LogFileNameError(static_cast<Fw::StringFormatStatus::T>(formatStatus));
+        return;
+    }
+    // m_name can hold more than FileNameStringSize characters, and close() opens
+    // <name><hash extension>, which Os::File::open asserts to be <= FileNameStringSize.
+    const FwSizeType totalLenWithHash = this->m_name.length() + Utils::Hash::getFileExtensionLength();
+    if (totalLenWithHash > static_cast<FwSizeType>(FileNameStringSize)) {
+        this->m_bufferLogger.log_WARNING_HI_BL_LogFileNameTooLong(static_cast<U32>(totalLenWithHash),
+                                                                  static_cast<U32>(FileNameStringSize));
         return;
     }
 

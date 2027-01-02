@@ -37,6 +37,23 @@ TEST(TestErrors, LogFileValidation) {
     tester.LogFileValidation();
 }
 
+TEST(TestErrors, PathTraversalAndInvalidBuffer) {
+    REQUIREMENT("SVC-BUFFERLOGGER-001");
+    REQUIREMENT("SVC-BUFFERLOGGER-003");
+    REQUIREMENT("SVC-BUFFERLOGGER-006");
+    REQUIREMENT("SVC-BUFFERLOGGER-008");
+    Svc::Errors::BufferLoggerTester tester(false);
+    tester.PathTraversalAndInvalidBuffer();
+}
+
+TEST(TestErrors, LogFileNameTooLong) {
+    REQUIREMENT("SVC-BUFFERLOGGER-006");
+    REQUIREMENT("SVC-BUFFERLOGGER-007");
+    REQUIREMENT("SVC-BUFFERLOGGER-008");
+    Svc::Errors::BufferLoggerTester tester(false);
+    tester.LogFileNameTooLong();
+}
+
 // ----------------------------------------------------------------------
 // Test Logging
 // ----------------------------------------------------------------------

@@ -3,13 +3,13 @@
 ## 1. Introduction
 
 `Svc::BufferLogger` is an active component.
-The BufferLogger component logs binary data to files on the on-board filesystem. It accepts data either as `Fw::Buffer` objects (typically raw payloads such as sensor data) or as `Fw::Com` buffers (typically packetized telemetry or events), and writes each received item to the currently open log file, prefixed with a length field. Buffers received on the `bufferSendIn` port are forwarded downstream after logging so the component can be inserted transparently into a buffer pipeline.
+The BufferLogger component logs binary data to files on the on-board filesystem. It accepts data either as `Fw::Buffer` objects (typically raw payloads such as sensor data) or as `Fw::Com` buffers (typically packetized telemetry or events), and writes each received item with a non-null data pointer to the currently open log file, prefixed with a length field. Buffers received on the `bufferSendIn` port are always forwarded downstream (null-data buffers are skipped with `BL_NullBufferReceived` rather than logged) so the component can be inserted transparently into a buffer pipeline.
 
 ## 2. Requirements
 
 | Name | Description | Validation |
 |---|---|---|
-| SVC-BUFFERLOGGER-001 | The BufferLogger component shall log the contents of buffers received on its `bufferSendIn` port | unit test |
+| SVC-BUFFERLOGGER-001 | The BufferLogger component shall log the contents of buffers with non-null data pointers received on its `bufferSendIn` port | unit test |
 | SVC-BUFFERLOGGER-002 | The BufferLogger component shall log the contents of Com buffers received on its `comIn` port | unit test |
 | SVC-BUFFERLOGGER-003 | The BufferLogger component shall forward buffers received on `bufferSendIn` to `bufferSendOut` regardless of logging state | unit test |
 | SVC-BUFFERLOGGER-004 | The BufferLogger component shall prefix each logged buffer with a configurable-width size field | unit test |
@@ -38,7 +38,7 @@ Special ports: `cmdIn` (command recv), `cmdRegOut` (command reg), `cmdResponseOu
 
 | Name | Kind | Type | Description | Requirements |
 |---|---|---|---|---|
-| `bufferSendIn` | `async input` | `Fw.BufferSend` | Buffers to log; forwarded to `bufferSendOut` after logging | SVC-BUFFERLOGGER-001, SVC-BUFFERLOGGER-003, SVC-BUFFERLOGGER-004, SVC-BUFFERLOGGER-005, SVC-BUFFERLOGGER-007 |
+| `bufferSendIn` | `async input` | `Fw.BufferSend` | Buffers to log (null data pointers emit `BL_NullBufferReceived` and are not logged); forwarded to `bufferSendOut` | SVC-BUFFERLOGGER-001, SVC-BUFFERLOGGER-003, SVC-BUFFERLOGGER-004, SVC-BUFFERLOGGER-005, SVC-BUFFERLOGGER-007 |
 | `bufferSendOut` | `output` | `Fw.BufferSend` | Forwarded buffers (e.g., for return to a buffer manager) | SVC-BUFFERLOGGER-003 |
 | `comIn` | `async input` | `Fw.Com` | Com buffers to log (not forwarded) | SVC-BUFFERLOGGER-002, SVC-BUFFERLOGGER-004, SVC-BUFFERLOGGER-005, SVC-BUFFERLOGGER-007 |
 | `pingIn` | `async input` | `Svc.Ping` | Health ping | - |
@@ -77,8 +77,10 @@ The Ports table states what each handler does.
 ### 3.6. File Management
 
 * File names have the form `<prefix><baseName><suffix>` for the first file after `BL_OpenFile`, and `<prefix><baseName><counter><suffix>` for subsequent files, where the counter increments on every successful file open (a file filling up, or data arriving after `BL_CloseFile` or after logging was switched off and on).
-* Each logged buffer is written as a size field (of `sizeOfSize` bytes, configured via `initLog`) followed by the buffer data.
+* Each logged buffer is written as a size field (of `sizeOfSize` bytes, configured via `initLog`) followed by the buffer data. Non-null zero-size buffers still write a zero size field; buffers with a null data pointer received on `bufferSendIn` while logging is enabled are not logged, emit the throttled `BL_NullBufferReceived` warning, and are still forwarded to `bufferSendOut`.
 * When a write would exceed the configured maximum file size, the current file is closed and a new one is opened.
+* `BL_OpenFile` accepts a nonempty base name that is not `.` or `..` and contains no `/` or `\` separator, and whose formatted path `<prefix><baseName><suffix>` plus the companion hash file extension fits within `FileNameStringSize` characters. Invalid names emit `BL_OpenFileInvalidName`, return `VALIDATION_ERROR`, and leave any currently open log unchanged.
+* If a rotated file name `<prefix><baseName><counter><suffix>` plus the companion hash file extension exceeds `FileNameStringSize` characters, the file is not opened and `BL_LogFileNameTooLong` is emitted.
 * New log files truncate any existing file at the same path.
 * On close, a companion hash file is written for ground-side validation (see `Utils::Hash`); failures produce `BL_LogFileValidationError`.
 * Logging before any `BL_OpenFile` command has set a base name produces `BL_NoLogFileOpenInitError`.
@@ -89,7 +91,7 @@ The Ports table states what each handler does.
 
 | Command | Description | Requirements |
 |---|---|---|
-| `BL_OpenFile` | Set the log file base name and reset the unique file counter to 0 | SVC-BUFFERLOGGER-006 |
+| `BL_OpenFile` | Validate and set the log file base name and reset the unique file counter to 0; rejects empty names, `.`, `..`, path separators, or overlong paths with `BL_OpenFileInvalidName` and `VALIDATION_ERROR` without closing the active log | SVC-BUFFERLOGGER-006 |
 | `BL_CloseFile` | Close the currently open log file, if any | SVC-BUFFERLOGGER-006 |
 | `BL_SetLogging` | Set the volatile logging state (`LOGGING_ON` / `LOGGING_OFF`) | SVC-BUFFERLOGGER-006 |
 | `BL_FlushFile` | Flush the open log file to disk; a no-op with F Prime's unbuffered file I/O, so always returns success | SVC-BUFFERLOGGER-006 |
@@ -116,6 +118,9 @@ This component has no parameters.
 | `BL_Deactivated` | activity low | Logging was disabled | - |
 | `BL_NoLogFileOpenInitError` | warning high | Data received before a log file base name was set | - |
 | `BL_LogFileNameError` | warning high | Error formatting a log file name | - |
+| `BL_OpenFileInvalidName` | warning high | `BL_OpenFile` rejected an invalid or overlong base name without changing the active log | SVC-BUFFERLOGGER-006 |
+| `BL_LogFileNameTooLong` | warning high | Formatted log file name plus hash extension exceeded `FileNameStringSize` | SVC-BUFFERLOGGER-008 |
+| `BL_NullBufferReceived` | warning low | Null-data buffer received on `bufferSendIn` while logging is enabled (skipped, throttled to 5) | SVC-BUFFERLOGGER-008 |
 
 ## 5. Example Uses
 
@@ -161,7 +166,6 @@ sequenceDiagram
 |---|---|
 | Events `BL_Activated` and `BL_Deactivated` report that logging was enabled or disabled | Neither event is ever emitted |
 | SVC-BUFFERLOGGER-005: a new file is opened when the maximum file size would be exceeded | A single record larger than the maximum file size can still be written, alone in a new file that exceeds the maximum |
-| SVC-BUFFERLOGGER-003: buffers are forwarded regardless of logging state | With logging on, a buffer whose data pointer is null asserts and is not forwarded |
 
 ## 7. Tests
 
@@ -172,5 +176,6 @@ Unit tests are in [`test/ut`](../test/ut).
 | Date | Description |
 |---|---|
 | 2026-08-10 | Initial SDD |
+| 2027-01-02 | Validate `BL_OpenFile` base names and path lengths including hash extension; skip null `bufferSendIn` buffers with `BL_NullBufferReceived` |
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/BufferLogger/checks/index.html)

@@ -21,6 +21,7 @@ namespace Errors {
 
 class BufferLoggerTester : public Svc::BufferLoggerTester {
   public:
+    using Svc::BufferLoggerTester::BufferLoggerTester;
     // ----------------------------------------------------------------------
     // Tests
     // ----------------------------------------------------------------------
@@ -33,6 +34,12 @@ class BufferLoggerTester : public Svc::BufferLoggerTester {
 
     //! Log file validation error
     void LogFileValidation();
+
+    //! Reject invalid BL_OpenFile base names and skip null Fw::Buffer inputs
+    void PathTraversalAndInvalidBuffer();
+
+    //! Reject log file names exceeding FileNameStringSize (accounting for hash extension)
+    void LogFileNameTooLong();
 };
 
 }  // namespace Errors
