@@ -290,7 +290,11 @@ void Transaction::sTickNak(I32* cont) {
     // it may also never have been assigned a chunk list if it finished while still on PEND.
     if (this->m_txn_class == Cfdp::Class::CLASS_2 && this->m_state != TxnState::TXN_STATE_HOLD) {
         status = this->sCheckAndRespondNak(&nakProcessed);
-        if ((status == Cfdp::Status::SUCCESS) && nakProcessed) {
+        if (status != Cfdp::Status::SUCCESS) {
+            this->m_engine->setTxnStatus(this, TxnStatus::TXN_STATUS_NAK_RESPONSE_ERROR);
+            this->m_flags.tx.send_eof = true;
+            this->m_engine->finishTransaction(this, true);
+        } else if (nakProcessed) {
             *cont = 1;  // cause dispatcher to re-enter this scheduler cycle
         }
     }
@@ -369,11 +373,17 @@ Status::T Transaction::sSendFileData(FileSize foffs, FileSize bytes_to_read, U8 
     // Calculate maximum data size we can send, accounting for PDU overhead
     U32 maxDataCapacity = fdPdu.getMaxFileDataSize();
 
-    // Limited by: bytes_to_read, outgoing_file_chunk_size, and maxDataCapacity
     FileSize outgoing_file_chunk_size = this->m_cfdpManager->getOutgoingFileChunkSizeParam();
+    // A zero chunk size clamps every read to 0 bytes, so a non-empty request could never make
+    // progress: preserve the source file, report the parameter cause, and fail instead of
+    // sending empty File Data PDUs on every cycle.
     if ((outgoing_file_chunk_size == 0) && (bytes_to_read > 0)) {
+        this->m_cfdpManager->log_WARNING_HI_TxZeroOutgoingChunkSize(
+            this->getClass(), this->m_history->src_eid, this->m_history->seq_num, this->m_history->fnames.src_filename);
+        this->m_keep = Cfdp::Keep::KEEP;
         status = Cfdp::Status::ERROR;
     }
+    // Limited by: bytes_to_read, outgoing_file_chunk_size, and maxDataCapacity
     FileSize max_data_bytes = bytes_to_read;
     if (max_data_bytes > outgoing_file_chunk_size) {
         max_data_bytes = outgoing_file_chunk_size;

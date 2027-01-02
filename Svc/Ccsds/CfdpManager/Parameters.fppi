@@ -4,7 +4,10 @@ param LocalEid: Cfdp.EntityId \
 
 @ Maximum number of bytes to put into a file PDU. The default keeps a File Data PDU within
 @ MaxPduSize (1001) with 4-byte entity IDs and sequence numbers and 32-bit offsets:
-@ 1001 - 16 (header) - 4 (offset) = 981
+@ 1001 - 16 (header) - 4 (offset) = 981. A value of 0 is accepted but is not an
+@ operational value: no File Data PDU can be built, so each transmit emits
+@ TxZeroOutgoingChunkSize, preserves the source file (Keep::KEEP), and fails with
+@ FILESTORE_REJECTION (or NAK_RESPONSE_ERROR while answering a NAK).
 param OutgoingFileChunkSize: U32 \
     default 981
 

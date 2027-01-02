@@ -396,6 +396,15 @@ event TxFileTooLarge(
     severity warning high \
     format "TX class {} transaction {}:{} cannot transfer file {}: size {} bytes exceeds CFDP FileSize max {}"
 
+event TxZeroOutgoingChunkSize(
+    cfdpClass: Cfdp.Class @< CFDP class
+    srcEid: U32 @< Source entity ID
+    seqNum: U32 @< Transaction sequence number
+    filename: string size MaxFilePathSize @< Source file being sent
+) \
+    severity warning high \
+    format "TX class {} transaction {}:{} cannot transfer file {}: OutgoingFileChunkSize is 0"
+
 event TxFileOpenFailed(
     cfdpClass: Cfdp.Class @< CFDP class
     srcEid: U32 @< Source entity ID

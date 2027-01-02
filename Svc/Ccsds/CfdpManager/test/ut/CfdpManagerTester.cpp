@@ -1068,8 +1068,8 @@ void CfdpManagerTester::testClass2TxInFlightMultiSegmentNakOffsets() {
     this->paramSet_ChannelConfig(chanCfg, Fw::ParamValid::VALID);
     this->paramSend_ChannelConfig(0, 0);
 
-    const char* srcFile = "cfdp_nak_seek_src.bin";
-    const char* dstFile = "cfdp_nak_seek_dst.bin";
+    const char* srcFile = "test/ut/output/cfdp_nak_seek_src.bin";
+    const char* dstFile = "test/ut/output/cfdp_nak_seek_dst.bin";
     const FwSizeType fileSize = static_cast<FwSizeType>(6U * chunkSize);
     std::vector<U8> fileBytes(fileSize);
     for (FwSizeType block = 0; block < 6; ++block) {
@@ -1083,24 +1083,24 @@ void CfdpManagerTester::testClass2TxInFlightMultiSegmentNakOffsets() {
         f.close();
     }
 
-    TransactionSetup setup;
+    TransactionSetup setup{};
     this->clearHistory();
     setupTxTransaction(srcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_2, TEST_PRIORITY,
                        TxnState::TXN_STATE_S2, setup);
 
-    // Cycle 1: Metadata + chunks 0, 1, 2 -> m_foffs == 1536, cached_pos == 1536
+    // Cycle 1: Metadata + chunks 0, 1, 2. The throttled attempt at chunk 3 has already read the file, so
+    // cached_pos is one chunk past m_foffs.
     this->invoke_to_run1Hz(0, 0);
     this->component.doDispatch();
     ASSERT_FROM_PORT_HISTORY_SIZE(4);
 
-    // Request [0, 512) and [2048, 2560): verify cached_pos syncs to 0 on seek so [2048, 2560) seeks properly
+    // Without the sync on seek, serving [0, 512) leaves cached_pos at its old value plus one chunk while the file
+    // is at 512. Request exactly that offset second, so a stale cached_pos skips the seek and sends the wrong bytes.
+    const FileSize staleOffset = setup.txn->m_state_data.send.cached_pos + chunkSize;
+    ASSERT_LE(staleOffset + chunkSize, fileSize);
     this->clearHistory();
     this->m_pduCopyCount = 0;
-    Cfdp::SegmentRequest segments[2];
-    segments[0].offsetStart = 0;
-    segments[0].offsetEnd = chunkSize;
-    segments[1].offsetStart = static_cast<FileSize>(4U * chunkSize);
-    segments[1].offsetEnd = static_cast<FileSize>(5U * chunkSize);
+    Cfdp::SegmentRequest segments[2] = {{0, chunkSize}, {staleOffset, staleOffset + chunkSize}};
     this->sendNakPdu(channelId, component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum, 0,
                      static_cast<FileSize>(fileSize), 2, segments);
     this->component.doDispatch();
@@ -1112,7 +1112,7 @@ void CfdpManagerTester::testClass2TxInFlightMultiSegmentNakOffsets() {
     verifyFileDataPdu(this->getSentPduBuffer(0), component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum, 0,
                       chunkSize, srcFile, Cfdp::Class::CLASS_2);
     verifyFileDataPdu(this->getSentPduBuffer(1), component.getLocalEidParam(), TEST_GROUND_EID, setup.expectedSeqNum,
-                      static_cast<FileSize>(4U * chunkSize), chunkSize, srcFile, Cfdp::Class::CLASS_2);
+                      staleOffset, chunkSize, srcFile, Cfdp::Class::CLASS_2);
 
     cleanupTestFile(srcFile);
 }
@@ -1122,8 +1122,8 @@ void CfdpManagerTester::testTxZeroOutgoingChunkSizeFailsCleanly() {
     this->paramSet_OutgoingFileChunkSize(0, Fw::ParamValid::VALID);
     this->paramSend_OutgoingFileChunkSize(0, 0);
 
-    const char* srcFile = "cfdp_zero_chunk_src.bin";
-    const char* dstFile = "cfdp_zero_chunk_dst.bin";
+    const char* srcFile = "test/ut/output/cfdp_zero_chunk_src.bin";
+    const char* dstFile = "test/ut/output/cfdp_zero_chunk_dst.bin";
     const U8 payload[64] = {0x42};
     {
         Os::File f;
@@ -1133,19 +1133,92 @@ void CfdpManagerTester::testTxZeroOutgoingChunkSizeFailsCleanly() {
         f.close();
     }
 
-    TransactionSetup setup;
+    TransactionSetup setup{};
     this->clearHistory();
     setupTxTransaction(srcFile, dstFile, channelId, TEST_GROUND_EID, Cfdp::Class::CLASS_1, TEST_PRIORITY,
                        TxnState::TXN_STATE_S1, setup);
+    // Simulate DELETE retention (as used by directory polling) to confirm the source file is preserved.
+    setup.txn->m_keep = Cfdp::Keep::DELETE;
 
-    // Cycle 1: Metadata sent, FileData fails cleanly on zero chunk size -> transitions to EOF instead of 0-byte PDU
-    // flood
+    // Cycle 1: only the Metadata PDU goes out; zero chunk size fails the transfer before any File Data PDU.
     this->invoke_to_run1Hz(0, 0);
     this->component.doDispatch();
+    ASSERT_FROM_PORT_HISTORY_SIZE(1);
     EXPECT_EQ(TxSubState::TX_SUB_STATE_EOF, setup.txn->m_state_data.send.sub_state);
     EXPECT_EQ(TxnStatus::TXN_STATUS_FILESTORE_REJECTION, setup.txn->m_history->txn_stat);
-
+    EXPECT_EQ(Cfdp::Keep::KEEP, setup.txn->m_keep);
+    ASSERT_EVENTS_TxZeroOutgoingChunkSize_SIZE(1);
+    ASSERT_EVENTS_TxZeroOutgoingChunkSize(0, Cfdp::Class::CLASS_1, component.getLocalEidParam(), setup.expectedSeqNum,
+                                          srcFile);
+    ASSERT_EVENTS_TxFileTransferCompleted_SIZE(0);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed(0, Cfdp::Class::CLASS_1, setup.expectedSeqNum, component.getLocalEidParam(),
+                                       srcFile, TEST_GROUND_EID, dstFile,
+                                       static_cast<U8>(TxnStatus::TXN_STATUS_FILESTORE_REJECTION));
+    {
+        Os::File checkFile;
+        ASSERT_EQ(Os::File::OP_OK, checkFile.open(srcFile, Os::File::OPEN_READ))
+            << "Source file must be preserved when OutgoingFileChunkSize is 0";
+        checkFile.close();
+    }
     cleanupTestFile(srcFile);
+
+    // Class 2 with a NAK pending on TXA reaches the same guard through s2SubstateSendFileData.
+    const char* nakSrcFile = "test/ut/output/c2_zero_chunk_nak.bin";
+    this->paramSet_OutgoingFileChunkSize(512, Fw::ParamValid::VALID);
+    this->paramSend_OutgoingFileChunkSize(0, 0);
+    this->clearHistory();
+    TransactionSetup nakSetup{};
+    startActiveClass2Tx(nakSrcFile, nakSetup);
+    nakSetup.txn->m_keep = Cfdp::Keep::DELETE;
+    nakSetup.txn->m_chunks->chunks.add(0, 16);
+    this->paramSet_OutgoingFileChunkSize(0, Fw::ParamValid::VALID);
+    this->paramSend_OutgoingFileChunkSize(0, 0);
+    this->clearHistory();
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, nakSetup.txn->m_state);
+    EXPECT_EQ(TxnStatus::TXN_STATUS_NAK_RESPONSE_ERROR, nakSetup.txn->m_history->txn_stat);
+    EXPECT_EQ(Cfdp::Keep::KEEP, nakSetup.txn->m_keep);
+    ASSERT_EVENTS_TxZeroOutgoingChunkSize_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    {
+        Os::File checkFile;
+        ASSERT_EQ(Os::File::OP_OK, checkFile.open(nakSrcFile, Os::File::OPEN_READ))
+            << "Source file must be preserved on Class 2 NAK failure with zero chunk size";
+        checkFile.close();
+    }
+    cleanupTestFile(nakSrcFile);
+
+    // Class 2 in CLOSEOUT_SYNC (TXW) with a pending NAK reaches the guard through sTickNak.
+    const char* closeoutSrcFile = "test/ut/output/c2_zc_closeout.bin";
+    this->paramSet_OutgoingFileChunkSize(512, Fw::ParamValid::VALID);
+    this->paramSend_OutgoingFileChunkSize(0, 0);
+    this->clearHistory();
+    TransactionSetup closeoutSetup{};
+    startActiveClass2Tx(closeoutSrcFile, closeoutSetup);
+    closeoutSetup.txn->m_keep = Cfdp::Keep::DELETE;
+    closeoutSetup.txn->m_state_data.send.sub_state = TxSubState::TX_SUB_STATE_CLOSEOUT_SYNC;
+    closeoutSetup.txn->m_chan->dequeueTransaction(closeoutSetup.txn);
+    closeoutSetup.txn->m_chan->insertSortPrio(closeoutSetup.txn, QueueId::TXW);
+    closeoutSetup.txn->m_chunks->chunks.add(0, 16);
+    this->paramSet_OutgoingFileChunkSize(0, Fw::ParamValid::VALID);
+    this->paramSend_OutgoingFileChunkSize(0, 0);
+    this->clearHistory();
+    this->invoke_to_run1Hz(0, 0);
+    this->component.doDispatch();
+    EXPECT_EQ(TxnState::TXN_STATE_HOLD, closeoutSetup.txn->m_state);
+    EXPECT_EQ(TxnStatus::TXN_STATUS_NAK_RESPONSE_ERROR, closeoutSetup.txn->m_history->txn_stat);
+    EXPECT_EQ(Cfdp::Keep::KEEP, closeoutSetup.txn->m_keep);
+    ASSERT_EVENTS_TxZeroOutgoingChunkSize_SIZE(1);
+    ASSERT_EVENTS_TxFileTransferFailed_SIZE(1);
+    {
+        Os::File checkFile;
+        ASSERT_EQ(Os::File::OP_OK, checkFile.open(closeoutSrcFile, Os::File::OPEN_READ))
+            << "Source file must be preserved on CLOSEOUT_SYNC NAK failure with zero chunk size";
+        checkFile.close();
+    }
+    cleanupTestFile(closeoutSrcFile);
 }
 
 void CfdpManagerTester::testClass2TxNack() {
