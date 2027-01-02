@@ -356,6 +356,14 @@ class CfdpManagerTester final : public CfdpManagerGTestBase {
     //! Test Class 2 TX file transfer with NAK handling
     void testClass2TxNack();
 
+    //! Regression: a NAK with several segments received mid-transfer must resend each segment
+    //! from its own file offset.
+    void testClass2TxInFlightMultiSegmentNakOffsets();
+
+    //! Regression: a zero OutgoingFileChunkSize must preserve the source file, report the cause,
+    //! and fail the downlink instead of sending empty File Data PDUs.
+    void testTxZeroOutgoingChunkSizeFailsCleanly();
+
     //! Test stateless FIN-ACK for a retransmitted FIN on an already-recycled TX transaction
     void testClass2TxLateFinAck();
 
