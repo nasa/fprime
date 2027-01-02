@@ -3,8 +3,6 @@ name: CMake Test
 # Controls when the action will run. Triggers the workflow on push or pull request
 # events but only for the master branch
 on:
-  schedule:
-    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
   push:
     branches: [ release/** ]
   # Manual runs on devel save the ccache that pull requests restore
@@ -18,6 +16,8 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

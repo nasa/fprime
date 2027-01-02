@@ -18,4 +18,5 @@ register_fprime_library(
     "${CMAKE_CURRENT_LIST_DIR}/IdlePacket.hpp"
   DEPENDS
     Svc_Ccsds_Types
+    Utils_Hash
 )

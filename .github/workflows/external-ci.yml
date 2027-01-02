@@ -68,6 +68,7 @@ jobs:
           permission-contents: read
           permission-pull-requests: read
       - name: "Dispatch, poll and report"
+        id: run
         env:
           DISPATCH_TOKEN: ${{ steps.ext-token.outputs.token }}  # external repos only; not exposed to other steps
           CHECKS_TOKEN: ${{ steps.checks-token.outputs.token }}
@@ -91,3 +92,11 @@ jobs:
             ext-ci-results.json
             ext-ci-state.json
           if-no-files-found: ignore
+      # Checklist 5.2/5.3: deployments the external repositories built and ran on hardware with
+      # this F´ commit. Named by the commit, because this run belongs to the default branch.
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.run.outputs.evidence_artifact != ''
+        with:
+          name: ${{ steps.run.outputs.evidence_artifact }}
+          path: ext-ci-evidence
+          retention-days: 14

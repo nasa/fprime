@@ -39,6 +39,7 @@ register_fprime_library(
         "${CMAKE_CURRENT_LIST_DIR}/AesGcmDecryptor.cpp"
    DEPENDS
         OpenSSL::Crypto
+        Svc_Ccsds_Utils
 )
 
 ### Unit Tests ###
@@ -51,5 +52,6 @@ register_fprime_ut(
     DEPENDS
         STest # For rules-based testing
         OpenSSL::Crypto
+        Svc_Ccsds_Utils
     UT_AUTO_HELPERS
 )

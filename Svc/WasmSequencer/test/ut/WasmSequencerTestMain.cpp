@@ -889,11 +889,9 @@ TEST_F(WasmSequencerTester, RunStartOverflowTrapsToIdle) {
     ASSERT_TLM_SequencesCancelled(0, static_cast<U64>(0));
 }
 
-// NOTE: the startPause branch (a start function that calls a pausing host
-// function -> reportUnsupportedStartPause) is intentionally not covered here.
-// It is unreachable with the current host set: start functions are validated as
-// []->[], and every pausing fprime_v1 host function takes parameters, so no
-// []->[] pausing host start function can be constructed.
+// A start function that calls a pausing host function runs through the interpreter's
+// AWAITING_RESPONSE path exactly as main does: see BaseIdFromStartFunction. (A host
+// function cannot itself be the start function; spacewasm refuses that at load.)
 
 // ----------------------------------------------------------------------
 // INVOKE
@@ -1688,6 +1686,99 @@ TEST_F(WasmSequencerTester, TimeBadSizeTooLargeTraps) {
     ASSERT_EVENTS_BufferTooLarge(0, WasmSequencer_HostFunction::TIME, 16, Fw::Time::SERIALIZED_SIZE);
     this->assertSequenceFailureCount(1);
     this->assertSequenceTrapped(0, 0, WasmSequencer_SequencePhase::MAIN, WasmSequencer_TrapReason::HOST);
+    ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+// ----------------------------------------------------------------------
+// Host functions: BASE_ID (fprime.base_id)
+// ----------------------------------------------------------------------
+
+// The base_id tests set the ID base after the tester has configured the component (and so
+// after its interpreter store and host module exist), so a value captured at store or host
+// creation would read back as 0. The ID bases have their high bit set, so an I32 sign
+// extension or a truncation on the way to the guest changes the value read back, and
+// nonzero low bits, so a masked or rounded base does too.
+static const FwIdType BASE_ID_A = 0xF0001234;
+static const FwIdType BASE_ID_B = 0x00010500;
+
+TEST_F(WasmSequencerTester, BaseIdReturnsInstanceIdBase) {
+    REQUIREMENT("WASM-SEQ-028");
+    // base_id.wasm stores base_id() in the exported i64 global g_base_id (initially -1), and
+    // traps unless a second base_id() call returns the same value. GLOBAL_GET then reads the
+    // global back.
+    this->setBothIdBases(BASE_ID_A);
+    StagedAsset file_asset(*this, "base_id.wasm");
+    this->sendCmd_RUN(0, 220, file_asset.file(), BLOCK);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_RUN + BASE_ID_A, 220, Fw::CmdResponse::OK);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_A), 221, 0, 1);
+
+    // The value is read from the instance when the guest calls base_id, not cached from an
+    // earlier call: a second run under a different ID base reads the new one. The controller
+    // is already READY and the RUN returns to READY, so drain the queue instead of waiting on
+    // a state change.
+    this->setBothIdBases(BASE_ID_B);
+    this->sendCmd_RUN(0, 222, file_asset.file(), BLOCK);
+    this->dispatchAll();
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(2);
+    ASSERT_CMD_RESPONSE(2, OPCODE_RUN + BASE_ID_B, 222, Fw::CmdResponse::OK);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_B), 223, 1, 3);
+    ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, BaseIdFromStartFunction) {
+    REQUIREMENT("WASM-SEQ-028");
+    // A start function that calls a pausing host function. base_id_start.wasm's Wasm start
+    // function stores base_id() in g_base_id. LOAD runs it in LOAD_RUNNING_START, where the
+    // call pauses the interpreter and resumes through hostResumeI64 as it would in main. The
+    // LOAD is answered once the start function finishes.
+    this->setBothIdBases(BASE_ID_A);
+    StagedAsset file_asset(*this, "base_id_start.wasm");
+    this->sendCmd_LOAD(0, 224, file_asset.file(), Fw::CmdStringArg(""));
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_CMD_RESPONSE_SIZE(1);
+    ASSERT_CMD_RESPONSE(0, OPCODE_LOAD + BASE_ID_A, 224, Fw::CmdResponse::OK);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_A), 225, 0, 1);
+    ASSERT_FROM_PORT_HISTORY_SIZE(0);
+}
+
+TEST_F(WasmSequencerTester, BaseIdPausedAtHostFunctionThenContinued) {
+    REQUIREMENT("WASM-SEQ-028");
+    // base_id is dispatched through AWAITING_RESPONSE like every other host function, so a
+    // PAUSE taken at the call holds it pending (BASE_ID) until CONTINUE dispatches it.
+    // base_id.wasm reaches its first base_id call on its very first spin, so a PAUSE queued
+    // at RUNNING_SPINNING (before that spin runs) is seen right after the call pauses the
+    // interpreter. See PauseAtHostFunctionThenContinueResumes.
+    this->setBothIdBases(BASE_ID_A);
+    StagedAsset file_asset(*this, "base_id.wasm");
+    this->sendCmd_RUN(0, 226, file_asset.file(), NO_BLOCK);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_SPINNING);
+
+    this->sendCmd_PAUSE(0, 227);
+    this->dispatchUntilInterpreterState(InterpreterState::RUNNING_PAUSED);
+    ASSERT_EVENTS_SequencePaused_SIZE(1);
+    ASSERT_EQ(this->getPendingHostFunctionKind(), WasmSequencer_HostFunction::BASE_ID);
+
+    // CONTINUE resumes into the pending host function: dispatchBaseId resumes the guest with
+    // the ID base, and the sequence (including its second base_id call) runs to completion.
+    this->sendCmd_CONTINUE(0, 228);
+    this->dispatchUntilControllerState(ControllerState::READY);
+
+    ASSERT_EQ(this->controllerState(), ControllerState::READY);
+    this->assertSequenceFailureCount(0);
+    ASSERT_EVENTS_SequenceSucceeded_SIZE(1);
+    ASSERT_EQ(this->getPendingHostFunctionKind(), WasmSequencer_HostFunction::NONE);
+    this->assertBaseIdGlobal(static_cast<I64>(BASE_ID_A), 229, 0, static_cast<U32>(this->cmdResponseHistory->size()));
     ASSERT_FROM_PORT_HISTORY_SIZE(0);
 }
 

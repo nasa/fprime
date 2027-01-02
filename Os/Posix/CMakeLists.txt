@@ -35,7 +35,7 @@ register_fprime_module(
 register_os_implementation("File;FileSystem;Directory" Posix Os_Posix_Shared)
 register_os_implementation("Console" Posix)
 
-register_os_implementation("Task" Posix Os_Posix_Shared Os_Posix_Models Fw_Time)
+register_os_implementation("Task" Posix Os_Posix_Shared Os_Posix_Models Fw_Time Fw_Logger)
 register_os_implementation("Mutex;ConditionVariable" Posix Os_Posix_Shared)
 # POSIX unnamed semaphores (sem_init) are non-functional on macOS (return
 # ENOSYS) and sem_timedwait does not exist. The Darwin implementation
@@ -43,7 +43,7 @@ register_os_implementation("Mutex;ConditionVariable" Posix Os_Posix_Shared)
 if(NOT APPLE)
     register_os_implementation("CountingSemaphore" Posix Os_Posix_Shared)
 endif()
-register_os_implementation("RawTime" Posix Os_Posix_Shared)
+register_os_implementation("RawTime" Posix Os_Posix_Shared Fw_Logger)
 
 # -----------------------------------------
 ### Os/File/Posix Test Section
