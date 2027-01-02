@@ -173,12 +173,16 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_respond_blo
     this->reportSeqDone(value, Fw::CmdResponse::EXECUTION_ERROR);
 }
 
-bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::String& filePath) {
+bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::FileNameString& filePath) {
     // Resolve the requested path against the SEQ_BASE_DIR parameter
     Fw::ParamValid baseDirValid;
     const Fw::ParamString baseDir = this->paramGet_SEQ_BASE_DIR(baseDirValid);
 
     if (baseDir.length() == 0) {
+        if (fileName.length() > filePath.maxLength()) {
+            this->log_WARNING_HI_SequenceFilePathTooLong(baseDir, fileName);
+            return false;
+        }
         filePath = fileName;
         return true;
     }
@@ -400,7 +404,7 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
     FW_ASSERT(this->m_guest_allocator != nullptr);
 
     // Resolve the sequence file path against SEQ_BASE_DIR
-    Fw::String filePath;
+    Fw::FileNameString filePath;
     if (!this->resolveSequencePath(value.get_fileName(), filePath)) {
         this->controller_sendSignal_loadFailed(value.get_context());
         return;

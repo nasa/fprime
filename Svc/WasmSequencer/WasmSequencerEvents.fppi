@@ -84,7 +84,7 @@ event FileOpenError(fileName: string size FileNameStringSize, status: I32) \
     format "Failed to open Wasm module file {}: status {}"
 
 @ The SEQ_BASE_DIR base directory joined with the requested sequence file path
-@ exceeds the file-path buffer; the load will fail to open the truncated path.
+@ is longer than FileNameStringSize characters; the load is rejected without opening a file.
 event SequenceFilePathTooLong(
     baseDir: string size FileNameStringSize
     fileName: string size FileNameStringSize

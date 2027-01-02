@@ -192,6 +192,11 @@ class WasmSequencerTester : public WasmSequencerGTestBase, public ::testing::Tes
     //! Current controller (load / validate / lifecycle) machine state.
     ControllerState controllerState();
 
+    //! Expose resolveSequencePath for boundary unit tests
+    bool resolveSequencePath(const Fw::StringBase& fileName, Fw::FileNameString& filePath) {
+        return this->component.resolveSequencePath(fileName, filePath);
+    }
+
     //! Current interpreter (instruction execution) machine state.
     InterpreterState interpreterState();
 
