@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-31T09:31:35Z",
+  "generated_at": "2027-01-02T09:37:18Z",
   "ref": "devel",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
   "passed": 19,
@@ -13,7 +13,7 @@
       "category": "close-out",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51760744882)]; deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/51926188342)]; deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/52086018054)] (+4 more)",
+      "detail": "CI: deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/53143146845)]; deployment CuriosityReference-samd21g17 built on samd21g17 [External Repo: SAMD Reference / build (https://github.com/nasa/fprime/actions/runs/53276453898)]",
       "status": "pass"
     },
     {
@@ -22,7 +22,7 @@
       "category": "close-out",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51760744882)]; deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/51926188342)]; deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/52086018054)] (+4 more)",
+      "detail": "CI: deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/53143146845)]; deployment CuriosityReference-samd21g17 run on hardware on samd21g17 [External Repo: SAMD Reference / integration-tests (https://github.com/nasa/fprime/actions/runs/53276453898)]",
       "status": "pass"
     },
     {
@@ -32,10 +32,9 @@
       "module": "/home/runner/work/fprime/fprime/Svc/FprimeDeframer",
       "status": "fail",
       "failures": [
-        "check 'Integration Tests [ubuntu-22.04]' concluded failure: https://github.com/nasa/fprime/actions/runs/52937318738/job/163897486294",
-        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52937279123/job/163894536054"
+        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/53276451396/job/164989085907"
       ],
-      "detail": "1261 check run(s)"
+      "detail": "623 check run(s)"
     },
     {
       "id": "D1",
@@ -97,7 +96,7 @@
       "category": "design",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/52086042053)] (+4 more)",
+      "detail": "CI: 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/53143172956)]; 1 auto-coded source file(s) generated and built in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/53276480407)]",
       "status": "pass"
     },
     {
@@ -142,7 +141,7 @@
       "category": "implementation",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/52086042053)]",
+      "detail": "CI: 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/53143172956)]; 0 dependency module(s) checked; 2 provided by FPP/implicit framework dependencies, with the build cache build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/53276480407)]",
       "status": "pass"
     },
     {
@@ -151,7 +150,7 @@
       "category": "implementation",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51760778969)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/51926215917)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/52086042053)] (+4 more)",
+      "detail": "CI: built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/53143172956)]; built with -Werror in build-fprime-automatic-native [Framework / build (https://github.com/nasa/fprime/actions/runs/53276480407)]",
       "status": "pass"
     },
     {
@@ -259,7 +258,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)] (+11 more)",
+      "detail": "CI: 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53143172956)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53143172956)]; 1 test(s) ran; results in the CTest report of the run [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53276480407)] (+1 more)",
       "status": "pass"
     },
     {
@@ -268,7 +267,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)]",
+      "detail": "CI: 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53143172956)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53143172956)]; 1 dependency module(s) checked, with the build cache build-fprime-automatic-native-ut [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53276480407)]",
       "status": "pass"
     },
     {
@@ -277,7 +276,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51760778969)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/51926215917)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/52086042053)] (+4 more)",
+      "detail": "CI: 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53143172956)]; 1 test(s) passed under AddressSanitizer with leak detection [Framework / unit-tests (https://github.com/nasa/fprime/actions/runs/53276480407)]",
       "status": "pass"
     },
     {
@@ -286,7 +285,7 @@
       "category": "unit-testing",
       "module": "Svc/FprimeDeframer",
       "failures": [],
-      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51760725366)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/51926175088)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/52086004989)] (+4 more)",
+      "detail": "CI: line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/53143130655)]; line coverage 100.00% (threshold 80.00%) [Coverage Update / coverage-update (https://github.com/nasa/fprime/actions/runs/53276439476)]",
       "status": "pass"
     }
   ],

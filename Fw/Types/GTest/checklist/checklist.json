@@ -1140,15 +1140,13 @@
       "text": "Validate that CI passes.",
       "status": "NO",
       "notes": [
-        "C3: check 'Integration Tests [ubuntu-22.04]' concluded failure: https://github.com/nasa/fprime/actions/runs/52937318738/job/163897486294",
-        "C3: check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52937279123/job/163894536054"
+        "C3: check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/53276451396/job/164989085907"
       ],
       "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
       "kind": "tool",
       "tool_status": "NO",
       "tool_notes": [
-        "C3: check 'Integration Tests [ubuntu-22.04]' concluded failure: https://github.com/nasa/fprime/actions/runs/52937318738/job/163897486294",
-        "C3: check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52937279123/job/163894536054"
+        "C3: check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/53276451396/job/164989085907"
       ]
     }
   ],
@@ -1423,10 +1421,9 @@
       "module": "/home/runner/work/fprime/fprime/Fw/Types/GTest",
       "status": "fail",
       "failures": [
-        "check 'Integration Tests [ubuntu-22.04]' concluded failure: https://github.com/nasa/fprime/actions/runs/52937318738/job/163897486294",
-        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/52937279123/job/163894536054"
+        "check 'cFS Build and Integration Tests' concluded failure: https://github.com/nasa/fprime/actions/runs/53276451396/job/164989085907"
       ],
-      "detail": "1261 check run(s)"
+      "detail": "623 check run(s)"
     },
     "SDD": {
       "id": "SDD",

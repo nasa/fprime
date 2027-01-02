@@ -3,7 +3,7 @@
   "ref": "devel",
   "ref_type": "branch",
   "commit": "ea3fc9362f008c31cad5bc398034f5c789ef207c",
-  "generated_at": "2027-01-02T09:33:42Z",
+  "generated_at": "2027-01-02T09:37:18Z",
   "thresholds": {
     "platinum": 95.0,
     "gold": 90.0,
@@ -1295,8 +1295,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 4,
+        "passed": 17,
+        "failed": 3,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Drv/Udp/checks/index.html"
@@ -4110,8 +4110,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 5,
+        "passed": 19,
+        "failed": 4,
         "skipped": 7,
         "tier": "ungraded",
         "report": "Svc/ActiveRateGroup/checks/index.html"
@@ -4312,8 +4312,8 @@
         }
       },
       "checks": {
-        "passed": 14,
-        "failed": 4,
+        "passed": 15,
+        "failed": 3,
         "skipped": 12,
         "tier": "ungraded",
         "report": "Svc/AssertFatalAdapter/checks/index.html"
@@ -4419,8 +4419,8 @@
         }
       },
       "checks": {
-        "passed": 22,
-        "failed": 3,
+        "passed": 23,
+        "failed": 2,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/BufferAccumulator/checks/index.html"
@@ -4621,8 +4621,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 5,
+        "passed": 19,
+        "failed": 4,
         "skipped": 7,
         "tier": "ungraded",
         "report": "Svc/BufferManager/checks/index.html"
@@ -5203,8 +5203,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 4,
+        "passed": 19,
+        "failed": 3,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/ApidManager/checks/index.html"
@@ -5393,8 +5393,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 4,
+        "passed": 19,
+        "failed": 3,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/CcsdsSdlsDeframer/checks/index.html"
@@ -5488,8 +5488,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 4,
+        "passed": 20,
+        "failed": 3,
         "skipped": 7,
         "tier": "ungraded",
         "report": "Svc/Ccsds/CcsdsSdlsFramer/checks/index.html"
@@ -5963,8 +5963,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 5,
+        "passed": 18,
+        "failed": 4,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/SdlsFileKeyManager/checks/index.html"
@@ -6058,8 +6058,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 5,
+        "passed": 18,
+        "failed": 4,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/SdlsSaRouter/checks/index.html"
@@ -6165,8 +6165,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 3,
+        "passed": 20,
+        "failed": 2,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/SpacePacketDeframer/checks/index.html"
@@ -6272,8 +6272,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 4,
+        "passed": 19,
+        "failed": 3,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/SpacePacketFramer/checks/index.html"
@@ -6379,8 +6379,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 6,
+        "passed": 17,
+        "failed": 5,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/Ccsds/TcDeframer/checks/index.html"
@@ -6557,8 +6557,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Svc/Ccsds/TmFramer/checks/index.html"
@@ -6830,8 +6830,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Svc/ChronoTime/checks/index.html"
@@ -6937,8 +6937,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/CmdDispatcher/checks/index.html"
@@ -7044,8 +7044,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/CmdSequencer/checks/index.html"
@@ -7246,8 +7246,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 3,
+        "passed": 19,
+        "failed": 2,
         "skipped": 9,
         "tier": "ungraded",
         "report": "Svc/ComAggregator/checks/index.html"
@@ -7543,8 +7543,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/ComQueue/checks/index.html"
@@ -7840,8 +7840,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Svc/ComStub/checks/index.html"
@@ -7947,8 +7947,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 7,
+        "passed": 19,
+        "failed": 6,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/DpCatalog/checks/index.html"
@@ -8149,8 +8149,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/DpManager/checks/index.html"
@@ -8256,8 +8256,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/DpWriter/checks/index.html"
@@ -8458,8 +8458,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/EventManager/checks/index.html"
@@ -8565,8 +8565,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Svc/FatalHandler/checks/index.html"
@@ -8767,8 +8767,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 7,
+        "passed": 19,
+        "failed": 6,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/FileDownlink/checks/index.html"
@@ -8874,8 +8874,8 @@
         }
       },
       "checks": {
-        "passed": 24,
-        "failed": 4,
+        "passed": 25,
+        "failed": 3,
         "skipped": 2,
         "tier": "ungraded",
         "report": "Svc/FileManager/checks/index.html"
@@ -8981,8 +8981,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 5,
+        "passed": 19,
+        "failed": 4,
         "skipped": 7,
         "tier": "ungraded",
         "report": "Svc/FileUplink/checks/index.html"
@@ -9432,8 +9432,8 @@
         }
       },
       "checks": {
-        "passed": 18,
-        "failed": 4,
+        "passed": 19,
+        "failed": 3,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/FprimeRouter/checks/index.html"
@@ -9634,8 +9634,8 @@
         }
       },
       "checks": {
-        "passed": 16,
-        "failed": 6,
+        "passed": 17,
+        "failed": 5,
         "skipped": 8,
         "tier": "ungraded",
         "report": "Svc/FrameAccumulator/checks/index.html"
@@ -9836,8 +9836,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/Health/checks/index.html"
@@ -9943,8 +9943,8 @@
         }
       },
       "checks": {
-        "passed": 14,
-        "failed": 4,
+        "passed": 15,
+        "failed": 3,
         "skipped": 12,
         "tier": "ungraded",
         "report": "Svc/LinuxTimer/checks/index.html"
@@ -10240,8 +10240,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Svc/PassiveConsoleTextLogger/checks/index.html"
@@ -10644,8 +10644,8 @@
         }
       },
       "checks": {
-        "passed": 19,
-        "failed": 6,
+        "passed": 20,
+        "failed": 5,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/PrmDb/checks/index.html"
@@ -10751,8 +10751,8 @@
         }
       },
       "checks": {
-        "passed": 17,
-        "failed": 3,
+        "passed": 18,
+        "failed": 2,
         "skipped": 10,
         "tier": "ungraded",
         "report": "Svc/RateGroupDriver/checks/index.html"
@@ -11817,8 +11817,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 4,
+        "passed": 21,
+        "failed": 3,
         "skipped": 6,
         "tier": "ungraded",
         "report": "Svc/SystemResources/checks/index.html"
@@ -12328,8 +12328,8 @@
         }
       },
       "checks": {
-        "passed": 20,
-        "failed": 5,
+        "passed": 21,
+        "failed": 4,
         "skipped": 5,
         "tier": "ungraded",
         "report": "Svc/Version/checks/index.html"
