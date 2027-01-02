@@ -772,7 +772,7 @@ All commands are asynchronous except `CANCEL`, which is synchronous.
 
 | Parameter                    | Type         | Default | Description                                                                                                                | Requirements |
 | ---------------------------- | ------------ | ------- | -------------------------------------------------------------------------------------------------------------------------- | --- |
-| `SEQ_BASE_DIR`               | `string`     | `""`    | Base directory that sequence file paths are resolved against.                                                              | WASM-SEQ-004 |
+| `SEQ_BASE_DIR`               | `string`     | `""`    | Base directory that sequence file paths are resolved against. The base directory, a `/` separator when the base does not end in one, and the file name must total at most `FileNameStringSize` (240) characters; a longer path is rejected with `SequenceFilePathTooLong`. | WASM-SEQ-004 |
 | `INSTRUCTION_FUEL`           | `FwSizeType` | `1000`  | IR instructions executed per interpreter cycle. Larger values run faster but respond to `PAUSE` and `CANCEL` less quickly. | WASM-SEQ-008 |
 | `HOST_FUNCTION_TIMEOUT_SECS` | `F32`        | `60`    | Timeout in seconds for a blocking host function. See [timeouts](#314-timeouts). `<= 0` disables it.                            | WASM-SEQ-011 |
 | `READ_BACKTRACE_ENABLED`     | `bool`       | `false` | Emit `SequenceBacktrace` (the guest call stack) at each telemetry and parameter read. Off by default: a sequence polling a channel would emit one event per read. Command and failure events carry their call stack regardless. | WASM-SEQ-026 |
@@ -826,7 +826,7 @@ Events cover:
 | `GlobalValueF32` | activity low | Value of an f32 global, reported for the given module and global name | WASM-SEQ-023 |
 | `GlobalValueF64` | activity low | Value of an f64 global, reported for the given module and global name | WASM-SEQ-023 |
 | `FileOpenError` | warning high | Failed to open the requested Wasm module file | - |
-| `SequenceFilePathTooLong` | warning high | The SEQ_BASE_DIR base directory joined with the requested sequence file path exceeds the file-path buffer; the load will fail to open the truncated path. | - |
+| `SequenceFilePathTooLong` | warning high | The SEQ_BASE_DIR base directory joined with the requested sequence file path is longer than FileNameStringSize characters; the load is rejected without opening a file. | - |
 | `SequenceFilePathNotContained` | warning high | A ground-supplied sequence file name contained a ".." path-traversal component while SEQ_BASE_DIR was configured, so it could escape the base directory. The load is rejected rather than opening a path outside the configured base dir. | - |
 | `ModuleLoadFailed` | warning high | A module failed to decode/validate while loading | - |
 | `ModuleMainInvokeFailed` | warning high | Failed to invoke a module's main entrypoint | - |

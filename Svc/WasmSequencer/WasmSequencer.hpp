@@ -963,9 +963,9 @@ class WasmSequencer final : public WasmSequencerComponentBase {
 
     //! Resolve a sequence `fileName` against the SEQ_BASE_DIR parameter, writing the
     //! result to `filePath`. On failure (a ".." component that would escape the base
-    //! dir, or a joined path that overflows the buffer) it logs the specific event
+    //! dir, or a joined path longer than FileNameStringSize) it logs the specific event
     //! and returns false; the caller is responsible for failing the load.
-    bool resolveSequencePath(const Fw::StringBase& fileName, Fw::String& filePath);
+    bool resolveSequencePath(const Fw::StringBase& fileName, Fw::FileNameString& filePath);
 
     //! Read `len` bytes of guest linear memory at `addr` into `dst` (via
     //! spacewasm_mem_read on the pending host function's caller).

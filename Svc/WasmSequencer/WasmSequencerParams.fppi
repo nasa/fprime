@@ -15,7 +15,10 @@ param INSTRUCTION_FUEL: FwSizeType default Wasm.DEFAULT_INSTRUCTION_FUEL
 @ A literal prefix prepended to every requested sequence file path before
 @ resolution following the rules of Os::File::open. When non-empty it
 @ also acts as a containment boundary: a requested name with a ".." component is
-@ rejected rather than being allowed to escape the prefix.
+@ rejected rather than being allowed to escape the prefix. The base directory,
+@ a '/' separator when the base does not end in one, and the file name must
+@ total at most FileNameStringSize characters; a longer path is rejected with
+@ SequenceFilePathTooLong.
 param SEQ_BASE_DIR: string size FileNameStringSize \
     default Wasm.DEFAULT_SEQ_BASE_DIR
 

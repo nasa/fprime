@@ -173,12 +173,16 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_respond_blo
     this->reportSeqDone(value, Fw::CmdResponse::EXECUTION_ERROR);
 }
 
-bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::String& filePath) {
+bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::FileNameString& filePath) {
     // Resolve the requested path against the SEQ_BASE_DIR parameter
     Fw::ParamValid baseDirValid;
     const Fw::ParamString baseDir = this->paramGet_SEQ_BASE_DIR(baseDirValid);
 
     if (baseDir.length() == 0) {
+        if (fileName.length() > filePath.maxLength()) {
+            this->log_WARNING_HI_SequenceFilePathTooLong(baseDir, fileName);
+            return false;
+        }
         filePath = fileName;
         return true;
     }
@@ -202,9 +206,8 @@ bool WasmSequencer ::resolveSequencePath(const Fw::StringBase& fileName, Fw::Str
     const char* const separator = (baseLen > 0 && baseDir.toChar()[baseLen - 1] == '/') ? "" : "/";
 
     const Fw::FormatStatus fmtStatus = filePath.format("%s%s%s", baseDir.toChar(), separator, fileName.toChar());
-    if ((fmtStatus != Fw::FormatStatus::SUCCESS) || (filePath.length() > static_cast<FwSizeType>(FileNameStringSize))) {
-        FW_ASSERT((fmtStatus == Fw::FormatStatus::SUCCESS) || (fmtStatus == Fw::FormatStatus::OVERFLOWED),
-                  static_cast<FwAssertArgType>(fmtStatus));
+    if (fmtStatus != Fw::FormatStatus::SUCCESS) {
+        FW_ASSERT(fmtStatus == Fw::FormatStatus::OVERFLOWED, static_cast<FwAssertArgType>(fmtStatus));
         this->log_WARNING_HI_SequenceFilePathTooLong(baseDir, fileName);
         return false;
     }
@@ -401,7 +404,7 @@ void WasmSequencer ::Svc_WasmSequencer_ControllerStateMachine_action_load(
     FW_ASSERT(this->m_guest_allocator != nullptr);
 
     // Resolve the sequence file path against SEQ_BASE_DIR
-    Fw::String filePath;
+    Fw::FileNameString filePath;
     if (!this->resolveSequencePath(value.get_fileName(), filePath)) {
         this->controller_sendSignal_loadFailed(value.get_context());
         return;

@@ -193,33 +193,43 @@ TEST_F(WasmSequencerTester, SeqRunPathTooLongEmitsEvent) {
 TEST_F(WasmSequencerTester, SeqRunPathExceedingOsFileLimitEmitsEvent) {
     REQUIREMENT("WASM-SEQ-004");
 
-    char baseChars[36];
-    memset(baseChars, 'b', 35);
-    baseChars[35] = '\0';
+    char baseChars[41] = {};
+    memset(baseChars, 'b', 40);
+    baseChars[40] = '\0';
     this->paramSet_SEQ_BASE_DIR(Fw::ParamString(baseChars), Fw::ParamValid::VALID);
     this->component.loadParameters();
 
-    // 35 + 1 + 205 = 241 bytes (1 byte over FileNameStringSize = 240, fits in 256-byte Fw::String)
-    char overByOneChars[206];
-    memset(overByOneChars, 'a', 205);
-    overByOneChars[205] = '\0';
+    // 40 + 1 + 200 = 241 bytes (1 byte over FileNameStringSize = 240, fits in 256-byte Fw::String).
+    // Both arguments fit in Fw::LogStringArg (200 bytes), so the full event payload can be checked.
+    char overByOneChars[201] = {};
+    memset(overByOneChars, 'a', 200);
+    overByOneChars[200] = '\0';
     this->invoke_to_seqRunIn(0, Fw::String(overByOneChars), Svc::SeqArgs());
     this->dispatchAll();
 
     ASSERT_EVENTS_SequenceFilePathTooLong_SIZE(1);
+    ASSERT_EVENTS_SequenceFilePathTooLong(0, baseChars, overByOneChars);
     ASSERT_EVENTS_FileOpenError_SIZE(0);
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
 
-    // 35 + 1 + 204 = 240 bytes (exact FileNameStringSize limit: allowed through to Os::File::open)
+    // 40 + 1 + 199 = 240 bytes (exact FileNameStringSize limit: allowed through to Os::File::open).
     this->clearHistory();
-    char exactLimitChars[205];
-    memset(exactLimitChars, 'a', 204);
-    exactLimitChars[204] = '\0';
+    char exactLimitChars[200] = {};
+    memset(exactLimitChars, 'a', 199);
+    exactLimitChars[199] = '\0';
+
+    Fw::FileNameString resolvedPath;
+    ASSERT_TRUE(this->resolveSequencePath(Fw::String(exactLimitChars), resolvedPath));
+    ASSERT_EQ(resolvedPath.length(), static_cast<FwSizeType>(FileNameStringSize));
+
     this->invoke_to_seqRunIn(0, Fw::String(exactLimitChars), Svc::SeqArgs());
     this->dispatchAll();
 
     ASSERT_EVENTS_SequenceFilePathTooLong_SIZE(0);
     ASSERT_EVENTS_FileOpenError_SIZE(1);
+    // Event history stores Fw::LogStringArg (capped at FW_LOG_STRING_MAX_SIZE).
+    const Fw::LogStringArg expectedLoggedPath(resolvedPath.toChar());
+    ASSERT_STREQ(this->eventHistory_FileOpenError->at(0).fileName.toChar(), expectedLoggedPath.toChar());
     ASSERT_EQ(this->controllerState(), ControllerState::IDLE);
 }
 
