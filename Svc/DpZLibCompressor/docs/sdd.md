@@ -67,7 +67,7 @@ This component has no commands.
 | Parameter | Description | Requirements |
 |---|---|---|
 | `CompressionLevel` | Compression level to pass to zlib in the range [0, 9] inclusive. 0 indicates no compression and 9 indicates maximum compression at the cost of runtime | - |
-| `ZLibBufferSize` | Size of the ZLib allocator buffer to request through the bufferZLibGet port | - |
+| `ZLibBufferSize` | Size of the ZLib allocator buffer to request through the bufferZLibGet port. Must be greater than 0; a value of 0 is rejected without requesting a buffer, `ZLibAllocBadBuffer` is emitted, and the chunk is left uncompressed | - |
 
 ### 4.3. Telemetry
 
@@ -78,7 +78,7 @@ This component has no telemetry.
 | Event | Severity | Description | Requirements |
 |---|---|---|---|
 | `ZLibCompressionBadBuffer` | warning low | WARNING\_LO Unable to allocate a compression buffer through BufferManager | - |
-| `ZLibAllocBadBuffer` | warning low | WARNING\_LO Unable to allocate an alloc buffer through BufferManager | - |
+| `ZLibAllocBadBuffer` | warning low | WARNING\_LO `ZLibBufferSize` is 0, or unable to allocate an alloc buffer through BufferManager (throttled to 5; stops emitting after 5 chunks if `ZLibBufferSize` remains 0) | - |
 | `ZLibInitError` | warning low | WARNING\_LO ZLib error during deflateInit call | - |
 | `ZLibDeflateError` | warning low | WARNING\_LO ZLib error during deflate call | - |
 | `BufferTooBigForZLib` | warning low | WARNING\_LO Buffer size exceeds zlib integer size limits | - |
@@ -108,7 +108,7 @@ sequenceDiagram
     Note over z,cbm: Size 0 ends with event ZLibCompressionBadBuffer and UNCOMPRESSED
     z->>zbm: Get ZLibBufferSize bytes [bufferZLibGet]
     zbm-->>z: ZLib buffer
-    Note over z,zbm: Size 0 ends with event ZLibAllocBadBuffer, return of the compression buffer and UNCOMPRESSED
+    Note over z,zbm: ZLibBufferSize 0 skips bufferZLibGet; size 0 ends with ZLibAllocBadBuffer, return of any allocated buffers, and UNCOMPRESSED
     z->>z: deflate C into compression buffer
     alt deflate output fits the compression buffer
         z->>z: event ZLibCompression [logOut]
@@ -139,5 +139,6 @@ Unit tests are in [`test/ut`](../test/ut).
 | Date | Description |
 |---|---|
 |04/14/2026| Initial Draft |
+|01/02/2027| Reject `ZLibBufferSize` of 0 without requesting a buffer and return zero-sized non-null allocations on cleanup |
 
 Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/DpZLibCompressor/checks/index.html)

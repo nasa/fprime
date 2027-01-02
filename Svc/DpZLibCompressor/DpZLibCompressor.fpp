@@ -20,7 +20,7 @@ module Svc {
             format "Unable to allocate a buffer of size {} for compression" \
             throttle 5
 
-        @ Unable to allocate an alloc buffer for ZLib
+        @ ZLibBufferSize is 0, or unable to allocate an alloc buffer for ZLib
         event ZLibAllocBadBuffer($size: FwSizeType) \
             severity warning low \
             format "Unable to allocate a buffer of size {} for ZLib alloc" \
@@ -80,6 +80,8 @@ module Svc {
         @ ZLib needs to allocate various memory regions to operate
         @ ZLibBufferSize is the size of the Fw::Buffer to allocate
         @ for the calls to zalloc and zfree
+        @ Must be greater than 0; a value of 0 is rejected without requesting a buffer,
+        @ emits ZLibAllocBadBuffer, and leaves the chunk uncompressed
         @ The default value here is sufficient for chunk sizes of 32 KB
         @ however it should be changed with larger chunk sizes
         param ZLibBufferSize: FwSizeType default 269000
