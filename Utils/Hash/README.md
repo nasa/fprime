@@ -16,6 +16,10 @@ Currently, one such implementation exists in `Utils/Hash/Crc32/` which calculate
 
 A specific implementation can be selected by modifying the `HashConfig.hpp` file.
 
+`Utils/Hash/Crc16/` is separate from the generic interface. It provides `Utils::crc16_ccitt_false_update`, the
+CRC-16/CCITT-FALSE (polynomial 0x1021, initial value 0xFFFF) used for CCSDS frame error control. Like the CRC32
+implementation it uses a precomputed constant lookup table and depends on no external libraries.
+
 ## Using `hash`
 
 The generic hash interface includes only 4 methods besides the constructor/destructor. A 

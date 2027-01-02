@@ -235,6 +235,9 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_dispatchPe
         case WasmSequencer_HostFunction::SERIAL_RECV:
             this->dispatchSerialRecv();
             break;
+        case WasmSequencer_HostFunction::BASE_ID:
+            this->dispatchBaseId();
+            break;
         default:
             FW_ASSERT(false, static_cast<FwAssertArgType>(this->m_pendingHostFunction.kind));
             break;
@@ -527,6 +530,10 @@ void WasmSequencer ::dispatchSerialRecv() {
     }
 }
 
+void WasmSequencer ::dispatchBaseId() {
+    this->interpreter_sendSignal_hostResumeI64(static_cast<I64>(this->getIdBase()));
+}
+
 void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_clearPendingHostFunction(
     SmId smId,
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal) {
@@ -568,9 +575,22 @@ void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_resumeI32(
     Svc_WasmSequencer_InterpreterStateMachine::Signal signal,
     I32 value) {
     FW_ASSERT(this->m_wasm != nullptr);
-    spacewasm_value_t return_val;
+    spacewasm_value_t return_val{};
     return_val.tag = SPACEWASM_I32;
     return_val.u.i32_ = value;
+
+    auto status = spacewasm_resume_value(this->m_wasm, return_val);
+    FW_ASSERT(status == SPACEWASM_OK, status);
+}
+
+void WasmSequencer ::Svc_WasmSequencer_InterpreterStateMachine_action_resumeI64(
+    SmId smId,
+    Svc_WasmSequencer_InterpreterStateMachine::Signal signal,
+    I64 value) {
+    FW_ASSERT(this->m_wasm != nullptr);
+    spacewasm_value_t return_val{};
+    return_val.tag = SPACEWASM_I64;
+    return_val.u.i64_ = value;
 
     auto status = spacewasm_resume_value(this->m_wasm, return_val);
     FW_ASSERT(status == SPACEWASM_OK, status);

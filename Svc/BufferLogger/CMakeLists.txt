@@ -16,6 +16,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/BufferLoggerFile.cpp"
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/BufferLogger.hpp"
+  DEPENDS
+    Utils_Hash
 )
 
 ### UTS ###

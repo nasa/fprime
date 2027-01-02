@@ -24,6 +24,9 @@ register_fprime_library(
         "${CMAKE_CURRENT_LIST_DIR}/Tlv.cpp"
     DEPENDS
         Svc_Ccsds_Types
+        CFDP_Checksum
+        Fw_Buffer
+        Os
 )
 
 ### Unit Tests ###

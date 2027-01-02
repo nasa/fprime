@@ -1,11 +1,15 @@
 # Svc::ComAggregator
 
+## 1. Introduction
+
+`Svc::ComAggregator` is an active component.
+
 Aggregates buffers in the downlink chain. This is for use with systems that have fixed size frames (e.g. CCSDS TM) that needed internal aggregation.
 
 > [!CAUTION]
 > `Svc::ComAggregator` does not preserve context.
 
-## Requirements
+## 2. Requirements
 
 | ID                    | Description                                                                                                                                                   | Verification |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
@@ -22,19 +26,43 @@ Aggregates buffers in the downlink chain. This is for use with systems that have
 | Svc-ComAggregator-011 | With spanning enabled, ComAggregator shall report the CCSDS TM First Header Pointer for each aggregate via `ComCfg::FrameContext.firstHeaderPointer`: the offset of the first packet header starting in the aggregate, or `0x7FF` when no packet header starts in the aggregate (CCSDS 132.0-B-3 4.1.2.7.6). | Unit-Test    |
 | Svc-ComAggregator-012 | ComAggregator shall fill residual aggregate space with an SPP idle packet before sending so that every emitted aggregate is exactly the configured aggregation size; with spanning enabled, the idle packet spans into the next aggregate when the residual space is smaller than a minimum idle packet. | Unit-Test    |
 | Svc-ComAggregator-013 | ComAggregator shall take its aggregation size, spanning setting, and aggregate storage (from an `Fw::MemAllocator`) per instance at initialization via `configure()`, and shall release the storage via `cleanup()`. | Unit-Test    |
+| Svc-ComAggregator-014 | ComAggregator shall form each aggregate as the Packet contents of a TM Transfer Frame Data Field per the Packet Processing Function of CCSDS 132.0-B-3 (TM Space Data Link Protocol, section 4.2.2), filling with Idle Packets per CCSDS 133.0-B-2 (Space Packet Protocol). | Inspection    |
+
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| [TM Space Data Link Protocol](https://ccsds.org/Pubs/132x0b3.pdf) | CCSDS 132.0-B-3, Issue 3, October 2021 | Standard | Transfer Frame Data Field contents, packet spanning and the First Header Pointer (4.1.2.7.6, 4.1.4, 4.2.2) |
+| [Space Packet Protocol](https://ccsds.org/Pubs/133x0b2e2.pdf) | CCSDS 133.0-B-2, Issue 2, June 2020 (with Editorial Change 2) | Standard | Idle Packet format used for fill (4.1.3.3.4.4, 4.1.4.3.4) |
 
 
-## Design
+## 3. Design
+
+### 3.1. Component Diagram
 
 ![Component Block Diagram](./img/diagram.svg)
 
+![Component Svc.ComAggregator](img/ComAggregator.svg)
+
 `Svc.ComAggregator` implements `Svc.Framer`.  Additionally, it has a `Svc.Sched` timeout port enabling timeout to be driven via a rate group.
 
-### Threading Model
+### 3.2. Ports
 
-`Svc.ComAggregator` is an active component whose input ports are all `sync`: port handlers run on the caller's thread and do no work beyond sending a signal to the `AggregationMachine` state machine instance. State machine signals are internally enqueued on the component's message queue, so all state machine actions and guards execute serially on the component's own thread. This keeps callers non-blocking while ensuring the aggregation state (frame buffer, held buffer, last context) is only touched from one thread. The only state shared across threads is the buffer ownership flag, which is an atomic exchanged in `dataReturnIn_handler` (caller thread) and `doSend` (component thread).
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `dataIn` | `sync input` | `Svc.ComDataWithContext` | Receives buffers to aggregate | Svc-ComAggregator-001, Svc-ComAggregator-002, Svc-ComAggregator-006, Svc-ComAggregator-009 |
+| `dataOut` | `output` | `Svc.ComDataWithContext` | Sends the full aggregate buffer | Svc-ComAggregator-003, Svc-ComAggregator-004, Svc-ComAggregator-006, Svc-ComAggregator-009, Svc-ComAggregator-010, Svc-ComAggregator-011, Svc-ComAggregator-012, Svc-ComAggregator-014 |
+| `dataReturnOut` | `output` | `Svc.ComDataWithContext` | Returns aggregated buffers to their sender | - |
+| `dataReturnIn` | `sync input` | `Svc.ComDataWithContext` | Receives the aggregate buffer back | - |
+| `comStatusIn` | `sync input` | `Fw.SuccessCondition` | Receives downstream communication status | Svc-ComAggregator-005, Svc-ComAggregator-007 |
+| `comStatusOut` | `output` | `Fw.SuccessCondition` | Signals upstream readiness for more data | Svc-ComAggregator-007 |
+| `timeout` | `sync input` | `Svc.Sched` | Triggers sending a partial aggregate | Svc-ComAggregator-004 |
 
-### Configuration
+### 3.3. State
+
+State is held in the member variables declared in [`ComAggregator.hpp`](../ComAggregator.hpp) and in the `AggregationMachine` state machine instance (see [Threading Model](#36-threading-model)).
+
+### 3.4. Configuration and Setup
 
 Each instance is configured at initialization, before any data is aggregated:
 
@@ -55,7 +83,22 @@ aggregate is dropped rather than returned through `dataReturnOut` (its owner rec
 buffer, held-packet, and idle-fill state is reset. The aggregation state machine is not reset, so a subsequent
 `configure()` is allowed but data flow afterwards depends on the state the machine was left in.
 
-### Idle Filling
+The setup behavior traces to the requirements as follows:
+
+| Setup item | Behavior | Requirements |
+|---|---|---|
+| `configure()` `spanningEnabled` | Packet spanning, off by default | Svc-ComAggregator-008 |
+| `configure()`, `cleanup()` | Per-instance aggregation size, spanning and storage; storage released at teardown | Svc-ComAggregator-013 |
+
+### 3.5. Port Handlers
+
+The Ports table states what each handler does.
+
+### 3.6. Threading Model
+
+`Svc.ComAggregator` is an active component whose input ports are all `sync`: port handlers run on the caller's thread and do no work beyond sending a signal to the `AggregationMachine` state machine instance. State machine signals are internally enqueued on the component's message queue, so all state machine actions and guards execute serially on the component's own thread. This keeps callers non-blocking while ensuring the aggregation state (frame buffer, held buffer, last context) is only touched from one thread. The only state shared across threads is the buffer ownership flag, which is an atomic exchanged in `dataReturnIn_handler` (caller thread) and `doSend` (component thread).
+
+### 3.7. Idle Filling
 
 Every emitted aggregate is exactly `aggregationSize` bytes: residual space at send time is filled with an SPP idle
 packet (APID `0x7FF`, CCSDS 133.0-B-2 4.1.3.3.4), so the downstream framer receives a complete data field and no layer
@@ -67,7 +110,7 @@ bytes. `configure()` asserts unless a full-size `Fw::ComBuffer` or file buffer S
 and unless the largest possible residual (`aggregationSize - 1`) is expressible in the idle packet's SPP length field
 (`aggregationSize <= 65543`).
 
-### Packet Spanning
+### 3.8. Packet Spanning
 
 Configuring with `spanningEnabled` set enables CCSDS TM packet spanning. In this mode a buffer of any size is accepted
 and `aggregationSize` must not exceed 2046 (`0x7FE`), the TM First Header Pointer range:
@@ -99,3 +142,63 @@ no orphan continuation data is downlinked. This relies on the dropping layer rep
 the frame but reports SUCCESS, such as `Svc::Ccsds::CcsdsSdlsFramer` on encryption or allocation failure or
 `Svc::FprimeFramer` on allocation failure, lets the
 remainder go out as continuation bytes that the ground discards.
+
+## 4. Ground Interface
+
+### 4.1. Commands
+
+This component has no commands.
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
+This component has no telemetry.
+
+### 4.4. Events
+
+This component has no events.
+
+## 5. Example Uses
+
+The diagram below shows the main operation: buffers are appended to the aggregate, and the aggregate is sent on a timeout and cleared on the next `SUCCESS` status.
+
+```mermaid
+sequenceDiagram
+    participant up as Upstream component
+    participant agg as ComAggregator
+    participant rg as Rate group
+    participant down as Downstream framer
+    down->>agg: comStatusIn(SUCCESS)
+    agg->>agg: status signal, doClear, enter FILL
+    up->>agg: dataIn(data, context)
+    agg->>agg: fill signal, doFill appends data to the aggregate
+    agg->>up: dataReturnOut(data, context)
+    agg->>up: comStatusOut(SUCCESS)
+    rg->>agg: timeout(context)
+    agg->>agg: timeout signal, aggregate not empty, doSend fills residual space with an idle packet
+    agg->>down: dataOut(aggregate, context)
+    agg->>agg: enter WAIT_STATUS
+    down->>agg: dataReturnIn(aggregate, context)
+    down->>agg: comStatusIn(SUCCESS)
+    agg->>agg: status signal, doClear, enter FILL
+```
+
+## 6. Idiosyncrasies
+
+Known violations, simplifications and assumptions relative to CCSDS 132.0-B-3 and CCSDS 133.0-B-2.
+
+| Kind | Clause | Behavior | Code |
+|---|---|---|---|
+| Assumption | CCSDS 132.0-B-3 3.2.2.2 | Each incoming buffer is assumed to be one complete Packet with a CCSDS-authorized Packet Version Number; the component does not inspect or validate buffer contents, so the reported First Header Pointer is only meaningful if that holds. | `Svc/ComAggregator/ComAggregator.cpp:106-113`, `Svc/ComAggregator/ComAggregator.cpp:160-169` |
+| Simplification | CCSDS 132.0-B-3 4.2.2.5 | Only Space Packet Idle Packets (minimum 7 octets) are generated for fill; Encapsulation Idle Packets are not supported. | `Svc/ComAggregator/ComAggregator.cpp:317-334`, `Svc/Ccsds/Utils/IdlePacket.cpp:22-26` |
+| Violation | CCSDS 132.0-B-3 4.1.2.7.6.5, 4.2.2.6 | Idle Data Fields (First Header Pointer `0x7FE`) are never produced: an aggregate holding only carried-over idle bytes is not sent on timeout, and the component emits nothing when it has no data. | `Svc/ComAggregator/ComAggregator.cpp:178-182`, `Svc/ComAggregator/ComAggregator.cpp:244-247` |
+| Assumption | CCSDS 133.0-B-2 4.1.4.3.4 | The Idle Data pattern, which the standard leaves to the mission, is fixed at compile time to `0x44`, and Idle Packets always carry Packet Sequence Count 0. | `Svc/Ccsds/Utils/IdlePacket.hpp:21-27`, `Svc/Ccsds/Utils/IdlePacket.cpp:24-25` |
+
+## 7. Tests
+
+Unit tests are in [`test/ut`](../test/ut).
+
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ComAggregator/checks/index.html)

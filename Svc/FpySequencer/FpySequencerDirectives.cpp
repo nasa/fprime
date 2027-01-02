@@ -1529,6 +1529,12 @@ Signal FpySequencer::memCmp_directiveHandler(const FpySequencer_MemCmpDirective&
         error = DirectiveError::STACK_UNDERFLOW;
         return Signal::stmtResponse_failure;
     }
+    // After popping 2 * size bytes, pushing the 1-byte comparison result must fit on the stack
+    // (when size == 0 at MAX_STACK_SIZE, net stack delta is +1 byte)
+    if (Fpy::MAX_STACK_SIZE - (this->m_runtime.stack.size - directive.get_size() * 2) < sizeof(U8)) {
+        error = DirectiveError::STACK_OVERFLOW;
+        return Signal::stmtResponse_failure;
+    }
 
     // find the starting offsets of the two byte arrays
     U64 lhsOffset = this->m_runtime.stack.size - directive.get_size() * 2;

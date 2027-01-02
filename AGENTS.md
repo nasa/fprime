@@ -22,7 +22,10 @@ follow; the details live in the documents linked below.
 | `default/config/` | Default compile-time configuration headers and `AcConstants.fpp`; projects override these to tune a deployment. |
 | `TestDeploymentsProject/Ref/` | The `Ref` reference deployment, used to exercise the framework end to end. |
 | `FppTestProject/` | Validation suite for FPP-generated code. |
-| `.github/agents/`, `.github/skills/` | Agent definitions and reusable agent procedures. |
+| `.claude/skills/` | Reusable agent procedures. `.agents/skills/` holds one symlink per skill, for tools that read only that directory. |
+| `.claude/agents/` | Agent definitions. |
+| `.github/agents/` | Generated GitHub Copilot agent files, plus the shared review contracts in `.github/agents/_shared/`. |
+| `.agents/tools/` | The generator and layout check for the Copilot agent files and skill symlinks; CI runs both. |
 
 For a narrative tour of the tree, see
 [`docs/user-manual/overview/source-tree.md`](docs/user-manual/overview/source-tree.md).
@@ -72,15 +75,18 @@ Build-system usage, `fprime-util` subcommands, and settings are documented in
 - Flight code must be deterministic and bounded: no unbounded loops, no
   unbounded buffers, explicit handling of every error return.
 - The authoritative C/C++ rules are in
-  [`.github/skills/fprime-cpp-design/SKILL.md`](.github/skills/fprime-cpp-design/SKILL.md);
+  [`.claude/skills/fprime-cpp-design/SKILL.md`](.claude/skills/fprime-cpp-design/SKILL.md);
   JPL-level design expectations are in
-  [`.github/skills/jpl-design-principles/SKILL.md`](.github/skills/jpl-design-principles/SKILL.md).
+  [`.claude/skills/jpl-design-principles/SKILL.md`](.claude/skills/jpl-design-principles/SKILL.md).
 
 ## Procedures (skills)
 
-Reusable procedures live in `.github/skills/<skill-name>/SKILL.md` and follow the
-[Agent Skills specification](https://agentskills.io/specification). Follow the
-relevant one instead of improvising:
+Reusable procedures live in `.claude/skills/<skill-name>/SKILL.md` and follow the
+[Agent Skills specification](https://agentskills.io/specification). Each skill
+also has a symlink in `.agents/skills/` for tools that scan only that path. The
+symlinks work only in a local checkout with symlink support (on Windows,
+`core.symlinks=true`); GitHub URLs and API reads must use `.claude/skills/`.
+Follow the relevant one instead of improvising:
 
 - Building a component end to end: `fprime-component-development`, which
   sequences `fprime-component-requirements`,
@@ -110,23 +116,37 @@ relevant one instead of improvising:
   `fprime-system-test-design` (plan), `fprime-system-test-harness`
   (harness), `fprime-test-oracle` (pass rules and checkers),
   `fprime-run-for-record` (seal, run, audit, unseal).
+- Running a component campaign end to end (design, development, release,
+  run-for-record; two human gates): `fprime-development-campaign`.
+- Qualifying a whole project or deployment (system requirements,
+  decomposition and inheritance into an SSDD, base deployment, one campaign
+  per new component, system tests, final run-for-record, RDD):
+  `fprime-project-campaign`, which sequences `fprime-system-decomposition`
+  and `fprime-system-allocation` and the skills above.
 - Deriving generated C++ names or wiring from the `.fpp` without reading autocode: `fprime-fpp-navigation`.
 - Reading GDS logs (events, telemetry, commands, flight software console): `fprime-gds-log-parsing`.
 
-Pull-request review is performed by the multi-agent flow in
-[`.github/agents/`](.github/agents/), entered through
-`review-orchestrator.agent.md`. Development work (components,
+Agents are the files `.claude/agents/<name>.md`, each meant to run in
+its own session. Claude Code starts them directly and GitHub Copilot
+through the generated files in `.github/agents/`; in any other tool,
+read the agent file at the start of a fresh session.
+
+Pull-request review is performed by the multi-agent flow entered through
+`review-orchestrator`. Development work (components,
 topologies, build system) is entered through
-`fprime-development.agent.md`, which sequences the skills above. A
+`fprime-development`, which sequences the skills above. A
 requirements set is reviewed before design through
-`requirements-review.agent.md`, an FPP design and a test design
+`requirements-review`, an FPP design and a test design
 through the reviewers named in
 `.github/agents/_shared/phase-review-loop.md`. System testing of an
-existing unit is entered through `system-test-design.agent.md`
-(plan), `system-test-build.agent.md` (harness), and
-`test-runner.agent.md` / `test-auditor.agent.md` (run-for-record),
-with `system-test-review.agent.md` as the adversarial reviewer; all five
-follow `.github/agents/_shared/test-process-contract.md`.
+existing unit is entered through `system-test-design`
+(plan), `system-test-build` (harness), and
+`test-runner` / `test-auditor` (run-for-record),
+with `system-test-review` as the adversarial reviewer; all five
+follow `.github/agents/_shared/test-process-contract.md`. A system
+decomposition and its inheritance partition are reviewed through
+`system-decomposition-review` and
+`system-allocation-review` (contract §9).
 
 ## Contributing
 

@@ -6,3 +6,8 @@ coverage:
     platinum: 95
     gold: 90
     silver: 80      # below silver is bronze; no coverage is bronze
+modules:
+  exclude:          # not components to report on; their CI runs remain evidence
+    - TestDeploymentsProject
+    - FppTestProject
+    - cmake/test

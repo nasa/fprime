@@ -15,50 +15,111 @@ Requirement | Description | Verification Method
 ARG-001 | The `Svc::ActiveRateGroup` component shall be active and will be woken up by an input asynchronous port call | Inspection, Unit test
 ARG-002 | The `Svc::ActiveRateGroup` component shall invoke its output ports in order, passing the value contained in a table based on port number | Unit Test
 ARG-003 | The `Svc::ActiveRateGroup` component shall track the time required to execute the rate group and report it as telemetry | Unit Test
-ARG-004 | The `Svc::ActiveRateGroup` component shall report a warning event when a rate group cycle is started before previous is completed  | Unit Test
+ARG-004 | The `Svc::ActiveRateGroup` component shall report a warning event when a rate group cycle is started before previous is completed, throttled by an overrun counter: a cycle slip reports the event and increments the counter only while the counter is below `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE` (default 5), and a cycle without a slip decrements the counter by one down to zero | Unit Test
+
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
 
 ## 3. Design
 
-### 3.1 Context
-
-#### 3.1.1 Component Diagram
+### 3.1. Component Diagram
 
 The `Svc::ActiveRateGroup` component has the following component diagram:
 
 ![ActiveRateGroup Diagram](img/ActiveRateGroupBDD.jpg "ActiveRateGroup")
 
-#### 3.1.2 Ports
+![Component Svc.ActiveRateGroup](img/ActiveRateGroup.svg)
+
+### 3.2. Ports
 
 The `Svc::ActiveRateGroup` component uses the following port types:
 
-Port Data Type | Name | Direction | Kind | Usage
--------------- | ---- | --------- | ---- | -----
-[`Svc::Cycle`](../../Sched/docs/sdd.md) | CycleIn | Input | Asynchronous | Receive a call to run one cycle of the rate group
-[`Svc::Sched`](../../Sched/docs/sdd.md) | RateGroupMemberOut | Output | n/a | Rate group ports
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `CycleIn` | `async input` | [`Svc.Cycle`](../../Sched/docs/sdd.md) | Receive a call to run one cycle of the rate group | ARG-001 |
+| `RateGroupMemberOut` | `output [ActiveRateGroupOutputPorts]` | [`Sched`](../../Sched/docs/sdd.md) | Rate group ports | ARG-002 |
+| `PingIn` | `async input` | [`Ping`](../../Ping/docs/sdd.md) | Receive health ping | - |
+| `PingOut` | `output` | [`Ping`](../../Ping/docs/sdd.md) | Return health ping | - |
+| `Log` | `event` | [`Fw.Log`](../../../Fw/Log/docs/sdd.md) | Emit events | ARG-004 |
+| `LogText` | `text event` | [`Fw.LogText`](../../../Fw/Log/docs/sdd.md) | Emit text events | - |
+| `Time` | `time get` | [`Fw.Time`](../../../Fw/Time/docs/sdd.md) | Get time for event and telemetry timestamps | - |
+| `Tlm` | `telemetry` | [`Fw.Tlm`](../../../Fw/Tlm/docs/sdd.md) | Emit telemetry channels | ARG-003 |
 
-#### 3.2 Functional Description
+### 3.3. State
+
+`Svc::ActiveRateGroup` has no state machines.
+
+### 3.4. Configuration and Setup
+
+The context values are passed to the `configure` function, which must be called before the first `CycleIn` call (the handler asserts otherwise):
+
+```cpp
+using ContextArray = Fw::Array<U32, CONNECTION_COUNT_MAX>;
+void configure(const ContextArray& contexts);
+```
+
+`ContextArray` holds one context value per `RateGroupMemberOut` port, indexed by port number; `configure` copies all of them. A context value can be used by a component to discriminate between more than one call in the rate group.
+
+The overload `configure(const U32 contexts[], FwIndexType numContexts)` is deprecated; it asserts that `numContexts` equals the number of `RateGroupMemberOut` ports and forwards to the function above.
+
+The compile-time configuration constant in `ActiveRateGroupCfg.hpp` sets the overrun throttle:
+
+```cpp
+ACTIVE_RATE_GROUP_OVERRUN_THROTTLE = 5,  // Number of overruns allowed before the overrun event is throttled
+```
+
+### 3.5. Port Handlers
 
 The `Svc::ActiveRateGroup` component has one input port that is called to wake up the task to execute one cycle.  
-
-A set of context values are passed in as an array to the configure function:
-
-```
-void configure(U32 contexts[], FwIndexType numContexts);
-```
-
-A context value can be used by a component to discriminate between more than one call in the rate group.
 
 The task of the component calls the output ports in order, passing the context from the context list as the port argument. 
 
 The component sets a flag when the cycle port is invoked. The flag is atomic because it is set on the thread of the cycle 
 port caller and cleared and checked on the component thread. At the beginning of the rate group execution, the component clears 
 the flag. 
-If it detects that it has been set again at the end of the rate group cycle, it will declare a cycle slip, send an 
-event, and increase the cycle slip counters. 
+If it detects that it has been set again at the end of the rate group cycle, it will declare a cycle slip, increase
+the cycle slip count and report it on `RgCycleSlips`.
 
-### 3.3 Scenarios
+The `RateGroupCycleSlip` event is throttled by an overrun counter. A cycle slip emits the event and increments the counter
+only while the counter is below `ACTIVE_RATE_GROUP_OVERRUN_THROTTLE`; a cycle without a slip decrements the counter by one
+down to zero. Once the counter reaches the limit, further slips are counted in `RgCycleSlips` but emit no event until
+cycles without a slip have lowered the counter.
 
-#### 3.3.1 Rate Group Port Call
+### 3.6. Algorithms
+
+`Svc::ActiveRateGroup` has no significant algorithms.
+
+## 4. Ground Interface
+
+### 4.1. Commands
+
+This component has no commands.
+
+### 4.2. Parameters
+
+This component has no parameters.
+
+### 4.3. Telemetry
+
+| Channel | Description | Requirements |
+|---|---|---|
+| `RgMaxTime` | Max execution time rate group | ARG-003 |
+| `RgCycleSlips` | Cycle slips for rate group | - |
+
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `RateGroupStarted` | diagnostic | Informational event that rate group has started | - |
+| `RateGroupCycleSlip` | warning high | Warning event that rate group has had a cycle slip | ARG-004 |
+| `RateGroupTimeGetError` | warning high | Warning event that reading the cycle end time failed | - |
+
+## 5. Example Uses
+
+### Rate Group Port Call
 
 As described in the Functional Description section, the `Svc::ActiveRateGroup` component accepts calls to the CycleIn and invokes the RateGroupMemberOut ports:
 
@@ -78,20 +139,17 @@ sequenceDiagram
     deactivate  Caller 
 ```
 
+## 6. Idiosyncrasies
 
-### 3.4 State
+| Documented | Observed |
+|---|---|
+| None | None |
 
-`Svc::ActiveRateGroup` has no state machines.
+## 7. Tests
 
-### 3.5 Algorithms
+To see unit test coverage run fprime-util check --coverage
 
-`Svc::ActiveRateGroup` has no significant algorithms.
-
-## 4. Dictionaries
-
-TBD
-
-## 5. Module Checklists
+### Module Checklists
 
 Checklist |
 -------- |
@@ -99,11 +157,7 @@ Checklist |
 [Code](Checklist_Code.xlsx) |
 [Unit Test](Checklist_Unit_Test.xls) |
 
-## 6. Unit Testing
-
-To see unit test coverage run fprime-util check --coverage
-
-## 7. Change Log
+## Change Log
 
 Date | Description
 ---- | -----------
@@ -113,5 +167,4 @@ Date | Description
 8/31/2015 | Unit test review updates
 10/29/2026 | Cycle-started flag made atomic (nasa/fprime#6040 items 1 and 3)
 
-
-
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/ActiveRateGroup/checks/index.html)

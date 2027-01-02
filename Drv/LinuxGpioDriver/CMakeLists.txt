@@ -40,6 +40,8 @@ elseif(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
         "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.cpp"
       HEADERS
         "${CMAKE_CURRENT_LIST_DIR}/LinuxGpioDriver.hpp"
+      DEPENDS
+        Os_File_Posix
     )
 
     ### UTs ###

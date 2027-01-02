@@ -40,5 +40,6 @@ register_fprime_ut(
     #"${CMAKE_CURRENT_LIST_DIR}/test/ut/Scenarios/Random.cpp"
   DEPENDS
     STest
+    Os
   UT_AUTO_HELPERS
 )

@@ -99,7 +99,7 @@ module Svc {
     # ----------------------------------------------------------------------
 
     event OpCodeRegistered(
-                            Opcode: FwOpcodeType @< The opcode to register
+                            $opcode: FwOpcodeType @< The opcode to register
                             $port: I32 @< The registration port
                             slot: I32 @< The dispatch slot it was placed in
                           ) \
@@ -109,7 +109,7 @@ module Svc {
 
     @ Op code dispatched event
     event OpCodeDispatched(
-                            Opcode: FwOpcodeType @< The opcode dispatched
+                            $opcode: FwOpcodeType @< The opcode dispatched
                             $port: I32 @< The port dispatched to
                           ) \
       severity command \
@@ -118,7 +118,7 @@ module Svc {
 
     @ Op code completed event
     event OpCodeCompleted(
-                           Opcode: FwOpcodeType @< The I32 command argument
+                           $opcode: FwOpcodeType @< The I32 command argument
                          ) \
       severity command \
       id 2 \
@@ -126,7 +126,7 @@ module Svc {
 
     @ Op code completed with error event
     event OpCodeError(
-                       Opcode: FwOpcodeType @< The opcode with the error
+                       $opcode: FwOpcodeType @< The opcode with the error
                        error: Fw.CmdResponse @< The error value
                      ) \
       severity command \
@@ -143,7 +143,7 @@ module Svc {
 
     @ Received an invalid opcode
     event InvalidCommand(
-                          Opcode: FwOpcodeType @< Invalid opcode
+                          $opcode: FwOpcodeType @< Invalid opcode
                         ) \
       severity warning high \
       id 5 \
@@ -151,7 +151,7 @@ module Svc {
 
     @ Exceeded the number of commands that can be simultaneously executed
     event TooManyCommands(
-                           Opcode: FwOpcodeType @< The opcode that overflowed the list
+                           $opcode: FwOpcodeType @< The opcode that overflowed the list
                          ) \
       severity warning high \
       id 6 \
@@ -183,7 +183,7 @@ module Svc {
 
     @ Op code reregistered event
     event OpCodeReregistered(
-                              Opcode: FwOpcodeType @< The opcode reregistered
+                              $opcode: FwOpcodeType @< The opcode reregistered
                               $port: I32 @< The reregistration port
                             ) \
       severity diagnostic \
@@ -192,7 +192,7 @@ module Svc {
 
     @ This log event reports the Command Sequence Buffer port queue has overflowed.
     event CommandDroppedQueueOverflow(
-                              OpCode: FwOpcodeType @< The command opcode dropped
+                              $opcode: FwOpcodeType @< The command opcode dropped
                               Context: U32 @< The call order
                             ) \
       severity warning high \
