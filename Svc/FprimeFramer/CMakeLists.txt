@@ -19,6 +19,7 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/FprimeFramer.hpp"
   DEPENDS
     Svc_FprimeProtocol
+    Utils_Hash
 )
 
 

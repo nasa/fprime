@@ -41,6 +41,12 @@ SVC-DPWRITER-009 | `Svc::DpWriter` shall provide commands that enable or disable
 SVC-DPWRITER-010 | `Svc::DpWriter` shall reject, with a validation error and a warning event, a processing override mask that selects a processing type with no configured processing port, leaving the mask unchanged. | A bit above the configured number of processing ports can never select a port, so the command is a ground error. Whether a configured port is connected is a topology property and is not checked here (see [nasa/fprime#6346](https://github.com/nasa/fprime/issues/6346)). | Unit Test
 SVC-DPWRITER-011 | `Svc::DpWriter` shall record in the header of each written data product the effective processing types (the override mask while the override is `ENABLED`, otherwise the processing types requested in the header, unchanged) and shall report the current processing override state and mask in telemetry. | The data product file records which processing ports the product was sent to, and operators can confirm the override in effect. A processor that declines to process (for example `Svc::DpCompressProc` with `ENABLE = DISABLED`) leaves its bit set. | Unit Test
 
+### 2.1. External References
+
+| Document | Identifier / Revision | Type | Governs |
+|---|---|---|---|
+| None | - | - | - |
+
 ## 3. Design
 
 ### 3.1. Component Diagram
@@ -49,22 +55,27 @@ The diagram below shows the `DpWriter` component.
 
 ![DpWriter](img/DpWriter.png)
 
+![Component Svc.DpWriter](img/DpWriter.svg)
+
 ### 3.2. Ports
 
 `DpWriter` has the following ports:
 
-| Kind | Name | Port Type | Usage |
-|------|------|-----------|-------|
-| `sync input` | `schedIn` | `Svc.Sched` | Schedule in port |
-| `internal` (`hook`) | `schedInInternal` | n/a | Performs the `schedIn` work on the component thread; at most one message queued |
-| `async input` | `bufferSendIn` | `[DpWriterNumPorts] Fw.BufferSend` | Ports for receiving data products to write to disk |
-| `output` | `procBufferSendOut` | `[DpWriterNumProcPorts] Fw.BufferSend` | Port for processing data products |
-| `output` | `dpWrittenOut` | `[DpWriterNumPorts] DpWritten` | Ports for sending `DpWritten` notifications |
-| `output` | `deallocBufferSendOut` | `[DpWriterNumPorts] Fw.BufferSend` | Ports for returning data product buffers |
-| `time get` | `timeGetOut` | `Fw.Time` | Time get port |
-| `telemetry` | `tlmOut` | `Fw.Tlm` | Telemetry port |
-| `event` | `eventOut` | `Fw.Log` | Event port |
-| `text event` | `textEventOut` | `Fw.LogText` | Text event port |
+| Name | Kind | Type | Description | Requirements |
+|---|---|---|---|---|
+| `schedIn` | `sync input` | `Svc.Sched` | Schedule in port | SVC-DPWRITER-006 |
+| `schedInInternal` | `internal` | - | Performs the `schedIn` work on the component thread; at most one message queued (`hook`) | SVC-DPWRITER-006 |
+| `bufferSendIn` | `async input [DpWriterNumPorts]` | `Fw.BufferSend` | Ports for receiving data products to write to disk | SVC-DPWRITER-001, SVC-DPWRITER-003, SVC-DPWRITER-004, SVC-DPWRITER-005, SVC-DPWRITER-007, SVC-DPWRITER-008 |
+| `procBufferSendOut` | `output [DpWriterNumProcPorts]` | `Fw.BufferSend` | Port for processing data products | SVC-DPWRITER-002, SVC-DPWRITER-003 |
+| `dpWrittenOut` | `output [DpWriterNumPorts]` | `DpWritten` | Ports for sending `DpWritten` notifications | SVC-DPWRITER-005 |
+| `deallocBufferSendOut` | `output [DpWriterNumPorts]` | `Fw.BufferSend` | Ports for returning data product buffers | SVC-DPWRITER-008 |
+| `timeGetOut` | `time get` | `Fw.Time` | Time get port | - |
+| `tlmOut` | `telemetry` | `Fw.Tlm` | Telemetry port | SVC-DPWRITER-006 |
+| `eventOut` | `event` | `Fw.Log` | Event port | - |
+| `textEventOut` | `text event` | `Fw.LogText` | Text event port | - |
+| `cmdIn` | `command recv` | `Fw.Cmd` | Command receive port | - |
+| `cmdRegIn` | `command reg` | `Fw.CmdReg` | Command registration port | - |
+| `cmdResponseOut` | `command resp` | `Fw.CmdResponse` | Command response port | - |
 
 The `bufferSendIn`, `dpWrittenOut`, and `deallocBufferSendOut` arrays form matching routing paths. A buffer received at index _N_ is notified and returned through index _N_. Topologies must connect `deallocBufferSendOut[N]` for every connected `bufferSendIn[N]`; the buffer return is unconditional and invoking an unconnected return port asserts. `dpWrittenOut[N]` may be left unconnected.
 
@@ -88,7 +99,9 @@ The override state is read and written only on the component thread (the
 four override commands and `bufferSendIn` are all asynchronous), so no lock is
 needed.
 
-### 3.4. Compile-Time Setup
+### 3.4. Configuration and Setup
+
+#### 3.4.1. Compile-Time Setup
 
 1. The configuration constant [`DpWriterNumPorts`](../../../default/config/AcConstants.fpp)
    specifies the number of matched input, notification, and buffer-return routing paths.
@@ -116,7 +129,7 @@ needed.
 1. The configuration [`DP_FILENAME_FORMAT`](../../../default/config/DpCfg.hpp)
    specifies the file name format.
 
-### 3.5. Runtime Setup
+#### 3.4.2. Runtime Setup
 
 You can call the `configure` function to supply the DP file name
 prefix. This is the prefix used when constructing names of files to write.
@@ -126,13 +139,13 @@ Format**](#file_format) section.
 If you do not call the `configure` function, then the default
 DP file name prefix is the empty string.
 
-### 3.6. Port Handlers
+### 3.5. Port Handlers
 
-#### 3.6.1. schedIn
+#### 3.5.1. schedIn
 
 This handler sends out the state variables as telemetry.
 
-#### 3.6.2. bufferSendIn
+#### 3.5.2. bufferSendIn
 
 This handler receives a mutable reference to a buffer `B` on routing port _N_.
 It does the following:
@@ -142,12 +155,12 @@ It does the following:
 1. If the previous step succeeded, then check that the size of `B` is large enough to
    hold a data product container packet. If not, emit a warning event.
 
-1. If the previous steps succeeded, then check that the packet
-   header of `B` can be successfully deserialized.
-   If not, emit a warning event.
-
 1. If the previous steps succeeded, then check that the header
    hash of `B` is valid.
+   If not, emit a warning event.
+
+1. If the previous steps succeeded, then check that the packet
+   header of `B` can be successfully deserialized.
    If not, emit a warning event.
 
 1. If the previous steps succeeded, then check that the data
@@ -180,48 +193,48 @@ It does the following:
 
    1. Write `B` to a file, using the format described in the [**File
       Format**](#file_format) section. For the time stamp, use the time
-      provided by `timeGetOut`.
+      tag recorded in the container header.
 
 1. If the file write succeeded and `dpWrittenOut[N]` is connected, then send the
    file name, priority, and file size out on `dpWrittenOut[N]`.
 
 1. If `B` is valid, then send `B` on `deallocBufferSendOut[N]`.
 
-### 3.7. Command Handlers
+### 3.6. Command Handlers
 
-#### 3.7.1. CLEAR_EVENT_THROTTLE
+#### 3.6.1. CLEAR_EVENT_THROTTLE
 
 This handler clears the throttling of all throttled events and returns a
 command response of `OK`.
 
-#### 3.7.2. SET_PROC_OVERRIDE_STATE
+#### 3.6.2. SET_PROC_OVERRIDE_STATE
 
 This handler receives a state `S` (`ENABLED` or `DISABLED`). It stores `S` in
 `m_procOverrideState`, emits the `ProcOverrideStateSet` event with the state and
 the current mask, and returns a command response of `OK`. The new state
 applies to every container received afterwards.
 
-#### 3.7.3. ADD_PROC_OVERRIDE
+#### 3.6.3. ADD_PROC_OVERRIDE
 
 This handler receives a processing type `T` (an `Fw.DpCfg.ProcType` value).
 It computes `M` = `m_procOverrideMask` with the bits of `T` set and applies
-the mask update described in [Section 3.7.6](#mask_update). `PROC_TYPE_NONE`
+the mask update described in [Section 3.6.6](#mask_update). `PROC_TYPE_NONE`
 has no bits, so adding or removing it leaves the mask unchanged and is
 reported as `OK`; use `SET_PROC_OVERRIDE_MASK` with `0x00` to clear the mask.
 
-#### 3.7.4. REMOVE_PROC_OVERRIDE
+#### 3.6.4. REMOVE_PROC_OVERRIDE
 
 This handler receives a processing type `T`. It computes `M` =
 `m_procOverrideMask` with the bits of `T` cleared and applies the mask update
-described in [Section 3.7.6](#mask_update).
+described in [Section 3.6.6](#mask_update).
 
-#### 3.7.5. SET_PROC_OVERRIDE_MASK
+#### 3.6.5. SET_PROC_OVERRIDE_MASK
 
 This handler receives a processing type bit mask `M` and applies the mask
-update described in [Section 3.7.6](#mask_update).
+update described in [Section 3.6.6](#mask_update).
 
 <a name="mask_update"></a>
-#### 3.7.6. Mask Update
+#### 3.6.6. Mask Update
 
 Given a requested mask `M`:
 
@@ -254,15 +267,15 @@ type whose port is configured but not connected in the topology is not
 rejected (see [nasa/fprime#6346](https://github.com/nasa/fprime/issues/6346)).
 
 <a name="file_format"></a>
-## 4. File Format
+### 3.7. File Format
 
-### 4.1. Data Format
+#### 3.7.1. Data Format
 
 Each file stores a serialized data product record,
 with the format described in the
 [data products documentation](../../../Fw/Dp/docs/sdd.md#serial-format).
 
-### 4.2. File Name
+#### 3.7.2. File Name
 
 The name of each file is formatted with the configurable format string
 [`DP_FILENAME_FORMAT`](../../../default/config/DpCfg.hpp).
@@ -280,51 +293,55 @@ The exact meaning of the DP file name prefix depends on the format string.
 Typically it is a directory path prefix.
 
 <a name="ground_interface"></a>
-## 5. Ground Interface
+## 4. Ground Interface
 
-### 5.1. Commands
+### 4.1. Commands
 
-| Kind | Name | Description |
-|------|------|-------------|
-| `async` | `CLEAR_EVENT_THROTTLE` | Clear event throttling |
-| `async` | `SET_PROC_OVERRIDE_STATE` | Enable or disable the processing override: while `ENABLED`, the override mask replaces the processing types requested in each container header; `DISABLED` restores header-controlled processing |
-| `async` | `ADD_PROC_OVERRIDE` | Add an `Fw.DpCfg.ProcType` value to the processing override mask |
-| `async` | `REMOVE_PROC_OVERRIDE` | Remove an `Fw.DpCfg.ProcType` value from the processing override mask |
-| `async` | `SET_PROC_OVERRIDE_MASK` | Set the processing override mask (`U8`, bits of `Fw.DpCfg.ProcType`) directly |
+| Command | Kind | Description | Requirements |
+|---|---|---|---|
+| `CLEAR_EVENT_THROTTLE` | `async` | Clear event throttling | - |
+| `SET_PROC_OVERRIDE_STATE` | `async` | Enable or disable the processing override: while `ENABLED`, the override mask replaces the processing types requested in each container header; `DISABLED` restores header-controlled processing | SVC-DPWRITER-009 |
+| `ADD_PROC_OVERRIDE` | `async` | Add an `Fw.DpCfg.ProcType` value to the processing override mask | SVC-DPWRITER-009, SVC-DPWRITER-010 |
+| `REMOVE_PROC_OVERRIDE` | `async` | Remove an `Fw.DpCfg.ProcType` value from the processing override mask | SVC-DPWRITER-009, SVC-DPWRITER-010 |
+| `SET_PROC_OVERRIDE_MASK` | `async` | Set the processing override mask (`U8`, bits of `Fw.DpCfg.ProcType`) directly | SVC-DPWRITER-009, SVC-DPWRITER-010 |
 
-### 5.2. Telemetry
+### 4.2. Parameters
 
-| Name | Type | Description |
-|------|------|-------------|
-| `NumBuffersReceived` | `U32` | The number of buffers received |
-| `NumBytesWritten` | `U64` | The number of bytes written |
-| `NumSuccessfulWrites` | `U32` | The number of successful writes |
-| `NumFailedWrites` | `U32` | The number of failed writes |
-| `NumErrors` | `U32` | The number of errors |
-| `ProcOverrideState` | `Fw.Enabled` | The processing override state: `ENABLED` replaces the header processing types with `ProcOverrideMask` |
-| `ProcOverrideMask` | `U8` | The bit mask of processing types selected for every container while the override is `ENABLED` |
+This component has no parameters.
 
-### 5.3. Events
+### 4.3. Telemetry
 
-| Name | Severity | Description |
-|------|----------|-------------|
-| `InvalidBuffer` | `warning high` | Incoming buffer is invalid |
-| `BufferTooSmallForPacket` | `warning high` | Incoming buffer is too small to hold a data product packet |
-| `InvalidHeaderHash` | `warning high` | Incoming buffer has an invalid header hash |
-| `InvalidHeader` | `warning high` | An error occurred while deserializing the packet header |
-| `BufferTooSmallForData` | `warning high` | Buffer is too small for the data size specified in the header |
-| `FileNameFormatError` | `warning high` | An error occurred when formatting a file name |
-| `FileOpenError` | `warning high` | An error occurred when opening a file |
-| `FileWriteError` | `warning high` | An error occurred when writing to a file |
-| `FileWritten` | `activity low` | A data product file was written |
-| `ProcOverrideStateSet` | `activity high` | The processing override state was set (reports the state and the current mask) |
-| `ProcOverrideMaskSet` | `activity high` | The processing override mask was set (reports the current state and the new mask) |
-| `ProcOverrideInvalid` | `warning low` | A processing override mask was rejected because it selected a processing type with no configured processing port |
+| Channel | Type | Description | Requirements |
+|---|---|---|---|
+| `NumBuffersReceived` | `U32` | The number of buffers received | SVC-DPWRITER-006 |
+| `NumBytesWritten` | `U64` | The number of bytes written | SVC-DPWRITER-006 |
+| `NumSuccessfulWrites` | `U32` | The number of successful writes | SVC-DPWRITER-006 |
+| `NumFailedWrites` | `U32` | The number of failed writes | SVC-DPWRITER-006 |
+| `NumErrors` | `U32` | The number of errors | SVC-DPWRITER-006 |
+| `ProcOverrideState` | `Fw.Enabled` | The processing override state: `ENABLED` replaces the header processing types with `ProcOverrideMask` | SVC-DPWRITER-011 |
+| `ProcOverrideMask` | `U8` | The bit mask of processing types selected for every container while the override is `ENABLED` | SVC-DPWRITER-011 |
 
-## 6. Example Uses
+### 4.4. Events
+
+| Event | Severity | Description | Requirements |
+|---|---|---|---|
+| `InvalidBuffer` | `warning high` | Incoming buffer is invalid | - |
+| `BufferTooSmallForPacket` | `warning high` | Incoming buffer is too small to hold a data product packet | - |
+| `InvalidHeaderHash` | `warning high` | Incoming buffer has an invalid header hash | - |
+| `InvalidHeader` | `warning high` | An error occurred while deserializing the packet header | - |
+| `BufferTooSmallForData` | `warning high` | Buffer is too small for the data size specified in the header | - |
+| `FileNameFormatError` | `warning high` | An error occurred when formatting a file name | - |
+| `FileOpenError` | `warning high` | An error occurred when opening a file | - |
+| `FileWriteError` | `warning high` | An error occurred when writing to a file | - |
+| `FileWritten` | `activity low` | A data product file was written | - |
+| `ProcOverrideStateSet` | `activity high` | The processing override state was set (reports the state and the current mask) | SVC-DPWRITER-009 |
+| `ProcOverrideMaskSet` | `activity high` | The processing override mask was set (reports the current state and the new mask) | SVC-DPWRITER-009 |
+| `ProcOverrideInvalid` | `warning low` | A processing override mask was rejected because it selected a processing type with no configured processing port | SVC-DPWRITER-010 |
+
+## 5. Example Uses
 
 <a name="top-diagrams"></a>
-### 6.1. Topology Diagrams
+### 5.1. Topology Diagrams
 
 The following topology diagram shows how to connect `Svc::DpWriter`
 to a `DpManager` component and a processor component.
@@ -340,7 +357,7 @@ The diagrams use the following instances:
 
 ![product-write](./img/top/product-write.png)
 
-### 6.2. Sequence Diagrams
+### 5.2. Sequence Diagrams
 
 The following diagram shows what happens when a buffer is sent to `DpWriter`,
 is processed, and is written to disk.
@@ -361,3 +378,15 @@ sequenceDiagram
     deactivate dpManager
     deactivate producer
 ```
+
+## 6. Idiosyncrasies
+
+| Documented | Observed |
+|---|---|
+| None | None |
+
+## 7. Tests
+
+Unit tests are in [`test/ut`](../test/ut).
+
+Component Development Checklist: [published checklist](https://nasa.github.io/fprime/Svc/DpWriter/checks/index.html)

@@ -80,6 +80,17 @@ class GenericHubTester : public GenericHubGTestBase {
     //!
     void test_invalid_deserialization_paths();
 
+    //! Allocator behavior simulated by the tester
+    enum class AllocationMode {
+        NOMINAL,    //!< Return a buffer of the requested size
+        EMPTY,      //!< Return an invalid (empty) buffer
+        UNDERSIZED  //!< Return a valid buffer one byte too small
+    };
+
+    //! Test that every send path drops its message when allocation fails
+    //!
+    void test_allocation_failure(AllocationMode mode);
+
   private:
     // ----------------------------------------------------------------------
     // Handlers for typed from ports
@@ -176,6 +187,9 @@ class GenericHubTester : public GenericHubGTestBase {
 
     void assert_no_outputs_sent();
 
+    //! Check that a failed send produced no transport buffer and released any buffer it was handed
+    void assert_send_dropped(AllocationMode mode);
+
     // ----------------------------------------------------------------------
     // Helper methods
     // ----------------------------------------------------------------------
@@ -207,6 +221,7 @@ class GenericHubTester : public GenericHubGTestBase {
     U32 m_current_port;
     FwIndexType m_cmdDispOutPort;
     FwIndexType m_cmdRespOutPort;
+    AllocationMode m_allocationMode;
     U8 m_data_store[DATA_SIZE];
     U8 m_data_for_allocation[DATA_SIZE];
 };

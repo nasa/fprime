@@ -20,6 +20,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/FpySequencerStack.cpp"
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/FpySequencer.hpp"
+  DEPENDS
+    Utils_Hash
 )
 
 ### UTS ###
@@ -40,4 +42,5 @@ register_fprime_ut(
     "${CMAKE_CURRENT_LIST_DIR}/test/ut/Rules/Sequencer.cpp"
   DEPENDS
     STest
+    Utils_Hash
 )

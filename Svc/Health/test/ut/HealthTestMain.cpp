@@ -27,6 +27,13 @@ TEST(Test, EqualWarnFatalCycles) {
     tester.equalWarnFatalCycles();
 }
 
+TEST(Test, PingEntryLimits) {
+    REQUIREMENT("HTH-001");
+    REQUIREMENT("HTH-002");
+    Svc::HealthTester tester;
+    tester.pingEntryLimits();
+}
+
 TEST(Test, DisableAllMonitoring) {
     Svc::HealthTester tester;
     tester.disableAllMonitoring();

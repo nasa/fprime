@@ -5,6 +5,7 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/DpWriter.cpp"
   DEPENDS
     Fw_Dp
+    Utils_Hash
 )
 
 register_fprime_ut(

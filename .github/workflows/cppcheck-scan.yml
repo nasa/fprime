@@ -2,8 +2,7 @@
 name: "Code Scan: CppCheck"
 
 on:
-  schedule:
-    - cron: "0 21 * * *"  # Nightly at 2:00 PM US/Pacific (PDT)
+  workflow_dispatch:  # started nightly by nightly.yml
   push:
     branches: [ release/** ]
   pull_request:
@@ -15,6 +14,8 @@ on:
       - '.github/actions/spelling/**'
       - '.github/ISSUE_TEMPLATE/**'
       - '.github/agents/**'
+      - '.agents/**'
+      - '.claude/**'
 # Cancel in-progress runs if a newer run is started on a given PR
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
