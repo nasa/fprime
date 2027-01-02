@@ -26,10 +26,12 @@ register_fprime_library(
     DEPENDS
         CFDP_Checksum
         Svc_Ccsds_CfdpManager_Types
+        Svc_Ccsds_CfdpManager_config_CfdpManagerConfig
 )
 
 ### Subdirectories ###
 add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/Types/")
+add_fprime_subdirectory("${CMAKE_CURRENT_LIST_DIR}/config/CfdpManagerConfig/")
 
 ### Unit Tests ###
 register_fprime_ut(

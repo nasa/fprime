@@ -37,33 +37,6 @@ param FileInDefaultKeep: Cfdp.Keep \
 param FileInDefaultPriority: U8 \
     default 0
 
-@ Parameter configuration for an array CFDP channels
+@ Parameter configuration for an array of CFDP channels
 param ChannelConfig: Cfdp.ChannelArrayParams \
-    default [ \
-        {
-            ack_limit = 10, \
-            nack_limit = 10, \
-            ack_timer = 2, \
-            inactivity_timer = 120, \
-            dequeue_enabled = Fw.Enabled.ENABLED, \
-            move_dir = "", \
-            max_outgoing_pdus_per_cycle = 64, \
-            tmp_dir = "/tmp", \
-            fail_dir = "/fail", \
-            rx_dir = "", \
-            rx_keep_incomplete = Cfdp.Keep.KEEP \
-        }, \
-        {
-            ack_limit = 10, \
-            nack_limit = 10, \
-            ack_timer = 2, \
-            inactivity_timer = 120, \
-            dequeue_enabled = Fw.Enabled.ENABLED, \
-            move_dir = "", \
-            max_outgoing_pdus_per_cycle = 64, \
-            tmp_dir = "/tmp", \
-            fail_dir = "/fail", \
-            rx_dir = "", \
-            rx_keep_incomplete = Cfdp.Keep.KEEP \
-        } \
-    ]
+    default Cfdp.DefaultChannelConfig

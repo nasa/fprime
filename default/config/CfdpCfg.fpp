@@ -6,7 +6,9 @@
 module Svc {
     module Ccsds {
         module Cfdp {
-            @ Number of CFDP channels
+            @ Number of CFDP channels. When overriding this value, also update
+            @ DefaultChannelConfig in CfdpManagerCfg.fpp and the per-channel
+            @ RX/TX chunk arrays in CfdpCfg.hpp to have NumChannels entries.
             constant NumChannels = 2
 
             @ File path size used for CFDP file system operations
