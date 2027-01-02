@@ -51,14 +51,9 @@ Svc::CompressionAlgorithm DpZLibCompressor ::compressChunk_handler(FwIndexType p
     Fw::ParamValid param_valid;
     const FwSizeType zlib_alloc_size = paramGet_ZLibBufferSize(param_valid);
     FW_ASSERT(FW_PARAM_OK(param_valid), param_valid);
-    if (zlib_alloc_size == 0) {
-        log_WARNING_LO_ZLibAllocBadBuffer(zlib_alloc_size);
-
-        cleanupContext(ctx);
-        return CompressionAlgorithm::UNCOMPRESSED;
+    if (zlib_alloc_size != 0) {
+        ctx.zlib_alloc_buffer = bufferZLibGet_out(0, zlib_alloc_size);
     }
-
-    ctx.zlib_alloc_buffer = bufferZLibGet_out(0, zlib_alloc_size);
     if (ctx.zlib_alloc_buffer.getSize() == 0) {
         log_WARNING_LO_ZLibAllocBadBuffer(zlib_alloc_size);
 

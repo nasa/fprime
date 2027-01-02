@@ -112,7 +112,13 @@ class DpZLibCompressorTester final : public DpZLibCompressorGTestBase {
     Fw::Buffer from_bufferZLibGet_handler(FwIndexType portNum,  //!< The port number
                                           FwSizeType size       //!< The requested size
     ) {
+        this->zlib_buffer_get_count_++;
         if (do_alloc_zlib_buffer_ && !active_zlib_buffer_.has_value()) {
+            if (this->return_zero_size_zlib_buffer_) {
+                U8* mem = new U8[1];
+                active_zlib_buffer_ = mem;
+                return Fw::Buffer(active_zlib_buffer_.value(), 0);
+            }
             U8* mem = new U8[size];
             active_zlib_buffer_ = mem;
             return Fw::Buffer(active_zlib_buffer_.value(), size);
@@ -138,6 +144,8 @@ class DpZLibCompressorTester final : public DpZLibCompressorGTestBase {
   public:
     bool do_alloc_compression_buffer_;
     bool do_alloc_zlib_buffer_;
+    bool return_zero_size_zlib_buffer_;
+    FwSizeType zlib_buffer_get_count_;
 
   private:
     Fw::Optional<U8*> active_compression_buffer_;

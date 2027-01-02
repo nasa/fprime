@@ -95,17 +95,24 @@ TEST(OffNominal, BadZLibAlloc) {
     tester.compress(zeros, Svc::CompressionAlgorithm::UNCOMPRESSED, zeros.size(), header_size, 1 * 1024 * 1024, 6);
 }
 
-TEST(OffNominal, ZeroZLibBufferSizeDoesNotLeak) {
+TEST(OffNominal, ZeroSizeRequestsDoNotLeak) {
     REQUIREMENT("SVC-DPZLIBCOMPRESSOR-002");
     std::vector<U8> zeros(32 * 1024);
 
     {
         Svc::DpZLibCompressorTester tester;
         tester.compress(zeros, Svc::CompressionAlgorithm::UNCOMPRESSED, zeros.size(), header_size, 0, 6);
+        ASSERT_EQ(tester.zlib_buffer_get_count_, 0U);
     }
     {
         Svc::DpZLibCompressorTester tester;
         tester.compress(zeros, Svc::CompressionAlgorithm::UNCOMPRESSED, 0, header_size, 1 * 1024 * 1024, 6);
+    }
+    {
+        Svc::DpZLibCompressorTester tester;
+        tester.return_zero_size_zlib_buffer_ = true;
+        tester.compress(zeros, Svc::CompressionAlgorithm::UNCOMPRESSED, zeros.size(), header_size, 1 * 1024 * 1024, 6);
+        ASSERT_EQ(tester.zlib_buffer_get_count_, 1U);
     }
 }
 

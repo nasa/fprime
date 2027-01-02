@@ -27,7 +27,7 @@ See DpCompressProc
 | Name | Description |
 |---|---|
 | CompressionLevel | Compression level to pass to zlib in the range [0, 9] inclusive. 0 indicates no compression and 9 indicates maximum compression at the cost of runtime |
-| ZLibBufferSize | Size of the ZLib allocator buffer to request through the bufferZLibGet port |
+| ZLibBufferSize | Size of the ZLib allocator buffer to request through the bufferZLibGet port. Must be greater than 0; a value of 0 is rejected without requesting a buffer, `ZLibAllocBadBuffer` is emitted, and the chunk is left uncompressed |
 
 ## Requirements
 Add requirements in the chart below
@@ -41,7 +41,7 @@ Add requirements in the chart below
 | Name                  | Description                                                               |
 |-----------------------|---------------------------------------------------------------------------|
 | ZLibCompressBadBuffer | WARNING\_LO Unable to allocate a compression buffer through BufferManager |
-| ZLibAllocBadBuffer    | WARNING\_LO Unable to allocate an alloc buffer through BufferManager      |
+| ZLibAllocBadBuffer    | WARNING\_LO `ZLibBufferSize` is 0, or unable to allocate an alloc buffer through BufferManager (throttled to 5; stops emitting after 5 chunks if `ZLibBufferSize` remains 0) |
 | ZLibInitError         | WARNING\_LO ZLib error during deflateInit call                            |
 | ZLibDeflateError      | WARNING\_LO ZLib error during deflate call                                |
 | BufferTooBigForZLib   | WARNING\_LO Buffer size exceeds zlib integer size limits                  |
@@ -54,3 +54,4 @@ Add requirements in the chart below
 | Date | Description |
 |---|---|
 |04/14/2026| Initial Draft |
+|01/02/2027| Reject `ZLibBufferSize` of 0 without requesting a buffer and return zero-sized non-null allocations on cleanup |
