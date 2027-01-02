@@ -1,4 +1,7 @@
-@ Open a new log file with specified name; also resets unique file counter to 0
+@ Open a new log file with specified name; also resets unique file counter to 0.
+@ The file argument must be a nonempty base name (not '.' or '..', and without '/' or '\')
+@ whose formatted path plus hash file extension fits within FileNameStringSize;
+@ invalid names emit BL_OpenFileInvalidName, leave the active log unchanged, and return VALIDATION_ERROR
 async command BL_OpenFile(
                            file: string size 40
                          ) \

@@ -60,3 +60,36 @@ event BL_LogFileNameError(
   severity warning high \
   id 0x07 \
   format "Error {} formatting log file name"
+
+@ Reason a BL_OpenFile file name argument was rejected
+enum OpenFileRejectReason : U8 {
+  EMPTY = 0            @< File name was empty
+  PATH_SEPARATOR = 1   @< File name contained a path separator ('/' or '\')
+  RELATIVE_SEGMENT = 2 @< File name was '.' or '..'
+  NAME_TOO_LONG = 3    @< Formatted log file name plus hash extension exceeded FileNameStringSize
+}
+
+@ BL_OpenFile rejected an invalid file name without changing the active log
+event BL_OpenFileInvalidName(
+                              file: string size 40 @< The rejected file name argument
+                              reason: OpenFileRejectReason @< Why the file name was rejected
+                            ) \
+  severity warning high \
+  id 0x08 \
+  format "Rejected BL_OpenFile name '{}' (reason {})"
+
+@ A formatted log file name plus its hash file extension exceeds FileNameStringSize
+event BL_LogFileNameTooLong(
+                             length: U32 @< Formatted log file name length including hash extension
+                             maxLength: U32 @< Maximum allowed path length (FileNameStringSize)
+                           ) \
+  severity warning high \
+  id 0x09 \
+  format "Log file name length {} (with hash extension) exceeds maximum {}"
+
+@ Received a buffer with a null data pointer on bufferSendIn while logging is enabled
+event BL_NullBufferReceived \
+  severity warning low \
+  id 0x0A \
+  format "Received null buffer on bufferSendIn; skipping log write" \
+  throttle 5

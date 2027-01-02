@@ -80,6 +80,11 @@ class BufferLogger final : public BufferLoggerComponentBase {
                                        //!< buffer)
         );
 
+        //! Check whether the initial formatted log file name plus hash extension exceeds path limits
+        //! \return True if the resulting name cannot be opened and hashed safely
+        bool wouldExceedMaxNameLength(const Fw::ConstStringBase& baseName  //!< Candidate base file name
+        ) const;
+
         //! Set base file name
         void setBaseName(const Fw::ConstStringBase&
                              baseName  //!< The base file name; used with prefix, unique counter value, and suffix
@@ -210,6 +215,10 @@ class BufferLogger final : public BufferLoggerComponentBase {
     // ----------------------------------------------------------------------
     // Command handler implementations
     // ----------------------------------------------------------------------
+
+    //! Validate the file argument to BL_OpenFile before closing any active log
+    //! \return True if valid, false otherwise (with reason populated)
+    bool validateOpenFileName(const Fw::ConstStringBase& file, BufferLogger_OpenFileRejectReason::T& reason) const;
 
     //! Implementation for BL_OpenFile command handler
     //! Open a new log file with specified name; required before activating logging

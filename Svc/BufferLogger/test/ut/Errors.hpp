@@ -35,8 +35,11 @@ class BufferLoggerTester : public Svc::BufferLoggerTester {
     //! Log file validation error
     void LogFileValidation();
 
-    //! Reject path traversal in BL_OpenFile and ignore invalid Fw::Buffer inputs
+    //! Reject invalid BL_OpenFile base names and skip null Fw::Buffer inputs
     void PathTraversalAndInvalidBuffer();
+
+    //! Reject log file names exceeding FileNameStringSize (accounting for hash extension)
+    void LogFileNameTooLong();
 };
 
 }  // namespace Errors
