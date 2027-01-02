@@ -18,6 +18,7 @@ register_fprime_module(
   DEPENDS
     Utils_Types
     Svc_FprimeProtocol
+    Utils_Hash
 )
 
 

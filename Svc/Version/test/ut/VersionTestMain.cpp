@@ -31,6 +31,13 @@ TEST(Nominal, test_cmds) {
     tester.test_commands();
 }
 
+TEST(OffNominal, test_invalid_version_type) {
+    COMMENT("A VERSION command with a version type outside the enumeration is rejected");
+    REQUIREMENT("SVC-VERSION-005");
+    Svc::VersionTester tester;
+    tester.test_invalidVersionType();
+}
+
 TEST(Nominal, test_custom_events_disabled) {
     REQUIREMENT("SVC-VERSION-004");
     REQUIREMENT("SVC-VERSION-009");

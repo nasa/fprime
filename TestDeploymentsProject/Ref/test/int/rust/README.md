@@ -37,6 +37,7 @@ sequence.
 | `panics`     | A command refused in `Checked` mode, which panics the sequence               | `test_panics`     |
 | `traps`      | Executes `unreachable`, which traps the sequence                             | `test_traps`      |
 | `exits`      | Exits with code 7, which fails the sequence without a fault                  | `test_exits`      |
+| `base_id`    | Finds the sequencer running it by its base ID, and commands that instance    | `test_base_id`    |
 
 A line ending in `// backtrace: <KIND>...` makes a call the sequencer reports a call
 stack for. The live test resolves that call stack through the sequence's `.sym` and

@@ -12,6 +12,9 @@
 
 #include "AssertFatalAdapterTester.hpp"
 #include <algorithm>
+#include <csignal>
+#include <cstdlib>
+#include <limits>
 #include "Fw/Types/String.hpp"
 #include "Fw/Types/StringUtils.hpp"
 #include "config/FppConstantsAc.hpp"
@@ -37,6 +40,16 @@ AssertFatalAdapterTester::AssertFatalAdapterTester()
 }
 
 AssertFatalAdapterTester::~AssertFatalAdapterTester() {}
+
+// ----------------------------------------------------------------------
+// Coverage of code that ends in abort()
+// ----------------------------------------------------------------------
+
+// abort() terminates without writing coverage data, so a death test child that reaches the C assert
+// exits from the SIGABRT handler instead: exit() writes the coverage of the lines leading to the abort.
+static void exitOnAbort(int) {
+    std::exit(EXIT_FAILURE);
+}
 
 // ----------------------------------------------------------------------
 // Tests
@@ -146,6 +159,67 @@ void AssertFatalAdapterTester::testAsserts() {
     this->component.reportAssert(unexpectedFile, 1000, 10, 1, 2, 3, 4, 5, 6);
     ASSERT_EVENTS_AF_UNEXPECTED_ASSERT_SIZE(1);
     ASSERT_EVENTS_AF_UNEXPECTED_ASSERT(0, unexpectedFileArg, 1000, 10);
+}
+
+void AssertFatalAdapterTester::testAssertCountLimit() {
+#if FW_ASSERT_LEVEL != FW_NO_ASSERT
+    // FW_ASSERT_COUNT_MAX asserts in progress, counting this one: reported
+    this->component.m_assertCount = FW_ASSERT_COUNT_MAX - 1;
+    FW_ASSERT(0);
+    ASSERT_EVENTS_SIZE(1);
+    ASSERT_EVENTS_AF_ASSERT_0_SIZE(1);
+    // The count of asserts in progress is released
+    ASSERT_EQ(FW_ASSERT_COUNT_MAX - 1, this->component.m_assertCount);
+    this->clearHistory();
+
+    // One more assert in progress: no event, C assert
+    this->component.m_assertCount = FW_ASSERT_COUNT_MAX;
+    ASSERT_DEATH_IF_SUPPORTED(
+        {
+            (void)signal(SIGABRT, exitOnAbort);
+            FW_ASSERT(0);
+        },
+        "false");
+    ASSERT_EVENTS_SIZE(0);
+#endif
+}
+
+void AssertFatalAdapterTester::testUnconnectedLog() {
+#if FW_ASSERT_LEVEL != FW_NO_ASSERT
+    // An adapter whose Log port is not connected falls back to the C assert
+    ASSERT_DEATH_IF_SUPPORTED(
+        {
+            (void)signal(SIGABRT, exitOnAbort);
+            AssertFatalAdapterComponentImpl unconnected("Unconnected");
+            unconnected.init(INSTANCE);
+            FW_ASSERT(0);
+        },
+        "false");
+#endif
+}
+
+void AssertFatalAdapterTester::testUnregisteredAdapter() {
+#if FW_ASSERT_LEVEL != FW_NO_ASSERT
+    // An adapter with no component to report to falls back to the C assert
+    ASSERT_DEATH_IF_SUPPORTED(
+        {
+            (void)signal(SIGABRT, exitOnAbort);
+            this->component.m_adapter.regAssertReporter(nullptr);
+            FW_ASSERT(0);
+        },
+        "false");
+#endif
+}
+
+void AssertFatalAdapterTester::testFileIdFormat() {
+    Fw::LogStringArg fileArg;
+    // Limits of the file ID range, and a value that needs zero padding
+    AssertFatalAdapterComponentImpl::formatFileArg(static_cast<U32>(0), fileArg);
+    ASSERT_STREQ("0x00000000", fileArg.toChar());
+    AssertFatalAdapterComponentImpl::formatFileArg(static_cast<U32>(0xABCDE), fileArg);
+    ASSERT_STREQ("0x000ABCDE", fileArg.toChar());
+    AssertFatalAdapterComponentImpl::formatFileArg(std::numeric_limits<U32>::max(), fileArg);
+    ASSERT_STREQ("0xFFFFFFFF", fileArg.toChar());
 }
 
 void AssertFatalAdapterTester::testTruncation() {

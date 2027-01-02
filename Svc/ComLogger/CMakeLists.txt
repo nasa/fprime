@@ -15,6 +15,8 @@ register_fprime_module(
     "${CMAKE_CURRENT_LIST_DIR}/ComLogger.cpp"
   HEADERS
     "${CMAKE_CURRENT_LIST_DIR}/ComLogger.hpp"
+  DEPENDS
+    Utils_Hash
 )
 ### UTs ###
 register_fprime_ut(

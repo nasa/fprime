@@ -1,0 +1,84 @@
+# Publishes the quality site to GitHub Pages, one sub-directory per version.
+#
+# Every baseline branch coverage/<ref-name> is published at <site>/<ref-name>/
+# (devel/, v4.4.0/, release/v4.4.x/, ...), <site>/latest/ is an alias of
+# devel/, and the site root is an index linking the versions.  A deep link
+# from before the versioned layout is redirected to devel/.
+#
+# Three starts, one per way the baseline branches are written:
+#
+# - The night: Component Checks is started last, when every Nightly workflow
+#   (the other publishers among them) has finished, and starts this workflow
+#   as its last step.  It has to: a push made with the Actions token fires no
+#   event, and neither does the end of a run started with it.
+# - A push to release/** or a tag: each publisher runs on its own, in no
+#   order, so this workflow follows each of them through workflow_run.  That
+#   trigger is read from the default branch, so a release cut from a ref
+#   older than this workflow is published too.  A publisher that a person
+#   starts by hand is followed the same way.
+# - Site Regenerate starts the publishers with the Actions token, so it
+#   waits for them and starts this workflow itself.
+#
+# It always runs on the default branch, the only one the github-pages
+# environment accepts deployments from, and publishes every version each
+# time, so runs are interchangeable and queue behind one group.
+#
+# The repository's Pages source must be "GitHub Actions".
+#
+# See nasa/fprime-actions/site-assemble/README.md for input documentation.
+
+name: "Site Publish"
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "Coverage Update"
+      - "Integration Coverage Update"
+      - "Component Checks"
+      - "Code Scan: JPL Coding Standard"
+      - "Code Scan: CodeQL Security"
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write      # deploy to GitHub Pages
+  id-token: write   # prove the deployment's origin to GitHub Pages
+
+# No workflow-level concurrency: a start that the job's condition turns away
+# must not take the place of a publish waiting in the group.
+
+jobs:
+  site-publish:
+    name: "Site [publish]"
+    if: >-
+      github.event.repository.fork == false
+      && (github.event_name != 'workflow_run'
+          || (contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+              && github.event.workflow_run.triggering_actor.login != 'github-actions[bot]'
+              && github.event.workflow_run.conclusion == 'success'
+              && github.event.workflow_run.head_repository.full_name == github.repository))
+    concurrency:
+      group: site-publish
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: "Checkout F' Repository"
+        uses: actions/checkout@v4
+        with:
+          # workflow_run runs on the default branch; be explicit all the same
+          ref: ${{ github.event.repository.default_branch }}
+      - name: "Assemble site"
+        id: site
+        uses: nasa/fprime-actions/site-assemble@devel
+      - name: "Upload site"
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ steps.site.outputs.path }}
+      - name: "Deploy site"
+        id: deploy
+        uses: actions/deploy-pages@v4

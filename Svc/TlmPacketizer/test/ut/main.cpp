@@ -109,6 +109,20 @@ TEST(TestOffNominal, OversizedPacketTest) {
     tester.oversizedPacketTest();
 }
 
+TEST(TestOffNominal, PacketLevelLimitTest) {
+    REQUIREMENT("TPK-005");
+    TEST_CASE(100.2.12, "Packet level one past the highest configurable group asserts at setPacketList");
+    Svc::TlmPacketizerTester tester;
+    tester.packetLevelLimitTest();
+}
+
+TEST(TestNominal, SetLevelLimitTest) {
+    REQUIREMENT("TPK-005");
+    TEST_CASE(100.1.81, "SET_LEVEL with the highest configurable group");
+    Svc::TlmPacketizerTester tester;
+    tester.setLevelLimitTest();
+}
+
 TEST(TestOffNominal, DuplicateChannelIdConflictingSizeTest) {
     TEST_CASE(100.2.3, "Duplicate channel ID across packets with conflicting size");
     Svc::TlmPacketizerTester tester;

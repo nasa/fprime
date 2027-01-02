@@ -189,6 +189,31 @@ void EventManagerTester::runFilterInvalidCommands() {
     ASSERT_CMD_RESPONSE(0, EventManager::OPCODE_SET_EVENT_FILTER, cmdSeq, Fw::CmdResponse::FORMAT_ERROR);
 }
 
+void EventManagerTester::runInvalidSeverity() {
+    REQUIREMENT("AL-001");
+
+    Fw::LogBuffer buff;
+    ASSERT_EQ(Fw::FW_SERIALIZE_OK, buff.serializeFrom(static_cast<U32>(10)));
+    Fw::Time timeTag(TimeBase::TB_NONE, 1, 2);
+
+    // Zero is below the first severity of the enumeration
+    Fw::LogSeverity invalid;
+    invalid.e = static_cast<Fw::LogSeverity::T>(0);
+    ASSERT_FALSE(invalid.isValid());
+
+    this->m_receivedPacket = false;
+    this->m_receivedFatalEvent = false;
+    this->invoke_to_LogRecv(0, 29, timeTag, invalid, buff);
+
+    // The event is dropped: nothing is queued, sent or announced
+    ASSERT_EQ(0, this->m_impl.m_queue.getMessagesAvailable());
+    ASSERT_FALSE(this->m_receivedPacket);
+    ASSERT_FALSE(this->m_receivedFatalEvent);
+
+    // The first valid severity is still accepted
+    this->writeEvent(29, Fw::LogSeverity::FATAL, 10);
+}
+
 void EventManagerTester::runFilterEventNominal() {
     for (Fw::LogSeverity::t sev = Fw::LogSeverity::WARNING_HI; sev <= Fw::LogSeverity::DIAGNOSTIC;
          sev = static_cast<Fw::LogSeverity::t>(sev + 1)) {

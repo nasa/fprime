@@ -14,8 +14,7 @@ register_fprime_library(
         "${CMAKE_CURRENT_LIST_DIR}/Crc32/Crc32.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/Crc32/HashImpl.cpp"
 
-        # Only provided to satisfy CCSDS
-        "${CMAKE_CURRENT_LIST_DIR}/libcrc/lib_crc.c"
+        "${CMAKE_CURRENT_LIST_DIR}/Crc16/Crc16.cpp"
     HEADERS
         "${CMAKE_CURRENT_LIST_DIR}/Hash.hpp"
         "${CMAKE_CURRENT_LIST_DIR}/HashBuffer.hpp"
@@ -23,8 +22,7 @@ register_fprime_library(
 
         "${CMAKE_CURRENT_LIST_DIR}/Crc32/Crc32.hpp"
 
-        # Only provided to satisfy CCSDS
-        "${CMAKE_CURRENT_LIST_DIR}/libcrc/lib_crc.h"
+        "${CMAKE_CURRENT_LIST_DIR}/Crc16/Crc16.hpp"
     DEPENDS
         Fw_Types
 )
@@ -32,6 +30,8 @@ register_fprime_library(
 register_fprime_ut(
     SOURCES
         "${CMAKE_CURRENT_LIST_DIR}/Crc32/test/ut/Crc32Test.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/Crc16/test/ut/Crc16Test.cpp"
     DEPENDS
         Utils_Hash
+        STest
 )
